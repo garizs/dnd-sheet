@@ -13,71 +13,16 @@ import { bookLabel } from "./FeaturesTab";
 import { DamageType } from "../DamageType";
 import { canReplaceCantrip, classGrantedSpellIds, preparesFromList, selectableSpell, spellSelectionBlocked, spellSelectionStatus, subclassSpellAccess } from "../../rules/spellselection";
 import styles from "./MagicTab.module.css";
-import { subclassSpells, wizardSpellFeature } from "../../rules/featureOptions";
-import { canRitualCast, castSpell, spellCastingBlocked, spellSlotSources, type SpellAccess } from "../../rules/spellcasting";
+import { wizardSpellFeature } from "../../rules/featureOptions";
+import { canRitualCast, castSpell, spellCastingBlocked, spellSlotSources } from "../../rules/spellcasting";
+import { listedSpells, spellListKey, type ListedSpell } from "../../rules/listedSpells";
+import { useTable } from "../../table/bridge";
 import { undoChanges } from "../../rules/undo";
 
 const LEVEL_NAME = (l: number) => (l === 0 ? "Заговоры" : `${l} уровень`);
 const COUNT_FORMS: Record<string, [string, string, string]> = { луч: ["луч", "луча", "лучей"], снаряд: ["снаряд", "снаряда", "снарядов"] };
 
-export interface ListedSpell extends SpellAccess {
-  spell: Spell;
-  classId: string;
-  prepared: boolean;
-  always: boolean;
-  /** the class prepares spells (cleric, druid, paladin, wizard, artificer); known casters don't */
-  prepares?: boolean;
-  note?: string;
-  fixedSlot?: number;
-  resourceId?: string;
-}
-
-export const spellListKey = (l: ListedSpell) => `${l.classId}:${l.spell.id}:${l.resourceId ?? ""}`;
-
-/** Every spell the character can cast now: subclass always-prepared, known/prepared, racial and feat spells */
-export function listedSpells(c: Character, sheet: Sheet): ListedSpell[] {
-    const out: ListedSpell[] = [];
-    const seen = new Set<string>();
-    // always-prepared subclass spells (domain / circle spells)
-    for (const e of c.classes) {
-      const sub = e.subclassId ? catalog.subclasses[e.subclassId] : null;
-      if (sub?.spellMode === "expanded") continue; // patron lists only widen the class list
-      for (const s of subclassSpells(c, e)) {
-        const sp = catalog.spells[s.spell];
-        const key = `${e.classId}:${sp?.id}`;
-        if (sp && e.level >= s.level && !seen.has(key)) {
-          seen.add(key);
-          out.push({ spell: sp, classId: e.classId, prepared: true, always: true, note: `${sub!.name}: всегда подготовлено` });
-        }
-      }
-    }
-    for (const k of c.spells) {
-      if (classGrantedSpellIds(c, k.classId).has(k.id)) continue;
-      const sp = catalog.spells[k.id];
-      const key = `${k.classId}:${sp?.id}`;
-      const caster = sheet.casting.find((x) => x.classId === k.classId);
-      if (!sp || !caster || sp.level > caster.maxLevel || seen.has(key)) continue;
-      seen.add(key);
-      // bards, sorcerers, warlocks, rangers know their spells: nothing to prepare, always ready
-      const prepares = Boolean(caster.prepared);
-      const feature = k.classId === "wizard" && wizardSpellFeature(c, sp);
-      const always = Boolean(k.always) || feature === "signature";
-      const note = feature === "mastery" ? "Мастерство заклинателя · без ячейки при подготовке" :
-        feature === "signature" ? "Фирменное · всегда подготовлено, раз без ячейки до отдыха" : undefined;
-      out.push({ spell: sp, classId: k.classId, prepared: k.prepared || always || !prepares, always, prepares, note });
-    }
-    for (const r of sheet.racialSpells) {
-      const sp = catalog.spells[r.spellId];
-      const classId = r.classId ?? "race";
-      const key = `${classId}:${sp?.id}:${r.resourceId ?? ""}`;
-      if (!sp || seen.has(key)) continue;
-      seen.add(key);
-      const owner = sheet.owners.find((o) => `owner:${o.id}` === classId);
-      const ritualOnly = r.ritualOnly || owner?.effects.some((e) => e.k === "spells" && e.uses === "ritual" && e.spells.some((s) => s.spell === sp.id));
-      out.push({ spell: sp, classId, prepared: true, always: true, note: r.note, fixedSlot: r.fixedSlot, resourceId: r.resourceId, ritualOnly });
-    }
-    return out.sort((a, b) => a.spell.level - b.spell.level || a.spell.name.localeCompare(b.spell.name, "ru"));
-}
+export { listedSpells, spellListKey, type ListedSpell } from "../../rules/listedSpells";
 
 export function MagicTab({ c, sheet }: { c: Character; sheet: Sheet }) {
   const update = useStore((s) => s.update);
@@ -246,12 +191,16 @@ const KIND_RU: Record<string, string> = {
 
 export function SpellCard({ l, c, sheet, onClose }: { l: ListedSpell; c: Character; sheet: Sheet; onClose: () => void }) {
   const update = useStore((s) => s.update);
-  const [sourceId, setSourceId] = useState<string | undefined>();
+  const TableSpell = useTable()?.Spell;
   const [targetAc, setTargetAc] = useState("");
   const sp = l.spell;
-  const sources = spellSlotSources(sp, c, sheet, l.classId);
-  const source = sources.find((s) => s.id === sourceId) ?? sources.find((s) => s.left > 0) ?? sources[0];
-  const r = computeSpell(sp, c, sheet, { classId: l.classId, slot: l.fixedSlot ?? source?.level });
+  const special = TableSpell && (l.resourceId || l.ritualOnly);
+  const sources = special ? [] : spellSlotSources(sp, c, sheet, l.classId);
+  const defaultSource = sources.find((s) => s.left > 0) ?? sources[0];
+  // A server update must not silently switch the draft to a more expensive slot.
+  const [sourceId, setSourceId] = useState(() => TableSpell ? defaultSource?.id : undefined);
+  const source = sources.find((s) => s.id === sourceId) ?? (TableSpell && sourceId ? undefined : defaultSource);
+  const r = computeSpell(sp, c, sheet, { classId: l.classId, slot: l.fixedSlot ?? (special ? sp.level : source?.level) });
   // racial / feat spells "once per long rest" are tracked as a resource
   const res = l.resourceId ? sheet.resources.find((x) => x.id === l.resourceId) : undefined;
   const resLeft = res ? (res.unlimited ? Infinity : res.max - res.used) : Infinity;
@@ -260,6 +209,9 @@ export function SpellCard({ l, c, sheet, onClose }: { l: ListedSpell; c: Charact
   const canCast = hasResource && !blocked;
   const ritualAvailable = canRitualCast(l);
   const ritualBlocked = spellCastingBlocked(c, sheet, l, true);
+  const unavailable = !hasResource || (TableSpell && l.resourceId && !res)
+    ? l.resourceId ? "Использования закончились до отдыха." : "Нет доступной ячейки выбранного источника."
+    : null;
   const ac = Number(targetAc) || 0;
   // Eldritch Blast, Scorching Ray: every beam / ray is its own attack roll, a crit doubles only that beam
   const beams = r.attack && r.effects[0]?.kind === "damage" && r.effects[0].count > 1 ? r.effects[0].count : 1;
@@ -371,14 +323,24 @@ export function SpellCard({ l, c, sheet, onClose }: { l: ListedSpell; c: Charact
         <div className="info-box" key={i} style={{ marginBottom: 6 }}>{n}</div>
       ))}
 
-      {!l.ritualOnly && <button className="primary" style={{ width: "100%", minHeight: 44, marginBottom: 6 }} disabled={!canCast} onClick={() => cast()}>
-        {l.resourceId ? "Наложить — особое использование" : sp.level === 0 ? "Наложить заговор" : source?.kind === "mastery" || source?.kind === "signature" ? `Наложить без ячейки · ${r.slot} ур.` : `Наложить · ${source?.kind === "pact" ? "договор" : "ячейка"} ${r.slot} ур.`}
-        {sp.conc ? " · концентрация" : ""}
-      </button>}
-      {!l.ritualOnly && (blocked || !hasResource) && <div className="faint" role="status" style={{ marginBottom: 12 }}>{[blocked, !hasResource ? l.resourceId ? "Использования закончились до отдыха." : "Нет доступной ячейки выбранного источника." : null].filter(Boolean).join(" ")}</div>}
-      {ritualAvailable && <>
-        <button style={{ width: "100%", minHeight: 44, marginBottom: 6 }} disabled={Boolean(ritualBlocked)} onClick={() => cast(true)}>Завершить ритуал · без ячейки</button>
-        <div className="faint" style={{ marginBottom: 12 }}>{ritualBlocked ?? `Ритуал: ${sp.cast} + 10 минут, на ${sp.level} уровне. Нажмите после полного времени накладывания; всё это время нужна концентрация.`}</div>
+      {TableSpell ? (
+        <TableSpell c={c} sheet={sheet} access={l} source={source} result={r} blocked={blocked ?? unavailable}
+          ritual={ritualAvailable ? {
+            result: computeSpell(sp, c, sheet, { classId: l.classId, slot: sp.level }),
+            blocked: ritualBlocked,
+          } : null}
+          onClose={onClose}
+        />
+      ) : <>
+        {!l.ritualOnly && <button className="primary" style={{ width: "100%", minHeight: 44, marginBottom: 6 }} disabled={!canCast} onClick={() => cast()}>
+          {l.resourceId ? "Наложить — особое использование" : sp.level === 0 ? "Наложить заговор" : source?.kind === "mastery" || source?.kind === "signature" ? `Наложить без ячейки · ${r.slot} ур.` : `Наложить · ${source?.kind === "pact" ? "договор" : "ячейка"} ${r.slot} ур.`}
+          {sp.conc ? " · концентрация" : ""}
+        </button>}
+        {!l.ritualOnly && (blocked || unavailable) && <div className="faint" role="status" style={{ marginBottom: 12 }}>{[blocked, unavailable].filter(Boolean).join(" ")}</div>}
+        {ritualAvailable && <>
+          <button style={{ width: "100%", minHeight: 44, marginBottom: 6 }} disabled={Boolean(ritualBlocked)} onClick={() => cast(true)}>Завершить ритуал · без ячейки</button>
+          <div className="faint" style={{ marginBottom: 12 }}>{ritualBlocked ?? `Ритуал: ${sp.cast} + 10 минут, на ${sp.level} уровне. Нажмите после полного времени накладывания; всё это время нужна концентрация.`}</div>
+        </>}
       </>}
 
       <RulesText paras={sp.desc} />

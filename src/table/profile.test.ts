@@ -1,0 +1,155 @@
+import { describe, expect, it } from "vitest";
+import { catalog } from "../data/catalog";
+import { blankCharacter, type InvItem } from "../rules/character";
+import { derive } from "../rules/derive";
+import { formatDice } from "../rules/dice";
+import { computeSpell } from "../rules/spellcalc";
+import { heroProfile } from "./profile";
+
+const item = (uid: string, baseId: string | null, magicId: string | null = null): InvItem =>
+  ({ uid, baseId, magicId, custom: null, qty: 1, equipped: true, attuned: true });
+
+describe("heroProfile v1", () => {
+  it("serializes only the selected combat fields and never aliases the save or derived sheet", () => {
+    const privateText = "Это личные данные";
+    const c = blankCharacter();
+    c.name = "  Веста  ";
+    c.player = c.notes = c.portrait = privateText;
+    c.story = { history: privateText };
+    c.log = [{ at: 1, label: privateText, text: privateText, total: 2 }];
+    c.turn = { action: privateText, reaction: privateText };
+    c.used[privateText] = 2;
+    c.inventory = [
+      { ...item("blade", "longsword"), notes: privateText, custom: { name: privateText, desc: privateText } },
+      item("private-inventory-entry", "rope-hempen-50-feet"),
+    ];
+    const sheet = derive(c);
+    const before = structuredClone(c);
+    const profile = heroProfile(c, sheet);
+    expect(profile).toMatchObject({ version: 1, characterId: c.id, name: "Веста", hp: { current: 0 } });
+    const serialized = JSON.stringify(profile);
+    expect(serialized).not.toContain(privateText);
+    expect(serialized).not.toContain("private-inventory-entry");
+    expect(JSON.parse(serialized)).toStrictEqual(profile);
+    expect(heroProfile(c)).toStrictEqual(profile);
+    profile.hp.current++;
+    profile.slots.used[0]++;
+    profile.slots.max[0]++;
+    profile.resources[0].used++;
+    expect(sheet.slots[0]).toBe(0);
+    expect(sheet.resources[0].used).toBe(0);
+    expect(c).toEqual(before);
+  });
+
+  it("follows level, equipment, checks, attacks, available actions and resource costs from the sheet", () => {
+    const c = blankCharacter();
+    c.classes[0].level = 5;
+    c.base.str = 16;
+    c.skills = ["athletics"];
+    c.hp = { current: 23, maxOverride: 25, temp: 6 };
+    c.used["second-wind"] = 1;
+    c.inventory = [
+      item("blade", "longsword", "weapon-1"),
+      { ...item("knife", "dagger"), offHand: true },
+      item("ring", null, "ring-of-protection"),
+      { ...item("bow", "longbow"), equipped: false },
+    ];
+    const sheet = derive(c);
+    const profile = heroProfile(c, sheet);
+    expect(profile).toMatchObject({
+      level: sheet.level, attacksPerAction: sheet.attacksPerAction,
+      hp: { current: 23, max: 25, temp: 6 }, ac: sheet.ac.value, speed: sheet.speed.value,
+      checks: { str: sheet.checkBonus.str.value }, saves: { con: sheet.saves.con.calc.value },
+      skills: { athletics: sheet.skills.athletics.calc.value }, initiative: sheet.initiative.value,
+    });
+    expect(profile.attacks.map((a) => a.id)).toEqual(["blade", "knife", "unarmed"]);
+    expect(profile.attacks[0]).toMatchObject({ toHit: sheet.attacks[0].toHit.value, damage: formatDice(sheet.attacks[0].damage) });
+    expect(profile.attacks[1].offHand).toBe(true);
+    expect(profile.resources.find((r) => r.id === "second-wind")).toMatchObject({ used: 1, reset: "short" });
+    expect(profile.abilities.find((a) => a.id === "second-wind#0")).toMatchObject({ economy: "bonus", cost: { res: "second-wind", n: 1 } });
+    expect(profile.abilities.some((a) => a.addsAction)).toBe(true);
+    c.classes[0].level = 1;
+    c.inventory[2].attuned = false;
+    c.exhaustion = 4;
+    const revised = heroProfile(c);
+    expect(revised.hp.current).toBe(derive(c).hpMax.value);
+    expect(revised.speed).toBeLessThan(profile.speed);
+    expect(revised.ac).toBeLessThan(profile.ac);
+    expect(revised.attacksPerAction).toBeLessThan(profile.attacksPerAction);
+    expect(revised.abilities.some((a) => a.addsAction)).toBe(false);
+    expect(c.hp.current).toBe(23);
+  });
+
+  it("keeps separate sources, pact expenditure, ritual access and spell math regardless of the local turn", () => {
+    const c = blankCharacter();
+    c.raceId = "tiefling";
+    c.base.int = 16;
+    c.classes = [
+      { classId: "wizard", subclassId: "evocation", level: 5, hpRolls: [] },
+      { classId: "warlock", subclassId: null, level: 3, hpRolls: [] },
+    ];
+    c.spells = [
+      ...["fireball", "darkness", "shield"].map((id) => ({ id, classId: "wizard", prepared: true })),
+      ...["fire-bolt", "detect-magic", "magic-missile"].map((id) => ({ id, classId: "wizard", prepared: false })),
+      { id: "darkness", classId: "warlock", prepared: false },
+    ];
+    c.turn = { action: "Атака", reaction: "Щит", outsideTurn: true };
+    c.slotsUsed = [1, 1];
+    c.pactUsed = 1;
+    c.used["infernal-hellish-rebuke"] = 1;
+    c.concentration = "darkness";
+    c.concentrationSlot = 3;
+    const sheet = derive(c);
+    const { spells, slots, pact, resources, concentration } = heroProfile(c, sheet);
+    expect(slots).toEqual({ max: sheet.slots, used: [1, 1, 0, 0, 0, 0, 0, 0, 0] });
+    expect(pact).toEqual({ level: sheet.pact!.level, max: sheet.pact!.count, used: 1 });
+    expect(concentration).toEqual({ id: "darkness", slot: 3 });
+    expect(spells.filter((s) => s.id === "darkness").map((s) => s.classId).sort()).toEqual(["race", "warlock", "wizard"]);
+    expect(spells.find((s) => s.id === "hellish-rebuke")).toMatchObject({ resourceId: "infernal-hellish-rebuke", fixedSlot: 2 });
+    expect(resources.find((r) => r.id === "infernal-hellish-rebuke")?.used).toBe(1);
+    expect(spells.find((s) => s.id === "shield")?.economy).toBe("reaction");
+    expect(spells.find((s) => s.id === "detect-magic")).toMatchObject({ ritual: true, ritualOnly: true });
+    expect(spells.some((s) => s.id === "magic-missile")).toBe(false);
+    const math = (id: string) => computeSpell(catalog.spells[id], c, sheet, { classId: "wizard" });
+    expect(spells.find((s) => s.id === "fire-bolt")?.attack).toBe(math("fire-bolt").attack!.value);
+    expect(spells.find((s) => s.id === "fireball")?.save).toEqual({ ability: "dex", dc: math("fireball").save!.dc.value });
+    c.inventory.push(item("armor", "plate-armor"));
+    expect(heroProfile(c).spells).toEqual([]);
+  });
+
+  it("distinguishes wizard mastery from a limited signature spell and handles legacy concentration", () => {
+    const c = blankCharacter();
+    c.classes = [{ classId: "wizard", subclassId: "evocation", level: 20, hpRolls: [] }];
+    c.spells = ["magic-missile", "fly"].map((id) => ({ id, classId: "wizard", prepared: id !== "fly" }));
+    c.choices["spell-mastery#1"] = ["magic-missile"];
+    c.choices["signature-spell"] = ["fly"];
+    c.used["signature-spell:fly"] = 1;
+    c.concentration = "fly";
+    const profile = heroProfile(c);
+    expect(profile.concentration?.slot).toBe(catalog.spells.fly.level);
+    expect(profile.spells.find((s) => s.id === "magic-missile")?.feature).toBe("mastery");
+    expect(profile.spells.find((s) => s.id === "fly")?.feature).toBe("signature");
+    expect(profile.resources.find((r) => r.id === "signature-spell:fly")?.used).toBe(1);
+  });
+
+  it("preserves slot costs and distinguishes unlimited uses from exhausted counters", () => {
+    const c = blankCharacter();
+    c.classes = [{ classId: "paladin", subclassId: null, level: 3, hpRolls: [] }];
+    expect(heroProfile(c).abilities.find((a) => a.id === "divine-smite#0")?.cost).toEqual({ slot: 1 });
+    c.classes = [{ classId: "barbarian", subclassId: null, level: 20, hpRolls: [] }];
+    c.used.rage = 2;
+    expect(heroProfile(c).resources.find((r) => r.id === "rage")).toMatchObject({ used: 2, unlimited: true });
+  });
+
+  it("never silently truncates oversized data, invents a fresh counter or accepts ambiguous keys", () => {
+    const c = blankCharacter();
+    expect(() => heroProfile({ ...c, name: "я".repeat(33) })).toThrow(RangeError);
+    expect(() => heroProfile({ ...c, name: "Веста\u2028Рин" })).toThrow(RangeError);
+    expect(() => heroProfile({ ...c, id: "x:__proto__" })).toThrow(RangeError);
+    expect(() => heroProfile({ ...c, slotsUsed: [1] })).toThrow(RangeError);
+    expect(() => heroProfile({ ...c, used: { "second-wind": -1 } })).toThrow(RangeError);
+    expect(() => heroProfile({ ...c, hp: { ...c.hp, temp: NaN } })).toThrow(RangeError);
+    expect(() => heroProfile({ ...c, hp: { ...c.hp, maxOverride: 10000 } })).toThrow(RangeError);
+    expect(() => heroProfile({ ...c, inventory: [item("unarmed", "dagger")] })).toThrow(RangeError);
+  });
+});

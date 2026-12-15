@@ -11,8 +11,8 @@ async function loadStore(initial: string | null = null, options: { readFails?: b
   const setItem = vi.fn((_key: string, data: string) => { if (failWrite) throw new Error("QuotaExceededError"); value = data; });
   vi.stubGlobal("window", { localStorage: { getItem, setItem } });
   vi.resetModules();
-  const { useStore } = await import("./store");
-  return { useStore, getItem, setItem, value: () => value, enableWrites: () => { failWrite = false; } };
+  const { useStore, installTableSession } = await import("./store");
+  return { useStore, installTableSession, getItem, setItem, value: () => value, enableWrites: () => { failWrite = false; } };
 }
 
 describe("store persistence boundary", () => {
@@ -66,5 +66,110 @@ describe("store persistence boundary", () => {
     expect(env.useStore.getState().storageReadBlocked).toBe(true);
     expect(env.setItem).not.toHaveBeenCalled();
     expect(env.value()).toBe("inaccessible precious data");
+  });
+});
+
+describe("table session", () => {
+  it("always reads the latest confirmed resources and keeps both snapshots separate from local data", async () => {
+    const hero = blankCharacter();
+    const initial = JSON.stringify({ state: { chars: { [hero.id]: hero } } });
+    const env = await loadStore(initial);
+    const local = env.useStore.getState().chars[hero.id];
+    const projected = { ...local, hp: { ...local.hp, current: 11 } };
+    const read = vi.fn(() => projected);
+    const change = vi.fn();
+    env.installTableSession({ id: hero.id, read, change });
+    const { update } = env.useStore.getState();
+    update(hero.id, (draft) => { draft.hp.current -= 3; draft.slotsUsed[1]++; });
+    const [before, after] = change.mock.calls[0];
+    expect(before).toEqual(projected);
+    expect(after.hp.current).toBe(8);
+    expect(after.slotsUsed[1]).toBe(1);
+    expect(before.slotsUsed[1]).toBe(0);
+    before.slotsUsed[1] = 2;
+    expect(after.slotsUsed[1]).toBe(1);
+    projected.hp.current = 6;
+    update(hero.id, (draft) => { draft.hp.current--; });
+    expect(read).toHaveBeenCalledTimes(2);
+    expect(change.mock.calls[1][0].hp.current).toBe(6);
+    expect(change.mock.calls[1][1].hp.current).toBe(5);
+    expect(before.hp.current).toBe(11);
+    expect(env.useStore.getState().chars[hero.id]).toBe(local);
+    expect(local).toEqual(hero);
+    expect(env.setItem).not.toHaveBeenCalled();
+    expect(env.value()).toBe(initial);
+  });
+
+  it("keeps other heroes local and ignores stale cleanup after a remount with the same session", async () => {
+    const hero = { ...blankCharacter(), id: "hero" };
+    const other = { ...blankCharacter(), id: "other" };
+    const env = await loadStore(JSON.stringify({ state: { chars: { hero, other } } }));
+    const session = { id: hero.id, read: () => hero, change: vi.fn() };
+    const stale = env.installTableSession(session);
+    const close = env.installTableSession(session);
+    stale();
+    const { update } = env.useStore.getState();
+    update(hero.id, (x) => { x.hp.current = 6; });
+    update(other.id, (x) => { x.name = "Друид"; });
+    expect(session.change).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(env.value()!).state.chars.hero).toEqual(hero);
+    expect(JSON.parse(env.value()!).state.chars.other.name).toBe("Друид");
+    close();
+    close();
+    update(hero.id, (x) => { x.hp.current++; });
+    expect(JSON.parse(env.value()!).state.chars.hero.hp.current).toBe(1);
+    expect(session.change).toHaveBeenCalledTimes(1);
+  });
+
+  it("blocks recursive updates during read, mutation and dispatch, even if dispatch closes the session", async () => {
+    const hero = { ...blankCharacter(), id: "hero" };
+    const env = await loadStore(JSON.stringify({ state: { chars: { hero } } }));
+    const { update } = env.useStore.getState();
+    const nested = vi.fn();
+    const recurse = () => update(hero.id, nested);
+    const change = vi.fn(() => { recurse(); close(); recurse(); });
+    const close = env.installTableSession({ id: hero.id, read: () => { recurse(); return hero; }, change });
+    update(hero.id, recurse);
+    expect(change).toHaveBeenCalledTimes(1);
+    expect(nested).not.toHaveBeenCalled();
+    expect(env.setItem).not.toHaveBeenCalled();
+    update(hero.id, nested);
+    expect(nested).toHaveBeenCalledTimes(1);
+  });
+
+  it("reports errors without falling back to local edits and allows recovery after a disconnect", async () => {
+    const hero = { ...blankCharacter(), id: "hero" };
+    const env = await loadStore(JSON.stringify({ state: { chars: { hero } } }));
+    const read = vi.fn(() => hero).mockImplementationOnce(() => { throw new Error("Связь потеряна"); });
+    const change = vi.fn().mockImplementationOnce(() => { throw new Error("Ход завершён"); });
+    env.installTableSession({ id: hero.id, read, change });
+    const attempt = () => env.useStore.getState().update(hero.id, (x) => { x.hp.temp = 3; });
+    attempt();
+    expect(env.useStore.getState().notice?.text).toContain("Связь потеряна");
+    expect(change).not.toHaveBeenCalled();
+    attempt();
+    expect(env.useStore.getState().notice?.text).toContain("Ход завершён");
+    attempt();
+    expect(change).toHaveBeenCalledTimes(2);
+    expect(change.mock.calls[1][1].hp.temp).toBe(3);
+    expect(env.useStore.getState().chars.hero).toEqual(hero);
+    expect(env.setItem).not.toHaveBeenCalled();
+  });
+
+  it("rejects the wrong character or a session replaced while editing", async () => {
+    const hero = { ...blankCharacter(), id: "hero" };
+    const env = await loadStore(JSON.stringify({ state: { chars: { hero } } }));
+    const change = vi.fn();
+    const { update } = env.useStore.getState();
+    const session = { id: hero.id, read: () => hero, change };
+    env.installTableSession({ ...session, read: () => blankCharacter() });
+    const mut = vi.fn();
+    update(hero.id, mut);
+    expect(mut).not.toHaveBeenCalled();
+    env.installTableSession(session);
+    update(hero.id, (x) => { x.id = "other"; });
+    update(hero.id, () => { env.installTableSession(session); });
+    expect(change).not.toHaveBeenCalled();
+    expect(env.setItem).not.toHaveBeenCalled();
   });
 });

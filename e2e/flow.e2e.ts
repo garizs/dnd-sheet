@@ -3,6 +3,7 @@
 import { expect, test } from "@playwright/test";
 import { closeSheet, expectNoGarbage, expectNoOverflow, tab, waitRoll, watchErrors } from "./helpers";
 import { readFileSync } from "node:fs";
+import { blankCharacter } from "../src/rules/character";
 
 test("create a Light cleric from scratch and play a round", async ({ page }) => {
   const errors = watchErrors(page);
@@ -132,7 +133,7 @@ test("create a Light cleric from scratch and play a round", async ({ page }) => 
 
   // ---- export / import ----
   await page.locator(".topbar button[aria-label='Меню']").click();
-  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: /Экспорт/ }).click()]);
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: /Сохранить героя/ }).click()]);
   const path = await download.path();
   const data = JSON.parse(readFileSync(path!, "utf8"));
   expect(data.name).toBe("Тиана");
@@ -140,9 +141,61 @@ test("create a Light cleric from scratch and play a round", async ({ page }) => 
   await closeSheet(page);
   await page.locator(".topbar button[aria-label='К списку']").click();
   await page.locator("input[type=file]").setInputFiles(path!);
+  await expect(page.getByRole("dialog")).toContainText("Тиана");
+  await page.getByRole("button", { name: "Добавить копию" }).click();
   await expect(page.locator(".topbar")).toContainText("Тиана");
   await page.locator(".topbar button[aria-label='К списку']").click();
   await expect(page.locator(".card", { hasText: "Тиана" })).toHaveCount(2);
 
   expect(errors).toEqual([]);
+});
+
+test("move only the selected character between offline devices without overwriting a namesake", async ({ page, browser }) => {
+  const hero = { ...blankCharacter(), id: "hero", name: "Сора", notes: "Личные заметки" };
+  hero.hp.current = 7;
+  const other = { ...blankCharacter(), id: "other", name: "Другой герой" };
+  await page.addInitScript(() => Object.defineProperty(navigator, "canShare", { value: () => false, configurable: true }));
+  await page.goto("/");
+  await page.evaluate(({ hero, other }) => {
+    const chars = { hero: { ...hero, seatToken: "secret" }, other };
+    localStorage.setItem("dnd-sheet-v1", JSON.stringify({ state: { chars, currentId: "hero" }, version: 0 }));
+  }, { hero, other });
+  await page.reload();
+  await page.getByRole("button", { name: "Меню" }).click();
+  await page.context().setOffline(true);
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: /Сохранить героя/ }).click(),
+  ]);
+  const path = (await download.path())!;
+  expect(JSON.parse(readFileSync(path, "utf8"))).toEqual(hero);
+
+  const destination = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  try {
+    const pc = await destination.newPage();
+    await pc.goto(page.url());
+    const original = { ...hero, notes: "Ранее сохранённый герой" };
+    await pc.evaluate((hero) => {
+      localStorage.setItem("dnd-sheet-v1", JSON.stringify({ state: { chars: { hero }, currentId: null }, version: 0 }));
+    }, original);
+    await pc.reload();
+    await expect(pc.getByRole("button", { name: /Загрузить героя/ })).toBeVisible();
+    await destination.setOffline(true);
+    const read = () => pc.evaluate(() => JSON.parse(localStorage.getItem("dnd-sheet-v1")!).state);
+    const input = pc.locator("input[type=file]");
+    await input.setInputFiles(path);
+    await expect(pc.getByRole("dialog")).toContainText("Сора");
+    await pc.getByRole("button", { name: "Отмена" }).click();
+    expect((await read()).chars).toEqual({ hero: original });
+    await input.setInputFiles(path);
+    await pc.getByRole("button", { name: "Добавить копию" }).click();
+    await expect(pc.locator(".topbar")).toContainText("Сора");
+    const result = await read();
+    expect(Object.keys(result.chars)).toHaveLength(2);
+    expect(result.chars.hero).toEqual(original);
+    expect(result.currentId).not.toBe(hero.id);
+    expect(result.chars[result.currentId]).toMatchObject({ notes: hero.notes, hp: hero.hp });
+  } finally {
+    await destination.close();
+  }
 });

@@ -82,6 +82,25 @@ const browserStorage = {
 };
 const loaded = readSavedState(browserStorage);
 
+interface TableSession {
+  id: string;
+  read: () => Character;
+  change: (before: Character, after: Character) => void;
+}
+
+// Session callbacks and server snapshots never enter the persistent Zustand state.
+let tableSession: TableSession | undefined;
+const updatingAtTable = new Set<string>();
+
+export function installTableSession(session: TableSession): () => void {
+  // Each mount owns its registration, even if React remounts with the same callbacks.
+  const installed = { ...session };
+  tableSession = installed;
+  return () => {
+    if (tableSession === installed) tableSession = undefined;
+  };
+}
+
 export const useStore = create<State>()((set, get) => ({
   notice: null,
   notify: (n) => set({ notice: { ...n, id: newId() } }),
@@ -118,6 +137,25 @@ export const useStore = create<State>()((set, get) => ({
   },
   select: (id) => set({ currentId: id }),
   update: (id, mut) => {
+    if (updatingAtTable.has(id)) return;
+    const session = tableSession;
+    if (session?.id === id) {
+      updatingAtTable.add(id);
+      try {
+        const before = structuredClone(session.read());
+        if (before.id !== id) throw new Error("За столом выбран другой герой.");
+        const after = structuredClone(before);
+        mut(after);
+        if (after.id !== id || tableSession !== session) throw new Error("Привязка героя к столу изменилась.");
+        session.change(before, after);
+      } catch (error) {
+        const reason = error instanceof Error ? error.message : typeof error === "string" ? error : "";
+        get().notify({ text: `Не удалось передать изменение за стол. ${reason}`.trim() });
+      } finally {
+        updatingAtTable.delete(id);
+      }
+      return;
+    }
     const cur = get().chars[id];
     if (!cur) return;
     const next = structuredClone(cur);

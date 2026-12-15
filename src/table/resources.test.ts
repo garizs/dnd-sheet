@@ -1,0 +1,155 @@
+import { describe, expect, it } from "vitest";
+import { blankCharacter, type Character } from "../rules/character";
+import { derive } from "../rules/derive";
+import { bonusSpellBlocked } from "../rules/spellcasting";
+import { economyBlocked } from "../rules/turn";
+import { backupJson, parseCharacterImport } from "../state/saves";
+import { heroProfile } from "./profile";
+import { projectResources, type ConfirmedResources } from "./resources";
+
+function snapshot(c: Character): ConfirmedResources {
+  const { characterId, hp, slots, pact, resources, concentration } = heroProfile(c);
+  return {
+    characterId, pact, resources, concentration, self: "my-seat", turn: "my-seat",
+    token: {
+      kind: "hero", id: "my-seat", health: hp,
+      slots: { levels: slots.max.flatMap((max, i) => max ? [{ level: i + 1, max, current: max - slots.used[i] }] : []) },
+      actions: { action: null, bonus: false, reaction: false, prone: false },
+    },
+  };
+}
+
+function caster() {
+  const c = blankCharacter();
+  c.classes = [
+    { classId: "wizard", subclassId: "evocation", level: 5, hpRolls: [] },
+    { classId: "warlock", subclassId: "fiend", level: 3, hpRolls: [] },
+  ];
+  c.spells = [{ id: "darkness", classId: "warlock", prepared: true }];
+  c.hp.current = 15;
+  c.slotsUsed[0] = 1;
+  c.used = { "arcane-recovery": 1, "legacy-counter": 7 };
+  c.notes = "Заметка на телефоне";
+  c.conditions = ["poisoned"];
+  c.turn = { action: "Атака", attacks: 2, extraActions: 1, pool: { left: 1, label: "Было" }, once: { old: 1 } };
+  return c;
+}
+
+describe("projectResources", () => {
+  it("projects confirmed counters into a detached portable save, indexed by slot level", () => {
+    const local = caster();
+    const state = snapshot(local);
+    Object.assign(state.token.health!, { current: 9, temp: 4 });
+    state.token.slots!.levels[0].current = 0;
+    state.token.slots!.levels[2].current--;
+    state.token.slots!.levels.reverse();
+    state.pact!.used = 1;
+    state.resources.find((r) => r.id === "arcane-recovery")!.used = 0;
+    state.concentration = { id: "darkness", slot: 3 };
+    state.token.actions = { action: "dash", bonus: true, reaction: false, prone: true };
+    state.turnSpells = [{ economy: "bonus", level: 1 }];
+    Object.assign(state.token, { movement: { speed: 30, spent: 20 } });
+    const before = structuredClone({ local, state });
+    const projected = projectResources(local, state);
+    expect(projected.hp).toEqual({ current: 9, temp: 4, maxOverride: null });
+    expect(projected.slotsUsed).toEqual([derive(local).slots[0], 0, 1, 0, 0, 0, 0, 0, 0]);
+    expect(projected.pactUsed).toBe(1);
+    expect(projected.used).toMatchObject({ "arcane-recovery": 0, "legacy-counter": 7 });
+    expect(projected.conditions).toEqual(["poisoned", "prone"]);
+    expect(projected.concentration).toBe("darkness");
+    expect(projected.concentrationSlot).toBe(3);
+    expect(projected.turn).toEqual({
+      action: "Рывок", bonus: "Бонусное", reaction: null, outsideTurn: false, spells: state.turnSpells,
+    });
+    expect(bonusSpellBlocked(projected.turn!, "action", 1)).toBeTruthy();
+    expect(projectResources(projected, state)).toEqual(projected);
+
+    const backup = backupJson({ [projected.id]: projected }, []);
+    expect(backup).not.toContain("my-seat");
+    expect(backup).not.toContain("movement");
+    expect(parseCharacterImport(backup)).toEqual({ characters: [projected], quarantined: [] });
+    expect(parseCharacterImport(JSON.stringify(projected)).characters).toEqual([projected]);
+    projected.classes[0].level++;
+    projected.turn!.spells![0].level++;
+    projected.hp.current++;
+    expect({ local, state }).toEqual(before);
+  });
+
+  it("follows reactions on another turn and clears stale local actions, prone and concentration", () => {
+    const local = caster();
+    local.conditions.push("prone");
+    local.concentration = "darkness";
+    local.concentrationSlot = 3;
+    const state = snapshot(local);
+    state.turn = "someone-else";
+    state.concentration = null;
+    state.token.actions!.action = "disengage";
+    const other = projectResources(local, state);
+    expect(other.turn).toMatchObject({ outsideTurn: true, action: "Отход" });
+    expect(economyBlocked(other.turn!, "bonus")).toBeTruthy();
+    expect(economyBlocked(other.turn!, "reaction")).toBeNull();
+    state.token.actions!.reaction = true;
+    expect(economyBlocked(projectResources(local, state).turn!, "reaction")).toBeTruthy();
+    state.turn = state.self;
+    delete state.token.actions;
+    const fresh = projectResources(other, state);
+    expect(fresh.turn).toEqual({ action: null, bonus: null, reaction: null, outsideTurn: false, spells: [] });
+    expect(fresh.conditions).toEqual(["poisoned"]);
+    expect(fresh.concentration).toBeNull();
+    expect(fresh).not.toHaveProperty("concentrationSlot");
+    state.turn = null;
+    expect(projectResources(local, state)).not.toHaveProperty("turn");
+  });
+
+  it("retains natural HP growth and applies a GM maximum exactly once even under exhaustion", () => {
+    const local = blankCharacter();
+    local.exhaustion = 4;
+    local.deathSaves = { ok: 1, fail: 2 };
+    const state = snapshot(local);
+    const natural = state.token.health!.max;
+    state.token.health!.max = natural + 3;
+    state.token.health!.current = 1;
+    const healed = projectResources(local, state);
+    expect(derive(healed).hpMax.value).toBe(natural + 3);
+    expect(healed.deathSaves).toEqual({ ok: 0, fail: 0 });
+    state.token.health!.max = natural;
+    const restored = projectResources(healed, state);
+    expect(restored.hp.maxOverride).toBeNull();
+    restored.classes[0].level++;
+    expect(derive(restored).hpMax.value).toBeGreaterThan(natural);
+  });
+
+  it("refuses a stale profile when a local level change would create unconfirmed slots", () => {
+    const local = caster();
+    const state = snapshot(local);
+    local.classes[0].level++;
+    expect(() => projectResources(local, state)).toThrow(/Лимиты/);
+  });
+
+  it.each<[string, (s: ConfirmedResources) => void]>([
+    ["another character", (s) => { s.characterId = "other"; }],
+    ["another seat", (s) => { s.self = "other"; }],
+    ["monster", (s) => { s.token.kind = "mob"; }],
+    ["missing health", (s) => { delete s.token.health; }],
+    ["negative temp HP", (s) => { s.token.health!.temp = -1; }],
+    ["HP above the maximum", (s) => { s.token.health!.current = s.token.health!.max + 1; }],
+    ["missing slots", (s) => { delete s.token.slots; }],
+    ["missing level", (s) => { s.token.slots!.levels.pop(); }],
+    ["duplicate level", (s) => { s.token.slots!.levels.push(s.token.slots!.levels[0]); }],
+    ["fractional spell use", (s) => { s.token.slots!.levels[0].current = 0.5; }],
+    ["missing pact", (s) => { s.pact = null; }],
+    ["overspent pact", (s) => { s.pact!.used = s.pact!.max + 1; }],
+    ["missing counter", (s) => { s.resources.pop(); }],
+    ["duplicate counter", (s) => { s.resources.push(s.resources[0]); }],
+    ["invalid counter", (s) => { s.resources[0].id = "__proto__"; }],
+    ["invalid concentration", (s) => { s.concentration = { id: "darkness", slot: 0 }; }],
+    ["invalid turn", (s) => { s.turnSpells = [{ economy: "action", level: NaN }]; }],
+  ])("rejects %s without mutating the local save", (_, invalidate) => {
+    const local = caster();
+    const state = snapshot(local);
+    const before = structuredClone(local);
+    invalidate(state);
+    expect(() => projectResources(local, state)).toThrow();
+    expect(local).toEqual(before);
+  });
+});

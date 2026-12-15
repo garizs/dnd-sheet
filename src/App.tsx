@@ -1,5 +1,5 @@
 import { damageColor } from "./ui/DamageType";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useCurrent, useStore } from "./state/store";
 import { derive } from "./rules/derive";
 import { catalog } from "./data/catalog";
@@ -21,6 +21,8 @@ import { LevelUp } from "./ui/LevelUp";
 import { IconUser, IconSwords, IconSparkles, IconBackpack, IconMedal, IconBook, type Icon } from "@tabler/icons-react";
 import { backupJson } from "./state/saves";
 import { exportFile } from "./state/download";
+import { useTable } from "./table/bridge";
+import { LoadHero, SaveHero } from "./table/PortableHero";
 
 type Tab = "main" | "combat" | "magic" | "items" | "features" | "lore";
 const TABS: { id: Tab; label: string; ic: Icon }[] = [
@@ -44,10 +46,11 @@ export function classLine(c: Character) {
 
 export default function App() {
   const c = useCurrent();
+  const [combatId, setCombatId] = useState<string | null>(null);
   return (
     <div className="app">
       <StorageWarning />
-      {c ? <CharacterView c={c} /> : <CharacterList />}
+      {c ? <CharacterView key={c.id} local={c} initialTab={combatId === c.id ? "combat" : "main"} /> : <CharacterList onPick={setCombatId} />}
       <RollToast />
       <NoticeToast />
     </div>
@@ -100,26 +103,13 @@ function NoticeToast() {
   );
 }
 
-function CharacterList() {
+function CharacterList({ onPick }: { onPick: (combatId: string | null) => void }) {
+  const table = useTable();
   const chars = useStore((s) => s.chars);
   const create = useStore((s) => s.createCharacter);
   const select = useStore((s) => s.select);
-  const importFile = useStore((s) => s.importFile);
   const quarantined = useStore((s) => s.quarantined);
-  const notify = useStore((s) => s.notify);
-  const fileRef = useRef<HTMLInputElement>(null);
-  const [error, setError] = useState<string | null>(null);
   const list = Object.values(chars).sort((a, b) => b.updatedAt - a.updatedAt);
-
-  const onImport = async (f: File) => {
-    try {
-      const result = importFile(await f.text());
-      setError(null);
-      notify({ text: `Импортировано героев: ${result.imported}.${result.isolated ? ` Повреждённых записей отдельно: ${result.isolated}. Исходники доступны в списке персонажей.` : ""}` });
-    } catch (e) {
-      setError(`Импорт не выполнен. ${(e as Error).message}`);
-    }
-  };
 
   return (
     <>
@@ -133,22 +123,33 @@ function CharacterList() {
             <div>Расы, классы, заклинания и снаряжение уже внутри. Числа считаются сами.</div>
           </div>
         )}
-        {list.map((ch) => (
-          <button key={ch.id} className="card row" style={{ textAlign: "left", gap: 12 }} onClick={() => select(ch.id)}>
-            <Avatar c={ch} size={48} />
-            <span className="grow" style={{ minWidth: 0 }}>
-              <b>{ch.name || "Без имени"}</b>
-              <div className="muted" style={{ fontSize: 13 }}>
-                {ch.created === false ? "Создание не закончено — продолжить" : [catalog.races[ch.raceId]?.name, classLine(ch), `ур. ${totalLevel(ch)}`].filter(Boolean).join(" · ")}
-              </div>
-            </span>
-          </button>
-        ))}
+        {list.map((ch) => {
+          const pick = (combat = false) => {
+            onPick(combat ? ch.id : null);
+            select(ch.id);
+          };
+          const card = (
+            <button key={ch.id} className="card row" style={{ textAlign: "left", gap: 12, minWidth: 0, width: "100%" }} onClick={() => pick()}>
+              <Avatar c={ch} size={48} />
+              <span className="grow" style={{ minWidth: 0 }}>
+                <b>{ch.name || "Без имени"}</b>
+                <div className="muted" style={{ fontSize: 13 }}>
+                  {ch.created === false ? "Создание не закончено — продолжить" : [catalog.races[ch.raceId]?.name, classLine(ch), `ур. ${totalLevel(ch)}`].filter(Boolean).join(" · ")}
+                </div>
+              </span>
+            </button>
+          );
+          if (!table || ch.created === false) return card;
+          return (
+            <div key={ch.id} className="row">
+              {card}
+              <button style={{ minHeight: 44, flex: "none" }} aria-label={`За стол · ${ch.name || "Без имени"}`} onClick={() => pick(true)}>За стол</button>
+            </div>
+          );
+        })}
         <button className="primary" onClick={() => create()}>+ Новый персонаж</button>
-        <button onClick={() => fileRef.current?.click()}>Импорт героя или резервной копии</button>
+        <LoadHero />
         <button onClick={exportBackup}>⇩ Резервная копия всех героев</button>
-        <input ref={fileRef} type="file" accept="application/json,text/plain,.json" hidden onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; if (file) void onImport(file); }} />
-        {error && <div className="bad-box" role="alert">{error}</div>}
         {quarantined.length > 0 && (
           <div className="bad-box" style={{ overflowWrap: "anywhere" }}>
             <b>Нужна проверка: {quarantined.length}</b>
@@ -163,7 +164,7 @@ function CharacterList() {
           </div>
         )}
         <div className="faint" style={{ textAlign: "center" }}>
-          Данные хранятся только на этом устройстве. Скачивайте резервную копию для сохранности и переноса на телефон. При импорте герои добавляются, существующие не заменяются.
+          {table ? "Листы героев хранятся на этом устройстве. При подключении стол получает игровой профиль выбранного героя." : "Данные хранятся только на этом устройстве."} Скачивайте резервную копию для сохранности и переноса на телефон. При импорте герои добавляются, существующие не заменяются.
         </div>
         <div className="faint" style={{ textAlign: "center", fontSize: 11 }}>
           Включает материалы System Reference Document 5.1 («SRD 5.1») от Wizards of the Coast LLC, доступного по лицензии Creative Commons Attribution 4.0
@@ -175,8 +176,11 @@ function CharacterList() {
   );
 }
 
-function CharacterView({ c }: { c: Character }) {
-  const [tab, setTab] = useState<Tab>("main");
+function CharacterView({ local, initialTab }: { local: Character; initialTab: Tab }) {
+  const table = useTable();
+  const project = table?.project;
+  const c = useMemo(() => project?.(local) ?? local, [project, local]);
+  const [tab, setTab] = useState<Tab>(initialTab);
   const [levelUp, setLevelUp] = useState(false);
   const [menu, setMenu] = useState(false);
   const [edit, setEdit] = useState<false | true | "new">(false);
@@ -186,6 +190,7 @@ function CharacterView({ c }: { c: Character }) {
   const mode = useStore((s) => s.rollMode);
   const setMode = useStore((s) => s.setRollMode);
   const sheet = useMemo(() => derive(c), [c]);
+  const enter = () => tab === "combat" ? window.scrollTo(0, 0) : setTab("combat");
 
   useEffect(() => { window.scrollTo(0, 0); }, [tab, edit, c.id]);
   if (c.created === false && !edit)
@@ -197,13 +202,18 @@ function CharacterView({ c }: { c: Character }) {
         onAdvanced={() => { update(c.id, (x) => (x.created = true)); setEdit("new"); }}
       />
     );
-  if (edit) return <Editor c={c} fresh={edit === "new"} onDone={() => setEdit(false)} />;
+  if (edit) return <Editor c={local} fresh={edit === "new"} onDone={() => setEdit(false)} />;
 
   return (
     <>
       <div className="topbar">
         <button className="ghost small" onClick={() => select(null)} aria-label="К списку">‹</button>
-        <Avatar c={c} size={34} />
+        {table ? (
+          <button className="ghost small" aria-label="Открыть стол" style={{ display: "grid", justifyItems: "center", minWidth: 44, fontSize: 12, padding: 0 }} onClick={enter}>
+            <Avatar c={c} size={24} />
+            Стол
+          </button>
+        ) : <Avatar c={c} size={34} />}
         <div className="title">
           <b>{c.name || "Без имени"}</b>
           <span>{[catalog.races[c.raceId]?.name, classLine(c)].filter(Boolean).join(" · ")}</span>
@@ -219,6 +229,7 @@ function CharacterView({ c }: { c: Character }) {
         <button className="ghost small" onClick={() => setMenu(true)} aria-label="Меню">⋮</button>
       </div>
       <div className="content">
+        {table?.Invitation && <table.Invitation c={c} sheet={sheet} inCombat={tab === "combat"} enter={enter} />}
         {tab === "main" && <MainTab c={c} sheet={sheet} />}
         {tab === "combat" && <CombatTab c={c} sheet={sheet} />}
         {tab === "magic" && <MagicTab c={c} sheet={sheet} />}
@@ -236,7 +247,7 @@ function CharacterView({ c }: { c: Character }) {
           ))}
         </div>
       </nav>
-      {levelUp && <LevelUp c={c} before={sheet} onClose={() => setLevelUp(false)} />}
+      {levelUp && <LevelUp c={local} before={c === local ? sheet : derive(local)} onClose={() => setLevelUp(false)} />}
       <CharacterMenu c={c} open={menu} onLevel={() => { setMenu(false); setLevelUp(true); }} onClose={() => setMenu(false)} onEdit={() => { setMenu(false); setEdit(true); }} />
       <DiceTray open={diceOpen} onClose={() => setDiceOpen(false)} />
     </>
@@ -248,13 +259,12 @@ function CharacterMenu({ c, open, onClose, onEdit, onLevel }: { onLevel: () => v
   const duplicate = useStore((s) => s.duplicate);
   const select = useStore((s) => s.select);
   const [confirm, setConfirm] = useState(false);
-  const exportJson = () => void exportFile(JSON.stringify(c, null, 2), `${c.name || "персонаж"}.json`);
   return (
     <Modal open={open} onClose={() => { setConfirm(false); onClose(); }} title="Персонаж">
       <div className="list">
         {totalLevel(c) < 20 && <button className="li tap ghost" onClick={onLevel}>↑ Повысить уровень</button>}
         <button className="li tap ghost" onClick={onEdit}>✎ Редактировать: раса, классы, характеристики, уровень</button>
-        <button className="li tap ghost" onClick={exportJson}>⇩ Экспорт в файл</button>
+        <SaveHero c={c} />
         <button className="li tap ghost" onClick={exportBackup}>⇩ Резервная копия всех героев</button>
         <button className="li tap ghost" onClick={() => { select(duplicate(c.id)); onClose(); }}>⧉ Создать копию</button>
         {!confirm ? (

@@ -7,7 +7,9 @@ import { actCards, spellEconomy, type ActCard, type Economy, type OnHit } from "
 import { ACTS } from "../../data/acts";
 import { ATTACK_ACTION, attackStep, markOnce, newTurn, spendEconomy, spentLabel, turnMut, turnOf, usedThisTurn, type Turn } from "../../rules/turn";
 import { ActRow, blocked, costText, EcoBadge, spendCost } from "../Acts";
-import { listedSpells, spellListKey, SpellCard, type ListedSpell } from "./MagicTab";
+import { listedSpells, spellListKey, type ListedSpell } from "../../rules/listedSpells";
+import { SpellCard } from "./MagicTab";
+import { useTable } from "../../table/bridge";
 import { catalog, conditionById, damageTypeById } from "../../data/catalog";
 import { add, dice, flat, formatDice, formatMod, parseDice } from "../../rules/dice";
 import { useStore } from "../../state/store";
@@ -18,6 +20,7 @@ import { undoChanges } from "../../rules/undo";
 import "./CombatTab.css";
 
 export function CombatTab({ c, sheet }: { c: Character; sheet: Sheet }) {
+  const table = useTable();
   const update = useStore((s) => s.update);
   const upd = (f: (x: Character) => void) => update(c.id, f);
   const { setExplain, node } = useExplain();
@@ -163,6 +166,7 @@ export function CombatTab({ c, sheet }: { c: Character; sheet: Sheet }) {
 
   return (
     <>
+      {table && <table.Combat c={c} sheet={sheet} />}
       <nav className="combat-shortcuts" aria-label="Быстрый доступ в бою">
         <button className="small" onClick={() => document.getElementById("combat-attacks")?.scrollIntoView({ behavior: "smooth", block: "start" })}>Атаки</button>
         <button className="small" onClick={() => document.querySelector("[data-eco='bonus'], [data-eco='action']")?.scrollIntoView({ behavior: "smooth", block: "start" })}>Умения</button>
@@ -235,7 +239,7 @@ export function CombatTab({ c, sheet }: { c: Character; sheet: Sheet }) {
         <Tile label="Вдохновение" value={c.inspiration ? "★" : "☆"} onTap={() => upd((x) => (x.inspiration = !x.inspiration))} />
       </div>
 
-      <TurnStrip c={c} turn={turn} perAction={sheet.attacksPerAction} />
+      {table?.Turn ? <table.Turn c={c} sheet={sheet} /> : <TurnStrip c={c} turn={turn} perAction={sheet.attacksPerAction} />}
 
       <div className="card" id="combat-attacks">
         <div className="head">

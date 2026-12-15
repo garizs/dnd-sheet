@@ -1,0 +1,123 @@
+import { useRef, useState } from "react";
+import { totalLevel, type Character } from "../rules/character";
+import { exportFile } from "../state/download";
+import { parseCharacterImport, type CharacterImport } from "../state/saves";
+import { useStore } from "../state/store";
+import { Sheet as Modal } from "../ui/common";
+
+function pick<T extends object, K extends keyof T>(value: T, ...keys: K[]): Pick<T, K> {
+  return Object.fromEntries(keys.map((key) => [key, value[key]])) as Pick<T, K>;
+}
+
+/** The existing single-character format. Keep device and table metadata out of the file. */
+function heroJson(c: Character) {
+  const turn = c.turn;
+  const hero: Character = {
+    ...pick(c, "v", "id", "name", "player", "createdAt", "updatedAt", "created", "portrait",
+      "raceId", "subraceId", "backgroundId", "customBackground", "alignment", "base", "raceBonusChoice",
+      "classes", "hpMethod", "asi", "skills", "expertise", "extraProfs", "languages", "choices", "spells",
+      "inventory", "money", "hitDiceUsed", "slotsUsed", "pactUsed", "used", "conditions", "exhaustion",
+      "concentration", "concentrationSlot", "inspiration", "toggles", "notes", "log", "appearance", "story"),
+    hp: pick(c.hp, "current", "temp", "maxOverride"),
+    deathSaves: pick(c.deathSaves, "ok", "fail", "stable"),
+    turn: turn && {
+      ...pick(turn, "action", "bonus", "reaction", "attacks", "extraActions", "outsideTurn", "once"),
+      pool: turn.pool && pick(turn.pool, "left", "label", "kind"),
+      spells: turn.spells?.map((s) => pick(s, "economy", "level")),
+    },
+  };
+  const text = JSON.stringify(hero, null, 2);
+  parseCharacterImport(text); // Check the actual file is readable before handing it to the OS.
+  return text;
+}
+
+export function SaveHero({ c }: { c: Character }) {
+  const notify = useStore((s) => s.notify);
+  const save = async () => {
+    try {
+      await exportFile(heroJson(c), `${c.name || "персонаж"}.json`);
+    } catch (e) {
+      notify({ text: `Не удалось сохранить героя. ${(e as Error).message}` });
+    }
+  };
+  return (
+    <button className="li tap ghost" onClick={save} style={{ textAlign: "left" }}>
+      <span aria-hidden>⇩</span>
+      <span>Сохранить героя<br /><span className="faint">Экспорт в файл JSON вместе с заметками и портретом</span></span>
+    </button>
+  );
+}
+
+export function LoadHero() {
+  const fileRef = useRef<HTMLInputElement>(null);
+  const importFile = useStore((s) => s.importFile);
+  const notify = useStore((s) => s.notify);
+  const [reading, setReading] = useState(false);
+  const [preview, setPreview] = useState<(CharacterImport & { text: string }) | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const read = async (file: File) => {
+    setError(null);
+    setReading(true);
+    try {
+      const text = await file.text();
+      const parsed = parseCharacterImport(text);
+      if (!parsed.characters.length && !parsed.quarantined.length) throw new Error("В файле нет героев.");
+      setPreview({ ...parsed, text });
+    } catch (e) {
+      setError(`Импорт не выполнен. ${(e as Error).message}`);
+    } finally {
+      setReading(false);
+    }
+  };
+  const confirm = () => {
+    if (!preview) return;
+    setPreview(null);
+    try {
+      const result = importFile(preview.text);
+      notify({ text: `Импортировано героев: ${result.imported}.${result.isolated ? ` Повреждённых записей отдельно: ${result.isolated}. Исходники доступны в списке персонажей.` : ""}` });
+    } catch (e) {
+      setError(`Импорт не выполнен. ${(e as Error).message}`);
+    }
+  };
+
+  return (
+    <>
+      <button disabled={reading} onClick={() => fileRef.current?.click()}>
+        {reading ? "Проверяем файл…" : "Загрузить героя"}<br />
+        <span className="faint">Файл JSON героя или резервная копия</span>
+      </button>
+      <input ref={fileRef} type="file" accept="application/json,text/plain,.json" hidden onChange={(e) => {
+        const file = e.target.files?.[0];
+        e.target.value = "";
+        if (file) void read(file);
+      }} />
+      {error && <div className="bad-box" role="alert">{error}</div>}
+      {preview && (
+        <Modal open title="Загрузка из файла" onClose={() => setPreview(null)}>
+          <p>Импорт добавит копии. Существующие герои останутся без изменений.</p>
+          <div className="list" style={{ overflowWrap: "anywhere" }}>
+            {preview.characters.map((hero, i) => (
+              <div key={i} className="li">
+                <b className="grow">{hero.name || "Без имени"}</b>
+                <span>Ур. {totalLevel(hero)} · Хиты {hero.hp.current}</span>
+              </div>
+            ))}
+          </div>
+          {preview.quarantined.length > 0 && (
+            <div className="bad-box" style={{ overflowWrap: "anywhere" }}>
+              Сохраним отдельно для проверки
+              {preview.quarantined.map((q) => <div key={q.id}>{q.name} · {q.reason}</div>)}
+            </div>
+          )}
+          <div className="row wrap" style={{ marginTop: 12 }}>
+            <button onClick={() => setPreview(null)}>Отмена</button>
+            <button className="primary grow" onClick={confirm}>
+              {!preview.characters.length ? "Сохранить для проверки" : preview.characters.length === 1 ? "Добавить копию" : "Добавить копии"}
+            </button>
+          </div>
+        </Modal>
+      )}
+    </>
+  );
+}
