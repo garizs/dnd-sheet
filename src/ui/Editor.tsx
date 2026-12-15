@@ -1,5 +1,8 @@
+import { abilityImprovements, cannotAddClass } from "../rules/levelUp";
+import { BackgroundActions } from "./CustomBackground";
+import { backgroundOf, customOf } from "../rules/background";
 import { useMemo, useState } from "react";
-import { POINT_BUY_BUDGET, POINT_BUY_COST, STANDARD_ARRAY, totalLevel, type AsiChoice, type Character } from "../rules/character";
+import { STANDARD_ARRAY, totalLevel, type AsiChoice, type Character } from "../rules/character";
 import { derive, mod } from "../rules/derive";
 import { defaultSubrace, staleChoices, staleOwners } from "../rules/choices";
 import { ABILITIES, type Ability } from "../rules/types";
@@ -8,10 +11,11 @@ import { formatMod, rollDie } from "../rules/dice";
 import { useStore } from "../state/store";
 import { Counter, RulesText } from "./common";
 import { bookLabel } from "./tabs/FeaturesTab";
+import { PointBuy, useAbilityMethod } from "./PointBuy";
+import { pointBuyState, type AbilityMethod as Method } from "../rules/pointbuy";
 
 const FULL: Record<Ability, string> = { str: "Сила", dex: "Ловкость", con: "Телосложение", int: "Интеллект", wis: "Мудрость", cha: "Харизма" };
 const SHORT: Record<Ability, string> = { str: "СИЛ", dex: "ЛОВ", con: "ТЕЛ", int: "ИНТ", wis: "МДР", cha: "ХАР" };
-type Method = "standard" | "pointbuy" | "roll" | "manual";
 
 /** class level at which the subclass is chosen (first level that lists a subclass feature) */
 export function subclassLevel(classId: string): number {
@@ -29,6 +33,7 @@ export function Editor({ c, fresh = false, onDone }: { c: Character; fresh?: boo
   const [start] = useState(() => ({ max: sheet.hpMax.value }));
   // Both «Готово» buttons: HP and spent resources follow the new numbers
   const finish = () => {
+    if (pointBuyInvalid) return;
     const max = sheet.hpMax.value;
     // picks of a race / subrace / class / feat the character no longer has: remove, with an undo
     const stale = staleChoices(c, sheet);
@@ -51,14 +56,14 @@ export function Editor({ c, fresh = false, onDone }: { c: Character; fresh?: boo
       });
     onDone();
   };
-  const [method, setMethod] = useState<Method>("standard");
+  const { method, changeMethod: setMethod } = useAbilityMethod(c, upd);
+  const pointBuyInvalid = method === "pointbuy" && !pointBuyState(c.base).valid;
   const [rolled, setRolled] = useState<{ sets: number[][]; values: number[] } | null>(null);
   const race = catalog.races[c.raceId];
   const level = totalLevel(c);
 
   const usedStd = (a: Ability) => ABILITIES.filter((b) => b !== a).map((b) => c.base[b]);
   const stdOk = [...ABILITIES.map((a) => c.base[a])].sort((x, y) => y - x).join() === STANDARD_ARRAY.join();
-  const pointsUsed = ABILITIES.reduce((s, a) => s + (POINT_BUY_COST[c.base[a]] ?? 99), 0);
 
   const rollStats = () => {
     // PHB: roll four d6, drop the lowest, six times
@@ -67,20 +72,11 @@ export function Editor({ c, fresh = false, onDone }: { c: Character; fresh?: boo
     setRolled({ sets, values });
   };
 
-  const canMulticlass = (classId: string) => {
-    // PHB: you must meet the prerequisites of your current class and the new one
-    const check = (id: string) => {
-      const reqs = catalog.classes[id].multiclass;
-      const any = reqs.some((r) => r.any);
-      const ok = (r: (typeof reqs)[number]) => sheet.scores[r.ability].value >= r.min;
-      return any ? reqs.some(ok) : reqs.every(ok);
-    };
-    return [...c.classes.map((e) => e.classId), classId].every(check);
-  };
+  const canMulticlass = (classId: string) => !cannotAddClass(c, sheet, classId);
 
   // skills
   const first = catalog.classes[c.classes[0]?.classId];
-  const bg = c.backgroundId ? catalog.backgrounds[c.backgroundId] : null;
+  const bg = backgroundOf(c);
   const fixedSkills = new Set(
     [...(bg?.profs ?? []), ...(race?.profs ?? []), ...sheet.traits.flatMap((t) => t.profs)].filter((p) => p.startsWith("skill-")).map((p) => p.slice(6)),
   );
@@ -88,8 +84,7 @@ export function Editor({ c, fresh = false, onDone }: { c: Character; fresh?: boo
     (first?.skillChoice?.n ?? 0) +
     (race?.profChoice ? race.profChoice.n : 0) +
     c.classes.slice(1).reduce((s, e) => s + (catalog.classes[e.classId]?.multiSkill ?? 0), 0) +
-    (c.classes.some((e) => e.subclassId === "lore" && e.level >= 3) ? 3 : 0) +
-    (c.backgroundId === null ? 2 : 0);
+    (bg ? 0 : 2);
   const toggleSkill = (id: string) =>
     upd((x) => {
       x.skills = x.skills.includes(id) ? x.skills.filter((s) => s !== id) : [...x.skills, id];
@@ -97,23 +92,16 @@ export function Editor({ c, fresh = false, onDone }: { c: Character; fresh?: boo
     });
 
   // languages
-  const raceLangs = new Set(race?.languages ?? []);
-  const langBudget = (race?.languageChoice?.n ?? 0) + (c.subraceId ? catalog.subraces[c.subraceId]?.languageChoice?.n ?? 0 : 0) + (bg?.languageChoice?.n ?? 0) + (sheet.traits.some((t) => t.id === "extra-language") ? 1 : 0) + (c.backgroundId === null ? 2 : 0);
+  const raceLangs = new Set([...(race?.languages ?? []), ...(customOf(c)?.languages ?? [])]);
+  const langBudget = (race?.languageChoice?.n ?? 0) + (c.subraceId ? catalog.subraces[c.subraceId]?.languageChoice?.n ?? 0 : 0) + (bg?.languageChoice?.n ?? 0) + (sheet.traits.some((t) => t.id === "extra-language") ? 1 : 0) + (bg ? 0 : 2);
 
-  // ASI slots reached
-  const asiSlots: { key: string; label: string }[] = [];
-  for (const e of c.classes) {
-    const cls = catalog.classes[e.classId];
-    for (const lv of cls.levels) {
-      if (lv.level <= e.level && lv.features.some((f) => f.includes("ability-score-improvement"))) asiSlots.push({ key: `${e.classId}:${lv.level}`, label: `${cls.name}, ${lv.level} уровень` });
-    }
-  }
+  const asiSlots = abilityImprovements(c);
 
   return (
     <>
       <div className="topbar">
         <div className="title"><b>Редактор</b><span>{c.name}</span></div>
-        <button className="primary small" onClick={finish}>Готово</button>
+        <button className="primary small" onClick={finish} disabled={pointBuyInvalid}>Готово</button>
       </div>
       <div className="content">
         <div className="card">
@@ -229,9 +217,9 @@ export function Editor({ c, fresh = false, onDone }: { c: Character; fresh?: boo
 
         <div className="card">
           <div className="head"><h2>Характеристики</h2></div>
-          <div className="seg" style={{ marginBottom: 8, flexWrap: "wrap" }}>
+          <div className="ability-methods" aria-label="Способ определения характеристик">
             {(["standard", "pointbuy", "roll", "manual"] as Method[]).map((m) => (
-              <button key={m} className={method === m ? "on" : ""} onClick={() => setMethod(m)}>
+              <button key={m} className={method === m ? "on" : ""} aria-pressed={method === m} onClick={() => setMethod(m)}>
                 {{ standard: "Стандарт", pointbuy: "Покупка", roll: "Бросок", manual: "Вручную" }[m]}
               </button>
             ))}
@@ -242,11 +230,7 @@ export function Editor({ c, fresh = false, onDone }: { c: Character; fresh?: boo
               {!stdOk && <button className="small" style={{ marginLeft: 8 }} onClick={() => upd((x) => ABILITIES.forEach((b, i) => (x.base[b] = STANDARD_ARRAY[i])))}>Заполнить по порядку</button>}
             </div>
           )}
-          {method === "pointbuy" && (
-            <div className={pointsUsed > POINT_BUY_BUDGET ? "bad-box" : "faint"} style={{ marginBottom: 6 }}>
-              Очки: {pointsUsed}/{POINT_BUY_BUDGET}. Значения от 8 до 15, 14 и 15 стоят дороже.
-            </div>
-          )}
+          {method === "pointbuy" && <PointBuy c={c} upd={upd} sheet={sheet} />}
           {method === "roll" && (
             <div style={{ marginBottom: 8 }}>
               <button onClick={rollStats}>Бросить 4к6 × 6</button>
@@ -258,12 +242,12 @@ export function Editor({ c, fresh = false, onDone }: { c: Character; fresh?: boo
               )}
             </div>
           )}
-          <div className="list">
+          {method !== "pointbuy" && <div className="list">
             {ABILITIES.map((a) => {
               const final = sheet.scores[a].value;
               return (
-                <div className="li" key={a}>
-                  <span style={{ width: 110 }}>{FULL[a]}</span>
+                <div className="li editor-score" key={a}>
+                  <span className="editor-score-name">{FULL[a]}</span>
                   {method === "standard" ? (
                     <select
                       value={c.base[a]}
@@ -281,8 +265,6 @@ export function Editor({ c, fresh = false, onDone }: { c: Character; fresh?: boo
                         <option key={v} value={v}>{v}{usedStd(a).includes(v) && v !== c.base[a] ? " ⇄" : ""}</option>
                       ))}
                     </select>
-                  ) : method === "pointbuy" ? (
-                    <Counter value={c.base[a]} min={8} max={15} onChange={(v) => upd((x) => (x.base[a] = v))} />
                   ) : method === "roll" && rolled ? (
                     <select value={c.base[a]} onChange={(e) => upd((x) => (x.base[a] = Number(e.target.value)))} style={{ width: 80 }}>
                       {[...new Set([c.base[a], ...rolled.values])].map((v) => <option key={v} value={v}>{v}</option>)}
@@ -290,14 +272,15 @@ export function Editor({ c, fresh = false, onDone }: { c: Character; fresh?: boo
                   ) : (
                     <Counter value={c.base[a]} min={1} max={30} onChange={(v) => upd((x) => (x.base[a] = v))} />
                   )}
-                  <span className="grow" />
-                  <span className="faint">итог</span>
-                  <b style={{ width: 28, textAlign: "right" }}>{final}</b>
-                  <span className="pill" style={{ width: 40, justifyContent: "center" }}>{formatMod(mod(final))}</span>
+                  <div className="editor-score-result">
+                    <span className="faint">итог</span>
+                    <b>{final}</b>
+                    <span className="pill">{formatMod(mod(final))}</span>
+                  </div>
                 </div>
               );
             })}
-          </div>
+          </div>}
         </div>
 
         {asiSlots.length > 0 && (
@@ -311,17 +294,18 @@ export function Editor({ c, fresh = false, onDone }: { c: Character; fresh?: boo
 
         <div className="card">
           <h2>Предыстория</h2>
-          <select value={c.backgroundId ?? ""} onChange={(e) => upd((x) => (x.backgroundId = e.target.value || null))}>
+          <select aria-label="Предыстория" value={c.backgroundId ?? ""} onChange={(e) => upd((x) => (x.backgroundId = e.target.value || null))}>
             {Object.values(catalog.backgrounds).sort((a, b) => a.name.localeCompare(b.name, "ru")).map((b) => (
               <option key={b.id} value={b.id}>{b.name} ({bookLabel(b.source)})</option>
             ))}
-            <option value="">Своя предыстория</option>
+            <option value="">{c.customBackground?.name ?? "Своя предыстория"}</option>
           </select>
-          <div className="faint" style={{ marginTop: 6 }}>
+          <BackgroundActions c={c} upd={upd} />
+          {!customOf(c) && <div className="faint" style={{ marginTop: 6 }}>
             {bg
               ? `Навыки: ${bg.profs.filter((p) => p.startsWith("skill-")).map((p) => catalog.ref.skills.find((s) => `skill-${s.id}` === p)?.name).join(", ")} · ${bg.gold} зм. Выбор инструментов и языков — на вкладке «Умения».`
               : "По правилу «Настройка предыстории» из Книги игрока: два любых навыка и два языка или инструмента. Отметьте их ниже."}
-          </div>
+          </div>}
         </div>
 
         <div className="card">
@@ -333,7 +317,6 @@ export function Editor({ c, fresh = false, onDone }: { c: Character; fresh?: boo
             <div className="faint" style={{ marginBottom: 6 }}>
               {first.name}: {first.skillChoice.n} из {first.skillChoice.from.map((s) => catalog.ref.skills.find((k) => k.id === s)?.name).join(", ")}.
               {race?.profChoice ? ` ${race.name}: ещё ${race.profChoice.n} любых.` : ""}
-              {c.classes.some((e) => e.subclassId === "lore" && e.level >= 3) ? " Коллегия знаний: ещё 3 любых." : ""}
             </div>
           )}
           <div className="chips">
@@ -410,7 +393,7 @@ export function Editor({ c, fresh = false, onDone }: { c: Character; fresh?: boo
           )}
         </div>
 
-        <button className="primary" onClick={finish}>
+        <button className="primary" onClick={finish} disabled={pointBuyInvalid}>
           Готово
         </button>
       </div>
@@ -418,36 +401,37 @@ export function Editor({ c, fresh = false, onDone }: { c: Character; fresh?: boo
   );
 }
 
-function AsiEditor({ label, value, scores, onChange }: { label: string; value: AsiChoice | undefined; scores: Record<Ability, { value: number }>; onChange: (v: AsiChoice | null) => void }) {
+export function AsiEditor({ label, value, scores, onChange }: { label: string; value: AsiChoice | undefined; scores: Record<Ability, { value: number }>; onChange: (v: AsiChoice | null) => void }) {
   const kind = value?.kind ?? "asi";
   const abilities = value?.kind === "asi" ? value.abilities : {};
   const spent = Object.values(abilities).reduce((s, v) => s + (v ?? 0), 0);
   return (
     <div className="li" style={{ flexWrap: "wrap" }}>
-      <b className="grow">{label}</b>
+      <b className="grow" style={{ flexBasis: 116 }}>{label}</b>
       <div className="seg">
         <button className={kind === "asi" ? "on" : ""} onClick={() => onChange({ kind: "asi", abilities: {} })}>Характеристики</button>
-        <button className={kind === "feat" ? "on" : ""} onClick={() => onChange({ kind: "feat", featId: Object.keys(catalog.feats)[0] })}>Черта</button>
+        <button className={kind === "feat" ? "on" : ""} onClick={() => onChange({ kind: "feat", featId: value?.kind === "feat" ? value.featId : "" })}>Черта</button>
       </div>
       <div style={{ flexBasis: "100%" }} />
       {kind === "asi" ? (
         <div className="chips">
           {ABILITIES.map((a) => (
-            <span key={a} className={`chip${abilities[a] ? " on" : ""}`} onClick={() => {
+            <button key={a} className={`chip${abilities[a] ? " on" : ""}`} disabled={!abilities[a] && (spent >= 2 || scores[a].value >= 20)} onClick={() => {
               const cur = abilities[a] ?? 0;
               const next = { ...abilities };
-              if (cur === 2 || (cur === 1 && spent >= 2)) delete next[a];
-              else if (spent < 2) next[a] = cur + 1;
+              if (cur && (cur === 2 || spent >= 2 || scores[a].value >= 20)) delete next[a];
+              else if (spent < 2 && scores[a].value < 20) next[a] = cur + 1;
               onChange({ kind: "asi", abilities: next });
             }}>
               {SHORT[a]}{abilities[a] ? ` +${abilities[a]}` : ""}
-            </span>
+            </button>
           ))}
-          <span className="faint">{spent}/2</span>
+          <span className="faint">Распределено {spent} из 2</span>
         </div>
       ) : (
         <>
-          <select value={value?.kind === "feat" ? value.featId : ""} onChange={(e) => onChange({ kind: "feat", featId: e.target.value })}>
+          <select aria-label="Выберите черту" value={value?.kind === "feat" ? value.featId : ""} onChange={(e) => onChange({ kind: "feat", featId: e.target.value })}>
+            <option disabled value="">Выберите черту</option>
             {Object.values(catalog.feats).sort((a, b) => a.name.localeCompare(b.name, "ru")).map((f) => {
               const unmet = f.prereq.some((p) => scores[p.ability].value < p.min);
               return (
@@ -457,6 +441,7 @@ function AsiEditor({ label, value, scores, onChange }: { label: string; value: A
               );
             })}
           </select>
+          {value?.kind === "feat" && catalog.feats[value.featId] && <div className="feat-description"><RulesText paras={catalog.feats[value.featId].desc} /></div>}
           {value?.kind === "feat" && catalog.feats[value.featId]?.prereqText && <div className="faint">Требование: {catalog.feats[value.featId].prereqText}</div>}
         </>
       )}

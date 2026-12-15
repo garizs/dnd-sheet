@@ -1,8 +1,10 @@
+import { DamageType } from "../DamageType";
+import { backgroundOf } from "../../rules/background";
 import { useState } from "react";
 import { newId, type Character, type InvItem } from "../../rules/character";
 import { inventoryName, type Sheet } from "../../rules/derive";
 import type { Equipment, MagicItem } from "../../rules/types";
-import { catalog, damageTypeById } from "../../data/catalog";
+import { catalog } from "../../data/catalog";
 import { ITEM_EFFECTS } from "../../rules/itemEffects";
 import { useStore } from "../../state/store";
 import { Counter, Hint, Sheet as Modal, RulesText, srcLabel, UntranslatedBadge } from "../common";
@@ -29,7 +31,7 @@ export function ItemsTab({ c, sheet }: { c: Character; sheet: Sheet }) {
 
   const addStarting = () => {
     const cls = catalog.classes[c.classes[0]?.classId];
-    const bg = c.backgroundId ? catalog.backgrounds[c.backgroundId] : null;
+    const bg = backgroundOf(c);
     upd((x) => {
       for (const e of [...(cls?.startEquip ?? []), ...(bg?.equipment ?? [])]) {
         if (catalog.equipment[e.id]) x.inventory.push({ uid: newId(), baseId: e.id, magicId: null, custom: null, qty: e.qty, equipped: false, attuned: false });
@@ -49,7 +51,7 @@ export function ItemsTab({ c, sheet }: { c: Character; sheet: Sheet }) {
         <span className="grow" onClick={() => setInfo(item)} style={{ cursor: "pointer" }}>
           {name} {item.qty > 1 && <span className="faint">×{item.qty}</span>}
           <div className="faint">
-            {base?.weapon && `${base.weapon.dice?.replace("d", "к") ?? ""} ${damageTypeById[base.weapon.type ?? ""]?.name ?? ""}`}
+            {base?.weapon && <>{base.weapon.dice?.replace("d", "к")} {base.weapon.type && <DamageType type={base.weapon.type} />}</>}
             {base?.armor && (base.armor.cat === "shield" ? "Щит +2 КД" : `КД ${base.armor.base}${base.armor.dex ? (base.armor.max != null ? ` + ЛОВ (макс ${base.armor.max})` : " + ЛОВ") : ""}`)}
             {magic && ` ${magic.rarityName}`}
             {magic?.attune && (item.attuned ? " · настроен" : " · требует настройки")}
@@ -273,7 +275,7 @@ function AddItem({ c, onClose }: { c: Character; onClose: () => void }) {
               <span className="grow">
                 {e.name}
                 <div className="faint">
-                  {e.weapon && `${e.weapon.dice?.replace("d", "к") ?? "—"} ${damageTypeById[e.weapon.type ?? ""]?.name ?? ""} · `}
+                  {e.weapon && <>{e.weapon.dice?.replace("d", "к") ?? "—"} {e.weapon.type && <DamageType type={e.weapon.type} />} · </>}
                   {e.armor && (e.armor.cat === "shield" ? "+2 КД · " : `КД ${e.armor.base}${e.armor.dex ? " + ЛОВ" : ""}${e.armor.max != null ? ` (макс ${e.armor.max})` : ""} · `)}
                   {e.cost ? `${e.cost.q} ${({ gp: "зм", sp: "см", cp: "мм", pp: "пм", ep: "эм" } as Record<string, string>)[e.cost.u] ?? e.cost.u}` : ""}
                   {e.weight ? ` · ${e.weight} фнт` : ""}

@@ -3,7 +3,8 @@
 
 import { useStore, type RollPart, type RollResult } from "../state/store";
 import type { Calc } from "../rules/derive";
-import { formatDice, rollD20, rollExpr, type DiceExpr, type ExprRoll } from "../rules/dice";
+import { add, formatDice, rollD20, rollExpr, type DiceExpr, type ExprRoll } from "../rules/dice";
+import { contextualRollMode, type RollContext } from "../rules/rollcontext";
 
 const MODE_RU = { normal: "", advantage: "преимущество", disadvantage: "помеха" } as const;
 
@@ -14,10 +15,10 @@ function exprDiceText(r: ExprRoll): string {
 export function rollCheck(
   label: string,
   bonus: Calc,
-  opts: { critFrom?: number; onHit?: { label: string; run: (crit: boolean, riders: string[]) => void }; riders?: RollResult["riders"]; note?: string } = {},
+  opts: { context?: RollContext; critFrom?: number; onHit?: { label: string; run: (crit: boolean, riders: string[]) => void }; riders?: RollResult["riders"]; note?: string } = {},
 ) {
   const st = useStore.getState();
-  const mode = st.rollMode;
+  const { mode, note } = contextualRollMode(st.rollMode, opts.context);
   const r = rollD20(bonus.value, mode, { critFrom: opts.critFrom });
   const parts: RollPart[] = [{ label: mode === "normal" ? "к20" : `к20 (${MODE_RU[mode]}: ${r.rolls.join(" и ")})`, value: r.kept }, ...bonus.parts];
   // with advantage/disadvantage the other die is shown dropped
@@ -30,16 +31,19 @@ export function rollCheck(
     total: r.total,
     crit: r.crit,
     fumble: r.fumble,
-    note: opts.note,
+    note: [opts.note, note].filter(Boolean).join("\n") || undefined,
     followUp: opts.onHit,
     riders: opts.onHit && opts.riders?.length ? opts.riders : undefined,
   });
   return r;
 }
 
-export function rollDamage(label: string, expr: DiceExpr, opts: { crit?: boolean; partsText?: string[]; note?: string; maxDice?: boolean } = {}) {
-  const r = rollExpr(expr, { crit: opts.crit, maxDice: opts.maxDice });
-  const parts: RollPart[] = r.terms.map((t) => ({ label: `${t.rolls.length}к${t.d}${opts.crit ? " (крит, кубы ×2)" : ""}`, value: t.sign * t.rolls.reduce((a, b) => a + b, 0) }));
+export function rollDamage(label: string, expr: DiceExpr, opts: { damageType?: string; crit?: boolean; criticalExtra?: DiceExpr; partsText?: string[]; note?: string; maxDice?: boolean } = {}) {
+  // Brutal Critical adds its dice after the ordinary critical doubling, never doubles itself.
+  const customCritical = opts.crit && opts.criticalExtra;
+  const rolledExpr = customCritical ? add({ dice: expr.dice.map((t) => ({ ...t, n: t.n * 2 })), flat: expr.flat }, opts.criticalExtra!) : expr;
+  const r = rollExpr(rolledExpr, { crit: !!opts.crit && !customCritical, maxDice: opts.maxDice });
+  const parts: RollPart[] = r.terms.map((t) => ({ label: `${t.rolls.length}к${t.d}${opts.crit ? customCritical ? " (крит)" : " (крит, кубы ×2)" : ""}`, value: t.sign * t.rolls.reduce((a, b) => a + b, 0) }));
   if (r.flat) parts.push({ label: opts.partsText?.slice(1).join(" ") || "Модификаторы", value: r.flat });
   useStore.getState().pushRoll({
     label,
@@ -48,6 +52,7 @@ export function rollDamage(label: string, expr: DiceExpr, opts: { crit?: boolean
     parts,
     total: r.total,
     crit: opts.crit,
+    damageType: opts.damageType,
     note: opts.note,
   });
   return r;

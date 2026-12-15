@@ -56,26 +56,26 @@ test("create a Light cleric from scratch and play a round", async ({ page }) => 
   await expect(page.locator(".content")).toContainText("Огонь фей"); // Light domain spell, always prepared
   await page.getByRole("button", { name: "+ Заклинания" }).first().click();
   const browser = page.locator(".sheet");
-  await browser.locator("input[placeholder='Поиск по названию']").fill("Лечение ран");
-  await browser.locator(".li.tap", { hasText: "Лечение ран" }).first().click();
-  await browser.locator("input[placeholder='Поиск по названию']").fill("Священное пламя");
-  await browser.locator(".li.tap", { hasText: "Священное пламя" }).first().click();
+  await browser.getByLabel("Поиск заклинаний").fill("Лечение ран");
+  await browser.getByRole("button", { name: "Выбрать: Лечение ран", exact: true }).click();
+  await browser.getByLabel("Поиск заклинаний").fill("Священное пламя");
+  await browser.getByRole("button", { name: "Выбрать: Священное пламя", exact: true }).click();
   await expectNoOverflow(page, "spell browser");
   await closeSheet(page);
 
   await page.locator(".li.tap", { hasText: "Лечение ран" }).first().click();
   const card = page.locator(".sheet");
   await expect(card).toContainText("1к8 + 3");
-  await card.locator(".seg button", { hasText: "2" }).click();
+  await card.getByRole("radio", { name: /Обычная · 2 уровень/ }).check();
   await expect(card).toContainText("2к8 + 3");
   await expectNoOverflow(page, "spell card");
-  await card.getByRole("button", { name: /Наложить, ячейка 2 уровня/ }).click();
+  await card.getByRole("button", { name: /Наложить · ячейка 2 ур./ }).click();
   await expect(page.locator(".card", { hasText: "Ячейки" })).toContainText("1/2");
 
   // ---- items ----
   await tab(page, "Вещи");
   await page.getByRole("button", { name: /стартовое снаряжение/ }).click();
-  await expect(page.locator(".content")).toContainText("Книга заклинаний").catch(() => {});
+  await expect(page.locator(".content")).toContainText("Щит");
   await page.getByRole("button", { name: "+ Добавить" }).click();
   const add = page.locator(".sheet");
   await add.locator("input[placeholder='Поиск']").fill("Булава");
@@ -96,6 +96,7 @@ test("create a Light cleric from scratch and play a round", async ({ page }) => 
   // ---- combat ----
   await tab(page, "Бой");
   await expect(page.locator(".stat", { hasText: "КД" }).first()).toContainText("13"); // + ring
+  await page.getByRole("button", { name: "Новый ход", exact: true }).click();
   await page.locator(".li.tap", { hasText: "Булава" }).click();
   let r = await waitRoll(page);
   await r.getByRole("button", { name: /Урон/ }).click();

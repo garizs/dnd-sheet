@@ -1,7 +1,7 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
 import { blankCharacter, newId, type Character } from "../rules/character";
 import type { RollMode } from "../rules/dice";
+import { normalizeCharacter, parseCharacterImport, readSavedState, writeSavedState, type QuarantinedSave, type SavedState } from "./saves";
 
 export interface RollPart {
   label: string;
@@ -26,6 +26,7 @@ export interface RollResult {
   dice: string;
   parts: RollPart[];
   total: number;
+  damageType?: string;
   crit?: boolean;
   fumble?: boolean;
   note?: string;
@@ -49,6 +50,11 @@ interface State {
   notify: (n: Omit<Notice, "id">) => void;
   dismissNotice: () => void;
   chars: Record<string, Character>;
+  quarantined: QuarantinedSave[];
+  storageError: string | null;
+  storageReadBlocked: boolean;
+  retrySave: () => void;
+  importFile: (text: string) => { imported: number; isolated: number };
   currentId: string | null;
   rollMode: RollMode;
   lastRoll: RollResult | null;
@@ -63,85 +69,110 @@ interface State {
   update: (id: string, mut: (c: Character) => void) => void;
   remove: (id: string) => void;
   duplicate: (id: string) => string;
-  importCharacter: (c: Character) => string;
+  importCharacter: (c: unknown) => string;
   setRollMode: (m: RollMode) => void;
   pushRoll: (r: Omit<RollResult, "id" | "at">) => void;
   clearRoll: () => void;
   markHint: (id: string) => void;
 }
 
-export const useStore = create<State>()(
-  persist(
-    (set, get) => ({
-      notice: null,
-      notify: (n) => set({ notice: { ...n, id: newId() } }),
-      dismissNotice: () => set({ notice: null }),
-      chars: {},
-      currentId: null,
-      rollMode: "normal",
-      lastRoll: null,
-      history: [],
-      seenHints: {},
-      animateDice: true,
-      setAnimateDice: (animateDice) => set({ animateDice }),
+const browserStorage = {
+  getItem: (key: string) => typeof window === "undefined" ? null : window.localStorage.getItem(key),
+  setItem: (key: string, value: string) => window.localStorage.setItem(key, value),
+};
+const loaded = readSavedState(browserStorage);
 
-      createCharacter: () => {
-        const c = blankCharacter();
-        c.name = "Новый персонаж";
-        c.created = false; // opens the step-by-step wizard
-        c.backgroundId = "soldier"; // the PHB Quick Build background for the default class (fighter)
-        set((s) => ({ chars: { ...s.chars, [c.id]: c }, currentId: c.id }));
-        return c.id;
-      },
-      select: (id) => set({ currentId: id }),
-      update: (id, mut) => {
-        const cur = get().chars[id];
-        if (!cur) return;
-        const next = structuredClone(cur);
-        mut(next);
-        next.updatedAt = Date.now();
-        set((s) => ({ chars: { ...s.chars, [id]: next } }));
-      },
-      remove: (id) =>
-        set((s) => {
-          const chars = { ...s.chars };
-          delete chars[id];
-          return { chars, currentId: s.currentId === id ? null : s.currentId };
-        }),
-      duplicate: (id) => {
-        const src = get().chars[id];
-        const c = structuredClone(src);
-        c.id = newId();
-        c.name = `${src.name} (копия)`;
-        c.createdAt = c.updatedAt = Date.now();
-        set((s) => ({ chars: { ...s.chars, [c.id]: c } }));
-        return c.id;
-      },
-      importCharacter: (raw) => {
-        const c = { ...blankCharacter(), ...raw, id: newId(), updatedAt: Date.now() };
-        set((s) => ({ chars: { ...s.chars, [c.id]: c } }));
-        return c.id;
-      },
-      setRollMode: (rollMode) => set({ rollMode }),
-      pushRoll: (r) => {
-        const full: RollResult = { ...r, id: newId(), at: Date.now() };
-        set((s) => ({ lastRoll: full, history: [full, ...s.history].slice(0, 100), rollMode: "normal" }));
-      },
-      clearRoll: () => set({ lastRoll: null }),
-      markHint: (id) => set((s) => ({ seenHints: { ...s.seenHints, [id]: true } })),
+export const useStore = create<State>()((set, get) => ({
+  notice: null,
+  notify: (n) => set({ notice: { ...n, id: newId() } }),
+  dismissNotice: () => set({ notice: null }),
+  ...loaded.state,
+  storageError: loaded.error,
+  storageReadBlocked: loaded.blocked,
+  retrySave: () => {
+    if (loaded.blocked) return;
+    set({ storageError: writeSavedState(browserStorage, savedState(get())) });
+  },
+  importFile: (text) => {
+    const parsed = parseCharacterImport(text);
+    const imported = parsed.characters.map((raw) => ({ ...raw, id: newId(), updatedAt: Date.now() }));
+    set((s) => ({
+      chars: { ...s.chars, ...Object.fromEntries(imported.map((c) => [c.id, c])) },
+      quarantined: [...s.quarantined, ...parsed.quarantined],
+      currentId: imported.length === 1 && parsed.quarantined.length === 0 ? imported[0].id : null,
+    }));
+    return { imported: imported.length, isolated: parsed.quarantined.length };
+  },
+  rollMode: "normal",
+  lastRoll: null,
+
+  setAnimateDice: (animateDice) => set({ animateDice }),
+
+  createCharacter: () => {
+    const c = blankCharacter();
+    c.name = "Новый персонаж";
+    c.created = false; // opens the step-by-step wizard
+    c.backgroundId = "soldier"; // the PHB Quick Build background for the default class (fighter)
+    set((s) => ({ chars: { ...s.chars, [c.id]: c }, currentId: c.id }));
+    return c.id;
+  },
+  select: (id) => set({ currentId: id }),
+  update: (id, mut) => {
+    const cur = get().chars[id];
+    if (!cur) return;
+    const next = structuredClone(cur);
+    mut(next);
+    next.updatedAt = Date.now();
+    set((s) => ({ chars: { ...s.chars, [id]: next } }));
+  },
+  remove: (id) =>
+    set((s) => {
+      const chars = { ...s.chars };
+      delete chars[id];
+      return { chars, currentId: s.currentId === id ? null : s.currentId };
     }),
-    {
-      name: "dnd-sheet-v1",
-      partialize: (s) => ({
-        chars: s.chars,
-        currentId: s.currentId,
-        seenHints: s.seenHints,
-        animateDice: s.animateDice,
-        history: s.history.map(({ followUp: _f, riders: _r, ...rest }) => rest),
-      }),
-    },
-  ),
-);
+  duplicate: (id) => {
+    const src = get().chars[id];
+    const c = structuredClone(src);
+    c.id = newId();
+    c.name = `${src.name} (копия)`;
+    c.createdAt = c.updatedAt = Date.now();
+    set((s) => ({ chars: { ...s.chars, [c.id]: c } }));
+    return c.id;
+  },
+  importCharacter: (raw) => {
+    const c = { ...normalizeCharacter(raw), id: newId(), updatedAt: Date.now() };
+    set((s) => ({ chars: { ...s.chars, [c.id]: c } }));
+    return c.id;
+  },
+  setRollMode: (rollMode) => set({ rollMode }),
+  pushRoll: (r) => {
+    const full: RollResult = { ...r, id: newId(), at: Date.now() };
+    set((s) => ({ lastRoll: full, history: [full, ...s.history].slice(0, 100), rollMode: "normal" }));
+  },
+  clearRoll: () => set({ lastRoll: null }),
+  markHint: (id) => set((s) => ({ seenHints: { ...s.seenHints, [id]: true } })),
+}));
+
+function savedState(s: State): SavedState {
+  return {
+    chars: s.chars,
+    currentId: s.currentId,
+    seenHints: s.seenHints,
+    animateDice: s.animateDice,
+    quarantined: s.quarantined,
+    history: s.history.map(({ followUp: _f, riders: _r, ...rest }) => rest),
+  };
+}
+// Startup never rewrites the original snapshot. Keep failed writes in memory and warn visibly.
+let lastSnapshot = JSON.stringify(savedState(useStore.getState()));
+useStore.subscribe((state) => {
+  const snapshot = JSON.stringify(savedState(state));
+  if (snapshot === lastSnapshot || loaded.blocked) return;
+  lastSnapshot = snapshot;
+  const storageError = writeSavedState(browserStorage, savedState(state));
+  if (useStore.getState().storageError !== storageError) useStore.setState({ storageError });
+});
 
 export function useCurrent(): Character | null {
   return useStore((s) => (s.currentId ? s.chars[s.currentId] ?? null : null));

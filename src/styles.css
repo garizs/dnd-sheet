@@ -4,7 +4,7 @@
   --surface-2: #ebe6dc;
   --text: #1f1d1a;
   --text-2: #5f5a52;
-  --text-3: #8a847a;
+  --text-3: #6e685e;
   --border: #d9d2c4;
   --accent: #8a2be2;
   --accent-bg: #efe4fb;
@@ -26,7 +26,7 @@
     --surface-2: #2b2833;
     --text: #ece8f2;
     --text-2: #b1abbd;
-    --text-3: #7f798b;
+    --text-3: #a39bad;
     --border: #3a3644;
     --accent: #b98cf0;
     --accent-bg: #33264a;
@@ -42,7 +42,7 @@
   }
 }
 :root[data-theme="dark"] {
-  --bg: #16151a; --surface: #211f27; --surface-2: #2b2833; --text: #ece8f2; --text-2: #b1abbd; --text-3: #7f798b;
+  --bg: #16151a; --surface: #211f27; --surface-2: #2b2833; --text: #ece8f2; --text-2: #b1abbd; --text-3: #a39bad;
   --border: #3a3644; --accent: #b98cf0; --accent-bg: #33264a; --accent-text: #d9c2fa; --good: #7bc77f; --good-bg: #1f3322;
   --bad: #f08a80; --bad-bg: #3e1f1d; --warn: #f1c35c; --warn-bg: #3a2f14; --shadow: 0 6px 24px rgba(0,0,0,.6); color-scheme: dark;
 }
@@ -66,7 +66,7 @@ button {
   touch-action: manipulation;
 }
 button:active { transform: scale(0.97); }
-button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
 button.ghost { background: transparent; border-color: transparent; }
 button.danger { color: var(--bad); }
 button.small { padding: 4px 8px; font-size: 13px; }
@@ -79,6 +79,7 @@ input, select, textarea {
   width: 100%;
   min-width: 0;
 }
+input:is([type="text"], :not([type])):not(:focus) { overflow: hidden; text-overflow: ellipsis; }
 textarea { min-height: 120px; resize: vertical; }
 input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; flex: none; accent-color: var(--accent); }
 label { display: block; font-size: 13px; color: var(--text-2); margin-bottom: 4px; }
@@ -393,3 +394,37 @@ h2 .eco.small { margin-right: 4px; position: relative; top: -2px; }
 .act-onhit-pill { flex: none; align-self: center; white-space: nowrap; }
 .act-why { font-size: 12px; color: var(--warn); margin-top: 1px; }
 .act-row.off > .eco { opacity: 0.45; }
+/* Background editor uses the phone's native pickers. */
+.bg-actions, .bg-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; overflow-wrap: anywhere; }
+.bg-actions { margin-top: 8px; }
+.bg-form label { margin: 0; }
+.bg-form input, .bg-form select, .bg-form textarea { margin-top: 4px; font-size: 16px; }
+.bg-form textarea { min-height: 76px; display: block; }
+.bg-form .chip { min-height: 40px; }
+.sheet:has(> .bg-save) { padding-bottom: 0; }
+.bg-save { position: sticky; bottom: 0; display: flex; gap: 8px; margin-top: 8px; padding: 10px 0 calc(12px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--border); }
+.bg-snippet { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.lore-text, .lore-head .muted, .bg-actions > button, .bg-title { overflow-wrap: anywhere; }
+.spell-suggestions { display: block; font-size: 13px; margin-top: 4px; }
+.level-up { display: flex; flex-direction: column; gap: 12px; }
+.level-up .li { min-width: 0; }
+.level-up .seg { flex-wrap: wrap; }
+.level-up .li > .chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+.level-up .chip { min-height: 42px; }
+.level-up .chips .faint { grid-column: 1 / -1; text-align: center; }
+.sheet { max-height: 90dvh; overscroll-behavior: contain; scroll-padding-block: 12px 72px; }
+body:has(.overlay) { overflow: hidden; }
+.roll .box { max-height: calc(100dvh - 96px - env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; }
+@media (max-width: 540px) {
+  .topbar { gap: 4px; padding: 6px 8px; padding-top: calc(6px + env(safe-area-inset-top)); }
+  .topbar button, .wiz-footer button, .sheet .head button, .bg-actions button, .bg-save button { min-height: 42px; }
+  .topbar > .ghost, .sheet .head .ghost { min-width: 36px; font-size: 19px; padding: 4px; }
+  .topbar > .mode-btn { font-size: 12px; padding: 4px 6px; }
+  .bottomnav button { font-size: 12px; padding: 8px 0; gap: 4px; color: var(--text-2); }
+  .bottomnav button.on { color: var(--accent-text); font-weight: 600; }
+  input:not([type=checkbox], [type=radio]), textarea, select { font-size: 16px; }
+  .li.tap { min-height: 44px; }
+  .wiz-footer .preview { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .wiz .choice .row { flex-wrap: wrap; }
+  .wiz .chips .chip, .card .chips .chip { min-height: 38px; display: inline-flex; align-items: center; justify-content: center; }
+}

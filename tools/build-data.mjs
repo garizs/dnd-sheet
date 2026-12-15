@@ -287,10 +287,35 @@ const subclasses = subclassesEn.map((s) => ({
     .map((l) => ({ level: l.level, features: l.features.map((f) => f.index), cs: l.subclass_specific ?? null })),
   spells: (s.spells ?? []).map((sp) => ({
     spell: sp.spell.index,
+    feature: sp.prerequisites?.find((p) => p.type === "feature")?.index,
     level: Number(sp.prerequisites?.find((p) => p.type === "level")?.index?.split("-").pop() ?? 1),
   })),
+  spellMode: s.class.index === "warlock" ? "expanded" : "always",
   tr: isTr("misc", `subclass:${s.index}`),
 }));
+
+// PHB 2014, Life Domain and Circle of the Land. These entries are absent from the SRD data.
+subclasses.find((s) => s.id === "life").spells.push({ spell: "guardian-of-faith", level: 7 });
+const land = features.find((f) => f.id === "circle-of-the-land");
+land.level = 3;
+land.name = "Земля круга";
+land.desc = ["Выберите местность, где вас посвятили в друиды. Заклинания этой местности всегда подготовлены и не входят в дневной лимит."];
+subclasses.find((s) => s.id === "land").levels.splice(1, 0, { level: 3, features: [land.id], cs: null });
+const underdark = "circle-of-the-land-underdark";
+land.choice.options.push(underdark);
+features.push({
+  id: underdark, name: "Круг Земли: Подземье", en: "Circle of the Land: Underdark",
+  class: "druid", subclass: "land", parent: land.id, level: 3, source: "phb", src: "phb:69",
+  desc: ["Начиная с 3 уровня вы всегда готовите дополнительные заклинания Подземья."],
+  choice: null, invocations: null, prereq: null, tr: true,
+});
+for (const [level, spells] of [
+  [3, ["spider-climb", "web"]], [5, ["gaseous-form", "stinking-cloud"]],
+  [7, ["greater-invisibility", "stone-shape"]], [9, ["cloudkill", "insect-plague"]],
+]) {
+  for (const spell of spells) subclasses.find((s) => s.id === "land").spells.push({ spell, level, feature: underdark });
+}
+features.find((f) => f.id === "bonus-proficiencies").effects = [{ k: "skillChoice", n: 3 }];
 
 // ---- Races ----
 const traitsEn = en("Traits");
@@ -388,6 +413,19 @@ const proficiencies = Object.fromEntries(
     { name: text("misc", `proficiency:${p.index}`, "name", p.name), type: p.type, ref: p.reference?.index ?? null },
   ]),
 );
+
+// SRD class proficiency choices also include starting tools, separately from skills.
+for (const [classId, n, name, desc] of [
+  ["bard", 3, "Музыкальные инструменты", "Бард выбирает три музыкальных инструмента. При добавлении барда вторым классом выберите один."],
+  ["monk", 1, "Инструменты монаха", "Выберите один вид инструментов ремесленника или музыкальный инструмент."],
+]) {
+  const id = classId + "-starting-tools";
+  const from = Object.keys(proficiencies).filter((k) => proficiencies[k].type === "Musical Instruments" ||
+    (classId === "monk" && proficiencies[k].type === "Artisan's Tools"));
+  features.push({ id, class: classId, subclass: null, parent: null, name, en: "Tool proficiencies", level: 1,
+    source: "phb", tr: true, desc: [desc], effects: [{ k: "toolChoice", n, from }] });
+  classes.find((k) => k.id === classId).levels[0].features.push(id);
+}
 
 // ---- Equipment ----
 const weaponProps = Object.fromEntries(
@@ -590,6 +628,8 @@ if (existsSync(BOOKS)) {
       parent.choice.options = [...(parent.choice.options ?? []), p.id];
     }
   }
+  const swords = features.find((f) => f.id === "swords-fighting-style");
+  if (swords) swords.choice = { kind: "feature", n: 1, options: ["fighter-fighting-style-dueling", "fighter-fighting-style-two-weapon-fighting"] };
   // references must resolve
   const ids = (list) => new Set(list.map((x) => x.id));
   const spellIds = ids(spells), traitIds = ids(traits);

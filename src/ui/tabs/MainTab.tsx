@@ -42,7 +42,7 @@ export function MainTab({ c, sheet }: { c: Character; sheet: Sheet }) {
   const casting = sheet.casting[0];
   const tiles: { label: string; calc: Calc; signed?: boolean; roll?: () => void; note?: string }[] = [
     { label: "КД", calc: sheet.ac, note: sheet.acNote ?? undefined },
-    { label: "Инициатива", calc: sheet.initiative, signed: true, roll: () => rollCheck("Инициатива", sheet.initiative) },
+    { label: "Инициатива", calc: sheet.initiative, signed: true, roll: () => rollCheck("Инициатива", sheet.initiative, { context: { character: c, sheet, kind: "check", ability: "dex" } }) },
     { label: "Скорость", calc: sheet.speed },
     { label: "Мастерство", calc: sheet.prof, signed: true },
   ];
@@ -51,7 +51,7 @@ export function MainTab({ c, sheet }: { c: Character; sheet: Sheet }) {
   return (
     <>
       <Hint id="tap-roll">Нажмите на характеристику, спасбросок или навык, чтобы бросить к20 со всеми бонусами. Долгое нажатие покажет, из чего сложилось число.</Hint>
-      {seenTap && <Hint id="roll-mode">Кнопка «к20 обычно» вверху переключает следующий бросок: с преимуществом (два к20, берётся больший) или с помехой (берётся меньший). После броска режим сам сбрасывается.</Hint>}
+      {seenTap && <Hint id="roll-mode">Кнопка «к20 обычно» вверху переключает следующий бросок: с преимуществом или помехой. Истощение, отравление и помехи от надетого доспеха учитываются автоматически; причина видна в результате. Преимущество и помеха отменяют друг друга. После броска выбранный режим сбрасывается.</Hint>}
 
       {sheet.warnings.filter((w) => w.level === "warn").map((w, i) => (
         <div key={i} className="warn-box">{w.text}</div>
@@ -90,7 +90,7 @@ export function MainTab({ c, sheet }: { c: Character; sheet: Sheet }) {
               value={formatMod(sheet.mods[a])}
               sub={String(sheet.scores[a].value)}
               hl={casting?.ability === a}
-              onTap={() => rollCheck(`Проверка: ${FULL[a]}`, sheet.checkBonus[a])}
+              onTap={() => rollCheck(`Проверка: ${FULL[a]}`, sheet.checkBonus[a], { context: { character: c, sheet, kind: "check", ability: a } })}
               onLong={() =>
                 setExplain({
                   title: `${FULL[a]} ${sheet.scores[a].value}`,
@@ -112,7 +112,7 @@ export function MainTab({ c, sheet }: { c: Character; sheet: Sheet }) {
               dot={sheet.saves[a].prof ? "on" : ""}
               label={FULL[a]}
               value={sheet.saves[a].calc.value}
-              onTap={() => rollCheck(`Спасбросок: ${FULL[a]}`, sheet.saves[a].calc)}
+              onTap={() => rollCheck(`Спасбросок: ${FULL[a]}`, sheet.saves[a].calc, { context: { character: c, sheet, kind: "save", ability: a } })}
               onLong={() => setExplain({ title: `Спасбросок: ${FULL[a]}`, calc: sheet.saves[a].calc, signed: true })}
             />
           ))}
@@ -128,6 +128,7 @@ export function MainTab({ c, sheet }: { c: Character; sheet: Sheet }) {
           <span className="faint">● владение · ◐ половина · ◉ компетентность</span>
         </div>
         <div className="list">
+          {sheet.warnings.filter((w) => w.level === "note").map((w) => <div key={w.text} className="tip">{w.text}</div>)}
           {catalog.ref.skills.map((s) => {
             const sk = sheet.skills[s.id];
             return (
@@ -137,7 +138,7 @@ export function MainTab({ c, sheet }: { c: Character; sheet: Sheet }) {
                 label={s.name}
                 sub={abilityShort(sk.ability)}
                 value={sk.calc.value}
-                onTap={() => rollCheck(`${s.name} (${abilityShort(sk.ability)})`, sk.calc)}
+                onTap={() => rollCheck(`${s.name} (${abilityShort(sk.ability)})`, sk.calc, { context: { character: c, sheet, kind: "check", ability: sk.ability, skillId: s.id } })}
                 onLong={() => setSkillInfo(s.id)}
               />
             );

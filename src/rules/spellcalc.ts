@@ -135,13 +135,11 @@ function ancestryDamageType(choiceIds: string[]): string | null {
   return m ? m[1] : null;
 }
 
-export function spellSlotOptions(spell: Spell, sheet: Sheet, classId: string | null): number[] {
+export function spellSlotOptions(spell: Spell, sheet: Sheet, _classId: string | null): number[] {
   if (spell.level === 0) return [0];
   const opts = new Set<number>();
-  if (classId === "warlock" && sheet.pact) {
+  if (sheet.pact) {
     if (sheet.pact.level >= spell.level) opts.add(sheet.pact.level);
-    // Mystic Arcanum spells (6-9) are cast without a slot at their own level
-    if (spell.level >= 6) opts.add(spell.level);
   }
   sheet.slots.forEach((n, i) => {
     if (n > 0 && i + 1 >= spell.level) opts.add(i + 1);

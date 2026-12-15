@@ -40,7 +40,7 @@ async function hit(page: Page, n: number, button: "Урон" | "Лечение" 
 }
 const failDots = (page: Page) => page.locator(".death-saves button.dot.fail");
 const okDots = (page: Page) => page.locator(".death-saves button.dot.on");
-const resource = (page: Page, name: string) => page.locator(".card", { has: page.locator("h2", { hasText: "Ресурсы" }) }).locator(".li", { hasText: name });
+const resource = (page: Page, name: string) => page.locator(".sheet").locator(".li", { hasText: name });
 const hitDice = (page: Page) => page.locator(".card", { has: page.locator("h2", { hasText: "Кости Хитов" }) });
 async function rest(page: Page, kind: "Короткий отдых" | "Продолжительный отдых") {
   await page.getByRole("button", { name: kind }).click();
@@ -126,14 +126,18 @@ test("a game session as a level 5 monk", async ({ page }) => {
   await expectNoGarbage(page, "combat after death saves");
 
   // ---- ki: spend 2, short rest restores ----
+  await page.getByRole("button", { name: "Ресурсы", exact: true }).click();
   const ki = resource(page, "Ци");
   await expect(ki).toContainText("5/5");
   await expect(ki).toContainText("Сл 13"); // 8 + 3 + WIS 2
   await ki.getByRole("button", { name: "Меньше" }).click();
   await ki.getByRole("button", { name: "Меньше" }).click();
   await expect(ki).toContainText("3/5");
+  await closeSheet(page);
   await rest(page, "Короткий отдых");
+  await page.getByRole("button", { name: "Ресурсы", exact: true }).click();
   await expect(ki).toContainText("5/5");
+  await closeSheet(page);
 
   // ---- hit dice: spend one, a long rest gives back half (2) ----
   await hit(page, 20, "Урон");
@@ -226,7 +230,9 @@ test("a game session as a level 5 monk", async ({ page }) => {
   await expect(page.locator(".li", { hasText: "Дротик" })).toContainText("×9");
   await tab(page, "Бой");
   expect(await hpNow(page)).toBe(38);
+  await page.getByRole("button", { name: "Ресурсы", exact: true }).click();
   await expect(resource(page, "Ци")).toContainText("5/5");
+  await closeSheet(page);
 
   for (const t of ["Лист", "Магия", "Умения"]) {
     await tab(page, t);

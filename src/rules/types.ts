@@ -122,7 +122,7 @@ export interface Subclass extends Translated {
   flavor: string;
   desc: string[];
   levels: { level: number; features: string[]; cs: Record<string, any> | null }[];
-  spells: { spell: string; level: number }[];
+  spells: { spell: string; level: number; feature?: string }[];
   /** "always" = always prepared (domains, oaths); "expanded" = added to the class list (warlock patrons) */
   spellMode?: "always" | "expanded";
   /** subclass spellcasting (Eldritch Knight, Arcane Trickster): tables by class level */
@@ -189,6 +189,7 @@ export interface Trait extends Translated {
 }
 
 export interface Background extends Translated {
+  desc?: string[];
   id: string;
   name: string;
   en: string;

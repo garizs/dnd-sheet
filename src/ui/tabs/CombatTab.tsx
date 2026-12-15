@@ -1,24 +1,29 @@
+import { DamageType } from "../DamageType";
 import { useMemo, useState } from "react";
 import type { Character } from "../../rules/character";
 import type { AttackInfo, Sheet } from "../../rules/derive";
-import { abilityShort } from "../../rules/derive";
+import { abilityShort, derive } from "../../rules/derive";
 import { actCards, spellEconomy, type ActCard, type Economy, type OnHit } from "../../rules/acts";
 import { ACTS } from "../../data/acts";
 import { ATTACK_ACTION, attackStep, markOnce, newTurn, spendEconomy, spentLabel, turnMut, turnOf, usedThisTurn, type Turn } from "../../rules/turn";
-import { ActRow, blocked, costText, EcoBadge, restore, spendCost } from "../Acts";
-import { listedSpells, SpellCard, type ListedSpell } from "./MagicTab";
+import { ActRow, blocked, costText, EcoBadge, spendCost } from "../Acts";
+import { listedSpells, spellListKey, SpellCard, type ListedSpell } from "./MagicTab";
 import { catalog, conditionById, damageTypeById } from "../../data/catalog";
-import { add, dice, flat, formatDice, formatMod, parseDice, rollDie } from "../../rules/dice";
+import { add, dice, flat, formatDice, formatMod, parseDice } from "../../rules/dice";
 import { useStore } from "../../state/store";
 import { Counter, Hint, Sheet as Modal, RulesText, useExplain, usePress } from "../common";
 import { rollCheck, rollDamage } from "../roll";
+import { availableSlots, divineSmiteDice, finishRestEffects, isStable, resolveConcentrationSave, resolveDeathSave, setCondition, setRage, spendSlot, stabilize, takeDamage, type SlotChoice } from "../../rules/combat";
+import { undoChanges } from "../../rules/undo";
+import "./CombatTab.css";
 
 export function CombatTab({ c, sheet }: { c: Character; sheet: Sheet }) {
   const update = useStore((s) => s.update);
-  const pushRoll = useStore((s) => s.pushRoll);
   const upd = (f: (x: Character) => void) => update(c.id, f);
   const { setExplain, node } = useExplain();
   const [amount, setAmount] = useState("");
+  const [smite, setSmite] = useState<null | { a: AttackInfo; crit: boolean; chosen: ActCard[]; offered: string[] }>(null);
+  const [resourcesOpen, setResourcesOpen] = useState(false);
   const [rest, setRest] = useState<null | "short" | "long">(null);
   const [condInfo, setCondInfo] = useState<string | null>(null);
   const max = sheet.hpMax.value;
@@ -28,32 +33,19 @@ export function CombatTab({ c, sheet }: { c: Character; sheet: Sheet }) {
 
   const damage = () => {
     if (!n) return;
-    upd((x) => {
-      let left = n;
-      const fromTemp = Math.min(x.hp.temp, left);
-      x.hp.temp -= fromTemp;
-      left -= fromTemp;
-      const before = Math.min(x.hp.current, max);
-      x.hp.current = Math.max(0, before - left);
-      if (left <= 0) return;
-      if (before > 0) {
-        // dropping to 0: a fresh set of death saves
-        if (x.hp.current === 0) x.deathSaves = { ok: 0, fail: 0 };
-        // PHB: massive damage — damage left over after dropping to 0 that is >= max HP kills outright
-        if (left - before >= max) x.deathSaves.fail = 3;
-      } else {
-        // PHB: damage while at 0 hit points is a death save failure (a critical hit is two — tap the dot)
-        x.deathSaves.fail = left >= max ? 3 : Math.min(3, x.deathSaves.fail + 1);
-        x.deathSaves.ok = x.deathSaves.ok >= 3 ? 0 : x.deathSaves.ok; // a stable creature taking damage is dying again
-      }
-      // unconscious at 0 HP: concentration simply ends (PHB "Incapacitated ... loses concentration")
-      if (x.hp.current === 0) x.concentration = null;
-    });
+    upd((x) => takeDamage(x, n, max));
     // dropping to 0 already ended concentration above: no save to roll
     const dropsToZero = Math.min(c.hp.current, max) + c.hp.temp <= n;
     if (c.concentration && !dropsToZero) {
       const dc = Math.max(10, Math.floor(n / 2));
-      rollCheck(`Концентрация: спасбросок ТЕЛ, Сл ${dc}`, sheet.saves.con.calc, { note: `Сл = 10 или половина урона (${Math.floor(n / 2)}), что больше. Провал — концентрация на «${catalog.spells[c.concentration]?.name}» прерывается.` });
+      const check = rollCheck(`Концентрация: спасбросок ТЕЛ, Сл ${dc}`, sheet.saves.con.calc, { context: { character: c, sheet, kind: "save", ability: "con" }, note: `Сл = 10 или половина урона (${Math.floor(n / 2)}), что больше. Провал — концентрация на «${catalog.spells[c.concentration]?.name}» прерывается.` });
+      const before = structuredClone(useStore.getState().chars[c.id]);
+      let ended = false;
+      upd((x) => { ended = resolveConcentrationSave(x, check.total, dc); });
+      if (ended) {
+        const after = structuredClone(useStore.getState().chars[c.id]);
+        useStore.getState().notify({ text: "Спасбросок провален: концентрация прервана", action: { label: "Отменить", run: () => useStore.getState().update(c.id, (x) => undoChanges(x, before, after)) } });
+      }
     }
     setAmount("");
   };
@@ -74,34 +66,66 @@ export function CombatTab({ c, sheet }: { c: Character; sheet: Sheet }) {
 
   const deathSave = () => {
     // dead stays dead, a stable creature stops rolling
-    if (c.deathSaves.fail >= 3 || c.deathSaves.ok >= 3) return;
-    const r = rollDie(20);
-    upd((x) => {
-      if (r === 20) {
-        x.hp.current = 1;
-        x.deathSaves = { ok: 0, fail: 0 };
-      } else if (r === 1) x.deathSaves.fail = Math.min(3, x.deathSaves.fail + 2);
-      else if (r >= 10) x.deathSaves.ok = Math.min(3, x.deathSaves.ok + 1);
-      else x.deathSaves.fail = Math.min(3, x.deathSaves.fail + 1);
-    });
-    pushRoll({
-      label: "Спасбросок от смерти",
-      faces: [{ d: 20, v: r }],
-      dice: `к20: ${r}`,
-      parts: [{ label: "к20", value: r }],
-      total: r,
-      crit: r === 20,
-      fumble: r === 1,
-      note: r === 20 ? "20: вы приходите в себя с 1 хитом." : r === 1 ? "1: два провала." : r >= 10 ? "Успех." : "Провал.",
-    });
+    if (c.deathSaves.fail >= 3 || isStable(c)) return;
+    const result = rollCheck("Спасбросок от смерти", sheet.deathSave, { context: { character: c, sheet, kind: "save" } });
+    const r = result.kept;
+    upd((x) => resolveDeathSave(x, r, result.total));
+    const last = useStore.getState().lastRoll;
+    const note = r === 20 ? "20: вы приходите в себя с 1 хитом." : r === 1 ? "1: два провала." : result.total >= 10 ? "Успех." : "Провал.";
+    if (last) useStore.setState({ lastRoll: { ...last, note: [last.note, note].filter(Boolean).join(" · ") } });
   };
 
   const cards = useMemo(() => actCards(c, sheet, ACTS), [c, sheet]);
   const turn = turnOf(c);
 
+  const finishDamage = (a: AttackInfo, crit: boolean, chosen: ActCard[], offered: string[], slot?: SlotChoice, undead = false) => {
+    const current = useStore.getState().chars[c.id];
+    if (!current) return;
+    // The hit dialog can remain open while resources/turns change. Validate again before spending.
+    if (chosen.some((k) => blocked(k, current, sheet) || (k.perTurn && usedThisTurn(turnOf(current), k.key) >= k.perTurn))) {
+      useStore.getState().notify({ text: "Умение больше недоступно: проверьте ресурсы и текущий ход." });
+      return;
+    }
+    const smiting = chosen.some((k) => k.key === "divine-smite");
+    if (smiting && (!slot || !availableSlots(current, sheet).some((s) => s.level === slot.level && s.source === slot.source))) {
+      useStore.getState().notify({ text: "Выбранная ячейка уже потрачена. Выберите доступную." });
+      return;
+    }
+    const snap = structuredClone(current);
+    const spent: string[] = [];
+    if (chosen.length) {
+      upd((x) => {
+        const tt = turnMut(x);
+        for (const k of chosen) {
+          if (k.key === "divine-smite" && slot) {
+            spendSlot(x, sheet, slot);
+            spent.push(`ячейка ${slot.source === "pact" ? "колдуна " : ""}${slot.level} уровня`);
+          } else {
+            const what = spendCost(x, sheet, k);
+            if (what) spent.push(what);
+          }
+          if (k.perTurn) markOnce(tt, k.key);
+          spendEconomy(tt, k.economy, k.name);
+        }
+      });
+      const after = structuredClone(useStore.getState().chars[c.id]);
+      useStore.getState().notify({
+        text: `${chosen.map((k) => k.name).join(", ")}${spent.length ? ` · −${spent.join(", ")}` : ""}`,
+        action: { label: "Отменить", run: () => useStore.getState().update(c.id, (x) => undoChanges(x, snap, after)) },
+      });
+    }
+    const resolved = chosen.map((k) => {
+      if (k.key !== "divine-smite" || !slot || !k.dice) return k;
+      const expr = divineSmiteDice(slot.level, undead);
+      return { ...k, name: `${k.name}, ячейка ${slot.level}${undead ? ", нежить/исчадие" : ""}`, dice: { ...k.dice, expr, text: formatDice(expr) } };
+    });
+    rollAttackDamage(a, crit, sheet, resolved, offered);
+    setSmite(null);
+  };
+
   const attack = (a: AttackInfo) => {
     let step: ReturnType<typeof attackStep> | null = null;
-    upd((x) => (step = attackStep(turnMut(x), sheet.attacksPerAction)));
+    upd((x) => (step = attackStep(turnMut(x), sheet.attacksPerAction, a.uid === "unarmed" ? "unarmed" : "weapon")));
     const s = step as ReturnType<typeof attackStep> | null;
     const fromPool = (s as ReturnType<typeof attackStep> | null)?.from === "pool";
     const riders = cards.filter((k) => k.on && hitMatches(k.on, a, fromPool));
@@ -114,6 +138,7 @@ export function CombatTab({ c, sheet }: { c: Character; sheet: Sheet }) {
           : `${sheet.attacksPerAction > 1 ? `Атака ${Math.min(s.n, s.of)} из ${s.of}` : "Действие Атака"}${s.hint ? ` · ${s.hint}` : ""}`
       : undefined;
     rollCheck(`Атака: ${a.name}`, a.toHit, {
+      context: { character: c, sheet, kind: "attack", ability: a.ability },
       critFrom: a.critFrom,
       note,
       riders: riders.map((k) => {
@@ -125,24 +150,9 @@ export function CombatTab({ c, sheet }: { c: Character; sheet: Sheet }) {
         label: "Урон",
         run: (crit, picked) => {
           const chosen = riders.filter((k) => picked.includes(k.id));
-          rollAttackDamage(a, crit, sheet, chosen, riders.map((k) => k.name));
-          if (chosen.length) {
-            const snap = structuredClone(useStore.getState().chars[c.id]);
-            const spent: string[] = [];
-            upd((x) => {
-              const tt = turnMut(x);
-              for (const k of chosen) {
-                const what = spendCost(x, sheet, k);
-                if (what) spent.push(what);
-                if (k.perTurn) markOnce(tt, k.key);
-                spendEconomy(tt, k.economy, k.name);
-              }
-            });
-            useStore.getState().notify({
-              text: `${chosen.map((k) => k.name).join(", ")}${spent.length ? ` · −${spent.join(", ")}` : ""}`,
-              action: { label: "Отменить", run: () => useStore.getState().update(c.id, (x) => restore(x, snap)) },
-            });
-          }
+          const offered = riders.map((k) => k.name);
+          if (chosen.some((k) => k.key === "divine-smite")) setSmite({ a, crit, chosen, offered });
+          else finishDamage(a, crit, chosen, offered);
         },
       },
     });
@@ -153,6 +163,11 @@ export function CombatTab({ c, sheet }: { c: Character; sheet: Sheet }) {
 
   return (
     <>
+      <nav className="combat-shortcuts" aria-label="Быстрый доступ в бою">
+        <button className="small" onClick={() => document.getElementById("combat-attacks")?.scrollIntoView({ behavior: "smooth", block: "start" })}>Атаки</button>
+        <button className="small" onClick={() => document.querySelector("[data-eco='bonus'], [data-eco='action']")?.scrollIntoView({ behavior: "smooth", block: "start" })}>Умения</button>
+        {sheet.resources.length > 0 && <button className="small" onClick={() => setResourcesOpen(true)}>Ресурсы</button>}
+      </nav>
       <Hint id="combat">Нажмите на атаку, чтобы бросить попадание. После броска появится кнопка «Урон», при критическом попадании кубы удвоятся сами.</Hint>
       <div className="card">
         <div className="head">
@@ -194,40 +209,40 @@ export function CombatTab({ c, sheet }: { c: Character; sheet: Sheet }) {
                 <span className="ds-label">Успехи</span>
                 {[0, 1, 2].map((i) => (
                   <button key={i} type="button" aria-label={`Успехов: ${i + 1}`} className={`dot big ${c.deathSaves.ok > i ? "on" : ""}`}
-                    onClick={() => upd((x) => (x.deathSaves.ok = x.deathSaves.ok === i + 1 ? i : i + 1))} />
+                    onClick={() => upd((x) => { x.deathSaves.stable = false; x.deathSaves.ok = x.deathSaves.ok === i + 1 ? i : i + 1; if (x.deathSaves.ok >= 3) stabilize(x); })} />
                 ))}
               </div>
               <div className="row">
                 <span className="ds-label">Провалы</span>
                 {[0, 1, 2].map((i) => (
                   <button key={i} type="button" aria-label={`Провалов: ${i + 1}`} className={`dot big ${c.deathSaves.fail > i ? "fail" : ""}`}
-                    onClick={() => upd((x) => (x.deathSaves.fail = x.deathSaves.fail === i + 1 ? i : i + 1))} />
+                    onClick={() => upd((x) => { if (isStable(x)) x.deathSaves = { ok: 0, fail: 0 }; x.deathSaves.fail = x.deathSaves.fail === i + 1 ? i : i + 1; })} />
                 ))}
               </div>
               <div className="faint">Кружки можно нажимать вручную: крит по лежащему, стабилизация Медициной и т. п.</div>
-              <button className="primary" disabled={c.deathSaves.fail >= 3 || c.deathSaves.ok >= 3} onClick={deathSave}>Спасбросок от смерти</button>
+              <div className="row"><button className="primary grow" disabled={c.deathSaves.fail >= 3 || isStable(c)} onClick={deathSave}>Спасбросок от смерти</button><button disabled={c.deathSaves.fail >= 3 || isStable(c)} onClick={() => upd(stabilize)}>Стабилизировать</button></div>
             </div>
             {c.deathSaves.fail >= 3 && <div className="bad-box" style={{ marginTop: 6 }}>Три провала — персонаж погиб.</div>}
-            {c.deathSaves.ok >= 3 && <div className="info-box" style={{ marginTop: 6 }}>Три успеха — персонаж стабилизирован.</div>}
+            {isStable(c) && <div className="info-box" style={{ marginTop: 6 }}>Персонаж стабилизирован. Успехи и провалы сброшены; при уроне спасброски возобновятся.</div>}
           </div>
         )}
       </div>
 
       <div className="grid4">
         <Tile label="КД" value={String(sheet.ac.value)} onTap={() => setExplain({ title: "Класс Доспеха", calc: sheet.ac, note: sheet.acNote })} />
-        <Tile label="Инициатива" value={formatMod(sheet.initiative.value)} onTap={() => rollCheck("Инициатива", sheet.initiative)} onLong={() => setExplain({ title: "Инициатива", calc: sheet.initiative, signed: true })} />
+        <Tile label="Инициатива" value={formatMod(sheet.initiative.value)} onTap={() => rollCheck("Инициатива", sheet.initiative, { context: { character: c, sheet, kind: "check", ability: "dex" } })} onLong={() => setExplain({ title: "Инициатива", calc: sheet.initiative, signed: true })} />
         <Tile label="Скорость" value={`${sheet.speed.value} фт`} onTap={() => setExplain({ title: "Скорость", calc: sheet.speed })} />
         <Tile label="Вдохновение" value={c.inspiration ? "★" : "☆"} onTap={() => upd((x) => (x.inspiration = !x.inspiration))} />
       </div>
 
       <TurnStrip c={c} turn={turn} perAction={sheet.attacksPerAction} />
 
-      <div className="card">
+      <div className="card" id="combat-attacks">
         <div className="head">
           <h2><EcoBadge economy="action" small /> Атаки{turn.action?.includes(ATTACK_ACTION) ? <span className="pill accent" style={{ marginLeft: 6 }}>{Math.min(turn.attacks ?? 0, sheet.attacksPerAction)}/{sheet.attacksPerAction}</span> : sheet.attacksPerAction > 1 ? <span className="faint" style={{ marginLeft: 6 }}>{sheet.attacksPerAction} за действие</span> : null}</h2>
           {sheet.resources.some((r) => r.id === "rage") && (
             <label className="row" style={{ margin: 0 }}>
-              <input type="checkbox" checked={!!c.toggles.rage} onChange={(e) => upd((x) => (x.toggles.rage = e.target.checked))} /> Ярость
+              <input type="checkbox" checked={!!c.toggles.rage} onChange={(e) => upd((x) => setRage(x, e.target.checked))} /> Ярость
             </label>
           )}
         </div>
@@ -241,7 +256,7 @@ export function CombatTab({ c, sheet }: { c: Character; sheet: Sheet }) {
           <div className="li tap" onClick={() => {
             if ((c.used["breath-weapon"] ?? 0) >= 1) return; // once per short or long rest
             const b = sheet.breath!;
-            rollDamage(`Оружие дыхания (${damageTypeById[b.type ?? ""]?.name ?? ""})`, parseDice(b.dice), { note: `Спасбросок ${b.save.toUpperCase()} Сл ${b.dc.value}, при успехе половина урона. ${b.area.type === "line" ? "Линия 5 × 30 фт" : "Конус 15 фт"}.` });
+            rollDamage(`Оружие дыхания (${damageTypeById[b.type ?? ""]?.name ?? ""})`, parseDice(b.dice), { damageType: b.type ?? undefined, note: `Спасбросок ${b.save.toUpperCase()} Сл ${b.dc.value}, при успехе половина урона. ${b.area.type === "line" ? "Линия 5 × 30 фт" : "Конус 15 фт"}.` });
             upd((x) => (x.used["breath-weapon"] = 1));
           }}>
             <span className="grow">
@@ -272,26 +287,6 @@ export function CombatTab({ c, sheet }: { c: Character; sheet: Sheet }) {
         </div>
       )}
 
-      {sheet.resources.length > 0 && (
-        <div className="card">
-          <h2>Ресурсы</h2>
-          <div className="list">
-            {sheet.resources.map((r) => (
-              <div className="li" key={r.id}>
-                <span className="grow">
-                  {r.name} {r.die && <span className="pill accent">{r.die}</span>}
-                  <div className="faint">{r.reset === "short" ? "Короткий отдых" : "Продолжительный отдых"}{r.note ? ` · ${r.note}` : ""}</div>
-                </span>
-                {r.unlimited ? (
-                  <span className="pill good">без ограничений</span>
-                ) : (
-                  <Counter value={Math.max(0, r.max - r.used)} max={r.max} suffix={`/${r.max}`} onChange={(v) => upd((x) => (x.used[r.id] = r.max - v))} />
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
 
       <div className="card">
         <h2>Кости Хитов</h2>
@@ -317,7 +312,7 @@ export function CombatTab({ c, sheet }: { c: Character; sheet: Sheet }) {
             </div>
           ))}
         </div>
-        <div className="row" style={{ marginTop: 8 }}>
+        <div className="row rest-actions" style={{ marginTop: 8 }}>
           <button className="grow" onClick={() => setRest("short")}>Короткий отдых</button>
           <button className="grow" onClick={() => setRest("long")}>Продолжительный отдых</button>
         </div>
@@ -328,7 +323,12 @@ export function CombatTab({ c, sheet }: { c: Character; sheet: Sheet }) {
           <h2>Состояния</h2>
           <div className="row">
             <span className="faint">Истощение</span>
-            <Counter value={c.exhaustion} max={6} onChange={(v) => upd((x) => (x.exhaustion = v))} />
+            <Counter value={c.exhaustion} max={6} onChange={(v) => upd((x) => {
+              // A lower maximum also lowers current HP; lifting it cannot heal the character.
+              x.hp.current = Math.min(x.hp.current, max);
+              x.exhaustion = v;
+              x.hp.current = Math.min(x.hp.current, derive(x).hpMax.value);
+            })} />
           </div>
         </div>
         <div className="chips">
@@ -339,7 +339,7 @@ export function CombatTab({ c, sheet }: { c: Character; sheet: Sheet }) {
                 key={cd.id}
                 on={on}
                 label={cd.name}
-                onTap={() => upd((x) => (x.conditions = on ? x.conditions.filter((y) => y !== cd.id) : [...x.conditions, cd.id]))}
+                onTap={() => upd((x) => setCondition(x, cd.id, !on))}
                 onLong={() => setCondInfo(cd.id)}
               />
             );
@@ -359,6 +359,27 @@ export function CombatTab({ c, sheet }: { c: Character; sheet: Sheet }) {
         <div className="faint" style={{ marginTop: 6 }}>Долгое нажатие на состояние — что оно делает.</div>
       </div>
 
+      {sheet.resources.length > 0 && (
+        <Modal open={resourcesOpen} onClose={() => setResourcesOpen(false)} title="Ресурсы">
+          <div className="list">
+            {sheet.resources.map((r) => (
+              <div className="li" key={r.id}>
+                <span className="grow">
+                  {r.name} {r.die && <span className="pill accent">{r.die}</span>}
+                  <div className="faint">{r.reset === "short" ? "Короткий отдых" : "Продолжительный отдых"}{r.note ? ` · ${r.note}` : ""}</div>
+                </span>
+                {r.unlimited ? (
+                  <span className="pill good">без ограничений</span>
+                ) : (
+                  <Counter value={Math.max(0, r.max - r.used)} max={r.max} suffix={`/${r.max}`} onChange={(v) => upd((x) => (x.used[r.id] = r.max - v))} />
+                )}
+              </div>
+            ))}
+          </div>
+        </Modal>
+      )}
+
+      {smite && <SmiteDialog c={c} sheet={sheet} crit={smite.crit} onClose={() => setSmite(null)} onApply={(slot, undead) => finishDamage(smite.a, smite.crit, smite.chosen, smite.offered, slot, undead)} />}
       <ReactionPlate c={c} sheet={sheet} cards={cards} turn={turn} />
       <RestDialog kind={rest} c={c} sheet={sheet} onClose={() => setRest(null)} />
       <Modal open={!!condInfo} onClose={() => setCondInfo(null)} title={condInfo ? conditionById[condInfo]?.name : ""}>
@@ -366,6 +387,30 @@ export function CombatTab({ c, sheet }: { c: Character; sheet: Sheet }) {
       </Modal>
       {node}
     </>
+  );
+}
+
+function SmiteDialog({ c, sheet, crit, onClose, onApply }: { c: Character; sheet: Sheet; crit: boolean; onClose: () => void; onApply: (slot: SlotChoice, undead: boolean) => void }) {
+  const slots = availableSlots(c, sheet);
+  const [selected, setSelected] = useState("");
+  const [undead, setUndead] = useState(false);
+  const key = (s: SlotChoice) => `${s.source}:${s.level}`;
+  const slot = slots.find((s) => key(s) === selected) ?? slots[0];
+  const expr = slot ? divineSmiteDice(slot.level, undead) : null;
+  return (
+    <Modal open onClose={onClose} title="Божественная кара">
+      <p className="muted">Выберите ячейку после попадания. Урон излучением добавится к урону оружия.</p>
+      <label htmlFor="smite-slot">Затратить ячейку</label>
+      <select id="smite-slot" value={slot ? key(slot) : ""} onChange={(e) => setSelected(e.target.value)}>
+        {slots.map((s) => <option key={key(s)} value={key(s)}>{s.level} уровень{s.source === "pact" ? " · Магия договора" : " · Использование заклинаний"} · осталось {s.left}</option>)}
+      </select>
+      <label className="row" style={{ margin: "14px 0" }}>
+        <input type="checkbox" checked={undead} onChange={(e) => setUndead(e.target.checked)} /> Цель — нежить или исчадие (+1к8)
+      </label>
+      {expr && <div className="info-box">Кара: <b>{formatDice(expr)}</b> излучением{crit ? " · критическое попадание: все кубы удвоятся" : ""}.</div>}
+      {!slot && <p className="bad-box">Нет доступных ячеек.</p>}
+      <button className="primary" style={{ width: "100%", marginTop: 12 }} disabled={!slot} onClick={() => slot && onApply(slot, undead)}>Затратить ячейку и бросить урон</button>
+    </Modal>
   );
 }
 
@@ -412,11 +457,12 @@ function rollAttackDamage(a: AttackInfo, crit: boolean, sheet: Sheet, riders: Ac
   // Brutal Critical: "roll one additional weapon damage die when determining the extra damage for a critical hit with a melee attack"
   const brutal = crit && a.melee ? sheet.brutalDice : 0;
   if (brutal && a.damage.dice[0]) {
-    expr = add(expr, dice(brutal, a.damage.dice[0].d));
     notes.push(`Сильный критический удар: +${brutal}к${a.damage.dice[0].d}`);
   }
   rollDamage(`Урон: ${a.name}${a.damageType ? ` (${damageTypeById[a.damageType]?.name ?? ""})` : ""}`, expr, {
     crit,
+    damageType: a.damageType ?? undefined,
+    criticalExtra: brutal && a.damage.dice[0] ? dice(brutal, a.damage.dice[0].d) : undefined,
     partsText: a.damageParts,
     note: [formatDice(expr), ...notes].join(" · "),
   });
@@ -439,8 +485,8 @@ function AttackRow({ a, onTap, onLong }: { a: AttackInfo; onTap: () => void; onL
       <span className="grow">
         <b>{a.name}</b>
         <div className="faint">
-          {formatDice(a.damage)} {a.damageType ? damageTypeById[a.damageType]?.name : ""} · {a.range}
-          {a.extra.length > 0 && ` · +${a.extra.map((e) => e.dice).join(" +")}`}
+          {formatDice(a.damage)} {a.damageType && <DamageType type={a.damageType} />} · {a.range}
+          {a.extra.map((e, i) => <span key={i}> · +{e.dice} {e.type && <DamageType type={e.type} />}</span>)}
           {!a.proficient && " · без владения"}
         </div>
       </span>
@@ -465,6 +511,7 @@ function RestDialog({ kind, c, sheet, onClose }: { kind: null | "short" | "long"
       x.pactUsed = 0;
       // a rest is out of combat: the next fight starts with a fresh turn
       newTurn(x);
+      finishRestEffects(x, x.concentration ? catalog.spells[x.concentration]?.dur : undefined, kind === "short" ? 60 : 8 * 60);
       if (kind === "long") {
         // the rest also lowers exhaustion: going 4 -> 3 lifts the halving of max HP
         x.hp.current = x.exhaustion === 4
@@ -510,9 +557,10 @@ function TurnStrip({ c, turn, perAction }: { c: Character; turn: Turn; perAction
   const update = useStore((s) => s.update);
   const notify = useStore((s) => s.notify);
   const withUndo = (text: string, f: (x: Character) => void) => {
-    const snap = structuredClone(c);
+    const snap = structuredClone(useStore.getState().chars[c.id]);
     update(c.id, f);
-    notify({ text, action: { label: "Отменить", run: () => useStore.getState().update(c.id, (x) => restore(x, snap)) } });
+    const after = structuredClone(useStore.getState().chars[c.id]);
+    notify({ text, action: { label: "Отменить", run: () => useStore.getState().update(c.id, (x) => undoChanges(x, snap, after)) } });
   };
   const slot = (eco: Economy, key: "action" | "bonus" | "reaction", label: string) => {
     const v = turn[key];
@@ -525,6 +573,8 @@ function TurnStrip({ c, turn, perAction }: { c: Character; turn: Turn; perAction
         onClick={() => v && withUndo(`${label} снова свободно`, (x) => {
           const t = turnMut(x);
           t[key] = null;
+          t.spells = t.spells?.filter((s) => s.economy !== eco);
+          if (key === "bonus") t.pool = null;
           if (key === "action") t.attacks = 0;
         })}
       >
@@ -540,8 +590,9 @@ function TurnStrip({ c, turn, perAction }: { c: Character; turn: Turn; perAction
   return (
     <div className="card turn">
       <div className="head">
-        <h2>Ход</h2>
-        <button className="small" onClick={() => withUndo("Новый ход: действие, бонусное и реакция снова свободны", newTurn)}>Новый ход</button>
+        <h2>{turn.outsideTurn ? "Чужой ход" : "Ваш ход"}</h2>
+        <div className="row">{!turn.outsideTurn && <button className="small" onClick={() => withUndo("Ваш ход завершён. Реакция восстановится в начале нового хода.", (x) => { const t = turnMut(x); t.outsideTurn = true; t.spells = []; t.pool = null; })}>Завершить ход</button>}
+        <button className="small" onClick={() => withUndo("Новый ход: действие, бонусное и реакция снова свободны", newTurn)}>Новый ход</button></div>
       </div>
       <div className="turn-slots">
         {slot("action", "action", "Действие")}
@@ -550,7 +601,7 @@ function TurnStrip({ c, turn, perAction }: { c: Character; turn: Turn; perAction
       </div>
       {turn.pool && (
         <div className="info-box" style={{ marginTop: 8 }}>
-          {turn.pool.label}: {turn.pool.left === 1 ? "остался 1 удар" : `осталось ${turn.pool.left} удара`} — бросайте в «Атаках».
+          {turn.pool.label}: {turn.pool.left === 1 ? "остался 1 удар" : `осталось ${turn.pool.left} удара`}{turn.pool.kind === "unarmed" ? " — только безоружные удары" : ""} — бросайте в «Атаках».
         </div>
       )}
       <div className="faint" style={{ marginTop: 6 }}>Атаки и «Исп.» отмечают траты сами. Нажмите на потраченное, чтобы освободить.</div>
@@ -586,12 +637,12 @@ function ActGroups({ c, sheet, cards }: { c: Character; sheet: Sheet; cards: Act
             {sec.hint && <div className="faint" style={{ marginBottom: 4 }}>{sec.hint}</div>}
             <div className="list">
               {own.map((k) => <ActRow key={k.id} card={k} c={c} sheet={sheet} />)}
-              {sec.eco !== "action" && spells.map((l) => <SpellRow key={l.spell.id} l={l} c={c} sheet={sheet} onOpen={() => setSpell(l)} />)}
+              {sec.eco !== "action" && spells.map((l) => <SpellRow key={spellListKey(l)} l={l} c={c} sheet={sheet} onOpen={() => setSpell(l)} />)}
             </div>
             {sec.eco === "action" && spells.length > 0 && (
               <details className="act-more">
                 <summary>Заклинания действием · {spells.length}</summary>
-                <div className="list">{spells.map((l) => <SpellRow key={l.spell.id} l={l} c={c} sheet={sheet} onOpen={() => setSpell(l)} />)}</div>
+                <div className="list">{spells.map((l) => <SpellRow key={spellListKey(l)} l={l} c={c} sheet={sheet} onOpen={() => setSpell(l)} />)}</div>
               </details>
             )}
             {base.length > 0 && (
@@ -603,7 +654,7 @@ function ActGroups({ c, sheet, cards }: { c: Character; sheet: Sheet; cards: Act
           </div>
         );
       })}
-      {spell && <SpellCard l={spell} c={c} sheet={sheet} onClose={() => setSpell(null)} />}
+      {spell && <SpellCard key={spellListKey(spell)} l={spell} c={c} sheet={sheet} onClose={() => setSpell(null)} />}
     </>
   );
 }
@@ -617,7 +668,7 @@ function SpellRow({ l, c, sheet, onOpen }: { l: ListedSpell; c: Character; sheet
       <EcoBadge economy={eco.economy} small />
       <span className="grow" style={{ minWidth: 0 }}>
         <b>{l.spell.name}</b> <span className="pill">{cost}</span>
-        <div className="faint act-short">{eco.when ? `${eco.when}. ` : ""}{l.spell.range}{l.spell.conc ? " · концентрация" : ""}</div>
+        <div className="faint act-short">{sheet.casting.find((s) => s.classId === l.classId)?.className ?? l.note ?? "Особое умение"} · {eco.when ? `${eco.when}. ` : ""}{l.spell.range}{l.spell.conc ? " · концентрация" : ""}</div>
       </span>
       <span className="faint">›</span>
     </div>
@@ -645,10 +696,10 @@ function ReactionPlate({ c, sheet, cards, turn }: { c: Character; sheet: Sheet; 
       {open && (
         <div className="list react-list">
           {list.map((k) => <ActRow key={k.id} card={k} c={c} sheet={sheet} />)}
-          {spells.map((l) => <SpellRow key={l.spell.id} l={l} c={c} sheet={sheet} onOpen={() => setSpell(l)} />)}
+          {spells.map((l) => <SpellRow key={spellListKey(l)} l={l} c={c} sheet={sheet} onOpen={() => setSpell(l)} />)}
         </div>
       )}
-      {spell && <SpellCard l={spell} c={c} sheet={sheet} onClose={() => setSpell(null)} />}
+      {spell && <SpellCard key={spellListKey(spell)} l={spell} c={c} sheet={sheet} onClose={() => setSpell(null)} />}
     </div>
   );
 }

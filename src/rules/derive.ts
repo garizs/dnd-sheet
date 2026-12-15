@@ -1,3 +1,5 @@
+import { availableAt, grantedChoices, pickedGrants, subclassSpells, wizardSpellFeature } from "./featureOptions";
+import { backgroundOf, customOf } from "./background";
 // Everything on the sheet that is computed from the character: each number is a
 // Calc with labelled parts, so the UI can show "8 + 3 (мастерство) + 4 (ИНТ) = 15".
 // Rule references are PHB / SRD 5.1 (2014).
@@ -6,7 +8,7 @@ import { catalog as defaultCatalog, type Catalog } from "../data/catalog";
 import type { Character, InvItem } from "./character";
 import { totalLevel } from "./character";
 import { ABILITIES, type Ability, type CharClass, type Equipment, type Feat, type Feature, type MagicItem, type Trait } from "./types";
-import { choiceKey, countAt, dieAt, evalExpr, type Effect, type EffectOwner, type Expr } from "./effects";
+import { CHOICE_KINDS, choiceKey, countAt, dieAt, evalExpr, type Effect, type EffectOwner, type Expr } from "./effects";
 import { ITEM_BASE_WEAPON, ITEM_EFFECTS, type ItemMod } from "./itemEffects";
 import { add, dice, flat, formatDice, parseDice, type DiceExpr } from "./dice";
 import { ACTS } from "../data/acts";
@@ -86,6 +88,7 @@ export interface AttackInfo {
 }
 
 export interface RacialSpell {
+  ritualOnly?: boolean;
   spellId: string;
   /** caster entry it is cast with ("race" or "owner:<id>") */
   classId?: string;
@@ -96,7 +99,7 @@ export interface RacialSpell {
 }
 
 export interface Warning {
-  level: "warn" | "info";
+  level: "warn" | "info" | "note";
   text: string;
 }
 
@@ -106,6 +109,7 @@ export interface Sheet {
   scores: Record<Ability, Calc>;
   mods: Record<Ability, number>;
   saves: Record<Ability, { calc: Calc; prof: boolean }>;
+  deathSave: Calc;
   skills: Record<string, { calc: Calc; prof: ProfLevel; ability: Ability }>;
   checkBonus: Record<Ability, Calc>; // raw ability check (JoaT etc.)
   ac: Calc;
@@ -191,7 +195,7 @@ export function derive(c: Character, cat: Catalog = defaultCatalog): Sheet {
   const level = Math.max(1, totalLevel(c));
   const race = cat.races[c.raceId] ?? null;
   const subrace = c.subraceId ? cat.subraces[c.subraceId] ?? null : null;
-  const background = c.backgroundId ? cat.backgrounds[c.backgroundId] ?? null : null;
+  const background = backgroundOf(c, cat);
   const classLevel = (id: string) => c.classes.find((e) => e.classId === id)?.level ?? 0;
   const subclassOf = (id: string) => c.classes.find((e) => e.classId === id)?.subclassId ?? null;
 
@@ -199,11 +203,26 @@ export function derive(c: Character, cat: Catalog = defaultCatalog): Sheet {
   const features: ActiveFeature[] = [];
   const featureIds = new Set<string>();
   const addFeature = (id: string, classId: string) => {
-    const f = cat.features[id];
+    let f = cat.features[id];
     if (!f || featureIds.has(id)) return;
+    if (c.classes[0].classId !== classId) {
+      if (id === "monk-starting-tools" || id === "artificer-starting-tools") return;
+      if (id === "bard-starting-tools") f = { ...f, effects: f.effects?.map((eff) => eff.k === "toolChoice" ? { ...eff, n: 1 } : eff) };
+    }
+    // Replacement features from Tasha's remove the original benefits and prompts together.
+    const enabled = c.choices[optionalKey(classId)] ?? [];
+    if (classId === "ranger" && (
+      (enabled.includes("favored-foe") && id.startsWith("favored-enemy-")) ||
+      (enabled.includes("deft-explorer") && id.startsWith("natural-explorer-")) ||
+      (enabled.includes("ranger-primal-awareness") && id === "primeval-awareness") ||
+      (enabled.includes("natures-veil") && id === "hide-in-plain-sight"))) return;
+    if (classId === "cleric" && enabled.includes("blessed-strikes") && /(?:divine-strike(?:-improved)?|potent-spellcasting)$/.test(id)) return;
     featureIds.add(id);
     features.push({ feature: f, classId });
-    for (const opt of c.choices[id] ?? []) addFeature(opt, classId);
+    const options = f.choice?.kind === "feature" ? f.choice.options : f.invocations;
+    if (options) for (const opt of c.choices[id] ?? []) {
+      if (options.includes(opt) && cat.features[opt] && availableAt(f, cat.features[opt]) <= classLevel(classId)) addFeature(opt, classId);
+    }
   };
   for (const e of c.classes) {
     const cls = cat.classes[e.classId];
@@ -212,9 +231,12 @@ export function derive(c: Character, cat: Catalog = defaultCatalog): Sheet {
     const sub = e.subclassId ? cat.subclasses[e.subclassId] : null;
     if (sub) for (const lv of sub.levels.filter((l) => l.level <= e.level)) for (const f of lv.features) addFeature(f, e.classId);
     // optional class features (Tasha's) the player turned on
-    for (const id of c.choices[optionalKey(e.classId)] ?? []) {
+    const options = new Set(c.choices[optionalKey(e.classId)] ?? []);
+    if (options.has("deft-explorer")) { options.add("deft-explorer-roving"); options.add("deft-explorer-tireless"); }
+    if (options.has("primal-knowledge")) options.add("primal-knowledge-improvement");
+    for (const id of options) {
       const f = cat.features[id];
-      if (f?.optional && f.class === e.classId && f.level <= e.level) addFeature(id, e.classId);
+      if (f?.optional && !f.parent && f.class === e.classId && f.level <= e.level) addFeature(id, e.classId);
     }
   }
   // eldritch invocations are chosen under the "eldritch-invocations" feature
@@ -228,7 +250,7 @@ export function derive(c: Character, cat: Catalog = defaultCatalog): Sheet {
     const t = cat.traits[id];
     if (!t || traits.includes(t)) return;
     traits.push(t);
-    for (const opt of c.choices[id] ?? []) addTrait(opt);
+    for (const opt of c.choices[id] ?? []) if (t.options?.includes(opt)) addTrait(opt);
   };
   traitIds.forEach(addTrait);
   const hasTrait = (id: string) => traits.some((t) => t.id === id);
@@ -305,6 +327,10 @@ export function derive(c: Character, cat: Catalog = defaultCatalog): Sheet {
   for (const { o, i } of effs("skillChoice")) chosen(o, i).forEach((s) => profs.add(`skill-${s}`));
   for (const { o, i } of effs("toolChoice")) chosen(o, i).forEach((p) => profs.add(p));
   const expertise = new Set(c.expertise);
+  for (const { o, i } of effs("skillChoice")) {
+    if (o.id === "knowledge-blessings-of-knowledge") chosen(o, i).forEach((id) => expertise.add(id));
+  }
+  if (has("scout-survivalist")) { expertise.add("nature"); expertise.add("survival"); }
   for (const { o, i } of effs("expertiseChoice")) chosen(o, i).forEach((s) => expertise.add(s));
   const effectLanguages = effs("languageChoice").flatMap(({ o, i }) => chosen(o, i));
 
@@ -405,6 +431,14 @@ export function derive(c: Character, cat: Catalog = defaultCatalog): Sheet {
     if (auraOfProtection) parts.push({ label: "Аура защиты (сам паладин)", value: auraOfProtection });
     saves[a] = { calc: calc(parts), prof: saveProfs.has(a) };
   }
+  // Death saves have no ability modifier. General save bonuses and Diamond Soul still apply;
+  // the paladin's own aura requires consciousness, so cannot assist their death saves.
+  const deathSave = calc([
+    { label: "Базовое значение", value: 0 },
+    ...(has("diamond-soul") ? [{ label: "Бонус мастерства (Алмазная душа)", value: pb }] : []),
+    ...sumMods("save"),
+    ...effParts(effs("save").filter(({ e }) => !e.abilities)),
+  ]);
 
   // ---------- checks & skills ----------
   const jackOfAllTrades = has("jack-of-all-trades");
@@ -474,7 +508,7 @@ export function derive(c: Character, cat: Catalog = defaultCatalog): Sheet {
       warnings.push({ level: "warn", text: `Нет владения доспехом «${wornArmor.base!.name}»: помеха на проверки, спасброски и атаки СИЛ и ЛОВ, нельзя накладывать заклинания.` });
     if (ar.str && scores.str.value < ar.str)
       warnings.push({ level: "warn", text: `Для доспеха «${wornArmor.base!.name}» нужна СИЛ ${ar.str}: скорость уменьшена на 10 футов.` });
-    if (ar.stealth) warnings.push({ level: "info", text: `Доспех «${wornArmor.base!.name}» даёт помеху на проверки Ловкости (Скрытность).` });
+    if (ar.stealth) warnings.push({ level: "note", text: `Доспех «${wornArmor.base!.name}» даёт помеху на проверки Ловкости (Скрытность).` });
   } else {
     // unarmored options: take the best one the character qualifies for
     const options: { label: string; parts: Part[]; shieldOk: boolean }[] = [
@@ -544,6 +578,7 @@ export function derive(c: Character, cat: Catalog = defaultCatalog): Sheet {
 
   // ---------- hit points ----------
   const hpParts: Part[] = [];
+  let hpMinimum = 0;
   c.classes.forEach((e, ci) => {
     const cls = cat.classes[e.classId];
     if (!cls) return;
@@ -553,12 +588,15 @@ export function derive(c: Character, cat: Catalog = defaultCatalog): Sheet {
       if (ci === 0 && lv === 1) sum += d; // PHB: max at 1st level
       else {
         const rolled = c.hpMethod === "rolled" ? e.hpRolls[lv - 1] : null;
-        sum += rolled ?? d / 2 + 1; // PHB fixed value: half the die + 1
+        const gain = rolled ?? d / 2 + 1;
+        sum += gain;
+        hpMinimum += Math.max(0, 1 - (gain + mods.con));
       }
     }
     hpParts.push({ label: `${cls.name} ${e.level} (к${d})`, value: sum });
   });
   hpParts.push({ label: `ТЕЛ ${mods.con >= 0 ? "+" : ""}${mods.con} × ${level}`, value: mods.con * level });
+  if (hpMinimum) hpParts.push({ label: "Минимум 1 хит за повышение уровня", value: hpMinimum });
   if (hasTrait("dwarven-toughness")) hpParts.push({ label: "Дварфийская выдержка", value: level });
   if (has("draconic-resilience")) hpParts.push({ label: "Драконья устойчивость", value: classLevel("sorcerer") });
   for (const { o, e } of effs("hp")) {
@@ -611,8 +649,9 @@ export function derive(c: Character, cat: Catalog = defaultCatalog): Sheet {
       ]);
     }
     const slots = lv?.spell?.slots ?? [];
-    const maxLevel = slots.reduce((m, n, i) => (n > 0 ? i + 1 : m), 0)
-      + (cls.id === "warlock" ? 0 : 0);
+    const maxLevel = slots.reduce((m, n, i) => (n > 0 ? i + 1 : m), 0);
+    // Magical Secrets count toward the bard table. Lore's additional secrets do not.
+    const secrets = cls.id === "bard" ? 2 * [10, 14, 18].filter((lv) => e.level >= lv).length : 0;
     casting.push({
       classId: cls.id,
       className: cls.name,
@@ -620,7 +659,7 @@ export function derive(c: Character, cat: Catalog = defaultCatalog): Sheet {
       dc,
       attack,
       prepared,
-      known: prepMode ? null : lv?.spell?.known ?? null,
+      known: prepMode || lv?.spell?.known == null ? null : lv.spell.known - secrets,
       cantrips: lv?.spell?.cantrips ?? 0,
       maxLevel,
       pact: cls.id === "warlock",
@@ -674,13 +713,29 @@ export function derive(c: Character, cat: Catalog = defaultCatalog): Sheet {
       list: null,
     });
   };
+  if (has("pact-of-the-chain")) racialSpells.push({ spellId: "find-familiar", classId: "warlock", note: "Договор цепи · доступен ритуал" });
+  for (const { feature, classId } of features) {
+    const grants = grantedChoices(feature);
+    if (!grants.length) continue;
+    const casterId = classId === "fighter" ? `owner:${feature.id}` : classId;
+    if (classId === "fighter") raceCaster("int", feature.name, casterId);
+    for (const g of grants) {
+      const ids = pickedGrants(c, g, cat);
+      if (ids.length < g.count) warnings.push({ level: "info", text: `${feature.name} · ${g.title}: выбрано ${ids.length} из ${g.count}.` });
+      if (g.book) continue;
+      for (const id of ids) {
+        racialSpells.push({ spellId: id, classId: casterId, note: feature.name + (g.arcanum ? " · раз за продолжительный отдых без ячейки" : ""),
+          ritualOnly: g.ritualOnly, fixedSlot: g.arcanum ? g.min : undefined, resourceId: g.arcanum ? usesResourceId(feature.id, 0) : undefined });
+      }
+    }
+  }
   for (const { o, e } of effs("spells")) {
     // a class feature's bonus spells use that class's ability unless the book names one
     const ability = e.ability ?? (o.classId ? cat.classes[o.classId]?.casting?.ability : undefined) ?? "int";
     const casterId = `owner:${o.id}`;
     raceCaster(ability, o.name, casterId);
     for (const s of e.spells) {
-      if ((s.level ?? 1) > level) continue;
+      if ((s.level ?? 1) > (o.classId ? classLevel(o.classId) : level)) continue;
       const sp = cat.spells[s.spell];
       const uses = e.uses ?? "longRest";
       const limited = Boolean(sp && sp.level > 0 && uses === "longRest");
@@ -766,6 +821,9 @@ export function derive(c: Character, cat: Catalog = defaultCatalog): Sheet {
   if (classLevel("wizard")) res({ id: "arcane-recovery", name: "Магическое восстановление", max: 1, reset: "long", note: `Ячейки суммарно до ${Math.ceil(classLevel("wizard") / 2)} уровня, не выше 5` });
   if (hasTrait("breath-weapon")) res({ id: "breath-weapon", name: "Оружие дыхания", max: 1, reset: "short" });
   for (const rs of racialSpells) if (rs.resourceId) res({ id: rs.resourceId, name: cat.spells[rs.spellId]?.name ?? rs.spellId, max: 1, reset: "long", note: rs.note });
+  if (has("signature-spell")) for (const id of pickedGrants(c, grantedChoices(cat.features["signature-spell"])[0], cat)) {
+    res({ id: "signature-spell:" + id, name: "Фирменное · " + cat.spells[id].name, max: 1, reset: "short" });
+  }
   // book features: limited uses, dice pools
   for (const { o, e } of effs("resource")) {
     if (resources.some((r) => r.id === e.id)) continue;
@@ -981,8 +1039,13 @@ export function derive(c: Character, cat: Catalog = defaultCatalog): Sheet {
   }
 
   // ---------- warnings about unfinished choices ----------
+  for (const o of owners) o.effects.forEach((e, i) => {
+    if (o.id !== "scout-survivalist" && CHOICE_KINDS.has(e.k) && "n" in e && chosen(o, i).length < e.n) {
+      warnings.push({ level: "info", text: `${o.name}: осталось выбрать ${e.n - chosen(o, i).length}.` });
+    }
+  });
   for (const { feature, classId } of features) {
-    if (feature.choice?.kind === "feature" && feature.choice.options?.length) {
+    if (feature.choice && (feature.choice.kind !== "feature" || feature.choice.options?.length)) {
       const picked = (c.choices[feature.id] ?? []).length;
       const n = countAt(feature.choice.n, classLevel(classId));
       if (picked < n) warnings.push({ level: "info", text: `Нужно выбрать: ${feature.name} (${n - picked}).` });
@@ -1000,7 +1063,8 @@ export function derive(c: Character, cat: Catalog = defaultCatalog): Sheet {
     const cls = cat.classes[e.classId];
     if (!cls) continue;
     for (const lv of cls.levels.filter((l) => l.level <= e.level && l.features.some((f) => f.includes("ability-score-improvement")))) {
-      if (!c.asi[`${e.classId}:${lv.level}`]) warnings.push({ level: "info", text: `Увеличение характеристик: ${cls.name} ${lv.level} уровня не распределено.` });
+      const pick = c.asi[`${e.classId}:${lv.level}`];
+      if (!pick || (pick.kind === "feat" ? !cat.feats[pick.featId] : Object.values(pick.abilities).reduce((a, b) => a + b, 0) !== 2)) warnings.push({ level: "info", text: `Увеличение характеристик: ${cls.name} ${lv.level} уровня не распределено.` });
     }
     // the level a subclass is chosen = the earliest level any of the class's subclasses grants a feature
     const subLevel = cls.subclasses.length
@@ -1014,6 +1078,31 @@ export function derive(c: Character, cat: Catalog = defaultCatalog): Sheet {
     if (cls?.skillChoice) {
       const fromClass = c.skills.filter((s) => cls.skillChoice!.from.includes(s)).length;
       if (fromClass < cls.skillChoice.n) warnings.push({ level: "info", text: `Навыки класса: выбрано ${fromClass} из ${cls.skillChoice.n}.` });
+    }
+  }
+
+  const custom = customOf(c);
+  if (custom && custom.skills.length < 2) warnings.push({ level: "info", text: "Своя предыстория: выберите два навыка." });
+  if (custom && custom.skills.some((s) => c.skills.includes(s))) warnings.push({ level: "info", text: "Навык предыстории совпадает с навыком класса. Выберите замену." });
+  if (custom && custom.tools.length + custom.languages.length < 2) warnings.push({ level: "info", text: "Своя предыстория: можно выбрать ещё языки или инструменты." });
+  if (custom && !custom.feature.trim()) warnings.push({ level: "info", text: "Согласуйте с Мастером особенность своей предыстории." });
+  for (const k of casting) {
+    if (!k.list) continue;
+    const entry = c.classes.find((e) => e.classId === k.classId)!;
+    const always = new Set(entry.subclassId && cat.subclasses[entry.subclassId]?.spellMode !== "expanded"
+      ? subclassSpells(c, entry, cat).map((s) => s.spell) : []);
+    const spells = c.spells.filter((s) => s.classId === k.classId && !s.always && !always.has(s.id) && cat.spells[s.id]?.level <= k.maxLevel);
+    const cantrips = spells.filter((s) => cat.spells[s.id].level === 0).length;
+    const leveled = spells.length - cantrips;
+    if (cantrips !== k.cantrips) warnings.push({ level: "info", text: `${k.className}: заговоров ${cantrips} из ${k.cantrips}.` });
+    if (k.known != null && leveled !== k.known) warnings.push({ level: "info", text: `${k.className}: известно заклинаний ${leveled} из ${k.known}.` });
+    if (k.classId === "wizard") {
+      const minimum = 6 + 2 * (classLevel("wizard") - 1);
+      if (leveled < minimum) warnings.push({ level: "info", text: `В книге заклинаний ${leveled} из ${minimum}. Пополните её на вкладке «Магия».` });
+    }
+    if (k.prepared) {
+      const prepared = spells.filter((s) => s.prepared && cat.spells[s.id].level > 0 && !(s.classId === "wizard" && wizardSpellFeature(c, cat.spells[s.id]) === "signature")).length;
+      if (!prepared || prepared > k.prepared.value) warnings.push({ level: "info", text: `${k.className}: подготовлено заклинаний ${prepared} из ${k.prepared.value}.` });
     }
   }
 
@@ -1033,7 +1122,7 @@ export function derive(c: Character, cat: Catalog = defaultCatalog): Sheet {
     else if (info.type === "Weapons") profNames.weapons.push(info.name);
     else if (info.type !== "Skills" && info.type !== "Saving Throws") profNames.tools.push(info.name);
   }
-  const langIds = new Set([...(race?.languages ?? []), ...c.languages, ...effectLanguages]);
+  const langIds = new Set([...(race?.languages ?? []), ...c.languages, ...effectLanguages, ...(customOf(c)?.languages ?? [])]);
   profNames.languages = [...langIds].map((l) => cat.ref.languages.find((x) => x.id === l)?.name ?? l);
 
   return {
@@ -1042,6 +1131,7 @@ export function derive(c: Character, cat: Catalog = defaultCatalog): Sheet {
     scores,
     mods,
     saves,
+    deathSave,
     skills,
     checkBonus,
     ac,

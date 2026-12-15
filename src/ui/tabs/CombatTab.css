@@ -1,0 +1,29 @@
+.combat-shortcuts {
+  position: sticky;
+  top: calc(57px + env(safe-area-inset-top));
+  z-index: 16;
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.combat-shortcuts button { flex: 1; min-height: 40px; }
+#combat-attacks, [data-eco] { scroll-margin-top: calc(120px + env(safe-area-inset-top)); }
+@media (max-width: 420px) {
+  .card.turn > .head { flex-wrap: wrap; gap: 8px; }
+  .card.turn > .head > .row { flex: 1; justify-content: flex-end; flex-wrap: wrap; }
+  .card.turn .turn-slot { min-height: 76px; }
+  #combat-attacks .li { min-height: 58px; }
+  .death-saves > .row { flex-wrap: wrap; }
+  .death-saves button { min-height: 40px; }
+}
+
+@media (max-width: 355px) {
+  .hp-controls { grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 4px; }
+  .hp-controls input { padding-inline: 6px; }
+  .hp-controls button { min-height: 42px; padding-inline: 6px; font-size: 14px; }
+  .rest-actions { flex-direction: column; align-items: stretch; }
+  .rest-actions button { min-height: 42px; }
+}

@@ -1,3 +1,8 @@
+import { FeatureChoices } from "./FeatureChoices";
+import { featureCount, grantedChoices, pickedGrants } from "../rules/featureOptions";
+import { fillChoices, languageBudget, suggestedSpells, takeSpells } from "../rules/quickBuild";
+import { BackgroundActions } from "./CustomBackground";
+import { backgroundOf, customOf } from "../rules/background";
 // Step-by-step character creation for people who have never played.
 // One decision per screen, cards with plain-language summaries, a "what you get"
 // sheet for every option, and a one-tap "recommended" path from the books' Quick Build.
@@ -8,15 +13,19 @@ import { ABILITIES, type Ability, type CharClass, type Race, type StartItem } fr
 import { catalog } from "../data/catalog";
 import { DIFFICULTY_RU, guide } from "../data/guide";
 import { formatMod, parseDice, rollExpr } from "../rules/dice";
-import { CHOICE_KINDS, choiceKey, countAt } from "../rules/effects";
+import { CHOICE_KINDS, choiceKey } from "../rules/effects";
 import { defaultSubrace, staleChoices } from "../rules/choices";
 import { useStore } from "../state/store";
 import { Counter, Sheet as Modal, RulesText, srcLabel } from "./common";
 import { Avatar, CLASS_HUE, CLASS_ICON, RACE_ICON, imageToPortrait } from "./Avatar";
-import { subclassLevel } from "./Editor";
+import { abilityImprovements } from "../rules/levelUp";
+import { spellSelectionStatus } from "../rules/spellselection";
+import { AsiEditor, subclassLevel } from "./Editor";
 import { bookLabel, EffectChoices } from "./tabs/FeaturesTab";
 import { SpellBrowser } from "./tabs/MagicTab";
 import { IconUserCircle } from "@tabler/icons-react";
+import { PointBuy, useAbilityMethod } from "./PointBuy";
+import { isStandardArray, pointBuyState, type AbilityMethod } from "../rules/pointbuy";
 
 const SHORT: Record<Ability, string> = { str: "СИЛ", dex: "ЛОВ", con: "ТЕЛ", int: "ИНТ", wis: "МДР", cha: "ХАР" };
 const FULL: Record<Ability, string> = { str: "Сила", dex: "Ловкость", con: "Телосложение", int: "Интеллект", wis: "Мудрость", cha: "Харизма" };
@@ -47,10 +56,12 @@ export function Wizard({ c, onDone, onAdvanced, onExit }: { c: Character; onDone
   const update = useStore((s) => s.update);
   const upd = (f: (x: Character) => void) => update(c.id, f);
   const sheet = useMemo(() => derive(c), [c]);
+  const abilityMethod = useAbilityMethod(c, upd);
   const [stepIdx, setStepIdx] = useState(0);
   const [glossary, setGlossary] = useState(false);
   const top = useRef<HTMLDivElement>(null);
   const gearTake = useRef<(() => void) | null>(null);
+  const moneyBeforeGear = useRef(c.money.gp);
   const skillAuto = useRef<(() => void) | null>(null);
 
   const e0 = c.classes[0];
@@ -59,6 +70,7 @@ export function Wizard({ c, onDone, onAdvanced, onExit }: { c: Character; onDone
   const level = e0.level;
 
   const pendingChoices = countPending(c, sheet);
+  const unfinished = pendingChoices > 0 || sheet.warnings.some((w) => w.level === "info");
   // once the "special choices" step has appeared it stays, so finishing the last pick doesn't yank the screen away
   const [hadChoices, setHadChoices] = useState(false);
   if (pendingChoices > 0 && !hadChoices) setHadChoices(true);
@@ -71,10 +83,10 @@ export function Wizard({ c, onDone, onAdvanced, onExit }: { c: Character; onDone
     { id: "background", title: "Предыстория", lead: "Кем герой был до приключений. Даёт навыки и полезную особенность." },
     { id: "skills", title: "Навыки", lead: "В чём герой особенно хорош. К броску такого навыка прибавляется бонус мастерства." },
     ...(pendingChoices > 0 || hadChoices ? [{ id: "choices" as StepId, title: "Особые выборы", lead: "Раса, класс или предыстория предлагают выбрать ещё кое-что." }] : []),
-    ...(cls.casting && level >= cls.casting.level ? [{ id: "spells" as StepId, title: "Заклинания", lead: "Можно взять рекомендованные — потом их легко поменять." }] : []),
+    ...(sheet.casting.some((caster) => caster.classId === cls.id) ? [{ id: "spells" as StepId, title: "Заклинания", lead: "Можно взять рекомендованные — потом их легко поменять." }] : []),
     { id: "gear", title: "Снаряжение", lead: "Стартовый набор класса и предыстории. Его можно дополнить позже." },
     { id: "look", title: "Внешность и имя", lead: "Всё на этом шаге необязательно, но помогает вжиться в роль." },
-    { id: "done", title: "Готово!", lead: "Проверьте итог. Всё можно поменять потом в меню ⋮ → Редактировать." },
+    { id: "done", title: unfinished ? "Осталось выбрать" : "Готово!", lead: "Проверьте итог. Всё можно поменять потом в меню ⋮ → Редактировать." },
   ];
   const idx = Math.min(stepIdx, steps.length - 1);
   const step = steps[idx];
@@ -82,6 +94,13 @@ export function Wizard({ c, onDone, onAdvanced, onExit }: { c: Character; onDone
     setStepIdx(Math.max(0, Math.min(steps.length - 1, idx + d)));
     top.current?.scrollIntoView({ block: "start" });
     window.scrollTo(0, 0);
+  };
+  const next = () => {
+    if (step.id === "subclass" && !e0.subclassId) upd((x) => { x.classes[0].subclassId = cls.subclasses[0]; });
+    if (step.id === "skills") skillAuto.current?.();
+    if (step.id === "choices" && pendingChoices) upd((x) => fillChoices(x, sheet));
+    if (step.id === "spells" && !c.spells.some((s) => s.classId === cls.id)) upd((x) => takeSpells(x, sheet));
+    go(1);
   };
   const finish = () => {
     const stale = staleChoices(c, sheet); // picks of a subrace / class tried and dropped on the way
@@ -111,19 +130,30 @@ export function Wizard({ c, onDone, onAdvanced, onExit }: { c: Character; onDone
         <div>
           <h1 className="wiz-step-title">{step.title}</h1>
           <p className="wiz-lead">{step.lead}</p>
+          {step.id === "subclass" && !e0.subclassId && <div className="info-box">По умолчанию выбрано «{catalog.subclasses[cls.subclasses[0]]?.name}». Нажмите «Далее» или выберите другой вариант.</div>}
+          {step.id === "choices" && pendingChoices > 0 && <div className="info-box">Нажмите «Далее» для автоподбора. Оставшиеся вопросы появятся в итогах.</div>}
         </div>
         {step.id === "class" && <ClassStep c={c} upd={upd} />}
         {step.id === "subclass" && <SubclassStep c={c} upd={upd} />}
         {step.id === "race" && <RaceStep c={c} upd={upd} />}
         {step.id === "subrace" && <SubraceStep c={c} upd={upd} />}
-        {step.id === "abilities" && <AbilityStep c={c} upd={upd} sheet={sheet} />}
+        {step.id === "abilities" && <AbilityStep c={c} upd={upd} sheet={sheet} {...abilityMethod} />}
         {step.id === "background" && <BackgroundStep c={c} upd={upd} />}
         {step.id === "skills" && <SkillStep c={c} upd={upd} sheet={sheet} autoRef={skillAuto} />}
         {step.id === "choices" && <ChoicesStep c={c} upd={upd} sheet={sheet} />}
         {step.id === "spells" && <SpellStep c={c} upd={upd} sheet={sheet} />}
-        {step.id === "gear" && <GearStep c={c} upd={upd} sheet={sheet} takeRef={gearTake} />}
+        {step.id === "gear" && <GearStep c={c} upd={upd} sheet={sheet} takeRef={gearTake} initialGold={moneyBeforeGear.current} />}
         {step.id === "look" && <LookStep c={c} upd={upd} />}
-        {step.id === "done" && <SummaryStep c={c} sheet={sheet} />}
+        {step.id === "done" && <>
+          {unfinished && <div className="info-box">
+            Можно вернуться к выбору сейчас или дополнить лист позже.
+            <div className="chips" style={{ marginTop: 8 }}>
+              {steps.map((s, i) => ["background", "skills", "choices", "spells", "abilities"].includes(s.id) &&
+                <button key={s.id} className="small" onClick={() => go(i - idx)}>{s.title}</button>)}
+            </div>
+          </div>}
+          <SummaryStep c={c} sheet={sheet} />
+        </>}
         {idx === 0 && (
           <button className="ghost small" style={{ alignSelf: "center" }} onClick={onAdvanced}>
             Я знаю правила — открыть обычный редактор
@@ -143,10 +173,9 @@ export function Wizard({ c, onDone, onAdvanced, onExit }: { c: Character; onDone
               <button className="ghost small" onClick={() => go(1)}>Без вещей</button>
               <button className="primary" onClick={() => { gearTake.current?.(); go(1); }}>Взять и дальше</button>
             </>
-          ) : step.id === "choices" && pendingChoices > 0 ? (
-            <button onClick={() => go(1)}>Пропустить</button>
+
           ) : (
-            <button className="primary" onClick={() => { if (step.id === "skills") skillAuto.current?.(); go(1); }}>Далее</button>
+            <button className="primary" onClick={next} disabled={step.id === "abilities" && abilityMethod.method === "pointbuy" && !pointBuyState(c.base).valid}>Далее</button>
           )}
         </div>
       </div>
@@ -170,26 +199,24 @@ type StepProps = { c: Character; upd: (f: (x: Character) => void) => void; sheet
 /** How many choices (features with options, effect choices, trait options) are still open */
 function countPending(c: Character, sheet: Sheet): number {
   let n = 0;
+  for (const { key } of abilityImprovements(c)) {
+    const pick = c.asi[key];
+    if (!pick || (pick.kind === "feat" ? !catalog.feats[pick.featId] : Object.values(pick.abilities).reduce((a, b) => a + b, 0) !== 2)) n++;
+  }
   for (const { feature, classId } of sheet.features) {
-    if (feature.choice?.kind === "feature" && feature.choice.options?.length) {
-      const need = countAt(feature.choice.n, c.classes.find((e) => e.classId === classId)?.level ?? 1);
+    for (const g of grantedChoices(feature)) n += g.count - pickedGrants(c, g).length;
+    if (feature.choice || feature.invocations) {
+      const need = featureCount(feature, c.classes.find((e) => e.classId === classId)?.level ?? 1);
       n += Math.max(0, need - (c.choices[feature.id] ?? []).length);
     }
   }
   for (const o of sheet.owners)
     o.effects.forEach((e, i) => {
-      if (CHOICE_KINDS.has(e.k)) n += Math.max(0, (e as { n: number }).n - (c.choices[choiceKey(o.id, i)] ?? []).length);
+      if (o.id !== "scout-survivalist" && CHOICE_KINDS.has(e.k)) n += Math.max(0, (e as { n: number }).n - (c.choices[choiceKey(o.id, i)] ?? []).length);
     });
   for (const t of sheet.traits) if ((t.options || t.spellOptions || t.profChoice) && !(c.choices[t.id] ?? []).length) n++;
-  n += Math.max(0, raceLanguageBudget(c, sheet) - c.languages.length);
+  n += Math.max(0, languageBudget(c, sheet) - c.languages.length);
   return n;
-}
-
-/** SRD race / subrace language picks (human, half-elf, high elf "Extra Language") */
-function raceLanguageBudget(c: Character, sheet: Sheet): number {
-  const race = catalog.races[c.raceId];
-  const sub = c.subraceId ? catalog.subraces[c.subraceId] : null;
-  return (race?.languageChoice?.n ?? 0) + (sub?.languageChoice?.n ?? 0) + (sheet.traits.some((t) => t.id === "extra-language") ? 1 : 0);
 }
 
 // ---------- shared card ----------
@@ -280,11 +307,13 @@ function ClassStep({ c, upd }: StepProps) {
       if (x.classes[0].classId === id) return;
       // keep a background the player chose; otherwise follow the new class's book recommendation
       const prevRec = guide.classes[x.classes[0].classId]?.quickBuild?.background;
-      if (!x.backgroundId || x.backgroundId === prevRec) x.backgroundId = guide.classes[id]?.quickBuild?.background ?? x.backgroundId;
+      if (!customOf(x) && (!x.backgroundId || x.backgroundId === prevRec)) x.backgroundId = guide.classes[id]?.quickBuild?.background ?? x.backgroundId;
       x.classes = [{ classId: id, subclassId: null, level: x.classes[0].level, hpRolls: [] }];
       x.spells = [];
+      x.asi = {};
       x.skills = [];
-      x.choices = Object.fromEntries(Object.entries(x.choices).filter(([k]) => !catalog.features[k] && !k.startsWith("optional:")));
+      x.expertise = [];
+      x.choices = Object.fromEntries(Object.entries(x.choices).filter(([k]) => !catalog.features[k.split("#")[0]] && !k.startsWith("optional:")));
     });
   const list = [...catalog.classList].sort((a, b) => (guide.classes[a.id]?.difficulty ?? 2) - (guide.classes[b.id]?.difficulty ?? 2) || a.name.localeCompare(b.name, "ru"));
   return (
@@ -340,7 +369,7 @@ function SubclassStep({ c, upd }: StepProps) {
         return (
           <Choice
             key={s.id}
-            on={e0.subclassId === s.id}
+            on={(e0.subclassId ?? k.subclasses[0]) === s.id}
             name={s.name}
             tagline={g?.tagline}
             chips={[...(g?.roles ?? []).slice(0, 2).map((r) => pill(r, "", r)), pill(bookLabel(s.source), "", "src")]}
@@ -513,15 +542,15 @@ function recommendedOrder(classId: string): Ability[] {
   return [...new Set<Ability>([...primary, "con", "dex", "wis", "str", "cha", "int"])];
 }
 
-function AbilityStep({ c, upd, sheet }: StepProps & { sheet: Sheet }) {
+function AbilityStep({ c, upd, sheet, method, changeMethod }: StepProps & { sheet: Sheet; method: AbilityMethod; changeMethod: (method: AbilityMethod) => void }) {
   const classId = c.classes[0].classId;
   const order = recommendedOrder(classId);
   const race = catalog.races[c.raceId];
-  const isStd = [...ABILITIES.map((a) => c.base[a])].sort((x, y) => y - x).join() === STANDARD_ARRAY.join();
+  const isStd = isStandardArray(c.base);
   const applyRecommended = () => upd((x) => order.forEach((a, i) => (x.base[a] = STANDARD_ARRAY[i])));
   // untouched scores (all 10) get the recommended spread right away, so "Далее" never leaves a weak hero
   useEffect(() => {
-    if (ABILITIES.every((a) => c.base[a] === 10)) applyRecommended();
+    if (method === "standard" && ABILITIES.every((a) => c.base[a] === 10)) applyRecommended();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const swap = (a: Ability, v: number) =>
     upd((x) => {
@@ -532,11 +561,16 @@ function AbilityStep({ c, upd, sheet }: StepProps & { sheet: Sheet }) {
   const note = guide.classes[classId]?.quickBuild?.note;
   return (
     <>
+      <div className="ability-methods" aria-label="Способ определения характеристик">
+        <button className={method !== "pointbuy" ? "on" : ""} aria-pressed={method !== "pointbuy"} onClick={() => changeMethod("standard")}>Стандартный набор</button>
+        <button className={method === "pointbuy" ? "on" : ""} aria-pressed={method === "pointbuy"} onClick={() => changeMethod("pointbuy")}>Покупка за 27 очков</button>
+      </div>
+      {method === "pointbuy" ? <div className="card"><PointBuy c={c} upd={upd} sheet={sheet} hints={ABILITY_WHAT} /></div> : <>
       <button className={isStd ? "" : "primary"} onClick={applyRecommended}>
         {isStd ? "Расставить заново по совету" : "Расставить по совету для класса"}
       </button>
       <div className="faint">
-        Используется стандартный набор 15, 14, 13, 12, 10, 8 — честный и сбалансированный.
+        {isStd ? "Стандартный набор: 15, 14, 13, 12, 10, 8. Выбор занятого значения меняет две характеристики местами." : "Текущие значения сохранены. Чтобы применить стандартный набор 15, 14, 13, 12, 10, 8, нажмите «Расставить по совету для класса»."}
         {note ? ` Совет книги: ${note}` : ""}
       </div>
       <div className="card">
@@ -560,6 +594,7 @@ function AbilityStep({ c, upd, sheet }: StepProps & { sheet: Sheet }) {
           );
         })}
       </div>
+      </>}
       {race?.bonusChoice && !catalog.subraces[c.subraceId ?? ""]?.replaceBonuses && (
         <div className="card">
           <b>{race.name}: ещё +{race.bonusChoice.bonus} к {race.bonusChoice.n} характеристикам</b>
@@ -573,7 +608,7 @@ function AbilityStep({ c, upd, sheet }: StepProps & { sheet: Sheet }) {
           <div className="tip" style={{ marginTop: 4 }}>Совет: возьмите {order.filter((a) => race.bonusChoice!.from.includes(a)).slice(0, race.bonusChoice.n).map((a) => SHORT[a]).join(" и ")}.</div>
         </div>
       )}
-      <div className="faint">Модификатор (большое число) — то, что прибавляется к броску. Другие способы (покупка очков, бросок кубов) — в обычном редакторе.</div>
+      <div className="faint">Модификатор — то, что прибавляется к броску. Бросок кубов и ручной ввод доступны в обычном редакторе.</div>
     </>
   );
 }
@@ -581,12 +616,15 @@ function AbilityStep({ c, upd, sheet }: StepProps & { sheet: Sheet }) {
 // ---------- background ----------
 function BackgroundStep({ c, upd }: StepProps) {
   const [info, setInfo] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
   const recommended = guide.classes[c.classes[0].classId]?.quickBuild?.background;
   const list = Object.values(catalog.backgrounds).sort((a, b) => Number(b.id === recommended) - Number(a.id === recommended) || a.name.localeCompare(b.name, "ru"));
   const skillName = (p: string) => catalog.ref.skills.find((s) => `skill-${s.id}` === p)?.name;
   return (
     <>
-      {list.map((b) => (
+      <BackgroundActions c={c} upd={upd} />
+      <input type="search" aria-label="Поиск предыстории" placeholder="Название, навык или книга" value={query} onChange={(e) => setQuery(e.target.value)} />
+      {list.filter((b) => [b.name, b.en, bookLabel(b.source), ...b.profs.map(skillName)].join(" ").toLowerCase().includes(query.trim().toLowerCase())).map((b) => (
         <Choice
           key={b.id}
           on={c.backgroundId === b.id}
@@ -594,7 +632,7 @@ function BackgroundStep({ c, upd }: StepProps) {
           tagline={guide.backgrounds[b.id]?.tagline}
           badge={b.id === recommended ? pill("совет книги", "good") : undefined}
           chips={[...b.profs.filter((p) => p.startsWith("skill-")).map((p) => pill(skillName(p) ?? p, "accent", p)), ...(b.source !== "srd" && b.source !== "phb" ? [pill(bookLabel(b.source), "", "src")] : [])]}
-          onPick={() => upd((x) => (x.backgroundId = b.id))}
+          onPick={() => { upd((x) => (x.backgroundId = b.id)); window.scrollTo(0, 0); }}
           onInfo={() => setInfo(b.id)}
         />
       ))}
@@ -606,7 +644,7 @@ function BackgroundStep({ c, upd }: StepProps) {
             <div className="chips" style={{ margin: "6px 0" }}>{b.profs.map((p) => pill(catalog.ref.proficiencies[p]?.name ?? p, "", p))}</div>
             <h3 style={{ margin: "10px 0 4px" }}>{b.feature.name}</h3>
             <RulesText paras={b.feature.desc} />
-            <button className="primary" style={{ width: "100%", marginTop: 12 }} onClick={() => { upd((x) => (x.backgroundId = info)); setInfo(null); }}>Выбрать</button>
+            <button className="primary" style={{ width: "100%", marginTop: 12 }} onClick={() => { upd((x) => (x.backgroundId = info)); setInfo(null); window.scrollTo(0, 0); }}>Выбрать</button>
           </Modal>
         );
       })()}
@@ -618,7 +656,7 @@ function BackgroundStep({ c, upd }: StepProps) {
 function SkillStep({ c, upd, sheet, autoRef }: StepProps & { sheet: Sheet; autoRef: { current: (() => void) | null } }) {
   const k = catalog.classes[c.classes[0].classId];
   const race = catalog.races[c.raceId];
-  const bg = c.backgroundId ? catalog.backgrounds[c.backgroundId] : null;
+  const bg = backgroundOf(c);
   const fixed = new Set(
     [...(bg?.profs ?? []), ...(race?.profs ?? []), ...sheet.traits.flatMap((t) => t.profs)].filter((p) => p.startsWith("skill-")).map((p) => p.slice(6)),
   );
@@ -671,39 +709,34 @@ function SkillStep({ c, upd, sheet, autoRef }: StepProps & { sheet: Sheet; autoR
 // ---------- special choices ----------
 function ChoicesStep({ c, upd, sheet }: StepProps & { sheet: Sheet }) {
   const blocks: ReactNode[] = [];
-  for (const { feature, classId } of sheet.features) {
-    const opts = feature.choice?.kind === "feature" ? (feature.choice.options?.filter(Boolean) as string[] | undefined) : undefined;
-    if (!opts?.length) continue;
-    const lv = c.classes.find((e) => e.classId === classId)?.level ?? 1;
-    const n = countAt(feature.choice!.n, lv);
-    const picked = c.choices[feature.id] ?? [];
-    blocks.push(
-      <div className="card" key={feature.id}>
-        <div className="head"><h2>{feature.name}</h2><span className={`pill ${picked.length >= n ? "good" : "warn"}`}>{picked.length}/{n}</span></div>
-        <div className="list">
-          {opts.map((id) => {
-            const f = catalog.features[id];
-            if (!f || f.level > lv) return null;
-            const on = picked.includes(id);
-            return (
-              <label key={id} className="li" style={{ margin: 0, color: "var(--text)", fontSize: 15, alignItems: "flex-start" }}>
-                <input type={n === 1 ? "radio" : "checkbox"} checked={on} name={feature.id} onChange={() => upd((x) => {
-                  const cur = x.choices[feature.id] ?? [];
-                  x.choices[feature.id] = on ? cur.filter((v) => v !== id) : n === 1 ? [id] : [...cur, id].slice(-n);
-                })} />
-                <span className="grow">
-                  {f.name.replace(/^[^:]+:\s*/, "")}
-                  <div className="tip">{(f.desc[0] ?? "").slice(0, 160)}{(f.desc[0] ?? "").length > 160 ? "…" : ""}</div>
-                </span>
-              </label>
-            );
-          })}
-        </div>
-      </div>,
-    );
+  for (const { key, label } of abilityImprovements(c)) {
+    blocks.push(<div className="card" key={key}>
+      <h2>Улучшение характеристик</h2>
+      <p className="tip">Распределите два очка. С согласия Мастера можно взять черту.</p>
+      <AsiEditor label={label} value={c.asi[key]} scores={sheet.scores} onChange={(value) => upd((x) => {
+        if (value) x.asi[key] = value;
+        else delete x.asi[key];
+      })} />
+    </div>);
+  }
+  for (const { feature: f } of sheet.features) {
+    if (!f.choice && !f.invocations && !grantedChoices(f).some((g) => !g.book)) continue;
+    blocks.push(<div className="card" key={f.id}>
+      <h2>{f.name}</h2>
+      <details className="pick-detail"><summary>Как это работает</summary><RulesText paras={f.desc} /></details>
+      <FeatureChoices f={f} c={c} sheet={sheet} edit={upd} />
+    </div>);
   }
   for (const t of sheet.traits) {
     const opts = t.options?.map((o) => ({ id: o, name: catalog.traits[o]?.name ?? o })) ?? t.spellOptions?.map((o) => ({ id: o, name: catalog.spells[o]?.name ?? o }));
+    if (t.profChoice) {
+      const picked = c.choices[t.id] ?? [];
+      blocks.push(<div className="card" key={t.id}><h2>{t.name}</h2><div className="chips">
+        {t.profChoice.from.map((id) => <button key={id} className={`chip${picked.includes(id) ? " on" : ""}`}
+          onClick={() => upd((x) => { x.choices[t.id] = picked.includes(id) ? picked.filter((v) => v !== id) : [...picked, id].slice(-t.profChoice!.n); })}>
+          {catalog.ref.proficiencies[id]?.name ?? id}</button>)}
+      </div></div>);
+    }
     if (!opts) continue;
     const picked = c.choices[t.id] ?? [];
     blocks.push(
@@ -715,12 +748,12 @@ function ChoicesStep({ c, upd, sheet }: StepProps & { sheet: Sheet }) {
       </div>,
     );
   }
-  const langN = raceLanguageBudget(c, sheet);
+  const langN = languageBudget(c, sheet);
   if (langN > 0) {
-    const known = new Set(catalog.races[c.raceId]?.languages ?? []);
+    const known = new Set([...(catalog.races[c.raceId]?.languages ?? []), ...(customOf(c)?.languages ?? [])]);
     blocks.push(
       <div className="card" key="race-languages">
-        <div className="head"><h2>Языки расы</h2><span className={`pill ${c.languages.length >= langN ? "good" : "warn"}`}>{c.languages.length}/{langN}</span></div>
+        <div className="head"><h2>Дополнительные языки</h2><span className={`pill ${c.languages.length >= langN ? "good" : "warn"}`}>{c.languages.length}/{langN}</span></div>
         <div className="chips">
           {catalog.ref.languages.filter((l) => !known.has(l.id)).map((l) => {
             const on = c.languages.includes(l.id);
@@ -737,13 +770,12 @@ function ChoicesStep({ c, upd, sheet }: StepProps & { sheet: Sheet }) {
   for (const o of sheet.owners) {
     if (!o.effects.some((e) => CHOICE_KINDS.has(e.k))) continue;
     blocks.push(
-      <div className="card" key={o.id}>
+      <div className="card" key={`effects:${o.id}`}>
         <h2>{o.name}</h2>
-        <EffectChoices owner={o} c={c} sheet={sheet} />
+        <EffectChoices owner={o} c={c} sheet={sheet} onEdit={upd} />
       </div>,
     );
   }
-  void upd;
   return <>{blocks}<div className="faint">Если сомневаетесь — выберите что нравится по описанию. Всё можно поменять на вкладке «Умения».</div></>;
 }
 
@@ -752,26 +784,13 @@ function SpellStep({ c, upd, sheet }: StepProps & { sheet: Sheet }) {
   const [browse, setBrowse] = useState(false);
   const classId = c.classes[0].classId;
   const caster = sheet.casting.find((k) => k.classId === classId);
-  const recommended = (guide.classes[classId]?.quickBuild?.spells ?? []).filter((id) => {
-    const s = catalog.spells[id];
-    return s && s.classes.includes(classId) && s.level <= (caster?.maxLevel ?? 0);
-  });
+  const recommended = suggestedSpells(c, sheet);
   const mine = c.spells.filter((s) => s.classId === classId);
   const cantrips = mine.filter((s) => catalog.spells[s.id]?.level === 0).length;
   const leveled = mine.length - cantrips;
-  const takeRecommended = () =>
-    upd((x) => {
-      // prepared casters: don't mark more spells prepared than the limit (a wizard's book can hold more)
-      let preparedLeft = caster?.prepared ? caster.prepared.value - x.spells.filter((s) => s.classId === classId && s.prepared && catalog.spells[s.id]?.level).length : Infinity;
-      for (const id of recommended) {
-        if (x.spells.some((s) => s.id === id)) continue;
-        const cantrip = catalog.spells[id].level === 0;
-        const prepared = cantrip || preparedLeft > 0;
-        if (!cantrip && prepared) preparedLeft--;
-        x.spells.push({ id, classId, prepared });
-      }
-    });
+  const takeRecommended = () => upd((x) => takeSpells(x, sheet));
   if (!caster) return <div className="faint">У класса пока нет заклинаний на этом уровне.</div>;
+  const status = spellSelectionStatus(c, caster);
   const limit = caster.prepared ? `можно подготовить ${caster.prepared.value}` : caster.known != null ? `известно ${caster.known}` : "";
   return (
     <>
@@ -780,8 +799,9 @@ function SpellStep({ c, upd, sheet }: StepProps & { sheet: Sheet }) {
           {caster.cantrips > 0 && <span className={`pill ${cantrips === caster.cantrips ? "good" : "warn"}`}>Заговоры {cantrips}/{caster.cantrips}</span>}
           <span className="pill">Заклинания: {leveled}{limit ? ` (${limit})` : ""}</span>
         </div>
+        {mine.length > 0 && status.issues.map((message) => <div key={message} className="warn-box">{message}</div>)}
         <div className="tip" style={{ marginTop: 6 }}>
-          Заговоры — магия без ограничений, ими можно пользоваться каждый ход. Заклинания тратят ячейки, ячейки возвращаются после продолжительного отдыха.
+          Заговоры не тратят ячейки. {caster.pact ? "Ячейки договора возвращаются после короткого или продолжительного отдыха." : "Обычные ячейки возвращаются после продолжительного отдыха."}
           {caster.prepared && (classId === "wizard"
             ? " Волшебник записывает заклинания в книгу и после отдыха готовит часть из них — сколько, видно выше."
             : " Ваш класс после продолжительного отдыха выбирает, какие заклинания подготовить из всего списка класса.")}
@@ -789,9 +809,11 @@ function SpellStep({ c, upd, sheet }: StepProps & { sheet: Sheet }) {
       </div>
       {recommended.length > 0 && (
         <button className="primary" onClick={takeRecommended}>
-          Взять рекомендованные книгой: {recommended.map((id) => catalog.spells[id].name).join(", ")}
+          {mine.length ? "Дополнить набор" : "Взять стартовый набор"}
+          <span className="spell-suggestions">{recommended.map((id) => catalog.spells[id].name).join(", ")}</span>
         </button>
       )}
+      {!mine.length && recommended.length > 0 && <div className="tip">Если нажать «Далее» без выбора, добавим этот набор.</div>}
       <button onClick={() => setBrowse(true)}>Выбрать заклинания самому</button>
       {mine.length > 0 && (
         <div className="card list">
@@ -803,12 +825,15 @@ function SpellStep({ c, upd, sheet }: StepProps & { sheet: Sheet }) {
                   {sp?.name} <span className="faint">{sp?.level === 0 ? "заговор" : `${sp?.level} ур.`}</span>
                   {sp?.level ? <span className={`pill ${s.prepared ? "good" : ""}`} style={{ marginLeft: 6 }}>{s.prepared ? "подготовлено" : "в книге"}</span> : null}
                 </span>
-                <button className="small ghost" aria-label="Убрать" onClick={() => upd((x) => (x.spells = x.spells.filter((y) => y.id !== s.id)))}>✕</button>
+                <button className="small ghost" aria-label="Убрать" onClick={() => upd((x) => (x.spells = x.spells.filter((y) => y.classId !== classId || y.id !== s.id)))}>✕</button>
               </div>
             );
           })}
         </div>
       )}
+      {sheet.features.map(({ feature: f }) => grantedChoices(f).some((g) => g.book) && <div className="card" key={f.id}>
+        <h2>{f.name}</h2><FeatureChoices f={f} c={c} sheet={sheet} edit={upd} />
+      </div>)}
       {browse && <SpellBrowser caster={caster} c={c} onClose={() => setBrowse(false)} />}
     </>
   );
@@ -824,9 +849,9 @@ function itemLabel(it: StartItem): string {
   return `${e?.name ?? it.id}${it.qty > 1 ? ` ×${it.qty}` : ""}`;
 }
 
-function GearStep({ c, upd, sheet, takeRef }: StepProps & { sheet: Sheet; takeRef: { current: (() => void) | null } }) {
+function GearStep({ c, upd, sheet, takeRef, initialGold }: StepProps & { initialGold: number; sheet: Sheet; takeRef: { current: (() => void) | null } }) {
   const k = catalog.classes[c.classes[0].classId];
-  const bg = c.backgroundId ? catalog.backgrounds[c.backgroundId] : null;
+  const bg = backgroundOf(c);
   const sets = k.startOptions ?? [];
   // which option of each "(a) or (b)" set, and the concrete items picked from categories
   const [pick, setPick] = useState<number[]>(() => sets.map(() => 0));
@@ -879,7 +904,7 @@ function GearStep({ c, upd, sheet, takeRef }: StepProps & { sheet: Sheet; takeRe
       <>
         <div className="info-box row">
           <span className="grow">Снаряжение получено, доспех и оружие надеты. Поменять — на вкладке «Вещи».</span>
-          <button className="small" onClick={() => upd((x) => { x.inventory = []; if (bg) x.money.gp = Math.max(0, x.money.gp - bg.gold); })}>Выбрать заново</button>
+          <button className="small" onClick={() => upd((x) => { x.inventory = []; x.money.gp = initialGold; })}>Выбрать заново</button>
         </div>
         <div className="card list">
           {c.inventory.map((i) => (
@@ -1032,11 +1057,12 @@ function SummaryStep({ c, sheet }: { c: Character; sheet: Sheet }) {
     <>
       <div className="card row" style={{ gap: 14 }}>
         <Avatar c={c} size={64} />
-        <div className="grow">
+        <div className="grow" style={{ minWidth: 0 }}>
           <h2>{c.name && c.name !== "Новый персонаж" ? c.name : "Без имени"}</h2>
           <div className="muted">
             {catalog.subraces[c.subraceId ?? ""]?.name ?? catalog.races[c.raceId]?.name} · {catalog.classes[e0.classId].name} {e0.level}
             {e0.subclassId ? ` (${catalog.subclasses[e0.subclassId]?.name})` : ""}
+            {backgroundOf(c) && <div className="bg-title">{backgroundOf(c)?.name}</div>}
           </div>
         </div>
       </div>

@@ -137,6 +137,13 @@ export function rollExpr(expr: DiceExpr, opts: { crit?: boolean; rng?: Rng; maxD
 
 export type RollMode = "normal" | "advantage" | "disadvantage";
 
+/** Any advantage cancels any disadvantage, regardless of their number (PHB 2014). */
+export function combineRollMode(manual: RollMode, advantage = false, disadvantage = false): RollMode {
+  const adv = advantage || manual === "advantage";
+  const dis = disadvantage || manual === "disadvantage";
+  return adv === dis ? "normal" : adv ? "advantage" : "disadvantage";
+}
+
 export interface D20Roll {
   rolls: number[]; // 1 or 2 d20 results
   kept: number;

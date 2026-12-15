@@ -1,0 +1,31 @@
+.browser { min-width: 0; }
+.controls { background: var(--surface); }
+.counters { display: flex; flex-wrap: wrap; gap: 5px; }
+.explanation { color: var(--text-2); font-size: 12px; line-height: 1.45; margin: 10px 0; }
+.search { width: 100%; min-height: 44px; }
+.filters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.filters label { display: grid; min-width: 0; gap: 4px; font-size: 12px; color: var(--text-2); }
+.filters select { min-width: 0; width: 100%; min-height: 44px; }
+.list { display: grid; }
+.spell { border-top: 1px solid var(--border); padding: 8px 0; min-width: 0; }
+.spellHead { display: grid; grid-template-columns: minmax(0, 1fr) 52px; gap: 8px; align-items: start; }
+.spellTitle { display: grid; text-align: left; gap: 4px; background: none; border: 0; padding: 5px 0; min-width: 0; width: 100%; color: var(--text); border-radius: 0; }
+.spellTitle b { font-size: 14px; overflow-wrap: anywhere; }
+.spellTitle small { color: var(--text-2); font-size: 11px; line-height: 1.5; }
+.choose { min-width: 44px; min-height: 44px; padding: 6px; font-size: 17px; }
+.choose:disabled { opacity: .65; font-size: 11px; }
+.chosen { background: var(--accent-bg); color: var(--accent-text); border-color: var(--accent); }
+.note { font-size: 11px; line-height: 1.5; margin: 4px 0; color: var(--text-2); }
+.prepare { min-height: 44px; width: 100%; text-align: left; margin-top: 4px; font-size: 12px; }
+.prepare[aria-pressed="true"] { color: var(--accent-text); background: var(--accent-bg); }
+.preview { font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; padding-top: 8px; }
+.preview h4 { margin: 12px 0 6px; }
+.facts { margin: 0; display: grid; gap: 5px; }
+.facts > div { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 8px; }
+.facts dt { color: var(--text-2); font-size: 11px; }
+.facts dd { margin: 0; }
+.effects { display: grid; gap: 6px; margin: 12px 0; padding: 8px; border-radius: 8px; background: var(--surface-2); }
+.effects:empty { display: none; }
+.slot { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12px; }
+.slot select { min-height: 44px; }
+.done { position: sticky; bottom: 0; width: 100%; min-height: 44px; background: var(--surface); border-color: var(--accent); margin-top: 12px; }

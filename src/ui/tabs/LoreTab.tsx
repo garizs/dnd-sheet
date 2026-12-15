@@ -1,3 +1,5 @@
+import { BackgroundActions } from "../CustomBackground";
+import { backgroundOf, customOf } from "../../rules/background";
 // "Лор": who the character is — portrait, appearance, personality, allies and backstory,
 // shown in full so the player can glance at it while roleplaying.
 import { useState } from "react";
@@ -26,7 +28,8 @@ export function LoreTab({ c }: { c: Character }) {
   const story = c.story ?? {};
   const filled = ST_ORDER.filter((s) => story[s.key]?.trim());
   const align = catalog.ref.alignments.find((a) => a.id === c.alignment)?.name;
-  const bg = c.backgroundId ? catalog.backgrounds[c.backgroundId]?.name : null;
+  const bg = backgroundOf(c)?.name;
+  const custom = customOf(c);
 
   return (
     <>
@@ -48,7 +51,15 @@ export function LoreTab({ c }: { c: Character }) {
         )}
       </div>
 
-      {filled.length === 0 && (
+      <div className="card">
+        {custom && <>
+          <h2 className="bg-title">{custom.name}</h2>
+          {custom.description && <div className="lore-text">{custom.description}</div>}
+          {custom.feature && <><h3 style={{ marginTop: 8 }}>Особенность</h3><div className="lore-text">{custom.feature}</div></>}
+        </>}
+        <BackgroundActions c={c} upd={(f) => update(c.id, f)} showSummary={false} />
+      </div>
+      {filled.length === 0 && !custom && (
         <div className="card empty">
           <div>Здесь будет всё о герое: характер, союзники и история.</div>
           <button className="primary" style={{ marginTop: 8 }} onClick={() => setEdit(true)}>Заполнить</button>

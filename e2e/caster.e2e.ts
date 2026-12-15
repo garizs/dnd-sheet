@@ -71,13 +71,17 @@ test("a game session as a level 5 tiefling warlock", async ({ page }) => {
 
   // ---- Hex: a pact slot and concentration ----
   await spell(page, "Сглаз").click();
-  await expect(castButton(page)).toHaveText(/Наложить, ячейка 3 уровня \(договор\) · концентрация/);
+  await expect(castButton(page)).toHaveText(/Наложить · договор 3 ур. · концентрация/);
   await castButton(page).click();
   await expect(usedPact(page)).toHaveCount(1);
   await expect(page.locator(".info-box", { hasText: "Концентрация" })).toContainText("Сглаз");
   await expect(spell(page, "Сглаз").locator(".pill", { hasText: "концентрация" })).toBeVisible();
 
   // ---- Hold Person: the second slot; a new concentration spell replaces Hex ----
+  // Hex used a bonus action: a leveled action spell requires the next turn (2014).
+  await tab(page, "Бой");
+  await page.getByRole("button", { name: "Новый ход", exact: true }).click();
+  await tab(page, "Магия");
   await spell(page, "Удержание личности").click();
   await castButton(page).click();
   await expect(usedPact(page)).toHaveCount(2);
@@ -86,18 +90,18 @@ test("a game session as a level 5 tiefling warlock", async ({ page }) => {
   // ---- out of slots: Misty Step can't be cast ----
   await spell(page, "Туманный шаг").click();
   await expect(castButton(page)).toBeDisabled();
-  await expect(castButton(page)).toHaveText(/Нет ячеек/);
+  await expect(page.locator(".sheet")).toContainText("Нет доступной ячейки выбранного источника.");
   await closeSheet(page);
 
   // ---- Hellish Rebuke from Infernal Legacy: 3d10 (as a 2nd-level spell), once per long rest, no slot ----
   await expect(spell(page, "Адское возмездие")).toContainText("3к10");
   await spell(page, "Адское возмездие").click();
-  await expect(castButton(page)).toHaveText(/особенность расы/);
+  await expect(castButton(page)).toHaveText(/особое использование/);
   await expect(castButton(page)).toBeEnabled(); // pact slots are spent, the racial spell doesn't need one
   await castButton(page).click();
   await spell(page, "Адское возмездие").click();
   await expect(castButton(page)).toBeDisabled();
-  await expect(castButton(page)).toHaveText(/Уже использовано до отдыха/);
+  await expect(page.locator(".sheet")).toContainText("Использования закончились до отдыха.");
   await closeSheet(page);
   await expectNoOverflow(page, "magic");
   await expectNoGarbage(page, "magic");

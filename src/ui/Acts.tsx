@@ -1,3 +1,4 @@
+import { DamageType, damageId } from "./DamageType";
 // Ability cards (BG3-style): economy icon, cost, range, big numbers, a plain summary, the book text
 // folded below. Plus "Использовать": spend the resource and the action / bonus / reaction, roll the
 // dice, offer "Отменить".
@@ -6,7 +7,9 @@ import type { Character } from "../rules/character";
 import type { Sheet } from "../rules/derive";
 import { abilityShort } from "../rules/derive";
 import { ECONOMY_RU, type ActCard, type Economy } from "../rules/acts";
-import { addAction, economyBlocked, markOnce, spendEconomy, turnMut, turnOf, usedThisTurn } from "../rules/turn";
+import { ATTACK_ACTION, addAction, economyBlocked, markOnce, spendEconomy, turnMut, turnOf, usedThisTurn } from "../rules/turn";
+import { undoChanges } from "../rules/undo";
+import { setRage } from "../rules/combat";
 import { useStore } from "../state/store";
 import { RulesText, Sheet as Modal, srcLabel } from "./common";
 import { rollDamage } from "./roll";
@@ -44,6 +47,10 @@ export const inert = (k: ActCard) =>
 
 /** why "Использовать" is off: the action / bonus action / reaction is spent, or the resource ran out */
 export function blocked(card: ActCard, c: Character, sheet: Sheet): string | null {
+  if (card.key === "flurry-of-blows") {
+    const t = turnOf(c);
+    if (t.outsideTurn || t.action?.split(", ").at(-1) !== ATTACK_ACTION || (t.attacks ?? 0) < sheet.attacksPerAction) return "сначала завершите действие Атака";
+  }
   const spent = economyBlocked(turnOf(c), card.economy);
   if (spent) return spent;
   const k = card.cost;
@@ -51,13 +58,7 @@ export function blocked(card: ActCard, c: Character, sheet: Sheet): string | nul
   if ("slot" in k) return slotsFrom(c, sheet, k.slot) > 0 ? null : `нет ячеек ${k.slot}+ уровня`;
   if (k.unlimited) return null;
   if (k.max <= 0) return "нет ресурса";
-  return k.left >= k.n ? null : "закончилось — вернётся после отдыха";
-}
-
-/** put back a snapshot: every field, also the ones added after it (turn) */
-export function restore(x: Character, snap: Character) {
-  for (const k of Object.keys(x) as (keyof Character)[]) if (!(k in snap)) delete (x as unknown as Record<string, unknown>)[k];
-  Object.assign(x, structuredClone(snap));
+  return k.max - (c.used[k.res] ?? 0) >= k.n ? null : "закончилось — вернётся после отдыха";
 }
 
 /** Spend a card's cost on a character being mutated; returns what was spent ("1 ци", "ячейка 2") */
@@ -85,17 +86,21 @@ export function spendCost(x: Character, sheet: Sheet, card: ActCard): string | n
 /** "Использовать": cost + economy + dice, with "Отменить" in a notice */
 export function applyCard(c: Character, sheet: Sheet, card: ActCard) {
   const st = useStore.getState();
-  const snap = structuredClone(c);
+  const current = st.chars[c.id];
+  if (!current || blocked(card, current, sheet)) return;
+  const snap = structuredClone(current);
   let spent: string | null = null;
   let hint: string | null = null;
   st.update(c.id, (x) => {
     const t = turnMut(x);
     spent = spendCost(x, sheet, card);
+    if (card.key === "rage") setRage(x, true);
     hint = spendEconomy(t, card.economy, card.name);
-    if (card.attacks) t.pool = { label: card.name, left: card.attacks };
+    if (card.attacks) t.pool = { label: card.name, left: card.attacks, ...(card.key === "flurry-of-blows" ? { kind: "unarmed" as const } : {}) };
     if (card.addsAction) addAction(t);
     if (card.perTurn) markOnce(t, card.key);
   });
+  const after = structuredClone(useStore.getState().chars[c.id]);
   const notes: string[] = [];
   if (card.save) notes.push(`Спасбросок ${abilityShort(card.save.ability)} Сл ${card.save.dc}${card.save.effect ? `: ${card.save.effect}` : ""}`);
   if (card.attacks) notes.push(card.attacks === 1 ? "бросьте атаку в списке атак" : `${card.attacks} атаки — бросайте их в списке атак`);
@@ -106,7 +111,7 @@ export function applyCard(c: Character, sheet: Sheet, card: ActCard) {
     .join(" · ");
   st.notify({
     text: `${text}${hint ? ` (${hint})` : ""}${!card.dice && notes.length ? `. ${notes.join(". ")}` : ""}`,
-    action: { label: "Отменить", run: () => useStore.getState().update(c.id, (x) => restore(x, snap)) },
+    action: { label: "Отменить", run: () => useStore.getState().update(c.id, (x) => undoChanges(x, snap, after)) },
   });
 }
 
@@ -114,7 +119,7 @@ const KIND_LABEL = { damage: "Урон", heal: "Лечение", temp: "Врем
 
 export function rollCardDice(c: Character, sheet: Sheet, card: ActCard, note?: string) {
   const d = card.dice!;
-  const r = rollDamage(`${KIND_LABEL[d.kind]}: ${d.label}${d.type ? ` (${d.type})` : ""}`, d.expr, { note: [d.text, note].filter(Boolean).join(" · ") });
+  const r = rollDamage(`${KIND_LABEL[d.kind]}: ${d.label}${d.type ? ` (${d.type})` : ""}`, d.expr, { damageType: damageId(d.type), note: [d.text, note].filter(Boolean).join(" · ") });
   // heals and temp HP on yourself: one tap to apply (the card may also be used on an ally)
   if (d.kind === "heal" || d.kind === "temp") {
     const total = Math.max(0, r.total);
@@ -189,6 +194,7 @@ export function ActCardView({ card, c, sheet, showUse = true, bookOpen = false, 
       {card.when && <div className="act-when">{card.economy === "reaction" ? "Когда: " : "Условие: "}{card.when}</div>}
       <Meta card={card} />
       <Stats card={card} />
+      {card.dice?.type && <div>{card.dice.text} <DamageType type={damageId(card.dice.type) ?? card.dice.type} /></div>}
       <div className="act-summary">{card.summary}</div>
       {usable && (
         <div className="row" style={{ marginTop: 8 }}>

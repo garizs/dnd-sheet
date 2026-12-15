@@ -47,6 +47,17 @@ export interface RollLogEntry {
   total: number;
 }
 
+/** PHB p. 125. Belongs to the character, never mutates the shared catalog. */
+export interface CustomBackground {
+  name: string;
+  description: string;
+  feature: string;
+  skills: string[];
+  tools: string[];
+  languages: string[];
+  equipmentId?: string | null;
+}
+
 export interface Character {
   v: 1;
   id: string;
@@ -58,6 +69,8 @@ export interface Character {
   raceId: string;
   subraceId: string | null;
   backgroundId: string | null;
+  /** Active only when backgroundId is null. Keep the draft when switching to a book. */
+  customBackground?: CustomBackground | null;
   alignment: string | null;
 
   /** scores before racial bonuses and ASIs */
@@ -86,7 +99,7 @@ export interface Character {
 
   hp: { current: number; temp: number; maxOverride: number | null };
   hitDiceUsed: Record<string, number>; // die size -> used
-  deathSaves: { ok: number; fail: number };
+  deathSaves: { ok: number; fail: number; stable?: boolean };
   slotsUsed: number[]; // 9 levels
   pactUsed: number;
   /** used counts of limited resources: rage, ki, channel-divinity, ... */
@@ -94,6 +107,8 @@ export interface Character {
   conditions: string[];
   exhaustion: number;
   concentration: string | null;
+  /** Actual slot of the concentration spell; needed for extended Hex/Hunter's Mark duration. */
+  concentrationSlot?: number;
   inspiration: boolean;
   /** temporary toggles that change math: raging, etc. */
   toggles: Record<string, boolean>;

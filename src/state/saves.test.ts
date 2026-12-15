@@ -1,0 +1,137 @@
+import { describe, expect, it } from "vitest";
+import { blankCharacter } from "../rules/character";
+import { backupJson, emptySavedState, normalizeCharacter, normalizeSavedState, parseCharacterImport, readSavedState, SAVE_KEY, writeSavedState, type StorageLike } from "./saves";
+
+function memoryStorage(initial: string | null = null): StorageLike & { value: string | null } {
+  return { value: initial, getItem() { return this.value; }, setItem(key, value) { expect(key).toBe(SAVE_KEY); this.value = value; } };
+}
+
+describe("character import validation", () => {
+  it("rejects the class-null reproducer before it can reach the store", () => {
+    expect(() => parseCharacterImport('{"v":1,"classes":[null]}')).toThrow("classes[0]");
+  });
+  it.each([
+    { classes: undefined }, { classes: [{ classId: "invalid", level: 3 }] },
+    { classes: [{ classId: "fighter", level: 4, subclassId: "evocation" }] },
+    { classes: [{ classId: "fighter", level: 4 }, { classId: "fighter", level: 1 }] },
+    { classes: [{ classId: "fighter", level: 15 }, { classId: "wizard", level: 6 }] },
+    { customBackground: { skills: ["arcana", "arcana"] } },
+    { customBackground: { languages: ["missing"] } },
+    { customBackground: { tools: ["heavy-armor"] } },
+    { classes: [] }, { classes: [{ classId: "fighter", level: "2" }] },
+    { classes: [{ classId: "fighter", level: 0 }] }, { classes: [{ classId: "fighter", level: 999999 }] },
+    { inventory: [null] }, { spells: [null] }, { choices: { style: null } },
+    { asi: { "fighter:4": null } }, { asi: { "fighter:4": { kind: "asi", abilities: null } } },
+    { hp: null }, { base: { str: null } }, { skills: [null] }, { turn: { pool: "bad" } },
+    { story: { history: {} } }, { customBackground: { skills: null } },
+    { customBackground: { skills: ["arcana", "athletics", "history"] } },
+    { customBackground: { tools: ["flute", "lute"], languages: ["elvish"] } },
+    { customBackground: { languages: ["toString"] } },
+    { turn: { spells: [null] } }, { turn: { spells: [{ economy: "action", level: "2" }] } },
+    { turn: { spells: [{ economy: "wrong", level: 1 }] } }, { turn: { spells: [{ economy: "bonus", level: 10 }] } },
+    { turn: { outsideTurn: "yes" } },
+    { raceId: "toString" }, { classes: [{ classId: "constructor", level: 1 }] },
+  ])("rejects malformed known fields without changing the original: %j", (bad) => {
+    const input = { ...blankCharacter(), ...bad };
+    const before = JSON.stringify(input);
+    expect(() => normalizeCharacter(input)).toThrow();
+    expect(JSON.stringify(input)).toBe(before);
+  });
+  it("fills missing old nested fields while preserving all existing values and extensions", () => {
+    const old = {
+      v: 1, id: "old", name: "Старый герой", classes: [{ classId: "fighter", level: 2 }],
+      hp: { current: 17 }, base: { str: 18 }, deathSaves: { ok: 1, stable: true },
+      notes: "Личные заметки", customBackground: { name: "Почтальон", equipmentId: "soldier" },
+      extension: { version: 5 },
+    };
+    const c = normalizeCharacter(old);
+    expect(c.hp).toEqual({ current: 17, temp: 0, maxOverride: null });
+    expect(c.base).toEqual({ str: 18, dex: 10, con: 10, int: 10, wis: 10, cha: 10 });
+    expect(c.classes[0]).toMatchObject({ classId: "fighter", level: 2, subclassId: null, hpRolls: [] });
+    expect(c.deathSaves).toEqual({ ok: 1, fail: 0, stable: true });
+    expect(c.customBackground).toMatchObject({ name: "Почтальон", equipmentId: "soldier", skills: [] });
+    expect(c).toMatchObject({ extension: old.extension, notes: old.notes });
+    expect(old.hp).toEqual({ current: 17 });
+  });
+  it("accepts a valid current character without dropping optional or unknown fields", () => {
+    const hero = { ...blankCharacter(), name: "Ария", portrait: "data:image/jpeg;base64,abc", story: { history: "История" }, turn: { once: { sneak: 1 }, outsideTurn: true, spells: [{ economy: "reaction" as const, level: 1 }] }, future: { keep: true } };
+    expect(normalizeCharacter(hero)).toEqual(hero);
+  });
+  it("accepts BOM-prefixed files exported by mobile text editors", () => {
+    expect(parseCharacterImport(`\uFEFF${JSON.stringify(blankCharacter())}`).characters).toHaveLength(1);
+  });
+});
+
+describe("saved state recovery", () => {
+  it("isolates one broken hero and keeps the healthy hero and exact source", () => {
+    const healthy = { ...blankCharacter(), id: "good", name: "Живой" };
+    const broken = { v: 1, name: "Сломанный", classes: [null], notes: "Не потерять" };
+    const saved = normalizeSavedState({ chars: { good: healthy, broken }, currentId: "broken" });
+    expect(saved.chars).toEqual({ good: healthy });
+    expect(saved.currentId).toBeNull();
+    expect(saved.quarantined).toHaveLength(1);
+    expect(saved.quarantined[0].raw).toBe(broken);
+    expect(saved.quarantined[0].reason).toContain("classes[0]");
+  });
+  it("preserves the quarantine through a write and a second load", () => {
+    const original = { v: 1, classes: [null] };
+    const storage = memoryStorage(JSON.stringify({ state: { chars: { broken: original }, currentId: "broken" }, version: 0 }));
+    const first = readSavedState(storage);
+    expect(writeSavedState(storage, first.state)).toBeNull();
+    const second = readSavedState(storage);
+    expect(second.state.quarantined).toEqual(first.state.quarantined);
+    expect(second.state.quarantined[0].raw).toEqual(original);
+  });
+  it("keeps malformed JSON byte for byte and never writes while reading", () => {
+    const raw = '{"state":{"chars": broken';
+    const storage = memoryStorage(raw);
+    const result = readSavedState(storage);
+    expect(storage.value).toBe(raw);
+    expect(result.state.quarantined[0].raw).toBe(raw);
+  });
+  it("preserves a malformed root snapshot for downloading", () => {
+    const raw = { state: { chars: null, precious: "notes" } };
+    const result = readSavedState(memoryStorage(JSON.stringify(raw)));
+    expect(result.state.quarantined[0].raw).toEqual(raw.state);
+  });
+  it("handles denied storage access and blocks writes to an unread snapshot", () => {
+    const storage: StorageLike = { getItem() { throw new Error("SecurityError"); }, setItem() { throw new Error("SecurityError"); } };
+    const result = readSavedState(storage);
+    expect(result.blocked).toBe(true);
+    expect(result.error).toContain("чтение");
+    expect(result.state.chars).toEqual({});
+    expect(writeSavedState(storage, emptySavedState())).toContain("Не удалось сохранить");
+  });
+  it("reports quota errors without mutating the in-memory heroes or the old snapshot", () => {
+    const storage = memoryStorage("old snapshot");
+    storage.setItem = () => { throw new Error("QuotaExceededError"); };
+    const state = emptySavedState();
+    const hero = blankCharacter();
+    state.chars[hero.id] = hero;
+    expect(writeSavedState(storage, state)).toContain("резервную копию");
+    expect(state.chars[hero.id]).toBe(hero);
+    expect(storage.value).toBe("old snapshot");
+  });
+});
+
+describe("all-hero backups", () => {
+  it("round-trips all hero data and quarantined source records", () => {
+    const heroes = [blankCharacter(), { ...blankCharacter(), name: "Второй", notes: "Заметки" }];
+    const chars = Object.fromEntries(heroes.map((c) => [c.id, c]));
+    const broken = { id: "q", name: "Сломанный", reason: "Ошибка", raw: { v: 1, classes: [null] } };
+    const parsed = parseCharacterImport(backupJson(chars, [broken]));
+    expect(parsed.characters).toEqual(heroes);
+    expect(parsed.quarantined[0]).toMatchObject({ name: broken.name, reason: broken.reason, raw: broken.raw });
+  });
+  it("recovers healthy heroes from a mixed backup without discarding the broken entry", () => {
+    const healthy = blankCharacter();
+    const broken = { v: 1, classes: [null] };
+    const parsed = parseCharacterImport(JSON.stringify({ format: "dnd-sheet-backup", version: 1, characters: [healthy, broken] }));
+    expect(parsed.characters).toEqual([healthy]);
+    expect(parsed.quarantined[0].raw).toEqual(broken);
+  });
+  it("can import a legacy localStorage snapshot", () => {
+    const hero = blankCharacter();
+    expect(parseCharacterImport(JSON.stringify({ state: { chars: { [hero.id]: hero } }, version: 0 })).characters).toEqual([hero]);
+  });
+});

@@ -48,6 +48,16 @@ export default defineConfig(({ command }) => ({
       },
     }),
   ],
-  build: { chunkSizeWarningLimit: 4000 },
+  build: {
+    chunkSizeWarningLimit: 4000,
+    // Keep the offline catalog cached when only the app changes.
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [{ name: "catalog", test: /\/src\/data\/gen\/.*\.json$/ }],
+        },
+      },
+    },
+  },
   test: { environment: "node" },
 }));

@@ -15,7 +15,10 @@ export interface Turn {
   /** extra actions this turn (Action Surge) */
   extraActions?: number;
   /** attacks granted by a used ability, rolled from the attack list: { label: "Шквал ударов", left: 2 } */
-  pool?: { label: string; left: number } | null;
+  pool?: { label: string; left: number; kind?: "unarmed" } | null;
+  /** Spellcasting restrictions are tracked separately for each creature's turn. */
+  spells?: { economy: Economy; level: number }[];
+  outsideTurn?: boolean;
   /** uses this turn by ability key — all cards of one ability share it (Sneak Attack, Gathered Swarm: once per turn) */
   once?: Record<string, number>;
 }
@@ -68,6 +71,7 @@ export function spendEconomy(t: Turn, economy: Economy, label: string): string |
  * action, the reaction. Free it by tapping the slot in the turn strip or with «Новый ход».
  */
 export function economyBlocked(t: Turn, economy: Economy): string | null {
+  if (t.outsideTurn && (economy === "action" || economy === "bonus")) return "это доступно только в ваш ход";
   if (economy === "action" && t.action && !((t.extraActions ?? 0) > 0)) return `действие уже потрачено: ${spentLabel(t.action)}`;
   if (economy === "bonus" && t.bonus) return `бонусное уже потрачено: ${spentLabel(t.bonus)}`;
   if (economy === "reaction" && t.reaction) return `реакция уже потрачена: ${spentLabel(t.reaction)}`;
@@ -85,13 +89,14 @@ export function spentLabel(s: string): string {
  * One attack roll from the attack list. Takes, in order: an attack of the Attack action already
  * started, a granted bonus attack (Flurry of Blows), or starts the Attack action.
  */
-export function attackStep(t: Turn, perAction: number): { from: "action" | "pool" | "none"; n: number; of: number; hint: string | null } {
+export function attackStep(t: Turn, perAction: number, kind: "unarmed" | "weapon" = "unarmed"): { from: "action" | "pool" | "none"; n: number; of: number; hint: string | null } {
+  if (t.outsideTurn) return { from: "none", n: 0, of: perAction, hint: "чужой ход — атака не тратит действие вашего хода" };
   const inAttack = t.action === ATTACK_ACTION || t.action?.endsWith(`, ${ATTACK_ACTION}`);
   if (inAttack && (t.attacks ?? 0) < perAction) {
     t.attacks = (t.attacks ?? 0) + 1;
     return { from: "action", n: t.attacks, of: perAction, hint: null };
   }
-  if (t.pool && t.pool.left > 0) {
+  if (t.pool && t.pool.left > 0 && (!t.pool.kind || t.pool.kind === kind)) {
     t.pool.left -= 1;
     const label = t.pool.label;
     if (t.pool.left === 0) t.pool = null;

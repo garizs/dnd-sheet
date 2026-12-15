@@ -1,3 +1,4 @@
+import { damageColor } from "./ui/DamageType";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useCurrent, useStore } from "./state/store";
 import { derive } from "./rules/derive";
@@ -16,15 +17,19 @@ import { ItemsTab } from "./ui/tabs/ItemsTab";
 import { FeaturesTab } from "./ui/tabs/FeaturesTab";
 import { LoreTab } from "./ui/tabs/LoreTab";
 import { Editor } from "./ui/Editor";
+import { LevelUp } from "./ui/LevelUp";
+import { IconUser, IconSwords, IconSparkles, IconBackpack, IconMedal, IconBook, type Icon } from "@tabler/icons-react";
+import { backupJson } from "./state/saves";
+import { exportFile } from "./state/download";
 
 type Tab = "main" | "combat" | "magic" | "items" | "features" | "lore";
-const TABS: { id: Tab; label: string; ic: string }[] = [
-  { id: "main", label: "Лист", ic: "◈" },
-  { id: "combat", label: "Бой", ic: "⚔" },
-  { id: "magic", label: "Магия", ic: "✦" },
-  { id: "items", label: "Вещи", ic: "▣" },
-  { id: "features", label: "Умения", ic: "❖" },
-  { id: "lore", label: "Лор", ic: "❦" },
+const TABS: { id: Tab; label: string; ic: Icon }[] = [
+  { id: "main", label: "Лист", ic: IconUser },
+  { id: "combat", label: "Бой", ic: IconSwords },
+  { id: "magic", label: "Магия", ic: IconSparkles },
+  { id: "items", label: "Вещи", ic: IconBackpack },
+  { id: "features", label: "Умения", ic: IconMedal },
+  { id: "lore", label: "Лор", ic: IconBook },
 ];
 
 export function classLine(c: Character) {
@@ -41,9 +46,29 @@ export default function App() {
   const c = useCurrent();
   return (
     <div className="app">
+      <StorageWarning />
       {c ? <CharacterView c={c} /> : <CharacterList />}
       <RollToast />
       <NoticeToast />
+    </div>
+  );
+}
+
+function exportBackup() {
+  const { chars, quarantined } = useStore.getState();
+  void exportFile(backupJson(chars, quarantined), `dnd-герои-${new Date().toISOString().slice(0, 10)}.json`);
+}
+
+function StorageWarning() {
+  const error = useStore((s) => s.storageError);
+  const blocked = useStore((s) => s.storageReadBlocked);
+  const retry = useStore((s) => s.retrySave);
+  if (!error) return null;
+  return (
+    <div className="bad-box" role="alert" style={{ margin: 8 }}>
+      <p>{error}</p>
+      <button onClick={exportBackup}>Скачать резервную копию</button>
+      {!blocked && <button onClick={retry}>Повторить сохранение</button>}
     </div>
   );
 }
@@ -79,19 +104,20 @@ function CharacterList() {
   const chars = useStore((s) => s.chars);
   const create = useStore((s) => s.createCharacter);
   const select = useStore((s) => s.select);
-  const importCharacter = useStore((s) => s.importCharacter);
+  const importFile = useStore((s) => s.importFile);
+  const quarantined = useStore((s) => s.quarantined);
+  const notify = useStore((s) => s.notify);
   const fileRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
   const list = Object.values(chars).sort((a, b) => b.updatedAt - a.updatedAt);
 
   const onImport = async (f: File) => {
     try {
-      const data = JSON.parse(await f.text());
-      if (!data || data.v !== 1 || !Array.isArray(data.classes)) throw new Error();
-      select(importCharacter(data));
+      const result = importFile(await f.text());
       setError(null);
-    } catch {
-      setError("Это не файл персонажа из этого приложения.");
+      notify({ text: `Импортировано героев: ${result.imported}.${result.isolated ? ` Повреждённых записей отдельно: ${result.isolated}. Исходники доступны в списке персонажей.` : ""}` });
+    } catch (e) {
+      setError(`Импорт не выполнен. ${(e as Error).message}`);
     }
   };
 
@@ -119,11 +145,25 @@ function CharacterList() {
           </button>
         ))}
         <button className="primary" onClick={() => create()}>+ Новый персонаж</button>
-        <button onClick={() => fileRef.current?.click()}>Импорт из файла</button>
-        <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => e.target.files?.[0] && onImport(e.target.files[0])} />
-        {error && <div className="bad-box">{error}</div>}
+        <button onClick={() => fileRef.current?.click()}>Импорт героя или резервной копии</button>
+        <button onClick={exportBackup}>⇩ Резервная копия всех героев</button>
+        <input ref={fileRef} type="file" accept="application/json,text/plain,.json" hidden onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; if (file) void onImport(file); }} />
+        {error && <div className="bad-box" role="alert">{error}</div>}
+        {quarantined.length > 0 && (
+          <div className="bad-box" style={{ overflowWrap: "anywhere" }}>
+            <b>Нужна проверка: {quarantined.length}</b>
+            <p>Эти записи не открываются, остальные герои доступны. Исходные данные сохранены и включены в резервную копию.</p>
+            {quarantined.map((q) => (
+              <details key={q.id} style={{ marginTop: 10 }}>
+                <summary>{q.name}</summary>
+                <p>{q.reason}</p>
+                <button onClick={() => void exportFile(typeof q.raw === "string" ? q.raw : JSON.stringify(q.raw, null, 2), `${q.name}-исходник.json`)}>Скачать исходник</button>
+              </details>
+            ))}
+          </div>
+        )}
         <div className="faint" style={{ textAlign: "center" }}>
-          Данные хранятся только на этом устройстве. Для переноса используйте экспорт в меню персонажа.
+          Данные хранятся только на этом устройстве. Скачивайте резервную копию для сохранности и переноса на телефон. При импорте герои добавляются, существующие не заменяются.
         </div>
         <div className="faint" style={{ textAlign: "center", fontSize: 11 }}>
           Включает материалы System Reference Document 5.1 («SRD 5.1») от Wizards of the Coast LLC, доступного по лицензии Creative Commons Attribution 4.0
@@ -137,6 +177,7 @@ function CharacterList() {
 
 function CharacterView({ c }: { c: Character }) {
   const [tab, setTab] = useState<Tab>("main");
+  const [levelUp, setLevelUp] = useState(false);
   const [menu, setMenu] = useState(false);
   const [edit, setEdit] = useState<false | true | "new">(false);
   const [diceOpen, setDiceOpen] = useState(false);
@@ -146,6 +187,7 @@ function CharacterView({ c }: { c: Character }) {
   const setMode = useStore((s) => s.setRollMode);
   const sheet = useMemo(() => derive(c), [c]);
 
+  useEffect(() => { window.scrollTo(0, 0); }, [tab, edit, c.id]);
   if (c.created === false && !edit)
     return (
       <Wizard
@@ -187,37 +229,33 @@ function CharacterView({ c }: { c: Character }) {
       <nav className="bottomnav">
         <div className="inner">
           {TABS.map((t) => (
-            <button key={t.id} className={tab === t.id ? "on" : ""} onClick={() => setTab(t.id)}>
-              <span className="ic">{t.ic}</span>
+            <button key={t.id} className={tab === t.id ? "on" : ""} aria-current={tab === t.id ? "page" : undefined} onClick={() => tab === t.id ? window.scrollTo(0, 0) : setTab(t.id)}>
+              <t.ic size={21} stroke={tab === t.id ? 2.3 : 1.75} aria-hidden />
               {t.label}
             </button>
           ))}
         </div>
       </nav>
-      <CharacterMenu c={c} open={menu} onClose={() => setMenu(false)} onEdit={() => { setMenu(false); setEdit(true); }} />
+      {levelUp && <LevelUp c={c} before={sheet} onClose={() => setLevelUp(false)} />}
+      <CharacterMenu c={c} open={menu} onLevel={() => { setMenu(false); setLevelUp(true); }} onClose={() => setMenu(false)} onEdit={() => { setMenu(false); setEdit(true); }} />
       <DiceTray open={diceOpen} onClose={() => setDiceOpen(false)} />
     </>
   );
 }
 
-function CharacterMenu({ c, open, onClose, onEdit }: { c: Character; open: boolean; onClose: () => void; onEdit: () => void }) {
+function CharacterMenu({ c, open, onClose, onEdit, onLevel }: { onLevel: () => void; c: Character; open: boolean; onClose: () => void; onEdit: () => void }) {
   const remove = useStore((s) => s.remove);
   const duplicate = useStore((s) => s.duplicate);
   const select = useStore((s) => s.select);
   const [confirm, setConfirm] = useState(false);
-  const exportJson = () => {
-    const blob = new Blob([JSON.stringify(c, null, 1)], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `${c.name || "персонаж"}.json`;
-    a.click();
-    URL.revokeObjectURL(a.href);
-  };
+  const exportJson = () => void exportFile(JSON.stringify(c, null, 2), `${c.name || "персонаж"}.json`);
   return (
     <Modal open={open} onClose={() => { setConfirm(false); onClose(); }} title="Персонаж">
       <div className="list">
+        {totalLevel(c) < 20 && <button className="li tap ghost" onClick={onLevel}>↑ Повысить уровень</button>}
         <button className="li tap ghost" onClick={onEdit}>✎ Редактировать: раса, классы, характеристики, уровень</button>
         <button className="li tap ghost" onClick={exportJson}>⇩ Экспорт в файл</button>
+        <button className="li tap ghost" onClick={exportBackup}>⇩ Резервная копия всех героев</button>
         <button className="li tap ghost" onClick={() => { select(duplicate(c.id)); onClose(); }}>⧉ Создать копию</button>
         {!confirm ? (
           <button className="li tap ghost danger" onClick={() => setConfirm(true)}>✕ Удалить персонажа</button>
@@ -310,7 +348,7 @@ function RollToast() {
             <b>{r.label}</b>
             <div className="faint">{r.dice}</div>
           </div>
-          <div className={`total${r.crit ? " crit" : r.fumble ? " fumble" : ""}${landed ? "" : " counting"}`}>{landed ? r.total : "…"}</div>
+          <div style={r.damageType ? { color: damageColor(r.damageType) } : undefined} className={`total${r.crit ? " crit" : r.fumble ? " fumble" : ""}${landed ? "" : " counting"}`}>{landed ? r.total : "…"}</div>
         </div>
         {r.faces?.length ? (
           <DiceRow key={r.id} faces={r.faces} animate={animate} crit={r.crit && !isDamage} fumble={r.fumble} onLanded={() => setLandedId(r.id)} />

@@ -1,0 +1,18 @@
+.level-up { min-width: 0; overflow-wrap: anywhere; }
+.level-up :is(select, input, .head, .seg, .row, .chip) { min-width: 0; max-width: 100%; }
+.level-up .head { flex-wrap: wrap; }
+.level-up .tip { margin: 0; }
+.level-up summary { padding: 10px 0; cursor: pointer; font-weight: 650; }
+.level-up section { border-top: 1px solid var(--border); padding-top: 8px; }
+.level-up section:first-of-type { border-top: 0; padding-top: 0; }
+.level-up .up-desc { font-size: 14px; }
+.level-up .up-desc summary { font-size: 16px; color: var(--accent-text); }
+.level-up .chip { white-space: normal; }
+.level-up .li > .chips .chip { padding: 6px 3px; }
+.up-track { display: flex; gap: 5px; margin: 0 0 10px; }
+.up-track span { height: 4px; flex: 1; border-radius: 4px; background: var(--border); }
+.up-track .done { background: var(--accent); }
+.up-stats:empty { display: none; }
+.up-stats { padding: 4px 12px; background: var(--surface-2); border-radius: var(--radius); }
+.up-stats > div { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; padding: 6px 0; }
+.up-stats b { font-variant-numeric: tabular-nums; text-align: right; }
