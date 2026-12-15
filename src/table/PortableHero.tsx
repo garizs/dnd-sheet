@@ -4,6 +4,7 @@ import { exportFile } from "../state/download";
 import { parseCharacterImport, type CharacterImport } from "../state/saves";
 import { useStore } from "../state/store";
 import { Sheet as Modal } from "../ui/common";
+import { catalogWarnings, type CatalogWarning } from "./catalogWarnings";
 
 function pick<T extends object, K extends keyof T>(value: T, ...keys: K[]): Pick<T, K> {
   return Object.fromEntries(keys.map((key) => [key, value[key]])) as Pick<T, K>;
@@ -48,6 +49,20 @@ export function SaveHero({ c }: { c: Character }) {
   );
 }
 
+function ImportWarnings({ warnings }: { warnings: CatalogWarning[] }) {
+  if (!warnings.length) return null;
+  return (
+    <div className="warn-box" role="alert" style={{ overflowWrap: "anywhere", marginBottom: 10 }}>
+      <b>В каталоге этой версии нет части записей.</b>
+      {warnings.map(({ hero, summary }, i) => <div key={i}><b>{hero}</b> · {summary}</div>)}
+      <div style={{ marginTop: 6 }}>
+        Лист может не показать некоторые способности и предметы или иначе рассчитать характеристики.
+        Сохраните исходный файл и сверьте копию с полным листом.
+      </div>
+    </div>
+  );
+}
+
 export function LoadHero() {
   const fileRef = useRef<HTMLInputElement>(null);
   const importFile = useStore((s) => s.importFile);
@@ -55,16 +70,20 @@ export function LoadHero() {
   const [reading, setReading] = useState(false);
   const [preview, setPreview] = useState<(CharacterImport & { text: string }) | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [warnings, setWarnings] = useState<CatalogWarning[]>([]);
 
   const read = async (file: File) => {
     setError(null);
     setReading(true);
+    let text = "";
     try {
-      const text = await file.text();
+      text = await file.text();
       const parsed = parseCharacterImport(text);
       if (!parsed.characters.length && !parsed.quarantined.length) throw new Error("В файле нет героев.");
+      setWarnings(catalogWarnings(parsed));
       setPreview({ ...parsed, text });
     } catch (e) {
+      setWarnings(catalogWarnings(text));
       setError(`Импорт не выполнен. ${(e as Error).message}`);
     } finally {
       setReading(false);
@@ -75,7 +94,7 @@ export function LoadHero() {
     setPreview(null);
     try {
       const result = importFile(preview.text);
-      notify({ text: `Импортировано героев: ${result.imported}.${result.isolated ? ` Повреждённых записей отдельно: ${result.isolated}. Исходники доступны в списке персонажей.` : ""}` });
+      notify({ text: `Импортировано героев: ${result.imported}.${result.isolated ? ` Отложено для проверки: ${result.isolated}. Исходники доступны в списке персонажей.` : ""}` });
     } catch (e) {
       setError(`Импорт не выполнен. ${(e as Error).message}`);
     }
@@ -93,9 +112,11 @@ export function LoadHero() {
         if (file) void read(file);
       }} />
       {error && <div className="bad-box" role="alert">{error}</div>}
+      {error && <ImportWarnings warnings={warnings} />}
       {preview && (
         <Modal open title="Загрузка из файла" onClose={() => setPreview(null)}>
           <p>Импорт добавит копии. Существующие герои останутся без изменений.</p>
+          <ImportWarnings warnings={warnings} />
           <div className="list" style={{ overflowWrap: "anywhere" }}>
             {preview.characters.map((hero, i) => (
               <div key={i} className="li">
