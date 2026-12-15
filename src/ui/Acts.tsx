@@ -10,8 +10,10 @@ import { abilityShort } from "../rules/derive";
 import { ECONOMY_RU, type ActCard, type Economy } from "../rules/acts";
 import { ATTACK_ACTION, addAction, economyBlocked, markOnce, spendEconomy, turnMut, turnOf, usedThisTurn } from "../rules/turn";
 import { undoChanges } from "../rules/undo";
-import { setRage } from "../rules/combat";
+import { availableSlots, setRage, type SlotChoice } from "../rules/combat";
 import { useStore } from "../state/store";
+import { currentActor, tableActs, type TableActRequest } from "../table/bridge";
+import { tableActLimit } from "../table/profile";
 import { RulesText, Sheet as Modal, srcLabel } from "./common";
 import { rollDamage } from "./roll";
 
@@ -48,6 +50,12 @@ export const inert = (k: ActCard) =>
 
 /** why "Использовать" is off: the action / bonus action / reaction is spent, or the resource ran out */
 export function blocked(card: ActCard, c: Character, sheet: Sheet): string | null {
+  // Offline the player can still override a once-per-turn reminder.
+  if (tableActs()) {
+    const limit = tableActLimit(card);
+    if (card.addsAction && turnOf(c).outsideTurn) return "это доступно только в ваш ход";
+    if (limit && usedThisTurn(turnOf(c), card.key) >= limit) return "уже было в этом ходу";
+  }
   if (card.key === "flurry-of-blows") {
     const t = turnOf(c);
     if (t.outsideTurn || t.action?.split(", ").at(-1) !== ATTACK_ACTION || (t.attacks ?? 0) < sheet.attacksPerAction) return "сначала завершите действие Атака";
@@ -56,10 +64,39 @@ export function blocked(card: ActCard, c: Character, sheet: Sheet): string | nul
   if (spent) return spent;
   const k = card.cost;
   if (!k) return null;
+  if (tableActs() && card.key === "eldritch-smite" && (!sheet.pact || c.pactUsed >= sheet.pact.count)) return "нет ячеек колдуна";
   if ("slot" in k) return slotsFrom(c, sheet, k.slot) > 0 ? null : `нет ячеек ${k.slot}+ уровня`;
   if (k.unlimited) return null;
   if (k.max <= 0) return "нет ресурса";
   return k.max - (c.used[k.res] ?? 0) >= k.n ? null : "закончилось — вернётся после отдыха";
+}
+
+/** Send one use or the whole set of on-hit effects atomically. Match spendCost's slot
+ * order unless the player selected a specific Divine Smite slot. No optimistic writes. */
+export function requestTableCards(c: Character, sheet: Sheet, chosen: ActCard[], confirmed: () => void, smite?: SlotChoice): boolean {
+  const send = tableActs();
+  if (!send) return false;
+  const cards: Extract<TableActRequest, { kind: "abilities" }>["cards"] = [];
+  const slots = availableSlots(c, sheet);
+  for (const { id, key, cost } of chosen) {
+    if (!cost || !("slot" in cost)) {
+      cards.push({ id });
+      continue;
+    }
+    const slot = slots.find((s) => {
+      if (!s.left || s.level < cost.slot) return false;
+      if (key === "divine-smite") return s.source === smite?.source && s.level === smite.level;
+      return key !== "eldritch-smite" || s.source === "pact";
+    });
+    if (!slot) {
+      useStore.getState().notify({ text: "Недостаточно доступных ячеек для выбранных умений." });
+      return true;
+    }
+    slot.left--;
+    cards.push({ id, slot: slot.source === "pact" ? "pact" : slot.level });
+  }
+  send({ kind: "abilities", cards }, confirmed);
+  return true;
 }
 
 /** Spend a card's cost on a character being mutated; returns what was spent ("1 ци", "ячейка 2") */
@@ -87,8 +124,16 @@ export function spendCost(x: Character, sheet: Sheet, card: ActCard): string | n
 /** "Использовать": cost + economy + dice, with "Отменить" in a notice */
 export function applyCard(c: Character, sheet: Sheet, card: ActCard) {
   const st = useStore.getState();
-  const current = st.chars[c.id];
+  const current = currentActor(c);
   if (!current || blocked(card, current, sheet)) return;
+  const notes: string[] = [];
+  if (card.save) notes.push(`Спасбросок ${abilityShort(card.save.ability)} Сл ${card.save.dc}${card.save.effect ? `: ${card.save.effect}` : ""}`);
+  if (card.attacks) notes.push(card.attacks === 1 ? "бросьте атаку в списке атак" : `${card.attacks} атаки — бросайте их в списке атак`);
+  if (card.addsAction) notes.push("у вас ещё одно действие");
+  const roll = () => {
+    if (card.dice) rollCardDice(current, sheet, card, notes.join(". "));
+  };
+  if (requestTableCards(current, sheet, [card], roll)) return;
   const snap = structuredClone(current);
   let spent: string | null = null;
   let hint: string | null = null;
@@ -102,11 +147,7 @@ export function applyCard(c: Character, sheet: Sheet, card: ActCard) {
     if (card.perTurn) markOnce(t, card.key);
   });
   const after = structuredClone(useStore.getState().chars[c.id]);
-  const notes: string[] = [];
-  if (card.save) notes.push(`Спасбросок ${abilityShort(card.save.ability)} Сл ${card.save.dc}${card.save.effect ? `: ${card.save.effect}` : ""}`);
-  if (card.attacks) notes.push(card.attacks === 1 ? "бросьте атаку в списке атак" : `${card.attacks} атаки — бросайте их в списке атак`);
-  if (card.addsAction) notes.push("у вас ещё одно действие");
-  if (card.dice) rollCardDice(c, sheet, card, notes.join(". "));
+  roll();
   const text = [`${card.name}`, spent ? `−${spent}` : null, card.economy !== "none" && card.economy !== "passive" && card.economy !== "free" ? ECONOMY_RU[card.economy].toLowerCase() : null]
     .filter(Boolean)
     .join(" · ");
@@ -120,6 +161,7 @@ const KIND_LABEL = { damage: "Урон", heal: "Лечение", temp: "Врем
 
 export function rollCardDice(c: Character, sheet: Sheet, card: ActCard, note?: string) {
   const d = card.dice!;
+  const session = tableActs();
   // heals and temp HP on yourself: one tap to apply (the card may also be used on an ally)
   const onResult = (r: ExprRoll) => {
     if (d.kind !== "heal" && d.kind !== "temp") return;
@@ -133,6 +175,7 @@ export function rollCardDice(c: Character, sheet: Sheet, card: ActCard, note?: s
           followUp: {
             label: d.kind === "heal" ? `Себе +${total} хитов` : `Себе ${total} врем. хитов`,
             run: () => {
+              if (session !== tableActs()) return;
               useStore.getState().update(c.id, (x) => {
                 if (d.kind === "heal") {
                   x.hp.current = Math.min(sheet.hpMax.value, Math.max(0, x.hp.current) + total);
@@ -156,7 +199,8 @@ function Meta({ card }: { card: ActCard }) {
   if (card.range) bits.push(<span key="r">↔ {card.range}</span>);
   if (card.area) bits.push(<span key="a">◎ {card.area}</span>);
   if (card.duration) bits.push(<span key="d">⏱ {card.duration}</span>);
-  if (card.perTurn) bits.push(<span key="p">{card.perTurn === 1 ? "раз в ход" : `${card.perTurn} раза в ход`}</span>);
+  const limit = tableActs() ? tableActLimit(card) : card.perTurn;
+  if (limit) bits.push(<span key="p">{limit === 1 ? "раз в ход" : `${limit} раза в ход`}</span>);
   if (!bits.length) return null;
   return <div className="act-meta">{bits}</div>;
 }
@@ -246,7 +290,7 @@ export function ActRow({ card, c, sheet }: { card: ActCard; c: Character; sheet:
           <span className="pill act-onhit-pill" title="Ничего не тратит: применяйте, когда выполнено условие">по условию</span>
         ) : (
           <button className="small" disabled={!!why} title={why ?? (once ? "уже было в этом ходу" : undefined)} onClick={() => applyCard(c, sheet, card)}>
-            {once ? "Ещё раз" : "Исп."}
+            {once && !why ? "Ещё раз" : "Исп."}
           </button>
         )}
       </div>

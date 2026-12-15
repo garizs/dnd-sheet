@@ -101,6 +101,16 @@ export function installTableSession(session: TableSession): () => void {
   };
 }
 
+/** A follow-up roll may outlive the render that offered it. Read without initiating an update. */
+export function readTableCharacter(projected: Character): Character {
+  const session = tableSession;
+  if (!session) return projected;
+  if (session.id !== projected.id) throw new Error("За столом выбран другой герой.");
+  const current = session.read();
+  if (current.id !== projected.id || session !== tableSession) throw new Error("Привязка героя к столу изменилась.");
+  return current;
+}
+
 export const useStore = create<State>()((set, get) => ({
   notice: null,
   notify: (n) => set({ notice: { ...n, id: newId() } }),

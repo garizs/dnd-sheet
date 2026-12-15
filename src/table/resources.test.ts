@@ -119,6 +119,68 @@ describe("projectResources", () => {
     expect(derive(restored).hpMax.value).toBeGreaterThan(natural);
   });
 
+  it("distinguishes a hidden enemy from the end of combat, preserving the player's reaction", () => {
+    const local = caster();
+    const state = snapshot(local);
+    state.turn = null;
+    state.inCombat = true;
+    const other = projectResources(local, state);
+    expect(other.turn?.outsideTurn).toBe(true);
+    expect(economyBlocked(other.turn!, "action")).toBeTruthy();
+    expect(economyBlocked(other.turn!, "reaction")).toBeNull();
+    state.inCombat = false;
+    expect(projectResources(local, state)).not.toHaveProperty("turn");
+  });
+
+  it("uses local card labels for bonus attacks and keeps the wire id out of the projected save", () => {
+    const local = blankCharacter();
+    local.classes = [{ classId: "monk", level: 5, subclassId: null, hpRolls: [] }];
+    const state = snapshot(local);
+    state.token.actions!.action = "used";
+    state.turnActs = { attacking: true, attacks: 2, extraActions: 1, pool: { abilityId: "flurry-of-blows#0", left: 2, kind: "unarmed" } };
+    const projected = projectResources(local, state);
+    expect(projected.turn).toMatchObject({ action: "Атака", attacks: 2, extraActions: 1 });
+    expect(projected.turn?.pool).toEqual({ label: "Шквал ударов", left: 2, kind: "unarmed" });
+    projected.turn!.pool!.left--;
+    expect(state.turnActs.pool!.left).toBe(2);
+    state.turnActs.pool!.left = 3;
+    expect(() => projectResources(local, state)).toThrow();
+  });
+
+  it("projects Action Surge uses and rejects duplicates above its once-per-turn limit", () => {
+    const local = blankCharacter();
+    local.classes[0].level = 17;
+    const state = snapshot(local);
+    const once = { "action-surge-2-uses": 1 };
+    state.turnActs = { once, extraActions: 1 };
+    const projected = projectResources(local, state);
+    expect(projected.turn?.once).toEqual(once);
+    once["action-surge-2-uses"] = 2;
+    expect(projected.turn?.once?.["action-surge-2-uses"]).toBe(1);
+    expect(() => projectResources(local, state)).toThrow();
+  });
+
+  it("projects rage and zero-HP death saves, without aliasing or carrying them through healing", () => {
+    const local = blankCharacter();
+    local.classes = [{ classId: "barbarian", level: 5, subclassId: null, hpRolls: [] }];
+    local.hp.current = 12;
+    const state = snapshot(local);
+    state.raging = true;
+    const raging = projectResources(local, state);
+    expect(raging.toggles.rage).toBe(true);
+    state.raging = false;
+    state.token.health!.current = 0;
+    state.deathSaves = { ok: 1, fail: 2 };
+    const down = projectResources(raging, state);
+    expect(down.toggles.rage).toBe(false);
+    expect(down.deathSaves).toEqual({ ok: 1, fail: 2 });
+    state.deathSaves.fail = 4;
+    expect(down.deathSaves.fail).toBe(2);
+    expect(() => projectResources(raging, state)).toThrow();
+    state.token.health!.current = 1;
+    expect(projectResources(down, state).deathSaves).toEqual({ ok: 0, fail: 0 });
+  });
+
   it("refuses a stale profile when a local level change would create unconfirmed slots", () => {
     const local = caster();
     const state = snapshot(local);
@@ -144,6 +206,10 @@ describe("projectResources", () => {
     ["invalid counter", (s) => { s.resources[0].id = "__proto__"; }],
     ["invalid concentration", (s) => { s.concentration = { id: "darkness", slot: 0 }; }],
     ["invalid turn", (s) => { s.turnSpells = [{ economy: "action", level: NaN }]; }],
+    ["excessive attacks", (s) => { s.turnActs = { attacks: 100 }; }],
+    ["fractional actions", (s) => { s.turnActs = { extraActions: 0.5 }; }],
+    ["unknown attack pool", (s) => { s.turnActs = { pool: { abilityId: "unknown", left: 1 } }; }],
+    ["unknown turn key", (s) => { s.turnActs = { once: { constructor: 1 } }; }],
   ])("rejects %s without mutating the local save", (_, invalidate) => {
     const local = caster();
     const state = snapshot(local);

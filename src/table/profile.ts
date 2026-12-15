@@ -1,6 +1,6 @@
 import { ACTS } from "../data/acts";
 import { catalog } from "../data/catalog";
-import { actCards, spellEconomy, type Economy } from "../rules/acts";
+import { actCards, spellEconomy, type ActCard, type Economy } from "../rules/acts";
 import type { Character } from "../rules/character";
 import { derive, type Sheet } from "../rules/derive";
 import { formatDice } from "../rules/dice";
@@ -20,6 +20,7 @@ export interface HeroProfile {
   ac: number;
   initiative: number;
   hp: { current: number; max: number; temp: number };
+  deathSaves?: { ok: number; fail: number; stable?: boolean };
   slots: { max: number[]; used: number[] };
   pact: { level: number; max: number; used: number } | null;
   resources: { id: string; max: number; used: number; reset: "short" | "long"; unlimited: boolean }[];
@@ -30,6 +31,8 @@ export interface HeroProfile {
   attacks: { id: string; toHit: number; damage: string; critFrom: number; offHand: boolean }[];
   abilities: {
     id: string;
+    key: string;
+    grants: number;
     economy: Economy;
     cost: null | { res: string; n: number } | { slot: number };
     perTurn: number | null;
@@ -61,6 +64,21 @@ function integer(label: string, value: number, min = 0, max = 9999): number {
 }
 
 const bonus = (value: number) => integer("Модификатор броска", value, -999, 999);
+
+// Action Surge remains once per turn even with two uses per rest (PHB 2014, p. 72).
+export const tableActLimit = (card: ActCard) => card.addsAction ? 1 : card.perTurn ?? null;
+
+/** Keep the two counters and the optional stability flag separate from any save metadata. */
+export function deathSaveCounters(saves: Character["deathSaves"]): Character["deathSaves"] {
+  if (!saves || (saves.stable !== undefined && typeof saves.stable !== "boolean")) {
+    throw new RangeError("Проверьте спасброски от смерти.");
+  }
+  return {
+    ok: integer("Успехи спасбросков от смерти", saves.ok, 0, 3),
+    fail: integer("Провалы спасбросков от смерти", saves.fail, 0, 3),
+    ...(saves.stable === undefined ? {} : { stable: saves.stable }),
+  };
+}
 
 function key(value: string): string {
   if (value.length > 128 || !/^[A-Za-z0-9_-]+(?:[.:#][A-Za-z0-9_-]+)*$/.test(value) ||
@@ -147,9 +165,11 @@ export function heroProfile(c: Character, sheet: Sheet = derive(c)): HeroProfile
     if (cost && "res" in cost && !available.has(cost.res)) continue;
     abilities.push({
       id: key(card.id),
+      key: key(card.key),
+      grants: integer("Дополнительные атаки", card.attacks ?? 0, 0, 99),
       economy: card.economy,
       cost: !cost ? null : "slot" in cost ? { slot: cost.slot } : { res: cost.res, n: integer("Стоимость умения", cost.n) },
-      perTurn: card.perTurn ?? null,
+      perTurn: tableActLimit(card),
       addsAction: !!card.addsAction,
     });
   }
@@ -164,6 +184,7 @@ export function heroProfile(c: Character, sheet: Sheet = derive(c)): HeroProfile
     ac: integer("Класс доспеха", sheet.ac.value, 0, 999),
     initiative: bonus(sheet.initiative.value),
     hp: { current, max: hpMax, temp: integer("Временные хиты", c.hp.temp) },
+    ...(current === 0 ? { deathSaves: deathSaveCounters(c.deathSaves) } : {}),
     slots: { max, used },
     pact: sheet.pact ? {
       level: integer("Уровень ячеек договора", sheet.pact.level, 1, 9),

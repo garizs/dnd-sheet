@@ -66,7 +66,7 @@ describe("heroProfile v1", () => {
     expect(profile.attacks[0]).toMatchObject({ toHit: sheet.attacks[0].toHit.value, damage: formatDice(sheet.attacks[0].damage) });
     expect(profile.attacks[1].offHand).toBe(true);
     expect(profile.resources.find((r) => r.id === "second-wind")).toMatchObject({ used: 1, reset: "short" });
-    expect(profile.abilities.find((a) => a.id === "second-wind#0")).toMatchObject({ economy: "bonus", cost: { res: "second-wind", n: 1 } });
+    expect(profile.abilities.find((a) => a.id === "second-wind#0")).toMatchObject({ key: "second-wind", grants: 0, economy: "bonus", cost: { res: "second-wind", n: 1 } });
     expect(profile.abilities.some((a) => a.addsAction)).toBe(true);
     c.classes[0].level = 1;
     c.inventory[2].attuned = false;
@@ -78,6 +78,26 @@ describe("heroProfile v1", () => {
     expect(revised.attacksPerAction).toBeLessThan(profile.attacksPerAction);
     expect(revised.abilities.some((a) => a.addsAction)).toBe(false);
     expect(c.hp.current).toBe(23);
+  });
+
+  it("separates ability ids from the shared turn key and exports granted attacks", () => {
+    const c = blankCharacter();
+    c.classes[0].level = 17;
+    expect(heroProfile(c).abilities.find((a) => a.addsAction)).toMatchObject({ key: "action-surge-2-uses", perTurn: 1 });
+    c.classes = [{ classId: "monk", subclassId: null, level: 5, hpRolls: [] }];
+    expect(heroProfile(c).abilities.find((a) => a.key === "flurry-of-blows")).toMatchObject({ id: "flurry-of-blows#0", grants: 2 });
+  });
+
+  it("includes only bounded death counters at zero HP", () => {
+    const c = blankCharacter();
+    c.deathSaves = Object.assign({ ok: 0, fail: 0, stable: true }, { notes: "private" });
+    const profile = heroProfile(c);
+    expect(profile.deathSaves).toStrictEqual({ ok: 0, fail: 0, stable: true });
+    c.deathSaves.fail = 4;
+    expect(profile.deathSaves!.fail).toBe(0);
+    expect(() => heroProfile(c)).toThrow(RangeError);
+    c.hp.current = 1;
+    expect(heroProfile(c)).not.toHaveProperty("deathSaves");
   });
 
   it("keeps separate sources, pact expenditure, ritual access and spell math regardless of the local turn", () => {

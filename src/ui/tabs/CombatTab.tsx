@@ -6,10 +6,10 @@ import { abilityShort, derive } from "../../rules/derive";
 import { actCards, spellEconomy, type ActCard, type Economy, type OnHit } from "../../rules/acts";
 import { ACTS } from "../../data/acts";
 import { ATTACK_ACTION, attackStep, markOnce, newTurn, spendEconomy, spentLabel, turnMut, turnOf, usedThisTurn, type Turn } from "../../rules/turn";
-import { ActRow, blocked, costText, EcoBadge, spendCost } from "../Acts";
+import { ActRow, applyCard, blocked, costText, EcoBadge, requestTableCards, spendCost } from "../Acts";
 import { listedSpells, spellListKey, type ListedSpell } from "../../rules/listedSpells";
 import { SpellCard } from "./MagicTab";
-import { useTable } from "../../table/bridge";
+import { currentActor, tableActs, useTable } from "../../table/bridge";
 import { catalog, conditionById, damageTypeById } from "../../data/catalog";
 import { add, dice, flat, formatDice, formatMod, parseDice } from "../../rules/dice";
 import { useStore } from "../../state/store";
@@ -25,7 +25,7 @@ export function CombatTab({ c, sheet }: { c: Character; sheet: Sheet }) {
   const upd = (f: (x: Character) => void) => update(c.id, f);
   const { setExplain, node } = useExplain();
   const [amount, setAmount] = useState("");
-  const [smite, setSmite] = useState<null | { a: AttackInfo; crit: boolean; chosen: ActCard[]; offered: string[] }>(null);
+  const [smite, setSmite] = useState<Hit | null>(null);
   const [resourcesOpen, setResourcesOpen] = useState(false);
   const [rest, setRest] = useState<null | "short" | "long">(null);
   const [condInfo, setCondInfo] = useState<string | null>(null);
@@ -95,85 +95,8 @@ export function CombatTab({ c, sheet }: { c: Character; sheet: Sheet }) {
   const cards = useMemo(() => actCards(c, sheet, ACTS), [c, sheet]);
   const turn = turnOf(c);
 
-  const finishDamage = (a: AttackInfo, crit: boolean, chosen: ActCard[], offered: string[], slot?: SlotChoice, undead = false) => {
-    const current = useStore.getState().chars[c.id];
-    if (!current) return;
-    // The hit dialog can remain open while resources/turns change. Validate again before spending.
-    if (chosen.some((k) => blocked(k, current, sheet) || (k.perTurn && usedThisTurn(turnOf(current), k.key) >= k.perTurn))) {
-      useStore.getState().notify({ text: "Умение больше недоступно: проверьте ресурсы и текущий ход." });
-      return;
-    }
-    const smiting = chosen.some((k) => k.key === "divine-smite");
-    if (smiting && (!slot || !availableSlots(current, sheet).some((s) => s.level === slot.level && s.source === slot.source))) {
-      useStore.getState().notify({ text: "Выбранная ячейка уже потрачена. Выберите доступную." });
-      return;
-    }
-    const snap = structuredClone(current);
-    const spent: string[] = [];
-    if (chosen.length) {
-      upd((x) => {
-        const tt = turnMut(x);
-        for (const k of chosen) {
-          if (k.key === "divine-smite" && slot) {
-            spendSlot(x, sheet, slot);
-            spent.push(`ячейка ${slot.source === "pact" ? "колдуна " : ""}${slot.level} уровня`);
-          } else {
-            const what = spendCost(x, sheet, k);
-            if (what) spent.push(what);
-          }
-          if (k.perTurn) markOnce(tt, k.key);
-          spendEconomy(tt, k.economy, k.name);
-        }
-      });
-      const after = structuredClone(useStore.getState().chars[c.id]);
-      useStore.getState().notify({
-        text: `${chosen.map((k) => k.name).join(", ")}${spent.length ? ` · −${spent.join(", ")}` : ""}`,
-        action: { label: "Отменить", run: () => useStore.getState().update(c.id, (x) => undoChanges(x, snap, after)) },
-      });
-    }
-    const resolved = chosen.map((k) => {
-      if (k.key !== "divine-smite" || !slot || !k.dice) return k;
-      const expr = divineSmiteDice(slot.level, undead);
-      return { ...k, name: `${k.name}, ячейка ${slot.level}${undead ? ", нежить/исчадие" : ""}`, dice: { ...k.dice, expr, text: formatDice(expr) } };
-    });
-    rollAttackDamage(a, crit, sheet, resolved, offered);
-    setSmite(null);
-  };
-
-  const attack = (a: AttackInfo) => {
-    let step: ReturnType<typeof attackStep> | null = null;
-    upd((x) => (step = attackStep(turnMut(x), sheet.attacksPerAction, a.uid === "unarmed" ? "unarmed" : "weapon")));
-    const s = step as ReturnType<typeof attackStep> | null;
-    const fromPool = (s as ReturnType<typeof attackStep> | null)?.from === "pool";
-    const riders = cards.filter((k) => k.on && hitMatches(k.on, a, fromPool));
-    const t = turnOf(c);
-    const note = s
-      ? s.from === "pool"
-        ? `${s.hint}: бонусная атака`
-        : s.from === "none"
-          ? `Не в счёт хода: ${s.hint}. Подходит для атаки по возможности; для новой атаки — «Новый ход».`
-          : `${sheet.attacksPerAction > 1 ? `Атака ${Math.min(s.n, s.of)} из ${s.of}` : "Действие Атака"}${s.hint ? ` · ${s.hint}` : ""}`
-      : undefined;
-    rollCheck(`Атака: ${a.name}`, a.toHit, {
-      context: { character: c, sheet, kind: "attack", ability: a.ability },
-      critFrom: a.critFrom,
-      note,
-      riders: riders.map((k) => {
-        const why = blocked(k, c, sheet);
-        const once = k.perTurn ? usedThisTurn(t, k.key) >= k.perTurn : false;
-        return { id: k.id, critOnly: /^критическ/i.test(k.when ?? ""), label: k.name, sub: why ?? (once ? "уже было в этом ходу" : [k.dice?.text, costText(k)?.replace(/ · .*$/, ""), k.save ? `спас ${abilityShort(k.save.ability)}` : null].filter(Boolean).join(", ")), disabled: !!why || once };
-      }),
-      onHit: {
-        label: "Урон",
-        run: (crit, picked) => {
-          const chosen = riders.filter((k) => picked.includes(k.id));
-          const offered = riders.map((k) => k.name);
-          if (chosen.some((k) => k.key === "divine-smite")) setSmite({ a, crit, chosen, offered });
-          else finishDamage(a, crit, chosen, offered);
-        },
-      },
-    });
-  };
+  const { attack, finishDamage } = combatAttacks(c, sheet, cards, setSmite);
+  const rage = cards.find((k) => k.key === "rage");
 
   const pct = max ? Math.max(0, Math.min(100, (cur / max) * 100)) : 0;
   const down = cur <= 0;
@@ -260,7 +183,14 @@ export function CombatTab({ c, sheet }: { c: Character; sheet: Sheet }) {
           <h2><EcoBadge economy="action" small /> Атаки{turn.action?.includes(ATTACK_ACTION) ? <span className="pill accent" style={{ marginLeft: 6 }}>{Math.min(turn.attacks ?? 0, sheet.attacksPerAction)}/{sheet.attacksPerAction}</span> : sheet.attacksPerAction > 1 ? <span className="faint" style={{ marginLeft: 6 }}>{sheet.attacksPerAction} за действие</span> : null}</h2>
           {sheet.resources.some((r) => r.id === "rage") && (
             <label className="row" style={{ margin: 0 }}>
-              <input type="checkbox" checked={!!c.toggles.rage} onChange={(e) => upd((x) => setRage(x, e.target.checked))} /> Ярость
+              <input type="checkbox" checked={!!c.toggles.rage}
+                disabled={!!tableActs() && !c.toggles.rage && (!rage || !!blocked(rage, c, sheet))}
+                onChange={(e) => {
+                  const checked = e.target.checked;
+                  if (checked && tableActs()) {
+                    if (rage) applyCard(c, sheet, rage);
+                  } else upd((x) => setRage(x, checked));
+                }} /> Ярость
             </label>
           )}
         </div>
@@ -399,7 +329,7 @@ export function CombatTab({ c, sheet }: { c: Character; sheet: Sheet }) {
         </Modal>
       )}
 
-      {smite && <SmiteDialog c={c} sheet={sheet} crit={smite.crit} onClose={() => setSmite(null)} onApply={(slot, undead) => finishDamage(smite.a, smite.crit, smite.chosen, smite.offered, slot, undead)} />}
+      {smite && <SmiteDialog c={c} sheet={sheet} crit={smite.crit} onClose={() => setSmite(null)} onApply={(slot, undead) => finishDamage(smite, slot, undead)} />}
       <ReactionPlate c={c} sheet={sheet} cards={cards} turn={turn} />
       <RestDialog kind={rest} c={c} sheet={sheet} onClose={() => setRest(null)} />
       <Modal open={!!condInfo} onClose={() => setCondInfo(null)} title={condInfo ? conditionById[condInfo]?.name : ""}>
@@ -408,6 +338,125 @@ export function CombatTab({ c, sheet }: { c: Character; sheet: Sheet }) {
       {node}
     </>
   );
+}
+
+interface Hit {
+  a: AttackInfo;
+  crit: boolean;
+  chosen: ActCard[];
+  offered: string[];
+  session: ReturnType<typeof tableActs>;
+}
+
+/** Keep the attack, on-hit choice and damage roll in one hero's session. */
+export function combatAttacks(c: Character, sheet: Sheet, cards: ActCard[], setSmite: (hit: Hit | null) => void) {
+  const finishDamage = ({ a, crit, chosen, offered, session }: Hit, slot?: SlotChoice, undead = false) => {
+    if (session !== tableActs()) {
+      setSmite(null);
+      return;
+    }
+    const current = currentActor(c);
+    if (!current) return;
+    // The hit dialog can remain open while resources/turns change. Validate again before spending.
+    if (chosen.some((k) => blocked(k, current, sheet) || (k.perTurn && usedThisTurn(turnOf(current), k.key) >= k.perTurn))) {
+      useStore.getState().notify({ text: "Умение больше недоступно: проверьте ресурсы и текущий ход." });
+      return;
+    }
+    const smiting = chosen.some((k) => k.key === "divine-smite");
+    if (smiting && (!slot || !availableSlots(current, sheet).some((s) => s.level === slot.level && s.source === slot.source))) {
+      useStore.getState().notify({ text: "Выбранная ячейка уже потрачена. Выберите доступную." });
+      return;
+    }
+    const resolved = chosen.map((k) => {
+      if (k.key !== "divine-smite" || !slot || !k.dice) return k;
+      const expr = divineSmiteDice(slot.level, undead);
+      return { ...k, name: `${k.name}, ячейка ${slot.level}${undead ? ", нежить/исчадие" : ""}`, dice: { ...k.dice, expr, text: formatDice(expr) } };
+    });
+    const roll = () => {
+      rollAttackDamage(a, crit, sheet, resolved, offered);
+      setSmite(null);
+    };
+    if (chosen.length) {
+      if (requestTableCards(current, sheet, chosen, roll, slot)) return;
+      const snap = structuredClone(current);
+      const spent: string[] = [];
+      useStore.getState().update(c.id, (x) => {
+        const tt = turnMut(x);
+        for (const k of chosen) {
+          if (k.key === "divine-smite" && slot) {
+            spendSlot(x, sheet, slot);
+            spent.push(`ячейка ${slot.source === "pact" ? "колдуна " : ""}${slot.level} уровня`);
+          } else {
+            const what = spendCost(x, sheet, k);
+            if (what) spent.push(what);
+          }
+          if (k.perTurn) markOnce(tt, k.key);
+          spendEconomy(tt, k.economy, k.name);
+        }
+      });
+      const after = structuredClone(useStore.getState().chars[c.id]);
+      useStore.getState().notify({
+        text: `${chosen.map((k) => k.name).join(", ")}${spent.length ? ` · −${spent.join(", ")}` : ""}`,
+        action: { label: "Отменить", run: () => useStore.getState().update(c.id, (x) => undoChanges(x, snap, after)) },
+      });
+    }
+    roll();
+  };
+
+  const rollAttack = (a: AttackInfo, s: ReturnType<typeof attackStep> | null, session: Hit["session"]) => {
+    const actor = session ? currentActor(c) : c;
+    if (!actor) return;
+    const fromPool = s?.from === "pool";
+    const riders = cards.filter((k) => k.on && hitMatches(k.on, a, fromPool));
+    const t = turnOf(actor);
+    const note = s
+      ? s.from === "pool"
+        ? `${s.hint}: бонусная атака`
+        : s.from === "none"
+          ? `Не в счёт хода: ${s.hint}. Подходит для атаки по возможности; для новой атаки — «Новый ход».`
+          : `${sheet.attacksPerAction > 1 ? `Атака ${Math.min(s.n, s.of)} из ${s.of}` : "Действие Атака"}${s.hint ? ` · ${s.hint}` : ""}`
+      : undefined;
+    rollCheck(`Атака: ${a.name}`, a.toHit, {
+      context: { character: actor, sheet, kind: "attack", ability: a.ability },
+      critFrom: a.critFrom,
+      note,
+      riders: riders.map((k) => {
+        const why = blocked(k, actor, sheet);
+        const once = k.perTurn ? usedThisTurn(t, k.key) >= k.perTurn : false;
+        return { id: k.id, critOnly: /^критическ/i.test(k.when ?? ""), label: k.name, sub: why ?? (once ? "уже было в этом ходу" : [k.dice?.text, costText(k)?.replace(/ · .*$/, ""), k.save ? `спас ${abilityShort(k.save.ability)}` : null].filter(Boolean).join(", ")), disabled: !!why || once };
+      }),
+      onHit: {
+        label: "Урон",
+        run: (crit, picked) => {
+          const chosen = riders.filter((k) => picked.includes(k.id));
+          const offered = riders.map((k) => k.name);
+          if (session !== tableActs()) return;
+          const hit = { a, crit, chosen, offered, session };
+          if (chosen.some((k) => k.key === "divine-smite")) setSmite(hit);
+          else finishDamage(hit);
+        },
+      },
+    });
+  };
+
+  const attack = (a: AttackInfo) => {
+    const session = tableActs();
+    if (session) {
+      session({ kind: "attack", attackId: a.uid }, ({ from, n }) => {
+        const step = from === "pool"
+          ? { from, n: 0, of: 0, hint: turnOf(c).pool?.label ?? "Умение" }
+          : from === "action" && n ? { from, n, of: sheet.attacksPerAction, hint: null } : null;
+        rollAttack(a, step, session);
+      });
+      return;
+    }
+    let step: ReturnType<typeof attackStep> | null = null;
+    useStore.getState().update(c.id, (x) => {
+      step = attackStep(turnMut(x), sheet.attacksPerAction, a.uid === "unarmed" ? "unarmed" : "weapon");
+    });
+    rollAttack(a, step, session);
+  };
+  return { attack, finishDamage };
 }
 
 function SmiteDialog({ c, sheet, crit, onClose, onApply }: { c: Character; sheet: Sheet; crit: boolean; onClose: () => void; onApply: (slot: SlotChoice, undead: boolean) => void }) {

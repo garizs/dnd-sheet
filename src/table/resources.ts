@@ -1,15 +1,25 @@
+import { ACTS } from "../data/acts";
 import { catalog } from "../data/catalog";
-import { ECONOMY_RU } from "../rules/acts";
+import { actCards, ECONOMY_RU } from "../rules/acts";
 import type { Character } from "../rules/character";
-import { setCondition } from "../rules/combat";
+import { setCondition, setRage } from "../rules/combat";
 import { derive, type Sheet } from "../rules/derive";
-import type { Turn } from "../rules/turn";
-import type { HeroProfile } from "./profile";
+import { ATTACK_ACTION, type Turn } from "../rules/turn";
+import { deathSaveCounters, tableActLimit, type HeroProfile } from "./profile";
 
 /** Structural subset of the private player view. Never store the view, seat key or token in a save. */
-export interface ConfirmedResources extends Pick<HeroProfile, "characterId" | "pact" | "resources" | "concentration"> {
+export interface ConfirmedResources extends Pick<HeroProfile, "characterId" | "pact" | "resources" | "concentration" | "deathSaves"> {
   self: string;
   turn: string | null;
+  inCombat?: boolean;
+  raging?: boolean;
+  turnActs?: {
+    attacks?: number;
+    extraActions?: number;
+    pool?: { abilityId: string; left: number; kind?: "unarmed" };
+    once?: Record<string, number>;
+    attacking?: boolean;
+  };
   turnSpells?: Turn["spells"];
   token: {
     id: string;
@@ -88,16 +98,56 @@ function applyCounters(c: Character, sheet: Sheet, { token, pact, resources }: C
   check(expected.size === 0, mismatch);
 }
 
-function applyTurn(c: Character, { token: { actions }, turn, self, turnSpells = [] }: ConfirmedResources) {
+function applyTurnActs(c: Character, sheet: Sheet, turn: Turn, acts: NonNullable<ConfirmedResources["turnActs"]>) {
+  check(acts && typeof acts === "object" && !Array.isArray(acts));
+  const { attacks, extraActions, attacking, pool, once } = acts;
+  check(attacking === undefined || typeof attacking === "boolean");
+  if (attacking) turn.action = ATTACK_ACTION;
+  if (attacks !== undefined) {
+    check(count(attacks, sheet.attacksPerAction));
+    turn.attacks = attacks;
+  }
+  if (extraActions !== undefined) {
+    check(count(extraActions, 99));
+    turn.extraActions = extraActions;
+  }
+  if (pool === undefined && once === undefined) return;
+  const cards = actCards(c, sheet, ACTS);
+  if (pool !== undefined) {
+    const card = cards.find((k) => k.id === pool?.abilityId);
+    check(card?.attacks && count(pool.left, card.attacks) && pool.left > 0);
+    check(pool.kind === undefined || pool.kind === "unarmed");
+    turn.pool = { label: card.name, left: pool.left };
+    if (pool.kind) turn.pool.kind = pool.kind;
+  }
+  if (once !== undefined) {
+    check(once && typeof once === "object" && !Array.isArray(once));
+    const limits = new Map<string, number>();
+    for (const card of cards) {
+      const limit = tableActLimit(card);
+      if (limit) limits.set(card.key, limit);
+    }
+    const entries = Object.entries(once);
+    for (const [key, used] of entries) {
+      const max = limits.get(key);
+      check(max && count(used, max));
+    }
+    turn.once = Object.fromEntries(entries);
+  }
+}
+
+function applyTurn(c: Character, sheet: Sheet, { token: { actions }, turn, self, inCombat, turnActs, turnSpells = [] }: ConfirmedResources) {
   const labels = { used: ECONOMY_RU.action, dash: "Рывок", disengage: "Отход" };
   check(turn === null || (typeof turn === "string" && turn.length > 0));
+  check(inCombat === undefined || typeof inCombat === "boolean");
   if (actions !== undefined) {
     check(actions && (actions.action === null || (typeof actions.action === "string" && Object.hasOwn(labels, actions.action))));
     check([actions.bonus, actions.reaction, actions.prone].every((flag) => typeof flag === "boolean"));
   }
   setCondition(c, "prone", actions?.prone ?? false);
   // Movement belongs to the scene. Character has no movement counter or position.
-  if (turn === null) {
+  // A hidden combatant has no public id but still takes a turn.
+  if (turn === null && !inCombat) {
     delete c.turn;
     return;
   }
@@ -112,18 +162,24 @@ function applyTurn(c: Character, { token: { actions }, turn, self, turnSpells = 
       return { economy: spell.economy, level: spell.level };
     }),
   };
+  if (turnActs !== undefined) applyTurnActs(c, sheet, c.turn, turnActs);
 }
 
 /** Project one confirmed snapshot for display or an explicit export. On conflict the caller
  * keeps the previous confirmed snapshot and informs the player. No writes to the local store. */
 export function projectResources(local: Character, confirmed: ConfirmedResources): Character {
   check(confirmed && local.id && confirmed.characterId === local.id, "За столом выбран другой персонаж.");
-  const { self, token, concentration } = confirmed;
+  const { self, token, concentration, raging } = confirmed;
   check(typeof self === "string" && self && token?.kind === "hero" && token.id === self, "Это место за столом принадлежит другому игроку.");
   const c = structuredClone(local);
   const sheet = derive(c);
   applyHealth(c, sheet, token.health);
+  if (c.hp.current === 0 && confirmed.deathSaves !== undefined) c.deathSaves = deathSaveCounters(confirmed.deathSaves);
   applyCounters(c, sheet, confirmed);
+  if (raging !== undefined) {
+    check(typeof raging === "boolean" && !(raging && concentration !== null));
+    setRage(c, raging);
+  }
   if (concentration === null) {
     c.concentration = null;
     delete c.concentrationSlot;
@@ -135,6 +191,6 @@ export function projectResources(local: Character, confirmed: ConfirmedResources
     c.concentration = spell.id;
     c.concentrationSlot = concentration.slot;
   }
-  applyTurn(c, confirmed);
+  applyTurn(c, sheet, confirmed);
   return c;
 }
