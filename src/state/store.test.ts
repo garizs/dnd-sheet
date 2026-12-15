@@ -11,8 +11,8 @@ async function loadStore(initial: string | null = null, options: { readFails?: b
   const setItem = vi.fn((_key: string, data: string) => { if (failWrite) throw new Error("QuotaExceededError"); value = data; });
   vi.stubGlobal("window", { localStorage: { getItem, setItem } });
   vi.resetModules();
-  const { useStore, installTableSession } = await import("./store");
-  return { useStore, installTableSession, getItem, setItem, value: () => value, enableWrites: () => { failWrite = false; } };
+  const { useStore, installTableSession, commitTableResources } = await import("./store");
+  return { useStore, installTableSession, commitTableResources, getItem, setItem, value: () => value, enableWrites: () => { failWrite = false; } };
 }
 
 describe("store persistence boundary", () => {
@@ -70,6 +70,111 @@ describe("store persistence boundary", () => {
 });
 
 describe("table session", () => {
+  it("persists only the selected hero's confirmed resources across an unclean shutdown", async () => {
+    const hero = { ...blankCharacter(), id: "one", notes: "Секрет на телефоне" };
+    const reserve = { ...blankCharacter(), id: "two", notes: "Другой персонаж" };
+    const env = await loadStore(JSON.stringify({ state: { currentId: hero.id, chars: { one: hero, two: reserve } } }));
+    const local = env.useStore.getState().chars.one;
+    const projection = structuredClone(local);
+    projection.hp = { current: 6, temp: 1, maxOverride: 13 };
+    projection.slotsUsed[1] = 2;
+    projection.pactUsed = 1;
+    projection.used.ki = 2;
+    projection.concentration = "darkness";
+    projection.concentrationSlot = 2;
+    projection.conditions = ["prone"];
+    projection.turn = { action: "Действие", reaction: null, bonus: null };
+    Object.assign(projection, { notes: "НЕ ЗАПИСЫВАТЬ", key: "secret", self: "seat" });
+    const change = vi.fn();
+    const disconnect = env.installTableSession({ id: hero.id, read: () => projection, change });
+    const next = env.commitTableResources(local, projection)!;
+    expect(next).not.toBe(local);
+    expect(next).toMatchObject({ id: "one", hp: projection.hp, notes: hero.notes, slotsUsed: projection.slotsUsed, used: { ki: 2 } });
+    expect(next).not.toHaveProperty("turn");
+    expect(next).not.toHaveProperty("key");
+    expect(next).not.toHaveProperty("self");
+    expect(env.commitTableResources(next, projection)).toBe(next);
+    expect(env.setItem).toHaveBeenCalledTimes(1);
+    expect(change).not.toHaveBeenCalled();
+    projection.hp.current = 1;
+    projection.slotsUsed[1] = 0;
+    projection.used.ki = 0;
+    expect(next.hp.current).toBe(6);
+    expect(next.slotsUsed[1]).toBe(2);
+    expect(next.used.ki).toBe(2);
+    disconnect();
+    const restart = await loadStore(env.value());
+    expect(restart.useStore.getState().chars.one).toEqual(next);
+    expect(restart.useStore.getState().chars.two).toEqual(reserve);
+    expect(restart.setItem).not.toHaveBeenCalled();
+  });
+
+  it("ignores late views for the wrong hero, previous document or unbound session", async () => {
+    const hero = { ...blankCharacter(), id: "one" };
+    const reserve = { ...blankCharacter(), id: "two" };
+    const env = await loadStore(JSON.stringify({ state: { currentId: hero.id, chars: { one: hero, two: reserve } } }));
+    const { chars, select, remove } = env.useStore.getState();
+    const next = { ...hero, hp: { ...hero.hp, current: 3 } };
+    const open = () => env.installTableSession({ id: hero.id, read: () => next, change: vi.fn() });
+    const disconnect = open();
+    expect(env.commitTableResources(chars.one, reserve)).toBeUndefined();
+    expect(env.commitTableResources({ ...chars.one }, next)).toBeUndefined();
+    expect(env.setItem).not.toHaveBeenCalled();
+    select(reserve.id);
+    expect(env.commitTableResources(chars.one, next)).toBeUndefined();
+    expect(env.commitTableResources(chars.two, { ...next, id: reserve.id })).toBeUndefined();
+    select(hero.id);
+    disconnect();
+    expect(env.commitTableResources(chars.one, next)).toBeUndefined();
+    open();
+    expect(env.commitTableResources(chars.one, next)).toBeDefined();
+    expect(env.commitTableResources(chars.one, hero)).toBeUndefined();
+    const latest = env.useStore.getState().chars.one;
+    expect(latest.hp.current).toBe(3);
+    remove(hero.id);
+    expect(env.commitTableResources(latest, hero)).toBeUndefined();
+    expect(env.useStore.getState().chars).toEqual({ two: reserve });
+  });
+
+  it("keeps the confirmed snapshot in memory on quota failure and retries without a second spend", async () => {
+    const hero = { ...blankCharacter(), id: "one" };
+    const initial = JSON.stringify({ state: { currentId: hero.id, chars: { one: hero } } });
+    const env = await loadStore(initial, { writeFails: true });
+    const local = env.useStore.getState().chars.one;
+    const projection = { ...local, used: { ki: 1 } };
+    const change = vi.fn();
+    env.installTableSession({ id: hero.id, read: () => projection, change });
+    env.commitTableResources(local, projection);
+    expect(env.useStore.getState().storageError).toBeTruthy();
+    expect(env.useStore.getState().chars.one.used.ki).toBe(1);
+    expect(env.value()).toBe(initial);
+    env.enableWrites();
+    env.useStore.getState().retrySave();
+    expect(env.useStore.getState().storageError).toBeNull();
+    expect(JSON.parse(env.value()!).state.chars.one.used.ki).toBe(1);
+    expect(change).not.toHaveBeenCalled();
+  });
+
+  it("does not replace another tab's newer heroes while receiving a table update or retrying it", async () => {
+    const hero = { ...blankCharacter(), id: "one" };
+    const env = await loadStore(JSON.stringify({ state: { currentId: hero.id, chars: { one: hero } } }));
+    const local = env.useStore.getState().chars.one;
+    const projection = { ...local, hp: { ...local.hp, current: 3 } };
+    const disconnect = env.installTableSession({ id: hero.id, read: () => projection, change: vi.fn() });
+    const newer = JSON.stringify({ state: { currentId: hero.id, chars: { one: hero, two: blankCharacter() } } });
+    env.setItem(SAVE_KEY, newer);
+    env.setItem.mockClear();
+    env.commitTableResources(local, projection);
+    expect(env.useStore.getState().storageError).toContain("в другом окне");
+    expect(env.useStore.getState().chars.one.hp.current).toBe(3);
+    disconnect();
+    env.useStore.getState().select(null);
+    env.useStore.getState().retrySave();
+    expect(env.useStore.getState().storageError).toContain("в другом окне");
+    expect(env.value()).toBe(newer);
+    expect(env.setItem).not.toHaveBeenCalled();
+  });
+
   it("always reads the latest confirmed resources and keeps both snapshots separate from local data", async () => {
     const hero = blankCharacter();
     const initial = JSON.stringify({ state: { chars: { [hero.id]: hero } } });

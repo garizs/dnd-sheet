@@ -1,0 +1,5735 @@
+/* Generated from dnd-vtt with node tools/sheet/export.mjs. */
+import { createContext, memo, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { contextualRollMode } from "@sheet/rules/rollcontext";
+import { commitTableResources, installTableSession, sameTableResources, useCurrent, useStore } from "@sheet/state/store";
+import { TableProvider, installTableActs } from "@sheet/table/bridge";
+import { heroProfile as heroProfile$1 } from "@sheet/table/profile";
+import { projectResources } from "@sheet/table/resources";
+import { z } from "zod";
+import { Box, BrickWall, Brush, Check, Circle, CircleSlash2, Columns2, Cone, Cylinder, DoorClosed, Eraser, EyeOff, Footprints, Hourglass, LogOut, MapPin, MapPinPlus, Maximize, Minimize, MousePointer2, Move, MoveHorizontal, Package, Pencil, RotateCw, Ruler, ScanLine, Send, StickyNote, Swords, TriangleAlert, Undo2, Waypoints, X } from "lucide-react";
+import jsQR from "jsqr";
+import { Fragment, jsx, jsxs } from "react/jsx-runtime";
+import { createPortal } from "react-dom";
+import { catalog } from "@sheet/data/catalog";
+import { ECONOMY_RU, spellEconomy } from "@sheet/rules/acts";
+import { spellListKey } from "@sheet/rules/listedSpells";
+import { installTableRolls } from "@sheet/table/rolls";
+var physicalLimit = 9999;
+var maxDice = 50;
+var maxSides = 1e3;
+var maxModifier = 9999;
+var mode$2 = z.enum([
+	"normal",
+	"advantage",
+	"disadvantage"
+]);
+function parseFormula(input, mode = "normal") {
+	if (input.length > 64) return;
+	const text = input.trim().toLowerCase().replaceAll("к", "d").replaceAll("−", "-");
+	const term = /([+-]?) *(?:(\d*)d(\d+)|(\d+)) */y;
+	const terms = [];
+	let dice = 0;
+	let d20s = 0;
+	let formula = "";
+	while (term.lastIndex < text.length) {
+		const match = term.exec(text);
+		if (!match || terms.length && !match[1]) return;
+		const sign = match[1] === "-" ? -1 : 1;
+		formula += sign < 0 ? "-" : terms.length ? "+" : "";
+		if (match[3]) {
+			const count = Number(match[2] || 1);
+			const sides = Number(match[3]);
+			dice += count;
+			if (!count || dice > maxDice || sides < 2 || sides > maxSides) return;
+			if (sides === 20) d20s += count;
+			terms.push({
+				sign,
+				count,
+				sides
+			});
+			formula += count + "d" + sides;
+		} else {
+			const count = Number(match[4]);
+			if (count > maxModifier) return;
+			terms.push({
+				sign,
+				count
+			});
+			formula += count;
+		}
+	}
+	const singleD20 = d20s === 1 && terms.some((t) => t.sides === 20 && t.sign === 1);
+	if (!dice || mode !== "normal" && !singleD20) return;
+	return {
+		formula,
+		terms,
+		singleD20
+	};
+}
+var digital = z.strictObject({
+	kind: z.literal("digital"),
+	formula: z.string().max(64),
+	mode: mode$2
+}).refine((roll) => !!parseFormula(roll.formula, roll.mode));
+var physical = z.strictObject({
+	kind: z.literal("physical"),
+	total: z.int().min(-9999).max(physicalLimit)
+});
+var rollCommand = z.object({
+	type: z.literal("roll"),
+	targetId: z.uuid().optional(),
+	visibility: z.enum(["public", "gm"]),
+	roll: z.discriminatedUnion("kind", [digital, physical])
+});
+// spikes/src/table/health.ts
+var healthLimit = 9999;
+var points$1 = z.int().min(0).max(healthLimit);
+var positive = points$1.min(1);
+var healthChange = z.discriminatedUnion("kind", [
+	z.object({
+		kind: z.literal("damage"),
+		amount: positive
+	}),
+	z.object({
+		kind: z.literal("heal"),
+		amount: positive
+	}),
+	z.object({
+		kind: z.literal("temp"),
+		amount: points$1
+	}),
+	z.object({ kind: z.literal("clear") }),
+	z.object({
+		kind: z.literal("set"),
+		max: positive,
+		current: points$1,
+		temp: points$1
+	}).refine((hp) => hp.current <= hp.max)
+]);
+var level = z.int().min(1).max(9);
+var slotChange = z.discriminatedUnion("kind", [
+	z.strictObject({
+		kind: z.literal("set"),
+		limits: z.array(z.int().min(0).max(99)).length(9)
+	}),
+	z.strictObject({
+		kind: z.enum(["spend", "restore"]),
+		level
+	}),
+	z.strictObject({ kind: z.literal("restoreAll") })
+]);
+// spikes/src/table/profile.ts
+var maxProfileBytes = 196608;
+var encoder = new TextEncoder();
+function fitsProfile(value) {
+	try {
+		const json = JSON.stringify(value);
+		return !!json && json.length <= maxProfileBytes && encoder.encode(json).length <= maxProfileBytes;
+	} catch {
+		return false;
+	}
+}
+var list$1 = (item, limit) => z.custom((v) => Array.isArray(v) && v.length <= limit).pipe(z.array(item));
+var id$1 = z.string().max(128, { abort: true }).regex(/^[a-zA-Z0-9_-]+(?:[.:#][a-zA-Z0-9_-]+)*$/).refine((key) => key.split(/[.:#]/).every((part) => part !== "prototype" && !Object.hasOwn(Object.prototype, part)));
+var bonus = z.int().min(-999).max(999);
+var stat = z.enum([
+	"str",
+	"dex",
+	"con",
+	"int",
+	"wis",
+	"cha"
+]);
+var skill = z.enum([
+	"acrobatics",
+	"animal-handling",
+	"arcana",
+	"athletics",
+	"deception",
+	"history",
+	"insight",
+	"intimidation",
+	"investigation",
+	"medicine",
+	"nature",
+	"perception",
+	"performance",
+	"persuasion",
+	"religion",
+	"sleight-of-hand",
+	"stealth",
+	"survival"
+]);
+var economy = z.enum([
+	"action",
+	"bonus",
+	"reaction",
+	"free",
+	"none",
+	"passive"
+]);
+var points = z.int().min(0).max(healthLimit);
+var counter = z.int().min(0).max(9999);
+var times = z.int().min(1).max(99);
+var marks = z.int().min(0).max(3);
+var deathSaves = z.strictObject({
+	ok: marks,
+	fail: marks,
+	stable: z.boolean().optional()
+}).refine((s) => !(s.fail === 3 && (s.stable || s.ok === 3)));
+var resource = z.strictObject({
+	id: id$1,
+	max: counter,
+	used: counter,
+	reset: z.enum(["short", "long"]),
+	unlimited: z.boolean()
+}).refine((r) => r.unlimited || r.used <= r.max);
+var spellLevel = z.int().min(0).max(9);
+var slot = spellLevel.min(1);
+var slotCount = z.int().min(0).max(99);
+var counts = list$1(slotCount, 9).refine((rows) => rows.length === 9);
+var slots = z.strictObject({
+	max: counts,
+	used: counts
+}).refine((s) => s.used.every((used, index) => used <= s.max[index]));
+var pact = z.strictObject({
+	level: slot,
+	max: slotCount.min(1),
+	used: slotCount
+}).refine((p) => p.used <= p.max);
+var attack$1 = z.strictObject({
+	id: id$1,
+	toHit: bonus,
+	critFrom: z.int().min(1).max(20),
+	offHand: z.boolean(),
+	damage: z.string().max(64).regex(/^[0-9кКdD +−-]+$/).refine((value) => /^[-−]?\d{1,4}$/.test(value) || !!parseFormula(value))
+});
+var ability = z.strictObject({
+	id: id$1,
+	economy,
+	perTurn: times.nullable(),
+	addsAction: z.boolean(),
+	key: id$1.optional(),
+	grants: z.int().min(0).max(99).optional(),
+	cost: z.union([z.strictObject({
+		res: id$1,
+		n: counter
+	}), z.strictObject({ slot })]).nullable()
+});
+var spell = z.strictObject({
+	id: id$1,
+	classId: id$1,
+	level: spellLevel,
+	economy,
+	concentration: z.boolean(),
+	attack: bonus.nullable(),
+	save: z.strictObject({
+		ability: stat,
+		dc: z.int().min(0).max(999)
+	}).nullable(),
+	resourceId: id$1.nullable(),
+	fixedSlot: slot.nullable(),
+	ritual: z.boolean(),
+	ritualOnly: z.boolean(),
+	feature: z.enum(["mastery", "signature"]).nullable()
+}).refine((s) => !s.ritualOnly || s.ritual).refine((s) => s.fixedSlot === null ? s.resourceId === null : s.resourceId !== null && s.level > 0 && s.fixedSlot >= s.level);
+var uniqueIds = (rows) => new Set(rows.map((row) => row.id)).size === rows.length;
+var profile = z.strictObject({
+	version: z.literal(1),
+	characterId: id$1,
+	name: z.string().min(1).max(32).regex(/^[^\x00-\x1f\x7f-\x9f\u2028\u2029]+$/).refine((name) => name === name.trim()),
+	level: z.int().min(1).max(20),
+	speed: z.int().min(0).max(999),
+	ac: z.int().min(0).max(999),
+	initiative: bonus,
+	hp: z.strictObject({
+		current: points,
+		max: points.min(1),
+		temp: points
+	}).refine((hp) => hp.current <= hp.max),
+	deathSaves: deathSaves.optional(),
+	slots,
+	pact: pact.nullable(),
+	resources: list$1(resource, 128).refine(uniqueIds),
+	checks: z.record(stat, bonus),
+	saves: z.record(stat, bonus),
+	skills: z.record(skill, bonus),
+	attacksPerAction: times,
+	attacks: list$1(attack$1, 64).refine(uniqueIds),
+	abilities: list$1(ability, 256).refine(uniqueIds),
+	spells: list$1(spell, 512),
+	concentration: z.strictObject({
+		id: id$1,
+		slot: spellLevel
+	}).nullable()
+}).refine((p) => {
+	const resources = new Set(p.resources.map((r) => r.id));
+	if (p.abilities.some(({ cost }) => cost && "res" in cost && !resources.has(cost.res))) return false;
+	const sources = /* @__PURE__ */ new Set();
+	for (const s of p.spells) {
+		const key = [
+			s.classId,
+			s.id,
+			s.resourceId
+		].join(":");
+		if (sources.has(key) || s.resourceId && !resources.has(s.resourceId)) return false;
+		sources.add(key);
+		if (p.concentration?.id === s.id && (!s.concentration || p.concentration.slot < s.level)) return false;
+		if (s.feature && (s.classId !== "wizard" || s.resourceId)) return false;
+		if (s.feature === "mastery" && (p.level < 18 || ![1, 2].includes(s.level))) return false;
+		if (s.feature === "signature" && (p.level < 20 || s.level !== 3 || !resources.has("signature-spell:" + s.id))) return false;
+	}
+	return true;
+});
+var heroProfile = z.unknown().refine(fitsProfile).pipe(profile);
+// spikes/src/table/reconcile.ts
+function canonical(value) {
+	return JSON.stringify(value, (_, v) => v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map((key) => [key, v[key]])) : v);
+}
+var rows$1 = (items) => items.map(canonical).sort();
+function build(profile) {
+	const { characterId, deathSaves, concentration, hp, slots, pact, resources, attacks, abilities, spells, ...stats } = profile;
+	return canonical({
+		...stats,
+		hp: hp.max,
+		slots: slots.max,
+		pact: pact && {
+			level: pact.level,
+			max: pact.max
+		},
+		resources: rows$1(resources.map(({ used, ...definition }) => definition)),
+		attacks: rows$1(attacks),
+		spells: rows$1(spells),
+		abilities: rows$1(abilities.map((card) => {
+			const key = card.key ?? card.id.replace(/#\d+$/, "");
+			const grants = card.grants ?? (key === "flurry-of-blows" ? 2 : 0);
+			return {
+				...card,
+				key,
+				grants,
+				perTurn: card.addsAction ? 1 : card.perTurn
+			};
+		}))
+	});
+}
+function buildTag(profile) {
+	let hash = 0x811c9dc5;
+	for (const byte of new TextEncoder().encode(build(profile))) hash = Math.imul(hash ^ byte, 16777619);
+	return (hash >>> 0).toString(16).padStart(8, "0");
+}
+// spikes/sheet/checkpoint.ts
+function localBuild(hero) {
+	try {
+		const profile = heroProfile.parse(heroProfile$1(hero));
+		return {
+			profile,
+			tag: buildTag(profile)
+		};
+	} catch {
+		return;
+	}
+}
+var memory = /* @__PURE__ */ new Map();
+var key$1 = (id) => "sheet.confirmed.v1." + id;
+function lastReceipt(id, self, table) {
+	let receipt = memory.get(id);
+	if (!receipt) try {
+		receipt = JSON.parse(localStorage.getItem(key$1(id)) ?? "null");
+	} catch {
+		return;
+	}
+	if (receipt?.self === self && receipt.table === table && typeof receipt.local === "string" && Number.isSafeInteger(receipt.updatedAt)) return receipt;
+}
+function rememberReceipt(hero, self, table, local, durable) {
+	const receipt = {
+		self,
+		table,
+		local,
+		updatedAt: hero.updatedAt
+	};
+	memory.set(hero.id, receipt);
+	if (!durable) return;
+	try {
+		localStorage.setItem(key$1(hero.id), JSON.stringify(receipt));
+	} catch {}
+}
+var actionChange = z.discriminatedUnion("kind", [z.object({ kind: z.enum([
+	"action",
+	"bonus",
+	"reaction",
+	"dash",
+	"disengage",
+	"prone",
+	"stand",
+	"restoreAction",
+	"restoreBonus",
+	"restoreReaction",
+	"upright"
+]) }), z.object({
+	kind: z.literal("movement"),
+	spent: z.int().min(0).max(9999)
+})]);
+function actionsOf(token) {
+	return token.actions ?? {
+		action: null,
+		bonus: false,
+		reaction: false,
+		prone: false,
+		revision: 0
+	};
+}
+var dashCount = (state) => state.dashes ?? Number(state.action === "dash");
+var movementBudget = (token) => token.movement.speed * (1 + dashCount(actionsOf(token)));
+// spikes/src/table/bestiary.ts
+var distance$1 = z.int().min(0).max(999);
+var modifier = z.int().min(-99).max(99);
+var label = z.string().trim().regex(/^[^\p{Cc}\p{Zl}\p{Zp}]*$/u);
+var monsterId = z.string().regex(/^[a-z0-9-]{1,80}$/);
+var attack = z.strictObject({
+	name: label.min(1).max(80),
+	hit: modifier,
+	reach: distance$1.optional(),
+	damage: z.string().trim().max(64).refine((value) => /^\d{0,4}$/.test(value) || !!parseFormula(value))
+});
+var creature = z.strictObject({
+	srd: monsterId.optional(),
+	size: z.enum([
+		"tiny",
+		"small",
+		"medium",
+		"large",
+		"huge",
+		"gargantuan"
+	]),
+	type: label.max(50),
+	initiative: modifier,
+	darkvision: distance$1,
+	speeds: z.strictObject({
+		fly: distance$1.optional(),
+		swim: distance$1.optional(),
+		climb: distance$1.optional(),
+		burrow: distance$1.optional()
+	}),
+	attacks: z.array(attack).max(24)
+});
+var castRequest = z.strictObject({
+	spellId: id$1,
+	classId: id$1,
+	resourceId: id$1.nullable(),
+	source: z.union([
+		z.enum(["pact", "mastery"]),
+		z.string().regex(/^spellcasting:([1-9])$/),
+		id$1.startsWith("signature-spell:")
+	]).nullable(),
+	ritual: z.boolean()
+});
+// spikes/src/table/abilities.ts
+var selection = z.strictObject({
+	id: id$1,
+	slot: z.union([z.int().min(1).max(9), z.literal("pact")]).optional()
+});
+var cards = z.custom((v) => Array.isArray(v) && v.length > 0 && v.length <= 256).pipe(z.array(selection));
+var actRequest = z.discriminatedUnion("kind", [z.strictObject({
+	kind: z.literal("attack"),
+	attackId: id$1
+}), z.strictObject({
+	kind: z.literal("abilities"),
+	cards
+})]);
+// spikes/src/table/fog.ts
+var bit = (index) => 8 >> index % 4;
+var revealed = (mask, index) => (Number.parseInt(mask[index >> 2], 16) & bit(index)) !== 0;
+function validateFog(mask, grid) {
+	const size = grid.cols * grid.rows;
+	if (typeof mask !== "string" || mask.length !== Math.ceil(size / 4) || /[^0-9a-f]/i.test(mask)) return false;
+	const padding = 4 * mask.length - size;
+	return (Number.parseInt(mask.at(-1), 16) & (1 << padding) - 1) === 0;
+}
+function fillFog(grid, open) {
+	const size = grid.cols * grid.rows;
+	if (!open) return "0".repeat(Math.ceil(size / 4));
+	return "f".repeat(Math.floor(size / 4)) + [
+		"",
+		"8",
+		"c",
+		"e"
+	][size % 4];
+}
+function onBoard({ x, y }, grid, crossing = false) {
+	const edge = crossing ? 1 : 0;
+	return Number.isInteger(x) && Number.isInteger(y) && x >= 0 && x < grid.cols + edge && y >= 0 && y < grid.rows + edge;
+}
+function visibleCell(mask, grid, at) {
+	if (!onBoard(at, grid)) return false;
+	return mask === void 0 || validateFog(mask, grid) && revealed(mask, at.y * grid.cols + at.x);
+}
+function revealedCells(mask, grid) {
+	if (mask === void 0) return;
+	const cells = /* @__PURE__ */ new Set();
+	if (validateFog(mask, grid)) {
+		for (let i = 0; i < grid.cols * grid.rows; i++) if (revealed(mask, i)) cells.add(i);
+	}
+	return cells;
+}
+function brush$1(points, radius, span) {
+	function stamp(x, y) {
+		for (let dy = -radius; dy <= radius; dy++) {
+			const dx = Math.floor(Math.sqrt(radius * radius - dy * dy));
+			span(y + dy, x - dx, x + dx);
+		}
+	}
+	const first = points[0];
+	stamp(first.x, first.y);
+	for (let i = 1; i < points.length; i++) {
+		const a = points[i - 1], b = points[i];
+		const dx = b.x - a.x, dy = b.y - a.y;
+		const steps = Math.max(Math.abs(dx), Math.abs(dy));
+		for (let j = 1; j <= steps; j++) stamp(Math.round(a.x + dx * j / steps), Math.round(a.y + dy * j / steps));
+	}
+}
+function polygon(points, rows, span) {
+	if (points.length < 3) return;
+	const a = points[0];
+	const b = points.find((p) => p.x !== a.x || p.y !== a.y);
+	if (!b || points.every((p) => (p.x - a.x) * (b.y - a.y) === (p.y - a.y) * (b.x - a.x))) return;
+	for (let y = 0; y < rows; y++) {
+		const crossings = [];
+		let prev = points.at(-1);
+		for (const next of points) {
+			if (prev.y > y !== next.y > y) crossings.push(prev.x + (next.x - prev.x) * (y + .5 - prev.y) / (next.y - prev.y));
+			prev = next;
+		}
+		crossings.sort((x, z) => x - z);
+		for (let i = 0; i < crossings.length; i += 2) span(y, Math.ceil(crossings[i] - .5), Math.floor(crossings[i + 1] - .5));
+	}
+}
+function paintFog(mask, grid, shape, open) {
+	const { cols, rows } = grid;
+	const { kind, points, radius } = shape;
+	const base = mask !== void 0 && validateFog(mask, grid) ? mask : fillFog(grid, mask === void 0);
+	if (!points.length || !points.every((p) => onBoard(p, grid, kind === "polygon"))) return base;
+	if (kind === "brush" && (!Number.isInteger(radius) || radius < 0)) return base;
+	const digits = Array.from(base, (digit) => Number.parseInt(digit, 16));
+	function span(y, left, right) {
+		if (y < 0 || y >= rows) return;
+		for (let x = Math.max(0, left); x <= Math.min(cols - 1, right); x++) {
+			const index = y * cols + x;
+			const digit = index >> 2;
+			digits[digit] = open ? digits[digit] | bit(index) : digits[digit] & ~bit(index);
+		}
+	}
+	if (kind === "brush") {
+		if (radius >= Math.hypot(cols - 1, rows - 1)) return fillFog(grid, open);
+		brush$1(points, radius, span);
+	}
+	if (kind === "rect" && points.length === 2) {
+		const a = points[0], b = points[1];
+		for (let y = Math.min(a.y, b.y); y <= Math.max(a.y, b.y); y++) span(y, Math.min(a.x, b.x), Math.max(a.x, b.x));
+	}
+	if (kind === "polygon") polygon(points, rows, span);
+	return digits.map((n) => n.toString(16)).join("");
+}
+function fogPath(mask, grid) {
+	if (mask === void 0) return "";
+	const { cols, rows } = grid;
+	if (!validateFog(mask, grid) || /^0+$/.test(mask)) return `M0 0H${cols}V${rows}H0Z`;
+	let path = "";
+	for (let y = 0; y < rows; y++) {
+		let start = 0;
+		for (let x = 0; x <= cols; x++) {
+			if (x < cols && !revealed(mask, y * cols + x)) continue;
+			if (start < x) path += `M${start} ${y}H${x}v1H${start}Z`;
+			start = x + 1;
+		}
+	}
+	return path;
+}
+// spikes/src/table/marks.ts
+var markKinds = [
+	"trap",
+	"cache",
+	"door",
+	"exit",
+	"note"
+];
+var position$2 = z.strictObject({
+	x: z.int().nonnegative(),
+	y: z.int().nonnegative()
+});
+var mapMark = position$2.extend({
+	kind: z.enum(markKinds),
+	label: z.string().trim().max(32).regex(/^[^\r\n]*$/),
+	note: z.string().trim().max(400),
+	revealed: z.boolean()
+}).refine((mark) => !mark.revealed || !!mark.label);
+var markChange = z.strictObject({
+	from: position$2.nullable(),
+	mark: mapMark.nullable()
+}).refine((change) => !!change.from || !!change.mark);
+// spikes/src/table/groups.ts
+var name = z.string().trim().min(1).max(48).regex(/^[^\p{Cc}\p{Zl}\p{Zp}]+$/u);
+var ids = z.array(z.uuid()).max(4e4).refine((list) => new Set(list).size === list.length);
+var groupCommand = z.object({
+	type: z.literal("group"),
+	previous: name.nullable(),
+	expected: ids,
+	name: name.nullable(),
+	members: ids,
+	hidden: z.boolean().optional()
+}).refine((cmd) => cmd.previous === null === (cmd.expected.length === 0) && (cmd.name === null ? cmd.previous !== null && !cmd.members.length && cmd.hidden === void 0 : cmd.members.length > 0));
+// spikes/src/table/collection.ts
+var score = z.int().min(-999).max(999);
+var die = z.int().min(1).max(20);
+var mode$1 = z.enum([
+	"normal",
+	"advantage",
+	"disadvantage"
+]);
+var initiativeInput = z.discriminatedUnion("kind", [z.strictObject({
+	kind: z.literal("physical"),
+	total: score
+}), z.strictObject({
+	kind: z.literal("digital"),
+	bonus: score.optional(),
+	mode: mode$1
+})]);
+z.strictObject({
+	id: z.uuid(),
+	total: score,
+	kind: z.enum(["digital", "physical"]),
+	bonus: score.optional(),
+	faces: z.array(die).max(2).optional(),
+	mode: mode$1.optional()
+}).refine((row) => {
+	if (row.kind === "physical") return row.bonus == null && !row.faces && !row.mode;
+	if (!row.faces || !row.mode || row.bonus == null || row.faces.length !== (row.mode === "normal" ? 1 : 2)) return false;
+	return row.total === row.bonus + (row.mode === "disadvantage" ? Math.min(...row.faces) : Math.max(...row.faces));
+});
+function distance(points, alternating = false) {
+	let squares = 0, diagonals = 0;
+	for (let i = 1; i < points.length; i++) {
+		const a = points[i - 1], b = points[i];
+		const dx = Math.abs(a.x - b.x), dy = Math.abs(a.y - b.y);
+		squares += Math.max(dx, dy);
+		diagonals += Math.min(dx, dy);
+	}
+	return 5 * (squares + (alternating ? Math.floor(diagonals / 2) : 0));
+}
+function trace(points) {
+	const result = [];
+	if (!points.length) return result;
+	let { x, y } = points[0];
+	result.push({
+		x,
+		y
+	});
+	for (const target of points.slice(1)) {
+		const sx = Math.sign(target.x - x), sy = Math.sign(target.y - y);
+		const dx = Math.abs(target.x - x), dy = Math.abs(target.y - y);
+		let vertical = dy, horizontal = dx;
+		while (x !== target.x || y !== target.y) {
+			const crossX = vertical <= horizontal, crossY = horizontal <= vertical;
+			if (crossX) {
+				x += sx;
+				vertical += 2 * dy;
+			}
+			if (crossY) {
+				y += sy;
+				horizontal += 2 * dx;
+			}
+			result.push({
+				x,
+				y
+			});
+		}
+	}
+	return result;
+}
+function clearLine(points, grid, fog) {
+	if (!points.length || points.length > 24 || points.some(({ x, y }) => !Number.isInteger(x) || x < 0 || x >= grid.cols || !Number.isInteger(y) || y < 0 || y >= grid.rows)) return false;
+	const open = revealedCells(fog, grid);
+	return !open || trace(points).every(({ x, y }) => open.has(y * grid.cols + x));
+}
+// spikes/src/table/uvtt.ts
+var maxPoints = 5e4;
+var coordinate$1 = z.number().min(-1e6).max(1e6);
+var point$1 = z.object({
+	x: coordinate$1,
+	y: coordinate$1
+});
+var size = z.number().positive().max(65536);
+var color = z.string().regex(/^#?(?:[\da-f]{2})?[\da-f]{6}$/i).transform((value) => value.replace(/^#/, "").toUpperCase().padStart(8, "F"));
+z.object({
+	bounds: z.tuple([point$1, point$1]),
+	closed: z.boolean()
+});
+z.object({
+	position: point$1,
+	range: coordinate$1.nonnegative(),
+	intensity: coordinate$1.nonnegative().default(1),
+	color: color.default("FFFFFFFF"),
+	shadows: z.boolean().optional()
+});
+var list = (limit) => z.custom((v) => Array.isArray(v) && v.length <= limit);
+z.object({
+	format: z.literal([.2, .3]),
+	image: z.string(),
+	resolution: z.object({
+		pixels_per_grid: size.min(1),
+		map_size: z.object({
+			x: size,
+			y: size
+		}),
+		map_origin: point$1.optional()
+	}),
+	line_of_sight: list(maxPoints).optional(),
+	objects_line_of_sight: list(maxPoints).optional(),
+	portals: list(2048).optional(),
+	lights: list(4096).optional(),
+	environment: z.object({
+		ambient_light: color.optional(),
+		baked_lighting: z.boolean().optional()
+	}).optional()
+});
+// spikes/src/table/terrain.ts
+var material = z.enum([
+	"wall",
+	"door",
+	"window"
+]);
+var strictness = z.enum([
+	"block",
+	"warn",
+	"off"
+]);
+var coordinate = z.number().min(0).max(200);
+var point = z.strictObject({
+	x: coordinate,
+	y: coordinate
+});
+var index = z.int().min(0);
+var line = {
+	material,
+	closed: z.boolean().optional()
+};
+var brush = z.strictObject({
+	x: index,
+	y: index
+});
+z.strictObject({
+	from: point,
+	to: point,
+	kind: material,
+	closed: z.boolean().optional()
+}).refine((w) => (w.from.x !== w.to.x || w.from.y !== w.to.y) && (w.kind === "wall" ? w.closed == null : w.closed != null));
+function wallPaths(walls) {
+	const lines = {
+		wall: "",
+		door: "",
+		window: "",
+		open: "",
+		posts: "",
+		count: walls.length
+	};
+	const xy = (x, y) => +x.toFixed(3) + " " + +y.toFixed(3);
+	for (const { from, to, kind, closed } of walls) {
+		const type = kind === "door" && !closed ? "open" : kind;
+		lines[type] += "M" + xy(from.x, from.y) + "L" + xy(to.x, to.y);
+		if (kind !== "door") continue;
+		const dx = to.x - from.x, dy = to.y - from.y;
+		const scale = Math.min(.12 / Math.hypot(dx, dy), .2);
+		for (const { x, y } of [from, to]) lines.posts += "M" + xy(x - dy * scale, y + dx * scale) + "l" + xy(dy * 2 * scale, -dx * 2 * scale);
+	}
+	return lines;
+}
+var terrainChange = z.discriminatedUnion("kind", [
+	z.strictObject({
+		kind: z.literal("draw"),
+		points: z.array(point).min(2).max(256),
+		...line
+	}),
+	z.strictObject({
+		kind: z.literal("edit"),
+		index,
+		...line
+	}),
+	z.strictObject({
+		kind: z.literal("remove"),
+		index
+	}),
+	z.strictObject({
+		kind: z.literal("brush"),
+		points: z.array(brush).min(1).max(2e3),
+		radius: index.max(5),
+		difficult: z.boolean()
+	}),
+	z.strictObject({
+		kind: z.literal("rules"),
+		alternating: z.boolean(),
+		strictness
+	}),
+	z.strictObject({ kind: z.literal("reset") })
+]);
+// spikes/src/table/youtube.ts
+var videoId = z.string().length(11).regex(/^[A-Za-z0-9_-]{11}$/);
+var youtubeTrack = z.object({
+	videoId,
+	start: z.number().int().min(0).max(0x7fffffff)
+});
+var axis = z.int().min(1).max(200);
+var grid = z.object({
+	cols: axis,
+	rows: axis,
+	cellPx: z.number().min(1).max(32768),
+	offsetX: z.number().min(0).max(32768),
+	offsetY: z.number().min(0).max(32768),
+	color: z.string().regex(/^#[0-9a-f]{6}$/i),
+	opacity: z.number().min(0).max(1),
+	thickness: z.number().min(.5).max(5)
+});
+var defaultGrid = {
+	cols: 16,
+	rows: 9,
+	cellPx: 100,
+	offsetX: 0,
+	offsetY: 0,
+	color: "#ffffff",
+	opacity: .2,
+	thickness: 1
+};
+var colors = [
+	"#68dcca",
+	"#84b7ff",
+	"#c69aff",
+	"#f694bc",
+	"#ff8869",
+	"#f4c565",
+	"#b7d876",
+	"#e0d5c0"
+];
+var cell = z.object({
+	x: z.int().min(0).lt(200),
+	y: z.int().min(0).lt(200)
+});
+var inBounds = ({ x, y }, grid) => Number.isInteger(x) && Number.isInteger(y) && x >= 0 && y >= 0 && x < grid.cols && y < grid.rows;
+var length = z.int().min(1).max(999);
+var area = z.object({
+	kind: z.enum([
+		"cone",
+		"cube",
+		"sphere",
+		"cylinder",
+		"line"
+	]),
+	origin: z.object({
+		x: z.int().min(0).max(200),
+		y: z.int().min(0).max(200)
+	}),
+	size: length,
+	width: length,
+	angle: z.number().min(0).lt(360)
+});
+var reach = z.int().min(0).max(999).optional();
+function coord({ x, y }) {
+	let column = "";
+	for (let n = x + 1; n > 0; n = Math.floor((n - 1) / 26)) column = String.fromCharCode(65 + (n - 1) % 26) + column;
+	return column + (y + 1);
+}
+var sameCell = (a, b) => a.x === b.x && a.y === b.y;
+var jpeg = z.string().regex(/^data:image\/jpeg;base64,\/9j\/[a-zA-Z0-9+/]+=*$/);
+var look = z.object({
+	speed: z.int().min(0).max(999),
+	name: z.string().trim().min(1).max(32),
+	color: z.enum(colors),
+	portrait: jpeg.max(16e4).nullable().optional()
+});
+var stats = z.object({
+	creature: creature.optional(),
+	ac: z.int().min(0).max(999).nullable(),
+	note: z.string().trim().max(400)
+});
+var id = z.uuid();
+var revision = z.int().nonnegative();
+var fraction = z.number().min(0).max(1);
+var camera = z.strictObject({
+	x: fraction,
+	y: fraction,
+	zoom: z.number().min(1).max(8)
+});
+var sceneForm = z.object({
+	name: z.string().trim().min(1).max(48),
+	music: youtubeTrack.nullable()
+}).extend({ map: jpeg.max(35e5).optional() });
+z.discriminatedUnion("type", [
+	z.object({
+		type: z.literal("checkRoute"),
+		id,
+		at: cell,
+		waypoints: z.array(cell).max(12),
+		revision,
+		initiativeRevision: revision,
+		preview: z.object({
+			path: z.array(cell).max(200 ** 2),
+			cost: z.int().nonnegative()
+		})
+	}),
+	z.object({
+		type: z.literal("terrain"),
+		change: terrainChange,
+		revision,
+		mapRevision: revision
+	}),
+	z.object({
+		type: z.literal("camera"),
+		camera: camera.nullable(),
+		revision
+	}),
+	z.object({
+		type: z.literal("signal"),
+		points: z.array(cell).min(1).max(24)
+	}),
+	z.object({
+		type: z.literal("collectInitiative"),
+		revision
+	}),
+	z.object({
+		type: z.literal("finishInitiative"),
+		call: id,
+		revision,
+		start: z.boolean()
+	}),
+	z.object({
+		type: z.literal("initiativeRoll"),
+		call: id,
+		id,
+		previous: id.nullable(),
+		roll: initiativeInput
+	}),
+	z.object({
+		type: z.literal("delay"),
+		id,
+		after: id,
+		revision
+	}),
+	groupCommand,
+	z.object({
+		type: z.literal("mark"),
+		change: markChange,
+		revision,
+		mapRevision: revision
+	}),
+	rollCommand,
+	sceneForm.extend({ type: z.literal("createScene") }),
+	sceneForm.extend({
+		type: z.literal("updateScene"),
+		id
+	}),
+	z.object({
+		type: z.literal("selectScene"),
+		id
+	}),
+	z.object({
+		type: z.literal("showScene"),
+		id
+	}),
+	z.object({
+		type: z.literal("deleteScene"),
+		id
+	}),
+	z.object({
+		type: z.literal("undo"),
+		id
+	}),
+	z.object({
+		type: z.literal("copyScene"),
+		id
+	}),
+	z.object({
+		type: z.literal("reorderScene"),
+		before: id,
+		after: id
+	}),
+	z.object({
+		type: z.literal("login"),
+		key: z.string().length(48)
+	}),
+	z.object({
+		type: z.literal("recover"),
+		profile: heroProfile.optional()
+	}),
+	z.object({ type: z.literal("cancelRecovery") }),
+	z.object({
+		type: z.literal("transfer"),
+		id,
+		pin: z.string().regex(/^\d{6}$/)
+	}),
+	z.object({
+		type: z.literal("updateProfile"),
+		id,
+		revision,
+		healthRevision: revision,
+		slotRevision: revision,
+		profile: heroProfile
+	}),
+	z.object({
+		type: z.literal("curtain"),
+		closed: z.boolean()
+	}),
+	look.extend({
+		type: z.literal("join"),
+		code: z.string().regex(/^\d{4}$/),
+		profile: heroProfile.optional()
+	}),
+	look.extend({
+		type: z.literal("addHero"),
+		at: cell,
+		reach
+	}),
+	look.extend({
+		type: z.literal("add"),
+		...stats.shape,
+		reach,
+		hp: z.int().min(1).max(healthLimit).nullable(),
+		at: cell,
+		hidden: z.boolean(),
+		count: z.int().min(1).max(12).optional(),
+		start: z.boolean().optional()
+	}),
+	look.extend({
+		type: z.literal("edit"),
+		id,
+		stats: stats.optional(),
+		reach
+	}),
+	z.object({
+		type: z.literal("health"),
+		id,
+		revision,
+		change: healthChange,
+		deathSaves: deathSaves.optional()
+	}),
+	z.object({
+		type: z.literal("slots"),
+		id,
+		revision,
+		change: slotChange
+	}),
+	z.object({
+		type: z.literal("act"),
+		id,
+		operation: id,
+		revision,
+		initiativeRevision: revision.nullable(),
+		actionRevision: revision,
+		slotRevision: revision,
+		request: actRequest
+	}),
+	z.object({
+		type: z.literal("adjust"),
+		id,
+		revision,
+		change: z.discriminatedUnion("kind", [
+			z.strictObject({
+				kind: z.literal("counter"),
+				resource: id$1,
+				delta: z.union([z.literal(1), z.literal(-1)])
+			}),
+			z.strictObject({
+				kind: z.literal("pact"),
+				delta: z.union([z.literal(1), z.literal(-1)])
+			}),
+			z.strictObject({ kind: z.literal("endConcentration") }),
+			z.strictObject({ kind: z.literal("endRage") })
+		])
+	}),
+	z.object({
+		type: z.literal("cast"),
+		id,
+		operation: id,
+		revision,
+		initiativeRevision: revision.nullable(),
+		actionRevision: revision,
+		slotRevision: revision,
+		request: castRequest,
+		targets: z.array(id).max(128),
+		area: area.optional(),
+		label: z.string().trim().min(1).max(120)
+	}),
+	z.object({
+		type: z.literal("resolveCast"),
+		operation: id,
+		show: z.boolean(),
+		revision
+	}),
+	z.object({
+		type: z.literal("defeat"),
+		id,
+		defeated: z.boolean()
+	}),
+	z.object({
+		type: z.literal("action"),
+		id,
+		revision,
+		initiativeRevision: revision,
+		change: actionChange
+	}),
+	z.object({
+		type: z.literal("move"),
+		id,
+		at: cell,
+		from: cell,
+		turn: id.nullable(),
+		override: z.boolean().optional(),
+		waypoints: z.array(cell).max(12).optional(),
+		confirmRange: z.boolean().optional(),
+		revision: revision.optional(),
+		initiativeRevision: revision.optional(),
+		relocate: z.boolean().optional(),
+		preview: z.object({
+			path: z.array(cell).max(200 ** 2),
+			cost: z.int().nonnegative(),
+			risk: z.boolean()
+		}).optional()
+	}),
+	z.object({
+		type: z.literal("opportunities"),
+		enabled: z.boolean()
+	}),
+	z.object({
+		type: z.literal("area"),
+		area: area.nullable(),
+		revision
+	}),
+	z.object({
+		type: z.literal("fog"),
+		mask: z.string().min(1).max(Math.ceil(200 ** 2 / 4)).nullable(),
+		revision,
+		mapRevision: revision
+	}),
+	z.object({
+		type: z.literal("cancelMove"),
+		id,
+		request: id
+	}),
+	z.object({
+		type: z.literal("resolveMove"),
+		request: id,
+		reactions: z.array(id).max(200 ** 2)
+	}),
+	z.object({
+		type: z.literal("hide"),
+		id,
+		hidden: z.boolean()
+	}),
+	z.object({
+		type: z.literal("remove"),
+		id
+	}),
+	z.object({
+		type: z.literal("turn"),
+		id: id.nullable(),
+		revision: revision.nullable().optional(),
+		remove: z.array(id).max(200 ** 2).optional()
+	}),
+	z.object({
+		type: z.literal("advance"),
+		id,
+		revision
+	}),
+	z.object({
+		type: z.literal("initiative"),
+		revision,
+		order: z.array(id).min(1).max(200 ** 2),
+		scores: z.record(id, z.int().min(-999).max(999))
+	}),
+	z.object({
+		type: z.literal("present"),
+		image: jpeg.max(35e5).nullable(),
+		caption: z.string().trim().max(80)
+	}),
+	z.object({
+		type: z.literal("invite"),
+		open: z.boolean()
+	}),
+	z.object({
+		type: z.literal("map"),
+		image: jpeg.max(35e5).nullable()
+	}),
+	z.object({
+		type: z.literal("calibrate"),
+		asset: z.string().regex(/^[0-9a-f]{64}$/),
+		grid,
+		revision
+	})
+]).and(z.object({ context: id.optional() }));
+// spikes/web/table/ru.ts
+var ru = {
+	duplicateHero: "Этот герой уже за столом. Попросите мастера передать его на этот телефон.",
+	differentBuild: "На телефоне другой лист или другая версия героя. Загрузите тот же лист и снова покажите мастеру код.",
+	spendingConflict: "Сверьте уровень, HP и лимиты. Новые параметры не позволяют сохранить текущие ресурсы героя.",
+	fit: "Часть миниатюр или область выходит за край. Перенесите их внутрь новой сетки либо подготовьте карту в отдельной локации.",
+	title: "Стол ГМа",
+	scene: "Каменная переправа",
+	custom: "Своя карта",
+	gm: "Мастер",
+	display: "Экран стола",
+	play: "Игрок",
+	online: "В сети",
+	connecting: "Подключение…",
+	offline: "Связь прервана. Возвращаемся за стол…",
+	close: "Закрыть",
+	openGM: "Для входа откройте окно приложения DndVtt на компьютере мастера, введите M и нажмите Enter. В режиме разработки откройте личную ссылку из терминала.",
+	openTV: "Откройте «Экран стола» из окна мастера.",
+	invite: "Пригласить",
+	enter: "Войти в игру",
+	invitation: "Вход за стол",
+	code: "Код комнаты",
+	qr: "В листе откройте «Бой» и нажмите «Сканировать QR»",
+	joinHint: "Подключитесь к Wi-Fi мастера и введите код с общего экрана.",
+	start: "Открыть вход",
+	stop: "Закрыть вход",
+	hideQR: "Закрыть вход и убрать QR с ТВ",
+	players: "Игроки",
+	everyone: "На карте",
+	name: "Имя",
+	hero: "Герой",
+	createHero: "Герой без телефона",
+	atPC: "У мастера",
+	heroHint: "Управляйте героем с ПК. Чтобы передать его на телефон, нажмите на ключ рядом с именем героя.",
+	add: "Добавить моба",
+	create: "Поставить на карту",
+	edit: "Изменить",
+	save: "Сохранить",
+	look: "Облик героя",
+	portrait: "Загрузить портрет",
+	change: "Другой портрет",
+	clear: "Убрать портрет",
+	color: "Цвет рамки",
+	zoom: "Масштаб",
+	crop: "Сдвиньте фото внутри круга",
+	colors: [
+		"Бирюзовый",
+		"Голубой",
+		"Сиреневый",
+		"Розовый",
+		"Коралловый",
+		"Золотой",
+		"Салатовый",
+		"Серебристый"
+	],
+	hp: "HP",
+	ac: "КД",
+	note: "Заметка мастера",
+	hide: "Скрыть",
+	show: "Показать",
+	ambush: "Скрыть от игроков",
+	turn: "Передать ход",
+	who: "Ходит",
+	free: "Свободное движение",
+	yourTurn: "Ваш ход",
+	remove: "Удалить",
+	confirm: "Удалить с карты?",
+	kick: "Телефон отключится от стола.",
+	cancel: "Отмена",
+	move: "Переместить",
+	phoneHint: "Коснитесь клетки для маршрута. Удерживайте, чтобы указать её группе.",
+	speed: "Скорость, фт за ход",
+	speedLock: "Во время боя скорость меняет мастер.",
+	feet: "фт",
+	left: "Осталось",
+	after: "Останется",
+	missing: "Не хватает",
+	range: "Не хватает движения.",
+	blocked: "Нет прохода к этой клетке.",
+	stale: "Данные изменились. Проверьте текущее состояние и повторите действие.",
+	override: "Перенести вручную",
+	restart: "Новый ход",
+	details: "HP, КД, досягаемость и заметка",
+	count: "Количество",
+	startCombat: "Начать бой",
+	endCombat: "Завершить бой",
+	ambushStart: "Показать группу и начать бой",
+	firstTurn: "Ход получит моб на выбранной клетке.",
+	freeHint: "Вне боя движение не расходуется.",
+	reach: "Доступные клетки подсвечены.",
+	speedShort: "Скорость",
+	overview: "Вся карта",
+	closer: "Приблизить",
+	gmHint: "Перетащите миниатюру или выберите её и нажмите на клетку.",
+	cellHint: "Выберите клетку или перетащите на неё портрет моба с компьютера.",
+	waiting: "Сейчас ход другого участника",
+	loadMap: "Загрузить карту",
+	map: "Карта",
+	resetMap: "Вернуть переправу",
+	mapHint: "Поле 16 × 9. Края изображения за рамкой обрежутся. Всю карту увидят игроки.",
+	draftMap: "Поле 16 × 9. Игроки увидят эту карту, когда вы откроете локацию.",
+	duplicateScene: "Локация с таким названием уже есть.",
+	sceneChanged: "Локация изменилась. Проверьте карту перед действием.",
+	party: "Состав группы и параметры героев меняются на игровой карте.",
+	useMap: "Показать всем",
+	original: "Переправа",
+	newMob: "Новый моб",
+	noOne: "Выберите клетку и добавьте моба. Игроки войдут по QR-коду.",
+	badImage: "Не удалось открыть изображение. Выберите JPG, PNG или WebP до 20 МБ.",
+	paused: "Игра на паузе. Дождитесь возвращения к карте.",
+	pending: "Сначала нужно подтвердить или отменить перемещение.",
+	pin: "Код недействителен. Сверьте цифры или запросите новый код на телефоне.",
+	invalid: "Проверьте поля и размер изображения.",
+	access: "Это действие сейчас недоступно.",
+	occupied: "Клетка занята. Выберите другую.",
+	full: "За столом нет свободных мест.",
+	login: "Место больше недоступно. Войдите снова.",
+	wrongCode: "Проверьте код и убедитесь, что вход открыт. После 10 ошибок подождите минуту.",
+	saveError: "Не удалось сохранить изменение на ПК мастера.",
+	offlineHero: "Нет связи",
+	noNetwork: "Для входа с телефона нужен адрес ПК в локальной сети. Перезапустите стенд с --lan и адресом ПК.",
+	tv: "Окон стола",
+	copy: "Создать копию"
+};
+/^\/j\/(\d{4})/.exec(location.pathname)?.[1];
+var storageKey = "sheet.seat.v1";
+var key = "";
+function remember$1(value) {
+	key = value;
+	try {
+		localStorage.setItem(storageKey, key);
+	} catch {}
+}
+try {
+	const storage = localStorage;
+	if (!key) key = storage.getItem(storageKey) ?? "";
+	else remember$1(key);
+} catch {}
+var remoteTiles = /* @__PURE__ */ new WeakMap();
+async function getTile(view, level, col, row, signal) {
+	if (!view.art) return;
+	const seat = remoteTiles.get(view);
+	if (!seat) return;
+	const url = (seat?.origin ?? "") + [
+		"/api/table/tiles",
+		view.art.id,
+		level,
+		col,
+		row
+	].join("/");
+	const request = {
+		headers: { Authorization: "Bearer " + (seat?.key ?? key) },
+		cache: "no-store",
+		credentials: "omit",
+		redirect: "error",
+		referrerPolicy: "no-referrer",
+		signal
+	};
+	if (seat?.origin.startsWith("http:")) request.targetAddressSpace = ["127.0.0.1", "localhost"].includes(new URL(seat.origin).hostname) ? "loopback" : "local";
+	const response = await fetch(url, request);
+	if (response.ok) return response.blob();
+	if (response.status >= 500) throw Error("Не удалось загрузить фрагмент карты.");
+}
+function useTable(enabled = true, character = "", endpoint = "", attempt = 0) {
+	const [view, setView] = useState();
+	const [pin, setPin] = useState();
+	const [status, setStatus] = useState("connecting");
+	const [error, setError] = useState("");
+	const [busy, setBusy] = useState(false);
+	const images = useRef(/* @__PURE__ */ new Map());
+	const socket = useRef(null);
+	const after = useRef(void 0);
+	const sending = useRef(false);
+	useEffect(() => {
+		if (!enabled || !endpoint) {
+			setView(void 0);
+			setStatus("connecting");
+			setBusy(false);
+			setError("");
+			images.current.clear();
+			return;
+		}
+		const origin = endpoint;
+		storageKey = "sheet.remote.v1." + encodeURIComponent(origin) + "." + character;
+		try {
+			key = localStorage.getItem(storageKey) ?? "";
+		} catch {
+			key = "";
+		}
+		setView(void 0);
+		setStatus("connecting");
+		setError("");
+		images.current.clear();
+		let stopped = false;
+		let attempts = 0;
+		let timer;
+		let timeout;
+		let connected = false;
+		function failure() {
+			clearTimeout(timeout);
+			setPin(void 0);
+			setStatus("offline");
+			setBusy(false);
+			after.current = void 0;
+			if (connected || key) timer = window.setTimeout(connect, Math.min(300 * 2 ** attempts++, 2500));
+		}
+		function connect() {
+			clearTimeout(timer);
+			clearTimeout(timeout);
+			sending.current = false;
+			setPin(void 0);
+			setBusy(false);
+			after.current = void 0;
+			let ws;
+			try {
+				ws = new WebSocket(origin.replace(/^http/, "ws") + "/api/table");
+			} catch {
+				setError("Браузер заблокировал подключение. Проверьте доступ к локальной сети или используйте защищённый адрес стола.");
+				failure();
+				return;
+			}
+			socket.current = ws;
+			timeout = window.setTimeout(() => {
+				if (socket.current === ws && ws.readyState === WebSocket.CONNECTING) ws.close();
+			}, 12e3);
+			ws.onopen = () => {
+				if (socket.current !== ws) return;
+				clearTimeout(timeout);
+				setError("");
+				attempts = 0;
+				if (key) ws.send(JSON.stringify({
+					type: "login",
+					key
+				}));
+				else setStatus("guest");
+			};
+			ws.onmessage = (event) => {
+				if (socket.current !== ws) return;
+				const message = JSON.parse(event.data);
+				switch (message.type) {
+					case "image":
+						images.current.set(message.hash, message.data);
+						break;
+					case "view":
+						connected = true;
+						remoteTiles.set(message.view, {
+							origin,
+							key
+						});
+						setView(message.view);
+						setPin(void 0);
+						setStatus("ready");
+						break;
+					case "reject":
+						sending.current = false;
+						if (message.reason === "login") {
+							remember$1("");
+							setView(void 0);
+							setStatus("guest");
+							images.current.clear();
+						}
+						setError(message.reason === "code" ? ru.wrongCode : message.reason === "save" ? ru.saveError : ru[message.reason]);
+						setBusy(false);
+						after.current = void 0;
+						break;
+					case "ack":
+						sending.current = false;
+						setPin(message.pin);
+						if (message.key) remember$1(message.key);
+						const onSuccess = after.current;
+						after.current = void 0;
+						setBusy(false);
+						setError("");
+						onSuccess?.(message.id);
+				}
+			};
+			ws.onclose = () => {
+				if (stopped || socket.current !== ws) return;
+				failure();
+			};
+		}
+		function resume() {
+			if (document.hidden) return;
+			if (socket.current?.readyState !== WebSocket.OPEN || key) {
+				socket.current?.close();
+				setStatus("connecting");
+				connect();
+			}
+		}
+		function disconnect() {
+			setStatus("offline");
+			setPin(void 0);
+			socket.current?.close();
+		}
+		connect();
+		window.addEventListener("offline", disconnect);
+		window.addEventListener("online", resume);
+		document.addEventListener("visibilitychange", resume);
+		return () => {
+			stopped = true;
+			clearTimeout(timer);
+			clearTimeout(timeout);
+			window.removeEventListener("offline", disconnect);
+			window.removeEventListener("online", resume);
+			document.removeEventListener("visibilitychange", resume);
+			socket.current?.close();
+			socket.current = null;
+		};
+	}, [
+		enabled,
+		character,
+		endpoint,
+		attempt
+	]);
+	const send = (cmd, onSuccess) => {
+		if (busy || sending.current || socket.current?.readyState !== WebSocket.OPEN || status !== "ready" && status !== "guest") return;
+		sending.current = true;
+		setError("");
+		if (cmd.type === "recover" || cmd.type === "cancelRecovery") setPin(void 0);
+		setBusy(true);
+		after.current = onSuccess;
+		socket.current.send(JSON.stringify({
+			...cmd,
+			context: view?.locationId
+		}));
+	};
+	return {
+		view,
+		status,
+		send,
+		busy,
+		error,
+		setError,
+		images: images.current,
+		pin
+	};
+}
+// spikes/src/table/address.ts
+function local(host) {
+	if (host === "localhost" || host === "127.0.0.1") return true;
+	const parts = host.split(".");
+	if (parts.length !== 4 || !parts.every((s) => /^(?:0|[1-9]\d{0,2})$/.test(s) && Number(s) <= 255)) return false;
+	const [a, b] = parts.map(Number);
+	return a === 10 || a === 192 && b === 168 || a === 172 && b >= 16 && b <= 31;
+}
+function domain(host) {
+	const labels = host.split(".");
+	return host.length <= 253 && labels.length > 1 && /^[a-z]/.test(labels.at(-1)) && labels.every((label) => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label));
+}
+function parseAddress(input) {
+	const value = input.trim();
+	if (value.length > 512) return;
+	const match = /^(?:(https?):\/\/)?([a-z0-9.-]+)(?::([1-9]\d{0,4}))?(.*)$/i.exec(value);
+	if (!match) return;
+	const scheme = match[1]?.toLowerCase();
+	const host = match[2].toLowerCase();
+	const port = match[3] ?? (scheme ? "" : "8080");
+	if (Number(port) > 65535 || !(local(host) || scheme === "https" && domain(host))) return;
+	const path = /^(?:\/|\/j\/(\d{4})|\/sheet\/\?code=(\d{4}))?$/.exec(match[4]);
+	if (!path) return;
+	const code = path[1] ?? path[2];
+	try {
+		const url = new URL((scheme ?? "http") + "://" + host + (port ? ":" + port : ""));
+		if (url.hostname !== host) return;
+		return code ? {
+			origin: url.origin,
+			code
+		} : { origin: url.origin };
+	} catch {
+		return;
+	}
+}
+// spikes/sheet/TableAddress.tsx
+function detector() {
+	const { BarcodeDetector } = window;
+	try {
+		return BarcodeDetector && new BarcodeDetector({ formats: ["qr_code"] });
+	} catch {
+		return;
+	}
+}
+function reader() {
+	const canvas = document.createElement("canvas");
+	let native = detector();
+	let attempts = 0;
+	return async (video) => {
+		if (video.readyState < 2 || !video.videoWidth || !video.videoHeight) return;
+		if (native && ++attempts % 4 !== 0) try {
+			return (await native.detect(video))[0]?.rawValue;
+		} catch {
+			native = void 0;
+		}
+		const scale = Math.min(1, 720 / Math.max(video.videoWidth, video.videoHeight));
+		const width = Math.round(scale * video.videoWidth), height = Math.round(scale * video.videoHeight);
+		if (canvas.width !== width || canvas.height !== height) {
+			canvas.width = width;
+			canvas.height = height;
+		}
+		const ctx = canvas.getContext("2d", { willReadFrequently: true });
+		if (!ctx) throw Error();
+		ctx.drawImage(video, 0, 0, width, height);
+		return jsQR(ctx.getImageData(0, 0, width, height).data, width, height)?.data;
+	};
+}
+var manual = "Введите адрес ПК и код вручную.";
+function TableAddress({ address, setAddress, setCode, disabled }) {
+	const hint = useId();
+	const modal = useRef(null);
+	const camera = useRef(null);
+	const run = useRef(null);
+	const [notice, setNotice] = useState("");
+	const [checked, setChecked] = useState(false);
+	const invalid = checked && !!address && !parseAddress(address);
+	const stop = () => run.current?.abort();
+	useLayoutEffect(() => stop, [disabled]);
+	function fill(value, scanned = false) {
+		const parsed = parseAddress(value);
+		setChecked(false);
+		if (parsed?.code) {
+			setAddress(parsed.origin);
+			setCode(parsed.code);
+			setNotice("Сверьте адрес и код, затем нажмите «Подключиться».");
+		} else if (scanned) setNotice("Нужен QR приглашения на экране стола. " + manual);
+		else {
+			setNotice("");
+			setAddress(value);
+		}
+	}
+	async function scan() {
+		const box = modal.current, video = camera.current;
+		if (disabled || run.current || !box || !video) return;
+		setChecked(false);
+		if (!navigator.mediaDevices?.getUserMedia || !box.showModal) {
+			setNotice("Камера недоступна. " + manual);
+			return;
+		}
+		setNotice("");
+		const controller = run.current = new AbortController();
+		const { signal } = controller;
+		let frame;
+		let stream;
+		function fail(message) {
+			if (!signal.aborted) {
+				controller.abort();
+				setNotice(message + " Введите адрес ПК и код вручную.");
+			}
+		}
+		const timeout = window.setTimeout(() => fail("Время сканирования истекло."), 9e4);
+		signal.addEventListener("abort", () => {
+			run.current = null;
+			window.clearTimeout(frame);
+			window.clearTimeout(timeout);
+			stream?.getTracks().forEach((track) => track.stop());
+			video.pause();
+			video.srcObject = null;
+			box.close();
+		}, { once: true });
+		window.addEventListener("pagehide", stop, { signal });
+		window.addEventListener("keydown", (event) => {
+			if (event.key === "Escape" || event.key === "Control" || event.ctrlKey) stop();
+		}, { signal });
+		document.addEventListener("visibilitychange", stop, { signal });
+		const panel = box.closest("details");
+		panel?.addEventListener("toggle", () => {
+			if (!panel.open) stop();
+		}, { signal });
+		try {
+			box.showModal();
+			stream = await navigator.mediaDevices.getUserMedia({
+				audio: false,
+				video: { facingMode: { ideal: "environment" } }
+			});
+			if (signal.aborted) {
+				stream.getTracks().forEach((track) => track.stop());
+				return;
+			}
+			stream.getVideoTracks().forEach((track) => track.addEventListener("ended", () => fail("Камера отключена."), { signal }));
+			video.srcObject = stream;
+			await video.play();
+			const read = reader();
+			const tick = async () => {
+				if (signal.aborted) return;
+				try {
+					const value = await read(video);
+					if (signal.aborted) return;
+					if (value) {
+						controller.abort();
+						fill(value, true);
+					} else frame = window.setTimeout(tick, 180);
+				} catch {
+					fail("Не удалось прочитать QR.");
+				}
+			};
+			tick();
+		} catch (err) {
+			fail(err instanceof DOMException && err.name === "NotAllowedError" ? "Нет доступа к камере." : "Не удалось запустить камеру.");
+		}
+	}
+	return /* @__PURE__ */ jsxs("div", {
+		className: "table-address",
+		children: [
+			/* @__PURE__ */ jsxs("button", {
+				type: "button",
+				"data-testid": "sheet-scan",
+				disabled,
+				onClick: scan,
+				"aria-haspopup": "dialog",
+				children: [/* @__PURE__ */ jsx(ScanLine, {
+					size: 20,
+					"aria-hidden": true
+				}), "Сканировать QR"]
+			}),
+			/* @__PURE__ */ jsxs("label", { children: ["Адрес ПК мастера", /* @__PURE__ */ jsx("input", {
+				type: "text",
+				inputMode: "url",
+				autoComplete: "off",
+				autoCapitalize: "none",
+				spellCheck: false,
+				disabled,
+				"data-testid": "sheet-address",
+				placeholder: "192.168.1.10:8080",
+				value: address,
+				"aria-describedby": hint,
+				"aria-invalid": invalid,
+				onBlur: () => setChecked(true),
+				onChange: (e) => fill(e.target.value)
+			})] }),
+			/* @__PURE__ */ jsx("small", {
+				id: hint,
+				role: "status",
+				"data-testid": "sheet-address-hint",
+				children: invalid ? "Проверьте адрес ПК или вставьте ссылку с экрана стола." : notice || "Для порта 8080 достаточно ввести IP."
+			}),
+			/* @__PURE__ */ jsxs("dialog", {
+				ref: modal,
+				"aria-label": "Сканирование QR",
+				onCancel: stop,
+				onClose: (e) => {
+					if (!e.currentTarget.open) stop();
+				},
+				children: [
+					/* @__PURE__ */ jsx("h2", { children: "Наведите камеру на QR стола" }),
+					/* @__PURE__ */ jsx("video", {
+						"data-testid": "sheet-camera",
+						ref: camera,
+						muted: true,
+						playsInline: true,
+						autoPlay: true
+					}),
+					/* @__PURE__ */ jsx("button", {
+						type: "button",
+						"data-testid": "sheet-scan-stop",
+						onClick: stop,
+						children: "Закрыть камеру"
+					})
+				]
+			})
+		]
+	});
+}
+// spikes/web/table/PlayerScore.tsx
+var modes$1 = {
+	normal: "Обычный",
+	advantage: "Преимущество",
+	disadvantage: "Помеха"
+};
+var signed = (n) => (n >= 0 ? "+" : "") + n;
+var valid = (value) => /^[+-]?\d+$/.test(value) && Math.abs(Number(value)) <= 999;
+function scoreDetail(result) {
+	if (result.kind === "physical") return "Физический бросок";
+	return modes$1[result.mode ?? "normal"] + " · к20 [" + result.faces?.join(", ") + "] " + signed(result.bonus ?? 0);
+}
+function InitiativeInput({ prefix, bonus, initial, disabled, submit, sheetMode }) {
+	const [manual, setManual] = useState(initial?.kind === "physical");
+	const [total, setTotal] = useState(initial?.kind === "physical" ? String(initial.total) : "");
+	const [modifier, setModifier] = useState(String(initial?.bonus ?? 0));
+	const [choice, setChoice] = useState(initial?.mode ?? "normal");
+	const mode = sheetMode?.mode ?? choice;
+	const editable = manual || bonus === void 0;
+	const value = manual ? total : modifier;
+	const setValue = manual ? setTotal : setModifier;
+	const invalid = editable && !valid(value);
+	const showError = invalid && !!value && value !== "-" && value !== "+";
+	return /* @__PURE__ */ jsxs("form", {
+		className: "score-input",
+		onSubmit: (event) => {
+			event.preventDefault();
+			if (disabled || invalid) return;
+			if (manual) submit({
+				kind: "physical",
+				total: Number(total)
+			});
+			else if (bonus !== void 0) submit({
+				kind: "digital",
+				mode
+			});
+			else submit({
+				kind: "digital",
+				mode,
+				bonus: Number(modifier)
+			});
+		},
+		children: [
+			/* @__PURE__ */ jsxs("div", {
+				className: "score-fields",
+				children: [!manual && /* @__PURE__ */ jsx("select", {
+					disabled,
+					"aria-label": "Режим броска инициативы",
+					"data-testid": prefix + "-mode",
+					value: sheetMode?.selected ?? choice,
+					onChange: (event) => (sheetMode?.set ?? setChoice)(event.target.value),
+					children: Object.keys(modes$1).map((key) => /* @__PURE__ */ jsx("option", {
+						value: key,
+						children: modes$1[key]
+					}, key))
+				}), editable ? /* @__PURE__ */ jsxs("div", {
+					className: "score-number",
+					children: [/* @__PURE__ */ jsx("input", {
+						inputMode: "numeric",
+						autoComplete: "off",
+						disabled,
+						"aria-invalid": showError,
+						"aria-label": manual ? "Итог с учётом всех бонусов" : "Поправка к инициативе",
+						placeholder: manual ? "Итог с бонусами" : "±0",
+						"data-testid": prefix + (manual ? "-total" : "-bonus"),
+						value,
+						onChange: (event) => setValue(event.target.value.replace("−", "-"))
+					}), /* @__PURE__ */ jsx("button", {
+						type: "button",
+						disabled,
+						"aria-label": "Сменить знак",
+						onClick: () => setValue(value.startsWith("-") ? value.slice(1) : "-" + value.replace(/^\+/, "")),
+						children: "±"
+					})]
+				}) : /* @__PURE__ */ jsxs("span", {
+					"data-testid": prefix + "-fixed",
+					children: ["Из листа ", /* @__PURE__ */ jsx("strong", { children: signed(bonus) })]
+				})]
+			}),
+			showError && /* @__PURE__ */ jsx("small", {
+				role: "alert",
+				children: "Введите целое число от −999 до 999."
+			}),
+			!manual && sheetMode?.note && /* @__PURE__ */ jsx("small", { children: sheetMode.note }),
+			manual && /* @__PURE__ */ jsxs("small", { children: [bonus !== void 0 && "Из листа " + signed(bonus) + ". ", "Укажите итог с учётом всех бонусов."] }),
+			/* @__PURE__ */ jsx("button", {
+				className: "primary",
+				type: "submit",
+				disabled: disabled || invalid,
+				"data-testid": prefix + (manual ? "-send" : "-roll"),
+				children: manual ? "Записать инициативу" : "Бросить к20" + (invalid ? "" : " " + signed(bonus ?? Number(modifier)))
+			}),
+			/* @__PURE__ */ jsx("button", {
+				type: "button",
+				className: "score-switch",
+				disabled,
+				"data-testid": prefix + (manual ? "-digital" : "-physical"),
+				onClick: () => setManual(!manual),
+				children: manual ? "Бросить за столом" : "Ввести результат с кубика"
+			})
+		]
+	});
+}
+function playerCall(view) {
+	if (!view?.initiativeCall || !view.self || view.paused || view.fogged) return;
+	const me = view.tokens.find((t) => t.id === view.self);
+	if (me?.kind !== "hero" || me.defeated || me.hidden) return;
+	return {
+		id: me.id,
+		call: view.initiativeCall
+	};
+}
+function PlayerScore({ view, send, disabled, sheetMode, ref }) {
+	const request = playerCall(view);
+	if (!request) return null;
+	const { call, id } = request;
+	const result = call.entries[id];
+	return /* @__PURE__ */ jsxs("section", {
+		ref,
+		className: "player-score",
+		"data-testid": "player-score",
+		tabIndex: -1,
+		"aria-label": "Инициатива",
+		children: [/* @__PURE__ */ jsx("div", {
+			role: "status",
+			"aria-atomic": "true",
+			children: result ? /* @__PURE__ */ jsxs("div", {
+				"data-testid": "player-score-result",
+				children: [/* @__PURE__ */ jsxs("strong", { children: ["Инициатива принята · ", /* @__PURE__ */ jsx("span", {
+					"data-testid": "player-score-value",
+					children: result.total
+				})] }), /* @__PURE__ */ jsx("small", { children: scoreDetail(result) })]
+			}) : /* @__PURE__ */ jsx("strong", { children: "Мастер собирает инициативу" })
+		}), !result && /* @__PURE__ */ jsx(InitiativeInput, {
+			prefix: "player-score",
+			bonus: call.bonuses[id],
+			disabled,
+			sheetMode,
+			submit: (roll) => send({
+				type: "initiativeRoll",
+				call: call.id,
+				id,
+				previous: null,
+				roll
+			}, () => {
+				if (roll.kind === "digital") sheetMode?.set("normal");
+			})
+		}, call.id + id)]
+	});
+}
+// spikes/src/table/priority-queue.ts
+function priorityQueue(compare) {
+	const heap = [];
+	function push(item) {
+		let i = heap.length;
+		while (i > 0) {
+			const parent = Math.floor((i - 1) / 2);
+			if (compare(heap[parent], item) <= 0) break;
+			heap[i] = heap[parent];
+			i = parent;
+		}
+		heap[i] = item;
+	}
+	function pop() {
+		const first = heap[0];
+		const last = heap.pop();
+		if (!heap.length) return first;
+		let i = 0;
+		while (2 * i + 1 < heap.length) {
+			let child = 2 * i + 1;
+			if (child + 1 < heap.length && compare(heap[child + 1], heap[child]) < 0) child++;
+			if (compare(last, heap[child]) <= 0) break;
+			heap[i] = heap[child];
+			i = child;
+		}
+		heap[i] = last;
+		return first;
+	}
+	return {
+		push,
+		pop,
+		peek: () => heap[0]
+	};
+}
+// spikes/src/table/barriers.ts
+var right = 1;
+var down = 2;
+var downRight = 4;
+var downLeft = 8;
+function blockedStep(mask, grid, from, to) {
+	const dx = to.x - from.x, dy = to.y - from.y;
+	if (Math.max(Math.abs(dx), Math.abs(dy)) !== 1 || !inBounds(from, grid) || !inBounds(to, grid)) return true;
+	if (mask === void 0) return false;
+	const start = dy < 0 || !dy && dx < 0 ? to : from;
+	const bit = !dy ? right : !dx ? down : dx === dy ? downRight : downLeft;
+	const digit = Number.parseInt(mask[start.y * grid.cols + start.x], 16);
+	return mask.length !== grid.cols * grid.rows || Number.isNaN(digit) || (digit & bit) !== 0;
+}
+// spikes/src/table/movement.ts
+function inReach(enemy, at, alternating) {
+	return distance([enemy, at], alternating) <= (enemy.reach ?? 5);
+}
+function opponents(tokens, actor) {
+	if (actor.hidden || actor.defeated || actor.actions?.action === "disengage") return [];
+	return tokens.filter((t) => t.kind !== actor.kind && !t.hidden && !t.defeated);
+}
+function leavesReach(enemy, from, to, alternating) {
+	return inReach(enemy, from, alternating) && !inReach(enemy, to, alternating);
+}
+function reachExits(tokens, actor, cells, alternating = false) {
+	const enemies = opponents(tokens, actor);
+	if (!enemies.length) return [];
+	const exits = [];
+	const seen = /* @__PURE__ */ new Set();
+	for (let i = 1; i < cells.length; i++) {
+		const from = cells[i - 1], to = cells[i];
+		for (const enemy of enemies) {
+			if (seen.has(enemy.id) || !leavesReach(enemy, from, to, alternating)) continue;
+			exits.push({
+				id: enemy.id,
+				from: {
+					x: from.x,
+					y: from.y
+				},
+				to: {
+					x: to.x,
+					y: to.y
+				}
+			});
+			seen.add(enemy.id);
+		}
+	}
+	return exits;
+}
+var Route$1 = class {
+	at;
+	cost;
+	diagonals;
+	steps;
+	order;
+	#previous;
+	constructor(at, cost, diagonals, order, previous) {
+		this.at = at;
+		this.cost = cost;
+		this.diagonals = diagonals;
+		this.steps = previous ? previous.steps + 1 : 0;
+		this.order = order;
+		this.#previous = previous;
+	}
+	get previous() {
+		return this.#previous;
+	}
+	get cells() {
+		const cells = [];
+		for (let step = this; step; step = step.#previous) cells.push(step.at);
+		return cells.reverse();
+	}
+};
+function planMove(tokens, actor, turn, dest, includeOverrun = false, grid = defaultGrid, fog, options = {}) {
+	const { cols, rows } = grid;
+	const { kind } = actor;
+	const { alternating = false, strictness = "block" } = options;
+	const waypoints = options.waypoints?.map(({ x, y }) => ({
+		x,
+		y
+	})) ?? [];
+	const mine = turn === actor.id;
+	const checked = strictness !== "off";
+	const ground = checked ? options.ground : void 0;
+	const difficult = ground?.difficult ? revealedCells(ground.difficult, grid) : void 0;
+	const rate = turn && actor.actions?.prone ? 2 : 1;
+	const prior = mine && actor.movement?.odd ? 1 : 0;
+	const parity = (diagonals) => (prior + diagonals) % 2;
+	const index = ({ x, y }) => y * cols + x;
+	const revealed = revealedCells(fog, grid);
+	const isRevealed = (at) => inBounds(at, grid) && (!revealed || revealed.has(index(at)));
+	const visible = tokens.filter(isRevealed);
+	const occupied = new Map(visible.filter((t) => t.id !== actor.id && !!t.hidden === !!actor.hidden).map((t) => [index(t), t.kind]));
+	function rank(cost, steps, diagonals, other) {
+		return cost - other.cost || (alternating ? steps - other.steps : 0) || diagonals - other.diagonals;
+	}
+	const compare = (a, b) => rank(a.cost, a.steps, a.diagonals, b) || b.order - a.order;
+	function frontier(point) {
+		if (!point) return priorityQueue(compare);
+		const { x, y } = point;
+		function estimate(route) {
+			const dx = Math.abs(x - route.at.x), dy = Math.abs(y - route.at.y);
+			const extra = alternating ? Math.floor((Math.min(dx, dy) + parity(route.diagonals)) / 2) : 0;
+			return route.cost + (Math.max(dx, dy) + extra) * 5 * rate;
+		}
+		return priorityQueue((a, b) => estimate(a) - estimate(b) || compare(a, b));
+	}
+	const size = cols * rows;
+	const state = (key, diagonals) => alternating && diagonals % 2 ? key + size : key;
+	const best = /* @__PURE__ */ new Map();
+	let queue = frontier(waypoints[0]);
+	let order = 0;
+	function enqueue(route) {
+		best.set(state(index(route.at), route.diagonals), route);
+		queue.push(route);
+	}
+	function cheapest(key) {
+		const even = best.get(key), odd = alternating ? best.get(key + size) : void 0;
+		return odd && (!even || compare(odd, even) < 0) ? odd : even;
+	}
+	const valid = isRevealed(actor) && waypoints.length <= 12 && waypoints.every(isRevealed);
+	if (valid) enqueue(new Route$1({
+		x: actor.x,
+		y: actor.y
+	}, 0, 0, order++));
+	function search(limit, target, arrivals = 1) {
+		for (;;) {
+			const current = queue.peek();
+			if (!current || current.cost >= limit) return;
+			queue.pop();
+			if (best.get(state(index(current.at), current.diagonals)) !== current) continue;
+			for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+				const x = current.at.x + dx, y = current.at.y + dy;
+				if (!dx && !dy || x < 0 || x >= cols || y < 0 || y >= rows) continue;
+				const key = y * cols + x;
+				if (revealed && !revealed.has(key)) continue;
+				const other = occupied.get(key);
+				if (checked && turn && other && other !== kind) continue;
+				if (ground?.blocked !== void 0 && blockedStep(ground.blocked, grid, current.at, {
+					x,
+					y
+				})) continue;
+				const diagonal = dx && dy ? 1 : 0;
+				const diagonals = current.diagonals + diagonal;
+				const doubled = alternating && diagonal && parity(current.diagonals);
+				const rough = checked && turn && other || difficult?.has(key);
+				const cost = current.cost + 5 * (doubled ? 2 : 1) * (rate + (rough ? 1 : 0));
+				const prev = best.get(state(key, diagonals));
+				if (prev && rank(cost, current.steps + 1, diagonals, prev) >= 0) continue;
+				enqueue(new Route$1({
+					x,
+					y
+				}, cost, diagonals, order++, current));
+			}
+			if (target && sameCell(current.at, target) && --arrivals === 0) return;
+		}
+	}
+	let next = 0;
+	function expand(limit, target) {
+		while (queue.peek() && next < waypoints.length) {
+			const point = waypoints[next++];
+			search(1e400, point, alternating ? 2 : 1);
+			const key = index(point);
+			const even = best.get(key), odd = best.get(key + size);
+			best.clear();
+			queue = frontier(waypoints[next]);
+			if (even) enqueue(even);
+			if (odd) enqueue(odd);
+		}
+		search(limit, target);
+	}
+	function pathsWithin(limit) {
+		const paths = /* @__PURE__ */ new Map();
+		if (next < waypoints.length && limit < distance([actor, ...waypoints], alternating) * rate) return paths;
+		expand(limit);
+		for (const route of best.values()) {
+			if (route.cost <= 0 || route.cost > limit) continue;
+			const key = index(route.at);
+			if (!occupied.has(key) && route === cheapest(key)) paths.set(coord(route.at), route);
+		}
+		return paths;
+	}
+	const { speed, spent } = actor.movement;
+	const budget = mine ? movementBudget(actor) : speed;
+	const remaining = Math.max(0, budget - (mine ? spent : 0));
+	let all;
+	let reachable;
+	const plan = {
+		get paths() {
+			return all ??= pathsWithin(1e400);
+		},
+		get reachable() {
+			return reachable ??= checked ? pathsWithin(remaining) : this.paths;
+		},
+		isRevealed,
+		alternating,
+		waypoints,
+		strictness,
+		exits: [],
+		budget,
+		remaining,
+		mine,
+		free: !turn
+	};
+	if (!dest) return plan;
+	if (!valid || !isRevealed(dest)) plan.reason = "blocked";
+	else if (sameCell(actor, dest) && waypoints.every((at) => sameCell(actor, at))) return plan;
+	else if (occupied.has(index(dest))) plan.reason = "occupied";
+	else {
+		expand(1e400, dest);
+		plan.path = cheapest(index(dest));
+		if (!plan.path) plan.reason = "blocked";
+		else if (turn && !mine) plan.reason = "access";
+		else if (mine && checked) {
+			if (plan.path.cost > remaining) plan.reason = "range";
+			if (!plan.reason || includeOverrun || strictness === "warn") plan.exits = reachExits(visible, actor, plan.path.cells, alternating);
+		}
+	}
+	return plan;
+}
+// spikes/src/table/areas.ts
+var epsilon = 1e-10;
+function areaPolygon({ kind, origin, angle, size, width }) {
+	if (kind === "sphere" || kind === "cylinder") return [];
+	const length = size / 5;
+	const half = (kind === "line" ? width / 5 : length) / 2;
+	const radians = angle * Math.PI / 180;
+	const dx = angle === 90 || angle === 270 ? 0 : Math.cos(radians);
+	const dy = angle === 0 || angle === 180 ? 0 : Math.sin(radians);
+	const point = (forward, side) => ({
+		x: origin.x + forward * dx - side * dy,
+		y: origin.y + forward * dy + side * dx
+	});
+	const far = [point(length, -half), point(length, half)];
+	return kind === "cone" ? [{ ...origin }, ...far] : [
+		point(0, -half),
+		...far,
+		point(0, half)
+	];
+}
+function circleTest({ origin, size }) {
+	const r = size / 5;
+	const arc = (t) => Math.sqrt(Math.max(0, r * r - t * t));
+	const integral = (t) => (t * arc(t) + r * r * Math.asin(t / r)) / 2;
+	return (col, row) => {
+		const x = Math.abs(col + .5 - origin.x) - .5;
+		const y = Math.abs(row + .5 - origin.y) - .5;
+		if (x * x + y * y >= r * r) return false;
+		if ((x + 1) ** 2 + (y + 1) ** 2 <= r * r) return true;
+		const a = Math.max(x, arc(y + 1));
+		const b = Math.min(x + 1, arc(y));
+		return a - x + integral(b) - integral(a) - y * (b - a) >= .4999999999;
+	};
+}
+function polygonTest(vertices) {
+	const axes = [{
+		x: 1,
+		y: 0
+	}, {
+		x: 0,
+		y: 1
+	}];
+	for (const [i, a] of vertices.entries()) {
+		const b = vertices[(i + 1) % vertices.length];
+		const length = Math.hypot(b.x - a.x, b.y - a.y);
+		axes.push({
+			x: (a.y - b.y) / length,
+			y: (b.x - a.x) / length
+		});
+	}
+	const bands = axes.map(({ x, y }) => {
+		const projections = vertices.map((v) => x * v.x + y * v.y);
+		const half = (Math.abs(x) + Math.abs(y)) / 2;
+		return {
+			x,
+			y,
+			min: Math.min(...projections) - half,
+			max: Math.max(...projections) + half
+		};
+	});
+	return (col, row) => bands.every(({ x, y, min, max }) => {
+		const center = (col + .5) * x + (row + .5) * y;
+		return center > min + epsilon && center < max - epsilon;
+	});
+}
+function areaCells(area, { cols, rows } = defaultGrid) {
+	const vertices = areaPolygon(area);
+	const intersects = vertices.length ? polygonTest(vertices) : circleTest(area);
+	const cells = [];
+	for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) if (intersects(x, y)) cells.push({
+		x,
+		y
+	});
+	return cells;
+}
+// spikes/web/table/landscape.ts
+/** An original, deterministic map for the rehearsal. Draw once, independent of moves. */
+function paint(canvas) {
+	const ctx = canvas.getContext("2d");
+	let seed = 732;
+	function rand() {
+		seed = Math.imul(seed, 1664525) + 0x3c6ef35f >>> 0;
+		return seed / 4294967296;
+	}
+	const pick = (colors) => colors[Math.floor(rand() * colors.length)];
+	function oval(x, y, w, h, color, angle = 0) {
+		ctx.fillStyle = color;
+		ctx.beginPath();
+		ctx.ellipse(x, y, w, h, angle, 0, 2 * Math.PI);
+		ctx.fill();
+	}
+	function line(path, color, width) {
+		ctx.lineWidth = width;
+		ctx.strokeStyle = color;
+		ctx.stroke(path);
+	}
+	function stone(x, y, w, h, angle, color) {
+		ctx.save();
+		ctx.translate(x, y);
+		ctx.rotate(angle);
+		for (const [offset, fill] of [
+			[7, "#17232180"],
+			[3, "#4a4c3e"],
+			[0, "#c9b790"],
+			[1.8, color]
+		]) {
+			ctx.beginPath();
+			ctx.roundRect(-w / 2, -h / 2 + offset, w, h, 3);
+			ctx.fillStyle = fill;
+			ctx.fill();
+		}
+		ctx.restore();
+	}
+	ctx.fillStyle = "#556345";
+	ctx.fillRect(0, 0, 1600, 900);
+	for (let i = 0; i < 2600; i++) oval(1600 * rand(), 900 * rand(), 10 + rand() * 85, rand() * 52, pick([
+		"#ad995420",
+		"#283e3222",
+		"#89975622"
+	]), rand() * 6);
+	const trail = new Path2D("M-50 683 Q262 730 420 562 T815 450 C1044 440 1099 539 1269 369 T1680 268");
+	const river = new Path2D("M539 -100 C492 155 862 155 810 436 S593 732 852 1000");
+	line(trail, "#a69a6d44", 161);
+	line(trail, "#aa906da6", 122);
+	for (let i = 0; i < 2e4; i++) oval(rand() * 1600, rand() * 900, rand() * 6, rand() * 3, pick([
+		"#e9d29830",
+		"#2a352639",
+		"#efcb891f"
+	]), rand() * 4);
+	line(river, "#2a3829b0", 234);
+	line(river, "#b3a778", 198);
+	line(river, "#254f4d", 183);
+	line(river, "#336862", 148);
+	line(river, "#326060", 112);
+	for (let i = 0; i < 16e3; i++) {
+		const x = 400 + rand() * 600, y = rand() * 900;
+		ctx.lineWidth = 225;
+		if (!ctx.isPointInStroke(river, x, y)) continue;
+		ctx.lineWidth = 174;
+		if (ctx.isPointInStroke(river, x, y)) {
+			const s = rand() * 20;
+			line(new Path2D(`M${x} ${y}q${Math.sin((432 - y) / 125) * s} ${s} 0 ${s * 1.3}`), pick(["#c5f2ca35", "#162b3826"]), rand() * 2);
+		} else {
+			const s = 2 + rand() * 9;
+			oval(x, y + 3, s, .72 * s, "#1d2c2b91");
+			oval(x, y, s, .7 * s, pick([
+				"#827e65",
+				"#515d4a",
+				"#b6a883"
+			]), rand());
+		}
+	}
+	ctx.save();
+	ctx.translate(801, 450);
+	ctx.rotate(.045);
+	ctx.fillStyle = "#15242685";
+	ctx.fillRect(-173, -71, 346, 181);
+	const stones = [
+		"#928971",
+		"#a3967b",
+		"#877f69",
+		"#998f74"
+	];
+	for (let x = -4; x <= 4; x++) {
+		for (let y = -1; y <= 1; y++) stone(x * 38, y * 40, 37, 39, rand() * .04, pick(stones));
+		for (const y of [-74, 74]) stone(x * 38, y, 37, 20, rand() * .07, "#afa182");
+	}
+	for (const x of [-156, 156]) for (const y of [-73, 73]) stone(x, y, 35, 34, 0, "#bca984");
+	ctx.restore();
+	for (const radius of [180, 215]) for (let i = 0; i < 36; i++) {
+		if (i > 15 && i < 21 || i > 29 && i < 35 || rand() < .23) continue;
+		const a = i * Math.PI / 18;
+		stone(1250 + Math.cos(a) * radius, 460 + Math.sin(a) * radius, radius * .159, 28, a + 1.57 + rand() * .08, pick(stones));
+	}
+	for (let i = 0; i < 13; i++) {
+		const a = i * 2 * Math.PI / 13;
+		stone(1250 + Math.cos(a) * 70, 460 + Math.sin(a) * 70, 31, 19, a + 1.57, pick(stones));
+	}
+	function tree(x, y, r) {
+		oval(x + 12, y + 20, r * 1.1, r, "#0c191987");
+		const tint = rand();
+		for (let j = 0; j < 5; j++) {
+			const size = r * (1 - j * .17);
+			const shape = new Path2D();
+			for (let k = 0; k < 44; k++) {
+				const a = k * Math.PI / 22, d = size * (k % 2 ? .57 + rand() * .26 : .79 + rand() * .31);
+				shape.lineTo(x + Math.cos(a) * d - j * 1.4, y + Math.sin(a) * d - j * 2);
+			}
+			shape.closePath();
+			ctx.fillStyle = `hsl(${101 + tint * 48} 26% ${13 + j * 5 + tint * 4}%)`;
+			ctx.fill(shape);
+			line(shape, "#13271fb0", 1.6);
+		}
+	}
+	for (let i = 0; i < 560; i++) {
+		const x = rand() * 1660 - 30, y = rand() * 960 - 30;
+		ctx.lineWidth = 250;
+		if (ctx.isPointInStroke(river, x, y) || ctx.isPointInStroke(trail, x, y)) continue;
+		if (Math.hypot(x - 1250, y - 460) < 255) continue;
+		if (Math.min(x, y, 1600 - x, 900 - y) > 120 && Math.hypot(x - 280, y - 220) > 120 && rand() < .84) continue;
+		tree(x, y, 19 + rand() * 50);
+	}
+	const pixels = ctx.getImageData(0, 0, 1600, 900);
+	for (let i = 0; i < pixels.data.length; i += 4) {
+		const noise = rand() * 23 - 11;
+		for (let j = 0; j < 3; j++) pixels.data[i + j] = pixels.data[i + j] + noise;
+	}
+	ctx.putImageData(pixels, 0, 0);
+}
+// spikes/web/table/Areas.tsx
+var shapes = {
+	cone: {
+		name: "Конус",
+		icon: Cone,
+		size: "Длина"
+	},
+	cube: {
+		name: "Куб",
+		icon: Box,
+		size: "Ребро"
+	},
+	sphere: {
+		name: "Сфера",
+		icon: Circle,
+		size: "Радиус"
+	},
+	cylinder: {
+		name: "Цилиндр",
+		icon: Cylinder,
+		size: "Радиус"
+	},
+	line: {
+		name: "Линия",
+		icon: MoveHorizontal,
+		size: "Длина"
+	}
+};
+var radial = (kind) => kind === "sphere" || kind === "cylinder";
+/** This layer intercepts the pointer even above a token. Never start a move while aiming. */
+function AimArea({ grid: { cols, rows }, directed, change }) {
+	const drag = useRef(null);
+	function point(event) {
+		const rect = event.currentTarget.getBoundingClientRect();
+		return {
+			x: (event.clientX - rect.left) * cols / rect.width,
+			y: (event.clientY - rect.top) * rows / rect.height
+		};
+	}
+	function snap(p) {
+		return {
+			x: Math.max(0, Math.min(cols, Math.round(p.x))),
+			y: Math.max(0, Math.min(rows, Math.round(p.y)))
+		};
+	}
+	function aim(event) {
+		if (!drag.current || !event.currentTarget.hasPointerCapture(event.pointerId)) return;
+		const p = point(event);
+		if (!directed) {
+			const { x, y } = snap(p);
+			change({
+				x: String(x),
+				y: String(y)
+			});
+		} else {
+			const dx = p.x - drag.current.x, dy = p.y - drag.current.y;
+			if (Math.hypot(dx, dy) > .75) change({ angle: String((Math.round(Math.atan2(dy, dx) * 180 / Math.PI) + 360) % 360) });
+		}
+	}
+	return /* @__PURE__ */ jsx("div", {
+		className: "area-aim",
+		onPointerDown: (event) => {
+			if (event.button !== 0 || !event.isPrimary) return;
+			event.currentTarget.setPointerCapture(event.pointerId);
+			drag.current = snap(point(event));
+			change({
+				x: String(drag.current.x),
+				y: String(drag.current.y)
+			});
+		},
+		onPointerMove: aim,
+		onPointerUp: aim,
+		onLostPointerCapture: () => {
+			drag.current = null;
+		}
+	});
+}
+function AreaLayer({ grid, template, cells, draft }) {
+	const { kind, size, origin } = template;
+	const outline = radial(kind) ? /* @__PURE__ */ jsx("circle", {
+		cx: origin.x,
+		cy: origin.y,
+		r: size / 5
+	}) : /* @__PURE__ */ jsx("polygon", { points: areaPolygon(template).map((p) => p.x + "," + p.y).join(" ") });
+	return /* @__PURE__ */ jsxs("svg", {
+		className: "area-layer",
+		"data-testid": draft ? "area-draft" : "area-shared",
+		viewBox: `0 0 ${grid.cols} ${grid.rows}`,
+		preserveAspectRatio: "none",
+		role: "img",
+		"aria-label": shapes[kind].name + " · " + size + " фт",
+		children: [
+			cells.length > 512 ? /* @__PURE__ */ jsx("path", {
+				className: "area-cell",
+				d: cells.map((p) => `M${p.x} ${p.y}h1v1h-1Z`).join("")
+			}) : cells.map((p) => /* @__PURE__ */ jsx("rect", {
+				className: "area-cell",
+				x: p.x,
+				y: p.y,
+				width: "1",
+				height: "1"
+			}, coord(p))),
+			/* @__PURE__ */ jsxs("g", {
+				fill: "none",
+				strokeLinejoin: "round",
+				children: [/* @__PURE__ */ jsx("g", {
+					stroke: "#361d22",
+					strokeWidth: ".095",
+					children: outline
+				}), /* @__PURE__ */ jsx("g", {
+					stroke: "#fff1db",
+					strokeWidth: ".047",
+					strokeDasharray: draft ? ".17 .09" : void 0,
+					children: outline
+				})]
+			}),
+			/* @__PURE__ */ jsx("circle", {
+				cx: origin.x,
+				cy: origin.y,
+				r: ".115",
+				fill: "#ff754d",
+				stroke: "#fff1db",
+				strokeWidth: ".045"
+			})
+		]
+	});
+}
+// spikes/web/table/Fog.tsx
+/** The board handles no token gestures while this transparent hit target is active. */
+function FogLayer({ grid, mask, master, placement }) {
+	const { cols, rows } = grid;
+	const pattern = useId();
+	const drag = useRef(void 0);
+	const [stroke, setStroke] = useState();
+	const cancel = () => {
+		drag.current = void 0;
+		setStroke(void 0);
+	};
+	useEffect(cancel, [
+		placement?.mask,
+		placement?.kind,
+		placement?.locked
+	]);
+	const visible = placement ? placement.locked ? placement.mask : stroke ?? placement.mask : mask;
+	const path = useMemo(() => fogPath(visible, grid), [visible, grid]);
+	const points = placement?.points ?? [];
+	function point(event, node = false) {
+		const box = event.currentTarget.getBoundingClientRect();
+		const snap = (offset, span, count) => {
+			const units = offset * count / span;
+			return Math.max(0, node ? Math.min(count, Math.round(units)) : Math.min(count - 1, Math.floor(units)));
+		};
+		return {
+			x: snap(event.clientX - box.left, box.width, cols),
+			y: snap(event.clientY - box.top, box.height, rows)
+		};
+	}
+	function paint(event, end = false) {
+		const active = drag.current;
+		if (!placement || placement.locked || active?.id !== event.pointerId) return;
+		const at = point(event);
+		if (!sameCell(at, active.last)) {
+			const brush = placement.kind === "brush";
+			active.mask = paintFog(brush ? active.mask : placement.mask, grid, {
+				...placement,
+				points: [brush ? active.last : active.start, at]
+			}, placement.reveal);
+			active.last = at;
+			setStroke(active.mask);
+		}
+		if (end) {
+			placement.commit(active.mask);
+			cancel();
+		}
+	}
+	return /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsxs("svg", {
+		className: "fog-layer" + (master ? " master" : ""),
+		"data-testid": placement ? "fog-draft" : "fog-shared",
+		viewBox: `0 0 ${cols} ${rows}`,
+		preserveAspectRatio: "none",
+		"aria-hidden": "true",
+		children: [
+			master && /* @__PURE__ */ jsx("defs", { children: /* @__PURE__ */ jsxs("pattern", {
+				id: pattern,
+				width: "1",
+				height: "1",
+				patternUnits: "userSpaceOnUse",
+				children: [/* @__PURE__ */ jsx("rect", {
+					width: "1",
+					height: "1",
+					fill: "#07131e",
+					opacity: ".55"
+				}), /* @__PURE__ */ jsx("path", {
+					d: "M0 .5L.5 0M0 1L1 0M.5 1L1 .5",
+					stroke: "#b0d0db",
+					opacity: ".25",
+					strokeWidth: ".022"
+				})]
+			}) }),
+			/* @__PURE__ */ jsx("path", {
+				d: path,
+				fill: master ? `url(#${pattern})` : "#101a20",
+				shapeRendering: "crispEdges"
+			}),
+			points.length > 0 && /* @__PURE__ */ jsxs("g", {
+				fill: "none",
+				stroke: "#ffda99",
+				strokeWidth: ".045",
+				children: [
+					/* @__PURE__ */ jsx("polyline", { points: points.map((p) => p.x + "," + p.y).join(" ") }),
+					points.length >= 3 && /* @__PURE__ */ jsx("line", {
+						x1: points[0].x,
+						y1: points[0].y,
+						x2: points.at(-1).x,
+						y2: points.at(-1).y,
+						strokeDasharray: ".15 .1"
+					}),
+					points.map(({ x, y }, i) => /* @__PURE__ */ jsx("circle", {
+						cx: x,
+						cy: y,
+						r: i ? ".1" : ".15",
+						fill: "#112324"
+					}, i))
+				]
+			})
+		]
+	}), placement && /* @__PURE__ */ jsx("div", {
+		className: "fog-aim",
+		"data-testid": "fog-aim",
+		onPointerDown: (event) => {
+			if (!event.isPrimary || event.button !== 0 || placement.locked) return;
+			if (placement.kind === "polygon") return placement.vertex(point(event, true));
+			event.currentTarget.setPointerCapture(event.pointerId);
+			const start = point(event);
+			const mask = paintFog(placement.mask, grid, {
+				...placement,
+				points: [start, start]
+			}, placement.reveal);
+			drag.current = {
+				start,
+				last: start,
+				mask,
+				id: event.pointerId
+			};
+			setStroke(mask);
+		},
+		onPointerMove: (event) => paint(event),
+		onPointerUp: (event) => paint(event, true),
+		onPointerCancel: cancel,
+		onLostPointerCapture: cancel
+	})] });
+}
+// spikes/web/table/Marks.tsx
+var kinds = {
+	trap: {
+		name: "Ловушка",
+		icon: TriangleAlert
+	},
+	cache: {
+		name: "Тайник",
+		icon: Package
+	},
+	door: {
+		name: "Дверь",
+		icon: DoorClosed
+	},
+	exit: {
+		name: "Выход",
+		icon: LogOut
+	},
+	note: {
+		name: "Заметка",
+		icon: StickyNote
+	}
+};
+var fullMark = (mark) => "kind" in mark;
+var position$1 = ({ x, y }, { cols, rows }) => ({
+	left: x * 100 / cols + "%",
+	top: y * 100 / rows + "%"
+});
+function AimMark({ grid, placement }) {
+	const [at, setAt] = useState(placement.mark ?? {
+		x: 0,
+		y: 0
+	});
+	const { pick, locked, mark } = placement;
+	useEffect(() => {
+		if (mark) setAt({
+			x: mark.x,
+			y: mark.y
+		});
+	}, [mark?.x, mark?.y]);
+	return /* @__PURE__ */ jsx("button", {
+		type: "button",
+		className: "mark-aim",
+		"data-testid": "mark-aim",
+		autoFocus: true,
+		disabled: locked,
+		"aria-label": "Выбрать клетку " + coord(at) + " для метки",
+		onKeyDown: (event) => {
+			const { key } = event;
+			if (!key.startsWith("Arrow")) return;
+			event.preventDefault();
+			const x = at.x + (key === "ArrowLeft" ? -1 : key === "ArrowRight" ? 1 : 0);
+			const y = at.y + (key === "ArrowUp" ? -1 : key === "ArrowDown" ? 1 : 0);
+			if (inBounds({
+				x,
+				y
+			}, grid)) setAt({
+				x,
+				y
+			});
+		},
+		onClick: (event) => {
+			if (!event.detail) return pick(at);
+			const box = event.currentTarget.getBoundingClientRect();
+			const x = Math.floor((event.clientX - box.left) * grid.cols / box.width);
+			const y = Math.floor((event.clientY - box.top) * grid.rows / box.height);
+			if (inBounds({
+				x,
+				y
+			}, grid)) pick({
+				x,
+				y
+			});
+		},
+		children: /* @__PURE__ */ jsx("span", {
+			style: position$1(at, grid),
+			children: coord(at)
+		})
+	});
+}
+/** Outside the GM's edit mode the entire layer is transparent to token gestures. */
+function MarksLayer({ view, placement }) {
+	if (!view.marks?.length && !placement) return null;
+	const grid = view.grid ?? defaultGrid;
+	const draft = placement?.mark;
+	const marks = view.marks?.filter((m) => (!draft || !placement.from || !sameCell(m, placement.from)) && (view.markRevision != null ? inBounds(m, grid) : visibleCell(view.fog, grid, m) && !fullMark(m))) ?? [];
+	if (draft) marks.push(draft);
+	return /* @__PURE__ */ jsxs(Fragment, { children: [marks.map((m) => {
+		const privateMark = fullMark(m) && !m.revealed;
+		const Icon = fullMark(m) ? kinds[m.kind].icon : MapPin;
+		const classes = [
+			"map-mark",
+			privateMark && "secret",
+			m === draft && "draft",
+			m.y === 0 && "top-row",
+			view.tokens.some((t) => sameCell(m, t)) && "occupied"
+		].filter(Boolean).join(" ");
+		return /* @__PURE__ */ jsxs("div", {
+			className: classes,
+			style: position$1(m, grid),
+			"data-testid": "mark-" + coord(m),
+			role: "img",
+			"aria-label": (m.label || (fullMark(m) ? kinds[m.kind].name : "Метка")) + " · " + coord(m),
+			children: [/* @__PURE__ */ jsx(Icon, {}), m.label && /* @__PURE__ */ jsx("span", {
+				style: {
+					left: m.x === 0 ? 0 : void 0,
+					right: m.x === grid.cols - 1 ? 0 : void 0
+				},
+				children: m.label
+			})]
+		}, m === draft ? "draft" : coord(m));
+	}), placement && /* @__PURE__ */ jsx(AimMark, {
+		grid,
+		placement
+	})] });
+}
+// spikes/web/table/Signals.tsx
+function canShare(view, points) {
+	return clearLine(points, view.grid ?? defaultGrid, view.fog) && points.every((p) => !view.tokens.some((t) => t.hidden && sameCell(t, p)) || view.tokens.some((t) => !t.hidden && sameCell(t, p)));
+}
+function useSignals(view, send, disabled) {
+	const [points, edit] = useState();
+	const [warning, warn] = useState("");
+	const grid = view.grid ?? defaultGrid;
+	const gm = view.activeId != null;
+	const blocked = !!(view.paused || view.pendingMove || view.curtain || gm && view.activeId !== view.locationId);
+	const active = !!points && !blocked;
+	const update = (next) => {
+		edit(next);
+		warn("");
+	};
+	const close = () => update();
+	useLayoutEffect(close, [
+		view.locationId,
+		view.mapRevision,
+		view.map,
+		view.art?.id,
+		view.fog,
+		grid.cols,
+		grid.rows,
+		blocked
+	]);
+	const open = () => {
+		if (!disabled && !blocked) update([]);
+	};
+	const undo = () => {
+		if (points?.length && !disabled) update(points.slice(0, -1));
+	};
+	const locked = blocked || disabled;
+	const controls = /* @__PURE__ */ jsxs("button", {
+		type: "button",
+		className: "ruler-open",
+		"data-testid": "ruler-open",
+		"aria-label": "Линейка",
+		"aria-keyshortcuts": gm ? "R" : void 0,
+		"aria-pressed": active,
+		disabled: locked,
+		title: active ? "Закрыть линейку" : "Линейка" + (gm ? " · R" : "") + ". Удерживайте клетку, чтобы указать её группе.",
+		onClick: active ? close : open,
+		children: [/* @__PURE__ */ jsx(Ruler, {}), /* @__PURE__ */ jsx("span", { children: "Линейка" })]
+	});
+	const board = {
+		controls,
+		points: active ? points : void 0,
+		ping: locked || active ? void 0 : (cell) => {
+			if (canShare(view, [cell])) send({
+				type: "signal",
+				points: [cell]
+			});
+		},
+		add(cell) {
+			if (!active || locked || points.length >= 24) return;
+			if (points.length && sameCell(points.at(-1), cell)) return;
+			const next = [...points, cell];
+			if (!canShare(view, next)) return warn("Выберите открытый путь и видимые цели.");
+			update(next);
+		}
+	};
+	const obscured = active && points.length > 0 && !canShare(view, points);
+	return {
+		board,
+		active,
+		controls,
+		panel: active ? /* @__PURE__ */ jsxs("div", {
+			className: "ruler-panel",
+			"data-testid": "ruler-panel",
+			children: [
+				/* @__PURE__ */ jsxs("div", {
+					role: "status",
+					children: [/* @__PURE__ */ jsxs("strong", {
+						"data-testid": "ruler-distance",
+						children: [distance(points, view.alternating), " фт"]
+					}), /* @__PURE__ */ jsx("small", { children: warning || (obscured ? "Цель скрыта. Измените путь." : points.length === 0 ? "Укажите начало пути." : points.length === 1 ? "Укажите следующую клетку." : points.length >= 24 ? `Максимальное число точек — 24.` : "Добавьте точки или покажите путь без перемещения.") })]
+				}),
+				/* @__PURE__ */ jsx("button", {
+					type: "button",
+					"data-testid": "ruler-undo",
+					disabled: locked || !points.length,
+					title: "Убрать последнюю точку",
+					"aria-label": "Убрать последнюю точку",
+					onClick: undo,
+					children: /* @__PURE__ */ jsx(Undo2, {})
+				}),
+				/* @__PURE__ */ jsx("button", {
+					type: "button",
+					"data-testid": "ruler-clear",
+					disabled: locked || !points.length,
+					title: "Очистить путь",
+					"aria-label": "Очистить путь",
+					onClick: () => update([]),
+					children: /* @__PURE__ */ jsx(Eraser, {})
+				}),
+				/* @__PURE__ */ jsxs("button", {
+					type: "button",
+					className: "primary",
+					"data-testid": "ruler-send",
+					disabled: locked || points.length < 2 || obscured,
+					onClick: () => send({
+						type: "signal",
+						points
+					}, close),
+					children: [/* @__PURE__ */ jsx(Send, {}), "Показать всем"]
+				}),
+				/* @__PURE__ */ jsx("button", {
+					type: "button",
+					"data-testid": "ruler-close",
+					title: "Закрыть линейку",
+					"aria-label": "Закрыть линейку",
+					onClick: close,
+					children: /* @__PURE__ */ jsx(X, {})
+				})
+			]
+		}) : void 0,
+		open,
+		close,
+		undo
+	};
+}
+function SignalLayer({ view, draft }) {
+	const signal = view.signal;
+	const points = draft ?? signal?.points;
+	if (!points?.length || view.paused || view.curtain || !clearLine(points, view.grid ?? defaultGrid, view.fog)) return null;
+	const { cols, rows } = view.grid ?? defaultGrid;
+	const actor = !draft && signal?.from ? view.tokens.find((t) => t.id === signal.from && !t.hidden) : void 0;
+	const author = actor?.name ?? (signal?.from ? "Игрок" : "Мастер");
+	const end = points.at(-1);
+	const left = (end.x + .5) * 100 / cols;
+	const top = (end.y + .5) * 100 / rows;
+	const previous = points.at(-2);
+	const right = previous && previous.x !== end.x && left > 35 && left < 65 ? previous.x > end.x : left >= 50;
+	const above = previous && previous.y !== end.y && top > 35 && top < 65 ? previous.y > end.y : top >= 50;
+	const route = points.length > 1;
+	const line = points.map((p) => p.x + .5 + "," + (p.y + .5)).join(" ");
+	const label = route ? distance(points, view.alternating) + " фт" : coord(end);
+	return /* @__PURE__ */ jsxs("div", {
+		className: "signal-layer" + (draft ? " draft" : ""),
+		style: { color: actor?.color ?? (draft ? "#87f4de" : "#ffda7d") },
+		"data-testid": draft ? "ruler-draft" : route ? "signal-route" : "signal-ping",
+		role: "img",
+		"aria-label": (draft ? "Линейка" : author) + " · " + label,
+		children: [
+			route && /* @__PURE__ */ jsxs("svg", {
+				viewBox: `0 0 ${cols} ${rows}`,
+				preserveAspectRatio: "none",
+				"aria-hidden": "true",
+				children: [
+					/* @__PURE__ */ jsx("polyline", {
+						points: line,
+						stroke: "#10191e",
+						strokeWidth: ".145"
+					}),
+					/* @__PURE__ */ jsx("polyline", {
+						points: line,
+						stroke: "currentColor",
+						strokeWidth: ".078"
+					}),
+					points.slice(0, -1).map((p, i) => /* @__PURE__ */ jsx("circle", {
+						cx: p.x + .5,
+						cy: p.y + .5,
+						r: i ? .11 : .17,
+						fill: "currentColor",
+						stroke: "#10191e",
+						strokeWidth: ".045"
+					}, i))
+				]
+			}),
+			/* @__PURE__ */ jsx("span", {
+				className: "signal-ring" + (draft || route ? "" : " pulse"),
+				style: {
+					left: left + "%",
+					top: top + "%"
+				}
+			}),
+			!draft && /* @__PURE__ */ jsxs("span", {
+				className: "signal-label",
+				style: {
+					[right ? "right" : "left"]: (right ? 100 - left : left) + "%",
+					[above ? "bottom" : "top"]: (above ? 100 - top : top) + "%",
+					maxWidth: (right ? left : 100 - left) + "%"
+				},
+				children: [
+					author,
+					" · ",
+					label
+				]
+			})
+		]
+	});
+}
+// spikes/web/table/Terrain.tsx
+var tools = {
+	select: {
+		label: "Выбор",
+		icon: MousePointer2
+	},
+	wall: {
+		label: "Стена",
+		icon: BrickWall
+	},
+	polyline: {
+		label: "Ломаная",
+		icon: Waypoints
+	},
+	door: {
+		label: "Дверь",
+		icon: DoorClosed
+	},
+	window: {
+		label: "Окно",
+		icon: Columns2
+	},
+	brush: {
+		label: "Местность",
+		icon: Brush
+	}
+};
+var position = (p) => "(" + +p.x.toFixed(2) + ", " + +p.y.toFixed(2) + ")";
+var stamps = [
+	0,
+	1,
+	2
+].map((radius) => {
+	const square = {
+		cols: 2 * radius + 1,
+		rows: 2 * radius + 1
+	};
+	return fogPath(paintFog(void 0, square, {
+		kind: "brush",
+		radius,
+		points: [{
+			x: radius,
+			y: radius
+		}]
+	}, false), square);
+});
+var WallPaths = memo(function WallPaths({ walls, ink }) {
+	const lines = ink ?? wallPaths(walls);
+	const { posts } = lines;
+	return /* @__PURE__ */ jsxs("g", {
+		className: "terrain-ink",
+		children: [
+			lines.wall && /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx("path", {
+				className: "edge",
+				d: lines.wall
+			}), /* @__PURE__ */ jsx("path", {
+				className: "stone",
+				d: lines.wall
+			})] }),
+			lines.window && /* @__PURE__ */ jsxs(Fragment, { children: [
+				/* @__PURE__ */ jsx("path", {
+					className: "frame",
+					d: lines.window
+				}),
+				/* @__PURE__ */ jsx("path", {
+					className: "glass",
+					d: lines.window
+				}),
+				/* @__PURE__ */ jsx("path", {
+					className: "pane",
+					d: lines.window
+				})
+			] }),
+			lines.door && /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx("path", {
+				className: "frame",
+				d: lines.door
+			}), /* @__PURE__ */ jsx("path", {
+				className: "closed",
+				d: lines.door
+			})] }),
+			lines.open && /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx("path", {
+				className: "edge gap",
+				d: lines.open
+			}), /* @__PURE__ */ jsx("path", {
+				className: "open gap",
+				d: lines.open
+			})] }),
+			posts && /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx("path", {
+				className: "edge",
+				d: posts
+			}), /* @__PURE__ */ jsx("path", {
+				className: "post",
+				d: posts
+			})] })
+		]
+	});
+});
+var RoughCells = memo(function RoughCells({ mask, grid }) {
+	const pattern = useId();
+	const path = "M0 0H" + grid.cols + "V" + grid.rows + "H0Z" + fogPath(mask, grid);
+	return /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx("defs", { children: /* @__PURE__ */ jsxs("pattern", {
+		id: pattern,
+		width: "1",
+		height: "1",
+		patternUnits: "userSpaceOnUse",
+		children: [/* @__PURE__ */ jsx("rect", {
+			width: "1",
+			height: "1",
+			fill: "#ad5c24",
+			opacity: ".45"
+		}), /* @__PURE__ */ jsx("path", {
+			d: "M.14 .7L.38 .3L.53 .54L.64 .38L.86 .7Z",
+			fill: "#432f24",
+			stroke: "#ffdea0",
+			strokeWidth: ".05",
+			strokeLinejoin: "round"
+		})]
+	}) }), /* @__PURE__ */ jsx("path", {
+		d: path,
+		fill: "url(#" + pattern + ")",
+		fillRule: "evenodd",
+		"data-testid": "terrain-difficult"
+	})] });
+});
+function nearest(walls, point, radius) {
+	let index = -1, distance = radius ** 2, at = point;
+	for (let i = 0; i < walls.length; i++) {
+		const { from, to } = walls[i];
+		if (point.x < Math.min(from.x, to.x) - radius || point.x > Math.max(from.x, to.x) + radius || point.y < Math.min(from.y, to.y) - radius || point.y > Math.max(from.y, to.y) + radius) continue;
+		const dx = to.x - from.x, dy = to.y - from.y;
+		const t = ((point.x - from.x) * dx + (point.y - from.y) * dy) / (dx * dx + dy * dy);
+		const p = t <= 0 ? from : t >= 1 ? to : {
+			x: from.x + t * dx,
+			y: from.y + t * dy
+		};
+		const d = (p.x - point.x) ** 2 + (p.y - point.y) ** 2;
+		if (d <= distance) {
+			index = i;
+			distance = d;
+			at = p;
+		}
+	}
+	return {
+		index,
+		at
+	};
+}
+var empty = [];
+/** The public layer draws only the server's geometry. A hit target exists only during editing. */
+function TerrainLayer({ view, placement }) {
+	const grid = view.grid ?? defaultGrid;
+	const { cols, rows } = grid;
+	const walls = view.terrain?.walls ?? empty;
+	const count = view.ink?.count ?? walls.length;
+	const difficult = view.ground?.difficult ?? view.terrain?.difficult;
+	const { selected, tool, points = [], snap, radius = 0, locked } = placement ?? {};
+	const [cursor, aim] = useState();
+	const [first, setFirst] = useState();
+	const [stroke, setStroke] = useState();
+	const drag = useRef(void 0);
+	const target = useRef(null);
+	function cancel() {
+		drag.current = void 0;
+		setStroke(void 0);
+		setFirst(void 0);
+	}
+	useLayoutEffect(() => {
+		target.current?.focus({ preventScroll: true });
+		aim(void 0);
+	}, [
+		tool,
+		snap,
+		view.locationId,
+		view.mapRevision
+	]);
+	useEffect(cancel, [
+		tool,
+		snap,
+		radius,
+		placement?.difficult,
+		view.terrainRevision,
+		view.locationId,
+		view.mapRevision,
+		locked
+	]);
+	if (!placement && !count && !difficult) return null;
+	const brush = tool === "brush";
+	const line = tool && !brush && tool !== "select";
+	const preview = first && !points.length ? [first] : points;
+	const mask = placement && !locked && stroke ? stroke : difficult;
+	function normalize(at, unit) {
+		function axis(value, size) {
+			const position = brush ? Math.floor(value) : line && snap ? Math.round(value) : +value.toFixed(4);
+			return Math.max(0, Math.min(brush ? size - 1 : size, position));
+		}
+		const p = {
+			x: axis(at.x, cols),
+			y: axis(at.y, rows)
+		};
+		return !snap && (tool === "door" || tool === "window") ? nearest(walls, p, Math.min(.35, 10 / unit)).at : p;
+	}
+	function pointer(event) {
+		const box = event.currentTarget.getBoundingClientRect();
+		const unit = box.width / cols;
+		return normalize({
+			x: (event.clientX - box.left) / unit,
+			y: (event.clientY - box.top) * rows / box.height
+		}, unit);
+	}
+	function keyboard(target) {
+		const board = target.getBoundingClientRect();
+		const frame = target.closest(".camera-stage")?.getBoundingClientRect() ?? board;
+		const unit = board.width / cols;
+		const left = (frame.left - board.left) / unit, right = (frame.right - board.left) / unit;
+		const top = (frame.top - board.top) / unit, bottom = (frame.bottom - board.top) / unit;
+		return {
+			at: cursor && cursor.x >= left && cursor.x <= right && cursor.y >= top && cursor.y <= bottom ? cursor : normalize({
+				x: Math.floor((left + right) / 2),
+				y: Math.floor((top + bottom) / 2)
+			}, unit),
+			unit
+		};
+	}
+	function choose(at, unit, start) {
+		if (!placement || locked) return;
+		if (tool === "select") return placement.select(nearest(walls, at, Math.min(1, 12 / unit)).index);
+		if (brush) return placement.paint([at]);
+		if (points.length && sameCell(points.at(-1), at)) return;
+		if (!points.length && start && !sameCell(start, at)) placement.draw([start, at]);
+		else placement.draw([...points, at]);
+	}
+	function dab(active, at) {
+		if (!placement) return;
+		const last = active.points.at(-1);
+		if (last && sameCell(last, at) || active.points.length >= 2e3) return;
+		active.points.push(at);
+		active.mask = paintFog(active.mask ?? difficult ?? fillFog(grid, false), grid, {
+			kind: "brush",
+			radius,
+			points: last ? [last, at] : [at]
+		}, placement.difficult);
+		setStroke(active.mask);
+	}
+	return /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsxs("svg", {
+		className: "terrain-layer" + (placement ? " editing" : ""),
+		viewBox: "0 0 " + cols + " " + rows,
+		preserveAspectRatio: "none",
+		"aria-hidden": "true",
+		"data-testid": "terrain-layer",
+		"data-walls": count,
+		children: [
+			mask && /* @__PURE__ */ jsx(RoughCells, {
+				grid,
+				mask
+			}),
+			selected && /* @__PURE__ */ jsx("line", {
+				className: "terrain-glow",
+				x1: selected.from.x,
+				y1: selected.from.y,
+				x2: selected.to.x,
+				y2: selected.to.y
+			}),
+			count > 0 && /* @__PURE__ */ jsx(WallPaths, {
+				walls,
+				ink: view.ink
+			}),
+			selected && [selected.from, selected.to].map(({ x, y }, i) => /* @__PURE__ */ jsx("circle", {
+				className: "terrain-point",
+				cx: x,
+				cy: y,
+				r: ".11"
+			}, i)),
+			line && preview.length > 0 && /* @__PURE__ */ jsxs(Fragment, { children: [
+				/* @__PURE__ */ jsx("polyline", {
+					className: "terrain-line",
+					points: preview.map((p) => p.x + "," + p.y).join(" ")
+				}),
+				cursor && /* @__PURE__ */ jsx("line", {
+					className: "terrain-line extending",
+					x1: preview.at(-1).x,
+					y1: preview.at(-1).y,
+					x2: cursor.x,
+					y2: cursor.y
+				}),
+				preview.map(({ x, y }, i) => /* @__PURE__ */ jsx("circle", {
+					className: "terrain-point",
+					cx: x,
+					cy: y,
+					r: ".09"
+				}, i))
+			] }),
+			placement && cursor && !locked && (brush ? /* @__PURE__ */ jsx("path", {
+				className: "terrain-line",
+				d: stamps[radius],
+				transform: "translate(" + (cursor.x - radius) + " " + (cursor.y - radius) + ")"
+			}) : /* @__PURE__ */ jsx("circle", {
+				className: "terrain-point",
+				cx: cursor.x,
+				cy: cursor.y,
+				r: ".1"
+			}))
+		]
+	}), placement && /* @__PURE__ */ jsx("button", {
+		type: "button",
+		className: "terrain-aim",
+		"data-testid": "terrain-aim",
+		ref: target,
+		"aria-disabled": locked,
+		"aria-keyshortcuts": "ArrowUp ArrowDown ArrowLeft ArrowRight Enter",
+		"aria-label": tools[placement.tool].label + " · Стрелки и Enter" + (cursor ? " · " + (brush ? coord(cursor) : position(cursor)) : ""),
+		onPointerDown: (event) => {
+			if (locked || !event.isPrimary || event.button !== 0) return;
+			event.currentTarget.setPointerCapture(event.pointerId);
+			const start = pointer(event);
+			const active = {
+				id: event.pointerId,
+				start,
+				x: event.clientX,
+				y: event.clientY,
+				points: []
+			};
+			drag.current = active;
+			aim(start);
+			if (brush) dab(active, start);
+			else if (line) setFirst(start);
+		},
+		onPointerMove: (event) => {
+			if (!event.isPrimary || locked) return;
+			const at = pointer(event);
+			aim(at);
+			if (brush && drag.current?.id === event.pointerId) dab(drag.current, at);
+		},
+		onPointerUp: (event) => {
+			const active = drag.current;
+			if (!active || locked || active.id !== event.pointerId) return;
+			const at = pointer(event);
+			if (brush) {
+				dab(active, at);
+				if (active.mask !== (difficult ?? fillFog(grid, false))) placement.paint(active.points);
+			} else {
+				const moved = Math.hypot(event.clientX - active.x, event.clientY - active.y) > 4;
+				choose(at, event.currentTarget.getBoundingClientRect().width / cols, moved ? active.start : void 0);
+			}
+			cancel();
+		},
+		onPointerLeave: () => aim(void 0),
+		onLostPointerCapture: cancel,
+		onPointerCancel: cancel,
+		onKeyDown: (event) => {
+			if (locked || !event.key.startsWith("Arrow")) return;
+			event.preventDefault();
+			const { at, unit } = keyboard(event.currentTarget);
+			const step = !brush && !snap && event.altKey ? .1 : 1;
+			const x = at.x + (event.key === "ArrowLeft" ? -step : event.key === "ArrowRight" ? step : 0);
+			const y = at.y + (event.key === "ArrowUp" ? -step : event.key === "ArrowDown" ? step : 0);
+			aim(normalize({
+				x,
+				y
+			}, unit));
+		},
+		onClick: (event) => {
+			if (event.detail || locked) return;
+			const { at, unit } = keyboard(event.currentTarget);
+			aim(at);
+			choose(at, unit);
+		}
+	})] });
+}
+// spikes/src/tiles/pyramid.ts
+function buildLevels(width, height, tileSize) {
+	const levels = [];
+	for (let level = 0;; level++) {
+		const scale = 1 / 2 ** level;
+		const w = Math.max(1, Math.round(width * scale));
+		const h = Math.max(1, Math.round(height * scale));
+		levels.push({
+			level,
+			scale,
+			width: w,
+			height: h,
+			cols: Math.ceil(w / tileSize),
+			rows: Math.ceil(h / tileSize)
+		});
+		if (w <= tileSize && h <= tileSize) return levels;
+	}
+}
+/**
+* Picks the level to show when one map pixel covers `devicePxPerMapPx` device pixels:
+* the coarsest level that still has at least one texel per device pixel.
+* `minLevel` caps the resolution, e.g. a phone limited to a 4096 px map.
+*/
+function chooseLevel(info, devicePxPerMapPx, minLevel = 0) {
+	const last = info.levels.length - 1;
+	const raw = devicePxPerMapPx >= 1 ? 0 : Math.floor(Math.log2(1 / devicePxPerMapPx));
+	return Math.min(last, Math.max(minLevel, raw));
+}
+/** Tiles of `level` that intersect `rect` (given in full-resolution map pixels), plus `margin` tiles around. */
+function visibleTiles(info, level, rect, margin = 0) {
+	const l = info.levels[level];
+	if (!l) return [];
+	const span = info.tileSize / l.scale;
+	const c0 = Math.max(0, Math.floor(rect.x / span) - margin);
+	const r0 = Math.max(0, Math.floor(rect.y / span) - margin);
+	const c1 = Math.min(l.cols - 1, Math.floor((rect.x + rect.width) / span) + margin);
+	const r1 = Math.min(l.rows - 1, Math.floor((rect.y + rect.height) / span) + margin);
+	const out = [];
+	for (let row = r0; row <= r1; row++) for (let col = c0; col <= c1; col++) out.push({
+		col,
+		row
+	});
+	return out;
+}
+// spikes/web/table/TileLayer.tsx
+var tileSize = 1024;
+function inFrame(layer, scroller, info) {
+	const win = layer.ownerDocument.defaultView;
+	const board = layer.getBoundingClientRect();
+	const frame = win.frameElement;
+	const scale = frame ? frame.getBoundingClientRect().width / win.innerWidth : 1;
+	const clip = scroller?.getBoundingClientRect();
+	const viewport = win.visualViewport;
+	const vx = viewport?.offsetLeft ?? 0, vy = viewport?.offsetTop ?? 0;
+	const left = Math.max(board.left, clip?.left ?? 0, vx);
+	const top = Math.max(board.top, clip?.top ?? 0, vy);
+	const right = Math.min(board.right, clip?.right ?? 1e400, vx + (viewport?.width ?? win.innerWidth));
+	const bottom = Math.min(board.bottom, clip?.bottom ?? 1e400, vy + (viewport?.height ?? win.innerHeight));
+	if (right <= left || bottom <= top || !scale) return [];
+	const sx = board.width / info.width, sy = board.height / info.height;
+	const level = chooseLevel(info, Math.max(sx, sy) * win.devicePixelRatio * scale * (viewport?.scale ?? 1));
+	const layerInfo = info.levels[level];
+	const span = tileSize / layerInfo.scale;
+	const x = Math.floor((left - board.left) / sx), y = Math.floor((top - board.top) / sy);
+	return visibleTiles(info, level, {
+		x,
+		y,
+		width: Math.ceil((right - board.left) / sx) - 1 - x,
+		height: Math.ceil((bottom - board.top) / sy) - 1 - y
+	}).map(({ col, row }) => {
+		const w = col === layerInfo.cols - 1 ? info.width - col * span : span;
+		const h = row === layerInfo.rows - 1 ? info.height - row * span : span;
+		return {
+			level,
+			col,
+			row,
+			style: {
+				left: 100 * col * span / info.width + "%",
+				top: 100 * row * span / info.height + "%",
+				width: 100 * w / info.width + "%",
+				height: 100 * h / info.height + "%"
+			}
+		};
+	});
+}
+function TileImage({ view, tile }) {
+	const [src, setSrc] = useState();
+	useLayoutEffect(() => {
+		const controller = new AbortController();
+		const { signal } = controller;
+		let url;
+		let retry;
+		let delay = 1e3;
+		async function load() {
+			window.clearTimeout(retry);
+			window.removeEventListener("online", load);
+			try {
+				const blob = await getTile(view, tile.level, tile.col, tile.row, signal);
+				if (signal.aborted || !blob) return;
+				url = URL.createObjectURL(blob);
+				setSrc(url);
+			} catch {
+				if (signal.aborted) return;
+				retry = window.setTimeout(load, delay);
+				delay = Math.min(delay * 2, 3e4);
+				window.addEventListener("online", load);
+			}
+		}
+		load();
+		return () => {
+			controller.abort();
+			window.clearTimeout(retry);
+			window.removeEventListener("online", load);
+			if (url) URL.revokeObjectURL(url);
+		};
+	}, []);
+	return src ? /* @__PURE__ */ jsx("img", {
+		alt: "",
+		src,
+		style: tile.style
+	}) : null;
+}
+function TileLayer({ view }) {
+	const ref = useRef(null);
+	const generation = JSON.stringify([
+		view.locationId,
+		view.art.id,
+		view.grid
+	]);
+	const [visible, setVisible] = useState();
+	useLayoutEffect(() => {
+		const layer = ref.current;
+		const win = layer.ownerDocument.defaultView;
+		const scroller = layer.closest(".scroller");
+		const localScroll = layer.getRootNode() === win.document ? null : scroller;
+		const { cols, rows, cellPx } = view.grid;
+		const width = Math.round(cols * cellPx), height = Math.round(rows * cellPx);
+		const info = {
+			name: view.art.id,
+			width,
+			height,
+			tileSize,
+			format: "webp",
+			levels: buildLevels(width, height, tileSize)
+		};
+		let animation = 0;
+		function update() {
+			animation = 0;
+			const tiles = inFrame(layer, scroller, info);
+			setVisible((previous) => previous?.generation === generation && previous.tiles.length === tiles.length && previous.tiles.every((t, i) => t.level === tiles[i].level && t.col === tiles[i].col && t.row === tiles[i].row) ? previous : {
+				generation,
+				tiles
+			});
+		}
+		function schedule() {
+			if (!animation) animation = win.requestAnimationFrame(update);
+		}
+		const resize = new ResizeObserver(schedule);
+		resize.observe(layer);
+		if (scroller) resize.observe(scroller);
+		const transform = new MutationObserver(schedule);
+		if (win.frameElement) transform.observe(win.frameElement, {
+			attributes: true,
+			attributeFilter: ["style"]
+		});
+		win.addEventListener("scroll", schedule, true);
+		localScroll?.addEventListener("scroll", schedule);
+		win.addEventListener("resize", schedule);
+		win.visualViewport?.addEventListener("resize", schedule);
+		win.visualViewport?.addEventListener("scroll", schedule);
+		schedule();
+		return () => {
+			win.cancelAnimationFrame(animation);
+			resize.disconnect();
+			transform.disconnect();
+			win.removeEventListener("scroll", schedule, true);
+			localScroll?.removeEventListener("scroll", schedule);
+			win.removeEventListener("resize", schedule);
+			win.visualViewport?.removeEventListener("resize", schedule);
+			win.visualViewport?.removeEventListener("scroll", schedule);
+		};
+	}, [generation]);
+	return /* @__PURE__ */ jsx("div", {
+		ref,
+		className: "tile-layer",
+		"aria-hidden": "true",
+		children: visible?.generation === generation && visible.tiles.map((tile) => /* @__PURE__ */ jsx(TileImage, {
+			tile,
+			view
+		}, `${generation}/${tile.level}/${tile.col}/${tile.row}`))
+	});
+}
+// spikes/web/table/Board.tsx
+var background;
+var Landscape = memo(function Landscape() {
+	const canvas = useRef(null);
+	useLayoutEffect(() => {
+		const target = canvas.current;
+		if (!background) {
+			background = document.createElement("canvas");
+			background.width = target.width;
+			background.height = target.height;
+			paint(background);
+		}
+		target.getContext("2d").drawImage(background, 0, 0);
+	}, []);
+	return /* @__PURE__ */ jsx("canvas", {
+		ref: canvas,
+		width: "1600",
+		height: "900"
+	});
+});
+function Avatar({ token, images }) {
+	const number = token.kind === "mob" && / (\d{1,3})$/.exec(token.name)?.[1];
+	return /* @__PURE__ */ jsxs("span", {
+		className: "avatar " + token.kind + (token.defeated ? " defeated" : ""),
+		style: {
+			color: token.color,
+			borderColor: token.color
+		},
+		children: [
+			token.portrait ? /* @__PURE__ */ jsx("img", {
+				alt: "",
+				src: images.get(token.portrait)
+			}) : token.name[0]?.toUpperCase(),
+			number && /* @__PURE__ */ jsx("span", {
+				className: "badge",
+				children: number
+			}),
+			token.defeated && /* @__PURE__ */ jsx(CircleSlash2, {
+				"aria-label": "Повержен",
+				className: "defeated-mark"
+			}),
+			token.hidden && /* @__PURE__ */ jsx(EyeOff, { className: "eye" })
+		]
+	});
+}
+function GridLines({ cols, rows, color, opacity, thickness }) {
+	const vertical = Array.from({ length: cols + 1 }, (_, x) => `M${x} 0V${rows}`).join("");
+	const horizontal = Array.from({ length: rows + 1 }, (_, y) => `M0 ${y}H${cols}`).join("");
+	return /* @__PURE__ */ jsx("svg", {
+		className: "grid",
+		viewBox: `0 0 ${cols} ${rows}`,
+		preserveAspectRatio: "none",
+		"aria-hidden": "true",
+		children: /* @__PURE__ */ jsx("path", {
+			d: vertical + horizontal,
+			stroke: color,
+			strokeWidth: thickness,
+			opacity,
+			vectorEffect: "non-scaling-stroke"
+		})
+	});
+}
+function Board({ view, images, selected, at, select, target, zoom, drop, dropMonster, plan, placement, fogPlacement, markPlacement, terrainPlacement, signals }) {
+	const grid = view.grid ?? defaultGrid;
+	const { cols, rows } = grid;
+	const aiming = !!(placement || fogPlacement || markPlacement || terrainPlacement);
+	const ref = useRef(null);
+	const measuring = !!signals?.points;
+	const start = useRef(null);
+	const ping = useRef(signals?.ping);
+	function cancel() {
+		if (!start.current) return;
+		clearTimeout(start.current.timer);
+		start.current.events.abort();
+		start.current = null;
+	}
+	useLayoutEffect(() => {
+		ping.current = signals?.ping;
+	});
+	useLayoutEffect(() => cancel, [
+		aiming,
+		measuring,
+		!!signals?.ping,
+		zoom,
+		view.locationId,
+		view.mapRevision,
+		view.map,
+		view.art?.id,
+		view.fog,
+		view.turn,
+		cols,
+		rows
+	]);
+	const self = view.tokens.find((t) => t.id === view.self);
+	const inCombat = !!view.initiative;
+	const myTurn = view.turn === view.self;
+	useLayoutEffect(() => {
+		const board = ref.current;
+		if (!zoom || !board || !self) return;
+		const scroller = board.parentElement;
+		const center = () => scroller.scrollTo({
+			left: (self.x + .5) * board.clientWidth / cols - scroller.clientWidth / 2,
+			top: (self.y + .5) * board.clientHeight / rows - scroller.clientHeight / 2
+		});
+		center();
+		const observer = new ResizeObserver(center);
+		observer.observe(scroller);
+		return () => observer.disconnect();
+	}, [
+		zoom,
+		self?.x,
+		self?.y,
+		self?.defeated,
+		cols,
+		rows,
+		inCombat,
+		myTurn
+	]);
+	const pathBox = `0 0 ${cols * 100} ${rows * 100}`;
+	const points = plan?.path?.cells.map((p) => p.x * 100 + 50 + "," + (p.y * 100 + 50)).join(" ");
+	const reachable = plan?.mine && Array.from(plan.reachable.values(), ({ at: { x, y } }) => `M${100 * x + 2} ${100 * y + 2}h96v96h-96Z`).join("");
+	const occupied = new Set(view.tokens.map(coord));
+	const template = placement ? placement.preview : view.area;
+	const cells = placement?.cells ?? (template ? areaCells(template, grid) : []);
+	const covered = new Set(cells.map(coord));
+	function position(p) {
+		return {
+			left: p.x * 100 / cols + "%",
+			top: p.y * 100 / rows + "%"
+		};
+	}
+	function label(t) {
+		const left = occupied.has(coord({
+			x: t.x - 1,
+			y: t.y
+		}));
+		const right = occupied.has(coord({
+			x: t.x + 1,
+			y: t.y
+		}));
+		return {
+			left: left || t.x === 0 ? 0 : void 0,
+			right: right || t.x === cols - 1 ? 0 : void 0
+		};
+	}
+	function cell(e) {
+		const rect = ref.current.getBoundingClientRect();
+		const x = Math.floor((e.clientX - rect.left) * cols / rect.width);
+		const y = Math.floor((e.clientY - rect.top) * rows / rect.height);
+		if (x >= 0 && y >= 0 && x < cols && y < rows) return {
+			x,
+			y
+		};
+	}
+	return /* @__PURE__ */ jsxs("div", {
+		className: "board" + (zoom ? " enlarged" : "") + (measuring ? " measuring" : ""),
+		ref,
+		style: {
+			"--cols": cols,
+			"--rows": rows
+		},
+		onClick: () => {},
+		onContextMenu: (e) => {
+			if (signals && !aiming) e.preventDefault();
+		},
+		onDragStart: cancel,
+		onDragOver: (e) => {
+			if (dropMonster && e.dataTransfer.types.includes("application/x-vtt-srd")) {
+				e.preventDefault();
+				e.dataTransfer.dropEffect = "copy";
+			} else if (drop) e.preventDefault();
+		},
+		onDrop: (e) => {
+			e.preventDefault();
+			const file = e.dataTransfer.files[0];
+			const dest = cell(e);
+			if (aiming || measuring || !dest) return;
+			const monster = e.dataTransfer.getData("application/x-vtt-srd");
+			if (monster) dropMonster?.(monster, dest);
+			else if (file) drop?.(file, dest);
+		},
+		onPointerDown: (e) => {
+			if (aiming || !e.isPrimary || e.button !== 0 || !target && !signals) return;
+			const dest = cell(e);
+			if (!dest) return;
+			const id = e.target.closest("[data-id]")?.dataset.id;
+			const threshold = 7;
+			const events = new AbortController();
+			const opts = { signal: events.signal };
+			window.addEventListener("scroll", cancel, {
+				...opts,
+				capture: true
+			});
+			ref.current.parentElement?.addEventListener("scroll", cancel, opts);
+			window.addEventListener("pointerdown", cancel, {
+				...opts,
+				capture: true
+			});
+			window.addEventListener("blur", cancel, opts);
+			document.addEventListener("visibilitychange", cancel, opts);
+			const timer = window.setTimeout(() => {
+				cancel();
+				ping.current?.(dest);
+			}, 550);
+			start.current = {
+				x: e.clientX,
+				y: e.clientY,
+				pointer: e.pointerId,
+				id,
+				threshold,
+				events,
+				timer,
+				moved: false
+			};
+		},
+		onPointerCancel: cancel,
+		onPointerLeave: cancel,
+		onLostPointerCapture: cancel,
+		onPointerMoveCapture: (e) => {
+			const from = start.current;
+			if (!from || from.moved || from.pointer !== e.pointerId) return;
+			if (Math.hypot(e.clientX - from.x, e.clientY - from.y) > from.threshold) {
+				clearTimeout(from.timer);
+				from.moved = true;
+			}
+		},
+		onPointerUp: (e) => {
+			const from = start.current;
+			if (!from || from.pointer !== e.pointerId) return;
+			cancel();
+			if (aiming || e.button !== 0) return;
+			const dest = cell(e);
+			if (!dest) return;
+			if (from.moved || Math.hypot(e.clientX - from.x, e.clientY - from.y) > from.threshold) {
+				if (from.id && !measuring && false);
+			} else if (measuring) signals?.add(dest);
+			else if (from.id && false);
+			else target?.(dest);
+		},
+		children: [
+			view.art && view.grid ? /* @__PURE__ */ jsx(TileLayer, { view }) : view.map ? /* @__PURE__ */ jsx("img", {
+				src: images.get(view.map),
+				alt: ""
+			}) : view.blank ? null : /* @__PURE__ */ jsx(Landscape, {}),
+			/* @__PURE__ */ jsx(GridLines, { ...grid }),
+			/* @__PURE__ */ jsx(TerrainLayer, {
+				view,
+				placement: terrainPlacement
+			}),
+			plan?.mine && /* @__PURE__ */ jsxs("svg", {
+				className: "path",
+				viewBox: pathBox,
+				preserveAspectRatio: "none",
+				"aria-hidden": "true",
+				children: [/* @__PURE__ */ jsx("path", {
+					fill: "#07171c62",
+					fillRule: "evenodd",
+					d: `M0 0H${100 * cols}V${100 * rows}H0Z${reachable}`
+				}), reachable && /* @__PURE__ */ jsx("path", {
+					d: reachable,
+					fill: "#42edcc30",
+					stroke: "#9af5d9aa",
+					strokeWidth: "2"
+				})]
+			}),
+			(view.fog || fogPlacement) && /* @__PURE__ */ jsx(FogLayer, {
+				grid,
+				mask: view.fog,
+				master: view.fogRevision != null,
+				placement: fogPlacement
+			}),
+			template && /* @__PURE__ */ jsx(AreaLayer, {
+				grid,
+				template,
+				cells,
+				draft: !!placement
+			}),
+			plan?.path && /* @__PURE__ */ jsx("svg", {
+				className: "path",
+				viewBox: pathBox,
+				preserveAspectRatio: "none",
+				"aria-hidden": "true",
+				children: /* @__PURE__ */ jsxs("g", {
+					fill: plan.reason ? "#ff977f" : "#ffde8e",
+					stroke: "#192726",
+					children: [
+						/* @__PURE__ */ jsx("polyline", {
+							fill: "none",
+							strokeWidth: "14",
+							points
+						}),
+						/* @__PURE__ */ jsx("polyline", {
+							fill: "none",
+							stroke: plan.reason ? "#ff977f" : "#ffde8e",
+							strokeWidth: "7",
+							strokeDasharray: plan.reason ? "14 8" : void 0,
+							points
+						}),
+						plan.path.cells.slice(1, -1).map((p) => /* @__PURE__ */ jsx("circle", {
+							cx: p.x * 100 + 50,
+							cy: p.y * 100 + 50,
+							r: "10",
+							strokeWidth: "4"
+						}, coord(p)))
+					]
+				})
+			}),
+			!!plan?.waypoints?.length && /* @__PURE__ */ jsx("svg", {
+				className: "path",
+				viewBox: pathBox,
+				preserveAspectRatio: "none",
+				"aria-hidden": "true",
+				children: plan.waypoints.map((p, i) => /* @__PURE__ */ jsxs("g", {
+					transform: "translate(" + (100 * p.x + 50) + "," + (100 * p.y + 50) + ")",
+					children: [/* @__PURE__ */ jsx("circle", {
+						r: "30",
+						fill: "#172322",
+						stroke: "#ffde8e",
+						strokeWidth: "5"
+					}), /* @__PURE__ */ jsx("text", {
+						fill: "#ffde8e",
+						textAnchor: "middle",
+						y: "14",
+						fontSize: "42",
+						fontWeight: "bold",
+						children: i + 1
+					})]
+				}, i))
+			}),
+			at && /* @__PURE__ */ jsx("div", {
+				className: "spot" + (plan?.reason ? " denied" : ""),
+				style: position(at),
+				children: /* @__PURE__ */ jsx("span", { children: plan?.reason ? "×" : coord(at) })
+			}),
+			view.tokens.map((t) => /* @__PURE__ */ jsxs("div", {
+				"data-id": t.id,
+				title: t.name + " · " + coord(t),
+				className: [
+					"piece",
+					t.id === selected ? "selected" : "",
+					t.hidden ? "hidden" : "",
+					t.id === view.turn ? "active" : "",
+					covered.has(coord(t)) ? "area-hit" : ""
+				].join(" "),
+				style: position(t),
+				onPointerDown: (e) => {},
+				onPointerMove: (e) => {
+					e.currentTarget;
+				},
+				onLostPointerCapture: (e) => {
+					e.currentTarget.style.transform = "";
+				},
+				children: [/* @__PURE__ */ jsx(Avatar, {
+					token: t,
+					images
+				}), /* @__PURE__ */ jsx("span", {
+					className: "tag",
+					style: label(t),
+					children: t.name
+				})]
+			}, t.id)),
+			/* @__PURE__ */ jsx(MarksLayer, {
+				view,
+				placement: markPlacement
+			}),
+			view.signal && /* @__PURE__ */ jsx(SignalLayer, { view }, view.signal.id),
+			signals?.points && /* @__PURE__ */ jsx(SignalLayer, {
+				view,
+				draft: signals.points
+			}),
+			placement && /* @__PURE__ */ jsx(AimArea, { ...placement })
+		]
+	});
+}
+// spikes/src/table/initiative.ts
+function scoresFor(order, scores) {
+	return Object.fromEntries(order.filter((id) => Object.hasOwn(scores, id)).map((id) => [id, scores[id]]));
+}
+function nextParticipant(sequence, index, eligible) {
+	for (let offset = 1; offset <= sequence.length; offset++) {
+		const next = index + offset;
+		const turn = sequence[next % sequence.length];
+		if (eligible(turn)) return {
+			turn,
+			wrapped: next >= sequence.length
+		};
+	}
+	return null;
+}
+function advanceInitiative(state, active, skipped) {
+	const index = state.order.indexOf(active);
+	if (index < 0) throw new RangeError("The active participant must belong to the initiative order");
+	const next = nextParticipant(state.order, index, (id) => !skipped?.has(id));
+	if (!next) return {
+		initiative: null,
+		turn: null
+	};
+	return {
+		initiative: {
+			order: [...state.order],
+			round: state.round + (next.wrapped ? 1 : 0),
+			scores: scoresFor(state.order, state.scores)
+		},
+		turn: next.turn
+	};
+}
+// spikes/web/table/Initiative.tsx
+var text = {
+	round: "Раунд",
+	current: "Ходит",
+	next: "Следующий",
+	nextTurn: "Следующий ход",
+	initiative: "Инициатива",
+	endCombat: "Завершить бой",
+	yourTurn: "Ваш ход",
+	endTurn: "Завершить ход",
+	youNext: "Вы следующий",
+	save: "Сохранить",
+	sort: "По результатам",
+	score: "Результат",
+	up: "Выше",
+	down: "Ниже",
+	hint: "Введите результаты и нажмите «По результатам». При ничьей используйте стрелки. Текущий ход сохранится.",
+	invalid: "Результат должен быть целым числом от −999 до 999.",
+	conflict: "Очередь или текущий ход изменились. Загрузите текущую очередь и повторите изменения.",
+	reload: "Загрузить текущую очередь",
+	skipped: "Повержен · ход пропускается"
+};
+function participants(view) {
+	const active = view.tokens.find((t) => t.id === view.turn);
+	const initiative = view.initiative;
+	let next;
+	if (initiative && view.turn && initiative.order.includes(view.turn)) {
+		const available = new Set(view.tokens.filter((t) => !t.defeated && !t.hidden).map((t) => t.id));
+		const skipped = new Set(initiative.order.filter((id) => !available.has(id)));
+		const result = advanceInitiative({
+			...initiative,
+			scores: initiative.scores ?? {}
+		}, view.turn, skipped);
+		next = view.tokens.find((t) => t.id === result.turn);
+	}
+	return {
+		active,
+		next
+	};
+}
+function Person({ token, images, label, role }) {
+	return /* @__PURE__ */ jsxs("div", {
+		className: "initiative-person initiative-" + role,
+		"data-initiative-role": role,
+		children: [/* @__PURE__ */ jsx(Avatar, {
+			token,
+			images
+		}), /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("small", { children: label }), /* @__PURE__ */ jsx("strong", {
+			title: token.name,
+			children: token.name
+		})] })]
+	});
+}
+function PhoneInitiative({ view, images, send, disabled }) {
+	const { active, next } = participants(view);
+	const initiative = view.initiative;
+	if (!view.turn || !initiative || !active) return null;
+	const mine = active.id === view.self;
+	return /* @__PURE__ */ jsxs("section", {
+		className: "turn initiative-phone",
+		"data-initiative": "phone",
+		"aria-label": text.initiative,
+		children: [/* @__PURE__ */ jsxs("header", { children: [/* @__PURE__ */ jsxs("span", {
+			"data-initiative-role": "round",
+			children: [
+				text.round,
+				" ",
+				initiative.round
+			]
+		}), mine ? /* @__PURE__ */ jsx("strong", {
+			className: "initiative-your-turn",
+			children: text.yourTurn
+		}) : next?.id === view.self && /* @__PURE__ */ jsx("span", {
+			className: "initiative-you-next",
+			children: text.youNext
+		})] }), /* @__PURE__ */ jsxs("div", {
+			className: "initiative-pair",
+			children: [
+				!mine && /* @__PURE__ */ jsx(Person, {
+					token: active,
+					images,
+					label: text.current,
+					role: "current"
+				}),
+				next && /* @__PURE__ */ jsx(Person, {
+					token: next,
+					images,
+					label: text.next,
+					role: "next"
+				}),
+				mine && /* @__PURE__ */ jsxs("button", {
+					disabled,
+					onClick: () => send({
+						type: "advance",
+						id: active.id,
+						revision: initiative.revision
+					}),
+					children: [/* @__PURE__ */ jsx(Check, {}), text.endTurn]
+				})
+			]
+		})]
+	});
+}
+// spikes/web/table/Movement.tsx
+function Meter({ actor, plan, edit, disabled }) {
+	const label = plan.mine ? ru.left : ru.speedShort;
+	const prone = !plan.free && actionsOf(actor).prone;
+	const cost = plan.path?.cost ?? 0;
+	const percentage = (value) => 100 * value / Math.max(1, plan.budget) + "%";
+	return /* @__PURE__ */ jsxs("div", {
+		className: "meter",
+		children: [/* @__PURE__ */ jsxs("header", { children: [
+			/* @__PURE__ */ jsxs("span", { children: [/* @__PURE__ */ jsx(Footprints, {}), prone ? plan.mine ? "Ползком" : "Лёжа" : label] }),
+			/* @__PURE__ */ jsxs("strong", {
+				"aria-live": "polite",
+				children: [
+					plan.mine ? plan.remaining + " / " : "",
+					plan.budget,
+					" ",
+					ru.feet
+				]
+			}),
+			edit && /* @__PURE__ */ jsx("button", {
+				className: "icon",
+				"data-testid": "action-correct",
+				title: "Исправить расход движения",
+				disabled,
+				onClick: edit,
+				children: /* @__PURE__ */ jsx(Pencil, {})
+			})
+		] }), plan.mine && /* @__PURE__ */ jsxs("div", {
+			className: "track",
+			children: [/* @__PURE__ */ jsx("i", { style: { width: percentage(Math.max(0, plan.remaining - cost)) } }), /* @__PURE__ */ jsx("i", {
+				className: plan.reason ? "short" : "planned",
+				style: { width: percentage(Math.min(plan.remaining, cost)) }
+			})]
+		})]
+	});
+}
+function useRouteCheck(cmd, view, send, disabled) {
+	const key = cmd && JSON.stringify([
+		cmd,
+		view.locationId,
+		view.strictness,
+		view.alternating,
+		view.riskyCells,
+		view.tokens.map((t) => [
+			t.id,
+			t.x,
+			t.y,
+			t.defeated
+		])
+	]);
+	const [attempt, setAttempt] = useState();
+	const current = attempt?.key === key ? attempt : void 0;
+	function check() {
+		if (!cmd || !key || disabled) return;
+		setAttempt({ key });
+		send(cmd, (id) => {
+			if (id === "risk" || id === "clear") setAttempt((last) => last?.key === key ? {
+				key,
+				risk: id === "risk"
+			} : last);
+		});
+	}
+	useEffect(() => {
+		if (current) return;
+		if (cmd && !disabled) check();
+		else if (attempt) setAttempt(void 0);
+	});
+	const waiting = !!cmd && current?.risk == null;
+	return {
+		risk: current?.risk === true,
+		waiting,
+		retry: waiting && current && !disabled ? check : void 0,
+		invalidate: () => {
+			if (key) setAttempt({ key });
+		}
+	};
+}
+function MovePreview({ actor, view, plan, at, gm, send, disabled, cancel, setWaypoints }) {
+	const preview = useRef(null);
+	const { path, remaining, reason, waypoints = [] } = plan;
+	const last = waypoints.at(-1);
+	const pinned = last && sameCell(last, at);
+	const full = waypoints.length >= 12;
+	const override = gm && !!reason && reason !== "occupied";
+	const warn = !gm && reason === "range" && view.strictness === "warn";
+	const custom = !gm && plan.mine && !!path && (!reason || warn) && (waypoints.length > 0 || warn);
+	const revision = actionsOf(actor).revision;
+	const initiativeRevision = view.initiative?.revision;
+	const check = useRouteCheck(custom ? {
+		type: "checkRoute",
+		id: actor.id,
+		at,
+		waypoints,
+		revision,
+		initiativeRevision,
+		preview: {
+			path: path.cells,
+			cost: path.cost
+		}
+	} : void 0, view, send, disabled);
+	const risk = plan.mine && (gm ? view.opportunities !== false && plan.exits.length > 0 : custom ? check.risk : !reason && !!view.riskyCells?.includes(coord(at)));
+	useEffect(() => {
+		const panel = preview.current;
+		if (!panel || !(panel.getRootNode() instanceof ShadowRoot)) return;
+		const frame = requestAnimationFrame(() => panel.scrollIntoView({ block: "nearest" }));
+		return () => cancelAnimationFrame(frame);
+	}, [
+		at.x,
+		at.y,
+		pinned,
+		risk,
+		reason
+	]);
+	const details = reason === "range" ? [
+		ru.missing,
+		path.cost - remaining,
+		ru.feet
+	].join(" ") : reason === "access" ? ru.waiting : reason ? ru[reason] : plan.free ? ru.freeHint : [
+		ru.after,
+		Math.max(0, remaining - path.cost),
+		ru.feet
+	].join(" ");
+	function confirm(relocate = false) {
+		if (disabled || check.waiting) return;
+		check.invalidate();
+		send({
+			type: "move",
+			id: actor.id,
+			from: {
+				x: actor.x,
+				y: actor.y
+			},
+			at,
+			turn: view.turn,
+			...relocate ? { relocate: true } : { override },
+			...!relocate && waypoints.length ? { waypoints } : {},
+			...warn ? { confirmRange: true } : {},
+			revision,
+			initiativeRevision,
+			preview: !relocate && path ? {
+				path: path.cells,
+				cost: path.cost,
+				risk
+			} : void 0
+		}, cancel);
+	}
+	const addLabel = full ? "Достигнут предел точек маршрута" : "Добавить точку маршрута · " + coord(at);
+	const undoLabel = last && "Убрать последнюю точку маршрута · " + coord(last);
+	return /* @__PURE__ */ jsxs("div", {
+		ref: preview,
+		className: "preview route-preview" + (warn ? " overrun" : reason ? " refused" : ""),
+		children: [/* @__PURE__ */ jsxs("div", {
+			"aria-live": "polite",
+			children: [
+				/* @__PURE__ */ jsxs("strong", { children: [
+					coord(actor),
+					" → ",
+					coord(at),
+					path && " · " + path.cost + " " + ru.feet
+				] }),
+				/* @__PURE__ */ jsx("span", { children: details }),
+				pinned && /* @__PURE__ */ jsx("small", { children: full ? "Выберите конечную клетку" : "Выберите следующую клетку" }),
+				risk && /* @__PURE__ */ jsxs("span", {
+					className: "move-risk",
+					"data-testid": "move-risk",
+					children: [/* @__PURE__ */ jsx(TriangleAlert, {}), "Риск атаки по возможности"]
+				})
+			]
+		}), /* @__PURE__ */ jsxs("div", {
+			className: "actions",
+			children: [
+				/* @__PURE__ */ jsxs("button", {
+					type: "button",
+					"data-testid": "waypoint-add",
+					className: "waypoint-add",
+					title: addLabel,
+					"aria-label": addLabel,
+					disabled: disabled || !path || pinned || full,
+					onClick: () => setWaypoints([...waypoints, at]),
+					children: [/* @__PURE__ */ jsx(MapPinPlus, {}), last ? waypoints.length + "/12" : "Точка"]
+				}),
+				last && /* @__PURE__ */ jsx("button", {
+					type: "button",
+					"data-testid": "waypoint-undo",
+					className: "icon",
+					title: undoLabel,
+					"aria-label": undoLabel,
+					disabled,
+					onClick: () => setWaypoints(waypoints.slice(0, -1)),
+					children: /* @__PURE__ */ jsx(Undo2, {})
+				}),
+				check.retry ? /* @__PURE__ */ jsxs("button", {
+					type: "button",
+					className: "primary",
+					"data-testid": "route-retry",
+					onClick: check.retry,
+					children: [/* @__PURE__ */ jsx(RotateCw, {}), "Повторить проверку"]
+				}) : (!reason || override || warn) && /* @__PURE__ */ jsxs("button", {
+					type: "button",
+					"data-testid": "move-confirm",
+					className: override ? "danger" : "primary",
+					disabled: disabled || check.waiting,
+					onClick: () => confirm(),
+					children: [/* @__PURE__ */ jsx(Check, {}), check.waiting ? "Проверяем путь…" : warn ? "Идти сверх лимита" : override ? ru.override : ru.move + " · " + coord(at)]
+				}),
+				gm && reason !== "occupied" && /* @__PURE__ */ jsxs("button", {
+					type: "button",
+					"data-testid": "move-relocate",
+					disabled,
+					title: "Телепортация или вынужденное перемещение без расхода движения и атак по возможности",
+					onClick: () => confirm(true),
+					children: [/* @__PURE__ */ jsx(Move, {}), "Перенести без затрат"]
+				}),
+				/* @__PURE__ */ jsx("button", {
+					type: "button",
+					className: "icon",
+					"aria-label": ru.cancel,
+					title: ru.cancel,
+					onClick: cancel,
+					children: /* @__PURE__ */ jsx(X, {})
+				})
+			]
+		})]
+	});
+}
+// spikes/web/table/Opportunities.tsx
+function Route({ actor, pending }) {
+	return /* @__PURE__ */ jsxs("strong", { children: [
+		coord(actor),
+		" → ",
+		coord(pending.at),
+		" · ",
+		pending.cost,
+		" фт"
+	] });
+}
+function CancelMove({ pending, send, disabled }) {
+	return /* @__PURE__ */ jsxs("button", {
+		disabled,
+		"data-testid": "move-cancel",
+		onClick: () => send({
+			type: "cancelMove",
+			request: pending.request,
+			id: pending.id
+		}),
+		children: [/* @__PURE__ */ jsx(X, {}), "Отменить перемещение"]
+	});
+}
+function PendingMove({ actor, pending, send, disabled }) {
+	return /* @__PURE__ */ jsxs("section", {
+		className: "move-pending",
+		"data-testid": "move-pending",
+		children: [/* @__PURE__ */ jsxs("div", {
+			role: "status",
+			children: [
+				/* @__PURE__ */ jsxs("span", { children: [/* @__PURE__ */ jsx(Hourglass, {}), "Ждём решения мастера"] }),
+				/* @__PURE__ */ jsx(Route, {
+					actor,
+					pending
+				}),
+				/* @__PURE__ */ jsx("small", { children: "Движение пока не списано." })
+			]
+		}), /* @__PURE__ */ jsx(CancelMove, {
+			pending,
+			send,
+			disabled
+		})]
+	});
+}
+// spikes/sheet/TableMap.tsx
+function MapContainer({ spell, children }) {
+	const [root, setRoot] = useState();
+	const attach = useCallback((host) => {
+		if (host) setRoot(host.shadowRoot ?? host.attachShadow({ mode: "open" }));
+	}, []);
+	return /* @__PURE__ */ jsx("div", {
+		ref: attach,
+		"data-testid": spell ? "spell-map" : "table-map",
+		children: root && createPortal(/* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx("style", { children: ":root {\n  font: 15px/1.4 system-ui, sans-serif;\n  color: #f4efdf;\n  --muted: #aeb9b6;\n  --gold: #f0c57c;\n  --edge: #354243;\n  --panel: #182122;\n  --bg: #0e1516;\n  background: var(--bg);\n  accent-color: var(--gold);\n}\n* { box-sizing: border-box; }\nbody { margin: 0; }\nh1,h2,h3,p { margin: 0; }\nh1,h2,h3 { font: 600 25px/1.2 Georgia, 'Times New Roman', serif; overflow-wrap: anywhere; }\nh1 { font-size: 26px; }\nh3 { font-size: 21px; }\np { line-height: 1.55; color: var(--muted); }\nsmall, label, footer { font-size: 14px; color: var(--muted); }\nbutton, .button, input, textarea {\n  background: #222e2f;\n  border: 1px solid #3d4a4b;\n  color: inherit;\n  font: inherit;\n  border-radius: 9px;\n  padding: 9px 14px;\n  min-height: 42px;\n}\nbutton,.button, header, footer, .actions, .turn, .brand, .person, .row, .banner, footer span, .check, .counter, .portraitRow, .toast {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n}\nbutton, .button {\n  font-weight: 600;\n  font-size: 14px;\n  cursor: pointer;\n  text-decoration: none;\n  justify-content: center;\n  color: #edece4;\n  transition: background .12s, color .12s;\n  touch-action: manipulation;\n}\nbutton:hover, .button:hover { background: #314042; }\nbutton:disabled { opacity: .55; cursor: default; }\n:focus-visible, .upload:focus-within { outline: 2px solid var(--gold); outline-offset: 2px; }\nbutton.icon { min-width: 40px; padding: 8px; }\nsvg { width: 19px; height: 19px; flex-shrink: 0; }\n.primary { background: var(--gold); border-color: #f8d79f; color: #2d210f; }\n.primary:hover { background: #ffda99; }\n.plain, .icon, .person { background: transparent; border-color: transparent; }\n.plain { color: var(--gold); }\n.danger, [role=alert] { color: #ffac98; }\nbutton.danger:hover { background: #462b27; }\n.spacer { flex: 1; }\n.wide { width: 100%; }\n.brand svg { color: var(--gold); width: 30px; height: 30px; }\n.brand small { border-left: 1px solid var(--edge); padding-left: 14px; margin-left: 4px; }\nheader, footer { justify-content: space-between; }\nb { background: #354141; color: #e1e9dd; padding: 2px 9px; border-radius: 20px; font-size: 13px; }\n.gm {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) clamp(340px, 26vw, 400px);\n  grid-template-rows: auto minmax(0,1fr);\n  height: 100dvh;\n  background: radial-gradient(ellipse at 35% 42%, #203433, var(--bg) 70%);\n}\n.top { grid-column: span 2; padding: 14px 24px; border-bottom: 1px solid var(--edge); background: #141d1e; }\n.workspace { min-width: 0; display: flex; flex-direction: column; padding: 18px 24px; gap: 15px; }\n.stage { flex: 1; min-height: 0; display: grid; place-items: center; container-type: size; }\n.connected { color: #88debd; }\n.panel {\n  background: var(--panel);\n  border-left: 1px solid var(--edge);\n  padding: 20px;\n  display: flex;\n  flex-direction: column;\n  gap: 14px;\n  overflow: auto;\n}\n.panel header h2 { font-size: 23px; }\n.panel .roster-title { gap: 6px; }\n.panel .roster-title h2 { font-size: 18px; white-space: nowrap; }\n.panel .roster-title button { min-height: 36px; padding: 5px 7px; gap: 5px; }\n.panel .roster-title .catalog-open { margin-left: auto; }\n.panel .roster-title .groups-open { margin-left: 0; }\n.panel.catalog-panel { min-height: 0; }\n@media (max-width: 1490px) {\n  .panel .roster-title .groups-open svg { display: none; }\n}\n.roster-add { display: grid; grid-template-columns: 1fr auto; gap: 8px; }\n.roster-add button { padding-inline: 9px; gap: 6px; }\n.turn { color: var(--gold); border-bottom: 1px solid var(--edge); padding-bottom: 15px; overflow-wrap: anywhere; }\n.turn svg { color: var(--gold); }\n.turn small { color: inherit; font-weight: 500; }\n.turn strong { display: block; color: #fff; }\n.turn button { margin-left: auto; }\n.list { min-height: 90px; flex: 1; overflow-y: auto; }\n.person { flex: 1; min-width: 0; text-align: left; justify-content: flex-start; padding: 10px 8px; gap: 14px; }\n.person > span:nth-child(2) { display: grid; min-width: 0; gap: 3px; }\n.person strong { text-overflow: ellipsis; overflow: hidden; white-space: nowrap; font-size: 16px; }\n.person small { font-weight: 400; font-size: 13px; }\n.row { border: 1px solid transparent; border-bottom-color: #2b3839; padding-right: 6px; }\n.row.chosen { background: #33342c; border-color: #9e8355; border-radius: 10px; }\n.row .icon { color: var(--muted); }\n.details { border-top: 1px solid var(--edge); padding-top: 10px; }\n.details > p { max-height: 82px; overflow-y: auto; overflow-wrap: anywhere; white-space: pre-wrap; }\n.details .actions { margin-top: 8px; flex-wrap: wrap; gap: 4px; }\n.details .actions button { padding-inline: 7px; gap: 5px; font-size: 13px; }\n.board {\n  position: relative;\n  width: min(100cqw, 100cqh * var(--cols) / var(--rows));\n  aspect-ratio: var(--cols) / var(--rows);\n  container-type: size;\n  isolation: isolate;\n  user-select: none;\n  -webkit-user-select: none;\n  background: #203b38;\n  box-shadow: 0 0 0 1px #847456, 0 8px 36px #0008;\n}\n.workspace .board { cursor: crosshair; }\n.board > img, .board > canvas, .board > .grid {\n  position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;\n}\n.board > img, .board > canvas { object-fit: contain; }\n.board > .grid { box-shadow: inset 0 0 min(5cqw, 9cqh) #07131ba1; }\n.avatar {\n  position: relative;\n  width: 42px;\n  aspect-ratio: 1;\n  font: 700 22px/1 Georgia, serif;\n  flex-shrink: 0;\n  border-radius: 50%;\n  background: radial-gradient(#314444, #131b1b);\n  border: 2px solid;\n  display: grid;\n  place-items: center;\n  box-shadow: 0 0 0 2px #121819, 0 3px 6px #0007;\n}\n.avatar img, .avatar canvas { border-radius: inherit; position: absolute; width: 100%; height: 100%; pointer-events: none; }\n.avatar.mob { background: radial-gradient(#54342c,#251b1a); }\n.eye { position: absolute; bottom: -5%; right: -10%; color: white; background: #191e1f; border-radius: 50%; padding: 2px; width: 46%; height: 46%; }\n.piece, .spot {\n  position: absolute; width: calc(100% / var(--cols)); height: calc(100% / var(--rows));\n  display: grid; place-items: center; grid-template: 100% / 100%;\n  /* Descendant cqw units follow a single square, including in the phone overview. */\n  container-type: inline-size;\n  transition: top .17s, left .17s;\n}\n.piece .avatar { width: 85%; font-size: 45.6cqw; border-width: max(min(2px, 6cqw), 3.52cqw); }\n.piece > * { pointer-events: none; }\n.workspace .piece { cursor: grab; touch-action: none; }\n.workspace .piece:active { cursor: grabbing; z-index: 5; }\n.piece.hidden { opacity: .65; }\n.piece.hidden .avatar { border-style: dashed; }\n.piece.selected { z-index: 2; box-shadow: inset 0 0 0 2px #ffe7a0; background: #fdd06835; }\n.piece.active .avatar { outline: 4.16cqw solid #ffdc74; outline-offset: 3.2cqw; box-shadow: 0 0 24cqw 6.4cqw #fca73d; }\n.tag {\n  display: none;\n  position: absolute; top: 95%; z-index: 3;\n  white-space: nowrap; max-width: max(100px, 208cqw); text-overflow: ellipsis; overflow: hidden;\n  padding: .1em .5em; background: #0e181bed; font-weight: 600; font-size: clamp(12px, 20.8cqw, 20px); border-radius: 5px;\n}\n.workspace .piece:hover .tag, .display .tag { display: block; }\n.workspace .piece:hover { z-index: 4; }\n.display { height: 100dvh; width: 100%; background: #090e0e; display: flex; position: relative; overflow: hidden; }\n.display .stage { overflow: hidden; }\n.display .tag { font-size: clamp(min(29.12cqw, 2vw), 1.7vw, 38cqw); top: auto; bottom: 0; line-height: 1.1; max-width: 192cqw; text-align: center; padding-inline: .25em; }\n.display .piece .avatar { align-self: start; width: 76%; }\n.display:has(.banner) .stage { margin-top: 4.5vw; }\n.display aside { width: 26vw; background: var(--panel); display: grid; place-items: center; }\n.display .invitation { font-size: 1.7vw; width: 100%; }\n.display .invitation img { width: 79%; max-width: 39vh; }\n.display .invitation h2 { font-size: 2.2vw; }\n.display .invitation small { font-size: .86em; }\n.invitation small { max-width: 100%; overflow-wrap: anywhere; user-select: text; }\n.banner { position: absolute; z-index: 4; top: .3vw; left: 2%; max-width: 72vw; overflow: hidden; white-space: nowrap; background: #111d1feb; color: var(--gold); font-size: 2vw; padding: .3em .8em; border-radius: 10px; }\n.banner svg { width: 1em; height: 1em; }\n.invitation { display: grid; justify-items: center; gap: .7em; text-align: center; padding-block: 1em; }\n.invitation img { width: 180px; border-radius: 12px; }\n.invitation strong { font: 600 2em/1 system-ui; color: var(--gold); letter-spacing: .16em; }\n.entry, dialog, .phone { width: min(100%,460px); margin: auto; padding: 24px; }\n.entry { padding-top: clamp(18px,6vh,80px); }\n.entry .brand { justify-content: center; margin-bottom: 28px; }\n.entry .sheet-link { text-decoration: none; margin-bottom: 16px; min-height: 48px; color: var(--gold); width: 100%; }\n.entry h2 { margin-bottom: 10px; }\n.entry p { margin-bottom: 20px; }\ndialog { background: var(--panel); color: inherit; border: 1px solid #45504d; border-radius: 18px; max-height: 96dvh; box-shadow: 0 24px 90px #000b; }\ndialog::backdrop { background: #030708bb; }\ndialog header, dialog p { margin-bottom: 16px; }\ndialog small[role=alert] { display: block; margin-top: 8px; }\n.editor { display: grid; gap: 15px; }\nlabel:not(.button,.check) { display: grid; gap: 6px; }\ninput, textarea { width: 100%; color: #fff; font-size: 16px; min-width: 0; }\ninput[type=checkbox] { width: 20px; min-height: 20px; }\ninput[type=range] { padding: 0; }\ninput[type=number] { appearance: textfield; }\ninput::-webkit-inner-spin-button { appearance: none; }\n.editor button.primary, .phone button { min-height: 48px; }\n.upload { position: relative; overflow: hidden; }\n.upload input { position: absolute; inset: 0; height: 100%; opacity: 0; cursor: pointer; }\n.crop { width: 106px; font-size: 50px; border-width: 4px; }\n.crop canvas { touch-action: none; cursor: grab; pointer-events: auto; }\n.portraitRow { justify-content: center; gap: 20px; }\n.portraitRow small { font-size: 12px; }\n.colors { display: flex; justify-content: space-between; }\n.colors button { background: transparent; border: 0; padding: 0; width: 12%; height: 44px; }\n.colors span { background: currentColor; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; }\n.colors svg { color: #142223; stroke-width: 3; }\n.pair { display: grid; grid-template-columns: 2fr 1fr; gap: 18px; }\n.mob-stats { grid-template-columns: 1fr 64px 136px; gap: 12px; }\n@media (max-height: 850px) {\n  dialog:has(.mob-stats) { padding-block: 16px; }\n  .editor:has(.mob-stats) { gap: 8px; }\n  .editor:has(.mob-stats) .crop { width: 84px; }\n}\n@media (max-width: 450px) {\n  .mob-stats { grid-template-columns: 1fr 64px; }\n  .mob-stats label:last-child { grid-column: 1 / -1; }\n}\n.counter { gap: 4px; }\n.initial-health { display: grid; gap: 6px; min-width: 0; }\n.counter input { text-align: center; padding-inline: 3px; }\n.mapPreview { width: 100%; }\n.phone { padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }\n.phone header { justify-content: flex-start; }\n.phone h2 { min-width: 0; }\n.phone .turn { font-weight: 600; padding: 6px 0 10px; }\n.phone p { text-align: center; }\n.phone .icon { min-width: 48px; }\n.scroller { width: 100%; max-height: min(48dvh, 432px); overscroll-behavior: contain; max-width: calc(100vw - 32px); overflow: auto; border-radius: 6px; }\n.scroller .board { margin-inline: auto; width: auto; max-height: inherit; }\n.scroller .enlarged { width: calc(48px * var(--cols)); max-height: none; }\n.phone footer { margin-top: -10px; }\n.phone footer > span { min-width: 0; white-space: nowrap; }\n.phone footer .phone-location { display: block; overflow: hidden; text-overflow: ellipsis; }\n.phone footer button { flex-shrink: 0; }\n.toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: #2c2522; border: 1px solid #94583d; border-radius: 10px; padding: 10px 18px; width: max-content; max-width: 90%; box-shadow: 0 4px 20px #0008; z-index: 10; }\n@media (max-width: 980px) {\n  .gm { display: flex; flex-direction: column; height: auto; }\n  .top, .scene { flex-wrap: wrap; }\n  .workspace .stage { flex: none; width: 100%; aspect-ratio: 16/9; }\n  .workspace, .top { padding: 12px; }\n  .list { max-height: 360px; }\n  .panel { border: 0; }\n}\n@media (max-width: 480px) {\n  .entry, dialog { padding: 16px; }\n  .portraitRow { gap: 12px; }\n  .crop { width: 88px; }\n  .brand small { display: none; }\n}\n@media (prefers-reduced-motion: reduce) {\n  .piece { transition: none; }\n}\n\n.editor details > summary { cursor: pointer; color: var(--gold); }\n.editor details[open] > * + * { margin-top: 10px; }\n.editor input[readonly] { color: var(--muted); }\n.editor .pair > label { min-width: 0; }\n.phone .portraitButton { gap: 14px; width: 100%; justify-content: flex-start; padding: 0; background: none; border: 0; }\n.portraitButton svg { margin-left: auto; color: var(--gold); }\n.phone footer .plain { padding-inline: 2px; }\n.phone .scroller { touch-action: pan-x pan-y; }\n.phone .scroller .board { touch-action: manipulation; }\n.board svg.path { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }\n.spot { font-weight: bold; border: 2px solid var(--gold); background: #ffdb7540; z-index: 3; pointer-events: none; }\n.spot span { background: #192726; color: var(--gold); padding: .12em .25em; border-radius: 4px; font-size: 29.6cqw; }\n.spot.denied { border-color: #ff947f; background: #ff63442e; }\n.spot.denied span { color: #ff947f; font-size: 51.2cqw; line-height: 1; }\n.meter { display: grid; gap: 8px; margin-block: 6px; }\n.meter header, .phone .meter header { justify-content: space-between; }\n.meter header span { display: flex; align-items: center; gap: 8px; color: var(--muted); }\n.meter strong { color: #a0ebd2; font-variant-numeric: tabular-nums; }\n.track { display: flex; background: #2d3939; height: 8px; border-radius: 8px; overflow: hidden; }\n.track i { background: #6edbbb; }\n.track .planned { background: var(--gold); }\n.track .short { background: #ff947f; }\n.preview { display: flex; justify-content: space-between; align-items: center; gap: 12px; }\n.preview > div:first-child { display: grid; gap: 2px; font-variant-numeric: tabular-nums; }\n.preview span { color: #9fe5cd; font-size: 14px; }\n.preview.refused span { color: #ffac98; }\n.preview .icon { background: #233030; }\n.workspace .preview, .workspace footer { min-height: 50px; }\n.phone .preview { flex-wrap: wrap; padding: 14px; border: 1px solid #344747; border-radius: 12px; background: var(--panel); }\n.phone .preview .actions:has(.primary) { width: 100%; }\n.phone .preview .primary { flex: 1; }\n.phone .preview strong { font-size: 18px; }\n.phone .preview.refused { border-color: #8d5548; }\n@media (max-height: 700px) {\n  .phone .scroller { max-height: 39dvh; }\n  .phone { gap: 7px; padding-block: 8px; }\n}\n.avatar .badge {\n  position: absolute; top: -18%; right: -18%; min-width: 1.45em; border-radius: 1em;\n  border: 1px solid; text-align: center; background: #111c1e; font: 700 .6em/1.35 system-ui;\n}\n.display .badge { top: 0; right: -20%; }\n\n/* Keep the status distinct from hidden tokens and the current-turn ring. */\n.avatar.defeated { background: #242728; }\n.avatar.defeated img { filter: grayscale(1) brightness(.6); }\n.avatar .defeated-mark {\n  position: absolute; inset: 0; width: 100%; height: 100%;\n  color: #f9b19c; background: #24110c77; border-radius: inherit;\n  filter: drop-shadow(0 1px 2px #141517); stroke-width: 2;\n}\n.avatar.defeated .badge { z-index: 1; }\n.defeated-note { color: #f2b6a6; font-size: 14px; }\n.details .defeated-note { font-size: 12px; }\n.row { gap: 4px; padding-right: 3px; }\n.row .person { gap: 8px; padding-inline: 5px; }\n.row .person small { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }\n.row .icon { min-width: 32px; padding-inline: 5px; }\n.row .health-button:not(:has(.health-button-values)) { color: var(--muted); border-color: transparent; background: none; }\n.row .health-button:not(:has(.health-button-values)):hover { color: #b4e5ca; background: #26312e; }\n.row .health-button:not(:has(.health-button-values)) > span { display: none; }\n.row .health-button { min-width: 35px; }\n.health-actions { display: flex; align-items: center; gap: 8px; margin-block: 6px; }\n.health-actions button { min-height: 37px; }\n.defeat-button { margin-left: auto; font-size: 13px; padding: 6px 9px; gap: 6px; color: var(--muted); }\n.defeat-button svg { width: 16px; height: 16px; }\n.defeat-button.at-zero { color: #ffb29f; border-color: #985b4a; }\n.defeat-button[aria-pressed=true] { color: var(--gold); border-color: #826d48; }\n.hp-undo { min-width: 0; gap: 6px; font-size: 13px; padding: 6px; white-space: nowrap; }\n.hp-undo span { display: block; max-width: 26ch; text-overflow: ellipsis; overflow: hidden; }\n.phone > header .portraitButton { min-width: 0; gap: 8px; }\n.phone > header .portraitButton h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n@media (max-width: 419px) {\n  .phone > header .portraitButton h2 { font-size: 20px; }\n  .phone > header .portraitButton > svg { display: none; }\n}\n.initiative-person { display: flex; align-items: center; gap: 12px; min-width: 0; }\n.initiative-person > div { display: grid; min-width: 0; gap: 2px; }\n.initiative-person strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }\n.initiative-person small { color: var(--muted); font-weight: 400; }\n.initiative-current strong { color: #fff; }\n.initiative-next strong { color: #ced9d3; }\n.initiative-gm.turn, .initiative-phone.turn { display: grid; gap: 12px; }\n.initiative-gm header, .initiative-phone header { display: flex; justify-content: space-between; gap: 10px; }\n.initiative-gm header > span { display: flex; align-items: center; gap: 8px; }\n.initiative-gm header .plain { margin: 0; min-height: 34px; padding: 4px; font-size: 13px; color: var(--muted); }\n.initiative-gm .initiative-current strong { font-size: 16px; }\n.initiative-gm.turn { gap: 8px; }\n.initiative-gm .initiative-person { gap: 7px; }\n.initiative-gm .initiative-current .avatar { width: 34px; font-size: 19px; }\n.initiative-gm .actions { gap: 5px; }\n.initiative-gm .actions button { padding: 7px 5px; font-size: 13px; gap: 5px; white-space: nowrap; margin: 0; }\n.initiative-gm .actions .plain { width: auto; }\n.initiative-gm .initiative-next small, .initiative-phone .initiative-next small { color: var(--muted); }\n.initiative-gm .initiative-next .avatar { width: 32px; font-size: 18px; margin-inline: 5px; }\n.initiative-gm .initiative-next strong { font-size: 15px; }\n.initiative-editor { display: grid; gap: 14px; }\n.initiative-opportunities { color: inherit; cursor: pointer; padding-bottom: 10px; border-bottom: 1px solid var(--edge); }\n.initiative-opportunities input { flex-shrink: 0; }\n.initiative-opportunities small { display: block; font-size: 12px; }\n.initiative-editor p { margin: 0; font-size: 14px; }\n.end-combat-list { margin-top: 8px; max-height: 42dvh; overflow-y: auto; }\n.end-combat-list label {\n  padding: 8px; border: 1px solid transparent; border-bottom-color: var(--edge);\n  cursor: pointer; color: inherit; overflow-wrap: anywhere;\n}\n.end-combat-list label:hover { background: #222e2f; }\n.end-combat-list label:has(:checked) { background: #3c2b26; border-color: #94583d; border-radius: 9px; }\n.end-combat-list input { flex-shrink: 0; }\n.end-combat-list .avatar { width: 34px; font-size: 20px; }\n.end-combat-list small { display: block; font-size: 12px; }\n.initiative-conflict { display: grid; gap: 10px; padding: 12px; background: #3c2b26; border: 1px solid #94583d; border-radius: 9px; }\n.initiative-queue { list-style: none; padding: 0; margin: 0; max-height: 49dvh; overflow: auto; }\n.initiative-queue li { display: flex; align-items: center; gap: 10px; padding: 9px 2px; border-bottom: 1px solid var(--edge); }\n.initiative-queue .is-current { background: #f0c57c0d; }\n.initiative-queue .is-skipped .avatar { opacity: .6; }\n.initiative-skipped { display: block; color: var(--muted); font-size: 12px; margin-block: 2px 5px; }\n.initiative-position { width: 1.5em; flex-shrink: 0; color: var(--muted); text-align: center; font-variant-numeric: tabular-nums; }\n.initiative-queue .avatar { width: 34px; font-size: 20px; }\n.initiative-queue label { flex: 1; min-width: 0; }\n.initiative-queue label span { overflow-wrap: anywhere; }\n.initiative-queue input { max-width: 110px; min-height: 38px; padding-block: 5px; font-variant-numeric: tabular-nums; }\n.initiative-queue input[aria-invalid=true] { border-color: #ffac98; }\n.initiative-reorder { display: grid; gap: 2px; }\n.initiative-reorder button.icon { min-height: 30px; padding: 4px; }\n.phone .initiative-phone { padding: 0 0 8px; font-weight: 400; gap: 4px; }\n.phone:has(.initiative-phone) .scroller { max-height: clamp(180px, 100dvh - 440px, 432px); }\n.phone .initiative-phone .initiative-pair button { gap: 4px; padding-inline: 4px; font-size: 13px; }\n.initiative-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }\n.initiative-phone .initiative-person { gap: 9px; }\n.initiative-phone .avatar { width: 32px; font-size: 18px; }\n.initiative-phone small { font-size: 12px; }\n.initiative-phone strong { font-size: 15px; }\n.initiative-phone header .initiative-your-turn { color: #a0ebd2; }\n.initiative-you-next { color: var(--gold); font-size: 13px; }\n@media (max-height: 780px) and (min-width: 981px) {\n  .panel:has(.initiative-gm) { gap: 9px; padding-block: 12px; }\n  .panel:has(.initiative-gm) .person { padding-block: 7px; }\n  .panel:has(.initiative-gm) .person .avatar { width: 34px; font-size: 18px; }\n}\n.display:has(.initiative-display) .stage { margin-top: 6.5vw; }\n.banner.initiative-display {\n  display: grid;\n  grid-template-columns: auto minmax(0, 1.2fr) minmax(0, 1fr);\n  gap: 1.8vw;\n  top: .4vw;\n  width: 96%;\n  max-width: none;\n  height: 5.6vw;\n  padding: .35vw 1.1vw;\n  font-size: 2vw;\n  pointer-events: none;\n}\n.display:has(> aside) .initiative-display { width: 70%; }\n.initiative-display .initiative-person { gap: .8vw; }\n.initiative-display .avatar { width: 3.7vw; font-size: 2vw; }\n.initiative-display .initiative-person > div { gap: 0; }\n.initiative-display small { font-size: 1.67vw; line-height: 1.05; }\n.initiative-display strong { font-size: 2vw; line-height: 1.15; }\n.initiative-display .initiative-next strong { font-size: 1.8vw; }\n.initiative-display .initiative-round { display: grid; justify-items: center; font-size: 1.67vw; line-height: 1.05; }\n.initiative-display .initiative-round strong { color: #fff; font-variant-numeric: tabular-nums; }\n@media (max-width: 360px) {\n  .initiative-phone .initiative-pair { gap: 10px; }\n  .initiative-phone .initiative-person { gap: 7px; }\n  .initiative-phone .avatar { width: 27px; }\n  .initiative-queue li { gap: 7px; }\n}\n.preview .move-risk,\n.move-pending div > span,\n.move-decision h3 {\n  display: flex; align-items: center; gap: 6px; color: var(--gold);\n}\n.preview .move-risk { width: 100%; font-weight: 600; }\n.move-risk svg { width: 16px; height: 16px; }\n.phone .preview:has(.move-risk), .move-pending { border-color: #86663b; background: #29251c; }\n.phone .preview:has(.move-risk) > div:first-child {\n  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;\n  width: 100%; gap: 4px 8px;\n}\n.phone .preview:has(.move-risk) strong { font-size: 16px; }\n.move-pending {\n  display: grid; gap: 8px; border: 1px solid #86663b; border-radius: 12px; padding: 10px;\n}\n.move-pending div { display: grid; grid-template-columns: 1fr auto; gap: 5px; align-items: center; }\n.move-pending div > span { grid-column: 1 / -1; font-weight: 600; }\n.move-pending strong { font-variant-numeric: tabular-nums; }\n.move-pending small { font-size: 12px; }\n\n.move-decision { display: flex; flex: 1; flex-direction: column; gap: 10px; min-height: 320px; }\n.move-decision p { font-size: 14px; }\n.move-route { display: flex; flex-wrap: wrap; gap: 3px 10px; justify-content: space-between; margin-top: 10px; }\n.move-route span, .move-exits strong { overflow-wrap: anywhere; }\n.move-route strong, .move-exits small { font-variant-numeric: tabular-nums; }\n.move-route strong { color: #a0ebd2; }\n.move-exits { flex: 1; overflow: auto; min-height: 74px; }\n.move-exits label {\n  cursor: pointer; padding: 10px; margin-bottom: 6px; color: inherit;\n  background: #131c1d; border: 1px solid var(--edge); border-radius: 10px;\n}\n.move-exits label:hover { border-color: #778280; }\n.move-exits label:has(:checked) { border-color: var(--gold); background: #302d24; }\n.move-exits label:has(:disabled) { cursor: default; color: var(--muted); }\n.move-exits label > span:nth-child(2) { display: grid; min-width: 0; gap: 2px; }\n.move-exits .avatar { width: 36px; font-size: 18px; }\n.move-exits small { font-size: 13px; }\n.move-exits input { margin-left: auto; flex-shrink: 0; }\n@media (max-width: 1120px) {\n  .workspace .preview .actions { flex-wrap: wrap; gap: 6px; justify-content: flex-end; }\n  .workspace .preview .actions button { font-size: 13px; padding-inline: 7px; gap: 6px; }\n}\n.area-toolbar { display: flex; align-items: center; gap: 2px; }\n.area-toolbar button { padding-inline: 11px; gap: 7px; white-space: nowrap; }\n.area-toolbar:has(.icon) button:first-child { color: #ffd0ad; border-color: #8f6152; }\n.area-toolbar button[aria-pressed=true], .area-shapes button[aria-pressed=true] {\n  background: #393327; color: var(--gold); border-color: var(--gold);\n}\n.area-editor { gap: 14px; }\n.area-editor p, .area-editor small { font-size: 13px; line-height: 1.45; }\n.area-editor .area-private {\n  display: flex; align-items: center; gap: 7px; color: var(--gold); margin-top: -7px;\n}\n.area-private svg { width: 16px; height: 16px; }\n.area-shapes, .area-fields { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }\n.area-shapes { gap: 4px; }\n.area-shapes button { flex-direction: column; gap: 5px; padding: 9px 0; font-size: 12px; }\n.area-shapes svg { width: 22px; height: 22px; }\n.area-origin { display: grid; grid-template-columns: 1.2fr 1fr 1fr; align-items: end; gap: 8px; }\n.area-origin strong { align-self: center; font-size: 14px; }\n.area-editor label { min-width: 0; font-size: 13px; white-space: nowrap; }\n.area-editor input { min-height: 38px; padding: 6px 9px; }\n.area-editor input[aria-invalid=true] { border-color: #ff957a; }\n.area-count { padding-top: 13px; border-top: 1px solid var(--edge); }\n.area-count b { margin-left: 4px; }\n.area-targets { flex: 1; overflow-y: auto; min-height: 60px; overscroll-behavior: contain; }\n.area-targets > div { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--edge); }\n.area-targets span { flex: 1; overflow-wrap: anywhere; }\n.area-targets small:first-child { min-width: 28px; color: #ffc5a7; }\n.area-targets small:last-child { display: flex; align-items: center; gap: 5px; }\n.area-targets svg { width: 15px; height: 15px; }\n.area-editor .actions button { padding-inline: 10px; }\n.area-editor .primary { flex: 1; }\n.area-layer, .area-aim { position: absolute; inset: 0; width: 100%; height: 100%; }\n.area-layer { overflow: hidden; pointer-events: none; }\n.area-cell { fill: #ff693e62; stroke: #ffd5ae9e; stroke-width: .022; }\n.area-aim { z-index: 6; touch-action: none; cursor: crosshair; }\n.area-hit::after {\n  content: ''; position: absolute; top: 4%; left: 4%; width: 20%; aspect-ratio: 1;\n  pointer-events: none; background: #ff7145; border: max(1px, 2.4cqw) solid #fff4e0;\n  box-shadow: 0 0 0 max(1px, 1.92cqw) #371918; transform: rotate(45deg);\n}\n@media (max-height: 800px) {\n  .panel.area-editor { gap: 11px; padding-block: 15px; }\n}\n.scene .fog-open { padding-inline: 10px; min-width: 42px; gap: 7px; }\n.scene .fog-open[aria-pressed=true], .fog-editor button[aria-pressed=true] {\n  background: #393327; color: var(--gold); border-color: var(--gold);\n}\n.fog-layer, .fog-aim { position: absolute; inset: 0; width: 100%; height: 100%; }\n.fog-layer { pointer-events: none; overflow: hidden; }\n/* Shade the GM's tokens too. Public views contain only visible tokens and keep their labels legible. */\n.fog-layer.master { z-index: 5; }\n.fog-aim { z-index: 6; cursor: crosshair; touch-action: none; }\n.fog-editor p, .fog-editor small { font-size: 13px; line-height: 1.45; }\n.fog-editor .fog-note { display: flex; align-items: center; color: var(--gold); gap: 7px; margin-top: -7px; }\n.fog-note svg { width: 16px; height: 16px; }\n.fog-options { display: grid; gap: 12px; }\n.fog-options[inert] { opacity: .6; }\n.fog-row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }\n.fog-row button { padding-inline: 5px; gap: 7px; }\n.fog-tools { grid-template-columns: 1fr 1.45fr 1fr; }\n.fog-tools button { flex-direction: column; padding-inline: 2px; gap: 5px; font-size: 12px; }\n.fog-tools svg { width: 22px; height: 22px; }\n.fog-width { display: flex; align-items: center; gap: 6px; }\n.fog-width small { flex: 1; }\n.fog-width button { width: 42px; min-height: 36px; padding: 5px; }\n.fog-editor .fog-count { padding-top: 14px; border-top: 1px solid var(--edge); }\n.fog-editor .fog-warning { color: #ffcc9f; overflow-wrap: anywhere; }\n.fog-editor .actions { margin-top: auto; }\n.fog-editor .primary { flex: 1; }\n@media (max-width: 1440px) {\n  .fog-open span { display: none; }\n}\n@media (max-height: 800px) {\n  .panel.fog-editor { gap: 11px; padding-block: 15px; }\n  .fog-options { gap: 9px; }\n}\n.scene .mark-open { min-width: 42px; padding-inline: 10px; gap: 7px; }\n.scene .mark-open[aria-pressed=true], .mark-kinds button[aria-pressed=true] {\n  background: #393327; color: var(--gold); border-color: var(--gold);\n}\n.mark-editor p, .mark-editor small, .mark-editor label { font-size: 13px; line-height: 1.45; }\n.mark-editor textarea { resize: vertical; }\n.mark-editor input[aria-invalid=true] { border-color: #ffac98; }\n.mark-editor .check { cursor: pointer; gap: 6px; }\n.mark-kinds { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }\n.mark-kinds button { font-size: 12px; gap: 5px; flex-direction: column; padding-inline: 0; }\n.mark-kinds svg { width: 22px; height: 22px; }\n.mark-editor .mark-info { display: flex; gap: 8px; color: var(--gold); align-items: center; }\n.mark-list { flex: 1; overflow-y: auto; min-height: 80px; padding: 4px; margin: -4px; }\n.mark-list button { width: 100%; padding: 12px; margin-bottom: 6px; }\n.mark-list span { flex: 1; text-align: left; overflow-wrap: anywhere; }\n.mark-list svg:last-child { color: var(--muted); width: 16px; }\n.mark-editor .mark-submit { margin-top: auto; }\n.mark-editor .primary { flex: 1; }\n\n.map-mark, .mark-aim > span {\n  position: absolute; width: calc(100% / var(--cols)); height: calc(100% / var(--rows));\n  display: grid; place-items: center; container-type: inline-size; pointer-events: none;\n}\n.map-mark { z-index: 1; grid-template: 100% / 100%; color: #89f1d3; }\n.workspace .map-mark { z-index: 5; }\n.map-mark.secret { color: #ffd48e; }\n.map-mark.draft { box-shadow: inset 0 0 0 2px currentColor; background: #eed09222; }\n.map-mark svg {\n  width: 54%; height: 54%; padding: 6%; margin-bottom: 18%; background: #112023;\n  border: 1px solid currentColor; border-radius: 50%; box-shadow: 0 2px 4px #0009;\n}\n.map-mark.secret svg { border-style: dashed; }\n.map-mark.occupied svg { place-self: start end; width: 40%; height: 40%; padding: 3%; }\n.map-mark span {\n  position: absolute; bottom: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;\n  background: #10191ef5; padding: .12em .4em; border-radius: 4px;\n  font: 600 clamp(10px, 22cqw, 24px)/1.2 system-ui, sans-serif; max-width: min(290cqw, 220px);\n}\n.map-mark.occupied span { bottom: 100%; }\n.map-mark.occupied.top-row span { bottom: auto; top: 100%; }\n.board .mark-aim, .board .mark-aim:hover {\n  position: absolute; inset: 0; min-height: 0; padding: 0; border: 0; border-radius: 0;\n  z-index: 6; cursor: crosshair; background: transparent; touch-action: manipulation;\n}\n.mark-aim > span { visibility: hidden; }\n.mark-aim:focus-visible > span {\n  visibility: visible; background: #0c191bd9; box-shadow: inset 0 0 0 2px var(--gold); color: var(--gold);\n}\n@media (max-width: 1440px) {\n  .mark-open span { display: none; }\n}\n@media (max-height: 800px) {\n  .panel.mark-editor { gap: 11px; padding-block: 15px; }\n}\n.tile-layer { position: absolute; inset: 0; overflow: clip; pointer-events: none; }\n.tile-layer img { position: absolute; display: block; }\n.scene .ruler-open { min-width: 42px; padding-inline: 10px; gap: 7px; }\n.ruler-open[aria-pressed=true] { background: #393327; color: var(--gold); border-color: var(--gold); }\n.phone footer .ruler-open { min-width: 48px; min-height: 48px; margin-left: auto; padding-inline: 7px; gap: 5px; }\n@media (max-width: 1440px) { .scene .ruler-open span { display: none; } }\n@media (max-width: 410px) { .phone .ruler-open span { display: none; } }\n.ruler-panel { display: flex; gap: 6px; align-items: center; }\n.ruler-panel [role=status] { display: flex; flex: 1; flex-wrap: wrap; gap: 2px 12px; align-items: baseline; }\n.ruler-panel strong { white-space: nowrap; color: var(--gold); font-variant-numeric: tabular-nums; }\n.ruler-panel button { padding-inline: 10px; gap: 6px; }\n.phone .ruler-panel { display: grid; grid-template-columns: 48px 48px minmax(0, 1fr) 48px; }\n.phone .ruler-panel button { min-height: 48px; padding: 4px; }\n.phone .ruler-panel [role=status] { grid-column: 1 / -1; }\n.phone .ruler-panel small { flex: 1; }\n@media (max-width: 400px) { .phone .ruler-panel .primary svg { display: none; } }\n\n.board { -webkit-touch-callout: none; }\n.workspace .board.measuring .piece { cursor: crosshair; }\n.signal-layer { position: absolute; z-index: 6; inset: 0; overflow: hidden; pointer-events: none; }\n.signal-layer svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke-linejoin: round; }\n.signal-layer polyline { vector-effect: non-scaling-stroke; stroke-width: clamp(4px, 14.5cqw / var(--cols), 15px); }\n.signal-layer polyline:last-of-type { stroke-width: clamp(2px, 7.8cqw / var(--cols), 8px); }\n.signal-layer.draft polyline:last-of-type { stroke-dasharray: 10px 4px; }\n.signal-ring, .signal-ring.pulse::after {\n  position: absolute; border: 3px solid; border-radius: 50%;\n  box-shadow: 0 0 0 2px #10191e, inset 0 0 0 1px #10191e, 0 0 12px currentColor;\n}\n.signal-ring { width: max(14px, 90% / var(--cols)); aspect-ratio: 1; transform: translate(-50%, -50%); }\n.signal-ring.pulse::after { content: ''; inset: -3px; animation: signal-pulse 1.1s ease-out infinite; }\n@keyframes signal-pulse { to { transform: scale(2.1); opacity: 0; } }\n@media (prefers-reduced-motion: reduce) { .signal-ring.pulse::after { animation: none; transform: scale(1.4); } }\n.signal-label {\n  position: absolute; margin-block: calc(55cqw / var(--cols)); padding: .18em .55em;\n  color: inherit; background: #10191ef5; border: 1px solid; border-radius: .5em;\n  font: 650 clamp(12px, 1.8cqw, 32px)/1.2 system-ui, sans-serif;\n  white-space: nowrap; text-overflow: ellipsis; overflow: hidden;\n}\n.scene .terrain-open { min-width: 42px; padding-inline: 10px; gap: 7px; }\n.scene .terrain-open[aria-pressed=true], .terrain-editor button[aria-pressed=true] {\n  background: #393327; color: var(--gold); border-color: var(--gold);\n}\n@container (max-width: 1150px) {\n  .terrain-open span { display: none; }\n}\n\n.terrain-editor > * { flex-shrink: 0; }\n.terrain-editor [inert] { opacity: .6; }\n.terrain-editor p, .terrain-editor small, .terrain-editor label { font-size: 13px; line-height: 1.45; }\n.terrain-editor .check { gap: 6px; cursor: pointer; min-height: 30px; }\n.terrain-editor button { padding-inline: 8px; gap: 6px; }\n.terrain-tools, .terrain-row { display: grid; gap: 6px; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }\n.terrain-tools { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); }\n.terrain-tools button { flex-direction: column; font-size: 12px; gap: 4px; padding: 8px 2px; }\n.terrain-tools svg { width: 22px; height: 22px; }\n.terrain-fields, .terrain-rules, .terrain-end { display: grid; gap: 9px; }\n.terrain-editor .actions { justify-content: space-between; gap: 6px; }\n.terrain-editor .actions button:last-child { margin-left: auto; }\n.terrain-editor .actions .primary { flex: 1; }\n.terrain-editor .terrain-pick, .terrain-radius { display: flex; gap: 6px; align-items: center; }\n.terrain-pick small, .terrain-radius small { flex: 1; }\n.terrain-pick small { text-align: center; font-variant-numeric: tabular-nums; }\n.terrain-pick strong { display: block; color: var(--gold); }\n.terrain-radius button { min-width: 42px; }\n.terrain-rules { border-top: 1px solid var(--edge); padding-top: 12px; }\n.terrain-rules select {\n  color-scheme: dark; background: #222e2f; border: 1px solid #3d4a4b; color: #fff;\n  font: 14px system-ui, sans-serif; border-radius: 9px; padding: 8px; min-height: 42px;\n}\n.terrain-end { margin-top: auto; }\n.terrain-end .plain { font-size: 13px; padding-inline: 3px; }\n.terrain-end .actions .plain { color: var(--muted); }\n@media (max-height: 800px) {\n  .panel.terrain-editor { gap: 11px; padding-block: 15px; }\n  .terrain-rules, .terrain-end, .terrain-fields { gap: 6px; }\n  .terrain-tools button { padding-block: 6px; }\n}\n\n.board .terrain-layer, .board .terrain-aim {\n  position: absolute; inset: 0; width: 100%; height: 100%;\n  pointer-events: none; overflow: hidden;\n}\n.terrain-layer.editing { z-index: 6; }\n.board .terrain-aim, .board .terrain-aim:hover {\n  z-index: 7; cursor: crosshair; min-height: 0; margin: 0; padding: 0;\n  border: 0; border-radius: 0; background: transparent; touch-action: none; pointer-events: auto;\n}\n.terrain-aim[aria-disabled=true] { cursor: default; }\n/* Keep lines thin on a dense phone overview. Wide windows have two rails,\n   closed doors have jambs and a solid span, open doors have a dashed span. */\n.terrain-ink { --ink: clamp(.7px, 7cqw / var(--cols), 3.5px); fill: none; }\n.terrain-ink path, .terrain-line, .terrain-glow, .terrain-point { vector-effect: non-scaling-stroke; }\n.terrain-ink .edge { stroke: #13191b; stroke-width: calc(1.8 * var(--ink)); }\n.terrain-ink .stone { stroke: #ffe9cd; stroke-width: var(--ink); }\n.terrain-ink .stone, .terrain-ink .edge:not(.gap) { stroke-linecap: round; }\n.terrain-ink .frame { stroke: #13191b; stroke-width: calc(2.8 * var(--ink)); }\n.terrain-ink .glass { stroke: #8eeaff; stroke-width: calc(2 * var(--ink)); }\n.terrain-ink .pane { stroke: #13313e; stroke-width: calc(.8 * var(--ink)); }\n.terrain-ink .closed { stroke: #ffac51; stroke-width: calc(2 * var(--ink)); }\n.terrain-ink .post { stroke: #ffd188; stroke-width: var(--ink); }\n.terrain-ink .open { stroke: #79ffca; stroke-width: var(--ink); }\n.terrain-ink .gap { stroke-dasharray: calc(1.5 * var(--ink)) calc(1.2 * var(--ink)); }\n.terrain-glow { stroke: #73f5c593; stroke-width: 15px; stroke-linecap: round; }\n.terrain-line, .terrain-point { stroke: #fff5ad; stroke-width: 2px; fill: none; }\n.terrain-line { filter: drop-shadow(0 1px 1px #142421); }\n.terrain-line.extending { stroke-dasharray: 5 4; }\n.terrain-point { fill: #0f2a29; }\n.route-preview .waypoint-add { font-variant-numeric: tabular-nums; }\n.workspace .route-preview .actions { flex-wrap: wrap; gap: 6px; justify-content: flex-end; }\n.workspace .route-preview .actions button { padding-inline: 9px; gap: 6px; }\n.workspace .route-preview > div:first-child { flex-shrink: 0; }\n\n.phone .preview.route-preview { gap: 6px; padding: 8px; }\n.phone .preview.route-preview > div:first-child {\n  display: flex; align-items: baseline; justify-content: space-between;\n  width: 100%; flex-wrap: wrap; gap: 2px 6px; line-height: 1.25;\n}\n.phone .preview.route-preview strong { font-size: 15px; }\n.phone .route-preview small { width: 100%; }\n.phone .route-preview.overrun { background: var(--warn-bg, #29251c); border-color: var(--warn, #86663b); }\n.phone .route-preview.overrun span { color: var(--warn, var(--gold)); }\n.phone .route-preview .actions { width: 100%; gap: 6px; }\n.phone .route-preview .actions button { min-width: 48px; min-height: 48px; padding: 4px; gap: 4px; }\n.phone .route-preview .waypoint-add { flex-direction: column; gap: 1px; line-height: 1.15; font-size: 12px; }\n.phone .route-preview .actions .primary { line-height: 1.2; text-wrap: balance; }\n.phone .route-preview .actions .icon:last-child { margin-left: auto; }\n\n/* The sheet keeps reactions and tab navigation pinned below the board. */\n:host .route-preview { scroll-margin-bottom: calc(116px + env(safe-area-inset-bottom)); }\n\n@media (max-width: 410px) {\n  .phone .route-preview .actions .primary { font-size: 13px; }\n  .phone .route-preview .actions .primary svg { display: none; }\n  .phone .preview.route-preview :is(span, small) { font-size: 13px; }\n}\n\n/* On short phones keep the route and confirmation together with the board. */\n@media (max-height: 700px) {\n  .phone:has(.route-preview) .turn-controls { order: 1; }\n  .phone:has(.route-preview):has(.turn-controls) { gap: 5px; padding-block: 6px; }\n}\n/* Keep the existing board palette and inherit the sheet's light/dark controls. */\n:host {\n  display: block;\n  min-width: 0;\n  max-width: 100%;\n  --muted: var(--text-2);\n  --gold: var(--accent-text);\n  --edge: var(--border);\n  --panel: var(--surface-2);\n  color: var(--text);\n  accent-color: var(--accent);\n}\n.phone { width: 100%; padding: 0; gap: 8px; }\n.phone > * { min-width: 0; }\n.phone p { font-size: 14px; overflow-wrap: anywhere; }\n.phone button, .phone input, .phone .preview .icon { background: var(--surface); border-color: var(--border); color: var(--text); }\n.phone button { padding-inline: 8px; overflow-wrap: anywhere; }\n.phone button:hover:enabled { background: var(--surface-2); }\n.phone button[aria-pressed=true] { background: var(--accent-bg); border-color: var(--accent); color: var(--accent-text); }\n.phone button.primary, .phone button.primary:hover { background: var(--accent); border-color: var(--accent); color: var(--surface); }\n.phone .plain { background: transparent; border-color: transparent; color: var(--accent-text); }\n.phone :focus-visible { outline-color: var(--accent); }\n.phone .turn, .phone .turn strong { color: var(--text); }\n.phone .initiative-phone header { justify-content: space-between; }\n.phone .initiative-phone header .initiative-your-turn, .phone .meter strong, .phone .preview span { color: var(--good); }\n.phone .meter { margin: 0; gap: 4px; }\n.phone .track { background: var(--surface-2); }\n.phone .track i { background: var(--good); }\n.phone .track .planned { background: var(--accent); }\n.phone .track .short { background: var(--bad); }\n.phone .preview { padding: 10px; gap: 8px; border-color: var(--border); }\n.phone .preview > div { min-width: 0; }\n.phone .move-pending, .phone .preview:has(.move-risk) { background: var(--warn-bg); border-color: var(--warn); }\n.phone .move-pending div { grid-template-columns: auto; }\n.phone .move-pending div > span, .phone .preview .move-risk { color: var(--warn); }\n.phone .preview.refused { background: var(--bad-bg); border-color: var(--bad); }\n.phone .preview.refused span, .phone .defeated-note, .phone [role=alert] { color: var(--bad); }\n\n/* The sheet itself scrolls vertically. Allow page scrolling at map edges. */\n.phone .scroller, .phone:has(.initiative-phone) .scroller {\n  max-width: 100%;\n  max-height: min(38dvh, 432px);\n  overscroll-behavior: auto;\n  touch-action: pan-x pan-y pinch-zoom;\n}\n.phone .board { --gold: #f0c57c; color: #f4efdf; }\n.phone .scroller.pan { cursor: grab; }\n.phone .scroller.pan .area-aim { pointer-events: none; }\n.phone footer { margin-block: -6px; gap: 6px; }\n.phone footer button { gap: 4px; padding: 5px; }\n.modes { display: grid; grid-template-columns: auto 1fr; gap: 6px; }\n.targets { display: flex; gap: 6px; flex-wrap: wrap; max-height: 166px; overflow: auto; padding: 4px; }\n.targets button { flex: auto; min-width: 0; font-size: 13px; }\n.aim-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; font-size: 14px; }\n.aim-controls label { flex: 1; min-width: 96px; }\n.aim-controls input { padding: 4px; }\n" }), /* @__PURE__ */ jsx("section", {
+			className: "phone",
+			"aria-label": spell ? "Цели заклинания" : "Карта и очередь",
+			children
+		})] }), root)
+	});
+}
+function MapBoard({ me, hint, onArrow, ...board }) {
+	const { view, placement } = board;
+	const [zoom, setZoom] = useState(true);
+	const [pan, setPan] = useState(false);
+	const title = view.locationName ?? (view.map || view.art ? ru.custom : ru.scene);
+	useEffect(() => {
+		setPan(false);
+	}, [placement?.preview?.kind]);
+	function navigate(event) {
+		if (!onArrow || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+		const dx = Number(event.key === "ArrowRight") - Number(event.key === "ArrowLeft");
+		const dy = Number(event.key === "ArrowDown") - Number(event.key === "ArrowUp");
+		if (!dx && !dy) return;
+		event.preventDefault();
+		const cell = onArrow(dx, dy);
+		if (!zoom) return;
+		const scroller = event.currentTarget;
+		const map = scroller.querySelector(".board").getBoundingClientRect();
+		const frame = scroller.getBoundingClientRect();
+		const { cols, rows } = view.grid ?? defaultGrid;
+		const delta = placement ? 0 : .5;
+		function reveal(p, span, size) {
+			return Math.min(0, p - span / 2) + Math.max(0, p + span / 2 - size);
+		}
+		scroller.scrollBy(reveal(map.left - frame.left + (cell.x + delta) * map.width / cols, map.width / cols, scroller.clientWidth), reveal(map.top - frame.top + (cell.y + delta) * map.height / rows, map.height / rows, scroller.clientHeight));
+	}
+	return /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx("div", {
+		className: "scroller" + (pan && zoom && placement ? " pan" : ""),
+		role: "group",
+		tabIndex: 0,
+		"aria-label": title + " · " + coord(me) + ". " + hint,
+		onKeyDown: navigate,
+		children: /* @__PURE__ */ jsx(Board, {
+			...board,
+			zoom
+		})
+	}), /* @__PURE__ */ jsxs("footer", { children: [
+		/* @__PURE__ */ jsxs("span", { children: [
+			/* @__PURE__ */ jsx("span", {
+				className: "phone-location",
+				children: board.selected === me.id ? "Ваша клетка" : title
+			}),
+			" · ",
+			coord(me)
+		] }),
+		board.signals?.controls,
+		placement && zoom && /* @__PURE__ */ jsx("button", {
+			type: "button",
+			title: "Сдвигать карту, сохраняя область",
+			"aria-pressed": pan,
+			onClick: () => setPan(!pan),
+			children: "Сдвиг"
+		}),
+		/* @__PURE__ */ jsxs("button", {
+			type: "button",
+			className: "plain",
+			onClick: () => {
+				setZoom(!zoom);
+				setPan(false);
+			},
+			children: [zoom ? /* @__PURE__ */ jsx(Minimize, {}) : /* @__PURE__ */ jsx(Maximize, {}), zoom ? ru.overview : ru.closer]
+		})
+	] })] });
+}
+function offset(from, dx, dy, view, crossing = false) {
+	const { cols, rows } = view.grid ?? defaultGrid;
+	const edge = crossing ? 0 : 1;
+	return {
+		x: Math.max(0, Math.min(cols - edge, from.x + dx)),
+		y: Math.max(0, Math.min(rows - edge, from.y + dy))
+	};
+}
+function Movement({ view, images, disabled, send, me }) {
+	const [at, place] = useState();
+	const [waypoints, setWaypoints] = useState([]);
+	function cancelPlan() {
+		place(void 0);
+		setWaypoints([]);
+	}
+	const pending = view.pendingMove;
+	const allowed = !me.defeated && (!view.initiative || view.turn === me.id);
+	const signals = useSignals(view, send, disabled);
+	const canChoose = allowed && !disabled && !pending && !signals.active;
+	useEffect(cancelPlan, [
+		me.x,
+		me.y,
+		view.turn,
+		me.defeated,
+		pending?.request,
+		view.art?.id
+	]);
+	const destination = pending?.at ?? at;
+	const plan = useMemo(() => allowed ? planMove(view.tokens, me, view.turn, destination, false, view.grid, view.fog, {
+		ground: view.ground,
+		strictness: view.strictness,
+		alternating: view.alternating,
+		waypoints: pending ? pending.waypoints : waypoints
+	}) : void 0, [
+		allowed,
+		view.tokens,
+		me,
+		view.turn,
+		destination,
+		view.grid,
+		view.fog,
+		view.ground,
+		view.strictness,
+		view.alternating,
+		pending,
+		waypoints
+	]);
+	function select(cell) {
+		place(sameCell(cell, me) && !waypoints.length ? void 0 : cell);
+		return cell;
+	}
+	return /* @__PURE__ */ jsxs(Fragment, { children: [
+		view.turn && view.initiative ? /* @__PURE__ */ jsx(PhoneInitiative, {
+			view,
+			send,
+			images,
+			disabled: disabled || !!pending
+		}) : /* @__PURE__ */ jsxs("div", {
+			className: "turn",
+			children: [/* @__PURE__ */ jsx(Swords, {}), view.initiative ? "Ход мастера" : ru.free]
+		}),
+		/* @__PURE__ */ jsx(MapBoard, {
+			view,
+			images,
+			me,
+			signals: signals.board,
+			plan: signals.active ? void 0 : plan,
+			selected: me.id,
+			at: allowed && !signals.active ? destination : void 0,
+			target: canChoose ? select : void 0,
+			hint: canChoose ? "Выберите клетку касанием или стрелками." : "",
+			onArrow: canChoose ? (dx, dy) => select(offset(at ?? me, dx, dy, view)) : void 0
+		}),
+		plan?.mine && !signals.active && /* @__PURE__ */ jsx(Meter, {
+			actor: me,
+			plan
+		}),
+		signals.active ? signals.panel : pending ? /* @__PURE__ */ jsx(PendingMove, {
+			actor: me,
+			pending,
+			send,
+			disabled
+		}) : me.defeated ? /* @__PURE__ */ jsx("p", {
+			className: "defeated-note",
+			children: "Вы повержены. Мастер может вернуть вас в бой."
+		}) : !plan ? /* @__PURE__ */ jsx("p", { children: ru.waiting }) : at && (!sameCell(at, me) || waypoints.length > 0) ? /* @__PURE__ */ jsx(MovePreview, {
+			actor: me,
+			view,
+			plan,
+			at,
+			send,
+			disabled,
+			setWaypoints,
+			cancel: cancelPlan
+		}) : /* @__PURE__ */ jsxs("p", { children: [
+			ru.phoneHint,
+			" ",
+			plan.mine ? ru.reach : ru.freeHint
+		] })
+	] });
+}
+function TableMap(props) {
+	const { view, error } = props;
+	const me = view.tokens.find((token) => token.id === view.self);
+	return /* @__PURE__ */ jsxs(MapContainer, { children: [view.paused || !me?.movement ? /* @__PURE__ */ jsx("p", {
+		role: "status",
+		children: ru.paused
+	}) : /* @__PURE__ */ jsx(Movement, {
+		...props,
+		me
+	}, view.locationId + ":" + me.id), error && /* @__PURE__ */ jsx("p", {
+		role: "alert",
+		children: error
+	})] });
+}
+var shapeNames = {
+	sphere: "Сфера",
+	cylinder: "Цилиндр",
+	cube: "Куб",
+	line: "Линия",
+	cone: "Конус"
+};
+/** The spell card owns this draft. No network commands, even while dragging. */
+function SpellMap({ view, images, disabled, aoe, value, onChange }) {
+	const me = view.tokens.find((token) => token.id === view.self);
+	const { area: template, targets } = value;
+	const tokens = useMemo(() => view.tokens.filter((token) => !token.hidden), [view.tokens]);
+	const visible = targets.filter((id) => tokens.some((token) => token.id === id));
+	const grid = view.grid ?? defaultGrid;
+	const cells = useMemo(() => template ? areaCells(template, grid) : [], [template, grid]);
+	if (view.paused || !me) return /* @__PURE__ */ jsx("p", {
+		role: "status",
+		children: ru.paused
+	});
+	const preset = aoe && area.safeParse({
+		kind: aoe.type,
+		size: aoe.size,
+		width: 5,
+		angle: 0,
+		origin: {
+			x: me.x,
+			y: me.y
+		}
+	}).data;
+	const directed = template && template.kind !== "sphere" && template.kind !== "cylinder";
+	function aim(fields) {
+		if (template && !disabled) onChange({
+			targets: [],
+			area: {
+				...template,
+				...fields
+			}
+		});
+	}
+	const placement = template && {
+		grid,
+		preview: template,
+		cells,
+		directed: !!directed,
+		change: ({ x, y, angle }) => {
+			if (x != null && y != null) aim({ origin: {
+				x: Number(x),
+				y: Number(y)
+			} });
+			else if (angle != null) aim({ angle: Number(angle) });
+		}
+	};
+	const covered = new Set(cells.map(coord));
+	const hits = tokens.filter((token) => covered.has(coord(token)));
+	function toggle(id) {
+		if (!disabled) onChange({ targets: targets.includes(id) ? targets.filter((other) => other !== id) : [...targets, id] });
+	}
+	function select(cell) {
+		const token = tokens.find((t) => sameCell(t, cell));
+		if (token) toggle(token.id);
+	}
+	const hint = !template ? "Выберите цели на карте или в списке." : "Укажите пересечение линий сетки касанием или стрелками." + (directed ? " Потяните, чтобы задать направление." : "");
+	return /* @__PURE__ */ jsxs(MapContainer, {
+		spell: true,
+		children: [
+			preset && /* @__PURE__ */ jsxs("div", {
+				className: "modes",
+				role: "group",
+				"aria-label": "Выбор целей",
+				children: [/* @__PURE__ */ jsx("button", {
+					type: "button",
+					disabled,
+					"aria-pressed": !template,
+					onClick: () => template && onChange({ targets: [] }),
+					children: "Цели"
+				}), /* @__PURE__ */ jsxs("button", {
+					type: "button",
+					disabled,
+					"aria-pressed": !!template,
+					onClick: () => !template && onChange({
+						targets: [],
+						area: preset
+					}),
+					children: [
+						shapeNames[preset.kind],
+						" · ",
+						preset.size,
+						" фт"
+					]
+				})]
+			}),
+			/* @__PURE__ */ jsx("p", { children: aoe && !preset ? "Для этой области нет шаблона. Укажите цели вручную." : hint }),
+			!!visible.length && /* @__PURE__ */ jsx("style", { children: visible.map((id) => ".piece[data-id=\"" + CSS.escape(id) + "\"]").join(",") + "{box-shadow:inset 0 0 0 3px #ffe7a0;background:#fdd06855}" }),
+			/* @__PURE__ */ jsx(MapBoard, {
+				view: {
+					...view,
+					tokens,
+					area: void 0
+				},
+				images,
+				me,
+				placement,
+				hint,
+				target: !disabled && !template ? select : void 0,
+				onArrow: !disabled && template ? (dx, dy) => {
+					const origin = offset(template.origin, dx, dy, view, true);
+					aim({ origin });
+					return origin;
+				} : void 0
+			}),
+			template ? /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsxs("div", {
+				className: "aim-controls",
+				children: [
+					/* @__PURE__ */ jsxs("span", {
+						"aria-live": "polite",
+						children: [
+							"X ",
+							template.origin.x,
+							" · Y ",
+							template.origin.y
+						]
+					}),
+					directed && /* @__PURE__ */ jsxs("label", { children: [
+						"Угол ",
+						template.angle,
+						"°",
+						/* @__PURE__ */ jsx("input", {
+							type: "range",
+							min: "0",
+							max: "359",
+							value: template.angle,
+							disabled,
+							onChange: (e) => aim({ angle: e.target.valueAsNumber })
+						})
+					] }),
+					template.kind === "line" && /* @__PURE__ */ jsxs("label", { children: ["Ширина, фт", /* @__PURE__ */ jsx("input", {
+						type: "number",
+						min: "1",
+						max: "999",
+						required: true,
+						defaultValue: template.width,
+						disabled,
+						onChange: (e) => {
+							if (e.target.validity.valid) aim({ width: e.target.valueAsNumber });
+						},
+						onBlur: (e) => {
+							e.target.value = String(template.width);
+						}
+					})] })
+				]
+			}), /* @__PURE__ */ jsx("p", {
+				role: "status",
+				children: hits.length ? "В области · " + hits.map((t) => t.name).join(", ") : "В области никого нет"
+			})] }) : /* @__PURE__ */ jsxs(Fragment, { children: [visible.length !== targets.length && /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx("p", {
+				role: "alert",
+				children: "Часть выбранных целей больше не видна. Проверьте выбор перед применением."
+			}), /* @__PURE__ */ jsx("button", {
+				type: "button",
+				disabled,
+				onClick: () => onChange({ targets: visible }),
+				children: "Убрать недоступные цели"
+			})] }), /* @__PURE__ */ jsx("div", {
+				className: "targets",
+				role: "group",
+				"aria-label": "Видимые участники",
+				children: tokens.map((token) => /* @__PURE__ */ jsxs("button", {
+					type: "button",
+					"aria-pressed": visible.includes(token.id),
+					disabled,
+					onClick: () => toggle(token.id),
+					children: [
+						token.name,
+						" · ",
+						coord(token)
+					]
+				}, token.id))
+			})] })
+		]
+	});
+}
+// spikes/sheet/operation.ts
+/** UUID v4 for table operations, also on LAN HTTP where randomUUID is unavailable. */
+function operationId() {
+	const bytes = crypto.getRandomValues(/* @__PURE__ */ new Uint8Array(16));
+	bytes[6] = bytes[6] & 15 | 64;
+	bytes[8] = bytes[8] & 63 | 128;
+	const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+	return [
+		hex.slice(0, 8),
+		hex.slice(8, 12),
+		hex.slice(12, 16),
+		hex.slice(16, 20),
+		hex.slice(20)
+	].join("-");
+}
+// spikes/sheet/Spell.tsx
+function cost({ access, result, source, sheet }) {
+	const level = result.slot + " ур.";
+	if (access.resourceId) return (sheet.resources.find((row) => row.id === access.resourceId)?.unlimited ? "Без ограничений" : "Особое использование") + " · " + level;
+	if (!result.spell.level) return "Заговор · без ячейки";
+	switch (source?.kind) {
+		case "spellcasting": return "Ячейка " + level;
+		case "pact": return "Ячейка договора " + level;
+		case "mastery": return "Мастерство · без ячейки";
+		case "signature": return "Фирменное · одно использование без ячейки";
+		default: return "Выберите источник";
+	}
+}
+function Spell(props) {
+	const { view, send, error, disabled, images } = useSession();
+	const { c, access, result, source } = props;
+	const [sent, setSent] = useState();
+	const profile = view?.sheet;
+	const me = view?.tokens.find((token) => token.id === view.self && token.kind === "hero");
+	const slotRevision = me?.slots?.revision;
+	if (!view?.locationId || view.paused || !me || !profile || profile.characterId !== c.id || slotRevision === void 0) return /* @__PURE__ */ jsx("div", {
+		className: "warn-box table-spell",
+		role: "status",
+		children: error || (view?.paused ? ru.paused : "Дождитесь подтверждения героя и его ресурсов за столом.")
+	});
+	if (sent && profile.operation === sent) return /* @__PURE__ */ jsx("div", {
+		className: "info-box table-spell",
+		role: "status",
+		children: "Стол подтвердил применение заклинания."
+	});
+	const key = JSON.stringify([
+		view.locationId,
+		view.art?.id,
+		view.map,
+		view.grid,
+		me.id,
+		c.id,
+		profile.revision,
+		slotRevision,
+		spellListKey(access),
+		source?.id,
+		result.slot
+	]);
+	const submit = (value, ritual, onAck) => {
+		const request = {
+			spellId: result.spell.id,
+			classId: access.classId,
+			resourceId: access.resourceId ?? null,
+			source: ritual ? null : source?.id ?? null,
+			ritual
+		};
+		const operation = operationId();
+		setSent(operation);
+		send({
+			type: "cast",
+			id: me.id,
+			operation,
+			revision: profile.revision,
+			initiativeRevision: view.initiative?.revision ?? null,
+			actionRevision: actionsOf(me).revision,
+			slotRevision,
+			request,
+			targets: value.targets,
+			area: value.area,
+			label: result.spell.name
+		}, onAck);
+	};
+	const unavailable = me.defeated ? "Герой повержен." : view.pendingMove?.id === me.id ? ru.pending : null;
+	return /* @__PURE__ */ jsx(Draft, {
+		...props,
+		view,
+		images,
+		disabled,
+		error,
+		unavailable,
+		submit
+	}, key);
+}
+function Draft(props) {
+	const { view, images, disabled, error, unavailable, result, access, ritual, c, onClose, submit } = props;
+	const [value, setValue] = useState({ targets: [] });
+	const close = useRef(void 0);
+	useLayoutEffect(() => {
+		close.current = onClose;
+		return () => {
+			close.current = void 0;
+		};
+	}, [onClose]);
+	const { spell } = result;
+	const { economy } = spellEconomy(spell.cast);
+	const combat = !!view.initiative;
+	const blocked = combat && economy === "passive" ? "Долгое наложение доступно вне боя." : props.blocked;
+	const ritualBlocked = combat ? "Завершить ритуал можно вне боя." : ritual?.blocked;
+	const replacing = spell.conc && c.concentration && catalog.spells[c.concentration];
+	const targets = view.tokens.filter((token) => !token.hidden && value.targets.includes(token.id));
+	const locked = disabled || !!unavailable || targets.length !== value.targets.length;
+	const cast = (asRitual) => {
+		if (locked || (asRitual ? !ritual || ritualBlocked : access.ritualOnly || blocked)) return;
+		submit(value, asRitual, () => close.current?.());
+	};
+	return /* @__PURE__ */ jsxs("section", {
+		className: "table-spell",
+		"aria-label": "Применение за столом",
+		children: [
+			/* @__PURE__ */ jsx(SpellMap, {
+				view,
+				images,
+				disabled,
+				value,
+				onChange: setValue,
+				aoe: spell.aoe
+			}),
+			!value.area && /* @__PURE__ */ jsx("div", {
+				className: "tip",
+				role: "status",
+				children: targets.length ? "Цели · " + targets.map((token) => token.name).join(", ") : "Без целей на карте"
+			}),
+			replacing && /* @__PURE__ */ jsxs("div", {
+				className: "warn-box",
+				children: [
+					"Концентрация на «",
+					replacing.name,
+					"» закончится."
+				]
+			}),
+			error && /* @__PURE__ */ jsx("div", {
+				className: "bad-box",
+				role: "alert",
+				children: error
+			}),
+			unavailable && /* @__PURE__ */ jsx("div", {
+				className: "warn-box",
+				role: "status",
+				children: unavailable
+			}),
+			disabled && !error && /* @__PURE__ */ jsx("div", {
+				className: "tip",
+				role: "status",
+				children: "Ждём ответа стола…"
+			}),
+			!access.ritualOnly && /* @__PURE__ */ jsxs(Fragment, { children: [
+				/* @__PURE__ */ jsxs("div", {
+					className: "info-box",
+					"aria-live": "polite",
+					children: [combat && economy !== "passive" && /* @__PURE__ */ jsxs(Fragment, { children: [ECONOMY_RU[economy], " · "] }), cost(props)]
+				}),
+				/* @__PURE__ */ jsx("button", {
+					type: "button",
+					className: "primary",
+					"data-testid": "sheet-cast",
+					disabled: locked || !!blocked,
+					onClick: () => cast(false),
+					children: "Применить за столом"
+				}),
+				blocked && /* @__PURE__ */ jsx("div", {
+					className: "tip",
+					role: "status",
+					children: blocked
+				})
+			] }),
+			ritual && /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx("div", {
+				className: "tip",
+				children: ritualBlocked || `Нажмите после наложения с концентрацией · ${ritual.result.spell.cast} + 10 минут · ${ritual.result.slot} ур.`
+			}), /* @__PURE__ */ jsx("button", {
+				type: "button",
+				"data-testid": "sheet-ritual",
+				disabled: locked || !!ritualBlocked,
+				onClick: () => cast(true),
+				children: "Завершить ритуал · без ячейки"
+			})] })
+		]
+	});
+}
+// spikes/sheet/Rolls.tsx
+var modes = {
+	normal: "Обычный бросок",
+	advantage: "С преимуществом",
+	disadvantage: "С помехой"
+};
+/** A local attack may have just submitted an action. Wait for that reply before offering the dice. */
+function Rolls() {
+	const session = useSession();
+	const latest = useRef(session);
+	const [pending, setPending] = useState();
+	const dialog = useRef(null);
+	const { view, disabled, busy, error, send, ready } = session;
+	useLayoutEffect(() => {
+		latest.current = session;
+	});
+	useLayoutEffect(() => installTableRolls({ request(formula, mode, resolve) {
+		if (!latest.current.ready || !latest.current.view?.sheet) throw Error("Дождитесь ответа стола.");
+		if (!parseFormula(formula, mode)) throw Error("Стол не поддерживает эту формулу.");
+		setPending({
+			formula,
+			mode,
+			resolve,
+			locationId: latest.current.view.locationId
+		});
+	} }), []);
+	useLayoutEffect(() => {
+		if (pending && !dialog.current?.open) dialog.current?.showModal();
+	}, [pending]);
+	useEffect(() => {
+		if (!pending) return;
+		if (!ready || pending.locationId !== view?.locationId || !view?.sheet) {
+			setPending(void 0);
+			useStore.getState().notify({ text: "Связь или сцена изменились. Проверьте историю бросков за столом." });
+			return;
+		}
+		if (!pending.id) return;
+		const roll = view.rolls?.find((r) => r.id === pending.id && r.authorId === view.self);
+		if (roll?.kind !== "digital") return;
+		setPending(void 0);
+		pending.resolve(roll);
+	}, [
+		pending,
+		ready,
+		view
+	]);
+	if (!pending) return null;
+	const target = view?.tokens.find((t) => t.id === pending.targetId);
+	const invalid = !!pending.targetId && !target;
+	function roll(visibility) {
+		if (!pending || disabled || pending.id || invalid) return;
+		const { formula, mode } = pending;
+		send({
+			type: "roll",
+			roll: {
+				kind: "digital",
+				formula,
+				mode
+			},
+			visibility,
+			targetId: pending.targetId
+		}, (id) => {
+			setPending((p) => p && {
+				...p,
+				id
+			});
+		});
+	}
+	return /* @__PURE__ */ jsxs("dialog", {
+		ref: dialog,
+		className: "session-roll",
+		"aria-label": "Бросок за столом",
+		"data-testid": "sheet-roll",
+		onCancel: (event) => {
+			if (busy) event.preventDefault();
+			else setPending(void 0);
+		},
+		children: [
+			/* @__PURE__ */ jsx("div", { children: modes[pending.mode] }),
+			/* @__PURE__ */ jsx("strong", { children: pending.formula.replaceAll("d", "к") }),
+			view && /* @__PURE__ */ jsxs("details", {
+				className: "roll-target",
+				children: [/* @__PURE__ */ jsx("summary", {
+					"data-testid": "roll-target",
+					children: target ? "Цель · " + target.name : "Выбрать цель на карте"
+				}), /* @__PURE__ */ jsx(SpellMap, {
+					view,
+					images: session.images,
+					disabled: disabled || !!pending.id,
+					value: { targets: pending.targetId ? [pending.targetId] : [] },
+					onChange: ({ targets }) => setPending({
+						...pending,
+						targetId: targets.at(-1)
+					})
+				})]
+			}),
+			invalid && /* @__PURE__ */ jsx("p", {
+				role: "alert",
+				children: "Цель скрыта. Измените или снимите выбор."
+			}),
+			error && /* @__PURE__ */ jsx("p", {
+				role: "alert",
+				children: error
+			}),
+			/* @__PURE__ */ jsx("button", {
+				className: "primary",
+				"data-testid": "sheet-roll-public",
+				disabled: disabled || invalid || !!pending.id,
+				onClick: () => roll("public"),
+				children: "Бросить для всех"
+			}),
+			/* @__PURE__ */ jsx("button", {
+				"data-testid": "sheet-roll-private",
+				disabled: disabled || invalid || !!pending.id,
+				onClick: () => roll("gm"),
+				children: "Только мне и мастеру"
+			}),
+			/* @__PURE__ */ jsx("button", {
+				className: "ghost",
+				disabled: busy,
+				onClick: () => setPending(void 0),
+				children: "Отмена"
+			})
+		]
+	});
+}
+// spikes/sheet/Abilities.tsx
+/** Acknowledging a write is not the same as seeing its updated counters.
+* Wait for the matching private view before opening dice or the next choice. */
+function Abilities() {
+	const session = useSession();
+	const latest = useRef(session);
+	const pending = useRef(void 0);
+	useLayoutEffect(() => {
+		latest.current = session;
+	});
+	useLayoutEffect(() => installTableActs((request, resolve) => {
+		const { view, error, disabled, send } = latest.current;
+		const me = view?.tokens.find((t) => t.id === view.self);
+		if (disabled || pending.current || !view?.sheet || !me?.slots) throw Error(error || "Дождитесь ответа стола.");
+		if (view.pendingMove?.id === me.id) throw Error("Сначала завершите перемещение.");
+		const operation = operationId();
+		pending.current = {
+			operation,
+			resolve,
+			location: view.locationId,
+			pool: view.sheet.turnActs?.pool?.left ?? 0
+		};
+		send({
+			type: "act",
+			id: me.id,
+			operation,
+			request,
+			revision: view.sheet.revision,
+			initiativeRevision: view.initiative?.revision ?? null,
+			slotRevision: me.slots.revision,
+			actionRevision: actionsOf(me).revision
+		});
+	}), []);
+	const { view, ready, error, busy } = session;
+	useEffect(() => {
+		const p = pending.current;
+		if (!p) return;
+		if (!ready || !view?.sheet || p.location !== view.locationId || error && !busy) {
+			pending.current = void 0;
+			useStore.getState().notify({ text: error || "Стол изменился. Проверьте расход ресурсов перед повтором." });
+		} else if (p.operation === view.sheet.operation && !busy) {
+			pending.current = void 0;
+			const state = view.sheet.turnActs;
+			p.resolve(!view.initiative ? {} : p.pool > (state?.pool?.left ?? 0) ? { from: "pool" } : {
+				from: "action",
+				n: state?.attacks
+			});
+		}
+	}, [
+		view,
+		ready,
+		error,
+		busy
+	]);
+	return null;
+}
+// spikes/sheet/Session.tsx
+var invite = new URLSearchParams(location.search).get("code")?.match(/^\d{4}$/)?.[0] ?? "";
+var resumeKey = "sheet.remote.connected.v1";
+var addressKey = "sheet.remote.address.v1";
+function savedAddress() {
+	try {
+		return parseAddress(localStorage.getItem(addressKey) ?? "")?.origin ?? "";
+	} catch {
+		return "";
+	}
+}
+function remembered() {
+	try {
+		return localStorage.getItem(resumeKey) ?? "";
+	} catch {
+		return "";
+	}
+}
+function remember(id) {
+	try {
+		if (id) localStorage.setItem(resumeKey, id);
+		else localStorage.removeItem(resumeKey);
+	} catch {}
+}
+var Context = createContext(null);
+var useSession = () => useContext(Context);
+function Invitation({ enter, inCombat }) {
+	const { bound, view, disabled, enterCombat, focusInitiative } = useSession();
+	const [entered, setEntered] = useState(false);
+	useLayoutEffect(() => {
+		enterCombat.current = enter;
+		return () => {
+			enterCombat.current = null;
+		};
+	}, [enterCombat, enter]);
+	useEffect(() => {
+		setEntered(false);
+	}, [
+		view?.locationId,
+		!!view?.initiative,
+		bound
+	]);
+	if (inCombat || !bound || !view || disabled) return null;
+	if (focusInitiative && view.self) {
+		const result = view.initiativeCall?.entries[view.self];
+		return /* @__PURE__ */ jsxs("div", {
+			className: "session-banner",
+			children: [/* @__PURE__ */ jsxs("span", {
+				role: "status",
+				children: [/* @__PURE__ */ jsx("b", { children: result ? "Инициатива принята · " + result.total : "Мастер собирает инициативу" }), /* @__PURE__ */ jsx("small", { children: view.locationName })]
+			}), /* @__PURE__ */ jsx("button", {
+				className: result ? void 0 : "primary",
+				"data-testid": "sheet-score-enter",
+				onClick: focusInitiative,
+				children: "Открыть «Бой»"
+			})]
+		});
+	}
+	if (!view.initiative || entered) return null;
+	return /* @__PURE__ */ jsxs("div", {
+		className: "session-banner",
+		children: [/* @__PURE__ */ jsxs("span", { children: [/* @__PURE__ */ jsx("b", { children: "Начался бой" }), /* @__PURE__ */ jsxs("small", { children: [
+			view.locationName,
+			" · раунд ",
+			view.initiative?.round
+		] })] }), /* @__PURE__ */ jsx("button", {
+			className: "primary",
+			"data-testid": "sheet-enter",
+			onClick: () => {
+				setEntered(true);
+				enter();
+			},
+			children: "Вступить в бой"
+		})]
+	});
+}
+function Join({ c, sheet }) {
+	const { active, connect, ready, busy, error, send, view, leave, pin, endpoint, unavailable } = useSession();
+	const [address, setAddress] = useState(endpoint);
+	const target = parseAddress(address)?.origin;
+	const [code, setCode] = useState(invite);
+	const [color, setColor] = useState(colors[0]);
+	const [submit, setSubmit] = useState();
+	const notice = useRef(null);
+	useEffect(() => {
+		if (!error || !active) return;
+		if (unavailable) setSubmit(void 0);
+		const frame = requestAnimationFrame(() => notice.current?.scrollIntoView({ block: "center" }));
+		return () => cancelAnimationFrame(frame);
+	}, [
+		error,
+		unavailable,
+		active
+	]);
+	const derived = useMemo(() => {
+		try {
+			const profile = heroProfile.safeParse(heroProfile$1(c, sheet));
+			if (profile.success) return { profile: profile.data };
+			return { problem: "Проверьте характеристики и ресурсы перед подключением." };
+		} catch (err) {
+			return { problem: err.message };
+		}
+	}, [c, sheet]);
+	const { profile } = derived;
+	useEffect(() => {
+		if (!submit || !ready || !profile || view || busy) return;
+		setSubmit(void 0);
+		if (submit === "recover") return send({
+			type: "recover",
+			profile
+		});
+		send({
+			type: "join",
+			code,
+			name: profile.name,
+			speed: profile.speed,
+			profile,
+			color,
+			portrait: c.portrait && /^data:image\/jpeg;base64,\/9j\//.test(c.portrait) && c.portrait.length <= 16e4 ? c.portrait : null
+		});
+	}, [
+		submit,
+		ready,
+		profile,
+		view,
+		busy,
+		send,
+		color,
+		code,
+		c.portrait
+	]);
+	if (view?.paused) return /* @__PURE__ */ jsxs("div", {
+		className: "session-card",
+		role: "status",
+		children: [
+			/* @__PURE__ */ jsx("b", { children: "Вы за столом" }),
+			/* @__PURE__ */ jsxs("p", { children: [error, " Подключение сохранено."] }),
+			/* @__PURE__ */ jsx("button", {
+				onClick: () => leave(false),
+				children: "Отключиться"
+			})
+		]
+	});
+	if (view) return /* @__PURE__ */ jsxs("div", {
+		className: "session-card",
+		children: [
+			/* @__PURE__ */ jsx("b", { children: "Это место связано с другим героем" }),
+			/* @__PURE__ */ jsx("p", { children: "Выберите в списке героя, с которым подключались к этому столу." }),
+			/* @__PURE__ */ jsx("button", {
+				onClick: () => leave(false),
+				children: "Отключиться"
+			})
+		]
+	});
+	if (active && pin) return /* @__PURE__ */ jsxs("div", {
+		className: "session-card",
+		role: "status",
+		children: [
+			/* @__PURE__ */ jsx("b", { children: "Покажите код мастеру" }),
+			/* @__PURE__ */ jsx("div", {
+				className: "session-pin",
+				"data-testid": "sheet-pin",
+				children: pin
+			}),
+			/* @__PURE__ */ jsxs("p", { children: [
+				"Мастер выберет «",
+				c.name,
+				"» и введёт код в течение двух минут. Вы продолжите с того же хода. На прежнем телефоне игра отключится."
+			] }),
+			/* @__PURE__ */ jsx("button", {
+				disabled: busy,
+				onClick: () => {
+					if (profile) send({
+						type: "recover",
+						profile
+					});
+				},
+				children: "Получить новый код"
+			}),
+			/* @__PURE__ */ jsx("button", {
+				disabled: busy,
+				onClick: () => send({ type: "cancelRecovery" }, () => leave(false)),
+				children: "Отмена"
+			})
+		]
+	});
+	return /* @__PURE__ */ jsxs("details", {
+		className: "session-card",
+		open: !!invite || active || void 0,
+		children: [
+			/* @__PURE__ */ jsx("summary", { children: "Подключиться к столу" }),
+			/* @__PURE__ */ jsx("p", { children: "Подключитесь к Wi-Fi мастера. На его ПК попадут боевые параметры только этого героя. Заметки и другие герои останутся на телефоне." }),
+			profile && /* @__PURE__ */ jsxs("div", {
+				className: "session-profile",
+				children: [
+					/* @__PURE__ */ jsx("strong", { children: profile.name }),
+					/* @__PURE__ */ jsxs("span", { children: [
+						"HP ",
+						profile.hp.current,
+						"/",
+						profile.hp.max,
+						profile.hp.temp > 0 ? " +" + profile.hp.temp : ""
+					] }),
+					/* @__PURE__ */ jsxs("span", { children: ["КД ", profile.ac] }),
+					/* @__PURE__ */ jsxs("span", { children: [
+						"Инициатива ",
+						profile.initiative >= 0 ? "+" : "",
+						profile.initiative
+					] }),
+					/* @__PURE__ */ jsxs("span", { children: [profile.speed, " фт"] })
+				]
+			}),
+			/* @__PURE__ */ jsx("div", {
+				className: "session-colors",
+				role: "group",
+				"aria-label": "Цвет миниатюры",
+				children: colors.map((value, i) => /* @__PURE__ */ jsx("button", {
+					type: "button",
+					"aria-label": "Цвет " + (i + 1),
+					"aria-pressed": color === value,
+					style: { background: value },
+					onClick: () => setColor(value),
+					children: color === value ? "✓" : ""
+				}, value))
+			}),
+			/* @__PURE__ */ jsx(TableAddress, {
+				address,
+				setAddress,
+				setCode,
+				disabled: active && !unavailable || busy || !!submit
+			}),
+			/* @__PURE__ */ jsxs("label", { children: ["Код с экрана стола", /* @__PURE__ */ jsx("input", {
+				type: "text",
+				inputMode: "numeric",
+				"data-testid": "sheet-code",
+				autoComplete: "off",
+				maxLength: 4,
+				value: code,
+				placeholder: "0000",
+				onChange: (event) => setCode(event.target.value.replace(/\D/g, ""))
+			})] }),
+			(derived.problem || error) && /* @__PURE__ */ jsx("p", {
+				ref: notice,
+				role: "alert",
+				children: derived.problem || error
+			}),
+			/* @__PURE__ */ jsx("button", {
+				className: "primary",
+				"data-testid": "sheet-join",
+				disabled: !profile || code.length !== 4 || busy || !!submit || target == null,
+				onClick: () => {
+					setSubmit("join");
+					connect(target);
+				},
+				children: submit ? "Подключаемся…" : unavailable ? "Повторить подключение" : "Подключиться"
+			}),
+			/* @__PURE__ */ jsx("button", {
+				"data-testid": "sheet-recover",
+				disabled: !profile || busy || !!submit || target == null,
+				onClick: () => {
+					setSubmit("recover");
+					connect(target);
+				},
+				children: "Продолжить с другого телефона"
+			}),
+			active && /* @__PURE__ */ jsx("button", {
+				"data-testid": "sheet-cancel",
+				disabled: busy,
+				onClick: () => {
+					setSubmit(void 0);
+					leave(false);
+				},
+				children: ready ? "Изменить адрес" : "Отмена"
+			})
+		]
+	});
+}
+function resourceSummary(c) {
+	const used = c.slotsUsed.reduce((n, count) => n + count, c.pactUsed);
+	return `HP ${c.hp.current}${c.hp.temp ? " +" + c.hp.temp : ""} · потрачено ячеек ${used}`;
+}
+function Combat(props) {
+	const session = useSession();
+	const { view, bound, error, disabled, leave, proposed, send, busy, ready, conflict, canSave } = session;
+	const [confirm, setConfirm] = useState(false);
+	const selected = useStore((s) => s.rollMode);
+	const set = useStore((s) => s.setRollMode);
+	const storageError = useStore((s) => s.storageError);
+	if (!bound || !view) return /* @__PURE__ */ jsx(Join, { ...props }, props.c.id);
+	const me = view.tokens.find((t) => t.id === view.self);
+	return /* @__PURE__ */ jsxs("section", {
+		className: "session-card",
+		"data-testid": "sheet-connected",
+		children: [
+			/* @__PURE__ */ jsxs("div", {
+				className: "session-heading",
+				children: [/* @__PURE__ */ jsx("b", { children: view.locationName ?? "За столом" }), /* @__PURE__ */ jsx("button", {
+					className: "small",
+					"data-testid": "sheet-disconnect",
+					onClick: () => setConfirm(!confirm),
+					children: "Отключиться"
+				})]
+			}),
+			confirm && /* @__PURE__ */ jsxs("div", { children: [
+				/* @__PURE__ */ jsx("p", { children: storageError ?? (!canSave ? "При выходе останется последняя сохранённая версия героя." : "Подтверждённые ресурсы сохраняются в этом листе. Позиция и ход остаются на ПК мастера.") }),
+				canSave && /* @__PURE__ */ jsx("button", {
+					className: "primary",
+					disabled: busy,
+					onClick: () => leave(true),
+					children: "Сохранить и выйти"
+				}),
+				(!canSave || storageError) && /* @__PURE__ */ jsx("button", {
+					disabled: busy,
+					onClick: () => leave(false),
+					children: "Выйти без новых изменений"
+				}),
+				/* @__PURE__ */ jsx("button", {
+					onClick: () => setConfirm(false),
+					children: "Отмена"
+				})
+			] }),
+			error && /* @__PURE__ */ jsx("p", {
+				role: "alert",
+				children: error
+			}),
+			conflict && /* @__PURE__ */ jsxs("div", {
+				className: "session-conflict",
+				"data-testid": "sheet-resource-conflict",
+				children: [
+					/* @__PURE__ */ jsx("b", { children: "Лист изменился вне стола" }),
+					/* @__PURE__ */ jsxs("p", { children: [
+						"За столом · ",
+						resourceSummary(conflict.table),
+						/* @__PURE__ */ jsx("br", {}),
+						"В листе · ",
+						resourceSummary(props.c)
+					] }),
+					/* @__PURE__ */ jsx("p", { children: "На телефоне и у мастера разный остаток ресурсов. Можно принять все значения со стола или выйти с локальными данными." }),
+					/* @__PURE__ */ jsx("button", {
+						className: "primary",
+						disabled: !ready || busy,
+						onClick: conflict.accept,
+						children: "Принять ресурсы со стола"
+					}),
+					/* @__PURE__ */ jsx("button", {
+						onClick: () => leave(false),
+						children: "Оставить свои и выйти"
+					})
+				]
+			}),
+			proposed && view.sheet && me?.slots && /* @__PURE__ */ jsxs("div", {
+				className: "session-conflict",
+				"data-testid": "sheet-conflict",
+				children: [
+					/* @__PURE__ */ jsx("b", { children: "На телефоне другая версия героя" }),
+					/* @__PURE__ */ jsxs("p", { children: [
+						"За столом · ",
+						view.sheet.level,
+						" ур. · HP ",
+						me.health?.current,
+						"/",
+						me.health?.max,
+						/* @__PURE__ */ jsx("br", {}),
+						"В листе · ",
+						proposed.level,
+						" ур. · HP ",
+						proposed.hp.current,
+						"/",
+						proposed.hp.max
+					] }),
+					/* @__PURE__ */ jsx("p", { children: "После боя можно обновить параметры и способности. Текущие HP и потраченные ресурсы останутся со стола." }),
+					/* @__PURE__ */ jsx("button", {
+						className: "primary",
+						disabled: !!view.initiative || !ready || busy,
+						onClick: () => send({
+							type: "updateProfile",
+							id: me.id,
+							revision: view.sheet.revision,
+							slotRevision: me.slots.revision,
+							healthRevision: me.healthRevision ?? 0,
+							profile: proposed
+						}),
+						children: "Обновить параметры за столом"
+					})
+				]
+			}),
+			session.focusInitiative && /* @__PURE__ */ jsx(PlayerScore, {
+				ref: session.scoreCard,
+				view,
+				send,
+				disabled,
+				sheetMode: {
+					selected,
+					set,
+					...contextualRollMode(selected, {
+						character: props.c,
+						sheet: props.sheet,
+						kind: "check",
+						ability: "dex"
+					})
+				}
+			}),
+			!view.paused && view.self && /* @__PURE__ */ jsx(TableMap, {
+				...session,
+				view,
+				error: ""
+			})
+		]
+	});
+}
+function Turn({ sheet, c }) {
+	const { view, disabled, send } = useSession();
+	const token = view?.tokens.find((t) => t.id === view.self);
+	if (!view?.initiative || !token) return null;
+	const actions = actionsOf(token);
+	const mine = view.turn === token.id;
+	const extra = c.turn?.extraActions ?? 0;
+	const action = extra > 0 ? null : actions.action;
+	const buttons = [
+		[
+			"action",
+			"Действие",
+			action
+		],
+		[
+			"bonus",
+			"Бонус",
+			actions.bonus
+		],
+		[
+			"reaction",
+			"Реакция",
+			actions.reaction
+		],
+		[
+			"dash",
+			"Рывок",
+			action
+		],
+		[
+			"disengage",
+			"Отход",
+			action
+		],
+		[
+			actions.prone ? "stand" : "prone",
+			actions.prone ? "Встать" : "Лечь",
+			false
+		]
+	];
+	return /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx("div", {
+		className: "session-turn",
+		children: buttons.map(([kind, label, used]) => /* @__PURE__ */ jsxs("button", {
+			disabled: disabled || token.defeated || !!used || view.pendingMove?.id === token.id || !mine && kind !== "reaction",
+			onClick: () => send({
+				type: "action",
+				id: token.id,
+				revision: actions.revision,
+				initiativeRevision: view.initiative.revision,
+				change: { kind }
+			}),
+			children: [label, used && (kind === "action" || kind === "bonus" || kind === "reaction" || used === kind) ? " ✓" : ""]
+		}, kind))
+	}), mine && /* @__PURE__ */ jsx("div", {
+		role: "status",
+		className: "tip",
+		"data-testid": "sheet-turn-acts",
+		children: [
+			c.turn?.attacks ? "Атаки " + c.turn.attacks + " из " + sheet.attacksPerAction : "",
+			c.turn?.pool ? c.turn.pool.label + " · осталось " + c.turn.pool.left : "",
+			extra ? "Доп. действий " + extra : ""
+		].filter(Boolean).join(" · ")
+	})] });
+}
+function SessionProvider({ children }) {
+	const selected = useCurrent();
+	const [resume, setResume] = useState(remembered);
+	const [endpoint, setEndpoint] = useState(savedAddress);
+	const [active, enable] = useState(!!resume && !!endpoint);
+	const [seat, setSeat] = useState(resume);
+	const [attempt, retry] = useState(0);
+	const { view, send, images, busy, error, status, pin } = useTable(active, seat, endpoint, attempt);
+	const unavailable = active && status === "offline" && !view;
+	const [last, setLast] = useState();
+	const ready = status === "ready" || status === "guest";
+	const hero = seat;
+	const candidate = view?.sheet ? view : status === "guest" ? void 0 : last;
+	const confirmed = candidate?.sheet?.characterId === hero ? candidate : void 0;
+	const local = useStore((s) => s.chars[hero]);
+	const bound = !!active && !!local && local.id === selected?.id && !!confirmed?.sheet;
+	const scoreCard = useRef(null);
+	const enterCombat = useRef(null);
+	const focusInitiative = bound && playerCall(view) ? () => {
+		if (!scoreCard.current) enterCombat.current?.();
+		requestAnimationFrame(() => {
+			scoreCard.current?.focus({ preventScroll: true });
+			scoreCard.current?.scrollIntoView({ block: "center" });
+		});
+	} : void 0;
+	const me = confirmed?.tokens.find((t) => t.id === confirmed.self);
+	useEffect(() => {
+		if (!active) return;
+		if (view?.sheet && view.sheet.characterId === hero) {
+			setLast(view);
+			setResume(view.sheet.characterId);
+			try {
+				localStorage.setItem(addressKey, endpoint);
+			} catch {}
+			remember(view.sheet.characterId);
+		} else if (status === "guest" && resume) {
+			setLast(void 0);
+			setResume("");
+			remember("");
+		}
+	}, [
+		view,
+		status,
+		resume,
+		active,
+		hero,
+		endpoint
+	]);
+	const build = useMemo(() => local && active ? localBuild(local) : void 0, [local, active]);
+	const receipt = useMemo(() => confirmed?.self && confirmed.sheet ? lastReceipt(hero, confirmed.self, confirmed.sheet.build) : void 0, [
+		hero,
+		confirmed?.self,
+		confirmed?.sheet?.build,
+		local
+	]);
+	const proposed = build && confirmed?.sheet && confirmed.sheet.build !== build.tag && receipt?.local !== build.tag ? build.profile : void 0;
+	const projection = useMemo(() => {
+		if (local && confirmed?.sheet && confirmed.self && me) try {
+			return { current: projectResources(local, {
+				...confirmed.sheet,
+				self: confirmed.self,
+				turn: confirmed.turn,
+				inCombat: !!confirmed.initiative,
+				token: me
+			}) };
+		} catch (e) {
+			return { conflict: e.message };
+		}
+		return {};
+	}, [
+		local,
+		confirmed,
+		me
+	]);
+	const { current } = projection;
+	const diverged = !!(current && local && receipt && !proposed && local.updatedAt !== receipt.updatedAt && !sameTableResources(local, current));
+	const canSave = bound && !!current && !proposed && !!build && !diverged;
+	const disabled = !canSave || !ready || busy || !view?.sheet;
+	const warning = proposed && error || projection.conflict || (bound && !build ? "Проверьте параметры героя в автономном листе." : view?.fogged ? "Миниатюра в тумане. Мастер откроет вашу позицию на карте." : view?.paused ? "Мастер приостановил показ стола." : active && status === "offline" ? !confirmed ? error || "Не удалось подключиться. Проверьте общий Wi-Fi, адрес ПК и разрешение браузера на доступ к локальной сети. Если браузер запрещает HTTP, нужен защищённый адрес стола." : "Нет связи. Подтверждённые данные доступны для чтения." : error);
+	useLayoutEffect(() => {
+		if (!bound || !local) return;
+		return installTableSession({
+			id: local.id,
+			read: () => {
+				if (disabled || !current) throw Error(warning || "Дождитесь ответа стола.");
+				return current;
+			},
+			change: (before, after) => {
+				if (disabled || !me || !view) throw Error("Дождитесь ответа стола.");
+				changeResource(before, after, view, send);
+			}
+		});
+	}, [
+		bound,
+		local,
+		me,
+		current,
+		disabled,
+		view,
+		send,
+		warning
+	]);
+	function checkpoint() {
+		if (!bound || !local || !current || !build || proposed || !view?.self || !view.sheet || view !== confirmed) return;
+		const next = commitTableResources(local, current);
+		if (!next || next === local && receipt?.updatedAt === next.updatedAt && receipt.local === build.tag) return;
+		const tag = next === local ? build.tag : localBuild(next)?.tag;
+		if (tag) rememberReceipt(next, view.self, view.sheet.build, tag, !useStore.getState().storageError);
+	}
+	useLayoutEffect(() => {
+		if (!diverged) checkpoint();
+	}, [
+		bound,
+		local,
+		current,
+		build,
+		proposed,
+		view,
+		confirmed,
+		diverged
+	]);
+	function leave(save) {
+		if (save) {
+			if (busy || !canSave) return;
+			if (useStore.getState().storageError) useStore.getState().retrySave();
+			if (useStore.getState().storageError) return;
+		}
+		remember("");
+		enable(false);
+		setLast(void 0);
+		setResume("");
+	}
+	return /* @__PURE__ */ jsxs(Context.Provider, {
+		value: {
+			view,
+			disabled,
+			images,
+			ready,
+			busy,
+			active,
+			bound,
+			error: warning,
+			send,
+			pin,
+			proposed,
+			canSave,
+			conflict: diverged && view?.sheet && current ? {
+				table: current,
+				accept: checkpoint
+			} : void 0,
+			scoreCard,
+			enterCombat,
+			focusInitiative,
+			endpoint,
+			unavailable,
+			connect: (origin) => {
+				if (parseAddress(origin)?.origin !== origin) return;
+				if (unavailable) retry((n) => n + 1);
+				setEndpoint(origin);
+				setSeat(selected?.id ?? "");
+				enable(true);
+			},
+			leave
+		},
+		children: [
+			bound && /* @__PURE__ */ jsx(Rolls, {}, hero),
+			bound && /* @__PURE__ */ jsx(Abilities, {}, "acts-" + hero),
+			/* @__PURE__ */ jsx(TableProvider, {
+				value: {
+					Combat,
+					Invitation,
+					focusInitiative,
+					...bound ? {
+						Turn,
+						Spell,
+						project: (c) => !proposed && !diverged && current?.id === c.id ? current : c
+					} : {}
+				},
+				children
+			})
+		]
+	});
+}
+function changeResource(before, after, view, send) {
+	const token = view.tokens.find((t) => t.id === view.self);
+	const id = token.id;
+	const revision = view.sheet.revision;
+	const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+	const diff = Object.keys({
+		...before,
+		...after
+	}).filter((k) => !same(before[k], after[k]));
+	if (!diff.length) return;
+	const only = (...keys) => diff.every((k) => keys.includes(k));
+	const atZero = after.hp.current === 0;
+	if ((diff.includes("hp") || diff.includes("deathSaves")) && after.hp.maxOverride === before.hp.maxOverride && only("hp", "deathSaves", "concentration", "concentrationSlot", "toggles") && (atZero ? !after.concentration && !after.toggles.rage && same({
+		...before.toggles,
+		rage: false
+	}, {
+		...after.toggles,
+		rage: false
+	}) : only("hp", "deathSaves") && (!diff.includes("deathSaves") || before.hp.current === 0))) return send({
+		type: "health",
+		id,
+		revision: token.healthRevision ?? 0,
+		deathSaves: atZero ? after.deathSaves : void 0,
+		change: {
+			kind: "set",
+			max: token.health.max,
+			current: after.hp.current,
+			temp: after.hp.temp
+		}
+	});
+	if (only("concentration", "concentrationSlot") && before.concentration && !after.concentration) return send({
+		type: "adjust",
+		id,
+		revision,
+		change: { kind: "endConcentration" }
+	});
+	if (only("toggles") && before.toggles.rage && same({
+		...before.toggles,
+		rage: false
+	}, after.toggles)) return send({
+		type: "adjust",
+		id,
+		revision,
+		change: { kind: "endRage" }
+	});
+	if (only("slotsUsed") && after.slotsUsed.length === before.slotsUsed.length) {
+		const levels = after.slotsUsed.flatMap((v, i) => v !== before.slotsUsed[i] ? [i] : []);
+		if (levels.length === 1) {
+			const i = levels[0];
+			const delta = after.slotsUsed[i] - before.slotsUsed[i];
+			if (Math.abs(delta) === 1) return send({
+				type: "slots",
+				id,
+				revision: token.slots.revision,
+				change: {
+					kind: delta > 0 ? "spend" : "restore",
+					level: i + 1
+				}
+			});
+		}
+	}
+	if (only("pactUsed")) {
+		const delta = after.pactUsed - before.pactUsed;
+		if (delta === 1 || delta === -1) return send({
+			type: "adjust",
+			id,
+			revision,
+			change: {
+				kind: "pact",
+				delta
+			}
+		});
+	}
+	if (only("used")) {
+		const changed = Object.keys({
+			...before.used,
+			...after.used
+		}).filter((k) => before.used[k] !== after.used[k]);
+		if (changed.length === 1) {
+			const resource = changed[0];
+			const delta = (after.used[resource] ?? 0) - (before.used[resource] ?? 0);
+			if (delta === 1 || delta === -1) return send({
+				type: "adjust",
+				id,
+				revision,
+				change: {
+					kind: "counter",
+					resource,
+					delta
+				}
+			});
+		}
+	}
+	throw Error("Для этой правки сначала сохраните итоги и выйдите из сессии.");
+}
+export { SessionProvider };

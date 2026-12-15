@@ -1,0 +1,127 @@
+/* Generated from dnd-vtt with node tools/sheet/export.mjs. */
+.table-address { display: grid; gap: 8px; margin-block: 12px; min-width: 0; }
+.table-address button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  color: var(--accent-text);
+}
+.table-address label { min-width: 0; margin: 0; }
+.table-address input { margin-top: 4px; min-height: 48px; color: var(--text); font-size: 16px; }
+.table-address small { color: var(--text-2); line-height: 1.4; }
+.table-address input[aria-invalid=true] { border-color: var(--bad); }
+.table-address label:has([aria-invalid=true]) + small { color: var(--bad); }
+.table-address dialog {
+  width: min(94vw, 410px);
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 16px;
+  text-align: center;
+}
+.table-address dialog::backdrop { background: #15111baa; }
+.table-address video {
+  display: block;
+  background: #131118;
+  border-radius: 12px;
+  margin-block: 12px;
+  width: 100%;
+  height: min(52dvh, 380px);
+  object-fit: contain;
+}
+.player-score {
+  min-width: 0;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--accent-bg, var(--panel));
+  border: 1px solid var(--accent, var(--gold));
+  scroll-margin-block: 80px;
+}
+.session-card .player-score { margin-block: 12px; }
+.player-score:focus { outline: 2px solid var(--accent, var(--gold)); outline-offset: 3px; }
+.player-score [role=status] { color: var(--accent-text, var(--gold)); font-size: 16px; }
+.player-score small { display: block; font-size: 14px; color: var(--text-2, var(--muted)); }
+.player-score .score-input { margin-top: 10px; }
+.score-input { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.score-fields, .score-number { display: flex; gap: 6px; align-items: center; min-width: 0; }
+.score-fields { flex-wrap: wrap; }
+.score-fields > span { font-size: 14px; white-space: nowrap; }
+.score-input button { min-height: 44px; }
+.score-input .score-switch {
+  background: transparent;
+  border-color: transparent;
+  color: var(--accent-text, var(--gold));
+  padding-inline: 4px;
+}
+.score-switch:hover { text-decoration: underline; }
+.score-number { flex: 1 0 108px; }
+.score-number button { min-width: 44px; font-size: 20px; padding: 0; }
+.score-fields select, .score-number input {
+  min-height: 44px;
+  min-width: 0;
+  padding: 8px 6px;
+  font: inherit;
+  font-size: 16px;
+  color: inherit;
+  background: var(--surface, #222e2f);
+  border: 1px solid var(--border, var(--edge));
+  border-radius: 9px;
+}
+.score-fields select { flex: 3 0 142px; }
+.score-number input { flex: 1; text-align: center; font-variant-numeric: tabular-nums; }
+.score-input small[role=alert] { color: var(--bad, #ffac98); }
+.table-spell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+
+.table-spell > button {
+  min-height: 48px;
+}
+.session-card, .session-banner {
+  box-sizing: border-box;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  margin: 10px 0;
+  padding: 12px;
+  min-width: 0;
+}
+.session-card summary { cursor: pointer; font-weight: 700; color: var(--accent-text); padding: 6px 0; }
+.session-card p { color: var(--text-2); font-size: 14px; line-height: 1.45; }
+.session-card p[role=alert] { color: var(--text); border-left: 3px solid var(--accent); padding-left: 10px; }
+.session-profile { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 14px; }
+.session-profile strong { width: 100%; font-size: 18px; overflow-wrap: anywhere; }
+.session-colors { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin-block: 12px; }
+.session-colors button { min-width: 0; padding: 0; color: #101e20; font-size: 20px; border-radius: 10px; min-height: 44px; }
+.session-colors button[aria-pressed=true] { outline: 2px solid var(--text); outline-offset: 1px; }
+.session-card > label { font-size: 13px; color: var(--text-2); }
+.session-card > label input { width: 100%; text-align: center; font-size: 24px; letter-spacing: .35em; margin: 5px 0 10px; }
+.session-card > button { width: 100%; min-height: 48px; }
+.session-card > button + button { margin-top: 8px; }
+.session-pin { font-size: 2rem; font-weight: 700; letter-spacing: .23em; text-align: center; padding: .5em 0; }
+.session-conflict { border: 1px solid var(--accent); border-radius: 10px; padding: 12px; margin-block: 12px; }
+.session-conflict button { width: 100%; min-height: 48px; }
+.session-heading, .session-banner { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.session-banner { background: var(--accent-bg); border-color: var(--accent); }
+.session-banner small { display: block; color: var(--text-2); margin-top: 4px; white-space: normal; overflow: visible; }
+.session-banner > span { flex: 1; }
+.session-banner > button { max-width: 43%; }
+.session-banner button { min-height: 48px; }
+.session-heading b, .session-banner span { min-width: 0; overflow-wrap: anywhere; }
+.session-turn { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin: 10px 0; }
+.session-turn button { font-size: 14px; padding: 6px 2px; min-height: 48px; }
+.session-roll { width: min(90vw, 340px); background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 20px; padding: 20px; text-align: center; }
+.session-roll::backdrop { background: #15111b88; }
+.session-roll strong { display: block; overflow-wrap: anywhere; font-size: 28px; margin: 12px auto; }
+.session-roll button { width: 100%; margin-top: 6px; min-height: 48px; }
+.session-roll .roll-target { text-align: left; }
+.session-roll .roll-target summary { cursor: pointer; padding: 12px 6px; font-weight: 600; color: var(--accent-text); }
+.session-roll:has(.roll-target[open]) { width: min(96vw, 460px); padding: 12px; max-height: 94dvh; overflow-y: auto; }

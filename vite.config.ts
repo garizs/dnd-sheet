@@ -2,6 +2,7 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 import { execSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 
 /** short commit hash of this build: GitHub Actions gives GITHUB_SHA, locally ask git, else "dev" */
 function buildId(): string {
@@ -15,6 +16,9 @@ function buildId(): string {
 
 export default defineConfig(({ command }) => ({
   base: "./",
+  resolve: {
+    alias: { "@sheet": fileURLToPath(new URL("./src", import.meta.url)) },
+  },
   define: {
     // the dev server serves the working copy as it is, so a commit hash read at its start would lie
     __APP_BUILD__: JSON.stringify(command === "serve" ? "dev" : buildId()),
@@ -43,12 +47,13 @@ export default defineConfig(({ command }) => ({
         ],
       },
       workbox: {
-        globPatterns: ["**/*.{js,css,html,svg,png,json}"],
+        globPatterns: ["**/*.{js,css,html,svg,png,json,woff,woff2}", "NOTICE.md"],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
       },
     }),
   ],
   build: {
+    license: { fileName: "NOTICE.md" },
     chunkSizeWarningLimit: 4000,
     // Keep the offline catalog cached when only the app changes.
     rolldownOptions: {

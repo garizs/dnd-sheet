@@ -76,11 +76,33 @@ interface State {
   markHint: (id: string) => void;
 }
 
+// One snapshot holds every hero. A background tab receiving a table update
+// must not overwrite a newer save from another tab or the installed PWA.
+let persisted: string | null = null;
+let stale = false;
 const browserStorage = {
-  getItem: (key: string) => typeof window === "undefined" ? null : window.localStorage.getItem(key),
-  setItem: (key: string, value: string) => window.localStorage.setItem(key, value),
+  getItem(key: string) {
+    const value = typeof window === "undefined" ? null : window.localStorage.getItem(key);
+    persisted = value;
+    return value;
+  },
+  setItem(key: string, value: string) {
+    const latest = window.localStorage.getItem(key);
+    if (latest !== persisted && latest !== value) {
+      stale = true;
+      return;
+    }
+    window.localStorage.setItem(key, value);
+    persisted = value;
+  },
 };
 const loaded = readSavedState(browserStorage);
+
+function persist(state: SavedState): string | null {
+  stale = false;
+  const error = writeSavedState(browserStorage, state);
+  return stale ? "Сохранение изменилось в другом окне. Скачайте резервную копию этой версии перед перезагрузкой." : error;
+}
 
 interface TableSession {
   id: string;
@@ -111,6 +133,32 @@ export function readTableCharacter(projected: Character): Character {
   return current;
 }
 
+// A validated table projection is built on a detached copy of the local hero.
+// Persist only its resource fields. In particular, the turn, token, table
+// credentials and information about other seats never belong in a save.
+function tableResources(c: Character) {
+  const { hp, deathSaves, slotsUsed, pactUsed, used, conditions, toggles, concentration, concentrationSlot } = c;
+  return { hp, deathSaves, slotsUsed, pactUsed, used, conditions, toggles, concentration, concentrationSlot };
+}
+
+export function sameTableResources(a: Character, b: Character): boolean {
+  return JSON.stringify(tableResources(a)) === JSON.stringify(tableResources(b));
+}
+
+/** Write a confirmed projection without dispatching a second table action. An
+ * old render must never repopulate a deleted hero or overwrite a newer edit. */
+export function commitTableResources(local: Character, projected: Character): Character | undefined {
+  const { id } = local;
+  const state = useStore.getState();
+  if (state.currentId !== id || projected.id !== id || tableSession?.id !== id || state.chars[id] !== local) return;
+  if (!local.turn && sameTableResources(local, projected)) return local;
+  const next = { ...local, ...structuredClone(tableResources(projected)), updatedAt: Date.now() };
+  delete next.turn;
+  if (next.concentrationSlot === undefined) delete next.concentrationSlot;
+  useStore.setState({ chars: { ...state.chars, [id]: next } });
+  return next;
+}
+
 export const useStore = create<State>()((set, get) => ({
   notice: null,
   notify: (n) => set({ notice: { ...n, id: newId() } }),
@@ -120,7 +168,7 @@ export const useStore = create<State>()((set, get) => ({
   storageReadBlocked: loaded.blocked,
   retrySave: () => {
     if (loaded.blocked) return;
-    set({ storageError: writeSavedState(browserStorage, savedState(get())) });
+    set({ storageError: persist(savedState(get())) });
   },
   importFile: (text) => {
     const parsed = parseCharacterImport(text);
@@ -218,7 +266,7 @@ useStore.subscribe((state) => {
   const snapshot = JSON.stringify(savedState(state));
   if (snapshot === lastSnapshot || loaded.blocked) return;
   lastSnapshot = snapshot;
-  const storageError = writeSavedState(browserStorage, savedState(state));
+  const storageError = persist(savedState(state));
   if (useStore.getState().storageError !== storageError) useStore.setState({ storageError });
 });
 

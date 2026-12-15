@@ -28,7 +28,8 @@ test("a damaged current hero is isolated and both the source and full backup can
   await page.evaluate(({ healthy, broken }) => localStorage.setItem("dnd-sheet-v1", JSON.stringify({ state: { chars: { healthy, broken }, currentId: "broken" }, version: 0 })), { healthy, broken });
   await page.reload();
   await expect(page.getByText("Нужна проверка: 1")).toBeVisible();
-  await expect(page.getByRole("button", { name: /Живой герой/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Живой герой(?:\s|$)/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "За стол · Живой герой", exact: true })).toBeVisible();
   await page.getByText("Сломанный герой", { exact: true }).click();
   const sourcePromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "Скачать исходник" }).click();

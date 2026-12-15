@@ -121,7 +121,7 @@ test("80 phone actions preserve two characters, temporary HP, hit dice and class
   expect(long.used).toEqual({});
   expect(Object.values(long.hitDiceUsed).reduce((sum: number, n) => sum + Number(n), 0)).toBe(5);
   await page.getByRole("button", { name: "К списку" }).click();
-  await page.getByRole("button", { name: /Другой персонаж/ }).click();
+  await page.getByRole("button", { name: /^Другой персонаж(?:\s|$)/ }).click();
   await tab(page, "Бой");
   expect((await saved(page, "other")).hp).toEqual(other.hp);
   await changeHp(page, 6, "Урон");
