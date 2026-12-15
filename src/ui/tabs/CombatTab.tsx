@@ -171,7 +171,9 @@ export function CombatTab({ c, sheet }: { c: Character; sheet: Sheet }) {
 
       <div className="grid4">
         <Tile label="КД" value={String(sheet.ac.value)} onTap={() => setExplain({ title: "Класс Доспеха", calc: sheet.ac, note: sheet.acNote })} />
-        <Tile label="Инициатива" value={formatMod(sheet.initiative.value)} onTap={() => rollCheck("Инициатива", sheet.initiative, { context: { character: c, sheet, kind: "check", ability: "dex" } })} onLong={() => setExplain({ title: "Инициатива", calc: sheet.initiative, signed: true })} />
+        <Tile label="Инициатива" value={formatMod(sheet.initiative.value)}
+          onTap={table?.focusInitiative ?? (() => rollCheck("Инициатива", sheet.initiative, { context: { character: c, sheet, kind: "check", ability: "dex" } }))}
+          onLong={() => setExplain({ title: "Инициатива", calc: sheet.initiative, signed: true })} />
         <Tile label="Скорость" value={`${sheet.speed.value} фт`} onTap={() => setExplain({ title: "Скорость", calc: sheet.speed })} />
         <Tile label="Вдохновение" value={c.inspiration ? "★" : "☆"} onTap={() => upd((x) => (x.inspiration = !x.inspiration))} />
       </div>

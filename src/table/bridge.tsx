@@ -81,6 +81,8 @@ export interface TableSpellProps extends TableCombatProps {
 export interface TableBridge {
   Combat: ComponentType<TableCombatProps>;
   Invitation?: ComponentType<TableInvitationProps>;
+  /** Only set while the table is collecting this hero's initiative. */
+  focusInitiative?: () => void;
   /** Overlay confirmed resources without changing the saved character. */
   project?: (local: Character) => Character;
   Turn?: ComponentType<TableCombatProps>;

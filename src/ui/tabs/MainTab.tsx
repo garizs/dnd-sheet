@@ -7,6 +7,7 @@ import { Hint, Sheet as Modal, RulesText, useExplain, usePress } from "../common
 import { rollCheck } from "../roll";
 import { useState } from "react";
 import { useStore } from "../../state/store";
+import { useTable } from "../../table/bridge";
 
 const FULL: Record<Ability, string> = { str: "Сила", dex: "Ловкость", con: "Телосложение", int: "Интеллект", wis: "Мудрость", cha: "Харизма" };
 
@@ -35,6 +36,7 @@ function RowRoll({ dot, label, value, sub, onTap, onLong }: { dot: string; label
 }
 
 export function MainTab({ c, sheet }: { c: Character; sheet: Sheet }) {
+  const table = useTable();
   const { setExplain, node } = useExplain();
   const [skillInfo, setSkillInfo] = useState<string | null>(null);
   // one hint at a time: the roll-mode hint waits until the first one is dismissed
@@ -42,7 +44,8 @@ export function MainTab({ c, sheet }: { c: Character; sheet: Sheet }) {
   const casting = sheet.casting[0];
   const tiles: { label: string; calc: Calc; signed?: boolean; roll?: () => void; note?: string }[] = [
     { label: "КД", calc: sheet.ac, note: sheet.acNote ?? undefined },
-    { label: "Инициатива", calc: sheet.initiative, signed: true, roll: () => rollCheck("Инициатива", sheet.initiative, { context: { character: c, sheet, kind: "check", ability: "dex" } }) },
+    { label: "Инициатива", calc: sheet.initiative, signed: true,
+      roll: table?.focusInitiative ?? (() => rollCheck("Инициатива", sheet.initiative, { context: { character: c, sheet, kind: "check", ability: "dex" } })) },
     { label: "Скорость", calc: sheet.speed },
     { label: "Мастерство", calc: sheet.prof, signed: true },
   ];
