@@ -41,14 +41,24 @@ export function CombatTab({ c, sheet }: { c: Character; sheet: Sheet }) {
     const dropsToZero = Math.min(c.hp.current, max) + c.hp.temp <= n;
     if (c.concentration && !dropsToZero) {
       const dc = Math.max(10, Math.floor(n / 2));
-      const check = rollCheck(`Концентрация: спасбросок ТЕЛ, Сл ${dc}`, sheet.saves.con.calc, { context: { character: c, sheet, kind: "save", ability: "con" }, note: `Сл = 10 или половина урона (${Math.floor(n / 2)}), что больше. Провал — концентрация на «${catalog.spells[c.concentration]?.name}» прерывается.` });
-      const before = structuredClone(useStore.getState().chars[c.id]);
-      let ended = false;
-      upd((x) => { ended = resolveConcentrationSave(x, check.total, dc); });
-      if (ended) {
-        const after = structuredClone(useStore.getState().chars[c.id]);
-        useStore.getState().notify({ text: "Спасбросок провален: концентрация прервана", action: { label: "Отменить", run: () => useStore.getState().update(c.id, (x) => undoChanges(x, before, after)) } });
-      }
+      rollCheck(`Концентрация: спасбросок ТЕЛ, Сл ${dc}`, sheet.saves.con.calc, {
+        context: { character: c, sheet, kind: "save", ability: "con" },
+        note: `Сл = 10 или половина урона (${Math.floor(n / 2)}), что больше. Провал — концентрация на «${catalog.spells[c.concentration]?.name}» прерывается.`,
+        onResult: (check) => {
+          if (check.total >= dc) return;
+          const before = useStore.getState().chars[c.id];
+          let ended = false;
+          upd((x) => {
+            if (x.concentration === c.concentration && x.concentrationSlot === c.concentrationSlot)
+              ended = resolveConcentrationSave(x, check.total, dc);
+          });
+          const after = useStore.getState().chars[c.id];
+          // A table change is confirmed elsewhere and must not create a local undo.
+          if (ended && before && after && before !== after) {
+            useStore.getState().notify({ text: "Спасбросок провален: концентрация прервана", action: { label: "Отменить", run: () => useStore.getState().update(c.id, (x) => undoChanges(x, before, after)) } });
+          }
+        },
+      });
     }
     setAmount("");
   };
@@ -70,12 +80,16 @@ export function CombatTab({ c, sheet }: { c: Character; sheet: Sheet }) {
   const deathSave = () => {
     // dead stays dead, a stable creature stops rolling
     if (c.deathSaves.fail >= 3 || isStable(c)) return;
-    const result = rollCheck("Спасбросок от смерти", sheet.deathSave, { context: { character: c, sheet, kind: "save" } });
-    const r = result.kept;
-    upd((x) => resolveDeathSave(x, r, result.total));
-    const last = useStore.getState().lastRoll;
-    const note = r === 20 ? "20: вы приходите в себя с 1 хитом." : r === 1 ? "1: два провала." : result.total >= 10 ? "Успех." : "Провал.";
-    if (last) useStore.setState({ lastRoll: { ...last, note: [last.note, note].filter(Boolean).join(" · ") } });
+    rollCheck("Спасбросок от смерти", sheet.deathSave, {
+      context: { character: c, sheet, kind: "save" },
+      onResult: (result) => {
+        const r = result.kept;
+        upd((x) => resolveDeathSave(x, r, result.total));
+        const last = useStore.getState().lastRoll;
+        const note = r === 20 ? "20: вы приходите в себя с 1 хитом." : r === 1 ? "1: два провала." : result.total >= 10 ? "Успех." : "Провал.";
+        if (last) useStore.setState({ lastRoll: { ...last, note: [last.note, note].filter(Boolean).join(" · ") } });
+      },
+    });
   };
 
   const cards = useMemo(() => actCards(c, sheet, ACTS), [c, sheet]);
@@ -302,12 +316,14 @@ export function CombatTab({ c, sheet }: { c: Character; sheet: Sheet }) {
                 className="small"
                 disabled={h.total - h.used <= 0}
                 onClick={() => {
-                  const r = rollDamage(`Кость Хитов к${h.die} + ТЕЛ`, add(dice(1, h.die), flat(sheet.mods.con)));
-                  const gain = Math.max(0, r.total);
-                  upd((x) => {
-                    x.hitDiceUsed[h.die] = (x.hitDiceUsed[h.die] ?? 0) + 1;
-                    x.hp.current = Math.min(max, x.hp.current + gain);
-                    if (x.hp.current > 0) x.deathSaves = { ok: 0, fail: 0 };
+                  rollDamage(`Кость Хитов к${h.die} + ТЕЛ`, add(dice(1, h.die), flat(sheet.mods.con)), {
+                    onResult: (r) => upd((x) => {
+                      const used = x.hitDiceUsed[h.die] ?? 0;
+                      if (used >= h.total) return;
+                      x.hitDiceUsed[h.die] = used + 1;
+                      x.hp.current = Math.min(max, x.hp.current + Math.max(0, r.total));
+                      if (x.hp.current > 0) x.deathSaves = { ok: 0, fail: 0 };
+                    }),
                   });
                 }}
               >

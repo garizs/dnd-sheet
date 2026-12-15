@@ -4,6 +4,7 @@ import { DamageType, damageId } from "./DamageType";
 // dice, offer "Отменить".
 import { useState, type ReactNode } from "react";
 import type { Character } from "../rules/character";
+import type { ExprRoll } from "../rules/dice";
 import type { Sheet } from "../rules/derive";
 import { abilityShort } from "../rules/derive";
 import { ECONOMY_RU, type ActCard, type Economy } from "../rules/acts";
@@ -119,9 +120,9 @@ const KIND_LABEL = { damage: "Урон", heal: "Лечение", temp: "Врем
 
 export function rollCardDice(c: Character, sheet: Sheet, card: ActCard, note?: string) {
   const d = card.dice!;
-  const r = rollDamage(`${KIND_LABEL[d.kind]}: ${d.label}${d.type ? ` (${d.type})` : ""}`, d.expr, { damageType: damageId(d.type), note: [d.text, note].filter(Boolean).join(" · ") });
   // heals and temp HP on yourself: one tap to apply (the card may also be used on an ally)
-  if (d.kind === "heal" || d.kind === "temp") {
+  const onResult = (r: ExprRoll) => {
+    if (d.kind !== "heal" && d.kind !== "temp") return;
     const total = Math.max(0, r.total);
     const st = useStore.getState();
     const last = st.lastRoll;
@@ -144,7 +145,10 @@ export function rollCardDice(c: Character, sheet: Sheet, card: ActCard, note?: s
         },
       });
     }
-  }
+  };
+  rollDamage(`${KIND_LABEL[d.kind]}: ${d.label}${d.type ? ` (${d.type})` : ""}`, d.expr, {
+    damageType: damageId(d.type), note: [d.text, note].filter(Boolean).join(" · "), onResult,
+  });
 }
 
 function Meta({ card }: { card: ActCard }) {

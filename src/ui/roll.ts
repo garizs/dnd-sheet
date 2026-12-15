@@ -3,8 +3,11 @@
 
 import { useStore, type RollPart, type RollResult } from "../state/store";
 import type { Calc } from "../rules/derive";
-import { add, formatDice, rollD20, rollExpr, type DiceExpr, type ExprRoll } from "../rules/dice";
+import { add, formatDice, rollD20, rollExpr, type D20Roll, type DiceExpr, type ExprRoll } from "../rules/dice";
 import { contextualRollMode, type RollContext } from "../rules/rollcontext";
+import { requestTableRoll } from "../table/rolls";
+
+export { installTableRolls, type TableRollResult } from "../table/rolls";
 
 const MODE_RU = { normal: "", advantage: "преимущество", disadvantage: "помеха" } as const;
 
@@ -12,50 +15,87 @@ function exprDiceText(r: ExprRoll): string {
   return r.terms.map((t) => `${t.sign < 0 ? "−" : ""}${t.rolls.length}к${t.d}: ${t.rolls.join(", ")}`).join(" · ");
 }
 
+/** Offline rolls return synchronously. Effects that consume a result use onResult in both modes. */
 export function rollCheck(
   label: string,
   bonus: Calc,
-  opts: { context?: RollContext; critFrom?: number; onHit?: { label: string; run: (crit: boolean, riders: string[]) => void }; riders?: RollResult["riders"]; note?: string } = {},
+  opts: {
+    context?: RollContext;
+    critFrom?: number;
+    onHit?: RollResult["followUp"];
+    riders?: RollResult["riders"];
+    note?: string;
+    onResult?: (r: D20Roll) => void;
+  } = {},
 ) {
-  const st = useStore.getState();
-  const { mode, note } = contextualRollMode(st.rollMode, opts.context);
-  const r = rollD20(bonus.value, mode, { critFrom: opts.critFrom });
-  const parts: RollPart[] = [{ label: mode === "normal" ? "к20" : `к20 (${MODE_RU[mode]}: ${r.rolls.join(" и ")})`, value: r.kept }, ...bonus.parts];
-  // with advantage/disadvantage the other die is shown dropped
-  const keptIdx = r.rolls.indexOf(r.kept);
-  st.pushRoll({
-    label,
-    faces: r.rolls.map((v, i) => ({ d: 20, v, dropped: r.rolls.length > 1 && i !== keptIdx })),
-    dice: `к20: ${r.rolls.join(", ")}${mode !== "normal" ? ` → ${r.kept}` : ""}`,
-    parts,
-    total: r.total,
-    crit: r.crit,
-    fumble: r.fumble,
-    note: [opts.note, note].filter(Boolean).join("\n") || undefined,
-    followUp: opts.onHit,
-    riders: opts.onHit && opts.riders?.length ? opts.riders : undefined,
-  });
-  return r;
+  const { mode, note } = contextualRollMode(useStore.getState().rollMode, opts.context);
+  const finish = (r: D20Roll, keptIdx = r.rolls.indexOf(r.kept)) => {
+    const parts: RollPart[] = [{ label: mode === "normal" ? "к20" : `к20 (${MODE_RU[mode]}: ${r.rolls.join(" и ")})`, value: r.kept }, ...bonus.parts];
+    useStore.getState().pushRoll({
+      label,
+      faces: r.rolls.map((v, i) => ({ d: 20, v, dropped: r.rolls.length > 1 && i !== keptIdx })),
+      dice: `к20: ${r.rolls.join(", ")}${mode !== "normal" ? ` → ${r.kept}` : ""}`,
+      parts,
+      total: r.total,
+      crit: r.crit,
+      fumble: r.fumble,
+      note: [opts.note, note].filter(Boolean).join("\n") || undefined,
+      followUp: opts.onHit,
+      riders: opts.onHit && opts.riders?.length ? opts.riders : undefined,
+    });
+    opts.onResult?.(r);
+    return r;
+  };
+  if (requestTableRoll({ dice: [{ n: 1, d: 20 }], flat: bonus.value }, mode, (result) => {
+    const { values, dropped } = result.groups[0]!;
+    const keptIdx = dropped === 0 ? 1 : 0;
+    const kept = result.natural;
+    if (kept === undefined || kept !== values[keptIdx]) throw new Error("Не удалось определить результат к20.");
+    finish({
+      rolls: [...values], kept, bonus: bonus.value, total: result.total, mode,
+      crit: kept >= (opts.critFrom ?? 20), fumble: kept === 1,
+    }, keptIdx);
+  })) return;
+  return finish(rollD20(bonus.value, mode, { critFrom: opts.critFrom }));
 }
 
-export function rollDamage(label: string, expr: DiceExpr, opts: { damageType?: string; crit?: boolean; criticalExtra?: DiceExpr; partsText?: string[]; note?: string; maxDice?: boolean } = {}) {
+export function rollDamage(label: string, expr: DiceExpr, opts: {
+  damageType?: string;
+  crit?: boolean;
+  criticalExtra?: DiceExpr;
+  partsText?: string[];
+  note?: string;
+  maxDice?: boolean;
+  onResult?: (r: ExprRoll) => void;
+} = {}) {
   // Brutal Critical adds its dice after the ordinary critical doubling, never doubles itself.
   const customCritical = opts.crit && opts.criticalExtra;
-  const rolledExpr = customCritical ? add({ dice: expr.dice.map((t) => ({ ...t, n: t.n * 2 })), flat: expr.flat }, opts.criticalExtra!) : expr;
-  const r = rollExpr(rolledExpr, { crit: !!opts.crit && !customCritical, maxDice: opts.maxDice });
-  const parts: RollPart[] = r.terms.map((t) => ({ label: `${t.rolls.length}к${t.d}${opts.crit ? customCritical ? " (крит)" : " (крит, кубы ×2)" : ""}`, value: t.sign * t.rolls.reduce((a, b) => a + b, 0) }));
-  if (r.flat) parts.push({ label: opts.partsText?.slice(1).join(" ") || "Модификаторы", value: r.flat });
-  useStore.getState().pushRoll({
-    label,
-    faces: r.terms.flatMap((t) => t.rolls.map((v) => ({ d: t.d, v, negative: t.sign < 0 }))),
-    dice: exprDiceText(r) || formatDice(expr),
-    parts,
-    total: r.total,
-    crit: opts.crit,
-    damageType: opts.damageType,
-    note: opts.note,
-  });
-  return r;
+  const base = opts.crit ? { dice: expr.dice.map((t) => ({ ...t, n: t.n * 2 })), flat: expr.flat } : expr;
+  const rolledExpr = customCritical ? add(base, customCritical) : base;
+  const finish = (r: ExprRoll) => {
+    const parts: RollPart[] = r.terms.map((t) => ({ label: `${t.rolls.length}к${t.d}${opts.crit ? customCritical ? " (крит)" : " (крит, кубы ×2)" : ""}`, value: t.sign * t.rolls.reduce((a, b) => a + b, 0) }));
+    if (r.flat) parts.push({ label: opts.partsText?.slice(1).join(" ") || "Модификаторы", value: r.flat });
+    useStore.getState().pushRoll({
+      label,
+      faces: r.terms.flatMap((t) => t.rolls.map((v) => ({ d: t.d, v, negative: t.sign < 0 }))),
+      dice: exprDiceText(r) || formatDice(expr),
+      parts,
+      total: r.total,
+      crit: opts.crit,
+      damageType: opts.damageType,
+      note: opts.note,
+    });
+    opts.onResult?.(r);
+    return r;
+  };
+  if (requestTableRoll(rolledExpr, "normal", (result) => {
+    finish({
+      terms: rolledExpr.dice.map(({ d, n }, i) => ({ d, sign: n < 0 ? -1 : 1, rolls: [...result.groups[i]!.values] })),
+      flat: rolledExpr.flat,
+      total: result.total,
+    });
+  })) return;
+  return finish(rollExpr(rolledExpr, { maxDice: opts.maxDice }));
 }
 
 export function rollFree(expr: DiceExpr, label?: string) {
