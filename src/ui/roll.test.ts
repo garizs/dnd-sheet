@@ -63,6 +63,64 @@ function connect() {
 }
 
 describe("table rolls", () => {
+  // PHB 2014 pp. 173, 194. The chosen physical face determines a critical hit.
+  it.each([
+    { natural: 17, bonus: 3, total: 20, crit: false, fumble: false },
+    { natural: 20, bonus: -1, total: 19, crit: true, fumble: false },
+    { natural: 1, bonus: -1, total: 0, crit: false, fumble: true },
+  ])("keeps the physical d20 face $natural with modifier $bonus", ({ natural, bonus, total, crit, fumble }) => {
+    const request = connect();
+    const onResult = vi.fn();
+    const onHit = { label: "Урон", run: vi.fn() };
+    useStore.setState({ rollMode: "advantage" });
+    rollCheck("Атака", calc([{ label: "Сила", value: bonus }]), { onHit, onResult });
+    expect(useStore.getState().lastRoll).toBeNull();
+    const resolve = request.mock.calls[0]![2];
+    resolve({ kind: "physical", total, natural });
+    resolve({ kind: "physical", total, natural });
+    expect(onResult).toHaveBeenCalledExactlyOnceWith({
+      rolls: [natural], kept: natural, bonus, total, crit, fumble, mode: "advantage",
+    });
+    const { lastRoll, rollMode } = useStore.getState();
+    expect(rollMode).toBe("normal");
+    expect(lastRoll).toMatchObject({ total, crit, fumble, followUp: onHit, dice: expect.stringContaining("Физический бросок") });
+    expect(lastRoll?.faces).toBeUndefined();
+  });
+
+  it("records a signed physical sum once, preserving follow-up effects without fabricating faces", () => {
+    const request = connect();
+    const onResult = vi.fn();
+    rollDamage("Урон", parseDice("2d6-4"), { damageType: "fire", onResult });
+    expect(onResult).not.toHaveBeenCalled();
+    const resolve = request.mock.calls[0]![2];
+    resolve({ kind: "physical", total: -1 });
+    resolve({ kind: "physical", total: -1 });
+    expect(onResult).toHaveBeenCalledExactlyOnceWith({ kind: "physical", total: -1 });
+    const { history } = useStore.getState();
+    expect(history).toHaveLength(1);
+    expect(history[0]).toMatchObject({ total: -1, damageType: "fire", dice: expect.stringContaining("2к6") });
+    expect(history[0]?.faces).toBeUndefined();
+  });
+
+  it("rejects a missing or mismatched physical face, impossible sums and stale manual replies", () => {
+    const request = connect();
+    const onResult = vi.fn();
+    const bonus = calc([{ label: "Сила", value: 3 }]);
+    for (const result of [{ total: 20 }, { total: 20, natural: 20 }, { total: 24, natural: 21 }, { total: 7.5, natural: 4.5 }]) {
+      rollCheck("Атака", bonus, { onResult });
+      request.mock.lastCall![2]({ kind: "physical", ...result });
+    }
+    rollDamage("Урон", dice(2, 6), { onResult });
+    request.mock.lastCall![2]({ kind: "physical", total: 13 });
+    rollCheck("Атака", bonus, { onResult });
+    disconnect!();
+    request.mock.lastCall![2]({ kind: "physical", total: 20, natural: 17 });
+    expect(onResult).not.toHaveBeenCalled();
+    expect(useStore.getState().history).toHaveLength(0);
+    expect(rollCheck("Атака", bonus, { onResult })?.rolls).toHaveLength(1);
+    expect(onResult).toHaveBeenCalledOnce();
+  });
+
   it("waits for the server and preserves attack riders, critical range and the dropped face", () => {
     const request = connect();
     useStore.setState({ rollMode: "advantage" });
@@ -134,7 +192,10 @@ describe("table rolls", () => {
     expect(request).toHaveBeenCalledTimes(2);
   });
 
-  it("offers self-healing only after the server replies", () => {
+  it.each<TableRollResult>([
+    { kind: "digital", formula: "1d6", mode: "normal", total: 4, groups: [{ sign: 1, values: [4] }] },
+    { kind: "physical", total: 4 },
+  ])("offers self-healing only after the server confirms a $kind roll", (reply) => {
     const request = connect();
     const c = blankCharacter();
     useStore.setState({ chars: { [c.id]: c } });
@@ -144,7 +205,7 @@ describe("table rolls", () => {
       dice: { expr: dice(1, 6), text: "1к6", kind: "heal", label: "Лечение" },
     });
     expect(useStore.getState().lastRoll).toBeNull();
-    request.mock.calls[0]![2]({ kind: "digital", formula: "1d6", mode: "normal", total: 4, groups: [{ sign: 1, values: [4] }] });
+    request.mock.calls[0]![2](reply);
     const { followUp } = useStore.getState().lastRoll!;
     expect(followUp?.label).toContain("+4");
     followUp!.run(false, []);

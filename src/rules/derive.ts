@@ -116,6 +116,7 @@ export interface Sheet {
   acNote: string | null;
   initiative: Calc;
   speed: Calc;
+  walkBeforeExhaustion: number;
   hpMax: Calc;
   passive: { perception: Calc; insight: Calc; investigation: Calc };
   hitDice: { die: number; total: number; used: number }[];
@@ -571,9 +572,10 @@ export function derive(c: Character, cat: Catalog = defaultCatalog): Sheet {
     if (v) speedParts.push({ label: "Движение без доспехов", value: v });
   }
   if (wornArmor?.base?.armor?.str && scores.str.value < wornArmor.base.armor.str) speedParts.push({ label: "Тяжёлый доспех без нужной СИЛ", value: -10 });
-  if (c.exhaustion >= 5) speedParts.push({ label: "Истощение 5", value: -(speedParts.reduce((s, p) => s + p.value, 0)) });
+  const walkBeforeExhaustion = speedParts.reduce((s, p) => s + p.value, 0);
+  if (c.exhaustion >= 5) speedParts.push({ label: "Истощение 5", value: -walkBeforeExhaustion });
   // halving rounds down (PHB): 45 ft -> 22 ft, so subtract the larger half
-  else if (c.exhaustion >= 2) speedParts.push({ label: "Истощение 2+: скорость вдвое меньше", value: -Math.ceil(speedParts.reduce((s, p) => s + p.value, 0) / 2) });
+  else if (c.exhaustion >= 2) speedParts.push({ label: "Истощение 2+: скорость вдвое меньше", value: -Math.ceil(walkBeforeExhaustion / 2) });
   const speed = calc(speedParts);
 
   // ---------- hit points ----------
@@ -1138,6 +1140,7 @@ export function derive(c: Character, cat: Catalog = defaultCatalog): Sheet {
     acNote,
     initiative,
     speed,
+    walkBeforeExhaustion,
     hpMax,
     passive: {
       perception: passive("perception", "Внимательность"),

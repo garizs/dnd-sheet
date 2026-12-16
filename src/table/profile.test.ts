@@ -10,6 +10,21 @@ const item = (uid: string, baseId: string | null, magicId: string | null = null)
   ({ uid, baseId, magicId, custom: null, qty: 1, equipped: true, attuned: true });
 
 describe("heroProfile v1", () => {
+  it("sends base and alternate speeds with exactly one exhaustion penalty (PHB 2014 pp. 190–191, 291)", () => {
+    const c = blankCharacter();
+    c.exhaustion = 2;
+    c.conditions = ["grappled", "poisoned", "private-custom-condition"];
+    const sheet = derive(c);
+    sheet.otherSpeeds = { swim: 25, fly: 60 };
+    const profile = heroProfile(c, sheet);
+    expect(profile.speed).toBe(Math.floor(sheet.walkBeforeExhaustion / 2));
+    expect(profile.travel).toEqual({ walk: sheet.walkBeforeExhaustion, speeds: { swim: 25, fly: 60 },
+      conditions: { exhaustion: 2, grappled: true } });
+    expect(JSON.stringify(profile)).not.toContain("private-custom-condition");
+    c.exhaustion = 5;
+    expect(heroProfile(c).speed).toBe(0);
+  });
+
   it("serializes only the selected combat fields and never aliases the save or derived sheet", () => {
     const privateText = "Это личные данные";
     const c = blankCharacter();

@@ -4,7 +4,6 @@ import { DamageType, damageId } from "./DamageType";
 // dice, offer "Отменить".
 import { useState, type ReactNode } from "react";
 import type { Character } from "../rules/character";
-import type { ExprRoll } from "../rules/dice";
 import type { Sheet } from "../rules/derive";
 import { abilityShort } from "../rules/derive";
 import { ECONOMY_RU, type ActCard, type Economy } from "../rules/acts";
@@ -163,7 +162,7 @@ export function rollCardDice(c: Character, sheet: Sheet, card: ActCard, note?: s
   const d = card.dice!;
   const session = tableActs();
   // heals and temp HP on yourself: one tap to apply (the card may also be used on an ally)
-  const onResult = (r: ExprRoll) => {
+  const onResult = (r: { total: number }) => {
     if (d.kind !== "heal" && d.kind !== "temp") return;
     const total = Math.max(0, r.total);
     const st = useStore.getState();

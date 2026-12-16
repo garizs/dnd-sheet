@@ -29,12 +29,13 @@ export function rollCheck(
   } = {},
 ) {
   const { mode, note } = contextualRollMode(useStore.getState().rollMode, opts.context);
-  const finish = (r: D20Roll, keptIdx = r.rolls.indexOf(r.kept)) => {
-    const parts: RollPart[] = [{ label: mode === "normal" ? "к20" : `к20 (${MODE_RU[mode]}: ${r.rolls.join(" и ")})`, value: r.kept }, ...bonus.parts];
+  const finish = (r: D20Roll, keptIdx = r.rolls.indexOf(r.kept), physical = false) => {
+    const parts: RollPart[] = [{ label: physical || mode === "normal" ? "к20" : `к20 (${MODE_RU[mode]}: ${r.rolls.join(" и ")})`, value: r.kept }, ...bonus.parts];
     useStore.getState().pushRoll({
       label,
-      faces: r.rolls.map((v, i) => ({ d: 20, v, dropped: r.rolls.length > 1 && i !== keptIdx })),
-      dice: `к20: ${r.rolls.join(", ")}${mode !== "normal" ? ` → ${r.kept}` : ""}`,
+      faces: physical ? undefined : r.rolls.map((v, i) => ({ d: 20, v, dropped: r.rolls.length > 1 && i !== keptIdx })),
+      dice: physical ? ["Физический бросок", MODE_RU[mode], `к20: ${r.kept}`].filter(Boolean).join(" · ")
+        : `к20: ${r.rolls.join(", ")}${mode !== "normal" ? ` → ${r.kept}` : ""}`,
       parts,
       total: r.total,
       crit: r.crit,
@@ -47,14 +48,16 @@ export function rollCheck(
     return r;
   };
   if (requestTableRoll({ dice: [{ n: 1, d: 20 }], flat: bonus.value }, mode, (result) => {
-    const { values, dropped } = result.groups[0]!;
-    const keptIdx = dropped === 0 ? 1 : 0;
+    // PHB 2014 pp. 173, 194, 197. Only a known retained face can trigger a natural 1 or 20.
     const kept = result.natural;
-    if (kept === undefined || kept !== values[keptIdx]) throw new Error("Не удалось определить результат к20.");
+    if (kept === undefined) throw new Error("Не удалось определить результат к20.");
+    const values = result.kind === "digital" ? result.groups[0]!.values : [kept];
+    const keptIdx = result.kind === "digital" && result.groups[0]!.dropped === 0 ? 1 : 0;
+    if (kept !== values[keptIdx]) throw new Error("Не удалось определить результат к20.");
     finish({
       rolls: [...values], kept, bonus: bonus.value, total: result.total, mode,
       crit: kept >= (opts.critFrom ?? 20), fumble: kept === 1,
-    }, keptIdx);
+    }, keptIdx, result.kind === "physical");
   })) return;
   return finish(rollD20(bonus.value, mode, { critFrom: opts.critFrom }));
 }
@@ -66,7 +69,7 @@ export function rollDamage(label: string, expr: DiceExpr, opts: {
   partsText?: string[];
   note?: string;
   maxDice?: boolean;
-  onResult?: (r: ExprRoll) => void;
+  onResult?: (r: ExprRoll | { kind: "physical"; total: number }) => void;
 } = {}) {
   // Brutal Critical adds its dice after the ordinary critical doubling, never doubles itself.
   const customCritical = opts.crit && opts.criticalExtra;
@@ -89,6 +92,15 @@ export function rollDamage(label: string, expr: DiceExpr, opts: {
     return r;
   };
   if (requestTableRoll(rolledExpr, "normal", (result) => {
+    if (result.kind === "physical") {
+      // A handwritten sum cannot be split back into individual dice.
+      useStore.getState().pushRoll({
+        label, dice: `Физический бросок · ${formatDice(rolledExpr)}`, total: result.total,
+        parts: [], crit: opts.crit, damageType: opts.damageType, note: opts.note,
+      });
+      opts.onResult?.(result);
+      return;
+    }
     finish({
       terms: rolledExpr.dice.map(({ d, n }, i) => ({ d, sign: n < 0 ? -1 : 1, rolls: [...result.groups[i]!.values] })),
       flat: rolledExpr.flat,

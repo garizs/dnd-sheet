@@ -17,6 +17,12 @@ export interface HeroProfile {
   name: string;
   level: number;
   speed: number;
+  travel?: {
+    walk: number;
+    speeds?: Partial<Record<"fly" | "swim" | "climb" | "burrow", number>>;
+    conditions?: Partial<Record<"grappled" | "restrained" | "paralyzed" | "stunned" | "unconscious" | "petrified", boolean>>
+      & { exhaustion?: number };
+  };
   ac: number;
   initiative: number;
   hp: { current: number; max: number; temp: number };
@@ -146,6 +152,18 @@ export function heroProfile(c: Character, sheet: Sheet = derive(c)): HeroProfile
   const hpMax = integer("Максимум хитов", sheet.hpMax.value, 1);
   // Mirror the Combat tab when the effective maximum drops, e.g. due to exhaustion.
   const current = Math.min(integer("Текущие хиты", c.hp.current), hpMax);
+  // PHB 2014 pp. 190–191 and 290–292. Send the base speed alongside the
+  // displayed value so the table can apply exhaustion once to every mode.
+  const speeds: NonNullable<HeroProfile["travel"]>["speeds"] = {};
+  const conditions: NonNullable<HeroProfile["travel"]>["conditions"] = {};
+  for (const mode of ["fly", "swim", "climb", "burrow"] as const) {
+    if (sheet.otherSpeeds[mode]) speeds[mode] = integer("Скорость", sheet.otherSpeeds[mode], 0, 999);
+  }
+  for (const name of ["grappled", "restrained", "paralyzed", "stunned", "unconscious", "petrified"] as const) {
+    if (c.conditions.includes(name)) conditions[name] = true;
+  }
+  if (c.exhaustion) conditions.exhaustion = integer("Истощение", c.exhaustion, 0, 6);
+  const extraSpeeds = Object.keys(speeds).length > 0, limited = Object.keys(conditions).length > 0;
   // Ordinary slots are indexed by level minus one (SRD 5.1, pp. 100–101).
   if (c.slotsUsed.length > 9 || sheet.slots.length > 9) throw new RangeError("У листа больше девяти уровней ячеек.");
   const max = Array.from({ length: 9 }, (_, i) => integer("Ячейки", sheet.slots[i] ?? 0, 0, 99));
@@ -181,6 +199,10 @@ export function heroProfile(c: Character, sheet: Sheet = derive(c)): HeroProfile
     name,
     level: integer("Уровень", sheet.level, 1, 20), // PHB 2014 p. 15, Character Advancement
     speed: integer("Скорость", sheet.speed.value, 0, 999),
+    ...(extraSpeeds || limited ? { travel: {
+      walk: integer("Базовая скорость", sheet.walkBeforeExhaustion, 0, 999),
+      ...(extraSpeeds && { speeds }), ...(limited && { conditions }),
+    } } : {}),
     ac: integer("Класс доспеха", sheet.ac.value, 0, 999),
     initiative: bonus(sheet.initiative.value),
     hp: { current, max: hpMax, temp: integer("Временные хиты", c.hp.temp) },

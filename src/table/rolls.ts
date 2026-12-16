@@ -1,15 +1,20 @@
-import { formatDice, type DiceExpr, type RollMode } from "../rules/dice";
+import { formatDice, maximum, minimum, type DiceExpr, type RollMode } from "../rules/dice";
 import { useStore } from "../state/store";
 
 /** A digital result includes signed groups for dice and for the flat modifier. */
-export interface TableRollResult {
+export type TableRollResult = {
   kind: "digital";
   formula: string;
   mode: RollMode;
   total: number;
   natural?: number;
   groups: { sign: number; values: number[]; dropped?: number }[];
-}
+} | {
+  kind: "physical";
+  total: number;
+  /** Entered on this phone. Only the total travels to the table. */
+  natural?: number;
+};
 
 interface TableRolls {
   request: (formula: string, mode: RollMode, resolve: (result: TableRollResult) => void) => void;
@@ -26,6 +31,11 @@ export function installTableRolls(session: TableRolls): () => void {
 }
 
 function matches(expr: DiceExpr, mode: RollMode, formula: string, result: TableRollResult) {
+  if (result.kind === "physical") {
+    if (!Number.isInteger(result.total) || result.total < minimum(expr) || result.total > maximum(expr)) return false;
+    return result.natural === undefined || (expr.dice.length === 1 && expr.dice[0]!.n === 1
+      && expr.dice[0]!.d === 20 && result.total === result.natural + expr.flat);
+  }
   if (result.kind !== "digital" || result.mode !== mode || result.formula !== formula) return false;
   const { groups } = result;
   if (groups.length !== expr.dice.length + (expr.flat ? 1 : 0)) return false;
