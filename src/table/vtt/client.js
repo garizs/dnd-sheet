@@ -15,6 +15,15 @@ import { ECONOMY_RU, spellEconomy } from "@sheet/rules/acts";
 import { spellListKey } from "@sheet/rules/listedSpells";
 import { installTableRolls } from "@sheet/table/rolls";
 import { formatMod, maximum, minimum, parseDice } from "@sheet/rules/dice";
+// packages/web/src/table/i18n.ts
+function translator(catalog) {
+	return function msg(source, ...fields) {
+		if (typeof source === "string") return Object.hasOwn(catalog, source) ? catalog[source] : source;
+		const key = source.reduce((s, part, i) => s + "{" + (i - 1) + "}" + part);
+		return (Object.hasOwn(catalog, key) ? catalog[key] : key).replace(/\{(\d+)\}/g, (placeholder, index) => Number(index) < fields.length ? String(fields[Number(index)]) : placeholder);
+	};
+}
+var msg = translator({});
 var physicalLimit = 9999;
 var maxDice = 50;
 var maxSides = 1e3;
@@ -1474,7 +1483,7 @@ function access(name, value) {
 			finished = true;
 			clearTimeout(timeout);
 			transaction?.db.close();
-			if (result === void 0) reject(/* @__PURE__ */ new Error("Недоступно хранилище игрока."));
+			if (result === void 0) reject(new Error(msg("Недоступно хранилище игрока.")));
 			else resolve(result);
 		};
 		const timeout = setTimeout(() => {
@@ -1547,142 +1556,142 @@ async function loadPlayerSeat(name) {
 }
 // packages/web/src/table/ru.ts
 var ru = {
-	object: "Предмет",
-	interact: "Взаимодействие с предметом без траты действия",
-	restoreInteract: "Вернуть взаимодействие с предметом",
-	readyAction: "Подготовка",
-	readyHint: "Объявите действие и условие мастеру. Исполнение потребует реакции.",
-	releaseAction: "Выполнить",
-	releaseHint: "Условие выполнено. Потратить реакцию на подготовленное действие.",
-	released: "Выполнено",
-	noReaction: "Нет реакции",
-	freeInteraction: "Свободно",
-	grantInspiration: "Дать Вдохновение",
-	revokeInspiration: "Снять Вдохновение",
-	spendInspiration: "Потратить Вдохновение",
-	inspirationGM: "Вдохновение выдаёт мастер. Когда звезда загорится, нажмите её, чтобы потратить Вдохновение.",
-	inspirationHint: "Преимущество для одной атаки, проверки или спасброска. Выберите преимущество при броске.",
-	duplicateHero: "Этот герой уже за столом. Попросите мастера передать его на этот телефон.",
-	differentBuild: "На телефоне другой лист или другая версия героя. Загрузите тот же лист и снова покажите мастеру код.",
-	spendingConflict: "Сверьте уровень, HP и лимиты. Новые параметры не позволяют сохранить текущие ресурсы героя.",
-	fit: "Часть миниатюр или область выходит за край. Перенесите их внутрь новой сетки либо подготовьте карту в отдельной локации.",
-	title: "Стол ГМа",
-	scene: "Каменная переправа",
-	custom: "Своя карта",
-	gm: "Мастер",
-	display: "Экран стола",
-	play: "Игрок",
-	online: "В сети",
-	connecting: "Подключение…",
-	offline: "Связь прервана. Возвращаемся за стол…",
-	close: "Закрыть",
-	openGM: "Для входа откройте окно приложения DndVtt на компьютере мастера, введите M и нажмите Enter. В режиме разработки откройте личную ссылку из терминала.",
-	openTV: "Откройте «Экран стола» из окна мастера.",
-	invite: "Пригласить",
-	enter: "Войти в игру",
-	invitation: "Вход за стол",
-	code: "Код комнаты",
-	qr: "В листе откройте «Бой» и нажмите «Сканировать QR»",
-	joinHint: "Подключитесь к Wi-Fi мастера и введите код с общего экрана.",
-	start: "Открыть вход",
-	stop: "Закрыть вход",
-	hideQR: "Закрыть вход и убрать QR с ТВ",
-	players: "Игроки",
-	everyone: "На карте",
-	name: "Имя",
-	hero: "Герой",
-	createHero: "Герой без телефона",
-	atPC: "У мастера",
-	heroHint: "Управляйте героем с ПК. Чтобы передать его на телефон, нажмите на ключ рядом с именем героя.",
-	add: "Добавить моба",
-	create: "Поставить на карту",
-	edit: "Изменить",
-	save: "Сохранить",
-	look: "Облик героя",
-	portrait: "Загрузить портрет",
-	change: "Другой портрет",
-	clear: "Убрать портрет",
-	color: "Цвет рамки",
-	zoom: "Масштаб",
-	crop: "Сдвиньте фото внутри круга",
+	object: msg("Предмет"),
+	interact: msg("Взаимодействие с предметом без траты действия"),
+	restoreInteract: msg("Вернуть взаимодействие с предметом"),
+	readyAction: msg("Подготовка"),
+	readyHint: msg("Объявите действие и условие мастеру. Исполнение потребует реакции."),
+	releaseAction: msg("Выполнить"),
+	releaseHint: msg("Условие выполнено. Потратить реакцию на подготовленное действие."),
+	released: msg("Выполнено"),
+	noReaction: msg("Нет реакции"),
+	freeInteraction: msg("Свободно"),
+	grantInspiration: msg("Дать Вдохновение"),
+	revokeInspiration: msg("Снять Вдохновение"),
+	spendInspiration: msg("Потратить Вдохновение"),
+	inspirationGM: msg("Вдохновение выдаёт мастер. Когда звезда загорится, нажмите её, чтобы потратить Вдохновение."),
+	inspirationHint: msg("Преимущество для одной атаки, проверки или спасброска. Выберите преимущество при броске."),
+	duplicateHero: msg("Этот герой уже за столом. Попросите мастера передать его на этот телефон."),
+	differentBuild: msg("На телефоне другой лист или другая версия героя. Загрузите тот же лист и снова покажите мастеру код."),
+	spendingConflict: msg("Сверьте уровень, HP и лимиты. Новые параметры не позволяют сохранить текущие ресурсы героя."),
+	fit: msg("Часть миниатюр или область выходит за край. Перенесите их внутрь новой сетки либо подготовьте карту в отдельной локации."),
+	title: msg("Стол ГМа"),
+	scene: msg("Каменная переправа"),
+	custom: msg("Своя карта"),
+	gm: msg("Мастер"),
+	display: msg("Экран стола"),
+	play: msg("Игрок"),
+	online: msg("В сети"),
+	connecting: msg("Подключение…"),
+	offline: msg("Связь прервана. Возвращаемся за стол…"),
+	close: msg("Закрыть"),
+	openGM: msg("Для входа откройте окно приложения DndVtt на компьютере мастера, введите M и нажмите Enter. В режиме разработки откройте личную ссылку из терминала."),
+	openTV: msg("Откройте «Экран стола» из окна мастера."),
+	invite: msg("Пригласить"),
+	enter: msg("Войти в игру"),
+	invitation: msg("Вход за стол"),
+	code: msg("Код комнаты"),
+	qr: msg("В листе откройте «Бой» и нажмите «Сканировать QR»"),
+	joinHint: msg("Подключитесь к Wi-Fi мастера и введите код с общего экрана."),
+	start: msg("Открыть вход"),
+	stop: msg("Закрыть вход"),
+	hideQR: msg("Закрыть вход и убрать QR с ТВ"),
+	players: msg("Игроки"),
+	everyone: msg("На карте"),
+	name: msg("Имя"),
+	hero: msg("Герой"),
+	createHero: msg("Герой без телефона"),
+	atPC: msg("У мастера"),
+	heroHint: msg("Управляйте героем с ПК. Чтобы передать его на телефон, нажмите на ключ рядом с именем героя."),
+	add: msg("Добавить моба"),
+	create: msg("Поставить на карту"),
+	edit: msg("Изменить"),
+	save: msg("Сохранить"),
+	look: msg("Облик героя"),
+	portrait: msg("Загрузить портрет"),
+	change: msg("Другой портрет"),
+	clear: msg("Убрать портрет"),
+	color: msg("Цвет рамки"),
+	zoom: msg("Масштаб"),
+	crop: msg("Сдвиньте фото внутри круга"),
 	colors: [
-		"Бирюзовый",
-		"Голубой",
-		"Сиреневый",
-		"Розовый",
-		"Коралловый",
-		"Золотой",
-		"Салатовый",
-		"Серебристый"
+		msg("Бирюзовый"),
+		msg("Голубой"),
+		msg("Сиреневый"),
+		msg("Розовый"),
+		msg("Коралловый"),
+		msg("Золотой"),
+		msg("Салатовый"),
+		msg("Серебристый")
 	],
 	hp: "HP",
-	ac: "КД",
-	note: "Заметка мастера",
-	hide: "Скрыть",
-	show: "Показать",
-	ambush: "Скрыть от игроков",
-	turn: "Передать ход",
-	who: "Ходит",
-	free: "Свободное движение",
-	yourTurn: "Ваш ход",
-	remove: "Удалить",
-	confirm: "Удалить с карты?",
-	kick: "Телефон отключится от стола.",
-	cancel: "Отмена",
-	move: "Переместить",
-	phoneHint: "Коснитесь клетки для маршрута. Удерживайте, чтобы указать её группе.",
-	speed: "Скорость, фт за ход",
-	speedLock: "Во время боя скорость меняет мастер.",
-	feet: "фт",
-	left: "Осталось",
-	after: "Останется",
-	missing: "Не хватает",
-	range: "Не хватает движения.",
-	blocked: "Нет прохода к этой клетке.",
-	stale: "Данные изменились. Проверьте текущее состояние и повторите действие.",
-	override: "Перенести вручную",
-	restart: "Новый ход",
-	details: "HP, КД, досягаемость и заметка",
-	count: "Количество",
-	startCombat: "Начать бой",
-	endCombat: "Завершить бой",
-	ambushStart: "Показать группу и начать бой",
-	firstTurn: "Ход получит моб на выбранной клетке.",
-	freeHint: "Вне боя движение не расходуется.",
-	reach: "Доступные клетки подсвечены.",
-	speedShort: "Скорость",
-	overview: "Вся карта",
-	closer: "Приблизить",
-	gmHint: "Перетащите миниатюру или выберите её и нажмите на клетку.",
-	cellHint: "Выберите клетку или перетащите на неё портрет моба с компьютера.",
-	waiting: "Сейчас ход другого участника",
-	loadMap: "Загрузить карту",
-	map: "Карта",
-	resetMap: "Вернуть переправу",
-	mapHint: "Поле 16 × 9. Края изображения за рамкой обрежутся. Всю карту увидят игроки.",
-	draftMap: "Поле 16 × 9. Игроки увидят эту карту, когда вы откроете локацию.",
-	duplicateScene: "Локация с таким названием уже есть.",
-	sceneChanged: "Локация изменилась. Проверьте карту перед действием.",
-	party: "Состав группы и параметры героев меняются на игровой карте.",
-	useMap: "Показать всем",
-	original: "Переправа",
-	newMob: "Новый моб",
-	noOne: "Выберите клетку и добавьте моба. Игроки войдут по QR-коду.",
-	badImage: "Не удалось открыть изображение. Выберите JPG, PNG или WebP до 20 МБ.",
-	paused: "Игра на паузе. Дождитесь возвращения к карте.",
-	pending: "Сначала нужно подтвердить или отменить перемещение.",
-	pin: "Код недействителен. Сверьте цифры или запросите новый код на телефоне.",
-	invalid: "Проверьте поля и размер изображения.",
-	access: "Это действие сейчас недоступно.",
-	occupied: "Клетка занята. Выберите другую.",
-	full: "За столом нет свободных мест.",
-	login: "Место больше недоступно. Войдите снова.",
-	wrongCode: "Проверьте код и убедитесь, что вход открыт. После 10 ошибок подождите минуту.",
-	saveError: "Не удалось сохранить изменение на ПК мастера.",
-	offlineHero: "Нет связи",
-	noNetwork: "Для входа с телефона нужен адрес ПК в локальной сети. Перезапустите стенд с --lan и адресом ПК.",
-	tv: "Окон стола",
-	copy: "Создать копию"
+	ac: msg("КД"),
+	note: msg("Заметка мастера"),
+	hide: msg("Скрыть"),
+	show: msg("Показать"),
+	ambush: msg("Скрыть от игроков"),
+	turn: msg("Передать ход"),
+	who: msg("Ходит"),
+	free: msg("Свободное движение"),
+	yourTurn: msg("Ваш ход"),
+	remove: msg("Удалить"),
+	confirm: msg("Удалить с карты?"),
+	kick: msg("Телефон отключится от стола."),
+	cancel: msg("Отмена"),
+	move: msg("Переместить"),
+	phoneHint: msg("Коснитесь клетки для маршрута. Удерживайте, чтобы указать её группе."),
+	speed: msg("Скорость, фт за ход"),
+	speedLock: msg("Во время боя скорость меняет мастер."),
+	feet: msg("фт"),
+	left: msg("Осталось"),
+	after: msg("Останется"),
+	missing: msg("Не хватает"),
+	range: msg("Не хватает движения."),
+	blocked: msg("Нет прохода к этой клетке."),
+	stale: msg("Данные изменились. Проверьте текущее состояние и повторите действие."),
+	override: msg("Перенести вручную"),
+	restart: msg("Новый ход"),
+	details: msg("HP, КД, досягаемость и заметка"),
+	count: msg("Количество"),
+	startCombat: msg("Начать бой"),
+	endCombat: msg("Завершить бой"),
+	ambushStart: msg("Показать группу и начать бой"),
+	firstTurn: msg("Ход получит моб на выбранной клетке."),
+	freeHint: msg("Вне боя движение не расходуется."),
+	reach: msg("Доступные клетки подсвечены."),
+	speedShort: msg("Скорость"),
+	overview: msg("Вся карта"),
+	closer: msg("Приблизить"),
+	gmHint: msg("Перетащите миниатюру или выберите её и нажмите на клетку."),
+	cellHint: msg("Выберите клетку или перетащите на неё портрет моба с компьютера."),
+	waiting: msg("Сейчас ход другого участника"),
+	loadMap: msg("Загрузить карту"),
+	map: msg("Карта"),
+	resetMap: msg("Вернуть переправу"),
+	mapHint: msg("Поле 16 × 9. Края изображения за рамкой обрежутся. Всю карту увидят игроки."),
+	draftMap: msg("Поле 16 × 9. Игроки увидят эту карту, когда вы откроете локацию."),
+	duplicateScene: msg("Локация с таким названием уже есть."),
+	sceneChanged: msg("Локация изменилась. Проверьте карту перед действием."),
+	party: msg("Состав группы и параметры героев меняются на игровой карте."),
+	useMap: msg("Показать всем"),
+	original: msg("Переправа"),
+	newMob: msg("Новый моб"),
+	noOne: msg("Выберите клетку и добавьте моба. Игроки войдут по QR-коду."),
+	badImage: msg("Не удалось открыть изображение. Выберите JPG, PNG или WebP до 20 МБ."),
+	paused: msg("Игра на паузе. Дождитесь возвращения к карте."),
+	pending: msg("Сначала нужно подтвердить или отменить перемещение."),
+	pin: msg("Код недействителен. Сверьте цифры или запросите новый код на телефоне."),
+	invalid: msg("Проверьте поля и размер изображения."),
+	access: msg("Это действие сейчас недоступно."),
+	occupied: msg("Клетка занята. Выберите другую."),
+	full: msg("За столом нет свободных мест."),
+	login: msg("Место больше недоступно. Войдите снова."),
+	wrongCode: msg("Проверьте код и убедитесь, что вход открыт. После 10 ошибок подождите минуту."),
+	saveError: msg("Не удалось сохранить изменение на ПК мастера."),
+	offlineHero: msg("Нет связи"),
+	noNetwork: msg("Для входа с телефона нужен адрес ПК в локальной сети. Перезапустите стенд с --lan и адресом ПК."),
+	tv: msg("Окон стола"),
+	copy: msg("Создать копию")
 };
 // packages/web/src/table/connection.ts
 modeFromPath(location.pathname);
@@ -1718,7 +1727,7 @@ async function getTile(view, level, col, row, signal) {
 	if (seat?.origin.startsWith("http:")) request.targetAddressSpace = ["127.0.0.1", "localhost"].includes(new URL(seat.origin).hostname) ? "loopback" : "local";
 	const response = await fetch(url, request);
 	if (response.ok) return response.blob();
-	if (response.status >= 500) throw Error("Не удалось загрузить фрагмент карты.");
+	if (response.status >= 500) throw Error(msg("Не удалось загрузить фрагмент карты."));
 }
 function useTable(enabled = true, character = "", endpoint = "", attempt = 0) {
 	const [view, setView] = useState();
@@ -1786,7 +1795,7 @@ function useTable(enabled = true, character = "", endpoint = "", attempt = 0) {
 			try {
 				ws = new WebSocket(origin.replace(/^http/, "ws") + "/api/table");
 			} catch {
-				setError("Браузер заблокировал подключение. Проверьте доступ к локальной сети или используйте защищённый адрес стола.");
+				setError(msg("Браузер заблокировал подключение. Проверьте доступ к локальной сети или используйте защищённый адрес стола."));
 				failure();
 				return;
 			}
@@ -1835,7 +1844,7 @@ function useTable(enabled = true, character = "", endpoint = "", attempt = 0) {
 							setStatus("guest");
 							images.current.clear();
 						}
-						setError(awaitingApproval && message.reason === "access" ? "Мастер отклонил заявку. Уточните у него, какое место выбрать." : awaitingApproval && message.reason === "stale" ? "Место больше недоступно. Подайте новую заявку." : message.reason === "code" ? ru.wrongCode : message.reason === "save" ? ru.saveError : ru[message.reason]);
+						setError(awaitingApproval && message.reason === "access" ? msg("Мастер отклонил заявку. Уточните у него, какое место выбрать.") : awaitingApproval && message.reason === "stale" ? msg("Место больше недоступно. Подайте новую заявку.") : message.reason === "code" ? ru.wrongCode : message.reason === "save" ? ru.saveError : ru[message.reason]);
 						awaitingApproval = false;
 						setBusy(false);
 						after.current = void 0;
@@ -1983,7 +1992,7 @@ function reader() {
 		return jsQR(ctx.getImageData(0, 0, width, height).data, width, height)?.data;
 	};
 }
-var manual = "Введите адрес ПК и код вручную.";
+var manual = msg("Введите адрес ПК и код вручную.");
 function TableAddress({ address, setAddress, setCode, disabled }) {
 	const hint = useId();
 	const modal = useRef(null);
@@ -2000,8 +2009,8 @@ function TableAddress({ address, setAddress, setCode, disabled }) {
 		if (parsed?.code) {
 			setAddress(parsed.origin);
 			setCode(parsed.code);
-			setNotice("Сверьте адрес и код, затем нажмите «Подключиться».");
-		} else if (scanned) setNotice("Нужен QR приглашения на экране стола. " + manual);
+			setNotice(msg("Сверьте адрес и код, затем нажмите «Подключиться»."));
+		} else if (scanned) setNotice(msg("Нужен QR приглашения на экране стола. ") + manual);
 		else {
 			setNotice("");
 			setAddress(value);
@@ -2012,7 +2021,7 @@ function TableAddress({ address, setAddress, setCode, disabled }) {
 		if (disabled || run.current || !box || !video) return;
 		setChecked(false);
 		if (!navigator.mediaDevices?.getUserMedia || !box.showModal) {
-			setNotice("Камера недоступна. " + manual);
+			setNotice(msg("Камера недоступна. ") + manual);
 			return;
 		}
 		setNotice("");
@@ -2023,10 +2032,10 @@ function TableAddress({ address, setAddress, setCode, disabled }) {
 		function fail(message) {
 			if (!signal.aborted) {
 				controller.abort();
-				setNotice(message + " Введите адрес ПК и код вручную.");
+				setNotice(message + " " + manual);
 			}
 		}
-		const timeout = window.setTimeout(() => fail("Время сканирования истекло."), 9e4);
+		const timeout = window.setTimeout(() => fail(msg("Время сканирования истекло.")), 9e4);
 		signal.addEventListener("abort", () => {
 			run.current = null;
 			window.clearTimeout(frame);
@@ -2055,7 +2064,7 @@ function TableAddress({ address, setAddress, setCode, disabled }) {
 				stream.getTracks().forEach((track) => track.stop());
 				return;
 			}
-			stream.getVideoTracks().forEach((track) => track.addEventListener("ended", () => fail("Камера отключена."), { signal }));
+			stream.getVideoTracks().forEach((track) => track.addEventListener("ended", () => fail(msg("Камера отключена.")), { signal }));
 			video.srcObject = stream;
 			await video.play();
 			const read = reader();
@@ -2069,12 +2078,12 @@ function TableAddress({ address, setAddress, setCode, disabled }) {
 						fill(value, true);
 					} else frame = window.setTimeout(tick, 180);
 				} catch {
-					fail("Не удалось прочитать QR.");
+					fail(msg("Не удалось прочитать QR."));
 				}
 			};
 			tick();
 		} catch (err) {
-			fail(err instanceof DOMException && err.name === "NotAllowedError" ? "Нет доступа к камере." : "Не удалось запустить камеру.");
+			fail(err instanceof DOMException && err.name === "NotAllowedError" ? msg("Нет доступа к камере.") : msg("Не удалось запустить камеру."));
 		}
 	}
 	return /* @__PURE__ */ jsxs("div", {
@@ -2089,9 +2098,9 @@ function TableAddress({ address, setAddress, setCode, disabled }) {
 				children: [/* @__PURE__ */ jsx(ScanLine, {
 					size: 20,
 					"aria-hidden": true
-				}), "Сканировать QR"]
+				}), msg("Сканировать QR")]
 			}),
-			/* @__PURE__ */ jsxs("label", { children: ["Адрес ПК мастера", /* @__PURE__ */ jsx("input", {
+			/* @__PURE__ */ jsxs("label", { children: [msg("Адрес ПК мастера"), /* @__PURE__ */ jsx("input", {
 				type: "text",
 				inputMode: "url",
 				autoComplete: "off",
@@ -2110,17 +2119,17 @@ function TableAddress({ address, setAddress, setCode, disabled }) {
 				id: hint,
 				role: "status",
 				"data-testid": "sheet-address-hint",
-				children: invalid ? "Проверьте адрес ПК или вставьте ссылку с экрана стола." : notice || "Для порта 8080 достаточно ввести IP."
+				children: invalid ? msg("Проверьте адрес ПК или вставьте ссылку с экрана стола.") : notice || msg("Для порта 8080 достаточно ввести IP.")
 			}),
 			/* @__PURE__ */ jsxs("dialog", {
 				ref: modal,
-				"aria-label": "Сканирование QR",
+				"aria-label": msg("Сканирование QR"),
 				onCancel: stop,
 				onClose: (e) => {
 					if (!e.currentTarget.open) stop();
 				},
 				children: [
-					/* @__PURE__ */ jsx("h2", { children: "Наведите камеру на QR стола" }),
+					/* @__PURE__ */ jsx("h2", { children: msg("Наведите камеру на QR стола") }),
 					/* @__PURE__ */ jsx("video", {
 						"data-testid": "sheet-camera",
 						ref: camera,
@@ -2132,7 +2141,7 @@ function TableAddress({ address, setAddress, setCode, disabled }) {
 						type: "button",
 						"data-testid": "sheet-scan-stop",
 						onClick: stop,
-						children: "Закрыть камеру"
+						children: msg("Закрыть камеру")
 					})
 				]
 			})
@@ -2141,15 +2150,15 @@ function TableAddress({ address, setAddress, setCode, disabled }) {
 }
 // packages/web/src/table/PlayerScore.tsx
 var modes$1 = {
-	normal: "Обычный",
-	advantage: "Преимущество",
-	disadvantage: "Помеха"
+	normal: msg("Обычный"),
+	advantage: msg("Преимущество"),
+	disadvantage: msg("Помеха")
 };
 var signed = (n) => (n >= 0 ? "+" : "") + n;
 var valid = (value) => /^[+-]?\d+$/.test(value) && Math.abs(Number(value)) <= 999;
 function scoreDetail(result) {
-	if (result.kind === "physical") return "Физический бросок";
-	return modes$1[result.mode ?? "normal"] + " · к20 [" + result.faces?.join(", ") + "] " + signed(result.bonus ?? 0);
+	if (result.kind === "physical") return msg("Физический бросок");
+	return modes$1[result.mode ?? "normal"] + msg(" · к20 [") + result.faces?.join(", ") + "] " + signed(result.bonus ?? 0);
 }
 function InitiativeInput({ prefix, bonus, initial, disabled, submit, sheetMode }) {
 	const [manual, setManual] = useState(initial?.kind === "physical");
@@ -2186,7 +2195,7 @@ function InitiativeInput({ prefix, bonus, initial, disabled, submit, sheetMode }
 				className: "score-fields",
 				children: [!manual && /* @__PURE__ */ jsx("select", {
 					disabled,
-					"aria-label": "Режим броска инициативы",
+					"aria-label": msg("Режим броска инициативы"),
 					"data-testid": prefix + "-mode",
 					value: sheetMode?.selected ?? choice,
 					onChange: (event) => (sheetMode?.set ?? setChoice)(event.target.value),
@@ -2201,35 +2210,35 @@ function InitiativeInput({ prefix, bonus, initial, disabled, submit, sheetMode }
 						autoComplete: "off",
 						disabled,
 						"aria-invalid": showError,
-						"aria-label": manual ? "Итог с учётом всех бонусов" : "Поправка к инициативе",
-						placeholder: manual ? "Итог с бонусами" : "±0",
+						"aria-label": manual ? msg("Итог с учётом всех бонусов") : msg("Поправка к инициативе"),
+						placeholder: manual ? msg("Итог с бонусами") : "±0",
 						"data-testid": prefix + (manual ? "-total" : "-bonus"),
 						value,
 						onChange: (event) => setValue(event.target.value.replace("−", "-"))
 					}), /* @__PURE__ */ jsx("button", {
 						type: "button",
 						disabled,
-						"aria-label": "Сменить знак",
+						"aria-label": msg("Сменить знак"),
 						onClick: () => setValue(value.startsWith("-") ? value.slice(1) : "-" + value.replace(/^\+/, "")),
 						children: "±"
 					})]
 				}) : /* @__PURE__ */ jsxs("span", {
 					"data-testid": prefix + "-fixed",
-					children: ["Из листа ", /* @__PURE__ */ jsx("strong", { children: signed(bonus) })]
+					children: [msg("Из листа "), /* @__PURE__ */ jsx("strong", { children: signed(bonus) })]
 				})]
 			}),
 			showError && /* @__PURE__ */ jsx("small", {
 				role: "alert",
-				children: "Введите целое число от −999 до 999."
+				children: msg("Введите целое число от −999 до 999.")
 			}),
 			!manual && sheetMode?.note && /* @__PURE__ */ jsx("small", { children: sheetMode.note }),
-			manual && /* @__PURE__ */ jsxs("small", { children: [bonus !== void 0 && "Из листа " + signed(bonus) + ". ", "Укажите итог с учётом всех бонусов."] }),
+			manual && /* @__PURE__ */ jsxs("small", { children: [bonus !== void 0 && msg("Из листа ") + signed(bonus) + ". ", msg("Укажите итог с учётом всех бонусов.")] }),
 			/* @__PURE__ */ jsx("button", {
 				className: "primary",
 				type: "submit",
 				disabled: disabled || invalid,
 				"data-testid": prefix + (manual ? "-send" : "-roll"),
-				children: manual ? "Записать инициативу" : "Бросить к20" + (invalid ? "" : " " + signed(bonus ?? Number(modifier)))
+				children: manual ? msg("Записать инициативу") : msg("Бросить к20") + (invalid ? "" : " " + signed(bonus ?? Number(modifier)))
 			}),
 			/* @__PURE__ */ jsx("button", {
 				type: "button",
@@ -2237,7 +2246,7 @@ function InitiativeInput({ prefix, bonus, initial, disabled, submit, sheetMode }
 				disabled,
 				"data-testid": prefix + (manual ? "-digital" : "-physical"),
 				onClick: () => setManual(!manual),
-				children: manual ? "Бросить за столом" : "Ввести результат с кубика"
+				children: manual ? msg("Бросить за столом") : msg("Ввести результат с кубика")
 			})
 		]
 	});
@@ -2261,17 +2270,17 @@ function PlayerScore({ view, send, disabled, sheetMode, ref }) {
 		className: "player-score",
 		"data-testid": "player-score",
 		tabIndex: -1,
-		"aria-label": "Инициатива",
+		"aria-label": msg("Инициатива"),
 		children: [/* @__PURE__ */ jsx("div", {
 			role: "status",
 			"aria-atomic": "true",
 			children: result ? /* @__PURE__ */ jsxs("div", {
 				"data-testid": "player-score-result",
-				children: [/* @__PURE__ */ jsxs("strong", { children: ["Инициатива принята · ", /* @__PURE__ */ jsx("span", {
+				children: [/* @__PURE__ */ jsxs("strong", { children: [msg("Инициатива принята · "), /* @__PURE__ */ jsx("span", {
 					"data-testid": "player-score-value",
 					children: result.total
 				})] }), /* @__PURE__ */ jsx("small", { children: scoreDetail(result) })]
-			}) : /* @__PURE__ */ jsx("strong", { children: "Мастер собирает инициативу" })
+			}) : /* @__PURE__ */ jsx("strong", { children: msg("Мастер собирает инициативу") })
 		}), !result && /* @__PURE__ */ jsx(InitiativeInput, {
 			prefix: "player-score",
 			bonus: call.bonuses[id],
@@ -2323,16 +2332,16 @@ function advanceInitiative(state, active, skipped) {
 }
 // packages/web/src/table/EnemyCard.tsx
 var statuses$1 = {
-	whole: "Цел",
-	wounded: "Ранен",
-	defeated: "Повержен"
+	whole: msg("Цел"),
+	wounded: msg("Ранен"),
+	defeated: msg("Повержен")
 };
 var speeds = {
-	walk: "Ходьба",
-	fly: "Полёт",
-	swim: "Плавание",
-	climb: "Лазание",
-	burrow: "Копание"
+	walk: msg("Ходьба"),
+	fly: msg("Полёт"),
+	swim: msg("Плавание"),
+	climb: msg("Лазание"),
+	burrow: msg("Копание")
 };
 function Life({ hp }) {
 	return /* @__PURE__ */ jsx("span", {
@@ -2342,11 +2351,11 @@ function Life({ hp }) {
 		children: hp.mode === "bar" ? /* @__PURE__ */ jsx("span", {
 			className: "enemy-bar",
 			role: "meter",
-			"aria-label": "Запас здоровья",
+			"aria-label": msg("Запас здоровья"),
 			"aria-valuemin": 0,
 			"aria-valuemax": 100,
 			"aria-valuenow": hp.percent,
-			"aria-valuetext": "Около " + hp.percent + " процентов",
+			"aria-valuetext": msg("Около ") + hp.percent + msg(" процентов"),
 			children: /* @__PURE__ */ jsx("span", { style: { width: hp.percent + "%" } })
 		}) : hp.mode === "exact" ? hp.current + "/" + hp.max + " HP" : statuses$1[hp.value]
 	});
@@ -2368,7 +2377,7 @@ function Identity({ token, images }) {
 			}),
 			/* @__PURE__ */ jsxs("div", {
 				className: "enemy-name",
-				children: [/* @__PURE__ */ jsx("strong", { children: token.name }), /* @__PURE__ */ jsxs("span", { children: [coord(token), token.defeated && hp?.mode !== "status" && " · Повержен"] })]
+				children: [/* @__PURE__ */ jsx("strong", { children: token.name }), /* @__PURE__ */ jsxs("span", { children: [coord(token), token.defeated && hp?.mode !== "status" && msg(" · Повержен")] })]
 			}),
 			hp && /* @__PURE__ */ jsx(Life, { hp })
 		]
@@ -2395,7 +2404,7 @@ function Facts({ enemy, frame }) {
 			enemy.conditions && /* @__PURE__ */ jsxs("span", {
 				"data-testid": "enemy-conditions",
 				children: [
-					/* @__PURE__ */ jsx("strong", { children: "Состояния" }),
+					/* @__PURE__ */ jsx("strong", { children: msg("Состояния") }),
 					" ",
 					enemy.conditions
 				]
@@ -2403,7 +2412,7 @@ function Facts({ enemy, frame }) {
 			enemy.ac != null && /* @__PURE__ */ jsxs("span", {
 				"data-testid": "enemy-ac",
 				children: [
-					/* @__PURE__ */ jsx("strong", { children: "КД" }),
+					/* @__PURE__ */ jsx("strong", { children: msg("КД") }),
 					" ",
 					enemy.ac
 				]
@@ -2411,15 +2420,15 @@ function Facts({ enemy, frame }) {
 			movement && /* @__PURE__ */ jsxs("span", {
 				"data-testid": "enemy-speeds",
 				children: [
-					/* @__PURE__ */ jsx("strong", { children: "Скорости" }),
+					/* @__PURE__ */ jsx("strong", { children: msg("Скорости") }),
 					" ",
-					Object.keys(speeds).filter((k) => movement[k] != null).map((k) => speeds[k] + " " + movement[k] + " фт").join(", ")
+					Object.keys(speeds).filter((k) => movement[k] != null).map((k) => speeds[k] + " " + movement[k] + msg(" фт")).join(", ")
 				]
 			}),
 			enemy.defenses && /* @__PURE__ */ jsxs("span", {
 				"data-testid": "enemy-defenses",
 				children: [
-					/* @__PURE__ */ jsx("strong", { children: "Защита" }),
+					/* @__PURE__ */ jsx("strong", { children: msg("Защита") }),
 					" ",
 					enemy.defenses
 				]
@@ -2427,15 +2436,15 @@ function Facts({ enemy, frame }) {
 			!!enemy.attacks?.length && /* @__PURE__ */ jsxs("span", {
 				"data-testid": "enemy-attacks",
 				children: [
-					/* @__PURE__ */ jsx("strong", { children: "Атаки" }),
+					/* @__PURE__ */ jsx("strong", { children: msg("Атаки") }),
 					" ",
-					enemy.attacks.map((a) => a.name + " " + (a.hit < 0 ? "−" : "+") + Math.abs(a.hit) + (a.reach == null ? "" : ", " + a.reach + " фт") + (a.damage ? ", урон " + a.damage : "")).join(" · ")
+					enemy.attacks.map((a) => a.name + " " + (a.hit < 0 ? "−" : "+") + Math.abs(a.hit) + (a.reach == null ? "" : ", " + a.reach + msg(" фт")) + (a.damage ? msg(", урон ") + a.damage : "")).join(" · ")
 				]
 			}),
 			enemy.features && /* @__PURE__ */ jsxs("span", {
 				"data-testid": "enemy-features",
 				children: [
-					/* @__PURE__ */ jsx("strong", { children: "Особенности" }),
+					/* @__PURE__ */ jsx("strong", { children: msg("Особенности") }),
 					" ",
 					enemy.features
 				]
@@ -2456,7 +2465,7 @@ function EnemyCard({ token, images, close }) {
 		className: "enemy-modal",
 		"data-testid": "enemy-card",
 		"data-enemy-id": token.id,
-		"aria-label": "Карточка · " + token.name,
+		"aria-label": msg("Карточка · ") + token.name,
 		onCancel: (e) => {
 			e.preventDefault();
 			e.stopPropagation();
@@ -2480,21 +2489,21 @@ function EnemyCard({ token, images, close }) {
 				type: "button",
 				className: "icon",
 				"data-testid": "enemy-close",
-				"aria-label": "Закрыть карточку",
+				"aria-label": msg("Закрыть карточку"),
 				onClick: close,
 				children: /* @__PURE__ */ jsx(X, {})
 			})]
 		}), hasFacts(token.enemy) ? /* @__PURE__ */ jsx(Facts, { enemy: token.enemy }) : /* @__PURE__ */ jsx("div", {
 			className: "enemy-empty",
-			children: "Другие свойства пока не раскрыты."
+			children: msg("Другие свойства пока не раскрыты.")
 		})]
 	});
 }
 // packages/web/src/table/ConditionRing.tsx
 var statuses = {
-	whole: "Цел",
-	wounded: "Ранен",
-	defeated: "Повержен"
+	whole: msg("Цел"),
+	wounded: msg("Ранен"),
+	defeated: msg("Повержен")
 };
 function healthMarker(hp) {
 	if (!hp) return;
@@ -2503,7 +2512,7 @@ function healthMarker(hp) {
 		if (!Number.isFinite(hp.percent)) return;
 		const percent = Math.max(0, Math.min(100, hp.percent));
 		return {
-			label: "HP около " + percent + "%",
+			label: msg("HP около ") + percent + "%",
 			gauge: {
 				mode: "bar",
 				percent
@@ -2532,14 +2541,14 @@ function boardMarkers(view) {
 		if (!text && !token.defeated && !health) continue;
 		const kind = !text ? token.defeated ? "defeated" : void 0 : text === "Лёжа" ? "prone" : text.startsWith("Лёжа · ") ? "both" : "effect";
 		const label = [
-			token.defeated && "Повержен",
+			token.defeated && msg("Повержен"),
 			text,
-			!(token.defeated && health?.label === "Повержен") && health?.label
+			!(token.defeated && health?.label === msg("Повержен")) && health?.label
 		].filter(Boolean).join(" · ");
 		const restricted = [];
 		if (preview) {
-			if (text && text !== enemy?.conditions) restricted.push("Состояния скрыты");
-			if (health && enemy?.hp?.mode !== "exact") restricted.push(enemy?.hp?.mode === "bar" ? "Только полоса HP" : enemy?.hp?.mode === "status" ? "Только статус HP" : "HP скрыты");
+			if (text && text !== enemy?.conditions) restricted.push(msg("Состояния скрыты"));
+			if (health && enemy?.hp?.mode !== "exact") restricted.push(enemy?.hp?.mode === "bar" ? msg("Только полоса HP") : enemy?.hp?.mode === "status" ? msg("Только статус HP") : msg("HP скрыты"));
 		}
 		markers.set(token.id, {
 			kind,
@@ -3209,29 +3218,29 @@ function areaCells(area, { cols, rows } = defaultGrid) {
 // packages/web/src/table/Areas.tsx
 var shapes = {
 	cone: {
-		name: "Конус",
+		name: msg("Конус"),
 		icon: Cone,
-		size: "Длина"
+		size: msg("Длина")
 	},
 	cube: {
-		name: "Куб",
+		name: msg("Куб"),
 		icon: Box,
-		size: "Ребро"
+		size: msg("Ребро")
 	},
 	sphere: {
-		name: "Сфера",
+		name: msg("Сфера"),
 		icon: Circle,
-		size: "Радиус"
+		size: msg("Радиус")
 	},
 	cylinder: {
-		name: "Цилиндр",
+		name: msg("Цилиндр"),
 		icon: Cylinder,
-		size: "Радиус"
+		size: msg("Радиус")
 	},
 	line: {
-		name: "Линия",
+		name: msg("Линия"),
 		icon: MoveHorizontal,
-		size: "Длина"
+		size: msg("Длина")
 	}
 };
 var radial = (kind) => kind === "sphere" || kind === "cylinder";
@@ -3302,7 +3311,7 @@ function AreaLayer({ grid, template, cells, draft }) {
 		viewBox: `0 0 ${grid.cols} ${grid.rows}`,
 		preserveAspectRatio: "none",
 		role: "img",
-		"aria-label": shapes[kind].name + " · " + size + " фт",
+		"aria-label": shapes[kind].name + " · " + size + msg(" фт"),
 		children: [
 			cells.length > 512 ? /* @__PURE__ */ jsx("path", {
 				className: "area-cell",
@@ -3339,7 +3348,7 @@ function AreaLayer({ grid, template, cells, draft }) {
 		]
 	});
 }
-// packages/web/src/table/Fog.tsx
+msg("Кисть"), msg("Нажмите на клетку или проведите кистью по карте."), msg("Прямоугольник"), msg("Протяните от одной угловой клетки до противоположной."), msg("Контур"), msg("Отметьте вершины многоугольника на узлах сетки. Нажмите на первую вершину, чтобы замкнуть контур.");
 /** The board handles no token gestures while this transparent hit target is active. */
 function FogLayer({ grid, mask, master, placement }) {
 	const { cols, rows } = grid;
@@ -3467,23 +3476,23 @@ function FogLayer({ grid, mask, master, placement }) {
 // packages/web/src/table/Marks.tsx
 var kinds = {
 	trap: {
-		name: "Ловушка",
+		name: msg("Ловушка"),
 		icon: TriangleAlert
 	},
 	cache: {
-		name: "Тайник",
+		name: msg("Тайник"),
 		icon: Package
 	},
 	door: {
-		name: "Дверь",
+		name: msg("Дверь"),
 		icon: DoorClosed
 	},
 	exit: {
-		name: "Выход",
+		name: msg("Выход"),
 		icon: LogOut
 	},
 	note: {
-		name: "Заметка",
+		name: msg("Заметка"),
 		icon: StickyNote
 	}
 };
@@ -3510,7 +3519,7 @@ function AimMark({ grid, placement }) {
 		"data-testid": "mark-aim",
 		autoFocus: true,
 		disabled: locked,
-		"aria-label": "Выбрать клетку " + coord(at) + " для метки",
+		"aria-label": msg("Выбрать клетку ") + coord(at) + msg(" для метки"),
 		onKeyDown: (event) => {
 			const { key } = event;
 			if (!key.startsWith("Arrow")) return;
@@ -3566,7 +3575,7 @@ function MarksLayer({ view, placement }) {
 			style: position$1(m, grid),
 			"data-testid": "mark-" + coord(m),
 			role: "img",
-			"aria-label": (m.label || (fullMark(m) ? kinds[m.kind].name : "Метка")) + " · " + coord(m),
+			"aria-label": (m.label || (fullMark(m) ? kinds[m.kind].name : msg("Метка"))) + " · " + coord(m),
 			children: [/* @__PURE__ */ jsx(Icon, {}), m.label && /* @__PURE__ */ jsx("span", {
 				style: {
 					left: m.x === 0 ? 0 : void 0,
@@ -3617,13 +3626,13 @@ function useSignals(view, send, disabled) {
 		type: "button",
 		className: "ruler-open",
 		"data-testid": "ruler-open",
-		"aria-label": "Линейка",
+		"aria-label": msg("Линейка"),
 		"aria-keyshortcuts": gm ? "R" : void 0,
 		"aria-pressed": active,
 		disabled: locked,
-		title: active ? "Закрыть линейку" : "Линейка" + (gm ? " · R" : "") + ". Удерживайте клетку, чтобы указать её группе.",
+		title: active ? msg("Закрыть линейку") : msg("Линейка") + (gm ? " · R" : "") + msg(". Удерживайте клетку, чтобы указать её группе."),
 		onClick: active ? close : open,
-		children: [/* @__PURE__ */ jsx(Ruler, {}), /* @__PURE__ */ jsx("span", { children: "Линейка" })]
+		children: [/* @__PURE__ */ jsx(Ruler, {}), /* @__PURE__ */ jsx("span", { children: msg("Линейка") })]
 	});
 	const board = {
 		controls,
@@ -3638,7 +3647,7 @@ function useSignals(view, send, disabled) {
 			if (!active || locked || points.length >= 24) return;
 			if (points.length && sameCell(points.at(-1), cell)) return;
 			const next = [...points, cell];
-			if (!canShare(view, next)) return warn("Выберите открытый путь и видимые цели.");
+			if (!canShare(view, next)) return warn(msg("Выберите открытый путь и видимые цели."));
 			update(next);
 		}
 	};
@@ -3655,15 +3664,15 @@ function useSignals(view, send, disabled) {
 					role: "status",
 					children: [/* @__PURE__ */ jsxs("strong", {
 						"data-testid": "ruler-distance",
-						children: [distance(points, view.alternating), " фт"]
-					}), /* @__PURE__ */ jsx("small", { children: warning || (obscured ? "Цель скрыта. Измените путь." : points.length === 0 ? "Укажите начало пути." : points.length === 1 ? "Укажите следующую клетку." : points.length >= 24 ? `Максимальное число точек — 24.` : "Добавьте точки или покажите путь без перемещения.") })]
+						children: [distance(points, view.alternating), msg(" фт")]
+					}), /* @__PURE__ */ jsx("small", { children: warning || (obscured ? msg("Цель скрыта. Измените путь.") : points.length === 0 ? msg("Укажите начало пути.") : points.length === 1 ? msg("Укажите следующую клетку.") : points.length >= 24 ? msg`Максимальное число точек — ${24}.` : msg("Добавьте точки или покажите путь без перемещения.")) })]
 				}),
 				/* @__PURE__ */ jsx("button", {
 					type: "button",
 					"data-testid": "ruler-undo",
 					disabled: locked || !points.length,
-					title: "Убрать последнюю точку",
-					"aria-label": "Убрать последнюю точку",
+					title: msg("Убрать последнюю точку"),
+					"aria-label": msg("Убрать последнюю точку"),
 					onClick: undo,
 					children: /* @__PURE__ */ jsx(Undo2, {})
 				}),
@@ -3671,8 +3680,8 @@ function useSignals(view, send, disabled) {
 					type: "button",
 					"data-testid": "ruler-clear",
 					disabled: locked || !points.length,
-					title: "Очистить путь",
-					"aria-label": "Очистить путь",
+					title: msg("Очистить путь"),
+					"aria-label": msg("Очистить путь"),
 					onClick: () => update([]),
 					children: /* @__PURE__ */ jsx(Eraser, {})
 				}),
@@ -3685,13 +3694,13 @@ function useSignals(view, send, disabled) {
 						type: "signal",
 						points
 					}, close),
-					children: [/* @__PURE__ */ jsx(Send, {}), "Показать всем"]
+					children: [/* @__PURE__ */ jsx(Send, {}), msg("Показать всем")]
 				}),
 				/* @__PURE__ */ jsx("button", {
 					type: "button",
 					"data-testid": "ruler-close",
-					title: "Закрыть линейку",
-					"aria-label": "Закрыть линейку",
+					title: msg("Закрыть линейку"),
+					"aria-label": msg("Закрыть линейку"),
 					onClick: close,
 					children: /* @__PURE__ */ jsx(X, {})
 				})
@@ -3771,7 +3780,7 @@ function SignalLayer({ view, draft }) {
 	const { cols, rows } = grid;
 	const actor = !draft && signal?.from ? view.tokens.find((t) => t.id === signal.from) : void 0;
 	if (!draft && signal?.from && (!actor || !visibleToken(view.fog, grid, actor))) return null;
-	const author = actor?.name ?? "Мастер";
+	const author = actor?.name ?? msg("Мастер");
 	const end = points.at(-1);
 	const left = (end.x + .5) * 100 / cols;
 	const top = (end.y + .5) * 100 / rows;
@@ -3780,13 +3789,13 @@ function SignalLayer({ view, draft }) {
 	const above = previous && previous.y !== end.y && top > 35 && top < 65 ? previous.y > end.y : top >= 50;
 	const route = points.length > 1;
 	const line = points.map((p) => p.x + .5 + "," + (p.y + .5)).join(" ");
-	const label = route ? distance(points, view.alternating) + " фт" : coord(end);
+	const label = route ? distance(points, view.alternating) + msg(" фт") : coord(end);
 	return /* @__PURE__ */ jsxs("div", {
 		className: "signal-layer" + (draft ? " draft" : ""),
 		style: { color: actor?.color ?? (draft ? "#87f4de" : "#ffda7d") },
 		"data-testid": draft ? "ruler-draft" : route ? "signal-route" : "signal-ping",
 		role: "img",
-		"aria-label": (draft ? "Линейка" : author) + " · " + label,
+		"aria-label": (draft ? msg("Линейка") : author) + " · " + label,
 		children: [
 			route && /* @__PURE__ */ jsxs("svg", {
 				viewBox: `0 0 ${cols} ${rows}`,
@@ -3845,27 +3854,27 @@ function SignalLayer({ view, draft }) {
 // packages/web/src/table/Terrain.tsx
 var tools = {
 	select: {
-		label: "Выбор",
+		label: msg("Выбор"),
 		icon: MousePointer2
 	},
 	wall: {
-		label: "Стена",
+		label: msg("Стена"),
 		icon: BrickWall
 	},
 	polyline: {
-		label: "Ломаная",
+		label: msg("Ломаная"),
 		icon: Waypoints
 	},
 	door: {
-		label: "Дверь",
+		label: msg("Дверь"),
 		icon: DoorClosed
 	},
 	window: {
-		label: "Окно",
+		label: msg("Окно"),
 		icon: Columns2
 	},
 	brush: {
-		label: "Местность",
+		label: msg("Местность"),
 		icon: Brush
 	}
 };
@@ -4151,7 +4160,7 @@ function TerrainLayer({ view, placement }) {
 		ref: target,
 		"aria-disabled": locked,
 		"aria-keyshortcuts": "ArrowUp ArrowDown ArrowLeft ArrowRight Enter",
-		"aria-label": tools[placement.tool].label + " · Стрелки и Enter" + (cursor ? " · " + (brush ? coord(cursor) : position(cursor)) : ""),
+		"aria-label": tools[placement.tool].label + msg(" · Стрелки и Enter") + (cursor ? " · " + (brush ? coord(cursor) : position(cursor)) : ""),
 		onPointerDown: (event) => {
 			if (locked || !event.isPrimary || event.button !== 0) return;
 			event.currentTarget.setPointerCapture(event.pointerId);
@@ -4453,7 +4462,7 @@ function Avatar({ token, images, marker }) {
 				src: images.get(token.portrait)
 			}) : token.name[0]?.toUpperCase(),
 			token.defeated && /* @__PURE__ */ jsx(CircleSlash2, {
-				"aria-label": "Повержен",
+				"aria-label": msg("Повержен"),
 				className: "defeated-mark"
 			}),
 			marker?.kind && /* @__PURE__ */ jsx(ConditionRing, {
@@ -4625,6 +4634,17 @@ function Board({ view, images, selected, at, select, target, zoom, drop, dropMon
 	}
 	function label(t) {
 		const width = span(t), y = t.y + width - 1;
+		if (view.preview && markers.has(t.id)) {
+			const middle = t.x + width / 2;
+			return {
+				left: middle < cols / 3 ? 0 : void 0,
+				right: middle > cols * 2 / 3 ? 0 : void 0,
+				...t.y + width / 2 > rows / 2 ? {
+					top: "auto",
+					bottom: "95%"
+				} : {}
+			};
+		}
 		const left = occupied.has(coord({
 			x: t.x - 1,
 			y
@@ -4856,7 +4876,7 @@ function Board({ view, images, selected, at, select, target, zoom, drop, dropMon
 					...inspect && t.kind === "mob" ? {
 						role: "button",
 						tabIndex: 0,
-						"aria-label": "Карточка · " + name,
+						"aria-label": msg("Карточка · ") + name,
 						onKeyDown: (e) => {
 							if (e.key !== "Enter" && e.key !== " ") return;
 							e.preventDefault();
@@ -4901,7 +4921,7 @@ function Board({ view, images, selected, at, select, target, zoom, drop, dropMon
 							style: label(t),
 							children: [t.name, view.preview && marker && /* @__PURE__ */ jsxs("span", {
 								className: "token-summary",
-								children: [marker.label, marker.restriction && /* @__PURE__ */ jsxs("span", { children: ["Для группы · ", marker.restriction] })]
+								children: [marker.label, marker.restriction && /* @__PURE__ */ jsxs("span", { children: [msg("Для группы · "), marker.restriction] })]
 							})]
 						})
 					]
@@ -4924,28 +4944,29 @@ function Board({ view, images, selected, at, select, target, zoom, drop, dropMon
 		close: () => setDetails(void 0)
 	})] });
 }
+msg("В сети"), msg("Ждём игроков");
 // packages/web/src/table/Initiative.tsx
 var text = {
-	round: "Раунд",
-	current: "Ходит",
-	next: "Следующий",
-	nextTurn: "Следующий ход",
-	initiative: "Инициатива",
-	endCombat: "Завершить бой",
-	yourTurn: "Ваш ход",
-	endTurn: "Завершить ход",
-	youNext: "Вы следующий",
-	save: "Сохранить",
-	sort: "По результатам",
-	score: "Результат",
-	up: "Выше",
-	down: "Ниже",
-	hint: "Введите результаты и нажмите «По результатам». При ничьей используйте стрелки. Текущий ход сохранится.",
-	invalid: "Результат должен быть целым числом от −999 до 999.",
-	conflict: "Очередь или текущий ход изменились. Загрузите текущую очередь и повторите изменения.",
-	reload: "Загрузить текущую очередь",
-	skipped: "Повержен · ход пропускается",
-	upcoming: "Дальше по очереди"
+	round: msg("Раунд"),
+	current: msg("Ходит"),
+	next: msg("Следующий"),
+	nextTurn: msg("Следующий ход"),
+	initiative: msg("Инициатива"),
+	endCombat: msg("Завершить бой"),
+	yourTurn: msg("Ваш ход"),
+	endTurn: msg("Завершить ход"),
+	youNext: msg("Вы следующий"),
+	save: msg("Сохранить"),
+	sort: msg("По результатам"),
+	score: msg("Результат"),
+	up: msg("Выше"),
+	down: msg("Ниже"),
+	hint: msg("Введите результаты и нажмите «По результатам». При ничьей используйте стрелки. Текущий ход сохранится."),
+	invalid: msg("Результат должен быть целым числом от −999 до 999."),
+	conflict: msg("Очередь или текущий ход изменились. Загрузите текущую очередь и повторите изменения."),
+	reload: msg("Загрузить текущую очередь"),
+	skipped: msg("Повержен · ход пропускается"),
+	upcoming: msg("Дальше по очереди")
 };
 function participants(view) {
 	const active = view.tokens.find((t) => t.id === view.turn);
@@ -5032,9 +5053,9 @@ function PhoneInitiative({ view, images, send, disabled }) {
 // packages/web/src/table/PlayerSignals.tsx
 var storage = "dnd.player.signals.v1";
 var names$1 = {
-	alerts: "Показывать ход и очередь",
-	tone: "Звук в начале хода",
-	wake: "Не гасить экран"
+	alerts: msg("Показывать ход и очередь"),
+	tone: msg("Звук в начале хода"),
+	wake: msg("Не гасить экран")
 };
 var Settings = createContext(null);
 function saved() {
@@ -5210,7 +5231,7 @@ function PlayerSignals({ view, status, children }) {
 		};
 	}, [notice, mine]);
 	const online = status === "ready";
-	const label = online ? "Стол на связи" : status === "connecting" ? "Подключение к столу" : "Нет связи со столом";
+	const label = online ? msg("Стол на связи") : status === "connecting" ? msg("Подключение к столу") : msg("Нет связи со столом");
 	return /* @__PURE__ */ jsxs(Settings.Provider, {
 		value: view ? {
 			options,
@@ -5237,18 +5258,18 @@ function PlayerSignals({ view, status, children }) {
 						className: "player-now-badge",
 						children: /* @__PURE__ */ jsx(Swords, {})
 					}),
-					/* @__PURE__ */ jsxs("span", { children: ["Раунд ", view.initiative.round] }),
+					/* @__PURE__ */ jsxs("span", { children: [msg("Раунд "), view.initiative.round] }),
 					/* @__PURE__ */ jsx("strong", {
 						role: "alert",
-						children: "Твой ход"
+						children: msg("Твой ход")
 					}),
-					/* @__PURE__ */ jsx("span", { children: "Коснись, чтобы продолжить" })
+					/* @__PURE__ */ jsx("span", { children: msg("Коснись, чтобы продолжить") })
 				]
 			}) : /* @__PURE__ */ jsxs("div", {
 				className: "player-next",
 				role: "status",
 				"data-testid": "player-next",
-				children: [/* @__PURE__ */ jsx(Hourglass, {}), "Ты следующий"]
+				children: [/* @__PURE__ */ jsx(Hourglass, {}), msg("Ты следующий")]
 			}))
 		]
 	});
@@ -5263,8 +5284,8 @@ function SignalSettings() {
 		children: [
 			/* @__PURE__ */ jsxs("summary", { children: [
 				/* @__PURE__ */ jsx(Bell, {}),
-				"Сигналы хода",
-				/* @__PURE__ */ jsx("span", { children: options.alerts ? "Вкл." : "Выкл." }),
+				msg("Сигналы хода"),
+				/* @__PURE__ */ jsx("span", { children: options.alerts ? msg("Вкл.") : msg("Выкл.") }),
 				/* @__PURE__ */ jsx(ChevronDown, {})
 			] }),
 			[
@@ -5277,8 +5298,8 @@ function SignalSettings() {
 				checked: options[name],
 				disabled: name === "wake" && !navigator.wakeLock,
 				onChange: () => toggle(name)
-			}), name === "alerts" && typeof navigator.vibrate === "function" ? "Ход, очередь и вибрация" : names$1[name]] }, name)),
-			options.wake && /* @__PURE__ */ jsx("small", { children: held ? "Экран включён, пока открыта игра." : "Браузер не удерживает экран. Он может погаснуть." })
+			}), name === "alerts" && typeof navigator.vibrate === "function" ? msg("Ход, очередь и вибрация") : names$1[name]] }, name)),
+			options.wake && /* @__PURE__ */ jsx("small", { children: held ? msg("Экран включён, пока открыта игра.") : msg("Браузер не удерживает экран. Он может погаснуть.") })
 		]
 	});
 }
@@ -5290,10 +5311,10 @@ function WaitingForGM({ waiting, send, disabled }) {
 		children: [
 			/* @__PURE__ */ jsx("h2", {
 				role: "status",
-				children: "Ждём решения мастера"
+				children: msg("Ждём решения мастера")
 			}),
-			/* @__PURE__ */ jsx("p", { children: waiting.recovery ? "Мастер сверит героя и передаст сюда его место. Ход и ресурсы сохранятся." : "Заявка отправлена. Стол откроется здесь после подтверждения." }),
-			waiting.choices.length > 0 && /* @__PURE__ */ jsxs("label", { children: ["Каким героем играть", /* @__PURE__ */ jsxs("select", {
+			/* @__PURE__ */ jsx("p", { children: waiting.recovery ? msg("Мастер сверит героя и передаст сюда его место. Ход и ресурсы сохранятся.") : msg("Заявка отправлена. Стол откроется здесь после подтверждения.") }),
+			waiting.choices.length > 0 && /* @__PURE__ */ jsxs("label", { children: [msg("Каким героем играть"), /* @__PURE__ */ jsxs("select", {
 				"data-testid": "lobby-choice",
 				disabled,
 				value: waiting.hero ?? "",
@@ -5303,7 +5324,7 @@ function WaitingForGM({ waiting, send, disabled }) {
 				}),
 				children: [/* @__PURE__ */ jsx("option", {
 					value: "",
-					children: "Новый герой"
+					children: msg("Новый герой")
 				}), waiting.choices.map((hero) => /* @__PURE__ */ jsx("option", {
 					value: hero.id,
 					children: hero.name
@@ -5314,17 +5335,17 @@ function WaitingForGM({ waiting, send, disabled }) {
 				"data-testid": "lobby-withdraw",
 				disabled,
 				onClick: () => send({ type: "withdraw" }),
-				children: "Отозвать заявку"
+				children: msg("Отозвать заявку")
 			})
 		]
 	});
 }
 // packages/web/src/table/EnemyList.tsx
 var quadrants = [
-	"слева вверху",
-	"справа вверху",
-	"слева внизу",
-	"справа внизу"
+	msg("слева вверху"),
+	msg("справа вверху"),
+	msg("слева внизу"),
+	msg("справа внизу")
 ];
 function Picker({ view, images, close }) {
 	const dialog = useRef(null);
@@ -5361,7 +5382,7 @@ function Picker({ view, images, close }) {
 		ref: dialog,
 		className: "enemy-list",
 		"data-testid": "enemy-list",
-		"aria-label": "Существа на карте",
+		"aria-label": msg("Существа на карте"),
 		onCancel: (e) => {
 			e.preventDefault();
 			e.stopPropagation();
@@ -5374,11 +5395,11 @@ function Picker({ view, images, close }) {
 			if (outside.current && e.target === e.currentTarget) close();
 		},
 		children: [
-			/* @__PURE__ */ jsxs("header", { children: [/* @__PURE__ */ jsx("h2", { children: "Существа" }), /* @__PURE__ */ jsx("button", {
+			/* @__PURE__ */ jsxs("header", { children: [/* @__PURE__ */ jsx("h2", { children: msg("Существа") }), /* @__PURE__ */ jsx("button", {
 				type: "button",
 				className: "icon",
 				"data-testid": "enemy-list-close",
-				"aria-label": "Закрыть список",
+				"aria-label": msg("Закрыть список"),
 				ref: dismiss,
 				onClick: close,
 				children: /* @__PURE__ */ jsx(X, {})
@@ -5387,8 +5408,8 @@ function Picker({ view, images, close }) {
 				type: "search",
 				value: query,
 				onChange: (e) => search(e.target.value),
-				placeholder: "Имя или клетка",
-				"aria-label": "Найти по имени или клетке"
+				placeholder: msg("Имя или клетка"),
+				"aria-label": msg("Найти по имени или клетке")
 			}),
 			/* @__PURE__ */ jsxs("div", {
 				className: "enemy-list-rows",
@@ -5412,14 +5433,14 @@ function Picker({ view, images, close }) {
 							/* @__PURE__ */ jsxs("span", { children: [/* @__PURE__ */ jsx("strong", { children: token.name }), /* @__PURE__ */ jsxs("small", { children: [
 								coord(token),
 								place && " · " + place,
-								token.defeated && " · Повержен"
+								token.defeated && msg(" · Повержен")
 							] })] }),
 							/* @__PURE__ */ jsx(ChevronRight, {})
 						]
 					}, token.id);
 				}), !matches.length && /* @__PURE__ */ jsx("span", {
 					role: "status",
-					children: mobs.length ? "Совпадений нет." : "На карте нет видимых существ."
+					children: mobs.length ? msg("Совпадений нет.") : msg("На карте нет видимых существ.")
 				})]
 			})
 		]
@@ -5441,28 +5462,29 @@ function EnemyList({ view, images }) {
 		ref: trigger,
 		className: "enemy-list-open",
 		"data-testid": "enemy-list-open",
-		"aria-label": "Существа на карте",
-		title: "Существа на карте",
+		"aria-label": msg("Существа на карте"),
+		title: msg("Существа на карте"),
 		"aria-haspopup": "dialog",
 		"aria-expanded": !!host,
 		onClick: (e) => {
 			const root = e.currentTarget.getRootNode();
 			setHost(root instanceof ShadowRoot ? root : document.body);
 		},
-		children: [/* @__PURE__ */ jsx(List, {}), /* @__PURE__ */ jsx("span", { children: "Существа" })]
+		children: [/* @__PURE__ */ jsx(List, {}), /* @__PURE__ */ jsx("span", { children: msg("Существа") })]
 	}), host && createPortal(/* @__PURE__ */ jsx(Picker, {
 		view,
 		images,
 		close
 	}), host)] });
 }
+msg("Прыжки"), msg("ходьба прыжок длина высота пропасть"), msg("Был ли разбег? Сверьте дальность или высоту прыжка с Силой и остатком движения. Проверьте место приземления."), msg("PHB 2014, с. 182"), msg("Полёт и высота"), msg("высоте летит воздух"), msg("Уточните высоту в начале и конце пути. Достаёт ли противник до летящего существа, когда тот проходит над ним?"), msg("PHB 2014, с. 191, 195"), msg("Падение"), msg("полёт высота падает зависание"), msg("Если существо сбили с ног или лишили движения в воздухе, проверьте зависание и поддержку магией. Уточните высоту падения и последствия приземления."), msg("PHB 2014, с. 183, 191"), msg("Плавание и течение"), msg("вода под водой нырнуть"), msg("Нужна ли проверка Атлетики из-за волн или течения? При погружении уточните, кто может дышать под водой."), msg("PHB 2014, с. 182–183"), msg("Лазание по стене"), msg("лазанье высота подъём спуск"), msg("Есть ли опоры, скользит ли поверхность? Решите, нужна ли проверка Атлетики, и отметьте высоту, на которой существо остановилось."), msg("PHB 2014, с. 182"), msg("Копание сквозь камень"), msg("рытьё туннель тоннель земля"), msg("Из чего состоит преграда? Для прохода сквозь сплошную скалу найдите в описании существа особое свойство, которое это позволяет."), msg("SRD 5.1, с. 256"), msg("Верховая езда"), msg("верхом лошадь всадник скакун"), msg("Кто управляет скакуном? Сверьте инициативу и доступные действия скакуна. Учтите движение всадника на посадку или спешивание."), msg("PHB 2014, с. 198"), msg("Протискивание"), msg("узкий проход размер теснота"), msg("Сравните размер существа и ширину прохода. Если оно протискивается, учтите лишний расход движения, помехи и преимущество атакующих."), msg("PHB 2014, с. 192"), msg("Телепортация"), msg("перенос перемещение атаки по возможности"), msg("Сверьте дальность, видимость и свободное место с описанием эффекта. Для смены позиции без прохождения промежуточных клеток есть «Перенести без затрат»."), msg("PHB 2014, с. 195"), msg("Толчки и вынужденное перемещение"), msg("толчок отталкивание принудительное атаки по возможности"), msg("Уточните исход толчка. Цель сбита с ног или сдвинута? Для атак по возможности важно, тратила ли цель своё движение, действие или реакцию."), msg("PHB 2014, с. 195–196"), msg("Захваты"), msg("схвачен тащит перетаскивание вырваться"), msg("Проверьте досягаемость, размеры и исход состязания. При переносе пленника отметьте «Схвачен» у цели и «Тащит существо» у того, кто её держит."), msg("PHB 2014, с. 195, 290"), msg("Укрытие наполовину и на три четверти"), msg("половинное преграда защита"), msg("Посмотрите от источника эффекта к цели. Какая её часть закрыта? При нескольких преградах выберите самое сильное укрытие и учтите его в КД и спасбросках Ловкости."), msg("PHB 2014, с. 196 · DMG 2014, с. 251"), msg("Полное укрытие"), msg("область заклинание стена"), msg("Преграда целиком закрывает цель? Проверьте, может ли область эффекта обойти препятствие, даже если нельзя выбрать цель напрямую."), msg("PHB 2014, с. 196, 204"), msg("Скрытность и освещение"), msg("спрятаться свет тьма тёмное зрение шум восприятие"), msg("Кто может видеть или слышать существо? Учтите свет, особые чувства и шум при проверке Восприятия. Туман карты сам этого не определяет."), msg("PHB 2014, с. 177, 183"), msg("Внезапность"), msg("засада скрытность застигнут врасплох"), msg("Кто заметил угрозу до начала боя? Сопоставьте Скрытность с пассивным Восприятием каждого противника. Проверьте, когда снова доступны реакции."), msg("PHB 2014, с. 189"), msg("Легендарные действия"), msg("монстр чужой ход"), msg("В конце чужого хода проверьте доступные варианты и оставшийся запас. В начале хода существа сверьте восстановление с его описанием."), msg("MM 2014, с. 11"), msg("Действия логова"), msg("логово монстр инициатива"), msg("Встреча проходит в логове? Сверьте момент срабатывания, допустимые эффекты и ограничения на повторы с описанием существа."), msg("MM 2014, с. 11"), msg("Гексы и редакция 2024"), msg("шестиугольники сетка"), msg("Стол проверяет путь по квадратам в редакции 2014 года. При игре на гексах согласуйте способ измерения и проверьте дистанцию вручную."), msg("Настройки стола");
 // packages/web/src/table/SpeedControls.tsx
 var names = {
-	walk: "Ходьба",
-	fly: "Полёт",
-	swim: "Плавание",
-	climb: "Лазание",
-	burrow: "Копание"
+	walk: msg("Ходьба"),
+	fly: msg("Полёт"),
+	swim: msg("Плавание"),
+	climb: msg("Лазание"),
+	burrow: msg("Копание")
 };
 movementMode.options.filter((mode) => mode !== "walk");
 var initiativeOf = (view) => view.initiative?.revision ?? view.initiativeRevision ?? 0;
@@ -5478,7 +5500,7 @@ function MovementModeSelect({ actor, view, send, disabled }) {
 			"aria-hidden": "true",
 			children: [label(current), /* @__PURE__ */ jsx(ChevronDown, {})]
 		}), /* @__PURE__ */ jsx("select", {
-			"aria-label": "Вид движения",
+			"aria-label": msg("Вид движения"),
 			"data-testid": "movement-mode",
 			disabled: locked,
 			value: current,
@@ -5502,9 +5524,9 @@ function MovementModeSelect({ actor, view, send, disabled }) {
 					children: [
 						label(mode),
 						" · ",
-						free ? "" : "осталось ",
+						free ? "" : msg("осталось "),
 						available,
-						" фт"
+						msg(" фт")
 					]
 				}, mode);
 			})
@@ -5514,16 +5536,16 @@ function MovementModeSelect({ actor, view, send, disabled }) {
 function MovementNotes({ actor, view }) {
 	const c = actor.movement?.conditions;
 	const notes = immobilizingConditions.flatMap(([key, title]) => c?.[key] ? [title] : []);
-	if (c?.exhaustion) notes.push("Истощение " + c.exhaustion);
-	if (c?.dragging) notes.push("Тащит (" + sizeNames[c.dragging].toLowerCase() + ")");
+	if (c?.exhaustion) notes.push(msg("Истощение ") + c.exhaustion);
+	if (c?.dragging) notes.push(msg("Тащит (") + sizeNames[c.dragging].toLowerCase() + ")");
 	const source = view.tokens.find((t) => t.id === actor.fearSource);
-	if (source) notes.push("Источник страха — " + source.name + " · " + coord(source));
-	if (view.turn && actionsOf(actor).prone) notes.push(view.turn === actor.id ? "Ползком" : "Лёжа");
+	if (source) notes.push(msg("Источник страха — ") + source.name + " · " + coord(source));
+	if (view.turn && actionsOf(actor).prone) notes.push(view.turn === actor.id ? msg("Ползком") : msg("Лёжа"));
 	if (view.turn === actor.id) {
 		const rate = movementRate(actor);
-		if (rate > 1) notes.push("Расход " + rate + " фт за фут");
+		if (rate > 1) notes.push(msg("Расход ") + rate + msg(" фт за фут"));
 		const spent = spentByMode(actor);
-		if (movementMode.options.some((mode) => mode !== modeOf(actor) && spent[mode])) notes.push("За ход · " + movementMode.options.filter((mode) => spent[mode]).map((mode) => names[mode].toLowerCase() + " " + spent[mode] + " фт").join(", "));
+		if (movementMode.options.some((mode) => mode !== modeOf(actor) && spent[mode])) notes.push(msg("За ход · ") + movementMode.options.filter((mode) => spent[mode]).map((mode) => names[mode].toLowerCase() + " " + spent[mode] + msg(" фт")).join(", "));
 	}
 	return notes.length > 0 && /* @__PURE__ */ jsx("small", {
 		className: "movement-notes",
@@ -5560,7 +5582,7 @@ function Meter({ actor, plan, view, send, edit, disabled }) {
 					type: "button",
 					className: "icon",
 					"data-testid": "action-correct",
-					title: "Исправить расход движения",
+					title: msg("Исправить расход движения"),
 					disabled,
 					onClick: edit,
 					children: /* @__PURE__ */ jsx(Pencil, {})
@@ -5657,7 +5679,7 @@ function MovePreview({ actor, view, plan, at, gm, send, disabled, cancel, setWay
 		risk,
 		reason
 	]);
-	const details = reason === "blocked" && plan.strictness !== "off" && fearLimit(actor, view.tokens)?.(actor, at) === false ? "Нельзя приближаться к источнику страха." : reason === "range" ? [
+	const details = reason === "blocked" && plan.strictness !== "off" && fearLimit(actor, view.tokens)?.(actor, at) === false ? msg("Нельзя приближаться к источнику страха.") : reason === "range" ? [
 		ru.missing,
 		path.cost - remaining,
 		ru.feet
@@ -5690,8 +5712,8 @@ function MovePreview({ actor, view, plan, at, gm, send, disabled, cancel, setWay
 			} : void 0
 		}, cancel);
 	}
-	const addLabel = full ? "Достигнут предел точек маршрута" : "Добавить точку маршрута · " + coord(at);
-	const undoLabel = last && "Убрать последнюю точку маршрута · " + coord(last);
+	const addLabel = full ? msg("Достигнут предел точек маршрута") : msg("Добавить точку маршрута · ") + coord(at);
+	const undoLabel = last && msg("Убрать последнюю точку маршрута · ") + coord(last);
 	return /* @__PURE__ */ jsxs("div", {
 		ref: preview,
 		className: "preview route-preview" + (warn ? " overrun" : reason ? " refused" : ""),
@@ -5705,11 +5727,11 @@ function MovePreview({ actor, view, plan, at, gm, send, disabled, cancel, setWay
 					path && " · " + path.cost + " " + ru.feet
 				] }),
 				/* @__PURE__ */ jsx("span", { children: details }),
-				pinned && /* @__PURE__ */ jsx("small", { children: full ? "Выберите конечную клетку" : "Выберите следующую клетку" }),
+				pinned && /* @__PURE__ */ jsx("small", { children: full ? msg("Выберите конечную клетку") : msg("Выберите следующую клетку") }),
 				risk && /* @__PURE__ */ jsxs("span", {
 					className: "move-risk",
 					"data-testid": "move-risk",
-					children: [/* @__PURE__ */ jsx(TriangleAlert, {}), "Риск атаки по возможности"]
+					children: [/* @__PURE__ */ jsx(TriangleAlert, {}), msg("Риск атаки по возможности")]
 				})
 			]
 		}), /* @__PURE__ */ jsxs("div", {
@@ -5723,7 +5745,7 @@ function MovePreview({ actor, view, plan, at, gm, send, disabled, cancel, setWay
 					"aria-label": addLabel,
 					disabled: disabled || !path || pinned || full,
 					onClick: () => setWaypoints([...waypoints, at]),
-					children: [/* @__PURE__ */ jsx(MapPinPlus, {}), last ? waypoints.length + "/12" : "Точка"]
+					children: [/* @__PURE__ */ jsx(MapPinPlus, {}), last ? waypoints.length + "/12" : msg("Точка")]
 				}),
 				last && /* @__PURE__ */ jsx("button", {
 					type: "button",
@@ -5740,22 +5762,22 @@ function MovePreview({ actor, view, plan, at, gm, send, disabled, cancel, setWay
 					className: "primary",
 					"data-testid": "route-retry",
 					onClick: check.retry,
-					children: [/* @__PURE__ */ jsx(RotateCw, {}), "Повторить проверку"]
+					children: [/* @__PURE__ */ jsx(RotateCw, {}), msg("Повторить проверку")]
 				}) : (!reason || override || warn) && /* @__PURE__ */ jsxs("button", {
 					type: "button",
 					"data-testid": "move-confirm",
 					className: override ? "danger" : "primary",
 					disabled: disabled || check.waiting,
 					onClick: () => confirm(),
-					children: [/* @__PURE__ */ jsx(Check, {}), check.waiting ? "Проверяем путь…" : warn ? "Идти сверх лимита" : override ? ru.override : ru.move + " · " + coord(at)]
+					children: [/* @__PURE__ */ jsx(Check, {}), check.waiting ? msg("Проверяем путь…") : warn ? msg("Идти сверх лимита") : override ? ru.override : ru.move + " · " + coord(at)]
 				}),
 				gm && reason !== "occupied" && /* @__PURE__ */ jsxs("button", {
 					type: "button",
 					"data-testid": "move-relocate",
 					disabled,
-					title: "Телепортация или вынужденное перемещение без расхода движения и атак по возможности",
+					title: msg("Телепортация или вынужденное перемещение без расхода движения и атак по возможности"),
 					onClick: () => confirm(true),
-					children: [/* @__PURE__ */ jsx(Move, {}), "Перенести без затрат"]
+					children: [/* @__PURE__ */ jsx(Move, {}), msg("Перенести без затрат")]
 				}),
 				/* @__PURE__ */ jsx("button", {
 					type: "button",
@@ -5777,7 +5799,7 @@ function Route({ actor, pending }) {
 		coord(pending.at),
 		" · ",
 		pending.cost,
-		" фт"
+		msg(" фт")
 	] });
 }
 function CancelMove({ pending, send, disabled }) {
@@ -5789,7 +5811,7 @@ function CancelMove({ pending, send, disabled }) {
 			request: pending.request,
 			id: pending.id
 		}),
-		children: [/* @__PURE__ */ jsx(X, {}), "Отменить перемещение"]
+		children: [/* @__PURE__ */ jsx(X, {}), msg("Отменить перемещение")]
 	});
 }
 function PendingMove({ actor, pending, send, disabled }) {
@@ -5799,12 +5821,12 @@ function PendingMove({ actor, pending, send, disabled }) {
 		children: [/* @__PURE__ */ jsxs("div", {
 			role: "status",
 			children: [
-				/* @__PURE__ */ jsxs("span", { children: [/* @__PURE__ */ jsx(Hourglass, {}), "Ждём решения мастера"] }),
+				/* @__PURE__ */ jsxs("span", { children: [/* @__PURE__ */ jsx(Hourglass, {}), msg("Ждём решения мастера")] }),
 				/* @__PURE__ */ jsx(Route, {
 					actor,
 					pending
 				}),
-				/* @__PURE__ */ jsx("small", { children: "Движение пока не списано." })
+				/* @__PURE__ */ jsx("small", { children: msg("Движение пока не списано.") })
 			]
 		}), /* @__PURE__ */ jsx(CancelMove, {
 			pending,
@@ -5824,7 +5846,7 @@ function MapContainer({ spell, children }) {
 		"data-testid": spell ? "spell-map" : "table-map",
 		children: root && createPortal(/* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx("style", { children: ":root {\n  font: 15px/1.4 system-ui, sans-serif;\n  color: #f4efdf;\n  --muted: #aeb9b6;\n  --gold: #f0c57c;\n  --edge: #354243;\n  --panel: #182122;\n  --bg: #0e1516;\n  background: var(--bg);\n  accent-color: var(--gold);\n}\n* { box-sizing: border-box; }\nbody { margin: 0; }\nh1,h2,h3,p { margin: 0; }\nh1,h2,h3 { font: 600 25px/1.2 Georgia, 'Times New Roman', serif; overflow-wrap: anywhere; }\nh1 { font-size: 26px; }\nh3 { font-size: 21px; }\np { line-height: 1.55; color: var(--muted); }\nsmall, label, footer { font-size: 14px; color: var(--muted); }\nbutton, .button, input, textarea {\n  background: #222e2f;\n  border: 1px solid #3d4a4b;\n  color: inherit;\n  font: inherit;\n  border-radius: 9px;\n  padding: 9px 14px;\n  min-height: 42px;\n}\nbutton,.button, header, footer, .actions, .turn, .brand, .person, .row, footer span, .check, .counter, .portraitRow, .toast {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n}\nbutton, .button {\n  font-weight: 600;\n  font-size: 14px;\n  cursor: pointer;\n  text-decoration: none;\n  justify-content: center;\n  color: #edece4;\n  transition: background .12s, color .12s;\n  touch-action: manipulation;\n}\nbutton:hover, .button:hover { background: #314042; }\nbutton:disabled { opacity: .55; cursor: default; }\n:focus-visible, .upload:focus-within { outline: 2px solid var(--gold); outline-offset: 2px; }\nbutton.icon { min-width: 40px; padding: 8px; }\nsvg { width: 19px; height: 19px; flex-shrink: 0; }\n.primary { background: var(--gold); border-color: #f8d79f; color: #2d210f; }\n.primary:hover { background: #ffda99; }\n.plain, .icon, .person { background: transparent; border-color: transparent; }\n.plain { color: var(--gold); }\n.danger, [role=alert] { color: #ffac98; }\nbutton.danger:hover { background: #462b27; }\n.spacer { flex: 1; }\n.wide { width: 100%; }\n.brand svg { color: var(--gold); width: 30px; height: 30px; }\n.brand small { border-left: 1px solid var(--edge); padding-left: 14px; margin-left: 4px; }\nheader, footer { justify-content: space-between; }\nb { background: #354141; color: #e1e9dd; padding: 2px 9px; border-radius: 20px; font-size: 13px; }\n.gm {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) clamp(340px, 26vw, 400px);\n  grid-template-rows: auto minmax(0,1fr);\n  height: 100dvh;\n  background: radial-gradient(ellipse at 35% 42%, #203433, var(--bg) 70%);\n}\n.top { grid-column: span 2; padding: 14px 24px; border-bottom: 1px solid var(--edge); background: #141d1e; }\n.workspace { min-width: 0; display: flex; flex-direction: column; padding: 18px 24px; gap: 15px; }\n.stage { flex: 1; min-height: 0; display: grid; place-items: center; container-type: size; }\n.connected { color: #88debd; }\n.panel {\n  background: var(--panel);\n  border-left: 1px solid var(--edge);\n  padding: 20px;\n  display: flex;\n  flex-direction: column;\n  gap: 14px;\n  overflow: auto;\n}\n.panel header h2 { font-size: 23px; }\n.panel .roster-title { gap: 6px; }\n.panel .roster-title h2 { font-size: 18px; white-space: nowrap; }\n.panel .roster-title button { min-height: 36px; padding: 5px 7px; gap: 5px; }\n.panel .roster-title .catalog-open { margin-left: auto; }\n.panel .roster-title .groups-open { margin-left: 0; }\n.panel.catalog-panel { min-height: 0; }\n@media (max-width: 1490px) {\n  .panel .roster-title .groups-open svg { display: none; }\n}\n.roster-add { display: grid; grid-template-columns: 1fr auto; gap: 8px; }\n.roster-add button { padding-inline: 9px; gap: 6px; }\n.turn { color: var(--gold); border-bottom: 1px solid var(--edge); padding-bottom: 15px; overflow-wrap: anywhere; }\n.turn svg { color: var(--gold); }\n.turn small { color: inherit; font-weight: 500; }\n.turn strong { display: block; color: #fff; }\n.turn button { margin-left: auto; }\n.list { min-height: 90px; flex: 1; overflow-y: auto; }\n.person { flex: 1; min-width: 0; text-align: left; justify-content: flex-start; padding: 10px 8px; gap: 14px; }\n.person > span:nth-child(2) { display: grid; min-width: 0; gap: 3px; }\n.person strong { text-overflow: ellipsis; overflow: hidden; white-space: nowrap; font-size: 16px; }\n.person small { font-weight: 400; font-size: 13px; }\n.row { border: 1px solid transparent; border-bottom-color: #2b3839; padding-right: 6px; }\n.row.chosen { background: #33342c; border-color: #9e8355; border-radius: 10px; }\n.row .icon { color: var(--muted); }\n.details { border-top: 1px solid var(--edge); padding-top: 10px; }\n.details > p { max-height: 82px; overflow-y: auto; overflow-wrap: anywhere; white-space: pre-wrap; }\n.details .actions { margin-top: 8px; flex-wrap: wrap; gap: 4px; }\n.details .actions button { padding-inline: 7px; gap: 5px; font-size: 13px; }\n.board {\n  position: relative;\n  width: min(100cqw, 100cqh * var(--cols) / var(--rows));\n  aspect-ratio: var(--cols) / var(--rows);\n  container-type: size;\n  isolation: isolate;\n  user-select: none;\n  -webkit-user-select: none;\n  background: #203b38;\n  box-shadow: 0 0 0 1px #847456, 0 8px 36px #0008;\n}\n.workspace .board { cursor: crosshair; }\n.board > img, .board > canvas, .board > .grid {\n  position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;\n}\n.board > img, .board > canvas { object-fit: contain; }\n.board > .grid { box-shadow: inset 0 0 min(5cqw, 9cqh) #07131ba1; }\n.avatar {\n  position: relative;\n  width: 42px;\n  aspect-ratio: 1;\n  font: 700 22px/1 Georgia, serif;\n  flex-shrink: 0;\n  border-radius: 50%;\n  background: radial-gradient(#314444, #131b1b);\n  border: 2px solid;\n  display: grid;\n  place-items: center;\n  box-shadow: 0 0 0 2px #121819, 0 3px 6px #0007;\n}\n.avatar img, .avatar canvas { border-radius: inherit; position: absolute; width: 100%; height: 100%; pointer-events: none; }\n.avatar.mob { background: radial-gradient(#54342c,#251b1a); }\n.eye { position: absolute; bottom: -5%; right: -10%; color: white; background: #191e1f; border-radius: 50%; padding: 2px; width: 46%; height: 46%; }\n.piece, .spot {\n  position: absolute; width: calc(100% / var(--cols)); height: calc(100% / var(--rows));\n  display: grid; place-items: center; grid-template: 100% / 100%;\n  /* Descendant cqw units follow the figure's footprint, including tiny quarters. */\n  container-type: inline-size;\n  /* Leave time for the server round trip within the 150 ms movement budget. */\n  transition: top 40ms, left 40ms;\n}\n.piece .avatar { width: 85%; font-size: 45.6cqw; border-width: max(min(2px, 6cqw), 3.52cqw); }\n.piece > * { pointer-events: none; }\n.workspace .piece { cursor: grab; touch-action: none; }\n.workspace .piece:active { cursor: grabbing; z-index: 5; }\n.piece.hidden { opacity: .65; }\n.piece.hidden .avatar { border-style: dashed; }\n.piece.selected { z-index: 2; box-shadow: inset 0 0 0 2px #ffe7a0; background: #fdd06835; }\n.piece.active .avatar { outline: 4.16cqw solid #ffdc74; outline-offset: 3.2cqw; box-shadow: 0 0 24cqw 6.4cqw #fca73d; }\n/* The silhouette marks allegiance even if the portrait frame uses the same\n   colour. Only the portrait and the white bearing marker turn with the piece. */\n.piece .avatar img { transform: rotate(var(--facing)); }\n.piece .avatar::after {\n  content: ''; position: absolute; inset: -10%; transform: rotate(var(--facing));\n  background: white; clip-path: polygon(50% 0, 60% 15%, 50% 12%, 40% 15%);\n}\n.figure-side {\n  position: absolute; bottom: 10%; left: 7%; width: 25%; aspect-ratio: 1;\n  background: #111d1f;\n}\n.figure-side::after { content: ''; position: absolute; inset: 14%; }\n.piece[data-side=party] .figure-side,\n.piece[data-side=party] .figure-side::after { clip-path: polygon(0 0, 100% 0, 96% 66%, 50% 100%, 4% 66%); }\n.piece[data-side=party] .figure-side::after { background: #6be7ed; }\n.piece[data-side=enemy] .figure-side { transform: rotate(45deg); width: 21%; left: 9%; }\n.piece[data-side=enemy] .figure-side::after { background: #ff8265; }\n.piece[data-side=neutral] .figure-side,\n.piece[data-side=neutral] .figure-side::after { border-radius: 50%; }\n.piece[data-side=neutral] .figure-side::after { background: #f5eedc; }\n.piece:not([data-span=\"1\"])::before {\n  content: ''; position: absolute; inset: 1px; pointer-events: none;\n  border: clamp(1px, 1.5cqw, 4px) solid #fff1ccad; border-radius: 6%;\n  box-shadow: inset 0 0 0 1px #000a; background: #18222340;\n}\n.piece.hidden:not([data-span=\"1\"])::before { border-style: dashed; }\n.piece:not([data-span=\"1\"]) .avatar { width: 77%; font-size: 35cqw; }\n.piece:not([data-span=\"1\"]) .figure-side { width: 15%; }\n.piece[data-side=enemy]:not([data-span=\"1\"]) .figure-side { width: 12%; }\n.piece.area-hit:not([data-span=\"1\"])::after {\n  width: min(16%, 34px); border-width: min(3px, 2.4cqw); box-shadow: 0 0 0 min(2px, 1.92cqw) #371918;\n}\n.piece[data-size=tiny] .avatar { box-shadow: 0 0 0 max(.5px, 4cqw) #121819; }\n.tag {\n  display: none;\n  position: absolute; top: 95%; z-index: 3;\n  white-space: nowrap; max-width: max(100px, 208cqw); text-overflow: ellipsis; overflow: hidden;\n  padding: .1em .5em; background: #0e181bed; font-weight: 600; font-size: clamp(12px, 20.8cqw, 20px); border-radius: 5px;\n}\n.workspace .piece:hover .tag { display: block; }\n.workspace .piece:hover { z-index: 4; }\n.invitation small { max-width: 100%; overflow-wrap: anywhere; user-select: text; }\n.invitation { display: grid; justify-items: center; gap: .7em; text-align: center; padding-block: 1em; }\n.invitation img { width: 180px; border-radius: 12px; }\n.invitation strong { font: 600 2em/1 system-ui; color: var(--gold); letter-spacing: .16em; }\n.entry, dialog, .phone { width: min(100%,460px); margin: auto; padding: 24px; }\n.entry { padding-top: clamp(18px,6vh,80px); }\n.entry .brand { justify-content: center; margin-bottom: 28px; }\n.entry .sheet-link { text-decoration: none; margin-bottom: 16px; min-height: 48px; color: var(--gold); width: 100%; }\n.entry h2 { margin-bottom: 10px; }\n.entry p { margin-bottom: 20px; }\n.entry + .toast { position: static; transform: none; margin: 0 auto 16px; }\ndialog { background: var(--panel); color: inherit; border: 1px solid #45504d; border-radius: 18px; max-height: 96dvh; box-shadow: 0 24px 90px #000b; }\ndialog::backdrop { background: #030708bb; }\ndialog header, dialog p { margin-bottom: 16px; }\ndialog small[role=alert] { display: block; margin-top: 8px; }\n.editor { display: grid; gap: 15px; }\nlabel:not(.button,.check) { display: grid; gap: 6px; }\ninput, textarea { width: 100%; color: #fff; font-size: 16px; min-width: 0; }\ninput[type=checkbox] { width: 20px; min-height: 20px; }\ninput[type=range] { padding: 0; }\ninput[type=number] { appearance: textfield; }\ninput::-webkit-inner-spin-button { appearance: none; }\n.editor button.primary, .phone button { min-height: 48px; }\n.upload { position: relative; overflow: hidden; }\n.upload input { position: absolute; inset: 0; height: 100%; opacity: 0; cursor: pointer; }\n.crop { width: 106px; font-size: 50px; border-width: 4px; }\n.crop canvas { touch-action: none; cursor: grab; pointer-events: auto; }\n.portraitRow { justify-content: center; gap: 20px; }\n.portraitRow small { font-size: 12px; }\n.colors { display: flex; justify-content: space-between; }\n.colors button { background: transparent; border: 0; padding: 0; width: 12%; height: 44px; }\n.colors span { background: currentColor; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; }\n.colors svg { color: #142223; stroke-width: 3; }\n.pair { display: grid; grid-template-columns: 2fr 1fr; gap: 18px; }\n.mob-stats { grid-template-columns: 1fr 64px 136px; gap: 12px; }\n@media (max-height: 850px) {\n  dialog:has(.mob-stats) { padding-block: 16px; }\n  .editor:has(.mob-stats) { gap: 8px; }\n  .editor:has(.mob-stats) .crop { width: 84px; }\n}\n@media (max-width: 450px) {\n  .mob-stats { grid-template-columns: 1fr 64px; }\n  .mob-stats label:last-child { grid-column: 1 / -1; }\n}\n.counter { gap: 4px; }\n.initial-health { display: grid; gap: 6px; min-width: 0; }\n.counter input { text-align: center; padding-inline: 3px; }\n.mapPreview { width: 100%; }\n.phone { padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }\n.phone header { justify-content: flex-start; }\n.phone h2 { min-width: 0; }\n.phone .turn { font-weight: 600; padding: 6px 0 10px; }\n.phone p { text-align: center; }\n.phone .icon { min-width: 48px; }\n.scroller { width: 100%; max-height: min(48dvh, 432px); overscroll-behavior: contain; max-width: calc(100vw - 32px); overflow: auto; border-radius: 6px; }\n.scroller .board { margin-inline: auto; width: auto; max-height: inherit; }\n.scroller .enlarged { width: calc(48px * var(--cols)); max-height: none; }\n.phone footer { margin-top: -10px; }\n.phone footer > span { min-width: 0; white-space: nowrap; }\n.phone footer .phone-location { display: block; overflow: hidden; text-overflow: ellipsis; }\n.phone footer button { flex-shrink: 0; }\n.toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: #2c2522; border: 1px solid #94583d; border-radius: 10px; padding: 10px 18px; width: max-content; max-width: 90%; box-shadow: 0 4px 20px #0008; z-index: 10; }\n@media (max-width: 980px) {\n  .gm { display: flex; flex-direction: column; height: auto; }\n  .top, .scene { flex-wrap: wrap; }\n  .workspace .stage { flex: none; width: 100%; aspect-ratio: 16/9; }\n  .workspace, .top { padding: 12px; }\n  .list { max-height: 360px; }\n  .panel { border: 0; }\n}\n@media (max-width: 480px) {\n  .entry, dialog { padding: 16px; }\n  .portraitRow { gap: 12px; }\n  .crop { width: 88px; }\n  .brand small { display: none; }\n}\n@media (prefers-reduced-motion: reduce) {\n  .piece { transition: none; }\n}\n\n.editor details > summary { cursor: pointer; color: var(--gold); }\n.editor details[open] > * + * { margin-top: 10px; }\n.editor input[readonly] { color: var(--muted); }\n.editor .pair > label { min-width: 0; }\n.phone .portraitButton { gap: 14px; width: 100%; justify-content: flex-start; padding: 0; background: none; border: 0; }\n.portraitButton svg { margin-left: auto; color: var(--gold); }\n.phone footer .plain { padding-inline: 2px; }\n.phone .scroller { touch-action: pan-x pan-y; }\n.phone .scroller .board { touch-action: manipulation; }\n.board svg.path { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }\n.spot { font-weight: bold; border: 2px solid var(--gold); background: #ffdb7540; z-index: 3; pointer-events: none; }\n.spot span { background: #192726; color: var(--gold); padding: .12em .25em; border-radius: 4px; font-size: 29.6cqw; }\n.spot.denied { border-color: #ff947f; background: #ff63442e; }\n.spot.denied span { color: #ff947f; font-size: 51.2cqw; line-height: 1; }\n.board.figure-route .path:has(polyline, text) { z-index: 3; }\n.board.figure-route .spot span { font-size: clamp(10px, 14cqw, 22px); }\n.meter { display: grid; gap: 8px; margin-block: 6px; }\n.meter header, .phone .meter header { justify-content: space-between; }\n.meter header span { display: flex; align-items: center; gap: 8px; color: var(--muted); }\n.meter strong { color: #a0ebd2; font-variant-numeric: tabular-nums; }\n.track { display: flex; background: #2d3939; height: 8px; border-radius: 8px; overflow: hidden; }\n.track i { background: #6edbbb; }\n.track .planned { background: var(--gold); }\n.track .short { background: #ff947f; }\n.preview { display: flex; justify-content: space-between; align-items: center; gap: 12px; }\n.preview > div:first-child { display: grid; gap: 2px; font-variant-numeric: tabular-nums; }\n.preview span { color: #9fe5cd; font-size: 14px; }\n.preview.refused span { color: #ffac98; }\n.preview .icon { background: #233030; }\n.workspace .preview, .workspace footer { min-height: 50px; }\n.phone .preview { flex-wrap: wrap; padding: 14px; border: 1px solid #344747; border-radius: 12px; background: var(--panel); }\n.phone .preview .actions:has(.primary) { width: 100%; }\n.phone .preview .primary { flex: 1; }\n.phone .preview strong { font-size: 18px; }\n.phone .preview.refused { border-color: #8d5548; }\n@media (max-height: 700px) {\n  .phone .scroller { max-height: 39dvh; }\n  .phone { gap: 7px; padding-block: 8px; }\n}\n.avatar .badge {\n  position: absolute; top: -18%; right: -18%; min-width: 1.45em; border-radius: 1em;\n  border: 1px solid; text-align: center; background: #111c1e; font: 700 .6em/1.35 system-ui;\n}\n\n/* Keep the status distinct from hidden tokens and the current-turn ring. */\n.avatar.defeated { background: #242728; }\n.avatar.defeated img { filter: grayscale(1) brightness(.6); }\n.avatar .defeated-mark {\n  position: absolute; inset: 0; width: 100%; height: 100%;\n  color: #f9b19c; background: #24110c77; border-radius: inherit;\n  filter: drop-shadow(0 1px 2px #141517); stroke-width: 2;\n}\n.avatar.defeated .badge { z-index: 1; }\n.defeated-note { color: #f2b6a6; font-size: 14px; }\n.details .defeated-note { font-size: 12px; }\n.row { gap: 4px; padding-right: 3px; }\n.row .person { gap: 8px; padding-inline: 5px; }\n.row .person small { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }\n.row .icon { min-width: 32px; padding-inline: 5px; }\n.row .health-button:not(:has(.health-button-values)) { color: var(--muted); border-color: transparent; background: none; }\n.row .health-button:not(:has(.health-button-values)):hover { color: #b4e5ca; background: #26312e; }\n.row .health-button:not(:has(.health-button-values)) > span { display: none; }\n.row .health-button { min-width: 35px; }\n.health-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-block: 6px; }\n.health-actions .inspiration { order: 1; flex-basis: 100%; }\n.inspiration[aria-pressed=true], .phone .inspiration { color: #ffdf8d; }\n.health-actions button { min-height: 37px; }\n.defeat-button { margin-left: auto; font-size: 13px; padding: 6px 9px; gap: 6px; color: var(--muted); }\n.defeat-button svg { width: 16px; height: 16px; }\n.defeat-button.at-zero { color: #ffb29f; border-color: #985b4a; }\n.defeat-button[aria-pressed=true] { color: var(--gold); border-color: #826d48; }\n.hp-undo { min-width: 0; gap: 6px; font-size: 13px; padding: 6px; white-space: nowrap; }\n.hp-undo span { display: block; max-width: 26ch; text-overflow: ellipsis; overflow: hidden; }\n.phone > header .portraitButton { min-width: 0; gap: 8px; }\n.phone > header .portraitButton h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n@media (max-width: 419px) {\n  .phone > header .portraitButton h2 { font-size: 20px; }\n  .phone > header .portraitButton > svg { display: none; }\n}\n/* Keep the lower rim free for the TV caption, the faction and condition\n   badges. Container units follow the actual footprint, even a Tiny quarter. */\n.piece .token-health {\n  position: absolute;\n  top: 13%;\n  left: 22%;\n  width: 56%;\n  height: min(7cqw, 10px);\n  overflow: hidden;\n  border-radius: 10px;\n  background: #572630;\n  box-shadow: 0 0 0 min(3cqw, 1.5px) #0b111b;\n  forced-color-adjust: none;\n}\n.token-health > span { display: block; height: 100%; background: #8df2be; }\n/* The public gauge only has ten steps. Mark them when there is enough room. */\n@container (width >= 64px) {\n  .token-health[data-mode=bar]::after {\n    content: '';\n    position: absolute;\n    inset: 0;\n    background: repeating-linear-gradient(to right, transparent 0 calc(10% - 1px), #0b111ba6 calc(10% - 1px) 10%);\n  }\n}\n.piece .token-locked {\n  position: absolute;\n  left: 3%;\n  top: 3%;\n  width: min(29cqw, 26px);\n  height: min(29cqw, 26px);\n  padding: min(4cqw, 4px);\n  color: #ffdc93;\n  stroke-width: 2.6;\n  background: #11191d;\n  border-radius: 50%;\n}\n.workspace .piece .tag:has(.token-summary) {\n  max-width: 240px;\n  width: max-content;\n  white-space: normal;\n  overflow-wrap: anywhere;\n  padding: 5px 9px;\n  background: #0e181b;\n}\n.token-summary, .token-summary span {\n  display: block;\n  margin-top: 3px;\n  color: #f4efdf;\n  font-size: 13px;\n  line-height: 1.35;\n}\n.token-summary span { color: #ffdc93; }\n/* The native picker lists every budget. Its closed face leaves room for the meter. */\n.meter .movement-mode {\n  display: flex;\n  position: relative;\n  align-items: center;\n  min-height: 34px;\n  padding: 4px 9px;\n  box-shadow: inset 0 0 0 1px var(--edge);\n  border-radius: 9px;\n  background: var(--surface, #222e2f);\n}\n.meter .movement-mode span {\n  color: var(--gold);\n  font-size: 14px;\n  line-height: 1.25;\n  font-weight: 600;\n  gap: 5px;\n}\n.movement-mode svg { width: 16px; height: 16px; }\n.movement-mode select {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  cursor: pointer;\n  opacity: 0;\n  font: inherit;\n  font-size: 16px;\n}\n.movement-mode:focus-within { outline: 2px solid var(--gold); outline-offset: 2px; }\n.movement-mode:has(:disabled) { opacity: .6; }\n.phone .movement-mode { min-height: 48px; padding-inline: 12px; }\n.meter:has(.movement-mode) header { flex-wrap: wrap; gap: 6px; }\n.meter:has(.movement-mode) strong { margin-left: auto; white-space: nowrap; }\n.movement-notes { font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; }\n\n.speed-buttons { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }\n.speed-buttons button { min-height: 34px; font-size: 13px; padding: 5px 7px; gap: 6px; }\n.speed-buttons svg { width: 16px; height: 16px; }\n.movement-guide { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; }\n.movement-guide input[type=search] { color-scheme: dark; }\n.movement-guide ul {\n  margin: 0;\n  padding: 0 8px 0 0;\n  list-style: none;\n  max-height: clamp(100px, 96dvh - 215px, 480px);\n  overflow: auto;\n  overscroll-behavior: contain;\n}\n.movement-guide li { padding-block: 12px; border-top: 1px solid var(--edge); }\n.movement-guide h3 { font: 600 16px/1.3 system-ui, sans-serif; color: var(--gold); }\n.movement-guide p { color: inherit; margin: 4px 0; font-size: 14px; line-height: 1.45; }\n.movement-guide li small { font-size: 12px; }\n.editor.speed-editor { grid-template-columns: minmax(0, 1fr); gap: 11px; }\n.speed-editor strong { overflow-wrap: anywhere; }\n.speed-editor label { min-width: 0; }\n.speed-editor select {\n  min-width: 0;\n  border: 1px solid #3d4a4b;\n  border-radius: 9px;\n  padding: 6px;\n  min-height: 38px;\n  font: inherit;\n  color: #f4efdf;\n  background: #222e2f;\n}\n.speed-editor .speed-values, .speed-limits, .speed-effects, .speed-footer {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 8px;\n}\n.speed-editor .speed-values { grid-template-columns: repeat(auto-fit, minmax(86px, 1fr)); }\n.speed-values label { font-size: 13px; }\n.speed-values input { padding: 5px 8px; min-height: 36px; }\n.speed-values input:disabled { color: var(--muted); }\n.speed-effects { gap: 3px 8px; }\n.speed-effects label {\n  min-height: 33px;\n  padding: 4px 6px;\n  gap: 6px;\n  border-radius: 6px;\n  color: inherit;\n  cursor: pointer;\n}\n.speed-effects input { margin: 0; }\n.speed-effects label:has(:checked) { color: var(--gold); background: #302d24; }\n.speed-editor output { color: #a0ebd2; }\n@media (max-width: 420px) {\n  .speed-editor .speed-values { grid-template-columns: repeat(2, minmax(0, 1fr)); }\n  .speed-editor .check { font-size: 13px; padding-inline: 0; }\n  .speed-editor select { font-size: 16px; }\n  .speed-footer button { padding-inline: 6px; }\n}\n.initiative-person { display: flex; align-items: center; gap: 12px; min-width: 0; }\n.initiative-person > div { display: grid; min-width: 0; gap: 2px; }\n.initiative-person strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }\n.initiative-person small { color: var(--muted); font-weight: 400; }\n.initiative-current strong { color: #fff; }\n.initiative-next strong { color: #ced9d3; }\n.initiative-gm.turn, .initiative-phone.turn { display: grid; gap: 12px; }\n.initiative-gm header, .initiative-phone header { display: flex; justify-content: space-between; gap: 10px; }\n.initiative-gm header > span { display: flex; align-items: center; gap: 8px; }\n.initiative-gm header .plain { margin: 0; min-height: 34px; padding: 4px; font-size: 13px; color: var(--muted); }\n.initiative-gm .initiative-current strong { font-size: 16px; }\n.initiative-gm.turn { gap: 8px; }\n.initiative-gm .initiative-person { gap: 7px; }\n.initiative-gm .initiative-current .avatar { width: 34px; font-size: 19px; }\n.initiative-gm .actions { gap: 5px; }\n.initiative-gm .actions button { padding: 7px 5px; font-size: 13px; gap: 5px; white-space: nowrap; margin: 0; }\n.initiative-gm .actions .plain { width: auto; }\n.initiative-gm .initiative-next small, .initiative-phone .initiative-next small { color: var(--muted); }\n.initiative-gm .initiative-next .avatar { width: 32px; font-size: 18px; margin-inline: 5px; }\n.initiative-gm .initiative-next strong { font-size: 15px; }\n.initiative-editor { display: grid; gap: 14px; }\n.initiative-opportunities { color: inherit; cursor: pointer; padding-bottom: 10px; border-bottom: 1px solid var(--edge); }\n.initiative-opportunities input { flex-shrink: 0; }\n.initiative-opportunities small { display: block; font-size: 12px; }\n.initiative-editor p { margin: 0; font-size: 14px; }\n.end-combat-list { margin-top: 8px; max-height: 42dvh; overflow-y: auto; }\n.end-combat-list label {\n  padding: 8px; border: 1px solid transparent; border-bottom-color: var(--edge);\n  cursor: pointer; color: inherit; overflow-wrap: anywhere;\n}\n.end-combat-list label:hover { background: #222e2f; }\n.end-combat-list label:has(:checked) { background: #3c2b26; border-color: #94583d; border-radius: 9px; }\n.end-combat-list input { flex-shrink: 0; }\n.end-combat-list .avatar { width: 34px; font-size: 20px; }\n.end-combat-list small { display: block; font-size: 12px; }\n.initiative-conflict { display: grid; gap: 10px; padding: 12px; background: #3c2b26; border: 1px solid #94583d; border-radius: 9px; }\n.initiative-queue { list-style: none; padding: 0; margin: 0; max-height: 49dvh; overflow: auto; }\n.initiative-queue li { display: flex; align-items: center; gap: 10px; padding: 9px 2px; border-bottom: 1px solid var(--edge); }\n.initiative-queue .is-current { background: #f0c57c0d; }\n.initiative-queue .is-skipped .avatar { opacity: .6; }\n.initiative-skipped { display: block; color: var(--muted); font-size: 12px; margin-block: 2px 5px; }\n.initiative-position { width: 1.5em; flex-shrink: 0; color: var(--muted); text-align: center; font-variant-numeric: tabular-nums; }\n.initiative-queue .avatar { width: 34px; font-size: 20px; }\n.initiative-queue label { flex: 1; min-width: 0; }\n.initiative-queue label span { overflow-wrap: anywhere; }\n.initiative-queue input { max-width: 110px; min-height: 38px; padding-block: 5px; font-variant-numeric: tabular-nums; }\n.initiative-queue input[aria-invalid=true] { border-color: #ffac98; }\n.initiative-reorder { display: grid; gap: 2px; }\n.initiative-reorder button.icon { min-height: 30px; padding: 4px; }\n.phone .initiative-phone { padding: 0 0 8px; font-weight: 400; gap: 4px; }\n.phone:has(.initiative-phone) .scroller { max-height: clamp(180px, 100dvh - 440px, 432px); }\n.phone .initiative-phone .initiative-pair button { gap: 4px; padding-inline: 4px; font-size: 13px; }\n.initiative-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }\n.initiative-phone .initiative-person { gap: 9px; }\n.initiative-phone .avatar { width: 32px; font-size: 18px; }\n.initiative-phone small { font-size: 12px; }\n.initiative-phone strong { font-size: 15px; }\n.initiative-phone header .initiative-your-turn { color: #a0ebd2; }\n.initiative-you-next { color: var(--gold); font-size: 13px; }\n@media (max-height: 780px) and (min-width: 981px) {\n  .panel:has(.initiative-gm) { gap: 9px; padding-block: 12px; }\n  .panel:has(.initiative-gm) .person { padding-block: 7px; }\n  .panel:has(.initiative-gm) .person .avatar { width: 34px; font-size: 18px; }\n}\n@media (max-width: 360px) {\n  .initiative-phone .initiative-pair { gap: 10px; }\n  .initiative-phone .initiative-person { gap: 7px; }\n  .initiative-phone .avatar { width: 27px; }\n  .initiative-queue li { gap: 7px; }\n}\n.enemy-identity {\n  display: flex; align-items: center; gap: .6em;\n  overflow-wrap: anywhere; min-width: 0;\n}\n.enemy-face {\n  width: 2.7em; aspect-ratio: 1; border: .1em solid; border-radius: 50%;\n  display: grid; place-items: center; overflow: hidden;\n  background: #2b2420; font-weight: 700; flex-shrink: 0;\n}\n.enemy-face img { width: 100%; height: 100%; object-fit: cover; }\n.enemy-name { min-width: 0; flex: 1; display: grid; gap: .08em; }\n.enemy-name > span { color: var(--muted); font-variant-numeric: tabular-nums; }\n.enemy-life { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }\n.enemy-bar {\n  display: block; width: 4.3em; height: .65em; overflow: hidden;\n  border-radius: 1em; background: #0b1213; box-shadow: 0 0 0 1px #758583;\n}\n.enemy-bar span { display: block; background: #8be6c5; height: 100%; }\n.enemy-facts { overflow-wrap: anywhere; }\n.enemy-facts strong { color: var(--accent-text, var(--gold)); }\n\n/* The sheet mounts this dialog in the map's shadow root. Keep native modal\n   focus and inertness, and let the body scroll independently of the board. */\ndialog.enemy-modal {\n  width: min(calc(100% - 24px), 460px); padding: 0;\n  max-height: 86dvh; overflow: hidden; color: var(--text, #f4efdf);\n  font: 16px/1.45 system-ui, sans-serif; text-align: left;\n  user-select: text; -webkit-user-select: text; cursor: auto;\n}\n.enemy-modal[open] { display: flex; flex-direction: column; }\n.enemy-heading { display: flex; align-items: flex-start; gap: 4px; padding: 12px; border-bottom: 1px solid var(--edge); }\n.enemy-heading .enemy-identity { flex: 1; flex-wrap: wrap; }\n.enemy-heading .enemy-name { flex-basis: calc(100% - 4em); }\n.enemy-heading .enemy-name strong { font: 600 22px/1.2 Georgia, serif; }\n.enemy-heading .icon { width: 48px; height: 48px; flex-shrink: 0; color: inherit; }\n.enemy-heading .enemy-life { padding-left: 3.3em; }\n.enemy-heading .enemy-bar { width: 8em; }\n.enemy-modal .enemy-facts, .enemy-empty {\n  padding: 14px 16px 18px; overflow: auto; overscroll-behavior: contain;\n}\n.enemy-empty { color: var(--muted); }\n.enemy-modal .enemy-facts { display: grid; gap: 12px; }\n.enemy-modal .enemy-facts strong { display: block; font-size: 14px; margin-bottom: 2px; }\n\n/* The overview can put four creatures in a single small square. This list\n   provides a full-size touch target for each without enlarging the map. */\n.phone footer .enemy-list-open { min-width: 48px; min-height: 48px; padding-inline: 7px; gap: 5px; }\n@media (max-width: 560px) {\n  .phone .enemy-list-open span { display: none; }\n}\n@media (max-width: 420px) {\n  .phone footer:has(.enemy-list-open) { gap: 6px; }\n  .phone footer:has(.enemy-list-open) > span { gap: 3px; }\n}\ndialog.enemy-list {\n  padding: 0; width: min(460px, 100% - 24px); max-height: 86dvh;\n  color: var(--text, #f4efdf); font: 16px/1.4 system-ui, sans-serif;\n  overflow: hidden; text-align: left;\n}\n.enemy-list[open] { display: flex; flex-direction: column; }\n.enemy-list header { margin: 0; padding: 8px 12px 8px 16px; }\n.enemy-list .icon { min-width: 48px; min-height: 48px; color: inherit; }\n.enemy-list input {\n  margin: 0 12px 10px; width: auto; min-height: 48px;\n  background: var(--surface, #222e2f); color: inherit; border-color: var(--edge);\n}\n.enemy-list-rows { padding: 4px 12px 14px; overflow-y: auto; overscroll-behavior: contain; }\n.enemy-list-rows button {\n  width: 100%; min-height: 64px; padding: 8px;\n  color: inherit; text-align: left; border: none; border-top: 1px solid var(--edge);\n  background: transparent; border-radius: 0;\n}\n.enemy-list-rows button:hover { background: var(--surface, #253335); }\n.enemy-list-rows button:focus-visible { outline-offset: -2px; }\n.enemy-list-rows button > span:nth-child(2) { display: grid; flex: 1; min-width: 0; overflow-wrap: anywhere; }\n.enemy-list-rows button strong { font-size: 16px; }\n.enemy-list-rows small { font-weight: 400; }\n.preview .move-risk,\n.move-pending div > span,\n.move-decision h3 {\n  display: flex; align-items: center; gap: 6px; color: var(--gold);\n}\n.preview .move-risk { width: 100%; font-weight: 600; }\n.move-risk svg { width: 16px; height: 16px; }\n.phone .preview:has(.move-risk), .move-pending { border-color: #86663b; background: #29251c; }\n.phone .preview:has(.move-risk) > div:first-child {\n  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;\n  width: 100%; gap: 4px 8px;\n}\n.phone .preview:has(.move-risk) strong { font-size: 16px; }\n.move-pending {\n  display: grid; gap: 8px; border: 1px solid #86663b; border-radius: 12px; padding: 10px;\n}\n.move-pending div { display: grid; grid-template-columns: 1fr auto; gap: 5px; align-items: center; }\n.move-pending div > span { grid-column: 1 / -1; font-weight: 600; }\n.move-pending strong { font-variant-numeric: tabular-nums; }\n.move-pending small { font-size: 12px; }\n\n.move-decision { display: flex; flex: 1; flex-direction: column; gap: 10px; min-height: 320px; }\n.move-decision p { font-size: 14px; }\n.move-route { display: flex; flex-wrap: wrap; gap: 3px 10px; justify-content: space-between; margin-top: 10px; }\n.move-route span, .move-exits strong { overflow-wrap: anywhere; }\n.move-route strong, .move-exits small { font-variant-numeric: tabular-nums; }\n.move-route strong { color: #a0ebd2; }\n.move-exits { flex: 1; overflow: auto; min-height: 74px; }\n.move-exits label {\n  cursor: pointer; padding: 10px; margin-bottom: 6px; color: inherit;\n  background: #131c1d; border: 1px solid var(--edge); border-radius: 10px;\n}\n.move-exits label:hover { border-color: #778280; }\n.move-exits label:has(:checked) { border-color: var(--gold); background: #302d24; }\n.move-exits label:has(:disabled) { cursor: default; color: var(--muted); }\n.move-exits label > span:nth-child(2) { display: grid; min-width: 0; gap: 2px; }\n.move-exits .avatar { width: 36px; font-size: 18px; }\n.move-exits small { font-size: 13px; }\n.move-exits input { margin-left: auto; flex-shrink: 0; }\n@media (max-width: 1120px) {\n  .workspace .preview .actions { flex-wrap: wrap; gap: 6px; justify-content: flex-end; }\n  .workspace .preview .actions button { font-size: 13px; padding-inline: 7px; gap: 6px; }\n}\n.area-toolbar { display: flex; align-items: center; gap: 2px; }\n.area-toolbar button { padding-inline: 11px; gap: 7px; white-space: nowrap; }\n.area-toolbar:has(.icon) button:first-child { color: #ffd0ad; border-color: #8f6152; }\n.area-toolbar button[aria-pressed=true], .area-shapes button[aria-pressed=true] {\n  background: #393327; color: var(--gold); border-color: var(--gold);\n}\n.area-editor { gap: 14px; }\n.area-editor p, .area-editor small { font-size: 13px; line-height: 1.45; }\n.area-editor .area-private {\n  display: flex; align-items: center; gap: 7px; color: var(--gold); margin-top: -7px;\n}\n.area-private svg { width: 16px; height: 16px; }\n.area-shapes, .area-fields { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }\n.area-shapes { gap: 4px; }\n.area-shapes button { flex-direction: column; gap: 5px; padding: 9px 0; font-size: 12px; }\n.area-shapes svg { width: 22px; height: 22px; }\n.area-origin { display: grid; grid-template-columns: 1.2fr 1fr 1fr; align-items: end; gap: 8px; }\n.area-origin strong { align-self: center; font-size: 14px; }\n.area-editor label { min-width: 0; font-size: 13px; white-space: nowrap; }\n.area-editor input { min-height: 38px; padding: 6px 9px; }\n.area-editor input[aria-invalid=true] { border-color: #ff957a; }\n.area-count { padding-top: 13px; border-top: 1px solid var(--edge); }\n.area-count b { margin-left: 4px; }\n.area-targets { flex: 1; overflow-y: auto; min-height: 60px; overscroll-behavior: contain; }\n.area-targets > div { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--edge); }\n.area-targets span { flex: 1; overflow-wrap: anywhere; }\n.area-targets small:first-child { min-width: 28px; color: #ffc5a7; }\n.area-targets small:last-child { display: flex; align-items: center; gap: 5px; }\n.area-targets svg { width: 15px; height: 15px; }\n.area-editor .actions button { padding-inline: 10px; }\n.area-editor .primary { flex: 1; }\n.area-layer, .area-aim { position: absolute; inset: 0; width: 100%; height: 100%; }\n.area-layer { overflow: hidden; pointer-events: none; }\n.area-cell { fill: #ff693e62; stroke: #ffd5ae9e; stroke-width: .022; }\n.area-aim { z-index: 6; touch-action: none; cursor: crosshair; }\n.area-hit::after {\n  content: ''; position: absolute; top: 4%; left: 4%; width: 20%; aspect-ratio: 1;\n  pointer-events: none; background: #ff7145; border: max(1px, 2.4cqw) solid #fff4e0;\n  box-shadow: 0 0 0 max(1px, 1.92cqw) #371918; transform: rotate(45deg);\n}\n@media (max-height: 800px) {\n  .panel.area-editor { gap: 11px; padding-block: 15px; }\n}\n.scene .fog-open { padding-inline: 10px; min-width: 42px; gap: 7px; }\n.scene .fog-open[aria-pressed=true], .fog-editor button[aria-pressed=true] {\n  background: #393327; color: var(--gold); border-color: var(--gold);\n}\n.fog-layer, .fog-aim { position: absolute; inset: 0; width: 100%; height: 100%; }\n.fog-layer { pointer-events: none; overflow: hidden; }\n/* Shade the GM's tokens too. Public views contain only visible tokens and keep their labels legible. */\n.fog-layer.master { z-index: 5; }\n.fog-aim { z-index: 6; cursor: crosshair; touch-action: none; }\n.fog-editor p, .fog-editor small { font-size: 13px; line-height: 1.45; }\n.fog-editor .fog-note { display: flex; align-items: center; color: var(--gold); gap: 7px; margin-top: -7px; }\n.fog-note svg { width: 16px; height: 16px; }\n.fog-options { display: grid; gap: 12px; }\n.fog-options[inert] { opacity: .6; }\n.fog-row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }\n.fog-row button { padding-inline: 5px; gap: 7px; }\n.fog-tools { grid-template-columns: 1fr 1.45fr 1fr; }\n.fog-tools button { flex-direction: column; padding-inline: 2px; gap: 5px; font-size: 12px; }\n.fog-tools svg { width: 22px; height: 22px; }\n.fog-width { display: flex; align-items: center; gap: 6px; }\n.fog-width small { flex: 1; }\n.fog-width button { width: 42px; min-height: 36px; padding: 5px; }\n.fog-editor .fog-count { padding-top: 14px; border-top: 1px solid var(--edge); }\n.fog-editor .fog-warning { color: #ffcc9f; overflow-wrap: anywhere; }\n.fog-editor .actions { margin-top: auto; }\n.fog-editor .primary { flex: 1; }\n@media (max-width: 1440px) {\n  .fog-open span { display: none; }\n}\n@media (max-height: 800px) {\n  .panel.fog-editor { gap: 11px; padding-block: 15px; }\n  .fog-options { gap: 9px; }\n}\n.scene .mark-open { min-width: 42px; padding-inline: 10px; gap: 7px; }\n.scene .mark-open[aria-pressed=true], .mark-kinds button[aria-pressed=true] {\n  background: #393327; color: var(--gold); border-color: var(--gold);\n}\n.mark-editor p, .mark-editor small, .mark-editor label { font-size: 13px; line-height: 1.45; }\n.mark-editor textarea { resize: vertical; }\n.mark-editor input[aria-invalid=true] { border-color: #ffac98; }\n.mark-editor .check { cursor: pointer; gap: 6px; }\n.mark-kinds { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }\n.mark-kinds button { font-size: 12px; gap: 5px; flex-direction: column; padding-inline: 0; }\n.mark-kinds svg { width: 22px; height: 22px; }\n.mark-editor .mark-info { display: flex; gap: 8px; color: var(--gold); align-items: center; }\n.mark-list { flex: 1; overflow-y: auto; min-height: 80px; padding: 4px; margin: -4px; }\n.mark-list button { width: 100%; padding: 12px; margin-bottom: 6px; }\n.mark-list span { flex: 1; text-align: left; overflow-wrap: anywhere; }\n.mark-list svg:last-child { color: var(--muted); width: 16px; }\n.mark-editor .mark-submit { margin-top: auto; }\n.mark-editor .primary { flex: 1; }\n\n.map-mark, .mark-aim > span {\n  position: absolute; width: calc(100% / var(--cols)); height: calc(100% / var(--rows));\n  display: grid; place-items: center; container-type: inline-size; pointer-events: none;\n}\n.map-mark { z-index: 1; grid-template: 100% / 100%; color: #89f1d3; }\n.workspace .map-mark { z-index: 5; }\n.map-mark.secret { color: #ffd48e; }\n.map-mark.draft { box-shadow: inset 0 0 0 2px currentColor; background: #eed09222; }\n.map-mark svg {\n  width: 54%; height: 54%; padding: 6%; margin-bottom: 18%; background: #112023;\n  border: 1px solid currentColor; border-radius: 50%; box-shadow: 0 2px 4px #0009;\n}\n.map-mark.secret svg { border-style: dashed; }\n.map-mark.occupied svg { place-self: start end; width: 40%; height: 40%; padding: 3%; }\n.map-mark span {\n  position: absolute; bottom: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;\n  background: #10191ef5; padding: .12em .4em; border-radius: 4px;\n  font: 600 clamp(10px, 22cqw, 24px)/1.2 system-ui, sans-serif; max-width: min(290cqw, 220px);\n}\n.map-mark.occupied span { bottom: 100%; }\n.map-mark.occupied.top-row span { bottom: auto; top: 100%; }\n.board .mark-aim, .board .mark-aim:hover {\n  position: absolute; inset: 0; min-height: 0; padding: 0; border: 0; border-radius: 0;\n  z-index: 6; cursor: crosshair; background: transparent; touch-action: manipulation;\n}\n.mark-aim > span { visibility: hidden; }\n.mark-aim:focus-visible > span {\n  visibility: visible; background: #0c191bd9; box-shadow: inset 0 0 0 2px var(--gold); color: var(--gold);\n}\n@media (max-width: 1440px) {\n  .mark-open span { display: none; }\n}\n@media (max-height: 800px) {\n  .panel.mark-editor { gap: 11px; padding-block: 15px; }\n}\n.tile-layer { position: absolute; inset: 0; overflow: clip; pointer-events: none; }\n.tile-layer img { position: absolute; display: block; }\n/* The arrow approaches the pulse diagonally. Its tip meets the outer ring\n   at radius / sqrt(2) on both axes. Cap the offset at extreme zoom. */\n.signal-anchor {\n  --offset: clamp(5px, 31.82cqw / var(--cols), min(10cqmin, 8vh));\n  --arrow: clamp(23px, 55cqw / var(--cols), 54px);\n  --sx: 1;\n  --sy: 1;\n  position: absolute; width: 0; height: 0;\n}\n.signal-anchor[data-west=true] { --sx: -1; }\n.signal-anchor[data-north=true] { --sy: -1; }\n.signal-anchor .signal-arrow {\n  width: var(--arrow); height: var(--arrow); transform-origin: 0 0;\n  transform: scale(var(--sx), var(--sy)) translate(var(--offset), var(--offset));\n  filter: drop-shadow(0 1px 2px #0009);\n}\n.signal-anchor .signal-label {\n  display: flex; width: max-content; gap: .25em; left: 0; top: 0;\n  margin-block: calc(var(--offset) + var(--arrow) + 3px);\n}\n.signal-anchor[data-west=true] .signal-label { left: auto; right: 0; }\n.signal-anchor[data-north=true] .signal-label { top: auto; bottom: 0; }\n.signal-anchor .signal-label > span { min-width: 0; text-overflow: ellipsis; overflow: hidden; }\n.display .signal-label { font-size: var(--tv-text); }\n.display .signal-anchor { --arrow: clamp(1.35em, 55cqw / var(--cols), 2em); }\n.phone .signal-label { font-size: clamp(14px, 1.8cqw, 18px); }\n.scene .ruler-open { min-width: 42px; padding-inline: 10px; gap: 7px; }\n.ruler-open[aria-pressed=true] { background: #393327; color: var(--gold); border-color: var(--gold); }\n.phone footer .ruler-open { min-width: 48px; min-height: 48px; margin-left: auto; padding-inline: 7px; gap: 5px; }\n@media (max-width: 1440px) { .scene .ruler-open span { display: none; } }\n@media (max-width: 410px) { .phone .ruler-open span { display: none; } }\n.ruler-panel { display: flex; gap: 6px; align-items: center; }\n.ruler-panel [role=status] { display: flex; flex: 1; flex-wrap: wrap; gap: 2px 12px; align-items: baseline; }\n.ruler-panel strong { white-space: nowrap; color: var(--gold); font-variant-numeric: tabular-nums; }\n.ruler-panel button { padding-inline: 10px; gap: 6px; }\n.phone .ruler-panel { display: grid; grid-template-columns: 48px 48px minmax(0, 1fr) 48px; }\n.phone .ruler-panel button { min-height: 48px; padding: 4px; }\n.phone .ruler-panel [role=status] { grid-column: 1 / -1; }\n.phone .ruler-panel small { flex: 1; }\n@media (max-width: 400px) { .phone .ruler-panel .primary svg { display: none; } }\n\n.board { -webkit-touch-callout: none; }\n.workspace .board.measuring .piece { cursor: crosshair; }\n.signal-layer { position: absolute; z-index: 6; inset: 0; overflow: hidden; pointer-events: none; }\n.signal-layer svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke-linejoin: round; }\n.signal-layer polyline { vector-effect: non-scaling-stroke; stroke-width: clamp(4px, 14.5cqw / var(--cols), 15px); }\n.signal-layer polyline:last-of-type { stroke-width: clamp(2px, 7.8cqw / var(--cols), 8px); }\n.signal-layer.draft polyline:last-of-type { stroke-dasharray: 10px 4px; }\n.signal-ring, .signal-ring.pulse::after {\n  position: absolute; border: 3px solid; border-radius: 50%;\n  box-shadow: 0 0 0 2px #10191e, inset 0 0 0 1px #10191e, 0 0 12px currentColor;\n}\n.signal-ring { width: max(14px, 90% / var(--cols)); aspect-ratio: 1; transform: translate(-50%, -50%); }\n.signal-ring.pulse::after { content: ''; inset: -3px; animation: signal-pulse 1.1s ease-out infinite; }\n@keyframes signal-pulse { to { transform: scale(2.1); opacity: 0; } }\n@media (prefers-reduced-motion: reduce) { .signal-ring.pulse::after { animation: none; transform: scale(1.4); } }\n.signal-label {\n  position: absolute; margin-block: calc(55cqw / var(--cols)); padding: .18em .55em;\n  color: inherit; background: #10191ef5; border: 1px solid; border-radius: .5em;\n  font: 650 clamp(12px, 1.8cqw, 32px)/1.2 system-ui, sans-serif;\n  white-space: nowrap; text-overflow: ellipsis; overflow: hidden;\n}\n.scene .terrain-open { min-width: 42px; padding-inline: 10px; gap: 7px; }\n.scene .terrain-open[aria-pressed=true], .terrain-editor button[aria-pressed=true] {\n  background: #393327; color: var(--gold); border-color: var(--gold);\n}\n@container (max-width: 1150px) {\n  .terrain-open span { display: none; }\n}\n\n.terrain-editor > * { flex-shrink: 0; }\n.terrain-editor [inert] { opacity: .6; }\n.terrain-editor p, .terrain-editor small, .terrain-editor label { font-size: 13px; line-height: 1.45; }\n.terrain-editor .check { gap: 6px; cursor: pointer; min-height: 30px; }\n.terrain-editor button { padding-inline: 8px; gap: 6px; }\n.terrain-tools, .terrain-row { display: grid; gap: 6px; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }\n.terrain-tools { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); }\n.terrain-tools button { flex-direction: column; font-size: 12px; gap: 4px; padding: 8px 2px; }\n.terrain-tools svg { width: 22px; height: 22px; }\n.terrain-fields, .terrain-rules, .terrain-end { display: grid; gap: 9px; }\n.terrain-editor .actions { justify-content: space-between; gap: 6px; }\n.terrain-editor .actions button:last-child { margin-left: auto; }\n.terrain-editor .actions .primary { flex: 1; }\n.terrain-editor .terrain-pick, .terrain-radius { display: flex; gap: 6px; align-items: center; }\n.terrain-pick small, .terrain-radius small { flex: 1; }\n.terrain-pick small { text-align: center; font-variant-numeric: tabular-nums; }\n.terrain-pick strong { display: block; color: var(--gold); }\n.terrain-radius button { min-width: 42px; }\n.terrain-rules { border-top: 1px solid var(--edge); padding-top: 12px; }\n.terrain-rules select {\n  color-scheme: dark; background: #222e2f; border: 1px solid #3d4a4b; color: #fff;\n  font: 14px system-ui, sans-serif; border-radius: 9px; padding: 8px; min-height: 42px;\n}\n.terrain-end { margin-top: auto; }\n.terrain-end .plain { font-size: 13px; padding-inline: 3px; }\n.terrain-end .actions .plain { color: var(--muted); }\n@media (max-height: 800px) {\n  .panel.terrain-editor { gap: 11px; padding-block: 15px; }\n  .terrain-rules, .terrain-end, .terrain-fields { gap: 6px; }\n  .terrain-tools button { padding-block: 6px; }\n}\n\n.board .terrain-layer, .board .terrain-aim {\n  position: absolute; inset: 0; width: 100%; height: 100%;\n  pointer-events: none; overflow: hidden;\n}\n.terrain-layer.editing { z-index: 6; }\n.board .terrain-aim, .board .terrain-aim:hover {\n  z-index: 7; cursor: crosshair; min-height: 0; margin: 0; padding: 0;\n  border: 0; border-radius: 0; background: transparent; touch-action: none; pointer-events: auto;\n}\n.terrain-aim[aria-disabled=true] { cursor: default; }\n/* Keep lines thin on a dense phone overview. Wide windows have two rails,\n   closed doors have jambs and a solid span, open doors have a dashed span. */\n.terrain-ink { --ink: clamp(.7px, 7cqw / var(--cols), 3.5px); fill: none; }\n.terrain-ink path, .terrain-line, .terrain-glow, .terrain-point { vector-effect: non-scaling-stroke; }\n.terrain-ink .edge { stroke: #13191b; stroke-width: calc(1.8 * var(--ink)); }\n.terrain-ink .stone { stroke: #ffe9cd; stroke-width: var(--ink); }\n.terrain-ink .stone, .terrain-ink .edge:not(.gap) { stroke-linecap: round; }\n.terrain-ink .frame { stroke: #13191b; stroke-width: calc(2.8 * var(--ink)); }\n.terrain-ink .glass { stroke: #8eeaff; stroke-width: calc(2 * var(--ink)); }\n.terrain-ink .pane { stroke: #13313e; stroke-width: calc(.8 * var(--ink)); }\n.terrain-ink .closed { stroke: #ffac51; stroke-width: calc(2 * var(--ink)); }\n.terrain-ink .post { stroke: #ffd188; stroke-width: var(--ink); }\n.terrain-ink .open { stroke: #79ffca; stroke-width: var(--ink); }\n.terrain-ink .gap { stroke-dasharray: calc(1.5 * var(--ink)) calc(1.2 * var(--ink)); }\n.terrain-glow { stroke: #73f5c593; stroke-width: 15px; stroke-linecap: round; }\n.terrain-line, .terrain-point { stroke: #fff5ad; stroke-width: 2px; fill: none; }\n.terrain-line { filter: drop-shadow(0 1px 1px #142421); }\n.terrain-line.extending { stroke-dasharray: 5 4; }\n.terrain-point { fill: #0f2a29; }\n.route-preview .waypoint-add { font-variant-numeric: tabular-nums; }\n.workspace .route-preview .actions { flex-wrap: wrap; gap: 6px; justify-content: flex-end; }\n.workspace .route-preview .actions button { padding-inline: 9px; gap: 6px; }\n.workspace .route-preview > div:first-child { flex-shrink: 0; }\n\n.phone .preview.route-preview { gap: 6px; padding: 8px; }\n.phone .preview.route-preview > div:first-child {\n  display: flex; align-items: baseline; justify-content: space-between;\n  width: 100%; flex-wrap: wrap; gap: 2px 6px; line-height: 1.25;\n}\n.phone .preview.route-preview strong { font-size: 15px; }\n.phone .route-preview small { width: 100%; }\n.phone .route-preview.overrun { background: var(--warn-bg, #29251c); border-color: var(--warn, #86663b); }\n.phone .route-preview.overrun span { color: var(--warn, var(--gold)); }\n.phone .route-preview .actions { width: 100%; gap: 6px; }\n.phone .route-preview .actions button { min-width: 48px; min-height: 48px; padding: 4px; gap: 4px; }\n.phone .route-preview .waypoint-add { flex-direction: column; gap: 1px; line-height: 1.15; font-size: 12px; }\n.phone .route-preview .actions .primary { line-height: 1.2; text-wrap: balance; }\n.phone .route-preview .actions .icon:last-child { margin-left: auto; }\n\n/* The sheet keeps reactions and tab navigation pinned below the board. */\n:host .route-preview { scroll-margin-bottom: calc(116px + env(safe-area-inset-bottom)); }\n\n@media (max-width: 410px) {\n  .phone .route-preview .actions .primary { font-size: 13px; }\n  .phone .route-preview .actions .primary svg { display: none; }\n  .phone .preview.route-preview :is(span, small) { font-size: 13px; }\n}\n\n/* On short phones keep the route and confirmation together with the board. */\n@media (max-height: 700px) {\n  .phone:has(.route-preview) .turn-controls { order: 1; }\n  .phone:has(.route-preview):has(.turn-controls) { gap: 5px; padding-block: 6px; }\n}\n/* Keep the existing board palette and inherit the sheet's light/dark controls. */\n:host {\n  display: block;\n  min-width: 0;\n  max-width: 100%;\n  --muted: var(--text-2);\n  --gold: var(--accent-text);\n  --edge: var(--border);\n  --panel: var(--surface-2);\n  color: var(--text);\n  accent-color: var(--accent);\n}\n.phone { width: 100%; padding: 0; gap: 8px; }\n.phone > * { min-width: 0; }\n.phone p { font-size: 14px; overflow-wrap: anywhere; }\n.phone button, .phone input, .phone .preview .icon { background: var(--surface); border-color: var(--border); color: var(--text); }\n.phone button { padding-inline: 8px; overflow-wrap: anywhere; }\n.phone button:hover:enabled { background: var(--surface-2); }\n.phone button[aria-pressed=true] { background: var(--accent-bg); border-color: var(--accent); color: var(--accent-text); }\n.phone button.primary, .phone button.primary:hover { background: var(--accent); border-color: var(--accent); color: var(--surface); }\n.phone .plain { background: transparent; border-color: transparent; color: var(--accent-text); }\n.phone :focus-visible { outline-color: var(--accent); }\n.phone .turn, .phone .turn strong { color: var(--text); }\n.phone .initiative-phone header { justify-content: space-between; }\n.phone .initiative-phone header .initiative-your-turn, .phone .meter strong, .phone .preview span { color: var(--good); }\n.phone .meter { margin: 0; gap: 4px; }\n.phone .track { background: var(--surface-2); }\n.phone .track i { background: var(--good); }\n.phone .track .planned { background: var(--accent); }\n.phone .track .short { background: var(--bad); }\n.phone .preview { padding: 10px; gap: 8px; border-color: var(--border); }\n.phone .preview > div { min-width: 0; }\n.phone .move-pending, .phone .preview:has(.move-risk) { background: var(--warn-bg); border-color: var(--warn); }\n.phone .move-pending div { grid-template-columns: auto; }\n.phone .move-pending div > span, .phone .preview .move-risk { color: var(--warn); }\n.phone .preview.refused { background: var(--bad-bg); border-color: var(--bad); }\n.phone .preview.refused span, .phone .defeated-note, .phone [role=alert] { color: var(--bad); }\n\n/* The sheet itself scrolls vertically. Allow page scrolling at map edges. */\n.phone .scroller, .phone:has(.initiative-phone) .scroller {\n  max-width: 100%;\n  max-height: min(38dvh, 432px);\n  overscroll-behavior: auto;\n  touch-action: pan-x pan-y pinch-zoom;\n}\n.phone .board { --gold: #f0c57c; color: #f4efdf; }\n.phone .scroller.pan { cursor: grab; }\n.phone .scroller.pan .area-aim { pointer-events: none; }\n.phone footer { margin-block: -6px; gap: 6px; }\n.phone footer button { gap: 4px; padding: 5px; }\n.modes { display: grid; grid-template-columns: auto 1fr; gap: 6px; }\n.targets { display: flex; gap: 6px; flex-wrap: wrap; max-height: 166px; overflow: auto; padding: 4px; }\n.targets button { flex: auto; min-width: 0; font-size: 13px; }\n.aim-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; font-size: 14px; }\n.aim-controls label { flex: 1; min-width: 96px; }\n.aim-controls input { padding: 4px; }\n" }), /* @__PURE__ */ jsx("section", {
 			className: "phone",
-			"aria-label": spell ? "Цели заклинания" : "Карта и очередь",
+			"aria-label": spell ? msg("Цели заклинания") : msg("Карта и очередь"),
 			children
 		})] }), root)
 	});
@@ -5869,7 +5891,7 @@ function MapBoard({ me, hint, onArrow, ...board }) {
 		/* @__PURE__ */ jsxs("span", { children: [
 			/* @__PURE__ */ jsx("span", {
 				className: "phone-location",
-				children: board.selected === me.id ? "Вы" : title
+				children: board.selected === me.id ? msg("Вы") : title
 			}),
 			" · ",
 			coord(me)
@@ -5881,10 +5903,10 @@ function MapBoard({ me, hint, onArrow, ...board }) {
 		}, view.locationId),
 		placement && zoom && /* @__PURE__ */ jsx("button", {
 			type: "button",
-			title: "Сдвигать карту, сохраняя область",
+			title: msg("Сдвигать карту, сохраняя область"),
 			"aria-pressed": pan,
 			onClick: () => setPan(!pan),
-			children: "Сдвиг"
+			children: msg("Сдвиг")
 		}),
 		/* @__PURE__ */ jsxs("button", {
 			type: "button",
@@ -5956,7 +5978,7 @@ function Movement({ view, images, disabled, send, me }) {
 			disabled: disabled || !!pending
 		}) : /* @__PURE__ */ jsxs("div", {
 			className: "turn",
-			children: [/* @__PURE__ */ jsx(Swords, {}), view.initiative ? "Ход мастера" : ru.free]
+			children: [/* @__PURE__ */ jsx(Swords, {}), view.initiative ? msg("Ход мастера") : ru.free]
 		}),
 		/* @__PURE__ */ jsx(MapBoard, {
 			view,
@@ -5967,7 +5989,7 @@ function Movement({ view, images, disabled, send, me }) {
 			selected: me.id,
 			at: allowed && !signals.active ? destination : void 0,
 			target: canChoose ? select : void 0,
-			hint: canChoose ? "Выберите клетку касанием или стрелками." : "",
+			hint: canChoose ? msg("Выберите клетку касанием или стрелками.") : "",
 			onArrow: canChoose ? (dx, dy) => select(offset(at ?? me, dx, dy, view)) : void 0
 		}),
 		plan && !signals.active && /* @__PURE__ */ jsx(Meter, {
@@ -5984,7 +6006,7 @@ function Movement({ view, images, disabled, send, me }) {
 			disabled
 		}) : me.defeated ? /* @__PURE__ */ jsx("p", {
 			className: "defeated-note",
-			children: "Вы повержены. Мастер может вернуть вас в бой."
+			children: msg("Вы повержены. Мастер может вернуть вас в бой.")
 		}) : !plan ? /* @__PURE__ */ jsx("p", { children: ru.waiting }) : at && (!sameCell(at, me) || waypoints.length > 0) ? /* @__PURE__ */ jsx(MovePreview, {
 			actor: me,
 			view,
@@ -6016,11 +6038,11 @@ function TableMap(props) {
 	})] });
 }
 var shapeNames = {
-	sphere: "Сфера",
-	cylinder: "Цилиндр",
-	cube: "Куб",
-	line: "Линия",
-	cone: "Конус"
+	sphere: msg("Сфера"),
+	cylinder: msg("Цилиндр"),
+	cube: msg("Куб"),
+	line: msg("Линия"),
+	cone: msg("Конус")
 };
 /** The spell card owns this draft. No network commands, even while dragging. */
 function SpellMap({ view, images, disabled, aoe, value, onChange }) {
@@ -6082,20 +6104,20 @@ function SpellMap({ view, images, disabled, aoe, value, onChange }) {
 		const matches = tokens.filter((t) => (id === void 0 || t.id === id) && contains(t, cell));
 		if (matches.length === 1) toggle(matches[0].id);
 	}
-	const hint = !template ? "Выберите цели на карте или в списке." : "Укажите пересечение линий сетки касанием или стрелками." + (directed ? " Потяните, чтобы задать направление." : "");
+	const hint = !template ? msg("Выберите цели на карте или в списке.") : msg("Укажите пересечение линий сетки касанием или стрелками.") + (directed ? msg(" Потяните, чтобы задать направление.") : "");
 	return /* @__PURE__ */ jsxs(MapContainer, {
 		spell: true,
 		children: [
 			preset && /* @__PURE__ */ jsxs("div", {
 				className: "modes",
 				role: "group",
-				"aria-label": "Выбор целей",
+				"aria-label": msg("Выбор целей"),
 				children: [/* @__PURE__ */ jsx("button", {
 					type: "button",
 					disabled,
 					"aria-pressed": !template,
 					onClick: () => template && onChange({ targets: [] }),
-					children: "Цели"
+					children: msg("Цели")
 				}), /* @__PURE__ */ jsxs("button", {
 					type: "button",
 					disabled,
@@ -6108,11 +6130,11 @@ function SpellMap({ view, images, disabled, aoe, value, onChange }) {
 						shapeNames[preset.kind],
 						" · ",
 						preset.size,
-						" фт"
+						msg(" фт")
 					]
 				})]
 			}),
-			/* @__PURE__ */ jsx("p", { children: aoe && !preset ? "Для этой области нет шаблона. Укажите цели вручную." : hint }),
+			/* @__PURE__ */ jsx("p", { children: aoe && !preset ? msg("Для этой области нет шаблона. Укажите цели вручную.") : hint }),
 			!!visible.length && /* @__PURE__ */ jsx("style", { children: visible.map((id) => ".piece[data-id=\"" + CSS.escape(id) + "\"]").join(",") + "{box-shadow:inset 0 0 0 3px #ffe7a0;background:#fdd06855}" }),
 			/* @__PURE__ */ jsx(MapBoard, {
 				view: {
@@ -6144,7 +6166,7 @@ function SpellMap({ view, images, disabled, aoe, value, onChange }) {
 						]
 					}),
 					directed && /* @__PURE__ */ jsxs("label", { children: [
-						"Угол ",
+						msg("Угол "),
 						template.angle,
 						"°",
 						/* @__PURE__ */ jsx("input", {
@@ -6156,7 +6178,7 @@ function SpellMap({ view, images, disabled, aoe, value, onChange }) {
 							onChange: (e) => aim({ angle: e.target.valueAsNumber })
 						})
 					] }),
-					template.kind === "line" && /* @__PURE__ */ jsxs("label", { children: ["Ширина, фт", /* @__PURE__ */ jsx("input", {
+					template.kind === "line" && /* @__PURE__ */ jsxs("label", { children: [msg("Ширина, фт"), /* @__PURE__ */ jsx("input", {
 						type: "number",
 						min: "1",
 						max: "999",
@@ -6173,19 +6195,19 @@ function SpellMap({ view, images, disabled, aoe, value, onChange }) {
 				]
 			}), /* @__PURE__ */ jsx("p", {
 				role: "status",
-				children: hits.length ? "В области · " + hits.map((t) => t.name).join(", ") : "В области никого нет"
+				children: hits.length ? msg("В области · ") + hits.map((t) => t.name).join(", ") : msg("В области никого нет")
 			})] }) : /* @__PURE__ */ jsxs(Fragment, { children: [visible.length !== targets.length && /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx("p", {
 				role: "alert",
-				children: "Часть выбранных целей больше не видна. Проверьте выбор перед применением."
+				children: msg("Часть выбранных целей больше не видна. Проверьте выбор перед применением.")
 			}), /* @__PURE__ */ jsx("button", {
 				type: "button",
 				disabled,
 				onClick: () => onChange({ targets: visible }),
-				children: "Убрать недоступные цели"
+				children: msg("Убрать недоступные цели")
 			})] }), /* @__PURE__ */ jsx("div", {
 				className: "targets",
 				role: "group",
-				"aria-label": "Видимые участники",
+				"aria-label": msg("Видимые участники"),
 				children: tokens.map((token) => /* @__PURE__ */ jsxs("button", {
 					type: "button",
 					"aria-pressed": visible.includes(token.id),
@@ -6218,15 +6240,15 @@ function operationId() {
 }
 // packages/web/sheet/Spell.tsx
 function cost({ access, result, source, sheet }) {
-	const level = result.slot + " ур.";
-	if (access.resourceId) return (sheet.resources.find((row) => row.id === access.resourceId)?.unlimited ? "Без ограничений" : "Особое использование") + " · " + level;
-	if (!result.spell.level) return "Заговор · без ячейки";
+	const level = result.slot + msg(" ур.");
+	if (access.resourceId) return (sheet.resources.find((row) => row.id === access.resourceId)?.unlimited ? msg("Без ограничений") : msg("Особое использование")) + " · " + level;
+	if (!result.spell.level) return msg("Заговор · без ячейки");
 	switch (source?.kind) {
-		case "spellcasting": return "Ячейка " + level;
-		case "pact": return "Ячейка договора " + level;
-		case "mastery": return "Мастерство · без ячейки";
-		case "signature": return "Фирменное · одно использование без ячейки";
-		default: return "Выберите источник";
+		case "spellcasting": return msg("Ячейка ") + level;
+		case "pact": return msg("Ячейка договора ") + level;
+		case "mastery": return msg("Мастерство · без ячейки");
+		case "signature": return msg("Фирменное · одно использование без ячейки");
+		default: return msg("Выберите источник");
 	}
 }
 function Spell(props) {
@@ -6239,12 +6261,12 @@ function Spell(props) {
 	if (!view?.locationId || view.paused || !me || !profile || profile.characterId !== c.id || slotRevision === void 0) return /* @__PURE__ */ jsx("div", {
 		className: "warn-box table-spell",
 		role: "status",
-		children: error || (view?.paused ? ru.paused : "Дождитесь подтверждения героя и его ресурсов за столом.")
+		children: error || (view?.paused ? ru.paused : msg("Дождитесь подтверждения героя и его ресурсов за столом."))
 	});
 	if (sent && profile.operation === sent) return /* @__PURE__ */ jsx("div", {
 		className: "info-box table-spell",
 		role: "status",
-		children: "Стол подтвердил применение заклинания."
+		children: msg("Стол подтвердил применение заклинания.")
 	});
 	const key = JSON.stringify([
 		view.locationId,
@@ -6283,7 +6305,7 @@ function Spell(props) {
 			label: result.spell.name
 		}, onAck);
 	};
-	const unavailable = me.defeated ? "Герой повержен." : view.pendingMove?.id === me.id ? ru.pending : null;
+	const unavailable = me.defeated ? msg("Герой повержен.") : view.pendingMove?.id === me.id ? ru.pending : null;
 	return /* @__PURE__ */ jsx(Draft, {
 		...props,
 		view,
@@ -6307,8 +6329,8 @@ function Draft(props) {
 	const { spell } = result;
 	const { economy } = spellEconomy(spell.cast);
 	const combat = !!view.initiative;
-	const blocked = combat && economy === "passive" ? "Долгое наложение доступно вне боя." : props.blocked;
-	const ritualBlocked = combat ? "Завершить ритуал можно вне боя." : ritual?.blocked;
+	const blocked = combat && economy === "passive" ? msg("Долгое наложение доступно вне боя.") : props.blocked;
+	const ritualBlocked = combat ? msg("Завершить ритуал можно вне боя.") : ritual?.blocked;
 	const replacing = spell.conc && c.concentration && catalog.spells[c.concentration];
 	const targets = view.tokens.filter((token) => !token.hidden && value.targets.includes(token.id));
 	const locked = disabled || !!unavailable || targets.length !== value.targets.length;
@@ -6318,7 +6340,7 @@ function Draft(props) {
 	};
 	return /* @__PURE__ */ jsxs("section", {
 		className: "table-spell",
-		"aria-label": "Применение за столом",
+		"aria-label": msg("Применение за столом"),
 		children: [
 			/* @__PURE__ */ jsx(SpellMap, {
 				view,
@@ -6331,14 +6353,14 @@ function Draft(props) {
 			!value.area && /* @__PURE__ */ jsx("div", {
 				className: "tip",
 				role: "status",
-				children: targets.length ? "Цели · " + targets.map((token) => token.name).join(", ") : "Без целей на карте"
+				children: targets.length ? msg("Цели · ") + targets.map((token) => token.name).join(", ") : msg("Без целей на карте")
 			}),
 			replacing && /* @__PURE__ */ jsxs("div", {
 				className: "warn-box",
 				children: [
-					"Концентрация на «",
+					msg("Концентрация на «"),
 					replacing.name,
-					"» закончится."
+					msg("» закончится.")
 				]
 			}),
 			error && /* @__PURE__ */ jsx("div", {
@@ -6354,7 +6376,7 @@ function Draft(props) {
 			disabled && !error && /* @__PURE__ */ jsx("div", {
 				className: "tip",
 				role: "status",
-				children: "Ждём ответа стола…"
+				children: msg("Ждём ответа стола…")
 			}),
 			!access.ritualOnly && /* @__PURE__ */ jsxs(Fragment, { children: [
 				/* @__PURE__ */ jsxs("div", {
@@ -6368,7 +6390,7 @@ function Draft(props) {
 					"data-testid": "sheet-cast",
 					disabled: locked || !!blocked,
 					onClick: () => cast(false),
-					children: "Применить за столом"
+					children: msg("Применить за столом")
 				}),
 				blocked && /* @__PURE__ */ jsx("div", {
 					className: "tip",
@@ -6378,22 +6400,22 @@ function Draft(props) {
 			] }),
 			ritual && /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx("div", {
 				className: "tip",
-				children: ritualBlocked || `Нажмите после наложения с концентрацией · ${ritual.result.spell.cast} + 10 минут · ${ritual.result.slot} ур.`
+				children: ritualBlocked || msg`Нажмите после наложения с концентрацией · ${ritual.result.spell.cast} + 10 минут · ${ritual.result.slot} ур.`
 			}), /* @__PURE__ */ jsx("button", {
 				type: "button",
 				"data-testid": "sheet-ritual",
 				disabled: locked || !!ritualBlocked,
 				onClick: () => cast(true),
-				children: "Завершить ритуал · без ячейки"
+				children: msg("Завершить ритуал · без ячейки")
 			})] })
 		]
 	});
 }
 // packages/web/sheet/Rolls.tsx
 var modes = {
-	normal: "Обычный бросок",
-	advantage: "С преимуществом",
-	disadvantage: "С помехой"
+	normal: msg("Обычный бросок"),
+	advantage: msg("С преимуществом"),
+	disadvantage: msg("С помехой")
 };
 function physicalInput(formula) {
 	const expr = parseDice(formula);
@@ -6417,8 +6439,8 @@ function Rolls() {
 		latest.current = session;
 	});
 	useLayoutEffect(() => installTableRolls({ request(formula, mode, resolve) {
-		if (!latest.current.ready || !latest.current.view?.sheet) throw Error("Дождитесь ответа стола.");
-		if (!parseFormula(formula, mode)) throw Error("Стол не поддерживает эту формулу.");
+		if (!latest.current.ready || !latest.current.view?.sheet) throw Error(msg("Дождитесь ответа стола."));
+		if (!parseFormula(formula, mode)) throw Error(msg("Стол не поддерживает эту формулу."));
 		setPending({
 			formula,
 			mode,
@@ -6434,7 +6456,7 @@ function Rolls() {
 		if (!pending) return;
 		if (!ready || pending.locationId !== view?.locationId || !view?.sheet) {
 			setPending(void 0);
-			useStore.getState().notify({ text: "Связь или сцена изменились. Проверьте историю бросков за столом." });
+			useStore.getState().notify({ text: msg("Связь или сцена изменились. Проверьте историю бросков за столом.") });
 			return;
 		}
 		const { receipt } = pending;
@@ -6443,7 +6465,7 @@ function Rolls() {
 		if (!roll) return;
 		setPending(void 0);
 		if (roll.visibility !== receipt.visibility || (roll.kind === "physical" ? roll.total !== receipt.total : receipt.total !== void 0)) {
-			useStore.getState().notify({ text: "Ответ стола не совпадает с броском. Проверьте историю у мастера." });
+			useStore.getState().notify({ text: msg("Ответ стола не совпадает с броском. Проверьте историю у мастера.") });
 			return;
 		}
 		pending.resolve(roll.kind === "physical" ? {
@@ -6497,7 +6519,7 @@ function Rolls() {
 	return /* @__PURE__ */ jsxs("dialog", {
 		ref: dialog,
 		className: "session-roll",
-		"aria-label": "Бросок за столом",
+		"aria-label": msg("Бросок за столом"),
 		"data-testid": "sheet-roll",
 		onCancel: (event) => {
 			if (busy) event.preventDefault();
@@ -6505,11 +6527,11 @@ function Rolls() {
 		},
 		children: [
 			/* @__PURE__ */ jsx("div", { children: modes[pending.mode] }),
-			/* @__PURE__ */ jsx("strong", { children: pending.formula.replaceAll("d", "к") }),
+			/* @__PURE__ */ jsx("strong", { children: pending.formula.replaceAll("d", msg("к")) }),
 			/* @__PURE__ */ jsxs("div", {
 				className: "seg roll-method",
 				role: "group",
-				"aria-label": "Способ броска",
+				"aria-label": msg("Способ броска"),
 				children: [/* @__PURE__ */ jsx("button", {
 					type: "button",
 					disabled: locked,
@@ -6519,7 +6541,7 @@ function Rolls() {
 						...pending,
 						amount: void 0
 					}),
-					children: "По формуле"
+					children: msg("По формуле")
 				}), /* @__PURE__ */ jsx("button", {
 					type: "button",
 					disabled: locked || min > max,
@@ -6530,7 +6552,7 @@ function Rolls() {
 						...pending,
 						amount: amount ?? ""
 					}),
-					children: "Вручную"
+					children: msg("Вручную")
 				})]
 			}),
 			manual && /* @__PURE__ */ jsxs("div", {
@@ -6538,7 +6560,7 @@ function Rolls() {
 				children: [
 					/* @__PURE__ */ jsx("label", {
 						htmlFor: "sheet-roll-input",
-						children: !d20 ? "Итог с учётом всех бонусов" : pending.mode === "advantage" ? "Большее значение к20 без бонусов" : pending.mode === "disadvantage" ? "Меньшее значение к20 без бонусов" : "Значение к20 без бонусов"
+						children: !d20 ? msg("Итог с учётом всех бонусов") : pending.mode === "advantage" ? msg("Большее значение к20 без бонусов") : pending.mode === "disadvantage" ? msg("Меньшее значение к20 без бонусов") : msg("Значение к20 без бонусов")
 					}),
 					/* @__PURE__ */ jsxs("div", {
 						className: "row",
@@ -6559,7 +6581,7 @@ function Rolls() {
 						}), min < 0 && /* @__PURE__ */ jsx("button", {
 							type: "button",
 							disabled: locked,
-							"aria-label": "Сменить знак результата",
+							"aria-label": msg("Сменить знак результата"),
 							onClick: () => setPending({
 								...pending,
 								amount: amount.startsWith("-") ? amount.slice(1) : "-" + amount.replace(/^\+/, "")
@@ -6570,7 +6592,7 @@ function Rolls() {
 					valid && d20 && /* @__PURE__ */ jsxs("output", {
 						htmlFor: "sheet-roll-input",
 						children: [
-							"Итог ",
+							msg("Итог "),
 							value,
 							" ",
 							formatMod(bonus),
@@ -6581,9 +6603,9 @@ function Rolls() {
 					amount && amount !== "-" && !valid && /* @__PURE__ */ jsxs("small", {
 						role: "alert",
 						children: [
-							"Введите целое число от ",
+							msg("Введите целое число от "),
 							min,
-							" до ",
+							msg(" до "),
 							max,
 							"."
 						]
@@ -6594,7 +6616,7 @@ function Rolls() {
 				className: "roll-target",
 				children: [/* @__PURE__ */ jsx("summary", {
 					"data-testid": "roll-target",
-					children: target ? "Цель · " + target.name : "Выбрать цель на карте"
+					children: target ? msg("Цель · ") + target.name : msg("Выбрать цель на карте")
 				}), /* @__PURE__ */ jsx(SpellMap, {
 					view,
 					images: session.images,
@@ -6608,7 +6630,7 @@ function Rolls() {
 			}),
 			invalid && /* @__PURE__ */ jsx("p", {
 				role: "alert",
-				children: "Цель скрыта. Измените или снимите выбор."
+				children: msg("Цель скрыта. Измените или снимите выбор.")
 			}),
 			error && /* @__PURE__ */ jsx("p", {
 				role: "alert",
@@ -6619,19 +6641,19 @@ function Rolls() {
 				"data-testid": "sheet-roll-public",
 				disabled: blocked,
 				onClick: () => roll("public"),
-				children: manual ? "Записать для всех" : "Бросить для всех"
+				children: manual ? msg("Записать для всех") : msg("Бросить для всех")
 			}),
 			/* @__PURE__ */ jsx("button", {
 				"data-testid": "sheet-roll-private",
 				disabled: blocked,
 				onClick: () => roll("gm"),
-				children: "Только мне и мастеру"
+				children: msg("Только мне и мастеру")
 			}),
 			/* @__PURE__ */ jsx("button", {
 				className: "ghost",
 				disabled: busy,
 				onClick: () => setPending(void 0),
-				children: "Отмена"
+				children: msg("Отмена")
 			})
 		]
 	});
@@ -6649,8 +6671,8 @@ function Abilities() {
 	useLayoutEffect(() => installTableActs((request, resolve) => {
 		const { view, error, disabled, send } = latest.current;
 		const me = view?.tokens.find((t) => t.id === view.self);
-		if (disabled || pending.current || !view?.sheet || !me?.slots) throw Error(error || "Дождитесь ответа стола.");
-		if (view.pendingMove?.id === me.id) throw Error("Сначала завершите перемещение.");
+		if (disabled || pending.current || !view?.sheet || !me?.slots) throw Error(error || msg("Дождитесь ответа стола."));
+		if (view.pendingMove?.id === me.id) throw Error(msg("Сначала завершите перемещение."));
 		const operation = operationId();
 		pending.current = {
 			operation,
@@ -6675,7 +6697,7 @@ function Abilities() {
 		if (!p) return;
 		if (!ready || !view?.sheet || p.location !== view.locationId || error && !busy) {
 			pending.current = void 0;
-			useStore.getState().notify({ text: error || "Стол изменился. Проверьте расход ресурсов перед повтором." });
+			useStore.getState().notify({ text: error || msg("Стол изменился. Проверьте расход ресурсов перед повтором.") });
 		} else if (p.operation === view.sheet.operation && !busy) {
 			pending.current = void 0;
 			const state = view.sheet.turnActs;
@@ -6741,21 +6763,21 @@ function Invitation({ enter, inCombat }) {
 			className: "session-banner",
 			children: [/* @__PURE__ */ jsxs("span", {
 				role: "status",
-				children: [/* @__PURE__ */ jsx("b", { children: result ? "Инициатива принята · " + result.total : "Мастер собирает инициативу" }), /* @__PURE__ */ jsx("small", { children: view.locationName })]
+				children: [/* @__PURE__ */ jsx("b", { children: result ? msg("Инициатива принята · ") + result.total : msg("Мастер собирает инициативу") }), /* @__PURE__ */ jsx("small", { children: view.locationName })]
 			}), /* @__PURE__ */ jsx("button", {
 				className: result ? void 0 : "primary",
 				"data-testid": "sheet-score-enter",
 				onClick: focusInitiative,
-				children: "Открыть «Бой»"
+				children: msg("Открыть «Бой»")
 			})]
 		});
 	}
 	if (!view.initiative || entered) return null;
 	return /* @__PURE__ */ jsxs("div", {
 		className: "session-banner",
-		children: [/* @__PURE__ */ jsxs("span", { children: [/* @__PURE__ */ jsx("b", { children: "Начался бой" }), /* @__PURE__ */ jsxs("small", { children: [
+		children: [/* @__PURE__ */ jsxs("span", { children: [/* @__PURE__ */ jsx("b", { children: msg("Начался бой") }), /* @__PURE__ */ jsxs("small", { children: [
 			view.locationName,
-			" · раунд ",
+			msg(" · раунд "),
 			view.initiative?.round
 		] })] }), /* @__PURE__ */ jsx("button", {
 			className: "primary",
@@ -6764,7 +6786,7 @@ function Invitation({ enter, inCombat }) {
 				setEntered(true);
 				enter();
 			},
-			children: "Вступить в бой"
+			children: msg("Вступить в бой")
 		})]
 	});
 }
@@ -6790,7 +6812,7 @@ function Join({ c, sheet }) {
 		try {
 			const profile = heroProfile.safeParse(heroProfile$1(c, sheet));
 			if (profile.success) return { profile: profile.data };
-			return { problem: "Проверьте характеристики и ресурсы перед подключением." };
+			return { problem: msg("Проверьте характеристики и ресурсы перед подключением.") };
 		} catch (err) {
 			return { problem: err.message };
 		}
@@ -6827,22 +6849,22 @@ function Join({ c, sheet }) {
 		className: "session-card",
 		role: "status",
 		children: [
-			/* @__PURE__ */ jsx("b", { children: "Вы за столом" }),
-			/* @__PURE__ */ jsxs("p", { children: [error, " Подключение сохранено."] }),
+			/* @__PURE__ */ jsx("b", { children: msg("Вы за столом") }),
+			/* @__PURE__ */ jsxs("p", { children: [error, msg(" Подключение сохранено.")] }),
 			/* @__PURE__ */ jsx("button", {
 				onClick: () => leave(false),
-				children: "Отключиться"
+				children: msg("Отключиться")
 			})
 		]
 	});
 	if (view) return /* @__PURE__ */ jsxs("div", {
 		className: "session-card",
 		children: [
-			/* @__PURE__ */ jsx("b", { children: "Это место связано с другим героем" }),
-			/* @__PURE__ */ jsx("p", { children: "Выберите в списке героя, с которым подключались к этому столу." }),
+			/* @__PURE__ */ jsx("b", { children: msg("Это место связано с другим героем") }),
+			/* @__PURE__ */ jsx("p", { children: msg("Выберите в списке героя, с которым подключались к этому столу.") }),
 			/* @__PURE__ */ jsx("button", {
 				onClick: () => leave(false),
-				children: "Отключиться"
+				children: msg("Отключиться")
 			})
 		]
 	});
@@ -6855,16 +6877,16 @@ function Join({ c, sheet }) {
 		className: "session-card",
 		role: "status",
 		children: [
-			/* @__PURE__ */ jsx("b", { children: "Покажите код мастеру" }),
+			/* @__PURE__ */ jsx("b", { children: msg("Покажите код мастеру") }),
 			/* @__PURE__ */ jsx("div", {
 				className: "session-pin",
 				"data-testid": "sheet-pin",
 				children: pin
 			}),
 			/* @__PURE__ */ jsxs("p", { children: [
-				"Мастер выберет «",
+				msg("Мастер выберет «"),
 				c.name,
-				"» и введёт код в течение двух минут. Вы продолжите с того же хода. На прежнем телефоне игра отключится."
+				msg("» и введёт код в течение двух минут. Вы продолжите с того же хода. На прежнем телефоне игра отключится.")
 			] }),
 			/* @__PURE__ */ jsx("button", {
 				disabled: busy,
@@ -6874,12 +6896,12 @@ function Join({ c, sheet }) {
 						profile
 					});
 				},
-				children: "Получить новый код"
+				children: msg("Получить новый код")
 			}),
 			/* @__PURE__ */ jsx("button", {
 				disabled: busy,
 				onClick: () => send({ type: "cancelRecovery" }, () => leave(false)),
-				children: "Отмена"
+				children: msg("Отмена")
 			})
 		]
 	});
@@ -6887,8 +6909,8 @@ function Join({ c, sheet }) {
 		className: "session-card",
 		open: !!invite || active || void 0,
 		children: [
-			/* @__PURE__ */ jsx("summary", { children: "Подключиться к столу" }),
-			/* @__PURE__ */ jsx("p", { children: "Подключитесь к Wi-Fi мастера. На его ПК попадут боевые параметры только этого героя. Заметки и другие герои останутся на телефоне." }),
+			/* @__PURE__ */ jsx("summary", { children: msg("Подключиться к столу") }),
+			/* @__PURE__ */ jsx("p", { children: msg("Подключитесь к Wi-Fi мастера. На его ПК попадут боевые параметры только этого героя. Заметки и другие герои останутся на телефоне.") }),
 			profile && /* @__PURE__ */ jsxs("div", {
 				className: "session-profile",
 				children: [
@@ -6900,22 +6922,22 @@ function Join({ c, sheet }) {
 						profile.hp.max,
 						profile.hp.temp > 0 ? " +" + profile.hp.temp : ""
 					] }),
-					/* @__PURE__ */ jsxs("span", { children: ["КД ", profile.ac] }),
+					/* @__PURE__ */ jsxs("span", { children: [msg("КД "), profile.ac] }),
 					/* @__PURE__ */ jsxs("span", { children: [
-						"Инициатива ",
+						msg("Инициатива "),
 						profile.initiative >= 0 ? "+" : "",
 						profile.initiative
 					] }),
-					/* @__PURE__ */ jsxs("span", { children: [profile.speed, " фт"] })
+					/* @__PURE__ */ jsxs("span", { children: [profile.speed, msg(" фт")] })
 				]
 			}),
 			/* @__PURE__ */ jsx("div", {
 				className: "session-colors",
 				role: "group",
-				"aria-label": "Цвет миниатюры",
+				"aria-label": msg("Цвет миниатюры"),
 				children: colors.map((value, i) => /* @__PURE__ */ jsx("button", {
 					type: "button",
-					"aria-label": "Цвет " + (i + 1),
+					"aria-label": msg("Цвет ") + (i + 1),
 					"aria-pressed": color === value,
 					style: { background: value },
 					onClick: () => setColor(value),
@@ -6928,7 +6950,7 @@ function Join({ c, sheet }) {
 				setCode,
 				disabled: active && !unavailable || busy || !!submit
 			}),
-			/* @__PURE__ */ jsxs("label", { children: ["Код с экрана стола", /* @__PURE__ */ jsx("input", {
+			/* @__PURE__ */ jsxs("label", { children: [msg("Код с экрана стола"), /* @__PURE__ */ jsx("input", {
 				type: "text",
 				inputMode: "numeric",
 				"data-testid": "sheet-code",
@@ -6951,7 +6973,7 @@ function Join({ c, sheet }) {
 					setSubmit("join");
 					connect(target);
 				},
-				children: submit ? "Подключаемся…" : unavailable ? "Повторить подключение" : "Подключиться"
+				children: submit ? msg("Подключаемся…") : unavailable ? msg("Повторить подключение") : msg("Подключиться")
 			}),
 			/* @__PURE__ */ jsx("button", {
 				"data-testid": "sheet-recover",
@@ -6960,7 +6982,7 @@ function Join({ c, sheet }) {
 					setSubmit("recover");
 					connect(target);
 				},
-				children: "Продолжить с другого телефона"
+				children: msg("Продолжить с другого телефона")
 			}),
 			active && /* @__PURE__ */ jsx("button", {
 				"data-testid": "sheet-cancel",
@@ -6969,14 +6991,14 @@ function Join({ c, sheet }) {
 					setSubmit(void 0);
 					leave(false);
 				},
-				children: ready ? "Изменить адрес" : "Отмена"
+				children: ready ? msg("Изменить адрес") : msg("Отмена")
 			})
 		]
 	});
 }
 function resourceSummary(c) {
 	const used = c.slotsUsed.reduce((n, count) => n + count, c.pactUsed);
-	return `HP ${c.hp.current}${c.hp.temp ? " +" + c.hp.temp : ""} · потрачено ячеек ${used}`;
+	return msg`HP ${c.hp.current}${c.hp.temp ? " +" + c.hp.temp : ""} · потрачено ячеек ${used}`;
 }
 function Combat(props) {
 	const session = useSession();
@@ -6993,29 +7015,29 @@ function Combat(props) {
 		children: [
 			/* @__PURE__ */ jsxs("div", {
 				className: "session-heading",
-				children: [/* @__PURE__ */ jsx("b", { children: view.locationName ?? "За столом" }), /* @__PURE__ */ jsx("button", {
+				children: [/* @__PURE__ */ jsx("b", { children: view.locationName ?? msg("За столом") }), /* @__PURE__ */ jsx("button", {
 					className: "small",
 					"data-testid": "sheet-disconnect",
 					onClick: () => setConfirm(!confirm),
-					children: "Отключиться"
+					children: msg("Отключиться")
 				})]
 			}),
 			confirm && /* @__PURE__ */ jsxs("div", { children: [
-				/* @__PURE__ */ jsx("p", { children: storageError ?? (!canSave ? "При выходе останется последняя сохранённая версия героя." : "Подтверждённые ресурсы сохраняются в этом листе. Позиция и ход остаются на ПК мастера.") }),
+				/* @__PURE__ */ jsx("p", { children: storageError ?? (!canSave ? msg("При выходе останется последняя сохранённая версия героя.") : msg("Подтверждённые ресурсы сохраняются в этом листе. Позиция и ход остаются на ПК мастера.")) }),
 				canSave && /* @__PURE__ */ jsx("button", {
 					className: "primary",
 					disabled: busy,
 					onClick: () => leave(true),
-					children: "Сохранить и выйти"
+					children: msg("Сохранить и выйти")
 				}),
 				(!canSave || storageError) && /* @__PURE__ */ jsx("button", {
 					disabled: busy,
 					onClick: () => leave(false),
-					children: "Выйти без новых изменений"
+					children: msg("Выйти без новых изменений")
 				}),
 				/* @__PURE__ */ jsx("button", {
 					onClick: () => setConfirm(false),
-					children: "Отмена"
+					children: msg("Отмена")
 				})
 			] }),
 			error && /* @__PURE__ */ jsx("p", {
@@ -7026,24 +7048,24 @@ function Combat(props) {
 				className: "session-conflict",
 				"data-testid": "sheet-resource-conflict",
 				children: [
-					/* @__PURE__ */ jsx("b", { children: "Лист изменился вне стола" }),
+					/* @__PURE__ */ jsx("b", { children: msg("Лист изменился вне стола") }),
 					/* @__PURE__ */ jsxs("p", { children: [
-						"За столом · ",
+						msg("За столом · "),
 						resourceSummary(conflict.table),
 						/* @__PURE__ */ jsx("br", {}),
-						"В листе · ",
+						msg("В листе · "),
 						resourceSummary(props.c)
 					] }),
-					/* @__PURE__ */ jsx("p", { children: "На телефоне и у мастера разный остаток ресурсов. Можно принять все значения со стола или выйти с локальными данными." }),
+					/* @__PURE__ */ jsx("p", { children: msg("На телефоне и у мастера разный остаток ресурсов. Можно принять все значения со стола или выйти с локальными данными.") }),
 					/* @__PURE__ */ jsx("button", {
 						className: "primary",
 						disabled: !ready || busy,
 						onClick: conflict.accept,
-						children: "Принять ресурсы со стола"
+						children: msg("Принять ресурсы со стола")
 					}),
 					/* @__PURE__ */ jsx("button", {
 						onClick: () => leave(false),
-						children: "Оставить свои и выйти"
+						children: msg("Оставить свои и выйти")
 					})
 				]
 			}),
@@ -7051,23 +7073,23 @@ function Combat(props) {
 				className: "session-conflict",
 				"data-testid": "sheet-conflict",
 				children: [
-					/* @__PURE__ */ jsx("b", { children: "На телефоне другая версия героя" }),
+					/* @__PURE__ */ jsx("b", { children: msg("На телефоне другая версия героя") }),
 					/* @__PURE__ */ jsxs("p", { children: [
-						"За столом · ",
+						msg("За столом · "),
 						view.sheet.level,
-						" ур. · HP ",
+						msg(" ур. · HP "),
 						me.health?.current,
 						"/",
 						me.health?.max,
 						/* @__PURE__ */ jsx("br", {}),
-						"В листе · ",
+						msg("В листе · "),
 						proposed.level,
-						" ур. · HP ",
+						msg(" ур. · HP "),
 						proposed.hp.current,
 						"/",
 						proposed.hp.max
 					] }),
-					/* @__PURE__ */ jsx("p", { children: "После боя можно обновить параметры и способности. Текущие HP и потраченные ресурсы останутся со стола." }),
+					/* @__PURE__ */ jsx("p", { children: msg("После боя можно обновить параметры и способности. Текущие HP и потраченные ресурсы останутся со стола.") }),
 					/* @__PURE__ */ jsx("button", {
 						className: "primary",
 						disabled: !!view.initiative || !ready || busy,
@@ -7079,7 +7101,7 @@ function Combat(props) {
 							healthRevision: me.healthRevision ?? 0,
 							profile: proposed
 						}),
-						children: "Обновить параметры за столом"
+						children: msg("Обновить параметры за столом")
 					})
 				]
 			}),
@@ -7119,32 +7141,32 @@ function Turn({ sheet, c }) {
 	const buttons = [
 		[
 			"action",
-			"Действие",
+			msg("Действие"),
 			action
 		],
 		[
 			"bonus",
-			"Бонус",
+			msg("Бонус"),
 			actions.bonus
 		],
 		[
 			"reaction",
-			"Реакция",
+			msg("Реакция"),
 			actions.reaction
 		],
 		[
 			"dash",
-			"Рывок",
+			msg("Рывок"),
 			action
 		],
 		[
 			"disengage",
-			"Отход",
+			msg("Отход"),
 			action
 		],
 		[
 			actions.prone ? "stand" : "prone",
-			actions.prone ? "Встать" : "Лечь",
+			actions.prone ? msg("Встать") : msg("Лечь"),
 			actions.prone && !canStandUp(token)
 		]
 	];
@@ -7152,7 +7174,7 @@ function Turn({ sheet, c }) {
 		className: "session-turn",
 		children: [
 			buttons.map(([kind, label, used]) => /* @__PURE__ */ jsxs("button", {
-				title: kind === "stand" ? used ? "Недостаточно движения" : "Встать за " + standCost(effectiveSpeed(token)) + " фт" : void 0,
+				title: kind === "stand" ? used ? msg("Недостаточно движения") : msg("Встать за ") + standCost(effectiveSpeed(token)) + msg(" фт") : void 0,
 				disabled: disabled || token.defeated || !!used || view.pendingMove?.id === token.id || !mine && kind !== "reaction",
 				onClick: () => send({
 					type: "action",
@@ -7161,7 +7183,7 @@ function Turn({ sheet, c }) {
 					initiativeRevision: view.initiative.revision,
 					change: { kind }
 				}),
-				children: [label, kind === "stand" ? " · " + standCost(effectiveSpeed(token)) + " фт" : used && (kind === "action" || kind === "bonus" || kind === "reaction" || used === kind) ? " ✓" : ""]
+				children: [label, kind === "stand" ? " · " + standCost(effectiveSpeed(token)) + msg(" фт") : used && (kind === "action" || kind === "bonus" || kind === "reaction" || used === kind) ? " ✓" : ""]
 			}, kind)),
 			mine && /* @__PURE__ */ jsxs("button", {
 				"data-testid": "sheet-interact",
@@ -7201,9 +7223,9 @@ function Turn({ sheet, c }) {
 		className: "tip",
 		"data-testid": "sheet-turn-acts",
 		children: [
-			c.turn?.attacks ? "Атаки " + c.turn.attacks + " из " + sheet.attacksPerAction : "",
-			c.turn?.pool ? c.turn.pool.label + " · осталось " + c.turn.pool.left : "",
-			extra ? "Доп. действий " + extra : ""
+			c.turn?.attacks ? msg("Атаки ") + c.turn.attacks + msg(" из ") + sheet.attacksPerAction : "",
+			c.turn?.pool ? c.turn.pool.label + msg(" · осталось ") + c.turn.pool.left : "",
+			extra ? msg("Доп. действий ") + extra : ""
 		].filter(Boolean).join(" · ")
 	})] });
 }
@@ -7285,17 +7307,17 @@ function SessionProvider({ children }) {
 	const diverged = !!(current && local && receipt && !proposed && local.updatedAt !== receipt.updatedAt && !sameTableResources(local, current));
 	const canSave = bound && !!current && !proposed && !!build && !diverged;
 	const disabled = !canSave || !ready || busy || !view?.sheet;
-	const warning = proposed && error || projection.conflict || (bound && !build ? "Проверьте параметры героя в автономном листе." : view?.fogged ? "Миниатюра в тумане. Мастер откроет вашу позицию на карте." : view?.paused ? "Мастер приостановил показ стола." : active && status === "offline" ? !confirmed ? error || "Не удалось подключиться. Проверьте общий Wi-Fi, адрес ПК и разрешение браузера на доступ к локальной сети. Если браузер запрещает HTTP, нужен защищённый адрес стола." : "Нет связи. Подтверждённые данные доступны для чтения." : error);
+	const warning = proposed && error || projection.conflict || (bound && !build ? msg("Проверьте параметры героя в автономном листе.") : view?.fogged ? msg("Миниатюра в тумане. Мастер откроет вашу позицию на карте.") : view?.paused ? msg("Мастер приостановил показ стола.") : active && status === "offline" ? !confirmed ? error || msg("Не удалось подключиться. Проверьте общий Wi-Fi, адрес ПК и разрешение браузера на доступ к локальной сети. Если браузер запрещает HTTP, нужен защищённый адрес стола.") : msg("Нет связи. Подтверждённые данные доступны для чтения.") : error);
 	useLayoutEffect(() => {
 		if (!bound || !local) return;
 		return installTableSession({
 			id: local.id,
 			read: () => {
-				if (disabled || !current) throw Error(warning || "Дождитесь ответа стола.");
+				if (disabled || !current) throw Error(warning || msg("Дождитесь ответа стола."));
 				return current;
 			},
 			change: (before, after) => {
-				if (disabled || !me || !view) throw Error("Дождитесь ответа стола.");
+				if (disabled || !me || !view) throw Error(msg("Дождитесь ответа стола."));
 				changeResource(before, after, view, send);
 			}
 		});
@@ -7497,6 +7519,6 @@ function changeResource(before, after, view, send) {
 			});
 		}
 	}
-	throw Error("Для этой правки сначала сохраните итоги и выйдите из сессии.");
+	throw Error(msg("Для этой правки сначала сохраните итоги и выйдите из сессии."));
 }
 export { SessionProvider };
