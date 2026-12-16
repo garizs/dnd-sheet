@@ -24,6 +24,7 @@ export interface ConfirmedResources extends Pick<HeroProfile, "characterId" | "p
   token: {
     id: string;
     kind: "hero" | "mob";
+    inspiration?: boolean;
     health?: HeroProfile["hp"];
     slots?: { levels: { level: number; max: number; current: number }[] };
     actions?: {
@@ -61,6 +62,10 @@ function applyHealth(c: Character, sheet: Sheet, hp: ConfirmedResources["token"]
 }
 
 function applyCounters(c: Character, sheet: Sheet, { token, pact, resources }: ConfirmedResources) {
+  // PHB 2014 p. 125. The hero's inspiration is independent of Bardic Inspiration uses.
+  check(token.inspiration === undefined || typeof token.inspiration === "boolean");
+  c.inspiration = token.inspiration ?? false;
+
   // VTT omits empty levels and reports remaining slots. The sheet stores spent slots
   // indexed by level minus one (SRD 5.1, pp. 100–101). Do not refill a missing level.
   const levels = token.slots?.levels;

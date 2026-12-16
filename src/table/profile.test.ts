@@ -10,6 +10,18 @@ const item = (uid: string, baseId: string | null, magicId: string | null = null)
   ({ uid, baseId, magicId, custom: null, qty: 1, equipped: true, attuned: true });
 
 describe("heroProfile v1", () => {
+  it("sends the selected hero's inspiration only when marked", () => {
+    const c = blankCharacter();
+    expect(heroProfile(c)).not.toHaveProperty("inspiration");
+    c.inspiration = true;
+    const profile = heroProfile(c);
+    c.inspiration = false;
+    expect(profile.inspiration).toBe(true);
+    expect(heroProfile(c)).not.toHaveProperty("inspiration");
+    Object.assign(c, { inspiration: "false" });
+    expect(() => heroProfile(c)).toThrow(RangeError);
+  });
+
   it("sends base and alternate speeds with exactly one exhaustion penalty (PHB 2014 pp. 190–191, 291)", () => {
     const c = blankCharacter();
     c.exhaustion = 2;

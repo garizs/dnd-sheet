@@ -25,6 +25,7 @@ export interface HeroProfile {
   };
   ac: number;
   initiative: number;
+  inspiration?: boolean;
   hp: { current: number; max: number; temp: number };
   deathSaves?: { ok: number; fail: number; stable?: boolean };
   slots: { max: number[]; used: number[] };
@@ -150,6 +151,7 @@ export function heroProfile(c: Character, sheet: Sheet = derive(c)): HeroProfile
     throw new RangeError("Для стола нужно имя длиной до 32 символов без переносов строк и управляющих знаков.");
   }
   const hpMax = integer("Максимум хитов", sheet.hpMax.value, 1);
+  if (typeof c.inspiration !== "boolean") throw new RangeError("Проверьте отметку вдохновения.");
   // Mirror the Combat tab when the effective maximum drops, e.g. due to exhaustion.
   const current = Math.min(integer("Текущие хиты", c.hp.current), hpMax);
   // PHB 2014 pp. 190–191 and 290–292. Send the base speed alongside the
@@ -205,6 +207,7 @@ export function heroProfile(c: Character, sheet: Sheet = derive(c)): HeroProfile
     } } : {}),
     ac: integer("Класс доспеха", sheet.ac.value, 0, 999),
     initiative: bonus(sheet.initiative.value),
+    ...(c.inspiration ? { inspiration: true } : {}),
     hp: { current, max: hpMax, temp: integer("Временные хиты", c.hp.temp) },
     ...(current === 0 ? { deathSaves: deathSaveCounters(c.deathSaves) } : {}),
     slots: { max, used },

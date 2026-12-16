@@ -36,6 +36,25 @@ function caster() {
 }
 
 describe("projectResources", () => {
+  it("takes inspiration from the current token independently of Bardic Inspiration (PHB 2014 pp. 53, 125)", () => {
+    const local = blankCharacter();
+    local.classes = [{ classId: "bard", level: 1, subclassId: null, hpRolls: [] }];
+    local.used["bardic-inspiration"] = 1;
+    const state = snapshot(local);
+    state.token.inspiration = true;
+    const inspired = projectResources(local, state);
+    expect(inspired.inspiration).toBe(true);
+    expect(local.inspiration).toBe(false);
+    expect(inspired.used["bardic-inspiration"]).toBe(1);
+    state.token.inspiration = false;
+    expect(projectResources(inspired, state).inspiration).toBe(false);
+    delete state.token.inspiration;
+    const spent = projectResources(inspired, state);
+    expect(spent.inspiration).toBe(false);
+    expect(spent.used["bardic-inspiration"]).toBe(1);
+    expect(inspired.inspiration).toBe(true);
+  });
+
   it("projects confirmed counters into a detached portable save, indexed by slot level", () => {
     const local = caster();
     const state = snapshot(local);
@@ -192,6 +211,7 @@ describe("projectResources", () => {
     ["another character", (s) => { s.characterId = "other"; }],
     ["another seat", (s) => { s.self = "other"; }],
     ["monster", (s) => { s.token.kind = "mob"; }],
+    ["invalid inspiration", (s) => { Object.assign(s.token, { inspiration: "false" }); }],
     ["missing health", (s) => { delete s.token.health; }],
     ["negative temp HP", (s) => { s.token.health!.temp = -1; }],
     ["HP above the maximum", (s) => { s.token.health!.current = s.token.health!.max + 1; }],

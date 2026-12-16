@@ -137,8 +137,8 @@ export function readTableCharacter(projected: Character): Character {
 // Persist only its resource fields. In particular, the turn, token, table
 // credentials and information about other seats never belong in a save.
 function tableResources(c: Character) {
-  const { hp, deathSaves, slotsUsed, pactUsed, used, conditions, toggles, concentration, concentrationSlot } = c;
-  return { hp, deathSaves, slotsUsed, pactUsed, used, conditions, toggles, concentration, concentrationSlot };
+  const { hp, deathSaves, inspiration, slotsUsed, pactUsed, used, conditions, toggles, concentration, concentrationSlot } = c;
+  return { hp, deathSaves, inspiration, slotsUsed, pactUsed, used, conditions, toggles, concentration, concentrationSlot };
 }
 
 export function sameTableResources(a: Character, b: Character): boolean {

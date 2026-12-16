@@ -70,6 +70,29 @@ describe("store persistence boundary", () => {
 });
 
 describe("table session", () => {
+  it.each([false, true])("persists inspiration changing from %s only after confirmation and allows offline edits", async (initial) => {
+    const hero = { ...blankCharacter(), id: "one", inspiration: initial };
+    const env = await loadStore(JSON.stringify({ state: { currentId: hero.id, chars: { one: hero } } }));
+    const { update, chars } = env.useStore.getState();
+    const change = vi.fn();
+    const disconnect = env.installTableSession({ id: hero.id, read: () => chars.one, change });
+    update(hero.id, (x) => { x.inspiration = !x.inspiration; });
+    const confirmed = { ...hero, inspiration: !initial };
+    expect(change).toHaveBeenCalledExactlyOnceWith(hero, confirmed);
+    expect(env.setItem).not.toHaveBeenCalled();
+    expect(env.useStore.getState().chars.one.inspiration).toBe(initial);
+    const saved = env.commitTableResources(chars.one, confirmed)!;
+    expect(saved.inspiration).toBe(!initial);
+    expect(env.commitTableResources(saved, confirmed)).toBe(saved);
+    expect(env.setItem).toHaveBeenCalledOnce();
+    disconnect();
+
+    const offline = await loadStore(env.value());
+    expect(offline.useStore.getState().chars.one.inspiration).toBe(!initial);
+    offline.useStore.getState().update(hero.id, (x) => { x.inspiration = !x.inspiration; });
+    expect(JSON.parse(offline.value()!).state.chars.one.inspiration).toBe(initial);
+  });
+
   it("persists only the selected hero's confirmed resources across an unclean shutdown", async () => {
     const hero = { ...blankCharacter(), id: "one", notes: "Секрет на телефоне" };
     const reserve = { ...blankCharacter(), id: "two", notes: "Другой персонаж" };
