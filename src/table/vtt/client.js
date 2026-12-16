@@ -213,6 +213,9 @@ var movementConditions = z.strictObject({
 	exhaustion: z.int().min(0).max(6).optional(),
 	dragging: figure.shape.size.optional()
 });
+function incapacitated(effects) {
+	return !!(effects?.paralyzed || effects?.petrified || effects?.stunned || effects?.unconscious);
+}
 var count = z.int().nonnegative();
 var cost$1 = count.optional();
 var breakdown = z.strictObject({
@@ -477,8 +480,15 @@ function canonical(value) {
 }
 var rows$1 = (items) => items.map(canonical).sort();
 function build(profile) {
-	const { characterId, deathSaves, concentration, inspiration, hp, slots, pact, resources, attacks, abilities, spells, ...stats } = profile;
+	const { characterId, deathSaves, concentration, inspiration, hp, slots, pact, resources, attacks, abilities, spells, travel, ...stats } = profile;
+	const exhaustion = travel?.conditions?.exhaustion;
+	const speeds = travel?.speeds && Object.keys(travel.speeds).length ? travel.speeds : void 0;
 	return canonical({
+		travel: travel && (speeds || exhaustion) ? {
+			walk: travel.walk,
+			speeds,
+			conditions: exhaustion ? { exhaustion } : void 0
+		} : void 0,
 		...stats,
 		hp: hp.max,
 		slots: slots.max,
@@ -1556,6 +1566,7 @@ async function loadPlayerSeat(name) {
 }
 // packages/web/src/table/ru.ts
 var ru = {
+	incapacitated: msg("Герой недееспособен. Действия и реакции недоступны."),
 	object: msg("Предмет"),
 	interact: msg("Взаимодействие с предметом без траты действия"),
 	restoreInteract: msg("Вернуть взаимодействие с предметом"),
@@ -6305,7 +6316,7 @@ function Spell(props) {
 			label: result.spell.name
 		}, onAck);
 	};
-	const unavailable = me.defeated ? msg("Герой повержен.") : view.pendingMove?.id === me.id ? ru.pending : null;
+	const unavailable = me.defeated ? msg("Герой повержен.") : incapacitated(me.movement?.conditions) ? ru.incapacitated : view.pendingMove?.id === me.id ? ru.pending : null;
 	return /* @__PURE__ */ jsx(Draft, {
 		...props,
 		view,
@@ -6673,6 +6684,7 @@ function Abilities() {
 		const me = view?.tokens.find((t) => t.id === view.self);
 		if (disabled || pending.current || !view?.sheet || !me?.slots) throw Error(error || msg("Дождитесь ответа стола."));
 		if (view.pendingMove?.id === me.id) throw Error(msg("Сначала завершите перемещение."));
+		if (incapacitated(me.movement?.conditions)) throw Error(ru.incapacitated);
 		const operation = operationId();
 		pending.current = {
 			operation,
@@ -6998,7 +7010,15 @@ function Join({ c, sheet }) {
 }
 function resourceSummary(c) {
 	const used = c.slotsUsed.reduce((n, count) => n + count, c.pactUsed);
-	return msg`HP ${c.hp.current}${c.hp.temp ? " +" + c.hp.temp : ""} · потрачено ячеек ${used}`;
+	const details = immobilizingConditions.filter(([key]) => c.conditions.includes(key)).map(([, label]) => label);
+	return [
+		msg`HP ${c.hp.current}${c.hp.temp ? " +" + c.hp.temp : ""} · потрачено ячеек ${used}`,
+		c.inspiration && msg("Вдохновение"),
+		c.conditions.includes("prone") && msg("Лёжа"),
+		...details,
+		c.concentration && msg("Концентрация"),
+		c.toggles.rage && msg("Ярость")
+	].filter(Boolean).join(" · ");
 }
 function Combat(props) {
 	const session = useSession();
@@ -7043,6 +7063,11 @@ function Combat(props) {
 			error && /* @__PURE__ */ jsx("p", {
 				role: "alert",
 				children: error
+			}),
+			incapacitated(me?.movement?.conditions) && /* @__PURE__ */ jsx("p", {
+				role: "status",
+				"data-testid": "sheet-incapacitated",
+				children: ru.incapacitated
 			}),
 			conflict && /* @__PURE__ */ jsxs("div", {
 				className: "session-conflict",
@@ -7131,9 +7156,10 @@ function Combat(props) {
 	});
 }
 function Turn({ sheet, c }) {
-	const { view, disabled, send } = useSession();
+	const { view, disabled: busy, send } = useSession();
 	const token = view?.tokens.find((t) => t.id === view.self);
 	if (!view?.initiative || !token) return null;
+	const disabled = busy || incapacitated(token.movement?.conditions);
 	const actions = actionsOf(token);
 	const mine = view.turn === token.id;
 	const extra = c.turn?.extraActions ?? 0;
@@ -7428,6 +7454,7 @@ function changeResource(before, after, view, send) {
 	}).filter((k) => !same(before[k], after[k]));
 	if (!diff.length) return;
 	const only = (...keys) => diff.every((k) => keys.includes(k));
+	if (diff.includes("conditions")) throw Error(msg("За столом состояния отмечает мастер. Для положения лёжа используйте кнопки хода."));
 	if (only("inspiration")) {
 		if (after.inspiration || !token.inspiration) throw Error(ru.inspirationGM);
 		return send({

@@ -36,6 +36,68 @@ function caster() {
 }
 
 describe("projectResources", () => {
+  it("merges only the six movement flags and keeps unrelated conditions, HP and speed stable", () => {
+    const local = caster();
+    local.conditions = ["poisoned", "stunned", "frightened", "local-only"];
+    local.exhaustion = 2;
+    const state = snapshot(local);
+    const before = derive(local);
+    expect(projectResources(local, state).conditions).toEqual(local.conditions);
+
+    state.token.actions!.prone = true;
+    const conditions = {
+      grappled: true, restrained: true, paralyzed: true, stunned: true, unconscious: true, petrified: true,
+      prone: false, frightened: false, poisoned: false, exhaustion: 5, dragging: "small", unknown: true,
+    };
+    state.token.movement = { conditions };
+    const original = structuredClone({ local, state });
+    const projected = projectResources(local, state);
+    expect(projected.conditions).toEqual([...local.conditions, "grappled", "restrained", "paralyzed", "unconscious", "petrified", "prone"]);
+    expect(projected.exhaustion).toBe(local.exhaustion);
+    expect(projected.hp).toEqual(local.hp);
+    expect(derive(projected).speed).toEqual(before.speed);
+    expect(derive(projected).hpMax).toEqual(before.hpMax);
+    expect(projectResources(projected, state)).toStrictEqual(projected);
+    expect({ local, state }).toEqual(original);
+
+    state.token.movement = { conditions: { grappled: false, stunned: true } };
+    const reduced = projectResources(projected, state);
+    expect(reduced.conditions).toEqual([...local.conditions, "prone"]);
+    delete state.token.movement;
+    expect(projectResources(reduced, state).conditions).toEqual(reduced.conditions);
+    state.token.movement = {};
+    const cleared = projectResources(reduced, state);
+    expect(cleared.conditions).toEqual(["poisoned", "frightened", "local-only", "prone"]);
+    expect(parseCharacterImport(backupJson({ [cleared.id]: cleared }, [])).characters[0].conditions).toEqual(cleared.conditions);
+    expect(projected.conditions).toContain("unconscious");
+  });
+
+  it("keeps concentration and rage until their own fields confirm the change", () => {
+    const local = caster();
+    local.concentration = "darkness";
+    local.concentrationSlot = 3;
+    const state = snapshot(local);
+    state.token.movement = { conditions: { paralyzed: true, petrified: true, stunned: true, unconscious: true } };
+    const focused = projectResources(local, state);
+    expect(focused.concentration).toBe("darkness");
+    expect(focused.concentrationSlot).toBe(3);
+    state.concentration = null;
+    const ended = projectResources(focused, state);
+    expect(ended.concentration).toBeNull();
+    expect(ended).not.toHaveProperty("concentrationSlot");
+
+    const barbarian = blankCharacter();
+    barbarian.classes = [{ classId: "barbarian", level: 5, subclassId: null, hpRolls: [] }];
+    barbarian.hp.current = 12;
+    barbarian.toggles.rage = true;
+    const next = snapshot(barbarian);
+    next.token.movement = { conditions: { unconscious: true } };
+    const raging = projectResources(barbarian, next);
+    expect(raging.toggles.rage).toBe(true);
+    next.raging = false;
+    expect(projectResources(raging, next).toggles.rage).toBe(false);
+  });
+
   it("takes inspiration from the current token independently of Bardic Inspiration (PHB 2014 pp. 53, 125)", () => {
     const local = blankCharacter();
     local.classes = [{ classId: "bard", level: 1, subclassId: null, hpRolls: [] }];
@@ -212,6 +274,13 @@ describe("projectResources", () => {
     ["another seat", (s) => { s.self = "other"; }],
     ["monster", (s) => { s.token.kind = "mob"; }],
     ["invalid inspiration", (s) => { Object.assign(s.token, { inspiration: "false" }); }],
+    ["null movement", (s) => { Object.assign(s.token, { movement: null }); }],
+    ["movement array", (s) => { Object.assign(s.token, { movement: [] }); }],
+    ["null conditions", (s) => { Object.assign(s.token, { movement: { conditions: null } }); }],
+    ["condition array", (s) => { Object.assign(s.token, { movement: { conditions: ["stunned"] } }); }],
+    ["inherited condition", (s) => { s.token.movement = { conditions: Object.create({ grappled: true }) }; }],
+    ["string flag", (s) => { Object.assign(s.token, { movement: { conditions: { stunned: "false" } } }); }],
+    ["numeric flag", (s) => { Object.assign(s.token, { movement: { conditions: { grappled: 1 } } }); }],
     ["missing health", (s) => { delete s.token.health; }],
     ["negative temp HP", (s) => { s.token.health!.temp = -1; }],
     ["HP above the maximum", (s) => { s.token.health!.current = s.token.health!.max + 1; }],

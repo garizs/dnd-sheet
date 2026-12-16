@@ -2,10 +2,12 @@ import { ACTS } from "../data/acts";
 import { catalog } from "../data/catalog";
 import { actCards, ECONOMY_RU } from "../rules/acts";
 import type { Character } from "../rules/character";
-import { setCondition, setRage } from "../rules/combat";
+import { setRage } from "../rules/combat";
 import { derive, type Sheet } from "../rules/derive";
 import { ATTACK_ACTION, type Turn } from "../rules/turn";
 import { deathSaveCounters, tableActLimit, type HeroProfile } from "./profile";
+
+const movementFlags = ["grappled", "restrained", "paralyzed", "stunned", "unconscious", "petrified"] as const;
 
 /** Structural subset of the private player view. Never store the view, seat key or token in a save. */
 export interface ConfirmedResources extends Pick<HeroProfile, "characterId" | "pact" | "resources" | "concentration" | "deathSaves"> {
@@ -26,6 +28,7 @@ export interface ConfirmedResources extends Pick<HeroProfile, "characterId" | "p
     kind: "hero" | "mob";
     inspiration?: boolean;
     health?: HeroProfile["hp"];
+    movement?: { conditions?: Partial<Record<typeof movementFlags[number], boolean>> };
     slots?: { levels: { level: number; max: number; current: number }[] };
     actions?: {
       action: "used" | "dash" | "disengage" | null;
@@ -141,7 +144,34 @@ function applyTurnActs(c: Character, sheet: Sheet, turn: Turn, acts: NonNullable
   }
 }
 
-function applyTurn(c: Character, sheet: Sheet, { token: { actions }, turn, self, inCombat, turnActs, turnSpells = [] }: ConfirmedResources) {
+// Copy the confirmed flags without replaying the local effects of setCondition.
+// Concentration and rage have their own authoritative fields.
+function applyConditions(c: Character, { movement, actions }: ConfirmedResources["token"]) {
+  function reflect(id: string, enabled: boolean) {
+    if (c.conditions.includes(id) === enabled) return;
+    if (enabled) c.conditions.push(id);
+    else c.conditions = c.conditions.filter((value) => value !== id);
+  }
+
+  // A view without movement does not own these flags. A movement snapshot
+  // omits inactive flags and can therefore clear the last condition too.
+  if (movement !== undefined) {
+    const record = (value: unknown) => value !== null && typeof value === "object"
+      && (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null);
+    check(record(movement));
+    const { conditions } = movement;
+    check(conditions === undefined || record(conditions));
+    for (const id of movementFlags) {
+      const flag = conditions?.[id];
+      check(flag === undefined || typeof flag === "boolean");
+      reflect(id, flag ?? false);
+    }
+  }
+  reflect("prone", actions?.prone ?? false);
+}
+
+function applyTurn(c: Character, sheet: Sheet, { token, turn, self, inCombat, turnActs, turnSpells = [] }: ConfirmedResources) {
+  const { actions } = token;
   const labels = { used: ECONOMY_RU.action, dash: "Рывок", disengage: "Отход" };
   check(turn === null || (typeof turn === "string" && turn.length > 0));
   check(inCombat === undefined || typeof inCombat === "boolean");
@@ -149,7 +179,7 @@ function applyTurn(c: Character, sheet: Sheet, { token: { actions }, turn, self,
     check(actions && (actions.action === null || (typeof actions.action === "string" && Object.hasOwn(labels, actions.action))));
     check([actions.bonus, actions.reaction, actions.prone].every((flag) => typeof flag === "boolean"));
   }
-  setCondition(c, "prone", actions?.prone ?? false);
+  applyConditions(c, token);
   // Movement belongs to the scene. Character has no movement counter or position.
   // A hidden combatant has no public id but still takes a turn.
   if (turn === null && !inCombat) {
