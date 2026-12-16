@@ -666,6 +666,13 @@ var castRequest = z.strictObject({
 	]).nullable(),
 	ritual: z.boolean()
 });
+var spellRange = z.union([z.int().positive().max(1e7), z.enum([
+	"self",
+	"touch",
+	"sight",
+	"unlimited",
+	"special"
+])]);
 // packages/shared/src/table/abilities.ts
 var selection = z.strictObject({
 	id: id$1,
@@ -1314,6 +1321,7 @@ z.discriminatedUnion("type", [
 		actionRevision: revision,
 		slotRevision: revision,
 		request: castRequest,
+		range: spellRange.optional(),
 		targets: z.array(id).max(128),
 		area: area.optional(),
 		label: z.string().trim().min(1).max(120)
@@ -2841,27 +2849,46 @@ function priorityQueue(compare) {
 		peek: () => heap[0]
 	};
 }
+// packages/shared/src/table/spell-distance.ts
+var zero = {
+	x: 0,
+	y: 0
+};
+function distanceToBounds(at, extent, first, last, alternating) {
+	return distance([zero, {
+		x: Math.max(0, at.x - last.x, first.x - at.x - extent),
+		y: Math.max(0, at.y - last.y, first.y - at.y - extent)
+	}], alternating);
+}
+function distanceToTargetAt(caster, at, target, alternating) {
+	const a = span(caster) - 1, b = span(target) - 1;
+	if (!a && !b) return distance([target, at], alternating);
+	return distanceToBounds(at, a, target, {
+		x: target.x + b,
+		y: target.y + b
+	}, alternating);
+}
+function distanceToTarget(caster, target, alternating = false) {
+	return distanceToTargetAt(caster, caster, target, alternating);
+}
+function distanceToOrigin(caster, origin, alternating = false) {
+	return distanceToBounds(caster, span(caster), origin, origin, alternating);
+}
 // packages/shared/src/table/fear.ts
 function fearLimit(actor, visible, alternating = false) {
 	if (!actor.fearSource) return;
 	const source = visible.find((t) => t.id === actor.fearSource && !t.hidden);
 	if (!source || source.id === actor.id) return;
-	const extent = span(actor) - 1;
+	const extent = span(actor) - 1, other = span(source) - 1;
 	const { x, y } = source;
-	const right = x + span(source) - 1;
-	const bottom = y + span(source) - 1;
-	const origin = {
-		x: 0,
-		y: 0
+	const first = {
+		x,
+		y
+	}, last = {
+		x: x + other,
+		y: y + other
 	};
-	function gap(at) {
-		const dx = Math.max(0, at.x - right, x - at.x - extent);
-		const dy = Math.max(0, at.y - bottom, y - at.y - extent);
-		return distance([origin, {
-			x: dx,
-			y: dy
-		}], alternating);
-	}
+	const gap = (at) => distanceToBounds(at, extent, first, last, alternating);
 	return (from, to) => gap(to) >= gap(from);
 }
 // packages/shared/src/table/barriers.ts
@@ -2880,15 +2907,7 @@ function blockedStep(mask, grid, from, to) {
 }
 // packages/shared/src/table/movement.ts
 function inReach(enemy, actor, at, alternating) {
-	const a = span(actor) - 1, b = span(enemy) - 1;
-	if (!a && !b) return distance([enemy, at], alternating) <= (enemy.reach ?? 5);
-	return distance([{
-		x: 0,
-		y: 0
-	}, {
-		x: Math.max(0, enemy.x - at.x - a, at.x - enemy.x - b),
-		y: Math.max(0, enemy.y - at.y - a, at.y - enemy.y - b)
-	}], alternating) <= (enemy.reach ?? 5);
+	return distanceToTargetAt(actor, at, enemy, alternating) <= (enemy.reach ?? 5);
 }
 function opponents(tokens, actor) {
 	if (actor.hidden || actor.defeated || actor.actions?.action === "disengage") return [];
@@ -4597,7 +4616,7 @@ function GridLines({ cols, rows, color, opacity, thickness }) {
 		})
 	});
 }
-function Board({ view, images, selected, at, select, target, zoom, drop, dropMonster, plan, placement, fogPlacement, markPlacement, terrainPlacement, signals }) {
+function Board({ view, images, selected, at, select, tokenMenu, target, zoom, drop, dropMonster, plan, placement, fogPlacement, markPlacement, terrainPlacement, signals }) {
 	const grid = view.grid ?? defaultGrid;
 	const { cols, rows } = grid;
 	const aiming = !!(placement || fogPlacement || markPlacement || terrainPlacement);
@@ -6487,6 +6506,60 @@ function operationId() {
 		hex.slice(20)
 	].join("-");
 }
+// packages/web/src/table/SpellDistance.tsx
+var descriptions = {
+	self: msg("От себя"),
+	touch: msg("Касание"),
+	sight: msg("В пределах видимости"),
+	unlimited: msg("Без ограничений"),
+	special: msg("Особая дальность")
+};
+function SpellDistance({ actor, targets, origin, range, alternating, describe }) {
+	if (!origin && !targets.length) return null;
+	const limit = typeof range === "number" ? range : range === "self" ? 0 : void 0;
+	const label = typeof range === "number" ? msg`Дальность ${range} фт` : range && descriptions[range];
+	const rows = origin ? [{
+		id: "origin",
+		name: msg("До начала области"),
+		feet: distanceToOrigin(actor, origin, alternating)
+	}] : targets.map((t) => ({
+		id: t.id,
+		name: describe?.(t) ?? t.name,
+		feet: distanceToTarget(actor, t, alternating)
+	}));
+	return /* @__PURE__ */ jsxs("div", {
+		className: "spell-distances",
+		"data-testid": "spell-distances",
+		"aria-live": "polite",
+		children: [label && /* @__PURE__ */ jsx("strong", { children: label }), rows.map(({ id, name, feet }) => {
+			const warning = limit !== void 0 && feet > limit ? limit ? msg`Дальше на ${feet - limit} фт` : msg("Проверьте точку отсчёта") : range === "touch" && feet > 5 ? msg("Проверьте досягаемость") : void 0;
+			return /* @__PURE__ */ jsxs("div", {
+				className: "spell-distance",
+				children: [
+					/* @__PURE__ */ jsx("span", { children: name }),
+					" ",
+					/* @__PURE__ */ jsxs("b", { children: [feet, msg(" фт")] }),
+					warning && /* @__PURE__ */ jsx("small", {
+						"data-testid": "distance-warning",
+						children: warning
+					})
+				]
+			}, id);
+		})]
+	});
+}
+// packages/web/sheet/spellRange.ts
+function sheetRange(value) {
+	const label = value.trim().toLowerCase().replace(/\s+/gu, " ");
+	if (/^на себя(?:$| \()/.test(label)) return "self";
+	if (/^касание$/.test(label)) return "touch";
+	if (/^(видимость|область видимости|в пределах видимости)$/.test(label)) return "sight";
+	if (/^(неограниченная|без ограничений)$/.test(label)) return "unlimited";
+	const match = /^(\d+) (фут(?:а|ов)?|фт\.?|мил(?:я|и|ь))$/.exec(label);
+	if (!match) return "special";
+	const feet = Number(match[1]) * (/^мил/.test(match[2]) ? 5280 : 1);
+	return feet > 0 && feet <= 1e7 ? feet : "special";
+}
 // packages/web/sheet/Spell.tsx
 function cost({ access, result, source, sheet }) {
 	const level = result.slot + msg(" ур.");
@@ -6551,7 +6624,8 @@ function Spell(props) {
 			request,
 			targets: value.targets,
 			area: value.area,
-			label: result.spell.name
+			label: result.spell.name,
+			range: sheetRange(result.spell.range)
 		}, onAck);
 	};
 	const unavailable = me.defeated ? msg("Герой повержен.") : incapacitated(me.movement?.conditions) ? ru.incapacitated : view.pendingMove?.id === me.id ? ru.pending : null;
@@ -6582,6 +6656,7 @@ function Draft(props) {
 	const ritualBlocked = combat ? msg("Завершить ритуал можно вне боя.") : ritual?.blocked;
 	const replacing = spell.conc && c.concentration && catalog.spells[c.concentration];
 	const targets = view.tokens.filter((token) => !token.hidden && value.targets.includes(token.id));
+	const actor = view.tokens.find((t) => t.id === view.self);
 	const locked = disabled || !!unavailable || targets.length !== value.targets.length;
 	const cast = (asRitual) => {
 		if (locked || (asRitual ? !ritual || ritualBlocked : access.ritualOnly || blocked)) return;
@@ -6599,10 +6674,17 @@ function Draft(props) {
 				onChange: setValue,
 				aoe: spell.aoe
 			}),
-			!value.area && /* @__PURE__ */ jsx("div", {
+			actor && /* @__PURE__ */ jsx(SpellDistance, {
+				actor,
+				targets,
+				origin: value.area?.origin,
+				range: sheetRange(spell.range),
+				alternating: view.alternating
+			}),
+			!value.area && !targets.length && /* @__PURE__ */ jsx("div", {
 				className: "tip",
 				role: "status",
-				children: targets.length ? msg("Цели · ") + targets.map((token) => token.name).join(", ") : msg("Без целей на карте")
+				children: msg("Без целей на карте")
 			}),
 			replacing && /* @__PURE__ */ jsxs("div", {
 				className: "warn-box",
