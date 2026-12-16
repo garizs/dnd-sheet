@@ -11,6 +11,31 @@ const item = (uid: string, baseId: string | null, magicId: string | null = null)
   ({ uid, baseId, magicId, custom: null, qty: 1, equipped: true, attuned: true });
 
 describe("heroProfile v1", () => {
+  it("copies the catalogue size and resolved perception and vision without exporting traits", () => {
+    const c = blankCharacter();
+    c.raceId = "elf";
+    expect(heroProfile(c).darkvision).toBe(60); // PHB 2014 p. 23, ordinary elven darkvision
+    c.subraceId = "drow";
+    c.skills = ["perception"];
+    c.base.wis = 16;
+    const sheet = derive(c);
+    const vision = sheet.senses.find(s => s.name === "Тёмное зрение")!;
+    expect(vision).toBeDefined();
+    const profile = heroProfile(c);
+    expect(profile).toMatchObject({ size: "medium", passivePerception: sheet.passive.perception.value, darkvision: vision.range });
+    expect(profile).not.toHaveProperty("senses");
+    expect(profile).not.toHaveProperty("raceId");
+    c.raceId = "halfling";
+    c.subraceId = null;
+    const small = derive(c);
+    small.senses = [{ name: "Слепое зрение", range: 15 }];
+    small.passive.perception.value = 19;
+    expect(heroProfile(c, small)).toMatchObject({ size: "small", passivePerception: 19 });
+    expect(heroProfile(c, small)).not.toHaveProperty("darkvision");
+    c.raceId = "unknown-race";
+    expect(heroProfile(c, small)).not.toHaveProperty("size");
+  });
+
   it("sends the selected hero's inspiration only when marked", () => {
     const c = blankCharacter();
     expect(heroProfile(c)).not.toHaveProperty("inspiration");

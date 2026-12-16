@@ -425,6 +425,9 @@ var profile = z.strictObject({
 	speed: z.int().min(0).max(999),
 	ac: z.int().min(0).max(999),
 	initiative: bonus,
+	size: z.enum(["small", "medium"]).optional(),
+	passivePerception: bonus.optional(),
+	darkvision: z.int().min(0).max(999).optional(),
 	travel: z.strictObject({
 		walk: z.int().min(0).max(999),
 		speeds: movementSpeeds.optional(),
@@ -481,7 +484,7 @@ function canonical(value) {
 }
 var rows$1 = (items) => items.map(canonical).sort();
 function build(profile) {
-	const { characterId, deathSaves, concentration, inspiration, hp, slots, pact, resources, attacks, abilities, spells, travel, ...stats } = profile;
+	const { characterId, deathSaves, concentration, inspiration, hp, slots, pact, resources, attacks, abilities, spells, travel, size, passivePerception, darkvision, ...stats } = profile;
 	const exhaustion = travel?.conditions?.exhaustion;
 	const speeds = travel?.speeds && Object.keys(travel.speeds).length ? travel.speeds : void 0;
 	return canonical({
@@ -1116,10 +1119,20 @@ var camera = z.strictObject({
 	zoom: z.number().min(1).max(8),
 	follow: z.literal(true).optional()
 }).refine((c) => !c.follow || c.x === .5 && c.y === .5 && c.zoom > 1);
-var sceneForm = z.object({
+var location$1 = z.object({
 	name: z.string().trim().min(1).max(48),
 	music: youtubeTrack.nullable()
-}).extend({ map: jpeg.max(35e5).optional() });
+});
+var calibration = z.object({
+	asset: imageHash,
+	grid,
+	revision
+});
+var sceneForm = location$1.extend({
+	map: jpeg.max(35e5).optional(),
+	calibration: calibration.optional()
+});
+var singleMap = (form) => !(form.map && form.calibration);
 z.discriminatedUnion("type", [
 	z.object({
 		type: z.literal("checkRoute"),
@@ -1143,6 +1156,10 @@ z.discriminatedUnion("type", [
 		type: z.literal("camera"),
 		camera: camera.nullable(),
 		revision
+	}),
+	z.object({
+		type: z.literal("drag"),
+		id: id.nullable()
 	}),
 	z.object({
 		type: z.literal("signal"),
@@ -1179,11 +1196,11 @@ z.discriminatedUnion("type", [
 		mapRevision: revision
 	}),
 	rollCommand,
-	sceneForm.extend({ type: z.literal("createScene") }),
+	sceneForm.extend({ type: z.literal("createScene") }).refine(singleMap),
 	sceneForm.extend({
 		type: z.literal("updateScene"),
 		id
-	}),
+	}).refine(singleMap),
 	z.object({
 		type: z.literal("selectScene"),
 		id
@@ -1466,12 +1483,7 @@ z.discriminatedUnion("type", [
 		type: z.literal("map"),
 		image: jpeg.max(35e5).nullable()
 	}),
-	z.object({
-		type: z.literal("calibrate"),
-		asset: z.string().regex(/^[0-9a-f]{64}$/),
-		grid,
-		revision
-	})
+	calibration.extend({ type: z.literal("calibrate") })
 ]).and(z.object({ context: id.optional() }));
 // packages/web/src/mode.ts
 /** `/gm`, `/play`, `/display` (ТЗ, раздел 8); `/j/<code>` is the QR join link and opens the player mode. */
@@ -1667,6 +1679,7 @@ var ru = {
 	left: msg("Осталось"),
 	after: msg("Останется"),
 	missing: msg("Не хватает"),
+	dragging: msg("Мастер перемещает вашего героя. Дождитесь окончания перемещения и повторите ход."),
 	range: msg("Не хватает движения."),
 	blocked: msg("Нет прохода к этой клетке."),
 	stale: msg("Данные изменились. Проверьте текущее состояние и повторите действие."),
@@ -1757,6 +1770,20 @@ function useTable(enabled = true, character = "", endpoint = "", attempt = 0) {
 	const [status, setStatus] = useState("connecting");
 	const [error, setError] = useState("");
 	const [busy, setBusy] = useState(false);
+	const hero = view?.self ? view.tokens.find((t) => t.id === view.self) : void 0;
+	useEffect(() => {
+		setError((message) => message === ru.dragging ? "" : message);
+	}, [
+		hero?.id,
+		hero?.x,
+		hero?.y,
+		view?.locationId
+	]);
+	useEffect(() => {
+		if (error !== ru.dragging) return;
+		const timer = window.setTimeout(() => setError((message) => message === ru.dragging ? "" : message), 5e3);
+		return () => window.clearTimeout(timer);
+	}, [error]);
 	const images = useRef(/* @__PURE__ */ new Map());
 	const socket = useRef(null);
 	const after = useRef(void 0);
@@ -1871,6 +1898,7 @@ function useTable(enabled = true, character = "", endpoint = "", attempt = 0) {
 						after.current = void 0;
 						break;
 					case "ack":
+						if (message.drag) break;
 						sending.current = false;
 						setPin(message.pin);
 						awaitingApproval = !!message.waiting;
@@ -1923,6 +1951,7 @@ function useTable(enabled = true, character = "", endpoint = "", attempt = 0) {
 		attempt
 	]);
 	const send = (cmd, onSuccess) => {
+		if (cmd.type === "drag") return;
 		if (busy || sending.current || socket.current?.readyState !== WebSocket.OPEN || status !== "ready" && status !== "guest") return;
 		sending.current = true;
 		setError("");
@@ -4616,7 +4645,7 @@ function GridLines({ cols, rows, color, opacity, thickness }) {
 		})
 	});
 }
-function Board({ view, images, selected, at, select, tokenMenu, target, zoom, drop, dropMonster, plan, placement, fogPlacement, markPlacement, terrainPlacement, signals }) {
+function Board({ view, images, selected, at, select, tokenMenu, target, dragHero, zoom, drop, dropMonster, plan, placement, fogPlacement, markPlacement, terrainPlacement, signals }) {
 	const grid = view.grid ?? defaultGrid;
 	const { cols, rows } = grid;
 	const aiming = !!(placement || fogPlacement || markPlacement || terrainPlacement);
@@ -4634,6 +4663,7 @@ function Board({ view, images, selected, at, select, tokenMenu, target, zoom, dr
 		if (!start.current) return;
 		clearTimeout(start.current.timer);
 		start.current.events.abort();
+		if (start.current.release) queueMicrotask(start.current.release);
 		start.current = null;
 	}
 	useLayoutEffect(() => {
@@ -4814,6 +4844,10 @@ function Board({ view, images, selected, at, select, tokenMenu, target, zoom, dr
 			if (Math.hypot(e.clientX - from.x, e.clientY - from.y) > from.threshold) {
 				clearTimeout(from.timer);
 				from.moved = true;
+				if (dragHero && !measuring && from.id && view.tokens.some((t) => t.id === from.id && t.kind === "hero")) {
+					dragHero(from.id);
+					from.release = () => dragHero(null);
+				}
 			}
 		},
 		onPointerUp: (e) => {

@@ -24,6 +24,9 @@ export interface HeroProfile {
       & { exhaustion?: number };
   };
   ac: number;
+  size?: "small" | "medium";
+  passivePerception?: number;
+  darkvision?: number;
   initiative: number;
   inspiration?: boolean;
   hp: { current: number; max: number; temp: number };
@@ -183,7 +186,16 @@ export function heroProfile(source: Character, derived?: Sheet): HeroProfile {
   })), 128);
   const available = new Set(resources.map((r) => r.id));
   const abilities: HeroProfile["abilities"] = [];
+  // derive() resolves overlapping senses, including superior darkvision.
+  let darkvision = sheet.senses.find(s => /^(?:превосходное\s+)?т[её]мное зрение$/iu.test(s.name.trim()))?.range;
   for (const card of actCards(c, sheet, ACTS)) {
+    // The original racial trait (PHB 2014 pp. 20, 23) has a combat card
+    // with a radius but no sense effect. Never infer a range from prose.
+    if (darkvision == null && card.key === "trait:darkvision") {
+      const radius = card.stats.find(s => s.label === "радиус")?.value;
+      const feet = radius && /^(\d+)\s+фт$/u.exec(radius);
+      if (feet) darkvision = Number(feet[1]);
+    }
     const { cost } = card;
     // An absent counter disables a card on the sheet. It must not become free at the table.
     if (cost && "res" in cost && !available.has(cost.res)) continue;
@@ -199,6 +211,9 @@ export function heroProfile(source: Character, derived?: Sheet): HeroProfile {
   }
 
   const offHand = new Set(sheet.items.filter(({ item }) => item.offHand).map(({ item }) => item.uid));
+  // Use the same race entry as the editor. Missing or unsupported sizes stay unknown.
+  const raceSize = catalog.races[c.raceId]?.size;
+  const size = raceSize === "Маленький" ? "small" : raceSize === "Средний" ? "medium" : undefined;
   const profile: HeroProfile = {
     version: 1,
     characterId: key(c.id),
@@ -210,6 +225,9 @@ export function heroProfile(source: Character, derived?: Sheet): HeroProfile {
       ...(extraSpeeds && { speeds }), ...(limited && { conditions }),
     } } : {}),
     ac: integer("Класс доспеха", sheet.ac.value, 0, 999),
+    ...(size && { size }),
+    passivePerception: integer("Пассивное Восприятие", sheet.passive.perception.value, -999, 999),
+    ...(darkvision != null && { darkvision: integer("Тёмное зрение", darkvision, 0, 999) }),
     initiative: bonus(sheet.initiative.value),
     ...(c.inspiration ? { inspiration: true } : {}),
     hp: { current, max: hpMax, temp: integer("Временные хиты", c.hp.temp) },
