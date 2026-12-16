@@ -143,7 +143,7 @@ function CharacterList({ onPick }: { onPick: (combatId: string | null) => void }
           return (
             <div key={ch.id} className="row">
               {card}
-              <button style={{ minHeight: 44, flex: "none" }} aria-label={`За стол · ${ch.name || "Без имени"}`} onClick={() => pick(true)}>За стол</button>
+              <button style={{ minHeight: 50, flex: "none" }} aria-label={`За стол · ${ch.name || "Без имени"}`} onClick={() => pick(true)}>За стол</button>
             </div>
           );
         })}
@@ -188,6 +188,7 @@ function CharacterView({ local, initialTab }: { local: Character; initialTab: Ta
   const select = useStore((s) => s.select);
   const update = useStore((s) => s.update);
   const mode = useStore((s) => s.rollMode);
+  const modeLabel = mode === "normal" ? "к20 обычно" : mode === "advantage" ? "▲ Преимущество" : "▼ Помеха";
   const setMode = useStore((s) => s.setRollMode);
   const sheet = useMemo(() => derive(c), [c]);
   const enter = () => tab === "combat" ? window.scrollTo(0, 0) : setTab("combat");
@@ -206,10 +207,10 @@ function CharacterView({ local, initialTab }: { local: Character; initialTab: Ta
 
   return (
     <>
-      <div className="topbar">
+      <div className={table ? "topbar with-table" : "topbar"}>
         <button className="ghost small" onClick={() => select(null)} aria-label="К списку">‹</button>
         {table ? (
-          <button className="ghost small" aria-label="Открыть стол" style={{ display: "grid", justifyItems: "center", minWidth: 44, fontSize: 12, padding: 0 }} onClick={enter}>
+          <button className="ghost small open-table" aria-label="Открыть стол" onClick={enter}>
             <Avatar c={c} size={24} />
             Стол
           </button>
@@ -220,10 +221,15 @@ function CharacterView({ local, initialTab }: { local: Character; initialTab: Ta
         </div>
         <button
           className={`small mode-btn ${mode}`}
+          aria-label={modeLabel}
           title="Следующий бросок к20: обычный → с преимуществом → с помехой"
           onClick={() => setMode(mode === "normal" ? "advantage" : mode === "advantage" ? "disadvantage" : "normal")}
         >
-          {mode === "normal" ? "к20 обычно" : mode === "advantage" ? "▲ Преимущество" : "▼ Помеха"}
+          <span className="mode-long">{modeLabel}</span>
+          {table && <span className="mode-compact" aria-hidden="true">
+            к20{mode === "normal" ? "" : mode === "advantage" ? " ▲" : " ▼"}<br />
+            {mode === "normal" ? "обычно" : mode === "advantage" ? "преим." : "помеха"}
+          </span>}
         </button>
         <button className="ghost small" onClick={() => setDiceOpen(true)} aria-label="Кубы">🎲</button>
         <button className="ghost small" onClick={() => setMenu(true)} aria-label="Меню">⋮</button>

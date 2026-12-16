@@ -15,7 +15,7 @@ import { add, dice, flat, formatDice, formatMod, parseDice } from "../../rules/d
 import { useStore } from "../../state/store";
 import { Counter, Hint, Sheet as Modal, RulesText, useExplain, usePress } from "../common";
 import { rollCheck, rollDamage } from "../roll";
-import { availableSlots, divineSmiteDice, finishRestEffects, isStable, resolveConcentrationSave, resolveDeathSave, setCondition, setRage, spendSlot, stabilize, takeDamage, type SlotChoice } from "../../rules/combat";
+import { availableSlots, concentrationDC, divineSmiteDice, finishRestEffects, isStable, resolveConcentrationSave, resolveDeathSave, setCondition, setRage, spendSlot, stabilize, takeDamage, type SlotChoice } from "../../rules/combat";
 import { undoChanges } from "../../rules/undo";
 import "./CombatTab.css";
 
@@ -40,7 +40,7 @@ export function CombatTab({ c, sheet }: { c: Character; sheet: Sheet }) {
     // dropping to 0 already ended concentration above: no save to roll
     const dropsToZero = Math.min(c.hp.current, max) + c.hp.temp <= n;
     if (c.concentration && !dropsToZero) {
-      const dc = Math.max(10, Math.floor(n / 2));
+      const dc = concentrationDC(n);
       rollCheck(`Концентрация: спасбросок ТЕЛ, Сл ${dc}`, sheet.saves.con.calc, {
         context: { character: c, sheet, kind: "save", ability: "con" },
         note: `Сл = 10 или половина урона (${Math.floor(n / 2)}), что больше. Провал — концентрация на «${catalog.spells[c.concentration]?.name}» прерывается.`,

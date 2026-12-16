@@ -145,7 +145,11 @@ function concentration(c: Character): HeroProfile["concentration"] {
 }
 
 /** Derive a detached, explicitly selected set of fields. Never copy a save or a catalog entry to the wire. */
-export function heroProfile(c: Character, sheet: Sheet = derive(c)): HeroProfile {
+export function heroProfile(source: Character, derived?: Sheet): HeroProfile {
+  // Rage (PHB 2014, p. 48) is a temporary scene effect. Neither its damage
+  // bonus nor its casting ban belongs in the build, even on first binding.
+  const c = source.toggles.rage ? { ...source, toggles: { ...source.toggles, rage: false } } : source;
+  const sheet = c === source && derived ? derived : derive(c);
   const name = c.name.trim() || "Без имени";
   if (name.length > 32 || /[\u0000-\u001f\u007f-\u009f\u2028\u2029]/.test(name)) {
     throw new RangeError("Для стола нужно имя длиной до 32 символов без переносов строк и управляющих знаков.");

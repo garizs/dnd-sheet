@@ -5,6 +5,11 @@ import { dice } from "./dice";
 // D&D Beyond Basic Rules (2014), Combat: Dropping to 0 Hit Points.
 export const isStable = (c: Character) => c.deathSaves.fail < 3 && (!!c.deathSaves.stable || c.deathSaves.ok >= 3);
 
+// PHB 2014 pp. 7, 203. Use the damage taken from one source before deducting temporary HP.
+export function concentrationDC(damage: number) {
+  return Math.max(10, Math.floor(damage / 2));
+}
+
 export function resolveConcentrationSave(c: Character, total: number, dc: number): boolean {
   if (total >= dc || !c.concentration) return false;
   c.concentration = null;

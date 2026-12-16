@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { blankCharacter } from "./character";
-import { availableSlots, divineSmiteDice, isStable, resolveConcentrationSave, resolveDeathSave, setRage, spendSlot, stabilize, takeDamage } from "./combat";
+import { availableSlots, concentrationDC, divineSmiteDice, isStable, resolveConcentrationSave, resolveDeathSave, setRage, spendSlot, stabilize, takeDamage } from "./combat";
 import { derive } from "./derive";
 import { rollExpr } from "./dice";
 import { attackStep, newTurn } from "./turn";
@@ -10,7 +10,26 @@ import { ACTS } from "../data/acts";
 import { applyCard, blocked } from "../ui/Acts";
 import { useStore } from "../state/store";
 
+// PHB 2014 pp. 7, 203. The 2014 DC has no upper cap.
+it.each([[1, 10], [20, 10], [21, 10], [22, 11], [101, 50]])("sets concentration DC for %i damage to %i", (damage, dc) => {
+  expect(concentrationDC(damage)).toBe(dc);
+});
+
 describe("2014 death saving throws and stabilization", () => {
+  // PHB 2014 pp. 197–198. Mirrors the authoritative table's boundary cases.
+  it.each([[17, 43, 0], [17, 44, 3], [0, 1, 1], [0, 23, 1], [0, 24, 3]])(
+    "takes %i HP and 3 temp through %i damage to %i failures", (current, damage, fail) => {
+      const c = blankCharacter();
+      c.hp.current = current;
+      c.hp.temp = 3;
+      if (!current) stabilize(c);
+      takeDamage(c, damage, 24);
+      expect(c.hp.current).toBe(0);
+      expect(c.hp.temp).toBe(Math.max(0, 3 - damage));
+      expect(c.deathSaves.fail).toBe(fail);
+      expect(isStable(c)).toBe(false);
+    },
+  );
   it("the third success resets both counters and damage then causes only one new failure", () => {
     const c = blankCharacter();
     c.deathSaves = { ok: 2, fail: 2 };

@@ -5,6 +5,7 @@ import { derive } from "../rules/derive";
 import { formatDice } from "../rules/dice";
 import { computeSpell } from "../rules/spellcalc";
 import { heroProfile } from "./profile";
+import { projectResources } from "./resources";
 
 const item = (uid: string, baseId: string | null, magicId: string | null = null): InvItem =>
   ({ uid, baseId, magicId, custom: null, qty: 1, equipped: true, attuned: true });
@@ -162,6 +163,46 @@ describe("heroProfile v1", () => {
     expect(spells.find((s) => s.id === "fireball")?.save).toEqual({ ability: "dex", dc: math("fireball").save!.dc.value });
     c.inventory.push(item("armor", "plate-armor"));
     expect(heroProfile(c).spells).toEqual([]);
+  });
+
+  it("retains legal spells after Rage without changing the offline character (PHB 2014 pp. 48, 114, 144)", () => {
+    const c = blankCharacter();
+    c.classes = [
+      { classId: "wizard", subclassId: null, level: 3, hpRolls: [] },
+      { classId: "barbarian", subclassId: null, level: 1, hpRolls: [] },
+    ];
+    c.spells = ["shield", "fire-bolt", "detect-magic", "magic-missile"]
+      .map((id) => ({ id, classId: "wizard", prepared: id === "shield" }));
+    c.used.rage = 1;
+    c.toggles.rage = true;
+    c.turn = { reaction: "Щит" };
+    const before = structuredClone(c);
+    const profile = heroProfile(c);
+    expect(profile.spells.map((s) => s.id).sort()).toEqual(["detect-magic", "fire-bolt", "shield"]);
+    expect(profile.spells.find((s) => s.id === "detect-magic")).toMatchObject({ ritual: true, ritualOnly: true });
+    expect(profile.resources.find((r) => r.id === "rage")?.used).toBe(1);
+    expect(c).toStrictEqual(before);
+    c.inventory.push(item("armor", "plate-armor"));
+    expect(heroProfile(c).spells).toEqual([]);
+  });
+
+  it("keeps the Rage bonus on the live attack only (PHB 2014 pp. 47–48, 195)", () => {
+    const c = blankCharacter();
+    c.classes = [{ classId: "barbarian", subclassId: null, level: 1, hpRolls: [] }];
+    c.hp.current = 10;
+    c.used.rage = 1;
+    const profile = heroProfile(c);
+    const live = projectResources(c, {
+      ...profile, self: "hero", turn: "hero", raging: true,
+      token: { kind: "hero", id: "hero", health: profile.hp, slots: { levels: [] } },
+    });
+    const active = derive(live);
+    expect(profile.attacks.find((a) => a.id === "unarmed")?.damage).toBe("1");
+    expect(heroProfile(live, active)).toStrictEqual(profile);
+    expect(heroProfile(live)).toStrictEqual(profile);
+    expect(formatDice(active.attacks.find((a) => a.uid === "unarmed")!.damage)).toBe("3");
+    expect(derive(live).rageDamage).toBe(2);
+    expect(c.toggles.rage).toBeUndefined();
   });
 
   it("distinguishes wizard mastery from a limited signature spell and handles legacy concentration", () => {
