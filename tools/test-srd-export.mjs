@@ -1,0 +1,66 @@
+// node --test tools/test-srd-export.mjs
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { test } from "node:test";
+import { inputs, source } from "./srd-export.mjs";
+
+test("Изолированный экспорт SRD из локальных материалов", (t) => {
+  const temp = realpathSync(tmpdir());
+  const work = mkdtempSync(join(temp, "sheet-srd-"));
+  t.after(() => {
+    assert.equal(dirname(realpathSync(work)), temp);
+    rmSync(work, { recursive: true });
+  });
+  const sheet = join(work, "sheet");
+  const output = join(work, "Сборка SRD", "src", "data");
+  const root = resolve(import.meta.dirname, "..");
+  const copy = (file) => {
+    const to = join(sheet, file);
+    mkdirSync(dirname(to), { recursive: true });
+    copyFileSync(join(root, file), to);
+  };
+  for (const file of ["package.json", "tools/build-data.mjs", "tools/srd-export.mjs"]) copy(file);
+  for (const file of inputs) copy(file);
+
+  // Reading any of these private inputs as data or code should break the build.
+  const forbidden = [
+    "data/books/local/book.json", "data/guide/classes.json", "data/ru/parts/features-1.99.json",
+    "src/data/acts/index.ts", "src/data/acts/tce.ts", "src/data/gen/spells.json",
+  ];
+  for (const file of forbidden) {
+    assert.throws(() => source(join(root, file)), /Неизвестный источник/);
+    mkdirSync(dirname(join(sheet, file)), { recursive: true });
+    writeFileSync(join(sheet, file), "INVALID PRIVATE INPUT");
+  }
+  const run = (...args) => execFileSync(process.execPath, ["tools/build-data.mjs", ...args], {
+    cwd: sheet, stdio: "pipe", windowsHide: true,
+  });
+  assert.throws(() => run("--srd-only"), /Usage/);
+  assert.throws(() => run("--srd-only", "relative"), /абсолютный путь/);
+  const internal = join(sheet, "src/data/new");
+  assert.throws(() => run("--srd-only", internal), /вне проекта/);
+  assert.ok(!existsSync(internal));
+  run("--srd-only", output);
+  assert.throws(() => run("--srd-only", output), /уже существует/);
+  for (const file of forbidden) assert.equal(readFileSync(join(sheet, file), "utf8"), "INVALID PRIVATE INPUT");
+
+  assert.deepEqual(readdirSync(output).sort(), ["acts.ts", "gen"]);
+  const read = (name) => JSON.parse(readFileSync(join(output, "gen", name + ".json"), "utf8"));
+  const categories = ["spells", "classes", "subclasses", "features", "races", "subraces", "traits", "feats", "backgrounds"];
+  const names = [...categories, "equipment", "magicItems", "guide", "ref"].map((name) => name + ".json");
+  assert.deepEqual(readdirSync(join(output, "gen")).sort(), names.sort());
+  for (const name of categories) assert.ok(read(name).every((row) => row.source === "srd"));
+  assert.deepEqual(read("guide"), { classes: {}, subclasses: {}, races: {}, backgrounds: {}, glossary: [] });
+  assert.equal(read("spells").length, 319);
+  assert.equal(read("features").length, 407);
+  const allowed = new Set(read("features").map((f) => f.id));
+  for (const row of read("traits")) allowed.add("trait:" + row.id);
+  for (const row of read("feats")) allowed.add("feat:" + row.id);
+  const cards = JSON.parse(readFileSync(join(output, "acts.ts"), "utf8").replace(/^export const ACTS = /, ""));
+  assert.equal(Object.keys(cards).length, 326);
+  assert.ok(Object.keys(cards).every((key) => key.startsWith("base:") || allowed.has(key)));
+  assert.ok(cards["martial-arts"] && cards["base:dash"]);
+});

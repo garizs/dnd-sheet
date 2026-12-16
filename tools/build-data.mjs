@@ -2,24 +2,31 @@
 // overlay in data/ru/parts/*.json. Entries without a translation yet keep the
 // English text and are marked `tr: false`, so the UI can show it honestly.
 //
-// Usage: node tools/build-data.mjs
-// Output: src/data/gen/*.json
+// node tools/build-data.mjs                         -> personal src/data/gen/*.json
+// node tools/build-data.mjs --srd-only <new-dir>    -> external gen/*.json + acts.ts
 
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const args = process.argv.slice(2);
+if (args.length && (args.length !== 2 || args[0] !== "--srd-only" || !args[1])) {
+  throw new Error("Usage: node tools/build-data.mjs [--srd-only <new-directory>]");
+}
+const srd = args.length ? await import("./srd-export.mjs") : null;
+const dataDir = srd ? srd.destination(args[1]) : join(ROOT, "src", "data");
 const EN = join(ROOT, "sources", "srd", "en");
 const RU_REF = join(ROOT, "sources", "srd", "ru");
 const PARTS = join(ROOT, "data", "ru", "parts");
-const OUT = join(ROOT, "src", "data", "gen");
+const OUT = join(dataDir, "gen");
 
-const load = (dir, name) => JSON.parse(readFileSync(join(dir, `5e-SRD-${name}.json`), "utf8"));
+const readJSON = (file) => JSON.parse(readFileSync(srd ? srd.source(file) : file, "utf8"));
+const load = (dir, name) => readJSON(join(dir, `5e-SRD-${name}.json`));
 
 // Typos (data/srd-errata.json) and structured fixes checked against the PHB (data/srd-patches.json)
-const ERRATA = JSON.parse(readFileSync(join(ROOT, "data", "srd-errata.json"), "utf8"));
-const PATCHES = JSON.parse(readFileSync(join(ROOT, "data", "srd-patches.json"), "utf8"));
+const ERRATA = readJSON(join(ROOT, "data", "srd-errata.json"));
+const PATCHES = readJSON(join(ROOT, "data", "srd-patches.json"));
 function setPath(obj, path, value) {
   const keys = path.split(".");
   let o = obj;
@@ -39,10 +46,11 @@ const ruRef = (name) => Object.fromEntries(load(RU_REF, name).map((x) => [x.inde
 
 // ---- Russian overlay: slice name -> index -> fields ----
 const overlay = {};
-if (existsSync(PARTS)) {
-  for (const file of readdirSync(PARTS).filter((f) => f.endsWith(".json"))) {
+if (srd || existsSync(PARTS)) {
+  const parts = srd ? srd.parts : readdirSync(PARTS).filter((f) => f.endsWith(".json"));
+  for (const file of parts) {
     const slice = file.replace(/\.\d+\.json$/, "").replace(/-\d+$/, "");
-    const data = JSON.parse(readFileSync(join(PARTS, file), "utf8"));
+    const data = readJSON(join(PARTS, file));
     overlay[slice] = Object.assign(overlay[slice] ?? {}, data);
   }
 }
@@ -295,27 +303,29 @@ const subclasses = subclassesEn.map((s) => ({
 }));
 
 // PHB 2014, Life Domain and Circle of the Land. These entries are absent from the SRD data.
-subclasses.find((s) => s.id === "life").spells.push({ spell: "guardian-of-faith", level: 7 });
-const land = features.find((f) => f.id === "circle-of-the-land");
-land.level = 3;
-land.name = "Земля круга";
-land.desc = ["Выберите местность, где вас посвятили в друиды. Заклинания этой местности всегда подготовлены и не входят в дневной лимит."];
-subclasses.find((s) => s.id === "land").levels.splice(1, 0, { level: 3, features: [land.id], cs: null });
-const underdark = "circle-of-the-land-underdark";
-land.choice.options.push(underdark);
-features.push({
-  id: underdark, name: "Круг Земли: Подземье", en: "Circle of the Land: Underdark",
-  class: "druid", subclass: "land", parent: land.id, level: 3, source: "phb", src: "phb:69",
-  desc: ["Начиная с 3 уровня вы всегда готовите дополнительные заклинания Подземья."],
-  choice: null, invocations: null, prereq: null, tr: true,
-});
-for (const [level, spells] of [
-  [3, ["spider-climb", "web"]], [5, ["gaseous-form", "stinking-cloud"]],
-  [7, ["greater-invisibility", "stone-shape"]], [9, ["cloudkill", "insect-plague"]],
-]) {
-  for (const spell of spells) subclasses.find((s) => s.id === "land").spells.push({ spell, level, feature: underdark });
+if (!srd) {
+  subclasses.find((s) => s.id === "life").spells.push({ spell: "guardian-of-faith", level: 7 });
+  const land = features.find((f) => f.id === "circle-of-the-land");
+  land.level = 3;
+  land.name = "Земля круга";
+  land.desc = ["Выберите местность, где вас посвятили в друиды. Заклинания этой местности всегда подготовлены и не входят в дневной лимит."];
+  subclasses.find((s) => s.id === "land").levels.splice(1, 0, { level: 3, features: [land.id], cs: null });
+  const underdark = "circle-of-the-land-underdark";
+  land.choice.options.push(underdark);
+  features.push({
+    id: underdark, name: "Круг Земли: Подземье", en: "Circle of the Land: Underdark",
+    class: "druid", subclass: "land", parent: land.id, level: 3, source: "phb", src: "phb:69",
+    desc: ["Начиная с 3 уровня вы всегда готовите дополнительные заклинания Подземья."],
+    choice: null, invocations: null, prereq: null, tr: true,
+  });
+  for (const [level, spells] of [
+    [3, ["spider-climb", "web"]], [5, ["gaseous-form", "stinking-cloud"]],
+    [7, ["greater-invisibility", "stone-shape"]], [9, ["cloudkill", "insect-plague"]],
+  ]) {
+    for (const spell of spells) subclasses.find((s) => s.id === "land").spells.push({ spell, level, feature: underdark });
+  }
+  features.find((f) => f.id === "bonus-proficiencies").effects = [{ k: "skillChoice", n: 3 }];
 }
-features.find((f) => f.id === "bonus-proficiencies").effects = [{ k: "skillChoice", n: 3 }];
 
 // ---- Races ----
 const traitsEn = en("Traits");
@@ -415,16 +425,18 @@ const proficiencies = Object.fromEntries(
 );
 
 // SRD class proficiency choices also include starting tools, separately from skills.
-for (const [classId, n, name, desc] of [
-  ["bard", 3, "Музыкальные инструменты", "Бард выбирает три музыкальных инструмента. При добавлении барда вторым классом выберите один."],
-  ["monk", 1, "Инструменты монаха", "Выберите один вид инструментов ремесленника или музыкальный инструмент."],
-]) {
-  const id = classId + "-starting-tools";
-  const from = Object.keys(proficiencies).filter((k) => proficiencies[k].type === "Musical Instruments" ||
-    (classId === "monk" && proficiencies[k].type === "Artisan's Tools"));
-  features.push({ id, class: classId, subclass: null, parent: null, name, en: "Tool proficiencies", level: 1,
-    source: "phb", tr: true, desc: [desc], effects: [{ k: "toolChoice", n, from }] });
-  classes.find((k) => k.id === classId).levels[0].features.push(id);
+if (!srd) {
+  for (const [classId, n, name, desc] of [
+    ["bard", 3, "Музыкальные инструменты", "Бард выбирает три музыкальных инструмента. При добавлении барда вторым классом выберите один."],
+    ["monk", 1, "Инструменты монаха", "Выберите один вид инструментов ремесленника или музыкальный инструмент."],
+  ]) {
+    const id = classId + "-starting-tools";
+    const from = Object.keys(proficiencies).filter((k) => proficiencies[k].type === "Musical Instruments" ||
+      (classId === "monk" && proficiencies[k].type === "Artisan's Tools"));
+    features.push({ id, class: classId, subclass: null, parent: null, name, en: "Tool proficiencies", level: 1,
+      source: "phb", tr: true, desc: [desc], effects: [{ k: "toolChoice", n, from }] });
+    classes.find((k) => k.id === classId).levels[0].features.push(id);
+  }
 }
 
 // ---- Equipment ----
@@ -501,7 +513,7 @@ const BOOKS = join(ROOT, "data", "books");
 const SPELL_CAST = (s) => CAST_RU[s] ?? s;
 for (const list of [spells, features, classes, subclasses, races, subraces, traits, backgrounds, feats]) for (const x of list) x.source ??= "srd";
 let bookCount = 0;
-if (existsSync(BOOKS)) {
+if (!srd && existsSync(BOOKS)) {
   const seen = new Map();
   for (const [kind, list] of Object.entries({ spells, features, subclasses, races, subraces, traits, backgrounds, feats })) for (const x of list) seen.set(`${kind}:${x.id}`, "srd");
   const addUnique = (kind, list, item, file) => {
@@ -643,7 +655,7 @@ const abilities = Object.entries(ABILITY).map(([id, [short, name]]) => ({ id, sh
 // ---- Beginner guide texts (data/guide, see docs/guide-content.md) ----
 const GUIDE_DIR = join(ROOT, "data", "guide");
 const guide = { classes: {}, subclasses: {}, races: {}, backgrounds: {}, glossary: [] };
-if (existsSync(GUIDE_DIR)) {
+if (!srd && existsSync(GUIDE_DIR)) {
   for (const file of readdirSync(GUIDE_DIR)) {
     const kind = file.replace(/\.(json|md)$/, "").split("-")[0];
     const text = readFileSync(join(GUIDE_DIR, file), "utf8");
@@ -656,12 +668,13 @@ if (existsSync(GUIDE_DIR)) {
 }
 
 // ---- Write ----
-mkdirSync(OUT, { recursive: true });
-writeFileSync(join(OUT, "guide.json"), JSON.stringify(guide));
 const out = {
   ref: { abilities, skills, conditions, languages, alignments, damageTypes, schools, proficiencies, weaponProps, categories, categoryItems },
   spells, features, classes, subclasses, races, subraces, traits, backgrounds, feats, equipment, magicItems,
 };
+if (srd) await srd.exportCards(dataDir, out);
+mkdirSync(OUT, { recursive: true });
+writeFileSync(join(OUT, "guide.json"), JSON.stringify(guide));
 for (const [name, data] of Object.entries(out)) {
   writeFileSync(join(OUT, `${name}.json`), JSON.stringify(data));
 }
