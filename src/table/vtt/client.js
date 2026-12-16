@@ -533,7 +533,14 @@ function localBuild(hero) {
 	}
 }
 var memory = /* @__PURE__ */ new Map();
+var pending = /* @__PURE__ */ new WeakMap();
 var key$1 = (id) => "sheet.confirmed.v1." + id;
+function needsResourceChoice(local, current, receipt, submitted) {
+	const sent = submitted?.id === local.id ? submitted : void 0;
+	const unverified = receipt ? receipt.updatedAt !== local.updatedAt : !sent;
+	const edited = sent && sent !== local && !sameTableResources(sent, local);
+	return !!(unverified || edited) && !sameTableResources(local, current);
+}
 function lastReceipt(id, self, table) {
 	let receipt = memory.get(id);
 	if (!receipt) try {
@@ -551,9 +558,15 @@ function rememberReceipt(hero, self, table, local, durable) {
 		updatedAt: hero.updatedAt
 	};
 	memory.set(hero.id, receipt);
-	if (!durable) return;
+	pending.set(hero, receipt);
+	if (durable) flushReceipt(hero);
+}
+function flushReceipt(hero) {
+	const receipt = pending.get(hero);
+	if (!receipt || memory.get(hero.id) !== receipt) return;
 	try {
 		localStorage.setItem(key$1(hero.id), JSON.stringify(receipt));
+		pending.delete(hero);
 	} catch {}
 }
 var actionChange = z.discriminatedUnion("kind", [
@@ -1742,6 +1755,10 @@ function rememberWindow(value) {
 		sessionStorage.setItem(storageKey, key);
 	} catch {}
 }
+var tileSessions = /* @__PURE__ */ new WeakMap();
+function tileSession(view) {
+	return tileSessions.get(view);
+}
 var remoteTiles = /* @__PURE__ */ new WeakMap();
 async function getTile(view, level, col, row, signal) {
 	if (!view.art) return;
@@ -1790,6 +1807,7 @@ function useTable(enabled = true, character = "", endpoint = "", attempt = 0) {
 	}, [error]);
 	const images = useRef(/* @__PURE__ */ new Map());
 	const socket = useRef(null);
+	const expectReply = useRef(void 0);
 	const after = useRef(void 0);
 	const sending = useRef(false);
 	useEffect(() => {
@@ -1823,8 +1841,11 @@ function useTable(enabled = true, character = "", endpoint = "", attempt = 0) {
 		let timer;
 		let timeout;
 		let connected = false;
+		let generation = 0;
 		async function failure() {
-			const failed = socket.current;
+			const failed = generation;
+			sending.current = false;
+			expectReply.current = void 0;
 			clearTimeout(timeout);
 			setPin(void 0);
 			setWaiting(void 0);
@@ -1832,13 +1853,15 @@ function useTable(enabled = true, character = "", endpoint = "", attempt = 0) {
 			setBusy(false);
 			after.current = void 0;
 			if (restored) await restored;
-			if (stopped || socket.current !== failed) return;
+			if (stopped || generation !== failed) return;
 			if (connected || credential) timer = window.setTimeout(connect, Math.min(300 * 2 ** attempts++, 2500));
 		}
 		function connect() {
+			generation++;
 			clearTimeout(timer);
 			clearTimeout(timeout);
 			sending.current = false;
+			expectReply.current = void 0;
 			setPin(void 0);
 			setWaiting(void 0);
 			setBusy(false);
@@ -1852,32 +1875,56 @@ function useTable(enabled = true, character = "", endpoint = "", attempt = 0) {
 				return;
 			}
 			socket.current = ws;
+			const tileId = {};
 			let awaitingApproval = false;
-			timeout = window.setTimeout(() => {
-				if (socket.current === ws && ws.readyState === WebSocket.CONNECTING) ws.close();
-			}, 12e3);
+			function limit(ms) {
+				clearTimeout(timeout);
+				timeout = window.setTimeout(() => {
+					if (stopped || socket.current !== ws) return;
+					socket.current = null;
+					ws.close();
+					failure();
+				}, ms);
+			}
+			let awaitingView = false;
+			limit(connected || credential ? 1250 : 12e3);
+			if (restored && !credential && !connected) restored.then(() => {
+				if (socket.current === ws && credential && ws.readyState === WebSocket.CONNECTING) limit(1250);
+			});
+			expectReply.current = () => limit(connected ? 1500 : 4500);
 			ws.onopen = async () => {
 				if (restored) await restored;
 				if (stopped || socket.current !== ws || ws.readyState !== WebSocket.OPEN) return;
 				clearTimeout(timeout);
 				setError("");
 				setWaiting(void 0);
-				attempts = 0;
-				if (credential) ws.send(JSON.stringify({
-					type: "login",
-					key: credential
-				}));
-				else setStatus("guest");
+				if (credential) {
+					awaitingView = true;
+					limit(1500);
+					ws.send(JSON.stringify({
+						type: "login",
+						key: credential
+					}));
+				} else {
+					attempts = 0;
+					setStatus("guest");
+				}
 			};
 			ws.onmessage = (event) => {
 				if (socket.current !== ws || ws.readyState !== WebSocket.OPEN) return;
 				const message = JSON.parse(event.data);
 				switch (message.type) {
 					case "image":
+						if (awaitingView) limit(1500);
 						images.current.set(message.hash, message.data);
 						break;
 					case "view":
+						if (awaitingView) clearTimeout(timeout);
+						awaitingView = false;
+						attempts = 0;
 						connected = true;
+						tileSessions.set(message.view, tileId);
+						if (message.view.live) tileSessions.set(message.view.live, tileId);
 						if (seat) remoteTiles.set(message.view, {
 							origin,
 							key: credential
@@ -1888,9 +1935,12 @@ function useTable(enabled = true, character = "", endpoint = "", attempt = 0) {
 						setStatus("ready");
 						break;
 					case "reject":
+						clearTimeout(timeout);
+						awaitingView = false;
 						sending.current = false;
 						setWaiting(void 0);
 						if (message.reason === "login") {
+							connected = false;
 							remember("");
 							setView(void 0);
 							setStatus("guest");
@@ -1903,6 +1953,10 @@ function useTable(enabled = true, character = "", endpoint = "", attempt = 0) {
 						break;
 					case "ack":
 						if (message.drag) break;
+						if (message.key || awaitingView) {
+							awaitingView = true;
+							limit(1500);
+						} else clearTimeout(timeout);
 						sending.current = false;
 						setPin(message.pin);
 						awaitingApproval = !!message.waiting;
@@ -1923,20 +1977,30 @@ function useTable(enabled = true, character = "", endpoint = "", attempt = 0) {
 		function resume() {
 			if (document.hidden) return;
 			if (socket.current?.readyState !== WebSocket.OPEN || credential) {
+				attempts = 0;
 				socket.current?.close();
 				setStatus("connecting");
 				connect();
 			}
+		}
+		function restorePage(event) {
+			if (event.persisted) resume();
 		}
 		function disconnect() {
 			setStatus("offline");
 			setPin(void 0);
 			setWaiting(void 0);
 			socket.current?.close();
+			clearTimeout(timeout);
+			expectReply.current = void 0;
+			sending.current = false;
+			after.current = void 0;
+			setBusy(false);
 		}
 		connect();
 		window.addEventListener("offline", disconnect);
 		window.addEventListener("online", resume);
+		window.addEventListener("pageshow", restorePage);
 		document.addEventListener("visibilitychange", resume);
 		return () => {
 			stopped = true;
@@ -1944,6 +2008,8 @@ function useTable(enabled = true, character = "", endpoint = "", attempt = 0) {
 			clearTimeout(timeout);
 			window.removeEventListener("offline", disconnect);
 			window.removeEventListener("online", resume);
+			window.removeEventListener("pageshow", restorePage);
+			expectReply.current = void 0;
 			document.removeEventListener("visibilitychange", resume);
 			socket.current?.close();
 			socket.current = null;
@@ -1962,6 +2028,7 @@ function useTable(enabled = true, character = "", endpoint = "", attempt = 0) {
 		if (cmd.type === "recover" || cmd.type === "cancelRecovery") setPin(void 0);
 		setBusy(true);
 		after.current = onSuccess;
+		expectReply.current?.();
 		socket.current.send(JSON.stringify({
 			...cmd,
 			context: view?.locationId
@@ -4360,6 +4427,41 @@ function visibleTiles(info, level, rect, margin = 0) {
 	});
 	return out;
 }
+// packages/web/src/table/tile-load.ts
+function loadTile(network, request, ready) {
+	let pending;
+	let timer;
+	let delay = 1e3;
+	function cancel() {
+		clearTimeout(timer);
+		network.removeEventListener("online", load);
+		pending?.abort();
+		pending = void 0;
+	}
+	function retry() {
+		cancel();
+		timer = setTimeout(load, delay);
+		delay = Math.min(delay * 2, 3e4);
+		network.addEventListener("online", load);
+	}
+	async function load() {
+		cancel();
+		pending = new AbortController();
+		const { signal } = pending;
+		timer = setTimeout(retry, 12e3);
+		try {
+			const blob = await request(signal);
+			if (signal.aborted) return;
+			clearTimeout(timer);
+			pending = void 0;
+			if (blob) ready(blob);
+		} catch {
+			if (!signal.aborted) retry();
+		}
+	}
+	load();
+	return cancel;
+}
 // packages/web/src/table/TileLayer.tsx
 var tileSize = 1024;
 function inFrame(layer, scroller, info) {
@@ -4406,35 +4508,19 @@ function inFrame(layer, scroller, info) {
 }
 function TileImage({ view, tile, overview }) {
 	const [src, setSrc] = useState();
-	useLayoutEffect(() => {
-		const controller = new AbortController();
-		const { signal } = controller;
-		let url;
-		let retry;
-		let delay = 1e3;
-		async function load() {
-			window.clearTimeout(retry);
-			window.removeEventListener("online", load);
-			try {
-				const blob = await getTile(view, tile.level, tile.col, tile.row, signal);
-				if (signal.aborted || !blob) return;
-				url = URL.createObjectURL(blob);
-				setSrc(url);
-			} catch {
-				if (signal.aborted) return;
-				retry = window.setTimeout(load, delay);
-				delay = Math.min(delay * 2, 3e4);
-				window.addEventListener("online", load);
-			}
-		}
-		load();
-		return () => {
-			controller.abort();
-			window.clearTimeout(retry);
-			window.removeEventListener("online", load);
-			if (url) URL.revokeObjectURL(url);
-		};
+	const image = useRef(void 0);
+	const session = tileSession(view);
+	useLayoutEffect(() => () => {
+		if (image.current) URL.revokeObjectURL(image.current);
+		image.current = void 0;
 	}, []);
+	useLayoutEffect(() => {
+		if (image.current) return;
+		return loadTile(window, (signal) => getTile(view, tile.level, tile.col, tile.row, signal), (blob) => {
+			image.current = URL.createObjectURL(blob);
+			setSrc(image.current);
+		});
+	}, [session]);
 	if (src) return /* @__PURE__ */ jsx("img", {
 		alt: "",
 		src,
@@ -7663,7 +7749,7 @@ function SessionProvider({ children }) {
 	const [active, enable] = useState(!!resume && !!endpoint);
 	const [seat, setSeat] = useState(resume);
 	const [attempt, retry] = useState(0);
-	const { view, send, images, busy, error, status, pin, waiting } = useTable(active, seat, endpoint, attempt);
+	const { view, send: dispatch, images, busy, error, status, pin, waiting } = useTable(active, seat, endpoint, attempt);
 	const unavailable = active && status === "offline" && !view;
 	const [last, setLast] = useState();
 	const ready = status === "ready" || status === "guest";
@@ -7671,6 +7757,14 @@ function SessionProvider({ children }) {
 	const candidate = view?.sheet ? view : status === "guest" ? void 0 : last;
 	const confirmed = candidate?.sheet?.characterId === hero ? candidate : void 0;
 	const local = useStore((s) => s.chars[hero]);
+	const storageError = useStore((s) => s.storageError);
+	const [submitted, setSubmitted] = useState();
+	const send = (command, done) => {
+		if (command.type === "join" || command.type === "recover" || command.type === "updateProfile") {
+			if (command.profile?.characterId === hero) setSubmitted(local);
+		} else if (command.type === "withdraw" || command.type === "cancelRecovery") setSubmitted(void 0);
+		dispatch(command, done);
+	};
 	const bound = !!active && !!local && local.id === selected?.id && !!confirmed?.sheet;
 	const scoreCard = useRef(null);
 	const enterCombat = useRef(null);
@@ -7705,12 +7799,7 @@ function SessionProvider({ children }) {
 		endpoint
 	]);
 	const build = useMemo(() => local && active ? localBuild(local) : void 0, [local, active]);
-	const receipt = useMemo(() => confirmed?.self && confirmed.sheet ? lastReceipt(hero, confirmed.self, confirmed.sheet.build) : void 0, [
-		hero,
-		confirmed?.self,
-		confirmed?.sheet?.build,
-		local
-	]);
+	const receipt = confirmed?.self && confirmed.sheet ? lastReceipt(hero, confirmed.self, confirmed.sheet.build) : void 0;
 	const proposed = build && confirmed?.sheet && confirmed.sheet.build !== build.tag && receipt?.local !== build.tag ? build.profile : void 0;
 	const projection = useMemo(() => {
 		if (local && confirmed?.sheet && confirmed.self && me) try {
@@ -7731,7 +7820,7 @@ function SessionProvider({ children }) {
 		me
 	]);
 	const { current } = projection;
-	const diverged = !!(current && local && receipt && !proposed && local.updatedAt !== receipt.updatedAt && !sameTableResources(local, current));
+	const diverged = !!(current && local && !proposed && needsResourceChoice(local, current, receipt, submitted));
 	const canSave = bound && !!current && !proposed && !!build && !diverged;
 	const disabled = !canSave || !ready || busy || !view?.sheet;
 	const warning = proposed && error || projection.conflict || (bound && !build ? msg("Проверьте параметры героя в автономном листе.") : view?.fogged ? msg("Миниатюра в тумане. Мастер откроет вашу позицию на карте.") : view?.paused ? msg("Мастер приостановил показ стола.") : active && status === "offline" ? !confirmed ? error || msg("Не удалось подключиться. Проверьте общий Wi-Fi, адрес ПК и разрешение браузера на доступ к локальной сети. Если браузер запрещает HTTP, нужен защищённый адрес стола.") : msg("Нет связи. Подтверждённые данные доступны для чтения.") : error);
@@ -7761,7 +7850,9 @@ function SessionProvider({ children }) {
 	function checkpoint() {
 		if (!bound || !local || !current || !build || proposed || !view?.self || !view.sheet || view !== confirmed) return;
 		const next = commitTableResources(local, current);
-		if (!next || next === local && receipt?.updatedAt === next.updatedAt && receipt.local === build.tag) return;
+		if (!next) return;
+		if (submitted) setSubmitted(void 0);
+		if (next === local && receipt?.updatedAt === next.updatedAt && receipt.local === build.tag) return;
 		const tag = next === local ? build.tag : localBuild(next)?.tag;
 		if (tag) rememberReceipt(next, view.self, view.sheet.build, tag, !useStore.getState().storageError);
 	}
@@ -7775,16 +7866,22 @@ function SessionProvider({ children }) {
 		proposed,
 		view,
 		confirmed,
-		diverged
+		diverged,
+		submitted
 	]);
+	useLayoutEffect(() => {
+		if (local && !storageError) flushReceipt(local);
+	}, [local, storageError]);
 	function leave(save) {
 		if (save) {
 			if (busy || !canSave) return;
 			if (useStore.getState().storageError) useStore.getState().retrySave();
 			if (useStore.getState().storageError) return;
+			if (local) flushReceipt(local);
 		}
 		remember("");
 		enable(false);
+		setSubmitted(void 0);
 		setLast(void 0);
 		setResume("");
 	}
@@ -7815,6 +7912,7 @@ function SessionProvider({ children }) {
 			connect: (origin) => {
 				if (parseAddress(origin)?.origin !== origin) return;
 				if (unavailable) retry((n) => n + 1);
+				setSubmitted(void 0);
 				setEndpoint(origin);
 				setSeat(selected?.id ?? "");
 				enable(true);
