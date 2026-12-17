@@ -16,6 +16,8 @@ import { abilityAim } from "../table/abilityAim";
 import { tableActLimit } from "../table/profile";
 import { RulesText, Sheet as Modal, srcLabel } from "./common";
 import { rollDamage } from "./roll";
+import { actGuidance, requiresManual } from "../rules/manualActs";
+import { ManualAct } from "./ManualAct";
 
 export const ECO_ICON: Record<Economy, string> = { action: "●", bonus: "▲", reaction: "↺", free: "✦", none: "✦", passive: "◌" };
 
@@ -31,15 +33,18 @@ export function EcoBadge({ economy, small }: { economy: Economy; small?: boolean
 export function costText(card: ActCard): string | null {
   const k = card.cost;
   if (!k) return null;
+  if (requiresManual(card.id)) return null; // a single counter may be only one of several options
   if ("slot" in k) return k.label;
   if (k.unlimited) return `${k.label} · ∞`;
-  return `${paymentLabel(k)} · ${k.left}/${k.max}`;
+  if (actGuidance[card.id]?.mode === "choice") return `остаток ${k.left}/${k.max}`;
+  return `${paymentLabel(card, k)} · ${k.left}/${k.max}`;
 }
 
 // The card can describe a range of costs. The button submits one fixed
 // amount, both to the table and to an offline hero.
-function paymentLabel(k: Extract<ActCard["cost"], { res: string }>): string {
-  if (!/^(?:\d+(?:–|\+)|ед\. =|единицы чародейства|хиты из запаса)/u.test(k.label)) return k.label;
+function paymentLabel(card: ActCard, k: Extract<ActCard["cost"], { res: string }>): string {
+  if (card.id !== "lay-on-hands#0" && !["discipline-water-whip", "discipline-fist-of-unbroken-air",
+    "flexible-casting-creating-spell-slots", "metamagic-twinned-spell", "feat:metamagic-adept"].includes(card.key)) return k.label;
   return `${k.label} · кнопка спишет ${k.n}, остальное вручную`;
 }
 
@@ -57,6 +62,7 @@ export const inert = (k: ActCard) =>
 
 /** why "Использовать" is off: the action / bonus action / reaction is spent, or the resource ran out */
 export function blocked(card: ActCard, c: Character, sheet: Sheet): string | null {
+  if (requiresManual(card.id)) return "Ручной учёт с мастером";
   // Offline the player can still override a once-per-turn reminder.
   if (tableActs()) {
     const limit = tableActLimit(card);
@@ -81,6 +87,7 @@ export function blocked(card: ActCard, c: Character, sheet: Sheet): string | nul
 /** Send one use or the whole set of on-hit effects atomically. Match spendCost's slot
  * order unless the player selected a specific Divine Smite slot. No optimistic writes. */
 export function requestTableCards(c: Character, sheet: Sheet, chosen: ActCard[], confirmed: () => void, smite?: SlotChoice, pick?: true): boolean {
+  if (chosen.some(card => requiresManual(card.id))) return true; // never fall back to an offline spend
   const send = tableActs();
   if (!send) return false;
   const cards: Extract<TableActRequest, { kind: "abilities" }>["cards"] = [];
@@ -108,6 +115,7 @@ export function requestTableCards(c: Character, sheet: Sheet, chosen: ActCard[],
 
 /** Spend a card's cost on a character being mutated; returns what was spent ("1 ци", "ячейка 2") */
 export function spendCost(x: Character, sheet: Sheet, card: ActCard): string | null {
+  if (requiresManual(card.id)) return null;
   const k = card.cost;
   if (!k) return null;
   if ("slot" in k) {
@@ -126,7 +134,8 @@ export function spendCost(x: Character, sheet: Sheet, card: ActCard): string | n
   }
   if (k.unlimited || !k.n) return k.label;
   x.used[k.res] = Math.min(k.max, (x.used[k.res] ?? 0) + k.n);
-  return paymentLabel(k) === k.label ? k.label.replace(/ · .*$/, "") : `${k.n} из запаса (${k.label})`;
+  if (actGuidance[card.id]?.mode === "choice") return `${k.n} из запаса`;
+  return paymentLabel(card, k) === k.label ? k.label.replace(/ · .*$/, "") : `${k.n} из запаса (${k.label})`;
 }
 
 /** "Использовать": cost + economy + dice, with "Отменить" in a notice */
@@ -170,6 +179,7 @@ export function applyCard(c: Character, sheet: Sheet, card: ActCard, pick?: true
 const KIND_LABEL = { damage: "Урон", heal: "Лечение", temp: "Временные хиты", reduce: "Снижение урона", check: "Бросок" } as const;
 
 export function rollCardDice(c: Character, sheet: Sheet, card: ActCard, note?: string) {
+  if (requiresManual(card.id)) return;
   const d = card.dice!;
   const session = tableActs();
   // heals and temp HP on yourself: one tap to apply (the card may also be used on an ally)
@@ -241,11 +251,15 @@ function manualEffect(card: ActCard) {
 
 /** The full card: Features tab and the "more" sheet from Combat */
 export function ActCardView({ card, c, sheet, showUse = true, bookOpen = false, noBook = false }: { card: ActCard; c: Character; sheet: Sheet; showUse?: boolean; bookOpen?: boolean; noBook?: boolean }) {
+  const guide = actGuidance[card.id];
+  const manual = guide?.mode === "manual";
+  const choice = guide?.mode === "choice";
+  const basic = choice && card.cost && "res" in card.cost ? card.cost.label : null;
   const why = blocked(card, c, sheet);
   const cost = costText(card);
   const once = card.perTurn ? usedThisTurn(turnOf(c), card.key) >= card.perTurn : false;
   // "on hit" abilities are picked as chips in the attack roll, a separate button would do nothing useful
-  const usable = showUse && card.economy !== "passive" && !card.on && !inert(card);
+  const usable = showUse && !manual && card.economy !== "passive" && !card.on && !inert(card);
   const map = tableActs() && abilityAim(card, sheet);
   return (
     <div className={`act ${card.economy}`} data-act={card.key}>
@@ -257,24 +271,29 @@ export function ActCardView({ card, c, sheet, showUse = true, bookOpen = false, 
         </div>
         {cost && <span className={`pill ${why ? "bad" : "accent"} act-cost`}>{cost}</span>}
       </div>
+      {guide && <div className="warn-box"><strong>{manual ? "Вручную. " : "Проверьте. "}</strong>{guide.hint}</div>}
       {card.when && <div className="act-when">{card.economy === "reaction" ? "Когда: " : "Условие: "}{card.when}</div>}
       <Meta card={card} />
       <Stats card={card} />
-      {card.dice?.type && <div>{card.dice.text} <DamageType type={damageId(card.dice.type) ?? card.dice.type} /></div>}
+      {manual && card.cost && "res" in card.cost && (guide.showCost || card.cost.n > 1) && <div>Расход по карточке · {card.cost.label}</div>}
+      {manual && card.dice && <div>Основа броска · {card.dice.text}. Итог определите по описанию.</div>}
+      {!manual && card.dice?.type && <div>{card.dice.text} <DamageType type={damageId(card.dice.type) ?? card.dice.type} /></div>}
       <div className="act-summary">{card.summary}</div>
+      {basic && <div className="act-why">{basic}</div>}
       {usable && manualEffect(card) && <div className="act-why">Стол спишет стоимость. Эффект примените вместе с мастером.</div>}
       {usable && (
         <div className="row wrap" style={{ marginTop: 8 }}>
           {why && <span className="faint grow">{why}</span>}
           {!why && once && <span className="faint grow">уже было в этом ходу</span>}
           {!why && !once && <span className="grow" />}
-          <button className={map ? "small" : "primary small"} disabled={!!why} onClick={() => applyCard(c, sheet, card)}>Использовать</button>
+          <button className={map ? "small" : "primary small"} disabled={!!why} onClick={() => applyCard(c, sheet, card)}>{choice ? (basic ? "Базовый вариант" : "Дать атаку") : "Использовать"}</button>
           {map && <button className="primary small" data-testid="ability-pick" disabled={!!why}
-            onClick={() => applyCard(c, sheet, card, true)}>На карте</button>}
+            onClick={() => applyCard(c, sheet, card, true)}>{choice ? "Базовый на карте" : "На карте"}</button>}
         </div>
       )}
-      {showUse && inert(card) && <div className="act-onhit">Ничего не тратит: просто применяйте, когда выполнено условие.</div>}
-      {showUse && card.on && <div className="act-onhit">Выбирается в броске атаки: после попадания появится чипом рядом с кнопкой «Урон».</div>}
+      {showUse && guide && (manual || basic) && <ManualAct {...{ card, c, sheet, guide }} />}
+      {showUse && !manual && inert(card) && <div className="act-onhit">Ничего не тратит: просто применяйте, когда выполнено условие.</div>}
+      {showUse && !manual && card.on && <div className="act-onhit">Выбирается в броске атаки: после попадания появится чипом рядом с кнопкой «Урон».</div>}
       {!noBook && card.desc?.length > 0 && (
         <details className="act-book" open={bookOpen}>
           <summary>Текст книги{card.page ? ` · ${srcLabel(card.page) ?? ""}` : ""} ›</summary>
@@ -288,8 +307,10 @@ export function ActCardView({ card, c, sheet, showUse = true, bookOpen = false, 
 /** A compact row for the turn screen: tap the row for the full card, the button uses it */
 export function ActRow({ card, c, sheet }: { card: ActCard; c: Character; sheet: Sheet }) {
   const [open, setOpen] = useState(false);
+  const guide = actGuidance[card.id];
+  const review = guide && guide.mode !== "check";
   const map = tableActs() && abilityAim(card, sheet);
-  const why = blocked(card, c, sheet);
+  const why = review ? null : blocked(card, c, sheet);
   const cost = costText(card);
   const once = card.perTurn ? usedThisTurn(turnOf(c), card.key) >= card.perTurn : false;
   const statLine = [
@@ -305,11 +326,14 @@ export function ActRow({ card, c, sheet }: { card: ActCard; c: Character; sheet:
           role="button" tabIndex={0} aria-haspopup="dialog"
           onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpen(true); } }}>
           <b>{card.name}</b> {cost && <span className={`pill ${why ? "bad" : "accent"}`}>{cost}</span>}
-          {statLine && <div className="act-line">{statLine}</div>}
+          {statLine && !(guide?.mode === "manual" && card.dice) && <div className="act-line">{statLine}</div>}
           {why ? <div className="act-why">{why}</div> : <div className="faint act-short">{card.when ? `${card.when}. ` : ""}{card.summary}</div>}
-          {!why && !inert(card) && !card.on && manualEffect(card) && <div className="act-why">Эффект вручную</div>}
+          {guide && <div className="act-why">{guide.hint}</div>}
+          {!guide && !why && !inert(card) && !card.on && manualEffect(card) && <div className="act-why">Эффект вручную</div>}
         </span>
-        {card.on ? (
+        {review ? (
+          <button className="small" aria-haspopup="dialog" onClick={() => setOpen(true)}>{guide.mode === "manual" ? "Вручную" : "Выбрать"}</button>
+        ) : card.on ? (
           <span className="pill act-onhit-pill" title="Выбирается в броске атаки после попадания">при попадании</span>
         ) : inert(card) ? (
           <span className="pill act-onhit-pill" title="Ничего не тратит: применяйте, когда выполнено условие">по условию</span>

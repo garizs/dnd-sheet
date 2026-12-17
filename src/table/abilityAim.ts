@@ -1,5 +1,6 @@
 import type { ActCard } from "../rules/acts";
 import type { Sheet } from "../rules/derive";
+import { requiresManual } from "../rules/manualActs";
 
 /** Distances in feet. The shared table map handles scale, obstruction and visibility. */
 export interface AbilityAim {
@@ -35,7 +36,7 @@ function shape(value: string): AbilityAim["aoe"] {
 /** Only resolved fields drive the preview. A special range still allows picking
  * visible targets by hand, without inventing geometry from descriptive text. */
 export function abilityAim(card: ActCard, sheet: Sheet): AbilityAim | undefined {
-  if (card.economy === "passive" || card.on) return;
+  if (card.economy === "passive" || card.on || requiresManual(card.id)) return;
   if (card.key === "trait:breath-weapon" && sheet.breath) {
     const { type, size } = sheet.breath.area;
     if ((type === "line" || type === "cone") && Number.isInteger(size) && size > 0 && size <= 999) {

@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { catalog } from "../data/catalog";
 import { catalogFor } from "../data/personal";
 import { blankCharacter, type Character, type InvItem } from "../rules/character";
+import { derive } from "../rules/derive";
 import { parseCharacterImport } from "../state/saves";
 import { baseline } from "./gameResult";
 import { heroProfile } from "./profile";
@@ -62,6 +63,27 @@ async function device(initial: Character[] | string) {
 afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); });
 
 describe("the personal and game origins share only the selected hero", () => {
+  it.skipIf(!catalog.races.aarakocra)("accepts both historical racial calculations, derives them afresh, and refuses mixed edits", async () => {
+    for (const raceId of ["aarakocra", "yuan-ti-pureblood"]) {
+      const source = blankCharacter();
+      source.raceId = raceId;
+      source.inventory = [{ uid: "armor", baseId: "hide-armor", custom: null, qty: 1, magicId: null, equipped: true, attuned: false }];
+      const home = await device([source]);
+      const text = home.exportGameFile(home.first());
+      const c = home.readGameFile(text).character;
+      const old = derive(c);
+      if (raceId === "aarakocra") old.otherSpeeds.fly = 50;
+      else old.resists = ["poison"];
+      const file = { ...JSON.parse(text), profile: heroProfile(c, old, true) };
+      expect(file.profile).not.toEqual(JSON.parse(text).profile);
+      const table = await device([]);
+      const current = table.readGameFile(JSON.stringify(file));
+      expect(heroProfile(current.character)).toEqual(JSON.parse(text).profile);
+      file.profile.ac++;
+      expect(() => table.readGameFile(JSON.stringify(file))).toThrow(/Расчёты/);
+    }
+  });
+
   it("restores a new fighter on a blank phone when the EXE only ships the SRD background", async () => {
     vi.doMock("../data/gen/backgrounds.json", () => ({ default: [catalog.backgrounds.acolyte] }));
     try {

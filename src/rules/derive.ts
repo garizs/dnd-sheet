@@ -195,6 +195,16 @@ export function inventoryName(it: InvItem, cat: Catalog = defaultCatalog): strin
 }
 
 export function derive(c: Character, cat: Catalog = catalogFor(c)): Sheet {
+  return deriveSheet(c, cat, false);
+}
+
+/** Reproduce the previous full snapshot for file verification only. Never
+ * use those derived speeds or resistances for gameplay or save them. */
+export function legacyRaceSheet(c: Character): Sheet {
+  return deriveSheet(c, catalogFor(c), true);
+}
+
+function deriveSheet(c: Character, cat: Catalog, legacyRace: boolean): Sheet {
   const warnings: Warning[] = [];
   const acts = actsFor(c);
   const level = Math.max(1, totalLevel(c));
@@ -571,6 +581,8 @@ export function derive(c: Character, cat: Catalog = catalogFor(c)): Sheet {
   for (const { o, e } of effs("speed")) {
     const m = e.mode ?? "walk";
     if (m === "walk" || !armorOk(e.armor)) continue;
+    // EEPC p. 5. Only racial flight is lost, not flight from another source.
+    if (!legacyRace && o.id === "aarakocra-flight" && m === "fly" && (heavy || wornArmor?.base?.armor?.cat === "medium")) continue;
     // "equal to your walking speed" is written as value "walk" -> not supported; numbers only
     otherSpeeds[m] = e.set ? ev(o, e.value) : (otherSpeeds[m] ?? 0) + ev(o, e.value);
   }
@@ -1188,7 +1200,10 @@ export function derive(c: Character, cat: Catalog = catalogFor(c)): Sheet {
     dcs,
     toggles,
     otherSpeeds,
-    resists: [...new Set(effs("resist").flatMap(({ e }) => e.types))],
+    // VGM p. 122. The old book effect encodes immunity as resistance.
+    // The table recognises the passive immunity card separately.
+    resists: [...new Set(effs("resist").flatMap(({ o, e }) =>
+      !legacyRace && o.id === "poison-immunity" ? e.types.filter(t => t !== "poison") : e.types))],
     // same sense from several sources (darkvision 60 / superior 120): keep the longest
     senses: Object.values(
       effs("sense").reduce<Record<string, { name: string; range: number }>>((acc, { e }) => {

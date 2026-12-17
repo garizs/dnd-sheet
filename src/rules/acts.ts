@@ -15,6 +15,7 @@ import { formatDice, parseDice, type DiceExpr } from "./dice";
 import type { Ability, Feature } from "./types";
 import { catalog as defaultCatalog, type Catalog } from "../data/catalog";
 import { catalogFor } from "../data/personal";
+import { requiresManual } from "./manualActs";
 
 export type Economy = "action" | "bonus" | "reaction" | "free" | "none" | "passive";
 
@@ -200,8 +201,9 @@ export function resolveAct(def: ActDef, i: number, owner: ActOwner, sheet: Sheet
     }
     save = { ability: def.save.ability, dc, effect: def.save.effect ? fill(def.save.effect, vars) : undefined };
   }
+  const id = `${owner.key}#${i}`;
   return {
-    id: `${owner.key}#${i}`,
+    id,
     key: owner.key,
     name: def.name ?? owner.name,
     source: owner.source,
@@ -212,7 +214,9 @@ export function resolveAct(def: ActDef, i: number, owner: ActOwner, sheet: Sheet
     area: def.area ? fill(def.area, vars) : undefined,
     duration: def.duration ? fill(def.duration, vars) : undefined,
     when: def.when ? fill(def.when, vars) : undefined,
-    on: def.on,
+    // An imprecise hit filter would offer and roll this effect as part of
+    // ordinary weapon damage. The complete condition stays on the card.
+    on: requiresManual(id) ? undefined : def.on,
     stats: (def.stats ?? []).slice(0, 3).map((s) => ({ label: fill(s.label, vars), value: fillStat(s.value, vars) })),
     dice: dice && def.dice ? { ...dice, kind: def.dice.kind, type: def.dice.type, label: def.dice.label ? fill(def.dice.label, vars) : def.name ?? owner.name } : undefined,
     save,

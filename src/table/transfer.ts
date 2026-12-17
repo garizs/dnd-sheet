@@ -2,7 +2,7 @@ import { z } from "zod";
 import { conditionById } from "../data/catalog";
 import { catalogFor } from "../data/personal";
 import { staleChoices } from "../rules/choices";
-import { derive } from "../rules/derive";
+import { derive, legacyRaceSheet } from "../rules/derive";
 import { newId, type Character } from "../rules/character";
 import { downloadFile } from "../state/download";
 import { normalizeCharacter } from "../state/saves";
@@ -85,6 +85,12 @@ function matchesProfile(c: Character, received: unknown, profileVersion?: number
   const expected = heroProfile(c, undefined, true);
   const stored = JSON.stringify(received);
   if (stored === JSON.stringify(expected)) return true;
+  // EEPC p. 5 and VGM p. 122. Preserve existing book exports without
+  // accepting arbitrary speeds, defences, counters or other profile edits.
+  if (c.supplement?.traits["aarakocra-flight"] || c.supplement?.traits["poison-immunity"]) {
+    const base = c.toggles.rage ? { ...c, toggles: { ...c.toggles, rage: false } } : c;
+    return stored === JSON.stringify(heroProfile(base, legacyRaceSheet(base), true));
+  }
   // The first v1 files predate attack ranges, resistances and spell modifiers.
   // Compare one complete historical shape (4d70950). Never drop fields from
   // the incoming profile or accept a mix of new values and legacy omissions.
