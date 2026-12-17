@@ -2791,10 +2791,13 @@ function TableAddress({ address, setAddress, setCode, disabled }) {
 	});
 }
 // packages/web/src/table/session-result.ts
+function resultFileName(hero) {
+	return (hero.replace(/[\\/:*?"<>|\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g, "-").trim() || msg("Герой")) + msg("-итоги.dnd.json");
+}
 function downloadResult(result) {
 	const blob = new Blob([JSON.stringify(result)], { type: "application/json" });
 	const link = document.createElement("a");
-	link.download = (result.name.replace(/[\\/:*?"<>|\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g, "-").trim() || msg("Герой")) + msg("-итоги.dnd.json");
+	link.download = resultFileName(result.name);
 	link.href = URL.createObjectURL(blob);
 	try {
 		document.body.append(link);
@@ -2836,6 +2839,7 @@ function GameResult({ result, character, nickname, exit }) {
 	const [attempted, setAttempted] = useState(false);
 	const [error, setError] = useState("");
 	const data = result ?? character;
+	const filename = resultFileName(data.name);
 	const slots = data.slotsUsed.reduce((sum, n) => sum + n, data.pactUsed);
 	const { current, temp } = data.hp;
 	return open ? /* @__PURE__ */ jsx(GameDialog, {
@@ -2866,7 +2870,7 @@ function GameResult({ result, character, nickname, exit }) {
 					onClick: async () => {
 						try {
 							if (result) downloadResult(result);
-							else await exportFile(gameSave(character), data.name + msg("-итоги.dnd.json"));
+							else await exportFile(gameSave(character), filename);
 							setAttempted(true);
 							setError("");
 						} catch {
@@ -2877,6 +2881,11 @@ function GameResult({ result, character, nickname, exit }) {
 						size: 18,
 						"aria-hidden": true
 					}), attempted ? msg("Скачать ещё раз") : msg("Скачать итоги")]
+				}),
+				attempted && /* @__PURE__ */ jsx("p", {
+					role: "status",
+					"data-testid": "game-result-filename",
+					children: msg`Имя файла итогов — ${filename}`
 				}),
 				/* @__PURE__ */ jsx("button", {
 					onClick: exit,
@@ -3232,7 +3241,7 @@ function nextParticipant(sequence, index, eligible) {
 }
 function advanceInitiative(state, active, skipped) {
 	const index = state.order.indexOf(active);
-	if (index < 0) throw new RangeError("The active participant must belong to the initiative order");
+	if (index < 0) throw new RangeError("Текущий участник должен быть в очереди инициативы.");
 	const next = nextParticipant(state.order, index, (id) => !skipped?.has(id));
 	if (!next) return {
 		initiative: null,
@@ -3355,7 +3364,7 @@ function Facts({ enemy, frame }) {
 				children: [
 					/* @__PURE__ */ jsx("strong", { children: msg("Атаки") }),
 					" ",
-					enemy.attacks.map((a) => a.name + " " + (a.hit < 0 ? "−" : "+") + Math.abs(a.hit) + (a.reach == null ? "" : ", " + a.reach + msg(" фт")) + (a.damage ? msg(", урон ") + a.damage : "")).join(" · ")
+					enemy.attacks.map((a) => a.name + " " + (a.hit < 0 ? "−" : "+") + Math.abs(a.hit) + (a.reach == null ? "" : ", " + a.reach + msg(" фт")) + (a.damage ? msg(", урон ") + a.damage.replace(/d/gi, msg("к")) : "")).join(" · ")
 				]
 			}),
 			enemy.features && /* @__PURE__ */ jsxs("span", {
@@ -8721,7 +8730,7 @@ function SpellMap({ view, images, disabled, aoe, range, value, onChange, harmful
 			y: me.y
 		}
 	}).data;
-	const groundShape = aoe?.name === msg("квадрат на земле") ? msg("Квадрат на земле") : aoe?.name === msg("круг на земле") ? msg("Круг на земле") : void 0;
+	const footprint = aoe?.name === msg("квадрат на земле") ? msg("Квадрат на земле") : aoe?.name === msg("круг на земле") ? msg("Круг на земле") : aoe?.name === msg("купол") ? msg("Купол") : void 0;
 	const directed = preview && preview.kind !== "sphere" && preview.kind !== "cylinder";
 	function aim(fields) {
 		if (template && !disabled) onChange({
@@ -8791,7 +8800,7 @@ function SpellMap({ view, images, disabled, aoe, range, value, onChange, harmful
 						area: preset
 					}),
 					children: [
-						groundShape ?? shapeNames[preset.kind],
+						footprint ?? shapeNames[preset.kind],
 						" · ",
 						preset.size,
 						msg(" фт")
@@ -10026,6 +10035,7 @@ function Abilities() {
 var invite = new URLSearchParams(location.search).get("code")?.match(/^\d{4}$/)?.[0] ?? "";
 var resumeKey = "sheet.remote.connected.v1";
 var addressKey = "sheet.remote.address.v1";
+var accessEnded = msg("Место больше недоступно. На этом устройстве управление героем отключено. Если вы сменили телефон, продолжайте игру на новом.");
 function savedAddress() {
 	try {
 		return parseAddress(localStorage.getItem(addressKey) ?? "")?.origin ?? "";
@@ -10049,13 +10059,29 @@ function remember(id) {
 var Context = createContext(null);
 var useSession = () => useContext(Context);
 function Invitation({ enter, inCombat }) {
-	const { bound, view, disabled, enterCombat, focusInitiative, error } = useSession();
+	const { bound, view, disabled, enterCombat, focusInitiative, error, leave } = useSession();
+	const ended = useRef(null);
+	useLayoutEffect(() => {
+		if (error === accessEnded) ended.current?.scrollIntoView({ block: "nearest" });
+	}, [error]);
 	useLayoutEffect(() => {
 		enterCombat.current = enter;
 		return () => {
 			enterCombat.current = null;
 		};
 	}, [enterCombat, enter]);
+	if (error === accessEnded) return /* @__PURE__ */ jsxs("div", {
+		className: "session-banner",
+		"data-testid": "sheet-access-ended",
+		ref: ended,
+		children: [/* @__PURE__ */ jsx("span", {
+			role: "alert",
+			children: error
+		}), /* @__PURE__ */ jsx("button", {
+			onClick: () => leave(false),
+			children: msg("Понятно")
+		})]
+	});
 	if (view?.sessionFinished && !view.sessionResult && !view.sheet) return /* @__PURE__ */ jsx("div", {
 		className: "session-banner",
 		"data-testid": "game-result-waiting",
@@ -10101,7 +10127,9 @@ function Join({ c, sheet, game, replacing }) {
 	const [address, setAddress] = useState(endpoint);
 	const target = parseAddress(address)?.origin;
 	const [code, setCode] = useState(invite);
-	const [nickname$1, setNickname] = useState(c.name.trim().slice(0, 32));
+	const [nickname$1, setNickname] = useState(() => {
+		return c.name.trim().slice(0, 32);
+	});
 	const [color, setColor] = useState(colors[0]);
 	const [submit, setSubmit] = useState();
 	const [importError, setImportError] = useState("");
@@ -10459,6 +10487,7 @@ function SessionDialog({ close, showMap, c, sheet }) {
 		})]
 	});
 }
+var readOnlyWarning = msg("Нет связи. Подтверждённые данные доступны для чтения.");
 function Combat(props) {
 	const session = useSession();
 	const { view, bound, error, disabled, leave, proposed, send, busy, ready, conflict } = session;
@@ -10466,6 +10495,7 @@ function Combat(props) {
 	const set = useStore((s) => s.setRollMode);
 	if (!bound || !view) return null;
 	const me = view.tokens.find((t) => t.id === view.self);
+	const disconnected = !ready && !!view.initiative;
 	return /* @__PURE__ */ jsxs("section", {
 		className: "session-card",
 		"data-testid": "sheet-connected",
@@ -10476,8 +10506,14 @@ function Combat(props) {
 			}),
 			/* @__PURE__ */ jsxs("div", {
 				className: "map-alerts",
+				"data-offline": disconnected || void 0,
 				children: [
-					error && /* @__PURE__ */ jsx("p", {
+					disconnected && /* @__PURE__ */ jsx("p", {
+						role: "alert",
+						"data-testid": "hud-disconnected",
+						children: readOnlyWarning
+					}),
+					error && (!disconnected || error !== readOnlyWarning) && /* @__PURE__ */ jsx("p", {
 						role: "alert",
 						children: error
 					}),
@@ -10778,7 +10814,7 @@ function SessionProvider({ children }) {
 	const canSave = bound && !!current && !proposed && !!build && !diverged;
 	const canReadResult = finished && !!local && (!!result || !local.transferId && canSave && !!view?.sheet?.inventory);
 	const disabled = !canSave || !ready || busy || !view?.sheet || finished;
-	const warning = proposed && error || projection.conflict || (view?.sessionFinished && !view.sessionResult && !view.sheet ? msg("Чтобы скачать итоги, попросите мастера снова показать карту и открыть вашу позицию.") : canReadResult ? "" : finished ? msg("Сессия завершена. Сверьте данные героя, чтобы открыть итоги.") : bound && !build ? msg("Проверьте параметры героя в автономном листе.") : view?.fogged ? msg("Миниатюра в тумане. Мастер откроет вашу позицию на карте.") : view?.paused ? msg("Мастер приостановил показ стола.") : active && status === "offline" ? !confirmed ? error || msg("Не удалось подключиться. Проверьте общий Wi-Fi, адрес ПК и разрешение браузера на доступ к локальной сети. Если браузер запрещает HTTP, нужен защищённый адрес стола.") : msg("Нет связи. Подтверждённые данные доступны для чтения.") : error);
+	const warning = proposed && error || projection.conflict || (view?.sessionFinished && !view.sessionResult && !view.sheet ? msg("Чтобы скачать итоги, попросите мастера снова показать карту и открыть вашу позицию.") : canReadResult ? "" : finished ? msg("Сессия завершена. Сверьте данные героя, чтобы открыть итоги.") : bound && !build ? msg("Проверьте параметры героя в автономном листе.") : view?.fogged ? msg("Миниатюра в тумане. Мастер откроет вашу позицию на карте.") : view?.paused ? msg("Мастер приостановил показ стола.") : active && status === "offline" ? !confirmed ? error || msg("Не удалось подключиться. Проверьте общий Wi-Fi, адрес ПК и разрешение браузера на доступ к локальной сети. Если браузер запрещает HTTP, нужен защищённый адрес стола.") : readOnlyWarning : active && status === "guest" && error === ru.login && !view && local?.id === selected?.id ? accessEnded : error);
 	useLayoutEffect(() => {
 		if (!bound || !local) return;
 		return installTableSession({
