@@ -31,7 +31,7 @@ const SHORT: Record<Ability, string> = { str: "СИЛ", dex: "ЛОВ", con: "Т�
 const FULL: Record<Ability, string> = { str: "Сила", dex: "Ловкость", con: "Телосложение", int: "Интеллект", wis: "Мудрость", cha: "Харизма" };
 /** what each ability is for, in one line (plain-language summary of the PHB chapter on abilities) */
 const ABILITY_WHAT: Record<Ability, string> = {
-  str: "Удары тяжёлым оружием, атлетика, переноска груза",
+  str: "Рукопашные атаки Силой, Атлетика, переноска груза",
   dex: "Лёгкое и дальнобойное оружие, КД в лёгком доспехе, скрытность, инициатива",
   con: "Хиты на каждом уровне и стойкость к ядам, усталости, сбитой концентрации",
   int: "Знания, расследование, магия волшебника и изобретателя",
@@ -79,7 +79,7 @@ export function Wizard({ c, onDone, onAdvanced, onExit }: { c: Character; onDone
     ...(level >= subclassLevel(e0.classId) ? [{ id: "subclass" as StepId, title: "Специализация", lead: `На ${subclassLevel(e0.classId)} уровне класс выбирает направление: ${catalog.subclasses[cls.subclasses[0]]?.flavor?.toLowerCase() ?? "подкласс"}.` }] : []),
     { id: "race", title: "Раса", lead: "Народ, к которому принадлежит герой. Даёт прибавки к характеристикам и врождённые способности." },
     ...(race?.subraces.length ? [{ id: "subrace" as StepId, title: `${race.name}: разновидность`, lead: "Уточните, к какой ветви народа принадлежит герой." }] : []),
-    { id: "abilities", title: "Характеристики", lead: "Шесть чисел, от которых зависят все броски. Проще всего — расставить по совету для вашего класса." },
+    { id: "abilities", title: "Характеристики", lead: "Шесть чисел, от которых зависят проверки характеристик, спасброски и многие атаки. Проще всего расставить их по совету для вашего класса." },
     { id: "background", title: "Предыстория", lead: "Кем герой был до приключений. Даёт навыки и полезную особенность." },
     { id: "skills", title: "Навыки", lead: "В чём герой особенно хорош. К броску такого навыка прибавляется бонус мастерства." },
     ...(pendingChoices > 0 || hadChoices ? [{ id: "choices" as StepId, title: "Особые выборы", lead: "Раса, класс или предыстория предлагают выбрать ещё кое-что." }] : []),
@@ -996,8 +996,8 @@ export function LookStep({ c, upd, storyOpen }: StepProps & { storyOpen?: boolea
             const p = await imageToPortrait(f);
             upd((x) => (x.portrait = p));
             setErr(null);
-          } catch (ex) {
-            setErr((ex as Error).message);
+          } catch {
+            setErr("Не удалось открыть изображение. Выберите другой файл.");
           }
         }} />
       </div>
