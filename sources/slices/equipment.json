@@ -117,43 +117,82 @@
   ]
  },
  "padded-armor": {
-  "name": "Padded Armor"
+  "name": "Padded Armor",
+  "desc": [
+   "Padded armor consists of quilted layers of cloth and batting."
+  ]
  },
  "leather-armor": {
-  "name": "Leather Armor"
+  "name": "Leather Armor",
+  "desc": [
+   "The breastplate and shoulder protectors of this armor are made of leather that has been stiffened by being boiled in oil. The rest of the armor is made of softer and more flexible materials."
+  ]
  },
  "studded-leather-armor": {
-  "name": "Studded Leather Armor"
+  "name": "Studded Leather Armor",
+  "desc": [
+   "Made from tough but flexible leather, studded leather is reinforced with close-set rivets or spikes."
+  ]
  },
  "hide-armor": {
-  "name": "Hide Armor"
+  "name": "Hide Armor",
+  "desc": [
+   "This crude armor consists of thick furs and pelts. It is commonly worn by barbarian tribes, evil humanoids, and other folk who lack access to the tools and materials needed to create better armor."
+  ]
  },
  "chain-shirt": {
-  "name": "Chain Shirt"
+  "name": "Chain Shirt",
+  "desc": [
+   "Made of interlocking metal rings, a chain shirt is worn between layers of clothing or leather. This armor offers modest protection to the wearer's upper body and allows the sound of the rings rubbing against one another to be muffled by outer layers."
+  ]
  },
  "scale-mail": {
-  "name": "Scale Mail"
+  "name": "Scale Mail",
+  "desc": [
+   "This armor consists of a coat and leggings (and perhaps a separate skirt) of leather covered with overlapping pieces of metal, much like the scales of a fish. The suit includes gauntlets."
+  ]
  },
  "breastplate": {
-  "name": "Breastplate"
+  "name": "Breastplate",
+  "desc": [
+   "This armor consists of a fitted metal chest piece worn with supple leather. Although it leaves the legs and arms relatively unprotected, this armor provides good protection for the wearer's vital organs while leaving the wearer relatively unencumbered."
+  ]
  },
  "half-plate-armor": {
-  "name": "Half Plate Armor"
+  "name": "Half Plate Armor",
+  "desc": [
+   "Half plate consists of shaped metal plates that cover most of the wearer's body. It does not include leg protection beyond simple greaves that are attached with leather straps."
+  ]
  },
  "ring-mail": {
-  "name": "Ring Mail"
+  "name": "Ring Mail",
+  "desc": [
+   "This armor is leather armor with heavy rings sewn into it. The rings help reinforce the armor against blows from swords and axes. Ring mail is inferior to chain mail, and it's usually worn only by those who can't afford better armor."
+  ]
  },
  "chain-mail": {
-  "name": "Chain Mail"
+  "name": "Chain Mail",
+  "desc": [
+   "Made of interlocking metal rings, chain mail includes a layer of quilted fabric worn underneath the mail to prevent chafing and to cushion the impact of blows. The suit includes gauntlets."
+  ]
  },
  "splint-armor": {
-  "name": "Splint Armor"
+  "name": "Splint Armor",
+  "desc": [
+   "This armor is made of narrow vertical strips of metal riveted to a backing of leather that is worn over cloth padding. Flexible chain mail protects the joints."
+  ]
  },
  "plate-armor": {
-  "name": "Plate Armor"
+  "name": "Plate Armor",
+  "desc": [
+   "Plate consists of shaped, interlocking metal plates to cover the entire body. A suit of plate includes gauntlets, heavy leather boots, a visored helmet, and thick layers of padding underneath the armor. Buckles and straps distribute the weight over the body."
+  ]
  },
  "shield": {
-  "name": "Shield"
+  "name": "Shield",
+  "desc": [
+   "A shield is made from wood or metal and is carried in one hand. Wielding a shield increases your Armor Class by 2. You can benefit from only one shield at a time."
+  ]
  },
  "abacus": {
   "name": "Abacus"
@@ -247,7 +286,11 @@
   ]
  },
  "backpack": {
-  "name": "Backpack"
+  "name": "Backpack",
+  "desc": [
+   "Capacity: 1 cubic foot and 30 pounds of gear.",
+   "You can also strap items, such as a bedroll or a coil of rope, to the outside of a backpack."
+  ]
  },
  "ball-bearings-bag-of-1000": {
   "name": "Ball bearings (bag of 1,000)",
@@ -258,10 +301,16 @@
   ]
  },
  "barrel": {
-  "name": "Barrel"
+  "name": "Barrel",
+  "desc": [
+   "Capacity: 40 gallons of liquid or 4 cubic feet of solids."
+  ]
  },
  "basket": {
-  "name": "Basket"
+  "name": "Basket",
+  "desc": [
+   "Capacity: 2 cubic feet and 40 pounds of gear."
+  ]
  },
  "bedroll": {
   "name": "Bedroll"
@@ -285,10 +334,16 @@
   ]
  },
  "bottle-glass": {
-  "name": "Bottle, glass"
+  "name": "Bottle, glass",
+  "desc": [
+   "Capacity: 1 1/2 pints of liquid."
+  ]
  },
  "bucket": {
-  "name": "Bucket"
+  "name": "Bucket",
+  "desc": [
+   "Capacity: 3 gallons of liquid or 1/2 cubic foot of solids."
+  ]
  },
  "caltrops": {
   "name": "Caltrops",
@@ -327,7 +382,10 @@
   "name": "Chalk (1 piece)"
  },
  "chest": {
-  "name": "Chest"
+  "name": "Chest",
+  "desc": [
+   "Capacity: 12 cubic feet and 300 pounds of gear."
+  ]
  },
  "clothes-common": {
   "name": "Clothes, common"
@@ -391,7 +449,10 @@
   ]
  },
  "flask-or-tankard": {
-  "name": "Flask or tankard"
+  "name": "Flask or tankard",
+  "desc": [
+   "Capacity: 1 pint of liquid."
+  ]
  },
  "grappling-hook": {
   "name": "Grappling hook"
@@ -429,7 +490,10 @@
   "name": "Ink pen"
  },
  "jug-or-pitcher": {
-  "name": "Jug or pitcher"
+  "name": "Jug or pitcher",
+  "desc": [
+   "Capacity: 1 gallon of liquid."
+  ]
  },
  "climbers-kit": {
   "name": "Climber's Kit",
@@ -558,12 +622,16 @@
   "name": "Pole (10-foot)"
  },
  "pot-iron": {
-  "name": "Pot, iron"
+  "name": "Pot, iron",
+  "desc": [
+   "Capacity: 1 gallon of liquid."
+  ]
  },
  "pouch": {
   "name": "Pouch",
   "desc": [
-   "A cloth or leather pouch can hold up to 20 sling bullets or 50 blowgun needles, among other things. A compartmentalized pouch for holding spell components is called a component pouch (described earlier in this section)."
+   "A cloth or leather pouch can hold up to 20 sling bullets or 50 blowgun needles, among other things. A compartmentalized pouch for holding spell components is called a component pouch (described earlier in this section).",
+   "Capacity: 1/5 cubic foot and 6 pounds of gear."
   ]
  },
  "quiver": {
@@ -607,7 +675,10 @@
   ]
  },
  "sack": {
-  "name": "Sack"
+  "name": "Sack",
+  "desc": [
+   "Capacity: 1 cubic foot and 30 pounds of gear."
+  ]
  },
  "scale-merchants": {
   "name": "Scale, merchant's",
@@ -683,10 +754,16 @@
   ]
  },
  "vial": {
-  "name": "Vial"
+  "name": "Vial",
+  "desc": [
+   "Capacity: 4 ounces of liquid."
+  ]
  },
  "waterskin": {
-  "name": "Waterskin"
+  "name": "Waterskin",
+  "desc": [
+   "Capacity: 4 pints of liquid."
+  ]
  },
  "whetstone": {
   "name": "Whetstone"
