@@ -56,7 +56,8 @@ test("Изолированный экспорт SRD из локальных ма
   assert.deepEqual(read("guide"), { classes: {}, subclasses: {}, races: {}, backgrounds: {}, glossary: [] });
   assert.equal(read("spells").length, 319);
   const spells = new Map(read("spells").map((s) => [s.id, s]));
-  for (const id of ["blade-barrier", "disintegrate", "fire-shield", "fire-storm"]) {
+  for (const id of ["blade-barrier", "disintegrate", "fire-shield", "fire-storm",
+    "forbiddance", "forcecage", "guardian-of-faith", "guards-and-wards"]) {
     assert.equal(spells.get(id).aoe, null);
     assert.ok(spells.get(id).desc.length);
   }
@@ -64,6 +65,7 @@ test("Изолированный экспорт SRD из локальных ма
     assert.equal(spells.get(id).aoe.name, "квадрат на земле");
     assert.equal(spells.get(id).aoe.size, id === "grease" ? 10 : 20);
   }
+  assert.deepEqual(spells.get("gust-of-wind").aoe, { type: "line", size: 60, name: "линия" });
   assert.equal(spells.get("earthquake").aoe.name, "круг на земле");
   assert.deepEqual(spells.get("fireball").aoe, { type: "sphere", size: 20, name: "сфера" });
   const magic = read("magicItems");

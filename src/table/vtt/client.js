@@ -2250,7 +2250,7 @@ var ru = {
 	wrongCode: msg("Проверьте код и убедитесь, что вход открыт. После 10 ошибок подождите минуту."),
 	saveError: msg("Не удалось сохранить изменение на ПК мастера."),
 	offlineHero: msg("Нет связи"),
-	noNetwork: msg("Для входа с телефона нужен адрес ПК в локальной сети. Перезапустите стенд с --lan и адресом ПК."),
+	noNetwork: msg("Для входа с телефона подключите компьютер мастера и телефоны к одной сети Wi-Fi и снова откройте приглашение. Если сетевой адрес не появился, перезапустите стол."),
 	tv: msg("Окон стола"),
 	copy: msg("Создать копию")
 };
@@ -8710,16 +8710,18 @@ function SpellMap({ view, images, disabled, aoe, range, value, onChange, harmful
 		role: "status",
 		children: ru.paused
 	});
+	const initialWidth = spellId === "gust-of-wind" ? 10 : 5;
 	const preset = aoe && area.safeParse({
 		kind: aoe.type,
 		size: aoe.size,
-		width: 5,
+		width: initialWidth,
 		angle: 0,
 		origin: {
 			x: me.x,
 			y: me.y
 		}
 	}).data;
+	const groundShape = aoe?.name === msg("квадрат на земле") ? msg("Квадрат на земле") : aoe?.name === msg("круг на земле") ? msg("Круг на земле") : void 0;
 	const directed = preview && preview.kind !== "sphere" && preview.kind !== "cylinder";
 	function aim(fields) {
 		if (template && !disabled) onChange({
@@ -8789,7 +8791,7 @@ function SpellMap({ view, images, disabled, aoe, range, value, onChange, harmful
 						area: preset
 					}),
 					children: [
-						shapeNames[preset.kind],
+						groundShape ?? shapeNames[preset.kind],
 						" · ",
 						preset.size,
 						msg(" фт")

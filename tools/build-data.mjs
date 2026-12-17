@@ -100,11 +100,12 @@ const CAST_RU = {
   "12 hours": "12 часов", "24 hours": "24 часа", "1 action or 8 hours": "1 действие или 8 часов",
 };
 const AOE_RU = { cone: "конус", cube: "куб", cylinder: "цилиндр", line: "линия", sphere: "сфера" };
-// SRD 5.1 pp. 121–122, 135, 139–140, 144–145, 150. Some upstream
+// SRD 5.1 pp. 121–122, 135, 139–140, 144–147, 150–152. Some upstream
 // values mean an object limit, or one possible placement of several.
 // Leave the complete text and manual targets instead of a false area.
 const noSingleArea = new Set([
   "blade-barrier", "disintegrate", "fire-shield", "fire-storm",
+  "forbiddance", "forcecage", "guardian-of-faith", "guards-and-wards",
 ]);
 function spellArea(spell) {
   if (!spell.area_of_effect || noSingleArea.has(spell.index)) return null;
