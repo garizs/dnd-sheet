@@ -176,12 +176,16 @@ function CharacterList({ onPick }: { onPick: (sessionId: string | null) => void 
         )}
         <div className="faint" style={{ textAlign: "center" }}>
           {table?.GameImport
-            ? "Игровые герои хранятся в этом браузере. После сессии сохраните итоги на телефон и верните их в личный лист."
+            ? "Вернитесь к герою по нику из приглашения мастера. Итоги можно забрать в личный лист после игры."
             : "Чтобы взять героя на игру, откройте его меню ⋮ и выберите «Взять на игру». Резервная копия хранит всех героев вместе с заметками."}
         </div>
         <div className="faint" style={{ textAlign: "center", fontSize: 11 }}>
           Включает материалы System Reference Document 5.1 («SRD 5.1») от Wizards of the Coast LLC, доступного по лицензии Creative Commons Attribution 4.0
-          (creativecommons.org/licenses/by/4.0). Перевод на русский выполнен для этого приложения. Данные SRD — проект 5e-bits/5e-database (MIT).
+          (creativecommons.org/licenses/by/4.0). Данные SRD — проект 5e-bits/5e-database (MIT).
+          В описаниях доспехов и вместимости контейнеров использован{" "}
+          <a href="https://github.com/OmnisGM-App/OmnisGM-Rules/tree/269e35d671f9aff0f45aeaab74fbd9fd904bc62d/src/dnd/srd-5.1/ru" target="_blank" rel="noreferrer">
+            перевод SRD 5.1 © 2026 Petr Radilov (OmnisGM)
+          </a>, CC BY 4.0. Текст сверен с оригиналом и адаптирован.
           <br />{buildLabel()}
         </div>
       </div>

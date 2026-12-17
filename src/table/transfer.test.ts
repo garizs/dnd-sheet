@@ -62,6 +62,38 @@ async function device(initial: Character[] | string) {
 afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); });
 
 describe("the personal and game origins share only the selected hero", () => {
+  it("restores a saved campaign sheet on a blank device without private data or stale counters", async () => {
+    const home = await device([mage()]);
+    const file = home.readGameFile(home.exportGameFile(home.first()));
+    const c = file.character;
+    const source = home.campaignCharacter(c);
+    expect(source).not.toContain(privateText);
+    expect(source).not.toMatch(/hidden-key|"notes"|"player"|"portrait"|"inventory"|"transferId"/);
+    const admission = { characterId: c.id, transferId: file.transferId, exportedAt: file.exportedAt, character: source };
+    const p = heroProfile(c, undefined, true);
+    const view = {
+      ...p, self: "figure", turn: null, xp: 2222, money: { ...p.money!, gp: 100 },
+      token: { kind: "hero" as const, id: "figure", health: { ...p.hp, current: 5, temp: 9 },
+        slots: { levels: p.slots.max.flatMap((max, index) => max ? [{ level: index + 1, max, current: max - 1 }] : []) } },
+    };
+    const blank = await device([]);
+    const recovered = blank.campaignHero(admission, view);
+    expect(recovered).toMatchObject({ id: c.id, transferId: c.transferId, hp: { current: 5, temp: 9 }, xp: 2222, money: { gp: 100 } });
+    expect(recovered.slotsUsed.slice(0, 2)).toEqual([1, 1]);
+    expect(recovered.inventory).toEqual(p.inventory);
+    expect(recovered.spells).toEqual(c.spells);
+    expect(() => blank.campaignHero({ ...admission, characterId: "another" }, view)).toThrow();
+    expect(Object.keys(blank.chars())).toHaveLength(0);
+    blank.installCampaignHero(recovered, admission.exportedAt);
+    const restarted = await device(blank.save());
+    expect(restarted.first().id).toEqual(c.id);
+    restarted.state().update(c.id, x => { x.notes = privateText; });
+    expect(restarted.installCampaignHero(recovered, admission.exportedAt).notes).toBe(privateText);
+    expect(() => restarted.installCampaignHero({ ...recovered, transferId: "changed" }, admission.exportedAt)).toThrow();
+    expect(Object.keys(restarted.chars())).toHaveLength(1);
+    expect(() => home.installCampaignHero(recovered, admission.exportedAt)).toThrow();
+  });
+
   it("limits personal definitions to their selected owner, including on legacy import and reload", async () => {
     const c = mage();
     c.spells.push({ classId: "wizard", id: "test-beam", prepared: true });

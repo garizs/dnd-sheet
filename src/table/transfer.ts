@@ -11,6 +11,7 @@ import { baseline, departure, previewResult, transferId } from "./gameResult";
 import { heroProfile } from "./profile";
 import { possessions, sharedPossessions } from "./possessions";
 import { heroSupplement } from "./heroSupplement";
+import { projectResources, type ConfirmedResources } from "./resources";
 
 // The sheet save can contain private notes, imported unknown properties and a
 // complete story. Select only gameplay fields, including inside nested lists.
@@ -166,6 +167,58 @@ function portable(c: Character) {
   });
   if (!fields.success) throw new Error("Проверьте характеристики героя, снаряжение и портрет перед экспортом.");
   return { character: fields.data, profile, profileVersion: 2 };
+}
+
+/** The server already stores the portrait and authoritative possessions.
+ * Never copy a whole local save, an export receipt, notes or owner secrets. */
+export function campaignCharacter(c: Character): string {
+  const { portrait, inventory, money, xp, ...fields } = portable(c).character;
+  const text = JSON.stringify(fields);
+  if (new TextEncoder().encode(text).length > gameSize) throw new Error("Размер героя превышает 1 МиБ.");
+  return text;
+}
+
+interface Admission {
+  characterId: string;
+  transferId?: string;
+  character?: string;
+  exportedAt: number;
+  portrait?: string;
+}
+
+/** Validate a single authorized character against this device's catalogue
+ * before touching its storage. Live counters come from the private view. */
+export function campaignHero(admission: Admission, view: ConfirmedResources): Character {
+  const { character, characterId, portrait, transferId: receipt } = admission;
+  if (!character || character.length > gameSize || characterId !== view.characterId) {
+    throw new Error("За столом выбран другой герой.");
+  }
+  const { inventory, money, xp } = view;
+  const checked = playable.parse({ ...JSON.parse(character), portrait: portrait ?? null, inventory, money, xp });
+  if (checked.id !== characterId) throw new Error("За столом выбран другой герой.");
+  const c = normalizeCharacter({ ...checked, ...(receipt && { transferId: transferId.parse(receipt) }) }, true);
+  const missing = catalogWarnings({ characters: [c], quarantined: [] }, catalogFor(c));
+  if (missing.length) throw new Error("В игровом каталоге нет части данных героя. " + missing[0].summary);
+  const current = projectResources(c, view);
+  delete current.turn;
+  return current;
+}
+
+export function installCampaignHero(c: Character, exportedAt: number) {
+  const { chars, transfers, select } = useStore.getState();
+  const existing = chars[c.id];
+  if (existing) {
+    if (existing.transferId !== c.transferId || departure.safeParse(transfers?.[c.id]).success) {
+      throw new Error("На этом устройстве уже есть другая версия героя. Сохраните её перед возвратом или используйте другой браузер.");
+    }
+    // Preserve local annotations and any unconfirmed offline edits. The
+    // regular conflict dialog compares these with the new private view.
+    select(c.id);
+    return existing;
+  }
+  saveTransfer(c, c.transferId ? { origin: "table", transferId: c.transferId, exportedAt }
+    : { origin: "table-created", exportedAt }, true);
+  return c;
 }
 
 export function exportGameFile(c: Character): string {
