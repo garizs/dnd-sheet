@@ -1,12 +1,12 @@
 .game-file-action { display: flex; text-align: left; align-items: center; gap: 10px; }
 .game-file-action svg { flex: none; color: var(--accent); }
-.game-file-action .faint, .game-result .faint { display: block; font-weight: normal; }
-.sheet:has(> .game-result) { display: flex; flex-direction: column; overflow: hidden; }
-.game-result { display: flex; flex-direction: column; overflow-wrap: anywhere; min-height: 0; }
-.game-result-details { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.game-file-action .faint, .transfer-result .faint { display: block; font-weight: normal; }
+.sheet:has(> .transfer-result) { display: flex; flex-direction: column; overflow: hidden; }
+.transfer-result { display: flex; flex-direction: column; overflow-wrap: anywhere; min-height: 0; }
+.transfer-result-details { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .game-subject { flex-wrap: wrap; display: flex; align-items: baseline; gap: 4px 12px; }
 .game-subject .muted { font-size: 13px; }
-.game-result .card, .game-result .warn-box { margin: 8px 0; }
+.transfer-result .card, .transfer-result .warn-box { margin: 8px 0; }
 .game-compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 6px; }
 .game-compare > div:last-child { color: var(--accent-text); font-weight: 600; }
 .game-choice { display: flex; align-items: center; gap: 4px; min-height: 46px; cursor: pointer; margin: 0;
@@ -17,9 +17,9 @@
 .game-footer .muted { margin-bottom: 6px; }
 .game-footer button { min-height: 44px; }
 @media (max-height: 420px) {
-  .sheet:has(> .game-result) { max-height: 100dvh; padding-block: 6px calc(8px + env(safe-area-inset-bottom)); }
-  .sheet:has(> .game-result) > .grabber { display: none; }
-  .game-result p { margin-block: 6px; }
+  .sheet:has(> .transfer-result) { max-height: 100dvh; padding-block: 6px calc(8px + env(safe-area-inset-bottom)); }
+  .sheet:has(> .transfer-result) > .grabber { display: none; }
+  .transfer-result p { margin-block: 6px; }
   .game-footer { display: flex; align-items: center; gap: 12px; }
   .game-footer .row { flex: 1; }
 }

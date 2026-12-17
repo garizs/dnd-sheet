@@ -75,6 +75,28 @@
 .score-fields select { flex: 3 0 142px; }
 .score-number input { flex: 1; text-align: center; font-variant-numeric: tabular-nums; }
 .score-input small[role=alert] { color: var(--bad, #ffac98); }
+.lighting-panel {
+  padding: .55rem .65rem;
+  border: 1px solid #384b51;
+  border-radius: .6rem;
+  background: #18272ec7;
+}
+.lighting-panel summary { display: flex; align-items: center; gap: .45rem; cursor: pointer; }
+.lighting-panel summary small { margin-left: auto; color: #dfc78f; }
+.lighting-panel summary::after { content: '▾'; color: #a4b9bb; }
+.lighting-panel[open] summary::after { transform: rotate(180deg); }
+.lighting-panel svg { width: 1rem; height: 1rem; flex-shrink: 0; }
+.lighting-panel p { color: #b5c5cc; font-size: .82rem; line-height: 1.4; margin: .5rem 0; }
+.lighting-panel h4 { margin: .8rem 0 .25rem; }
+.light-mode, .lamp-item, .vision-range, .light-range { display: flex; align-items: end; gap: .35rem; }
+.lamp-item { justify-content: space-between; align-items: center; }
+.light-mode button { flex: 1; gap: .25rem; padding: .4rem .15rem; font-size: .81rem; flex-direction: column; }
+.light-mode button[aria-pressed="true"] { color: #ffe7ac; border-color: #bb9755; background: #443822; }
+.vision-range, .lamp-item { margin-block: .4rem; }
+.light-range label, .vision-range label { min-width: 0; flex: 1; font-size: .8rem; overflow-wrap: anywhere; }
+.lighting-panel input, .lighting-panel .light-place { width: 100%; min-width: 0; margin-top: .25rem; }
+.vision-range button, .lamp-item button { padding: .4rem .55rem; font-size: .85rem; }
+.lighting-panel p[role=alert] { color: #ffc8a5; }
 .board .move-trail {
   position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
   fill: none; stroke-linecap: round; stroke-linejoin: round;
@@ -310,7 +332,88 @@ button.player-now {
   border-inline-start: 3px solid currentColor; padding-inline-start: 6px;
   color: var(--bad, #ffb790);
 }
-.table-spell, .table-spell-controls {
+body:has(.table-aim[open]) { overflow: hidden; overscroll-behavior: none; }
+.table-aim {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  margin: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: max(4px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
+    max(6px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  border: 0;
+  background: var(--surface);
+  color: var(--text);
+  overflow: hidden;
+}
+.table-aim[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 6px; }
+.table-aim > header {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 4px;
+  min-width: 0;
+}
+.table-aim > header strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.table-aim > header button { flex: none; }
+.table-aim button, .aim-roll select { min-height: 44px; min-width: 0; }
+.aim-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 8px;
+  min-height: 0;
+}
+.aim-aside {
+  min-height: 0;
+  max-height: 32dvh;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+.aim-aside > button { flex-shrink: 0; }
+.aim-details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 6px;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 1px;
+}
+.aim-roll { display: flex; align-items: center; gap: 4px 8px; flex-wrap: wrap; }
+.aim-roll select { flex: 1 1 145px; padding: 6px; font-size: 15px; }
+.aim-roll label, .aim-resolve {
+  display: flex;
+  min-height: 44px;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+  cursor: pointer;
+}
+.aim-roll label input, .aim-resolve input {
+  flex: none;
+  margin: 0;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+}
+.aim-warning { color: var(--warn); font-weight: 600; }
+@media (orientation: landscape) and (min-width: 540px), (min-width: 920px) {
+  .aim-grid { grid-template-columns: minmax(0, 1fr) clamp(200px, 30vw, 324px); grid-template-rows: minmax(0, 1fr); }
+  .aim-aside { max-height: none; border-inline-start: 1px solid var(--border); padding-inline-start: 8px; }
+  .aim-details { flex: 1; }
+}
+.table-spell, .table-spell-controls, .table-spell-preview {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 8px;
@@ -341,6 +444,28 @@ button.player-now {
 .session-roll .roll-entry button { flex: 0 0 48px; margin: 0; font-size: 20px; }
 .session-roll .roll-entry output, .session-roll .roll-entry small { display: block; margin-top: 6px; }
 .session-roll .roll-entry small { color: var(--bad); }
+.table-outcome {
+  position: fixed;
+  z-index: 800;
+  top: max(env(safe-area-inset-top), 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: flex-start;
+  max-width: min(450px, calc(100vw - 20px));
+  width: max-content;
+  box-sizing: border-box;
+  border: 1px solid var(--accent);
+  color: var(--text);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 2px 18px #0004;
+  font-size: 14px;
+}
+.table-outcome [role=status] { overflow: auto; max-height: min(22dvh, 146px); padding: 6px 12px; overflow-wrap: anywhere; }
+.table-outcome strong { color: var(--accent-text); }
+.table-outcome p { margin: 2px 0; }
+.table-outcome button { flex: none; min-width: 44px; min-height: 44px; border: 0; font-size: 20px; background: transparent; }
 .game-offer {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

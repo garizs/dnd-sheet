@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { catalog, skillById } from "../data/catalog";
+import { catalog as baseCatalog, skillById, type Catalog } from "../data/catalog";
+import { catalogFor } from "../data/personal";
 import type { Character } from "../rules/character";
 import type { Sheet } from "../rules/derive";
 import type { Feature } from "../rules/types";
@@ -13,11 +14,16 @@ type Props = { c: Character; sheet: Sheet; edit: EditCharacter };
 const shortName = (f: Feature) => f.name.replace(/^[^:]+:\s*/, "");
 
 export function choiceName(id: string) {
+  return catalogChoiceName(baseCatalog, id);
+}
+
+export function catalogChoiceName(catalog: Catalog, id: string) {
   return catalog.features[id] ? shortName(catalog.features[id]) : skillById[id]?.name ?? catalog.spells[id]?.name ??
     catalog.ref.proficiencies[id]?.name ?? id;
 }
 
 function GrantPicker({ grant: g, f, c, sheet, edit }: Props & { grant: GrantedChoice; f: Feature }) {
+  const catalog = catalogFor(c);
   const [query, setQuery] = useState("");
   const [preview, setPreview] = useState("");
   const [pageSize, setPageSize] = useState(12);
@@ -58,6 +64,7 @@ function GrantPicker({ grant: g, f, c, sheet, edit }: Props & { grant: GrantedCh
 
 /** The same controls edit the creation wizard, an uncommitted level and an existing sheet. */
 export function FeatureChoices({ f, c, sheet, edit, before }: Props & { f: Feature; before?: Character }) {
+  const catalog = catalogFor(c);
   const level = c.classes.find((e) => e.classId === f.class)?.level ?? 0;
   const picked = c.choices[f.id] ?? [];
   const n = featureCount(f, level);
@@ -88,11 +95,11 @@ export function FeatureChoices({ f, c, sheet, edit, before }: Props & { f: Featu
       <div className="tip">Выберите владения, ещё не получившие удвоенный бонус. Сейчас это +{sheet.prof.value} к проверке сверх обычного владения.</div>
       {expertiseIds.map((id) => <label key={id} className="pick-line"><input type="checkbox" checked={picked.includes(id)}
         disabled={!picked.includes(id) && picked.length >= n} onChange={() => toggle(id)} />
-        <span>{choiceName(id)}<span className="tip">{skillById[id]?.desc?.[0]}</span></span></label>)}
+        <span>{catalogChoiceName(catalog, id)}<span className="tip">{skillById[id]?.desc?.[0]}</span></span></label>)}
       {expertiseIds.length < n && <p className="warn-box">Сначала добавьте владения навыками.</p>}
     </> : options && <>
       {options.length > 8 && <input type="search" aria-label={`Поиск · ${f.name}`} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Поиск умения" />}
-      {picked.length > 0 && options.length > 8 && <div className="tip">Выбрано · {picked.map(choiceName).join(", ")}</div>}
+      {picked.length > 0 && options.length > 8 && <div className="tip">Выбрано · {picked.map(id => catalogChoiceName(catalog, id)).join(", ")}</div>}
       {candidates.map(({ opt, reason }) => {
         const on = picked.includes(opt.id);
         const limit = !on && n > 1 && picked.length >= n;

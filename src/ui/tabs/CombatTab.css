@@ -31,160 +31,31 @@
 /* The ordinary sheet keeps its original scrolling column and sticky shortcuts. */
 .combat-flow, .combat-flow :is(.combat-board, .combat-panel, .combat-body) { display: contents; }
 
-/* Give the two combat panes the actual space between the app bars. A storage
-   warning or an unusually small keyboard viewport can grow the document. */
-.app:has(.combat-battle) {
-  height: 100dvh;
-  min-height: 0;
-  max-width: none;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-}
-.app:has(.combat-battle) > :is(.topbar, .bottomnav) {
-  flex: none;
-  position: static;
-  padding-block: 2px;
-}
-.app:has(.combat-battle) .bottomnav button { min-height: 48px; padding-block: 2px; }
-.app:has(.combat-battle.is-expanded) > :is(.topbar, .bottomnav) { display: none; }
-.app:has(.combat-battle) > .content { padding: 5px; min-height: 410px; }
-.combat-battle {
-  flex: 1;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(200px, 53fr) minmax(190px, 47fr);
-  gap: 6px;
-  min-height: 0;
-}
-@media (orientation: landscape) and (min-width: 568px) {
-  .app:has(.combat-battle) > .content { min-height: 204px; }
-  .combat-battle {
-    grid-template-rows: minmax(0, 1fr);
-    grid-template-columns: minmax(0, 1fr) clamp(278px, 39%, 432px);
-  }
-}
-@media (orientation: landscape) and (max-height: 370px) {
-  .app:has(.combat-battle) > :is(.topbar, .bottomnav) { padding-block: 0; }
-}
-
-.combat-battle .combat-board {
-  container: combat-board / size;
-  overflow: auto;
-  border-radius: var(--radius);
-  background: var(--surface);
-  scrollbar-width: thin;
-}
-.combat-battle .combat-board > .session-card {
-  min-height: 100%;
-  margin: 0;
-  padding: 4px 6px;
-  border-radius: inherit;
-}
-.combat-battle .session-heading { margin-bottom: 3px; }
-.combat-battle .session-heading b {
-  font-size: 13px;
-  color: var(--text-2);
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  overflow: hidden;
-}
-/* Leave room for the location and the initiative strip inside the shadow root. */
-.combat-battle [data-testid="table-map"] {
-  --combat-board-height: max(80px, 100cqh - 122px);
-  --combat-preview-margin: 4px;
-}
-@media (orientation: landscape) and (max-height: 540px) {
-  /* The map's compact initiative starts at 248px inside a 14px card inset. */
-  @container combat-board (min-width: 262px) {
-    .combat-battle [data-testid="table-map"] { --combat-board-height: max(114px, 100cqh - 88px); }
-  }
-}
-
-/* The shortcuts and reaction list have their own rows. No sticky element
-   covers the scrolling content, and fixed dialogs still use the viewport. */
-.combat-battle .combat-panel, .combat-battle .combat-body {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-height: 0;
-  min-width: 0;
-}
-.combat-battle .combat-body {
-  flex: 1;
-  overflow-y: auto;
-  scroll-padding-block: 3px;
-  scrollbar-width: thin;
-  overflow-wrap: anywhere;
-}
-.combat-battle .combat-body > * { flex: none; }
-.combat-battle :is(.combat-shortcuts, .react-plate) {
-  position: static;
-  z-index: auto;
-  flex: none;
-  box-shadow: none;
-}
-.combat-battle .combat-shortcuts {
-  padding: 0;
-  gap: 3px;
-  border: 0;
-}
-.combat-battle .combat-shortcuts button {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  flex: 1 0 auto;
-  gap: 2px;
-  padding: 2px;
-  font-size: 12px;
-  line-height: 1.15;
-  font-weight: 600;
-  color: var(--accent-text);
-}
-.combat-battle .combat-shortcuts .combat-health { flex-basis: 48px; color: var(--text); font-variant-numeric: tabular-nums; }
-.combat-health > span { display: flex; align-items: center; gap: 1px; }
-.combat-health svg { color: var(--bad); }
-.combat-health b { color: var(--accent-text); }
-.combat-battle .combat-shortcuts .combat-screen { flex: 0 0 48px; background: var(--accent-bg); }
-.combat-battle .react-plate { display: flex; flex-direction: column; max-height: clamp(50px, min(52%, 100% - 104px), 320px); }
-.combat-battle .react-head { flex: none; padding: 4px 8px; }
-.combat-battle .react-list { min-height: 0; max-height: none; padding: 0 8px 4px; scrollbar-width: thin; }
-.combat-battle .react-plate .react-head .grow { overflow-wrap: anywhere; }
-.combat-balances, .combat-slots {
+.combat-slots {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
+  margin-bottom: 12px;
   font-size: 13px;
   font-variant-numeric: tabular-nums;
   color: var(--text-2);
 }
-.combat-balances {
-  gap: 2px 4px;
-  font-size: 12px;
-  line-height: 18px;
-  max-height: 42px;
-  overflow-y: auto;
-  scrollbar-width: thin;
-}
-.combat-balances > strong { white-space: nowrap; }
-.combat-slots { margin-bottom: 12px; }
-:is(.combat-balances, .combat-slots) > span {
-  flex: none;
+.combat-slots > span {
   padding: 3px 7px;
   background: var(--surface-2);
   border-radius: 6px;
   white-space: nowrap;
 }
-:is(.combat-balances, .combat-slots) b { color: var(--text); }
-.combat-balances > span { padding: 1px 6px; }
-.combat-balances .combat-stock { display: flex; gap: 4px; max-width: 100%; }
-.combat-stock > span { text-overflow: ellipsis; overflow: hidden; }
+.combat-slots b { color: var(--text); }
+.combat-slots [data-spent=true] b { color: var(--bad); }
 
 .combat-battle :is(.session-turn, .session-turn button, #combat-attacks, [data-eco]) { scroll-margin-block: 0; }
 .combat-battle .session-turn { margin: 0; gap: 4px; }
 .combat-battle .session-turn button { font-size: 13px; padding: 4px 2px; }
 .combat-battle .combat-body > .card { padding: 9px; }
-.combat-battle .combat-body > .grid4 { grid-template-columns: repeat(auto-fit, minmax(94px, 1fr)); gap: 4px; }
+.combat-battle .combat-body > .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.combat-battle .combat-body > .grid4 .stat { padding: 8px; }
 .combat-battle .card :is(.head, .row), .combat-battle .info-box { flex-wrap: wrap; }
 .combat-battle .card .act-onhit-pill { white-space: normal; max-width: 38%; }
 .combat-battle .hp-controls { grid-template-columns: minmax(56px, 1fr) auto auto auto; gap: 4px; }

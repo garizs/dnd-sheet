@@ -1,5 +1,4 @@
-import { ACTS } from "../data/acts";
-import { catalog } from "../data/catalog";
+import { actsFor, catalogFor } from "../data/personal";
 import { actCards, ECONOMY_RU } from "../rules/acts";
 import type { Character } from "../rules/character";
 import { setRage } from "../rules/combat";
@@ -122,7 +121,7 @@ function applyTurnActs(c: Character, sheet: Sheet, turn: Turn, acts: NonNullable
     turn.extraActions = extraActions;
   }
   if (pool === undefined && once === undefined) return;
-  const cards = actCards(c, sheet, ACTS);
+  const cards = actCards(c, sheet, actsFor(c));
   if (pool !== undefined) {
     const card = cards.find((k) => k.id === pool?.abilityId);
     check(card?.attacks && count(pool.left, card.attacks) && pool.left > 0);
@@ -227,6 +226,7 @@ export function projectResources(local: Character, confirmed: ConfirmedResources
     c.concentration = null;
     delete c.concentrationSlot;
   } else {
+    const catalog = catalogFor(c);
     check(concentration && typeof concentration.id === "string" && Object.hasOwn(catalog.spells, concentration.id));
     const spell = catalog.spells[concentration.id];
     check(spell?.conc && count(concentration.slot, 9) && concentration.slot >= spell.level,

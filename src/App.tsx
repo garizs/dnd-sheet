@@ -2,7 +2,7 @@ import { damageColor } from "./ui/DamageType";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useCurrent, useStore } from "./state/store";
 import { derive } from "./rules/derive";
-import { catalog } from "./data/catalog";
+import { catalogFor } from "./data/personal";
 import { totalLevel, type Character } from "./rules/character";
 import { formatMod, parseDice } from "./rules/dice";
 import { Sheet as Modal } from "./ui/common";
@@ -44,6 +44,7 @@ const connectionTitles = {
 };
 
 export function classLine(c: Character) {
+  const catalog = catalogFor(c);
   return c.classes
     .map((e) => {
       const cls = catalog.classes[e.classId];
@@ -144,7 +145,7 @@ function CharacterList({ onPick }: { onPick: (sessionId: string | null) => void 
               <span className="grow" style={{ minWidth: 0 }}>
                 <b>{ch.name || "Без имени"}</b>
                 <div className="muted" style={{ fontSize: 13 }}>
-                  {ch.created === false ? "Создание не закончено — продолжить" : [catalog.races[ch.raceId]?.name, classLine(ch), `ур. ${totalLevel(ch)}`].filter(Boolean).join(" · ")}
+                  {ch.created === false && !ch.supplement ? "Создание не закончено — продолжить" : [catalogFor(ch).races[ch.raceId]?.name, classLine(ch), `ур. ${totalLevel(ch)}`].filter(Boolean).join(" · ")}
                 </div>
               </span>
             </button>
@@ -248,7 +249,7 @@ function CharacterView({ local, openTable }: { local: Character; openTable: bool
   }, [linked, fighting, sessionOpen, tab]);
 
   useEffect(() => { window.scrollTo(0, 0); }, [tab, edit, c.id]);
-  if (c.created === false && !edit)
+  if (c.created === false && !edit && !c.supplement)
     return (
       <Wizard
         c={c}
@@ -257,7 +258,21 @@ function CharacterView({ local, openTable }: { local: Character; openTable: bool
         onAdvanced={() => { update(c.id, (x) => (x.created = true)); setEdit("new"); }}
       />
     );
-  if (edit) return <Editor c={local} fresh={edit === "new"} onDone={() => setEdit(false)} />;
+  if (edit && !local.supplement) return <Editor c={local} fresh={edit === "new"} onDone={() => setEdit(false)} />;
+  const rollMode = (
+    <button
+      className={`small mode-btn ${mode}`}
+      aria-label={modeLabel}
+      title="Следующий бросок к20: обычный → с преимуществом → с помехой"
+      onClick={() => setMode(mode === "normal" ? "advantage" : mode === "advantage" ? "disadvantage" : "normal")}
+    >
+      <span className="mode-long">{modeLabel}</span>
+      {table && <span className="mode-compact" aria-hidden="true">
+        к20{mode === "normal" ? "" : mode === "advantage" ? " ▲" : " ▼"}<br />
+        {mode === "normal" ? "обычно" : mode === "advantage" ? "преим." : "помеха"}
+      </span>}
+    </button>
+  );
 
   return (
     <>
@@ -276,27 +291,19 @@ function CharacterView({ local, openTable }: { local: Character; openTable: bool
         ) : <Avatar c={c} size={34} />}
         <div className="title">
           <b>{c.name || "Без имени"}</b>
-          <span>{[catalog.races[c.raceId]?.name, classLine(c)].filter(Boolean).join(" · ")}</span>
+          <span>{[catalogFor(c).races[c.raceId]?.name, classLine(c)].filter(Boolean).join(" · ")}</span>
         </div>
-        <button
-          className={`small mode-btn ${mode}`}
-          aria-label={modeLabel}
-          title="Следующий бросок к20: обычный → с преимуществом → с помехой"
-          onClick={() => setMode(mode === "normal" ? "advantage" : mode === "advantage" ? "disadvantage" : "normal")}
-        >
-          <span className="mode-long">{modeLabel}</span>
-          {table && <span className="mode-compact" aria-hidden="true">
-            к20{mode === "normal" ? "" : mode === "advantage" ? " ▲" : " ▼"}<br />
-            {mode === "normal" ? "обычно" : mode === "advantage" ? "преим." : "помеха"}
-          </span>}
-        </button>
+        {rollMode}
         <button className="ghost small" onClick={() => setDiceOpen(true)} aria-label="Кубы">🎲</button>
         <button className="ghost small" onClick={() => setMenu(true)} aria-label="Меню">⋮</button>
       </div>
       <div className="content">
         {table?.Invitation && <table.Invitation c={c} sheet={sheet} inCombat={tab === "combat"} enter={enter} />}
         {tab === "main" && <MainTab c={c} sheet={sheet} />}
-        {tab === "combat" && <CombatTab c={c} sheet={sheet} />}
+        {tab === "combat" && <CombatTab c={c} sheet={sheet} controls={{
+          sheet: () => setTab(returnTab.current ?? "main"), session: () => setSessionOpen(true),
+          dice: () => setDiceOpen(true), mode: rollMode,
+        }} />}
         {tab === "magic" && <MagicTab c={c} sheet={sheet} />}
         {tab === "items" && <ItemsTab c={c} sheet={sheet} />}
         {tab === "features" && <FeaturesTab c={c} sheet={sheet} />}
@@ -313,7 +320,7 @@ function CharacterView({ local, openTable }: { local: Character; openTable: bool
         </div>
       </nav>
       {sessionOpen && table?.Session && <table.Session c={c} sheet={sheet} close={() => setSessionOpen(false)} showMap={enter} />}
-      {levelUp && <LevelUp c={local} before={c === local ? sheet : derive(local)} onClose={() => setLevelUp(false)} />}
+      {levelUp && !local.supplement && <LevelUp c={local} before={c === local ? sheet : derive(local)} onClose={() => setLevelUp(false)} />}
       <CharacterMenu c={c} open={menu} onLevel={() => { setMenu(false); setLevelUp(true); }} onClose={() => setMenu(false)} onEdit={() => { setMenu(false); setEdit(true); }} />
       <DiceTray open={diceOpen} onClose={() => setDiceOpen(false)} />
     </>
@@ -333,8 +340,12 @@ function CharacterMenu({ c, open, onClose, onEdit, onLevel }: { onLevel: () => v
           <TakeToGame c={c} />
           <LoadHero targetId={c.id} done={onClose} />
         </>}
-        {totalLevel(c) < 20 && <button className="li tap ghost" onClick={onLevel}>↑ Повысить уровень</button>}
-        <button className="li tap ghost" onClick={onEdit}>✎ Редактировать: раса, классы, характеристики, уровень</button>
+        {c.supplement ? (
+          <div className="info-box">Изменяйте расу, классы, характеристики и уровень героя в личном листе. Затем снова возьмите его на игру.</div>
+        ) : <>
+          {totalLevel(c) < 20 && <button className="li tap ghost" onClick={onLevel}>↑ Повысить уровень</button>}
+          <button className="li tap ghost" onClick={onEdit}>✎ Редактировать: раса, классы, характеристики, уровень</button>
+        </>}
         <SaveHero c={c} />
         <button className="li tap ghost" onClick={exportBackup}>⇩ Резервная копия всех героев</button>
         <button className="li tap ghost" onClick={() => { select(duplicate(c.id)); onClose(); }}>⧉ Создать копию</button>

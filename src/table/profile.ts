@@ -1,5 +1,4 @@
-import { ACTS } from "../data/acts";
-import { catalog } from "../data/catalog";
+import { actsFor, catalogFor } from "../data/personal";
 import { actCards, spellEconomy, type ActCard, type Economy } from "../rules/acts";
 import type { Character } from "../rules/character";
 import { derive, type Sheet } from "../rules/derive";
@@ -26,6 +25,7 @@ export interface HeroProfile extends Partial<Possessions> {
       & { exhaustion?: number };
   };
   ac: number;
+  resistances?: string[];
   size?: "small" | "medium";
   passivePerception?: number;
   darkvision?: number;
@@ -40,7 +40,10 @@ export interface HeroProfile extends Partial<Possessions> {
   saves: Record<string, number>;
   skills: Record<string, number>;
   attacksPerAction: number;
-  attacks: { id: string; toHit: number; damage: string; critFrom: number; offHand: boolean }[];
+  attacks: {
+    id: string; toHit: number; damage: string; critFrom: number; offHand: boolean;
+    reach?: number; range?: { normal: number; long?: number }; damageType?: string; magical?: boolean;
+  }[];
   abilities: {
     id: string;
     key: string;
@@ -57,6 +60,8 @@ export interface HeroProfile extends Partial<Possessions> {
     economy: Economy;
     concentration: boolean;
     attack: number | null;
+    mod?: number;
+    manual?: boolean;
     save: { ability: Ability; dc: number } | null;
     resourceId: string | null;
     fixedSlot: number | null;
@@ -129,6 +134,8 @@ function spellProfile(c: Character, sheet: Sheet): HeroProfile["spells"] {
       economy: spellEconomy(spell.cast).economy,
       concentration: spell.conc,
       attack: result.attack ? bonus(result.attack.value) : null,
+      ...(result.ability ? { mod: bonus(sheet.mods[result.ability]) } : {}),
+      ...(result.manual ? { manual: true } : {}),
       save: result.save ? { ability: result.save.ability, dc: integer("Сложность спасброска", result.save.dc.value, 0, 999) } : null,
       resourceId: resourceId ? key(resourceId) : null,
       fixedSlot: fixedSlot ?? null,
@@ -144,7 +151,7 @@ function spellProfile(c: Character, sheet: Sheet): HeroProfile["spells"] {
 
 function concentration(c: Character): HeroProfile["concentration"] {
   if (c.concentration === null) return null;
-  const spell = catalog.spells[key(c.concentration)];
+  const spell = catalogFor(c).spells[key(c.concentration)];
   if (!spell?.conc) throw new RangeError("Проверьте заклинание, на котором сосредоточен персонаж.");
   return { id: spell.id, slot: integer("Уровень концентрации", c.concentrationSlot ?? spell.level, spell.level, 9) };
 }
@@ -155,6 +162,7 @@ export function heroProfile(source: Character, derived?: Sheet, shareItems = !!s
   // bonus nor its casting ban belongs in the build, even on first binding.
   const c = source.toggles.rage ? { ...source, toggles: { ...source.toggles, rage: false } } : source;
   const sheet = c === source && derived ? derived : derive(c);
+  const catalog = catalogFor(c);
   const name = c.name.trim() || "Без имени";
   if (name.length > 32 || /[\u0000-\u001f\u007f-\u009f\u2028\u2029]/.test(name)) {
     throw new RangeError("Для стола нужно имя длиной до 32 символов без переносов строк и управляющих знаков.");
@@ -190,7 +198,7 @@ export function heroProfile(source: Character, derived?: Sheet, shareItems = !!s
   const abilities: HeroProfile["abilities"] = [];
   // derive() resolves overlapping senses, including superior darkvision.
   let darkvision = sheet.senses.find(s => /^(?:превосходное\s+)?т[её]мное зрение$/iu.test(s.name.trim()))?.range;
-  for (const card of actCards(c, sheet, ACTS)) {
+  for (const card of actCards(c, sheet, actsFor(c))) {
     // The original racial trait (PHB 2014 pp. 20, 23) has a combat card
     // with a radius but no sense effect. Never infer a range from prose.
     if (darkvision == null && card.key === "trait:darkvision") {
@@ -229,6 +237,7 @@ export function heroProfile(source: Character, derived?: Sheet, shareItems = !!s
       ...(extraSpeeds && { speeds }), ...(limited && { conditions }),
     } } : {}),
     ac: integer("Класс доспеха", sheet.ac.value, 0, 999),
+    ...(sheet.resists.length ? { resistances: sheet.resists.map(key) } : {}),
     ...(size && { size }),
     passivePerception: integer("Пассивное Восприятие", sheet.passive.perception.value, -999, 999),
     ...(darkvision != null && { darkvision: integer("Тёмное зрение", darkvision, 0, 999) }),
@@ -253,6 +262,10 @@ export function heroProfile(source: Character, derived?: Sheet, shareItems = !!s
       damage: formatDice(a.damage),
       critFrom: a.critFrom,
       offHand: offHand.has(a.uid),
+      ...(a.reach ? { reach: a.reach } : {}),
+      ...(a.ranged ? { range: a.ranged } : {}),
+      ...(a.damageType ? { damageType: key(a.damageType) } : {}),
+      magical: a.magical,
     })), 64),
     abilities: unique("Умения", abilities, 256),
     spells: spellProfile(c, sheet),

@@ -1,5 +1,8 @@
 import { z } from "zod";
 import { conditionById } from "../data/catalog";
+import { catalogFor } from "../data/personal";
+import { staleChoices } from "../rules/choices";
+import { derive } from "../rules/derive";
 import { newId, type Character } from "../rules/character";
 import { normalizeCharacter } from "../state/saves";
 import { saveTransfer, useStore } from "../state/store";
@@ -7,6 +10,7 @@ import { catalogWarnings } from "./catalogWarnings";
 import { baseline, departure, previewResult, transferId } from "./gameResult";
 import { heroProfile } from "./profile";
 import { possessions, sharedPossessions } from "./possessions";
+import { heroSupplement } from "./heroSupplement";
 
 // The sheet save can contain private notes, imported unknown properties and a
 // complete story. Select only gameplay fields, including inside nested lists.
@@ -41,16 +45,17 @@ const playable = z.object({
   slotsUsed: z.array(z.int().nonnegative()).max(9), pactUsed: z.int().nonnegative(), used: counters,
   conditions: ids, exhaustion: number, concentration: key.nullable(), concentrationSlot: number.optional(),
   inspiration: z.boolean(), toggles: z.record(key, z.boolean()),
+  // The full shape and safe expression/markup subsets are checked in
+  // normalizeCharacter before resolving a single reference from this field.
+  supplement: z.unknown().optional(),
 });
 
-const game = z.strictObject({
-  version: z.literal(1), kind: z.literal("dnd-game"), transferId,
-  exportedAt: z.int().nonnegative(), character: playable, profile: z.unknown(),
-});
-const created = z.strictObject({
-  version: z.literal(1), kind: z.literal("dnd-created"),
-  exportedAt: z.int().nonnegative(), character: playable, profile: z.unknown(),
-});
+const portableFields = {
+  version: z.literal(1), exportedAt: z.int().nonnegative(), character: playable,
+  profile: z.unknown(), profileVersion: z.literal(2).optional(),
+};
+const game = z.strictObject({ ...portableFields, kind: z.literal("dnd-game"), transferId });
+const created = z.strictObject({ ...portableFields, kind: z.literal("dnd-created") });
 export interface GameFile {
   version: 1;
   kind: "dnd-game";
@@ -70,20 +75,38 @@ export function readGameFile(text: string): GameFile {
   catch { throw new Error("Не удалось прочитать файл героя."); }
   const checked = game.safeParse(raw);
   if (!checked.success) throw new Error("Выберите файл «Взять на игру» из личного листа. Для старого файла используйте «Загрузить героя».");
-  const { character, profile, ...meta } = checked.data;
-  return { ...meta, character: checkedCharacter(character, profile, meta.transferId) };
+  const { character, profile, profileVersion, ...meta } = checked.data;
+  return { ...meta, character: checkedCharacter(character, profile, profileVersion, meta.transferId) };
 }
 
-function checkedCharacter(character: z.infer<typeof playable>, profile: unknown, transferId?: string): Character {
-  const missing = catalogWarnings({ characters: [character as Character], quarantined: [] });
+function matchesProfile(c: Character, received: unknown, profileVersion?: number): boolean {
+  const expected = heroProfile(c, undefined, true);
+  const stored = JSON.stringify(received);
+  if (stored === JSON.stringify(expected)) return true;
+  // The first v1 files predate attack ranges, resistances and spell modifiers.
+  // Compare one complete historical shape (4d70950). Never drop fields from
+  // the incoming profile or accept a mix of new values and legacy omissions.
+  if (profileVersion || c.supplement) return false;
+  delete expected.resistances;
+  expected.attacks = expected.attacks.map(({ id, toHit, damage, critFrom, offHand }) =>
+    ({ id, toHit, damage, critFrom, offHand }));
+  expected.spells = expected.spells.map(({ mod: _mod, manual: _manual, ...original }) => original);
+  return stored === JSON.stringify(expected);
+}
+
+function checkedCharacter(character: z.infer<typeof playable>, profile: unknown, profileVersion?: number, transferId?: string): Character {
+  let c: Character;
+  try { c = normalizeCharacter({ ...character, ...(transferId && { transferId }) }, true); }
+  catch {
+    throw new Error("Некорректные данные героя или его личных способностей. Сохраните файл заново в обновлённом листе.");
+  }
+  const missing = catalogWarnings({ characters: [c], quarantined: [] }, catalogFor(c));
   if (missing.length) throw new Error("В игровом каталоге нет части данных героя. " + missing[0].summary +
     ". Сверьте состав героя с мастером или подключите личный лист напрямую.");
-  let c: Character;
   try {
-    c = normalizeCharacter({ ...character, ...(transferId && { transferId }) });
     // Recompute from the local catalogue. A supplied profile is for comparison
     // only; never accept bonuses, spells or counters from it as trusted inputs.
-    if (JSON.stringify(heroProfile(c, undefined, true)) !== JSON.stringify(profile)) throw new Error();
+    if (!matchesProfile(c, profile, profileVersion)) throw new Error();
   } catch {
     throw new Error("Расчёты героя не совпадают. Сверьте версию листа и каталога со столом и заново сохраните файл.");
   }
@@ -123,15 +146,26 @@ export function installGameFile(file: GameFile): Character {
 
 function portable(c: Character) {
   const profile = heroProfile(c, undefined, true);
+  const sheet = derive(c);
+  const stale = new Set(staleChoices(c, sheet).map(row => row.key));
+  const active = new Set(sheet.features.map(row => row.feature.id));
+  const choices = Object.fromEntries(Object.entries(c.choices).filter(([id]) => !stale.has(id)).map(([id, values]) =>
+    [id, id.startsWith("optional:") ? values.filter(value => active.has(value)) : values]));
+  const asi = Object.fromEntries(Object.entries(c.asi).filter(([key]) => {
+    const [classId, level] = key.split(":");
+    return c.classes.some(cls => cls.classId === classId && cls.level >= Number(level));
+  }));
   const fields = playable.safeParse({
     ...c,
     ...sharedPossessions(c),
+    supplement: heroSupplement(c),
+    choices, asi,
     customBackground: c.backgroundId ? null : c.customBackground,
     conditions: c.conditions.filter(k => Object.hasOwn(conditionById, k)),
     used: Object.fromEntries(profile.resources.map(r => [r.id, r.used])),
   });
   if (!fields.success) throw new Error("Проверьте характеристики героя, снаряжение и портрет перед экспортом.");
-  return { character: fields.data, profile };
+  return { character: fields.data, profile, profileVersion: 2 };
 }
 
 export function exportGameFile(c: Character): string {
@@ -173,7 +207,7 @@ export function previewReturn(text: string, selectedId?: string) {
   const file = created.safeParse(raw);
   if (!file.success) return { ...previewResult(text, selectedId), created: false };
   if (selectedId) throw new Error("Для нового героя выберите «Вернуть итоги» в списке персонажей.");
-  const hero = checkedCharacter(file.data.character, file.data.profile);
+  const hero = checkedCharacter(file.data.character, file.data.profile, file.data.profileVersion);
   function check() {
     if (Object.hasOwn(useStore.getState().chars, hero.id)) throw new Error("Герой уже есть в личном листе. Копия не создана.");
   }

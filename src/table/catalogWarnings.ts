@@ -1,4 +1,5 @@
 import { catalog, type Catalog } from "../data/catalog";
+import { catalogFor } from "../data/personal";
 import { grantedChoices } from "../rules/featureOptions";
 import type { CharacterImport } from "../state/saves";
 
@@ -70,12 +71,15 @@ function inspect(value: unknown, cat: Catalog): CatalogWarning[] {
 
 /** Count distinct missing definitions per hero without editing or re-normalizing the save.
  * A single hero with an unavailable class or subclass fails before a preview is returned. */
-export function catalogWarnings(data: CharacterImport | string, cat: Catalog = catalog): CatalogWarning[] {
+export function catalogWarnings(data: CharacterImport | string, cat?: Catalog): CatalogWarning[] {
   if (typeof data === "string") {
     let raw: unknown;
     try { raw = JSON.parse(data.replace(/^\uFEFF/, "")); }
     catch { return []; }
-    return inspect(raw, cat);
+    return inspect(raw, cat ?? catalog);
   }
-  return [...data.characters, ...data.quarantined.map((entry) => entry.raw)].flatMap((hero) => inspect(hero, cat));
+  return [
+    ...data.characters.flatMap(hero => inspect(hero, cat ?? catalogFor(hero))),
+    ...data.quarantined.flatMap(entry => inspect(entry.raw, cat ?? catalog)),
+  ];
 }

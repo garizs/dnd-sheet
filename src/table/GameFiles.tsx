@@ -39,7 +39,7 @@ export function TakeToGame({ c }: { c: Character }) {
       </div>
     </div> : <button className="li tap ghost game-file-action" onClick={save} data-testid="game-export">
       <IconDownload size={21} aria-hidden />
-      <span><b>Взять на игру</b><span className="faint">Один герой со снаряжением и портретом. Личные заметки и история останутся здесь.</span></span>
+      <span><b>Взять на игру</b><span className="faint">Личный файл одного героя с умениями, заклинаниями, снаряжением и портретом. Заметки и история останутся здесь.</span></span>
     </button>}
     {error && <div role="alert" className="bad-box">{error}</div>}
   </>;
@@ -69,34 +69,34 @@ export function ResultPanel({ preview, close }: { preview: ReturnType<typeof pre
       setError((e as Error).message);
     }
   }
-  return <div className="game-result" data-testid="result-preview">
-    <div className="game-result-details">
-    <div className="game-subject">
-      <h2>{hero.name || "Без имени"} · {totalLevel(hero)} ур.</h2>
-      <div className="muted">{created ? "За столом" : "Экспорт"} · {new Date(exportedAt).toLocaleString("ru-RU", { dateStyle: "short", timeStyle: "short" })}</div>
-      {created && <p>Хиты {hero.hp.current} · Опыт {hero.xp ?? 0} · Золото {hero.money.gp} · Предметов {hero.inventory.length}</p>}
-    </div>
-    {created ? <p>В личном листе появится новый герой с тем же идентификатором.</p>
-      : !changes.length ? <p>Изменений для переноса нет. Можно закрыть эту игру.</p>
-      : <p>Сверьте значения. Личные записи останутся в листе.</p>}
-    {changes.map((change, i) => (
-      <div key={i} className={change.conflict ? "warn-box" : "card"} data-testid="result-change">
-        <b>{change.label}</b>
-        {change.conflict && <div className="muted">До игры — {change.base}. Значение изменилось и дома, и за столом. Выберите, что сохранить.</div>}
-        <div className="game-compare">
-          {(["home", "table"] as const).map(source => {
-            const title = source === "home" ? "В листе" : "За столом";
-            return change.conflict
-              ? <label className="game-choice" key={source}>
-                <input type="radio" name={"decision-" + i} value={source} checked={selection[i] === source}
-                  onChange={() => setSelection({ ...selection, [i]: source })} />
-                <span><span className="faint">{title}</span>{change[source]}</span>
-              </label>
-              : <div key={source}><span className="faint">{title}</span>{change[source]}</div>;
-          })}
-        </div>
+  return <div className="transfer-result" data-testid="result-preview">
+    <div className="transfer-result-details">
+      <div className="game-subject">
+        <h2>{hero.name || "Без имени"} · {totalLevel(hero)} ур.</h2>
+        <div className="muted">{created ? "За столом" : "Экспорт"} · {new Date(exportedAt).toLocaleString("ru-RU", { dateStyle: "short", timeStyle: "short" })}</div>
+        {created && <p>Хиты {hero.hp.current} · Опыт {hero.xp ?? 0} · Золото {hero.money.gp} · Предметов {hero.inventory.length}</p>}
       </div>
-    ))}
+      {created ? <p>В личном листе появится новый герой с тем же идентификатором.</p>
+        : !changes.length ? <p>Изменений для переноса нет. Можно закрыть эту игру.</p>
+        : <p>Сверьте значения. Личные записи останутся в листе.</p>}
+      {changes.map((change, i) => (
+        <div key={i} className={change.conflict ? "warn-box" : "card"} data-testid="result-change">
+          <b>{change.label}</b>
+          {change.conflict && <div className="muted">До игры — {change.base}. Значение изменилось и дома, и за столом. Выберите, что сохранить.</div>}
+          <div className="game-compare">
+            {(["home", "table"] as const).map(source => {
+              const title = source === "home" ? "В листе" : "За столом";
+              return change.conflict
+                ? <label className="game-choice" key={source}>
+                  <input type="radio" name={"decision-" + i} value={source} checked={selection[i] === source}
+                    onChange={() => setSelection({ ...selection, [i]: source })} />
+                  <span><span className="faint">{title}</span>{change[source]}</span>
+                </label>
+                : <div key={source}><span className="faint">{title}</span>{change[source]}</div>;
+            })}
+          </div>
+        </div>
+      ))}
     </div>
     <div className="game-footer">
       {error && <div role="alert" className="bad-box">{error}</div>}

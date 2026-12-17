@@ -6,6 +6,7 @@ import { useStore } from "../state/store";
 import { Sheet as Modal } from "../ui/common";
 import { catalogWarnings, type CatalogWarning } from "./catalogWarnings";
 import { useTable } from "./bridge";
+import { heroSupplement } from "./heroSupplement";
 import { ResultPanel, ReturnButton } from "./GameFiles";
 import { gameSize, previewReturn } from "./transfer";
 
@@ -22,6 +23,7 @@ function heroJson(c: Character) {
       "classes", "hpMethod", "asi", "skills", "expertise", "extraProfs", "languages", "choices", "spells",
       "inventory", "money", "xp", "hitDiceUsed", "slotsUsed", "pactUsed", "used", "conditions", "exhaustion",
       "concentration", "concentrationSlot", "inspiration", "toggles", "notes", "log", "appearance", "story"),
+    supplement: c.supplement ? heroSupplement(c) : undefined,
     hp: pick(c.hp, "current", "temp", "maxOverride"),
     deathSaves: pick(c.deathSaves, "ok", "fail", "stable"),
     turn: turn && {

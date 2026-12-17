@@ -1,6 +1,10 @@
-import { catalog, skillById } from "../data/catalog";
+import { skillById } from "../data/catalog";
+import { catalogFor } from "../data/personal";
+import { derive } from "../rules/derive";
+import { assertSupplement, assertSupplementVars } from "../rules/supplement";
 import { isTool } from "../rules/background";
 import { blankCharacter, newId, type Character } from "../rules/character";
+import { checkSupplementScope } from "../table/heroSupplement";
 import type { RollResult } from "./store";
 
 export const SAVE_KEY = "dnd-sheet-v1";
@@ -52,7 +56,7 @@ function nested(raw: Obj, key: string, defaults: Obj, checks: Record<string, (v:
 }
 
 /** Missing fields from older versions receive defaults. Present malformed fields are never silently discarded. */
-export function normalizeCharacter(value: unknown): Character {
+export function normalizeCharacter(value: unknown, checkSelection = false): Character {
   requireValue(object(value), "персонаж");
   const raw = value;
   requireValue(raw.v === 1, "v (версия персонажа)");
@@ -72,6 +76,8 @@ export function normalizeCharacter(value: unknown): Character {
     asi: (v) => record(v, (a) => object(a) && (a.kind === "feat" ? identifier(a.featId) : a.kind === "asi" && record(a.abilities, finite))),
   });
   const c = { ...defaults, ...raw } as Character;
+  if (raw.supplement !== undefined) assertSupplement(raw.supplement, c);
+  const catalog = catalogFor(c);
   c.base = nested(raw, "base", defaults.base, Object.fromEntries(abilities.map((a) => [a, finite]))) as Character["base"];
   c.money = nested(raw, "money", defaults.money, { cp: finite, sp: finite, ep: finite, gp: finite, pp: finite }) as Character["money"];
   c.hp = nested(raw, "hp", defaults.hp, { current: finite, temp: finite, maxOverride: (v) => v === null || finite(v) }) as Character["hp"];
@@ -133,6 +139,12 @@ export function normalizeCharacter(value: unknown): Character {
     requireValue(object(raw.turn), "turn");
     fields(raw.turn, { action: nullableString, bonus: nullableString, reaction: nullableString, attacks: finite, extraActions: finite, once: (v) => record(v, finite), outsideTurn: bool, spells: (v) => Array.isArray(v) && v.every((spell) => object(spell) && str(spell.economy) && ["action", "bonus", "reaction", "free", "none", "passive"].includes(spell.economy) && finite(spell.level) && Number.isInteger(spell.level) && spell.level >= 0 && spell.level <= 9), pool: (v) => v === null || (object(v) && str(v.label) && finite(v.left)) }, "turn.");
   }
+  if (c.supplement) {
+    // Installed copies can change their selections (e.g. drop concentration)
+    // between reloads. Files imported for the first time may not carry extra rows.
+    if (checkSelection) checkSupplementScope(c);
+    else assertSupplementVars(derive(c, catalog).actVars);
+  }
   return c;
 }
 
@@ -142,7 +154,7 @@ export function quarantine(raw: unknown, reason: string, name = "Поврежд�
 export function emptySavedState(): SavedState {
   return { chars: {}, currentId: null, seenHints: {}, animateDice: true, history: [], quarantined: [] };
 }
-export function normalizeSavedState(value: unknown): SavedState {
+export function normalizeSavedState(value: unknown, checkSelection = false): SavedState {
   const result = emptySavedState();
   if (!object(value) || !object(value.chars)) {
     result.quarantined.push(quarantine(value, "Не удалось прочитать список персонажей"));
@@ -153,7 +165,7 @@ export function normalizeSavedState(value: unknown): SavedState {
   }
   const chars: [string, Character][] = [];
   for (const [id, raw] of Object.entries(value.chars)) {
-    try { chars.push([id, { ...normalizeCharacter(raw), id }]); }
+    try { chars.push([id, { ...normalizeCharacter(raw, checkSelection), id }]); }
     catch (error) { result.quarantined.push(quarantine(raw, (error as Error).message, `Персонаж ${id}`)); }
   }
   result.chars = Object.fromEntries(chars);
@@ -174,7 +186,7 @@ export function parseCharacterImport(text: string): CharacterImport {
   if (object(data) && data.format === "dnd-sheet-backup" && data.version === 1 && Array.isArray(data.characters)) {
     const result: CharacterImport = { characters: [], quarantined: [] };
     for (const raw of data.characters) {
-      try { result.characters.push(normalizeCharacter(raw)); }
+      try { result.characters.push(normalizeCharacter(raw, true)); }
       catch (e) { result.quarantined.push(quarantine(raw, (e as Error).message)); }
     }
     if (Array.isArray(data.quarantined)) {
@@ -184,10 +196,10 @@ export function parseCharacterImport(text: string): CharacterImport {
   }
   // Also accept the application's existing localStorage snapshot.
   if (object(data) && object(data.state) && Object.hasOwn(data.state, "chars")) {
-    const saved = normalizeSavedState(data.state);
+    const saved = normalizeSavedState(data.state, true);
     return { characters: Object.values(saved.chars), quarantined: saved.quarantined };
   }
-  return { characters: [normalizeCharacter(data)], quarantined: [] };
+  return { characters: [normalizeCharacter(data, true)], quarantined: [] };
 }
 export function backupJson(chars: Record<string, Character>, quarantined: QuarantinedSave[]): string {
   return JSON.stringify({ format: "dnd-sheet-backup", version: 1, exportedAt: new Date().toISOString(), characters: Object.values(chars), quarantined }, null, 2);

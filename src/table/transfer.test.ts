@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { catalog } from "../data/catalog";
+import { catalogFor } from "../data/personal";
 import { blankCharacter, type Character, type InvItem } from "../rules/character";
+import { parseCharacterImport } from "../state/saves";
 import { baseline } from "./gameResult";
 import { heroProfile } from "./profile";
 import { projectResources } from "./resources";
@@ -59,6 +62,45 @@ async function device(initial: Character[] | string) {
 afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); });
 
 describe("the personal and game origins share only the selected hero", () => {
+  it("limits personal definitions to their selected owner, including on legacy import and reload", async () => {
+    const c = mage();
+    c.spells.push({ classId: "wizard", id: "test-beam", prepared: true });
+    const spell = {
+      ...catalog.spells["magic-missile"], id: "test-beam", name: "Сияющий луч",
+      desc: ["Личное описание луча"], source: "phb", src: null, tr: true,
+    };
+    c.supplement = {
+      version: 1, acts: {}, traits: {}, feats: {}, classes: {}, subclasses: {}, subraces: {},
+      races: {}, backgrounds: {}, features: {}, spells: { [spell.id]: spell },
+    };
+    const home = await device([c]);
+    const text = home.exportGameFile(home.first());
+    const file = JSON.parse(text);
+    expect(Object.keys(file.character.supplement.spells)).toEqual(["test-beam"]);
+    expect(JSON.stringify(file.profile)).not.toContain(spell.desc[0]);
+    expect(file.profile.spells.some((s: { id: string }) => s.id === spell.id)).toBe(true);
+    const table = await device([]);
+    const stored = table.installGameFile(table.readGameFile(text));
+    expect(catalogFor(stored).spells[spell.id].name).toBe(spell.name);
+    const restored = await device(table.save());
+    expect(catalogFor(restored.first()).spells[spell.id].name).toBe(spell.name);
+    expect(catalogFor(mage()).spells[spell.id]).toBeUndefined();
+    const before = restored.save();
+    for (const injected of [
+      { ...spell, id: "extra-spell" },
+      { ...spell, id: "magic-missile" },
+      { ...spell, desc: ["<img onerror='alert(1)'>"] },
+      { ...spell, dmg: [{ type: "force", slot: { 1: "99999d6" }, char: null }] },
+    ]) {
+      const bad = JSON.parse(text);
+      bad.character.supplement.spells[injected.id] = injected;
+      expect(() => restored.readGameFile(JSON.stringify(bad))).toThrow();
+      expect(() => parseCharacterImport(JSON.stringify(bad.character))).toThrow();
+    }
+    expect(restored.save()).toBe(before);
+    expect(catalog.spells["magic-missile"].name).not.toBe(spell.name);
+  });
+
   it("exports a minimal game build, restores the same seat on re-scan, merges after a restart", async () => {
     const a = mage(), b = mage();
     b.notes = "Дневник другой Миры";
@@ -185,6 +227,34 @@ describe("the personal and game origins share only the selected hero", () => {
       { hp: { current: 40000, temp: 0, max: 50000 } }, { hp: { current: 2, temp: 0, max: 1 } },
     ]) expect(() => home.previewReturn(JSON.stringify({ ...out, ...wrong }))).toThrow();
     expect(home.save()).toBe(before);
+  });
+
+  it("upgrades only a complete early v1 profile, including heroes first made at the table", async () => {
+    for (const created of [false, true]) {
+      const deviceA = await device([mage()]);
+      const c = deviceA.first();
+      const text = created ? deviceA.gameSave(c) : deviceA.exportGameFile(c);
+      const deviceB = await device([]);
+      const file = JSON.parse(text);
+      const read = () => created ? deviceB.previewReturn(JSON.stringify(file)).hero :
+        deviceB.readGameFile(JSON.stringify(file)).character;
+      expect(file.profileVersion).toBe(2);
+      const original = structuredClone(file.profile);
+      delete file.profile.resistances;
+      for (const a of file.profile.attacks) for (const key of ["magical", "reach", "range", "damageType"]) delete a[key];
+      for (const s of file.profile.spells) for (const key of ["mod", "manual"]) delete s[key];
+      expect(read).toThrow(/Расчёты/); // New files cannot lose calculated fields.
+      delete file.profileVersion;
+      expect(heroProfile(read(), undefined, true)).toEqual(original);
+      file.profile.ac++;
+      expect(read).toThrow(/Расчёты/);
+      file.profile.ac--;
+      file.profile.spells = original.spells;
+      expect(read).toThrow(/Расчёты/);
+      file.profile = original;
+      file.profile.attacks[0].magical = !original.attacks[0].magical;
+      expect(read).toThrow(/Расчёты/);
+    }
   });
 
   it("never loses an outstanding transfer if storage is full or another window wins", async () => {

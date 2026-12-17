@@ -278,7 +278,9 @@ export function ActRow({ card, c, sheet }: { card: ActCard; c: Character; sheet:
     <>
       <div className={`li act-row ${card.economy}${why ? " off" : ""}`} data-act={card.key}>
         <EcoBadge economy={card.economy} small />
-        <span className="grow tap" style={{ minWidth: 0, cursor: "pointer" }} onClick={() => setOpen(true)}>
+        <span className="grow tap" style={{ minWidth: 0, cursor: "pointer" }} onClick={() => setOpen(true)}
+          role="button" tabIndex={0} aria-haspopup="dialog"
+          onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpen(true); } }}>
           <b>{card.name}</b> {cost && <span className={`pill ${why ? "bad" : "accent"}`}>{cost}</span>}
           {statLine && <div className="act-line">{statLine}</div>}
           {why ? <div className="act-why">{why}</div> : <div className="faint act-short">{card.when ? `${card.when}. ` : ""}{card.summary}</div>}

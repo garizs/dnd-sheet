@@ -3,7 +3,8 @@ import type { Character } from "../../rules/character";
 import { derive, type Sheet, type SpellcastingInfo } from "../../rules/derive";
 import { abilityShort } from "../../rules/derive";
 import type { Spell } from "../../rules/types";
-import { catalog, damageTypeById, schoolById } from "../../data/catalog";
+import { damageTypeById, schoolById } from "../../data/catalog";
+import { catalogFor } from "../../data/personal";
 import { average, formatDice, formatMod, hitChance } from "../../rules/dice";
 import { computeSpell, effectTotal, type SpellEffect } from "../../rules/spellcalc";
 import { useStore } from "../../state/store";
@@ -25,6 +26,7 @@ const COUNT_FORMS: Record<string, [string, string, string]> = { луч: ["луч
 export { listedSpells, spellListKey, type ListedSpell } from "../../rules/listedSpells";
 
 export function MagicTab({ c, sheet }: { c: Character; sheet: Sheet }) {
+  const catalog = catalogFor(c);
   const update = useStore((s) => s.update);
   const upd = (f: (x: Character) => void) => update(c.id, f);
   const { setExplain, node } = useExplain();
@@ -190,6 +192,7 @@ const KIND_RU: Record<string, string> = {
 };
 
 export function SpellCard({ l, c, sheet, onClose }: { l: ListedSpell; c: Character; sheet: Sheet; onClose: () => void }) {
+  const catalog = catalogFor(c);
   const update = useStore((s) => s.update);
   const TableSpell = useTable()?.Spell;
   const [targetAc, setTargetAc] = useState("");
@@ -402,6 +405,7 @@ export function SpellBrowser({ caster, c, onClose, onEdit, before }: {
   caster: SpellcastingInfo; c: Character; onClose: () => void; before?: Character;
   onEdit?: (mutate: (draft: Character) => void) => void;
 }) {
+  const catalog = catalogFor(c);
   const update = useStore((s) => s.update);
   const [q, setQ] = useState("");
   const [lvl, setLvl] = useState<number | "all">("all");

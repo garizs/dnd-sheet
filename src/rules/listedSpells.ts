@@ -1,4 +1,4 @@
-import { catalog } from "../data/catalog";
+import { catalogFor } from "../data/personal";
 import type { Character } from "./character";
 import type { Sheet } from "./derive";
 import { subclassSpells, wizardSpellFeature } from "./featureOptions";
@@ -13,6 +13,7 @@ export const spellListKey = (l: ListedSpell) => `${l.classId}:${l.spell.id}:${l.
 
 /** Every spell the character can cast now: subclass always-prepared, known/prepared, racial and feat spells */
 export function listedSpells(c: Character, sheet: Sheet): ListedSpell[] {
+  const catalog = catalogFor(c);
   const out: ListedSpell[] = [];
   const seen = new Set<string>();
   // always-prepared subclass spells (domain / circle spells)

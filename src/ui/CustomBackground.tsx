@@ -1,17 +1,18 @@
 import { useState } from "react";
-import { catalog, skillById } from "../data/catalog";
+import { catalog as baseCatalog, skillById } from "../data/catalog";
+import { catalogFor } from "../data/personal";
 import { copyBackground, customOf, isTool } from "../rules/background";
 import type { Character, CustomBackground } from "../rules/character";
 import { Sheet } from "./common";
 
 const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name, "ru");
-const books = Object.values(catalog.backgrounds).sort(byName);
-const tools = Object.entries(catalog.ref.proficiencies)
+const tools = Object.entries(baseCatalog.ref.proficiencies)
   .filter(([, p]) => isTool(p.type)).map(([id, p]) => ({ id, name: p.name })).sort(byName);
 
 type Props = { c: Character; upd: (f: (x: Character) => void) => void };
 
 export function BackgroundActions({ c, upd, showSummary = true }: Props & { showSummary?: boolean }) {
+  const catalog = catalogFor(c);
   const [draft, setDraft] = useState<CustomBackground | null>(null);
   const active = customOf(c);
   const book = c.backgroundId ? catalog.backgrounds[c.backgroundId] : undefined;
@@ -53,6 +54,8 @@ export function BackgroundActions({ c, upd, showSummary = true }: Props & { show
 function BackgroundForm({ c, draft: d, change }: {
   c: Character; draft: CustomBackground; change: (patch: Partial<CustomBackground>) => void;
 }) {
+  const catalog = catalogFor(c);
+  const books = Object.values(catalog.backgrounds).sort(byName);
   const count = d.languages.length + d.tools.length;
   const known = new Set([...(catalog.races[c.raceId]?.languages ?? []), ...c.languages]);
   const kit = d.equipmentId ? catalog.backgrounds[d.equipmentId] : null;

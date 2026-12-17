@@ -1,4 +1,5 @@
 import { catalog, type Catalog } from "../data/catalog";
+import { catalogFor } from "../data/personal";
 import type { Character, CustomBackground } from "./character";
 import type { Background } from "./types";
 import { choiceKey } from "./effects";
@@ -11,7 +12,7 @@ export function isTool(type: string) {
   return ["Artisan's Tools", "Gaming Sets", "Musical Instruments", "Vehicles", "Other"].includes(type);
 }
 
-export function backgroundOf(c: Character, cat: Catalog = catalog): Background | null {
+export function backgroundOf(c: Character, cat: Catalog = catalogFor(c)): Background | null {
   if (c.backgroundId) return cat.backgrounds[c.backgroundId] ?? null;
   const custom = customOf(c);
   if (!custom) return null; // old manual sheets keep their free choices

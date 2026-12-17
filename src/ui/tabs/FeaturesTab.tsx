@@ -1,16 +1,15 @@
-import { choiceName, FeatureChoices, type EditCharacter } from "../FeatureChoices";
+import { catalogChoiceName, FeatureChoices, type EditCharacter } from "../FeatureChoices";
 import { featureCount, grantedChoices, optionalFeature, pickedGrants } from "../../rules/featureOptions";
 import { DamageType } from "../DamageType";
 import { isTool } from "../../rules/background";
 import { backgroundOf, customOf } from "../../rules/background";
 import { useMemo, useState } from "react";
 import { actCards, ECONOMY_RU, type ActCard, type Economy } from "../../rules/acts";
-import { ACTS } from "../../data/acts";
+import { actsFor, catalogFor } from "../../data/personal";
 import { AbilityLine, ActCardView, CardsBlock, EcoBadge, mainEconomy } from "../Acts";
 import type { Character } from "../../rules/character";
 import { optionalKey, type Sheet } from "../../rules/derive";
 import { ABILITIES, type Feature } from "../../rules/types";
-import { catalog } from "../../data/catalog";
 import { CHOICE_KINDS, choiceKey, type Effect, type EffectOwner } from "../../rules/effects";
 import { useStore } from "../../state/store";
 import { Sheet as Modal, RulesText, srcLabel, UntranslatedBadge } from "../common";
@@ -23,6 +22,7 @@ export const bookLabel = (s?: string) => (s ? BOOK_RU[s] ?? s : "");
 
 /** What the race itself gives, so a race without traits (plain human) doesn't show an empty card */
 export function raceSummary(c: Character): string[] {
+  const catalog = catalogFor(c);
   const race = catalog.races[c.raceId];
   if (!race) return [];
   const sub = c.subraceId ? catalog.subraces[c.subraceId] : null;
@@ -57,13 +57,14 @@ export function pendingChoices(owner: { id: string; effects?: Effect[] }, c: Cha
 }
 
 export function FeaturesTab({ c, sheet }: { c: Character; sheet: Sheet }) {
+  const catalog = catalogFor(c);
   const update = useStore((s) => s.update);
   const [open, setOpen] = useState<{ f: Feature; classId: string } | null>(null);
   const [traitOpen, setTraitOpen] = useState<string | null>(null);
   const [featOpen, setFeatOpen] = useState<string | null>(null);
   const setChoice = (id: string, values: string[]) => update(c.id, (x) => (x.choices[id] = values));
   const [flt, setFlt] = useState<Filter>("all");
-  const cards = useMemo(() => actCards(c, sheet, ACTS).filter((k) => !k.key.startsWith("base:")), [c, sheet]);
+  const cards = useMemo(() => actCards(c, sheet, actsFor(c)).filter((k) => !k.key.startsWith("base:")), [c, sheet]);
   const byKey = useMemo(() => {
     const m = new Map<string, ActCard[]>();
     for (const k of cards) m.set(k.key, [...(m.get(k.key) ?? []), k]);
@@ -122,7 +123,7 @@ export function FeaturesTab({ c, sheet }: { c: Character; sheet: Sheet }) {
                   after={
                     <>
                       {!f.tr && <UntranslatedBadge tr={false} />}
-                      {picked.length > 0 && <span className="faint" style={{ maxWidth: 90, textAlign: "right" }}>{picked.map((p) => choiceName(p)).join(", ")}</span>}
+                      {picked.length > 0 && <span className="faint" style={{ maxWidth: 90, textAlign: "right" }}>{picked.map((p) => catalogChoiceName(catalog, p)).join(", ")}</span>}
                       {need > 0 && <span className="pill warn">выбрать</span>}
                     </>
                   }
@@ -261,6 +262,7 @@ function FilterBar({ cards, flt, setFlt }: { cards: ActCard[]; flt: Filter; setF
 
 /** Tasha's optional class features: off by default, the player (and the DM) decides */
 function OptionalFeatures({ classId, c }: { classId: string; c: Character }) {
+  const catalog = catalogFor(c);
   const update = useStore((s) => s.update);
   const [info, setInfo] = useState<Feature | null>(null);
   const list = Object.values(catalog.features).filter((f) => optionalFeature(f) && f.class === classId).sort((a, b) => a.level - b.level);
@@ -309,6 +311,7 @@ export function missingFeature(f: Feature, c: Character) {
 
 /** Pickers for every choice an effect owner asks for (skills, tools, languages, abilities, feats) */
 export function EffectChoices({ owner, c, sheet, onEdit }: { owner: EffectOwner; c: Character; sheet: Sheet; onEdit?: EditCharacter }) {
+  const catalog = catalogFor(c);
   const update = useStore((s) => s.update);
   const edit: EditCharacter = onEdit ?? ((change) => update(c.id, change));
   if (owner.id === "scout-survivalist") return <p className="tip">Компетентность в Природе и Выживании учтена автоматически.</p>;
@@ -385,6 +388,7 @@ export function EffectChoices({ owner, c, sheet, onEdit }: { owner: EffectOwner;
 }
 
 function FeatureSheet({ f, classId, c, sheet, cards, onClose }: { f: Feature; classId: string; c: Character; sheet: Sheet; cards: ActCard[]; onClose: () => void }) {
+  const catalog = catalogFor(c);
   const update = useStore((s) => s.update);
   return (
     <Modal open onClose={onClose} title={<>{f.name} <UntranslatedBadge tr={f.tr} /></>}>
@@ -398,6 +402,7 @@ function FeatureSheet({ f, classId, c, sheet, cards, onClose }: { f: Feature; cl
 }
 
 function TraitSheet({ id, c, sheet, cards, onClose, setChoice }: { id: string; c: Character; sheet: Sheet; cards: ActCard[]; onClose: () => void; setChoice: (id: string, v: string[]) => void }) {
+  const catalog = catalogFor(c);
   const t = catalog.traits[id];
   const picked = c.choices[id] ?? [];
   const options = t.options?.map((o) => ({ id: o, name: catalog.traits[o]?.name ?? o })) ?? t.spellOptions?.map((o) => ({ id: o, name: catalog.spells[o]?.name ?? o })) ?? [];

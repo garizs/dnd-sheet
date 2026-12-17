@@ -96,7 +96,7 @@ export interface TableBridge {
   focusInitiative?: () => void;
   /** Overlay confirmed resources without changing the saved character. */
   project?: (local: Character) => Character;
-  Turn?: ComponentType<TableCombatProps>;
+  Turn?: ComponentType<TableCombatProps & { interactionOnly?: boolean }>;
   /** Replaces local spending. Keep mounted while disconnected to avoid offline spending. */
   Spell?: ComponentType<TableSpellProps>;
 }

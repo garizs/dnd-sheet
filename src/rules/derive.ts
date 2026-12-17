@@ -11,7 +11,7 @@ import { ABILITIES, type Ability, type CharClass, type Equipment, type Feat, typ
 import { CHOICE_KINDS, choiceKey, countAt, dieAt, evalExpr, type Effect, type EffectOwner, type Expr } from "./effects";
 import { ITEM_BASE_WEAPON, ITEM_EFFECTS, type ItemMod } from "./itemEffects";
 import { add, dice, flat, formatDice, parseDice, type DiceExpr } from "./dice";
-import { ACTS } from "../data/acts";
+import { actsFor, catalogFor } from "../data/personal";
 import { usesResourceId } from "./acts";
 
 export interface Part {
@@ -79,6 +79,9 @@ export interface AttackInfo {
   damageType: string | null;
   extra: { dice: string; type: string; when: string }[];
   range: string;
+  reach?: number;
+  ranged?: { normal: number; long?: number };
+  magical?: boolean;
   props: string[];
   ability: Ability;
   proficient: boolean;
@@ -191,8 +194,9 @@ export function inventoryName(it: InvItem, cat: Catalog = defaultCatalog): strin
   return itemName(it, it.baseId ? cat.equipment[it.baseId] ?? null : null, it.magicId ? cat.magicItems[it.magicId] ?? null : null);
 }
 
-export function derive(c: Character, cat: Catalog = defaultCatalog): Sheet {
+export function derive(c: Character, cat: Catalog = catalogFor(c)): Sheet {
   const warnings: Warning[] = [];
+  const acts = actsFor(c);
   const level = Math.max(1, totalLevel(c));
   const race = cat.races[c.raceId] ?? null;
   const subrace = c.subraceId ? cat.subraces[c.subraceId] ?? null : null;
@@ -852,7 +856,7 @@ export function derive(c: Character, cat: Catalog = defaultCatalog): Sheet {
   }
   const actVarsBase = (classId?: string) => ({ ...actVarsCommon, clevel: classId ? classLevel(classId) : level });
   for (const ow of actOwners) {
-    const d = ACTS[ow.key];
+    const d = acts[ow.key];
     (d ? (Array.isArray(d) ? d : [d]) : []).forEach((def, i) => {
       if (!def.uses) return;
       const id = usesResourceId(ow.key, i);
@@ -988,7 +992,12 @@ export function derive(c: Character, cat: Catalog = defaultCatalog): Sheet {
     if (has("fighting-style-great-weapon-fighting") || has("fighter-fighting-style-great-weapon-fighting")) {
       if (wd.props.includes("two-handed") || twoHands) notes.push("Сражение большим оружием: перебросьте 1 и 2 на кубах урона.");
     }
-    const range = wd.range === "ranged" ? `${wd.normal}/${wd.long} фт` : wd.thrown ? `5 фт, метание ${wd.thrown.normal}/${wd.thrown.long} фт` : wd.props.includes("reach") ? "10 фт" : "5 фт";
+    // PHB 2014 pp. 146–149, 195. Keep machine-readable distances alongside
+    // the label, including both reach and throwing range where applicable.
+    const reach = wd.range === "melee" ? (wd.props.includes("reach") ? 10 : 5) : undefined;
+    const ranged = wd.range === "ranged" ? { normal: wd.normal, ...(wd.long ? { long: wd.long } : {}) } : wd.thrown ?? undefined;
+    const rangedLabel = ranged ? [ranged.normal, ranged.long].filter(Boolean).join("/") + " фт" : "";
+    const range = reach ? `${reach} фт${ranged ? ", метание " + rangedLabel : ""}` : rangedLabel;
     attacks.push({
       uid: x.item.uid,
       name: itemName(x.item, x.base, x.magic),
@@ -998,6 +1007,9 @@ export function derive(c: Character, cat: Catalog = defaultCatalog): Sheet {
       damageType: x.magic?.id === "sun-blade" ? "radiant" : wd.type,
       extra,
       range,
+      reach,
+      ranged,
+      magical: Boolean(magicOn),
       props: wd.props.map((p) => cat.ref.weaponProps[p]?.name ?? p),
       ability,
       proficient,
@@ -1027,6 +1039,8 @@ export function derive(c: Character, cat: Catalog = defaultCatalog): Sheet {
       damageType: "bludgeoning",
       extra: [],
       range: "5 фт",
+      reach: 5,
+      magical: has("ki-empowered-strikes"), // PHB 2014 p. 79
       props: [],
       ability,
       proficient: true,

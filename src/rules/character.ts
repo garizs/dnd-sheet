@@ -63,6 +63,8 @@ export interface Character {
   id: string;
   /** Present only on an imported game copy. This correlation ID never grants a seat. */
   transferId?: string;
+  /** Private, data-only definitions used by this character in the table build. */
+  supplement?: import("./supplement").HeroSupplement;
   name: string;
   player: string;
   createdAt: number;

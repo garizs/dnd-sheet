@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { catalog, conditionById } from "../data/catalog";
+import { conditionById } from "../data/catalog";
+import { catalogFor } from "../data/personal";
 import type { Character, InvItem } from "../rules/character";
 import { derive, inventoryName } from "../rules/derive";
 import { saveTransfer, useStore } from "../state/store";
@@ -98,9 +99,6 @@ function hpText(v: Values) {
     : "");
 }
 const yes = (v: boolean) => v ? "Да" : "Нет";
-const focus = (v: Values["concentration"]) => v
-  ? (catalog.spells[v.id]?.name ?? "Неизвестное заклинание") + " · " + v.slot
-  : "Нет";
 const currency = { gp: "Золотые", sp: "Серебряные", cp: "Медные", pp: "Платиновые", ep: "Электрумовые" };
 function itemText(item?: InvItem) {
   if (!item) return "Нет";
@@ -113,6 +111,9 @@ function itemText(item?: InvItem) {
 // the player explicitly chooses a different table value for the very same field.
 function differences(c: Character, base: Values, remote: Values): Change[] {
   const changes: Change[] = [];
+  const focus = (v: Values["concentration"]) => v
+    ? (catalogFor(c).spells[v.id]?.name ?? "Неизвестное заклинание") + " · " + v.slot
+    : "Нет";
   const home = baseline(c);
   const target = project(c, remote);
   const sheet = derive(target);

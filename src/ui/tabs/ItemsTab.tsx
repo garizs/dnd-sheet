@@ -4,7 +4,7 @@ import { useState } from "react";
 import { newId, type Character, type InvItem } from "../../rules/character";
 import { inventoryName, type Sheet } from "../../rules/derive";
 import type { Equipment, MagicItem } from "../../rules/types";
-import { catalog } from "../../data/catalog";
+import { catalogFor } from "../../data/personal";
 import { ITEM_EFFECTS } from "../../rules/itemEffects";
 import { useStore } from "../../state/store";
 import { useTable } from "../../table/bridge";
@@ -47,7 +47,8 @@ function CoinInput({ c, coin, connected }: { c: Character; coin: typeof COIN[num
     }} />;
 }
 
-export function ItemsTab({ c, sheet }: { c: Character; sheet: Sheet }) {
+export function ItemsTab({ c, sheet, battle }: { c: Character; sheet: Sheet; battle?: boolean }) {
+  const catalog = catalogFor(c);
   const table = useTable();
   const connected = !!table?.project;
   const update = useStore((s) => s.update);
@@ -78,7 +79,8 @@ export function ItemsTab({ c, sheet }: { c: Character; sheet: Sheet }) {
         {isEquippable(base, magic) && (
           <input type="checkbox" title="Надето / в руках" disabled={table?.fighting} checked={item.equipped} onChange={(e) => setItem(item.uid, (i) => (i.equipped = e.target.checked))} />
         )}
-        <span className="grow" onClick={() => setInfo(item)} style={{ cursor: "pointer" }}>
+        <span className="grow" role="button" tabIndex={0} onClick={() => setInfo(item)} style={{ cursor: "pointer" }}
+          onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setInfo(item); } }}>
           {name} {item.qty > 1 && <span className="faint">×{item.qty}</span>}
           <div className="faint">
             {base?.weapon && <>{base.weapon.dice?.replace("d", "к")} {base.weapon.type && <DamageType type={base.weapon.type} />}</>}
@@ -101,6 +103,14 @@ export function ItemsTab({ c, sheet }: { c: Character; sheet: Sheet }) {
       </div>
     );
   };
+
+  if (battle) return <>
+    <div className="card">
+      <div className="list">{[...equipped, ...rest].map(row)}</div>
+      <div className="faint">{sheet.items.length ? "Смена экипировки и настройки доступна после боя." : "В рюкзаке ничего нет."}</div>
+    </div>
+    {info && <ItemInfo c={c} uid={info.uid} onClose={() => setInfo(null)} />}
+  </>;
 
   return (
     <>
@@ -152,6 +162,7 @@ export function ItemsTab({ c, sheet }: { c: Character; sheet: Sheet }) {
 }
 
 function ItemInfo({ c, uid, onClose }: { c: Character; uid: string; onClose: () => void }) {
+  const catalog = catalogFor(c);
   const table = useTable();
   const update = useStore((s) => s.update);
   const item = c.inventory.find((i) => i.uid === uid);
@@ -238,6 +249,7 @@ function ItemInfo({ c, uid, onClose }: { c: Character; uid: string; onClose: () 
 }
 
 function AddItem({ c, onClose }: { c: Character; onClose: () => void }) {
+  const catalog = catalogFor(c);
   const update = useStore((s) => s.update);
   const [tab, setTab] = useState<"gear" | "magic" | "custom">("gear");
   const [q, setQ] = useState("");

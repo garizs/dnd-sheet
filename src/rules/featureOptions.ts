@@ -1,9 +1,10 @@
 import { catalog, type Catalog } from "../data/catalog";
+import { catalogFor } from "../data/personal";
 import type { Character, ClassEntry } from "./character";
 import { countAt } from "./effects";
 import type { Feature, Spell } from "./types";
 
-export function subclassSpells(c: Character, e: ClassEntry, cat: Catalog = catalog) {
+export function subclassSpells(c: Character, e: ClassEntry, cat: Catalog = catalogFor(c)) {
   const sub = e.subclassId ? cat.subclasses[e.subclassId] : undefined;
   return (sub?.spells ?? []).filter((s) => s.level <= e.level && (!s.feature || c.choices["circle-of-the-land"]?.includes(s.feature)));
 }
@@ -32,6 +33,7 @@ const pactRequirements: Record<string, string[]> = {
   "pact-of-the-blade": ["eldritch-smite", "improved-pact-weapon"],
 };
 export function optionRestriction(c: Character, f: Feature, opt: Feature, level: number) {
+  const catalog = catalogFor(c);
   const min = availableAt(f, opt);
   if (min > level) return `С ${min} уровня класса`;
   const sameOption = (id: string) => id.replace(/^(fighter-|ranger-)?fighting-style-/, "style-");
@@ -100,7 +102,7 @@ export function grantedChoices(f: Feature): GrantedChoice[] {
 export function matchesGrant(g: GrantedChoice, spell: Spell) {
   return (!g.ritualOnly || spell.ritual) && spell.level >= g.min && spell.level <= g.max && (!g.list || spell.classes.includes(g.list)) && (!g.specific || g.specific.includes(spell.id));
 }
-export function pickedGrants(c: Character, g: GrantedChoice, cat: Catalog = catalog) {
+export function pickedGrants(c: Character, g: GrantedChoice, cat: Catalog = catalogFor(c)) {
   return [...new Set(c.choices[g.key] ?? [])].filter((id) => cat.spells[id] && matchesGrant(g, cat.spells[id]) &&
     (!g.book || c.spells.some((s) => s.classId === "wizard" && s.id === id))).slice(0, g.count);
 }

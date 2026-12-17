@@ -5,6 +5,7 @@
 import type { Character } from "./character";
 import type { Sheet } from "./derive";
 import { catalog as defaultCatalog, type Catalog } from "../data/catalog";
+import { catalogFor } from "../data/personal";
 
 export interface StaleChoice {
   key: string;
@@ -15,7 +16,7 @@ export interface StaleChoice {
 const ownerOf = (key: string) => key.replace(/#\d+$/, "");
 
 /** Choice keys whose owner exists in the catalog but is not active on this character. Unknown owners are kept. */
-export function staleChoices(c: Character, sheet: Sheet, cat: Catalog = defaultCatalog): StaleChoice[] {
+export function staleChoices(c: Character, sheet: Sheet, cat: Catalog = catalogFor(c)): StaleChoice[] {
   const features = new Set(sheet.features.map((f) => f.feature.id));
   const traits = new Set(sheet.traits.map((t) => t.id));
   const feats = new Set(sheet.feats.map((f) => f.id));

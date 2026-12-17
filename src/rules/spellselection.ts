@@ -1,4 +1,5 @@
 import { catalog } from "../data/catalog";
+import { catalogFor } from "../data/personal";
 import type { Character } from "./character";
 import type { SpellcastingInfo } from "./derive";
 import type { Spell } from "./types";
@@ -10,8 +11,12 @@ export const preparesFromList = (classId: string) => ["cleric", "druid", "paladi
 const grantsByFeature = Object.values(catalog.features).map((f) => ({ f, grants: grantedChoices(f).filter((g) => !g.book) })).filter((item) => item.grants.length);
 
 export function classGrantedSpellIds(c: Character, classId: string): Set<string> {
+  const grantsHere = c.supplement
+    ? grantsByFeature.concat(Object.values(c.supplement.features).filter(f => !Object.hasOwn(catalog.features, f.id))
+      .map(f => ({ f, grants: grantedChoices(f).filter(g => !g.book) })).filter(row => row.grants.length))
+    : grantsByFeature;
   const e = c.classes.find((x) => x.classId === classId);
-  const ids = new Set(grantsByFeature.filter(({ f }) => e && f.class === classId && f.level <= e.level &&
+  const ids = new Set(grantsHere.filter(({ f }) => e && f.class === classId && f.level <= e.level &&
     (!f.subclass || f.subclass === e.subclassId) && (!f.parent || c.choices[f.parent]?.includes(f.id)))
     .flatMap(({ grants }) => grants.flatMap((g) => pickedGrants(c, g))));
   if (classId === "warlock" && e && e.level >= 3 && c.choices["pact-boon"]?.includes("pact-of-the-chain")) ids.add("find-familiar");
@@ -20,6 +25,7 @@ export function classGrantedSpellIds(c: Character, classId: string): Set<string>
 
 /** Subclass lists use class level, never total character level. Patron spells are choices. */
 export function subclassSpellAccess(c: Character, classId: string) {
+  const catalog = catalogFor(c);
   const entry = c.classes.find((e) => e.classId === classId);
   const sub = entry?.subclassId ? catalog.subclasses[entry.subclassId] : undefined;
   const ids = new Set((entry ? subclassSpells(c, entry) : []).map((s) => s.spell));
@@ -29,6 +35,7 @@ export function subclassSpellAccess(c: Character, classId: string) {
 // Artificers can exchange one cantrip per level. Other classes need an optional
 // Tasha's versatility feature and a class level granting an ability improvement.
 export function canReplaceCantrip(c: Character, id: string) {
+  const catalog = catalogFor(c);
   if (id === "artificer") return true;
   const entry = c.classes.find((e) => e.classId === id);
   return !!entry && catalog.classes[id].levels[entry.level - 1]?.features.some((key) => key.includes("ability-score-improvement")) &&
@@ -42,6 +49,7 @@ export function selectableSpell(s: Spell, c: Character, caster: SpellcastingInfo
 }
 
 function chosen(c: Character, caster: SpellcastingInfo) {
+  const catalog = catalogFor(c);
   const always = subclassSpellAccess(c, caster.classId).always;
   const granted = classGrantedSpellIds(c, caster.classId);
   return c.spells.filter((s, i, all) => s.classId === caster.classId && !s.always && !always.has(s.id) && !granted.has(s.id) && catalog.spells[s.id] && all.findIndex((x) => x.id === s.id && x.classId === s.classId) === i);
@@ -59,6 +67,7 @@ export interface SpellSelectionStatus {
 /** Creation/level-up readiness: preparation is optional; known spells and cantrips must be filled.
  * An established wizard may copy more spells; only free level-up additions have a limit. */
 export function spellSelectionStatus(c: Character, caster: SpellcastingInfo, before?: Character): SpellSelectionStatus {
+  const catalog = catalogFor(c);
   const mine = chosen(c, caster);
   const spells = mine.filter((s) => catalog.spells[s.id].level > 0);
   const cantrips = { count: mine.length - spells.length, limit: caster.cantrips };
@@ -101,6 +110,7 @@ export function spellSelectionStatus(c: Character, caster: SpellcastingInfo, bef
 
 /** Returns a reason instead of mutating a character. Removal always permits undoing a new choice. */
 export function spellSelectionBlocked(c: Character, caster: SpellcastingInfo, s: Spell, before?: Character, prepare = false): string | null {
+  const catalog = catalogFor(c);
   const access = subclassSpellAccess(c, caster.classId);
   if (access.always.has(s.id)) return "Всегда подготовлено; не занимает место в дневной подготовке.";
   if (classGrantedSpellIds(c, caster.classId).has(s.id)) return "Уже предоставлено умением класса. Измените выбор в этом умении.";

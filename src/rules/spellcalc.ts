@@ -37,6 +37,8 @@ export interface SpellResult {
   attack: Calc | null;
   save: { ability: Ability; dc: Calc; success: "half" | "none" | "other" } | null;
   effects: SpellEffect[];
+  /** Actor-specific modifiers needing adjudication beyond the base spell. */
+  manual?: boolean;
   notes: string[];
   /** manual rule used instead of / on top of the data */
   cite: string | null;
@@ -195,6 +197,7 @@ export function computeSpell(
   }
 
   // ---- feature modifiers ----
+  const baseExpressions = effects.map((effect) => effect.expr);
   if (spell.id === "eldritch-blast" && has("eldritch-invocation-agonizing-blast")) {
     // "When you cast eldritch blast, add your Charisma modifier to the damage it deals on a hit."
     for (const e of effects) {
@@ -264,6 +267,9 @@ export function computeSpell(
     }
   }
 
+  // Modifier rules above replace expressions, or add a ruling to notes.
+  // Generic critical/concentration hints below do not change the spell.
+  const manual = notes.length > 0 || effects.some((effect, i) => effect.expr !== baseExpressions[i]);
   if (spell.attack === "melee" || spell.attack === "ranged") {
     if (sheet.critFrom < 20) notes.push(`Критическое попадание на ${sheet.critFrom}–20 относится только к атакам оружием.`);
   }
@@ -278,6 +284,7 @@ export function computeSpell(
     attack,
     save,
     effects,
+    ...(manual ? { manual } : {}),
     notes,
     cite: override?.cite ?? null,
   };
