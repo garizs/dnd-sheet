@@ -205,7 +205,9 @@ export function computeSpell(
       e.parts.push(`${sheet.mods.cha >= 0 ? "+" : "−"}${Math.abs(sheet.mods.cha)} (Мучительный взрыв, ХАР)`);
     }
   }
-  if (spell.id === "eldritch-blast" && has("eldritch-invocation-repelling-blast")) notes.push("Отталкивающий взрыв: при попадании цель отталкивается на 10 футов.");
+  if (spell.id === "eldritch-blast" && has("eldritch-invocation-repelling-blast")) {
+    notes.push("Отталкивающий взрыв: при попадании можете оттолкнуть цель от себя на расстояние до 10 футов по прямой.");
+  }
 
   const firstDamage = effects.find((e) => e.kind === "damage");
   if (firstDamage && classId === "wizard" && spell.school === "evocation" && has("empowered-evocation")) {
@@ -214,7 +216,9 @@ export function computeSpell(
     firstDamage.parts.push(`+${sheet.mods.int} (Усиленное воплощение, ИНТ)`);
     if (firstDamage.count > 1) notes.push("Усиленное воплощение добавляется к одному броску урона, не к каждому лучу.");
   }
-  if (has("potent-cantrip") && spell.level === 0 && spell.save) notes.push("Мощный заговор: при успешном спасброске цель получает половину урона.");
+  if (has("potent-cantrip") && spell.level === 0 && spell.save) {
+    notes.push("Мощный заговор: при успешном спасброске цель получает половину урона заговора и избегает его дополнительных эффектов.");
+  }
   if (has("elemental-affinity") && classId === "sorcerer") {
     const t = ancestryDamageType(c.choices["dragon-ancestor"] ?? []);
     const target = effects.find((e) => e.kind === "damage" && e.type === t);
