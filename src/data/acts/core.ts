@@ -79,7 +79,7 @@ export const CORE: ActMap = {
   ],
   "perfect-self": { economy: "passive", summary: "Если при броске инициативы у вас нет ци, вы получаете 4 ци." },
   // TCE monk options
-  "dedicated-weapon": { economy: "passive", summary: "После короткого или продолжительного отдыха выбранное простое или воинское оружие, которым вы владеете (не тяжёлое и не особое), считается оружием монаха." },
+  "dedicated-weapon": { economy: "passive", summary: "После короткого или продолжительного отдыха коснитесь простого или воинского оружия, которым владеете (не тяжёлого и не особого). Оно считается оружием монаха до следующего применения умения." },
   "ki-fueled-attack": {
     economy: "bonus",
     when: "вы потратили ци действием на этом ходу",
@@ -162,7 +162,7 @@ export const CORE: ActMap = {
   "fighter-fighting-style-great-weapon-fighting": { economy: "passive", summary: "Двуручное или универсальное оружие двумя руками: 1 или 2 на кости урона можно перебросить один раз." },
   "fighter-fighting-style-protection": { economy: "reaction", when: "видимое вами существо атакует не вас, а цель в пределах 5 фт от вас", summary: "Помеха на этот бросок атаки. Нужен щит в руке." },
   "fighter-fighting-style-two-weapon-fighting": { economy: "passive", summary: "Атака второй рукой добавляет модификатор характеристики к урону." },
-  "fighter-fighting-style-blind-fighting": { economy: "passive", stats: [{ label: "слепое зрение", value: "10 фт" }], summary: "Вы видите всё в пределах 10 фт, даже невидимое и в темноте, если оно не скрыто полностью." },
+  "fighter-fighting-style-blind-fighting": { economy: "passive", stats: [{ label: "слепое зрение", value: "10 фт" }], summary: "В пределах 10 фт видите всё вне полного укрытия, даже в темноте и будучи ослеплённым. Невидимое существо видите, если оно от вас не спряталось." },
   "fighter-fighting-style-interception": {
     economy: "reaction",
     when: "видимое вами существо попало по цели, кроме вас, в пределах 5 фт от вас",
@@ -170,9 +170,9 @@ export const CORE: ActMap = {
     stats: [{ label: "снижение", value: "1к10 + {prof}" }],
     summary: "Уменьшаете урон этой цели (не ниже 0). Нужен щит, простое или воинское оружие.",
   },
-  "fighter-fighting-style-superior-technique": { economy: "passive", stats: [{ label: "кость", value: "к6" }], summary: "Вы знаете один приём мастера боевых искусств и получаете одну кость превосходства к6 (восстанавливается после отдыха)." },
+  "fighter-fighting-style-superior-technique": { economy: "passive", stats: [{ label: "кость", value: "к6" }], summary: "Вы изучаете один приём мастера боевых искусств и получаете дополнительную кость превосходства к6. Сл приёма равна 8 + бонус мастерства + модификатор Силы или Ловкости на ваш выбор. Кость восстанавливается после короткого или продолжительного отдыха." },
   "fighter-fighting-style-thrown-weapon-fighting": { economy: "passive", stats: [{ label: "урон", value: "+2" }], summary: "Оружие с метательным свойством достаётся частью атаки, +2 к урону дальнобойной атакой им." },
-  "fighter-fighting-style-unarmed-fighting": { economy: "passive", stats: [{ label: "удар", value: "1к6 + {mod.str}" }, { label: "схватка", value: "1к4" }], summary: "Безоружный удар — 1к6 (1к8, если обе руки свободны). В начале хода схваченное вами существо получает 1к4 дробящего урона." },
+  "fighter-fighting-style-unarmed-fighting": { economy: "passive", stats: [{ label: "удар", value: "1к6 + {mod.str}" }, { label: "урон при захвате", value: "1к4" }], summary: "Безоружный удар наносит 1к6 + модификатор Силы дробящего урона. Используйте к8 вместо к6, если в руках нет ни оружия, ни щита. В начале своего хода можете нанести схваченному вами существу 1к4 дробящего урона." },
   "second-wind": {
     economy: "bonus",
     cost: { res: "second-wind" },
