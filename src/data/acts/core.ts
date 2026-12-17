@@ -83,7 +83,7 @@ export const CORE: ActMap = {
   "ki-fueled-attack": {
     economy: "bonus",
     when: "вы потратили ци действием на этом ходу",
-    stats: [{ label: "атака", value: "+{prof + max(mod.str, mod.dex)}" }, { label: "урон", value: UNARMED }],
+    stats: [{ label: "безоружная атака", value: "+{prof + max(mod.str, mod.dex)}" }, { label: "безоружный урон", value: UNARMED }],
     attacks: 1,
     summary: "Одна атака безоружным ударом или оружием монаха до конца хода.",
   },
