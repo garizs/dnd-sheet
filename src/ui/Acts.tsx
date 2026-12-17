@@ -33,7 +33,14 @@ export function costText(card: ActCard): string | null {
   if (!k) return null;
   if ("slot" in k) return k.label;
   if (k.unlimited) return `${k.label} · ∞`;
-  return `${k.label} · ${k.left}/${k.max}`;
+  return `${paymentLabel(k)} · ${k.left}/${k.max}`;
+}
+
+// The card can describe a range of costs. The button submits one fixed
+// amount, both to the table and to an offline hero.
+function paymentLabel(k: Extract<ActCard["cost"], { res: string }>): string {
+  if (!/^(?:\d+(?:–|\+)|ед\. =|единицы чародейства|хиты из запаса)/u.test(k.label)) return k.label;
+  return `${k.label} · кнопка спишет ${k.n}, остальное вручную`;
 }
 
 /** how many slots of at least `level` are left (spell slots and pact slots) */
@@ -64,7 +71,7 @@ export function blocked(card: ActCard, c: Character, sheet: Sheet): string | nul
   if (spent) return spent;
   const k = card.cost;
   if (!k) return null;
-  if (tableActs() && card.key === "eldritch-smite" && (!sheet.pact || c.pactUsed >= sheet.pact.count)) return "нет ячеек колдуна";
+  if (card.key === "eldritch-smite" && (!sheet.pact || c.pactUsed >= sheet.pact.count)) return "нет ячеек колдуна";
   if ("slot" in k) return slotsFrom(c, sheet, k.slot) > 0 ? null : `нет ячеек ${k.slot}+ уровня`;
   if (k.unlimited) return null;
   if (k.max <= 0) return "нет ресурса";
@@ -104,7 +111,8 @@ export function spendCost(x: Character, sheet: Sheet, card: ActCard): string | n
   const k = card.cost;
   if (!k) return null;
   if ("slot" in k) {
-    for (let i = k.slot - 1; i < 9; i++) {
+    // XGE p. 56. Eldritch Smite specifically spends a warlock slot.
+    for (let i = k.slot - 1; card.key !== "eldritch-smite" && i < 9; i++) {
       if ((sheet.slots[i] ?? 0) - (x.slotsUsed[i] ?? 0) > 0) {
         x.slotsUsed[i] = (x.slotsUsed[i] ?? 0) + 1;
         return `ячейка ${i + 1} уровня`;
@@ -118,7 +126,7 @@ export function spendCost(x: Character, sheet: Sheet, card: ActCard): string | n
   }
   if (k.unlimited || !k.n) return k.label;
   x.used[k.res] = Math.min(k.max, (x.used[k.res] ?? 0) + k.n);
-  return k.label.replace(/ · .*$/, "");
+  return paymentLabel(k) === k.label ? k.label.replace(/ · .*$/, "") : `${k.n} из запаса (${k.label})`;
 }
 
 /** "Использовать": cost + economy + dice, with "Отменить" in a notice */

@@ -398,6 +398,13 @@ export function combatAttacks(c: Character, sheet: Sheet, cards: ActCard[], setS
       useStore.getState().notify({ text: "Выбранная ячейка уже потрачена. Выберите доступную." });
       return;
     }
+    // Both smites can be selected after one hit. Reserve two pact slots
+    // before changing anything if the player chose pact magic for both.
+    if (smiting && slot?.source === "pact" && chosen.some((k) => k.key === "eldritch-smite")
+      && (sheet.pact?.count ?? 0) - current.pactUsed < 2) {
+      useStore.getState().notify({ text: "Для двух кар нужны две ячейки. Выберите другую ячейку или одну кару." });
+      return;
+    }
     const resolved = chosen.map((k) => {
       if (k.key !== "divine-smite" || !slot || !k.dice) return k;
       const expr = divineSmiteDice(slot.level, undead);
