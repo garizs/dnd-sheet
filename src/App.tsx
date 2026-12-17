@@ -182,7 +182,7 @@ function CharacterList({ onPick }: { onPick: (sessionId: string | null) => void 
         <div className="faint" style={{ textAlign: "center", fontSize: 11 }}>
           Включает материалы System Reference Document 5.1 («SRD 5.1») от Wizards of the Coast LLC, доступного по лицензии Creative Commons Attribution 4.0
           (creativecommons.org/licenses/by/4.0). Данные SRD — проект 5e-bits/5e-database (MIT).
-          В описаниях доспехов и вместимости контейнеров использован{" "}
+          В описаниях доспехов, вместимости контейнеров и отдельных магических предметов использован{" "}
           <a href="https://github.com/OmnisGM-App/OmnisGM-Rules/tree/269e35d671f9aff0f45aeaab74fbd9fd904bc62d/src/dnd/srd-5.1/ru" target="_blank" rel="noreferrer">
             перевод SRD 5.1 © 2026 Petr Radilov (OmnisGM)
           </a>, CC BY 4.0. Текст сверен с оригиналом и адаптирован.
