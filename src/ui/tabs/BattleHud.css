@@ -183,13 +183,15 @@
 .combat-battle:not([data-panel]) :is(.combat-body, .combat-panel) { display: contents; }
 .combat-battle .combat-panel {
   color-scheme: dark;
+  /* The resource sheet opens directly from the dock, without a data-panel. */
+  color: var(--text);
   --bg: #101d28; --surface: #1b303c; --surface-2: #273d49;
   --text: #fff9ef; --text-2: #c7d9df; --text-3: #b2c9d1;
   --accent: #ffd994; --accent-text: #ffda99; --accent-bg: #473923; --border: #405667;
   --warn: #ffcb81; --warn-bg: #4d391d; --bad: #ffb4a4; --bad-bg: #48272b;
   --good: #94dfc5; --good-bg: #183c37;
 }
-.combat-battle[data-panel] { --hud-command: hidden; }
+.combat-battle:is([data-panel], :has(.combat-panel .overlay)) { --hud-command: hidden; }
 .combat-battle[data-panel] .combat-panel {
   position: absolute;
   top: auto;
@@ -200,7 +202,6 @@
   flex-direction: column;
   max-height: min(69dvh, 100% - var(--hud-top) - var(--hud-edge));
   background: var(--bg);
-  color: var(--text);
   box-shadow: 0 0 28px #030a10a8;
   border: var(--hud-line);
   border-radius: 16px;
@@ -255,7 +256,7 @@
   .combat-battle[data-panel] { --hud-lift: calc(min(88px, 10dvh - 10px) - 34dvh); }
 }
 .combat-battle[data-panel] .combat-board :is(.map-alerts, .session-heading),
-.combat-battle[data-panel] .battle-hud { visibility: hidden; }
+.combat-battle:is([data-panel], :has(.combat-panel .overlay)) .battle-hud { visibility: hidden; }
 .combat-battle .combat-panel:has(.overlay) { background: transparent; border-color: transparent; box-shadow: none; }
 .combat-battle .combat-panel:has(.overlay) .hud-panel-head,
 .combat-battle .combat-body:has(.overlay) { visibility: hidden; }
@@ -274,9 +275,12 @@
   border-bottom: 1px solid var(--border); flex-wrap: nowrap;
 }
 .combat-battle .combat-panel .sheet .grabber { display: none; }
-.combat-battle .combat-panel .sheet > .head button { flex: none; }
+.combat-battle .combat-panel .sheet > .head button { flex: none; min-width: 44px; min-height: 44px; }
 .combat-battle .combat-panel .sheet .grid2 { grid-template-columns: repeat(2,minmax(0,1fr)); }
 .combat-battle .combat-panel button.primary { color: #101d28; }
+.combat-battle .combat-panel button:disabled {
+  opacity: 1; color: var(--text-3); background: var(--surface-2); border-style: dashed;
+}
 .combat-battle .combat-panel input { accent-color: #ba7927; }
 .combat-battle .combat-panel summary { min-height: 44px; cursor: pointer; align-content: center; }
 .combat-battle .combat-panel .act-why { color: #ffba99; }
