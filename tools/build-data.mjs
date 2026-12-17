@@ -109,7 +109,8 @@ const noSingleArea = new Set([
   "forbiddance", "forcecage", "guardian-of-faith", "guards-and-wards",
   "meteor-swarm", "mirage-arcane", "prismatic-wall", "private-sanctum",
   "programmed-illusion", "silent-image", "storm-of-vengeance", "telekinesis", "teleport",
-  "wall-of-fire", "wall-of-ice", "wall-of-thorns", "wind-wall",
+  // PHB p. 288. This moving wall has variable height, width and thickness.
+  "tsunami", "wall-of-fire", "wall-of-ice", "wall-of-thorns", "wind-wall",
 ]);
 function spellArea(spell) {
   if (!spell.area_of_effect || noSingleArea.has(spell.index)) return null;
@@ -122,10 +123,13 @@ function spellArea(spell) {
     entangle: "квадрат на земле",
     grease: "квадрат на земле",
     earthquake: "круг на земле",
+    // XGE pp. 151, 159. Only creatures in the ground footprint are affected.
+    "earth-tremor": "круг на земле",
+    "investiture-of-stone": "круг на земле",
     "spike-growth": "круг на земле",
     "tiny-hut": "купол",
   };
-  return { type, size, name: footprint[spell.index] ?? AOE_RU[type] };
+  return { type, size, name: footprint[spell.index] ?? AOE_RU[type] ?? type };
 }
 
 const RARITY_RU = {
@@ -627,7 +631,7 @@ if (!srd && existsSync(BOOKS)) {
           id: s.id, name: s.name, en: s.en, level: s.level, school: s.school, cast: SPELL_CAST(s.cast), range: s.range, dur: s.dur,
           conc: Boolean(s.conc), ritual: Boolean(s.ritual), comp: s.comp, mat: s.mat ?? null, desc: s.desc, higher: s.higher ?? null,
           classes: s.classes ?? [], subclasses: s.subclasses ?? [], attack: s.attack ?? null, dmg: s.dmg ?? null, heal: s.heal ?? null,
-          save: s.save ?? null, aoe: s.aoe ? { ...s.aoe, name: AOE_RU[s.aoe.type] ?? s.aoe.type } : null, ...common(s),
+          save: s.save ?? null, aoe: spellArea({ index: s.id, area_of_effect: s.aoe }), ...common(s),
         }, rel);
       }
       for (const t of data.traits ?? []) {
