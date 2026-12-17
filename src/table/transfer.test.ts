@@ -62,6 +62,29 @@ async function device(initial: Character[] | string) {
 afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); });
 
 describe("the personal and game origins share only the selected hero", () => {
+  it("restores a new fighter on a blank phone when the EXE only ships the SRD background", async () => {
+    vi.doMock("../data/gen/backgrounds.json", () => ({ default: [catalog.backgrounds.acolyte] }));
+    try {
+      const table = await device([]);
+      const id = table.state().createCharacter();
+      table.state().update(id, hero => { hero.created = true; });
+      const hero = table.first();
+      const { heroProfile } = await import("./profile");
+      const profile = heroProfile(hero, undefined, true);
+      const admission = { characterId: id, exportedAt: hero.updatedAt, character: table.campaignCharacter(hero) };
+      const blank = await device([]);
+      const recovered = blank.campaignHero(admission, {
+        ...profile, self: "figure", turn: null, xp: 150, money: { ...profile.money!, gp: 35 },
+        token: { kind: "hero", id: "figure", health: profile.hp, slots: { levels: [] } },
+      });
+      expect(recovered).toMatchObject({ id, backgroundId: "acolyte", xp: 150, money: { gp: 35 } });
+      blank.installCampaignHero(recovered, admission.exportedAt);
+      expect((await device(blank.save())).first().backgroundId).toBe("acolyte");
+    } finally {
+      vi.doUnmock("../data/gen/backgrounds.json");
+    }
+  });
+
   it("restores a saved campaign sheet on a blank device without private data or stale counters", async () => {
     const home = await device([mage()]);
     const file = home.readGameFile(home.exportGameFile(home.first()));

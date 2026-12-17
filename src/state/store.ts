@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { catalog } from "../data/catalog";
 import { blankCharacter, newId, type Character } from "../rules/character";
 import type { RollMode } from "../rules/dice";
 import { normalizeCharacter, parseCharacterImport, readSavedState, writeSavedState, type QuarantinedSave, type SavedState } from "./saves";
@@ -193,7 +194,9 @@ export const useStore = create<State>()((set, get) => ({
     const c = blankCharacter();
     c.name = "Новый персонаж";
     c.created = false; // opens the step-by-step wizard
-    c.backgroundId = "soldier"; // the PHB Quick Build background for the default class (fighter)
+    // Keep the fighter's Quick Build when available. A table with only the
+    // SRD must also be able to restore its default hero on another device.
+    c.backgroundId = catalog.backgrounds.soldier?.id ?? catalog.backgrounds.acolyte?.id ?? null;
     set((s) => ({ chars: { ...s.chars, [c.id]: c }, currentId: c.id }));
     return c.id;
   },
