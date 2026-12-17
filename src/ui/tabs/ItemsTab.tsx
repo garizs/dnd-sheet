@@ -13,6 +13,10 @@ import { Counter, Hint, Sheet as Modal, RulesText, srcLabel, UntranslatedBadge }
 const COIN: { id: keyof Character["money"]; name: string }[] = [
   { id: "pp", name: "пм" }, { id: "gp", name: "зм" }, { id: "ep", name: "эм" }, { id: "sp", name: "см" }, { id: "cp", name: "мм" },
 ];
+function attunementLabel(item: MagicItem) {
+  return item.id === "hammer-of-thunderbolts" ? "настройка для особых свойств" : "требует настройки";
+}
+
 const RARITY_ORDER = ["Common", "Uncommon", "Rare", "Very Rare", "Legendary", "Artifact", "Varies"];
 const RARITY_RU: Record<string, string> = { Common: "Обычные", Uncommon: "Необычные", Rare: "Редкие", "Very Rare": "Очень редкие", Legendary: "Легендарные", Artifact: "Артефакты", Varies: "Разные" };
 
@@ -86,7 +90,7 @@ export function ItemsTab({ c, sheet, battle }: { c: Character; sheet: Sheet; bat
             {base?.weapon && <>{base.weapon.dice?.replace("d", "к")} {base.weapon.type && <DamageType type={base.weapon.type} />}</>}
             {base?.armor && (base.armor.cat === "shield" ? "Щит +2 КД" : `КД ${base.armor.base}${base.armor.dex ? (base.armor.max != null ? ` + ЛОВ (макс ${base.armor.max})` : " + ЛОВ") : ""}`)}
             {magic && ` ${magic.rarityName}`}
-            {magic?.attune && (item.attuned ? " · настроен" : " · требует настройки")}
+            {magic?.attune && (item.attuned ? " · настроен" : " · " + attunementLabel(magic))}
             {eff && " · бонусы учтены в листе"}
           </div>
         </span>
@@ -208,7 +212,7 @@ function ItemInfo({ c, uid, onClose }: { c: Character; uid: string; onClose: () 
         <>
           <div className="row" style={{ marginBottom: 6 }}>
             <span className="pill accent">{magic.rarityName}</span>
-            {magic.attune && <span className="pill">требует настройки</span>}
+            {magic.attune && <span className="pill">{attunementLabel(magic)}</span>}
             <UntranslatedBadge tr={magic.tr} />
           </div>
           <RulesText paras={magic.desc} />
@@ -345,7 +349,7 @@ function AddItem({ c, onClose }: { c: Character; onClose: () => void }) {
               <span className="grow">
                 {m.name} {ITEM_EFFECTS[m.id] && <span className="pill good">авторасчёт</span>}
                 {m.minLevel > level && <span className="pill warn">обычно с {m.minLevel} ур.</span>}
-                <div className="faint">{m.rarityName}{m.attune ? " · настройка" : ""}</div>
+                <div className="faint">{m.rarityName}{m.attune ? " · " + attunementLabel(m) : ""}</div>
               </span>
               <span className="faint">+</span>
             </div>

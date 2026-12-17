@@ -55,6 +55,9 @@ test("Изолированный экспорт SRD из локальных ма
   for (const name of categories) assert.ok(read(name).every((row) => row.source === "srd"));
   assert.deepEqual(read("guide"), { classes: {}, subclasses: {}, races: {}, backgrounds: {}, glossary: [] });
   assert.equal(read("spells").length, 319);
+  const magic = read("magicItems");
+  assert.equal(magic.find((i) => i.id === "hammer-of-thunderbolts").attune, true);
+  assert.equal(magic.find((i) => i.id === "weapon-1").attune, false);
   const life = read("subclasses").find((s) => s.id === "life");
   assert.equal(life.spellMode, "always");
   assert.deepEqual(life.spells.filter((s) => s.level === 7).map((s) => s.spell).sort(),

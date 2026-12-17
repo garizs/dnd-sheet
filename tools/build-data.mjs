@@ -516,7 +516,8 @@ const magicItems = en("Magic-Items").map((m) => {
     rarity: m.rarity.name,
     rarityName: RARITY_RU[m.rarity.name] ?? m.rarity.name,
     minLevel: RARITY_LEVEL[m.rarity.name] ?? 1,
-    attune: /requires attunement/i.test(head),
+    // SRD 5.1 p. 224. Giant's Bane requires attunement, the base +1 does not.
+    attune: /requires attunement/i.test(head) || m.index === "hammer-of-thunderbolts",
     variant: m.variant,
     variants: m.variants.map((v) => v.index),
     desc,
