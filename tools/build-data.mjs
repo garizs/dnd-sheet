@@ -381,6 +381,7 @@ const races = en("Races").map((r) => ({
   subraces: subracesEn.filter((s) => s.race.index === r.index).map((s) => s.index),
   age: text("misc", `race:${r.index}`, "age", r.age),
   alignment: text("misc", `race:${r.index}`, "alignment", r.alignment),
+  desc: text("misc", `race:${r.index}`, "desc", undefined),
   sizeDesc: text("misc", `race:${r.index}`, "size_description", r.size_description),
   languageDesc: text("misc", `race:${r.index}`, "language_desc", r.language_desc),
   tr: isTr("misc", `race:${r.index}`),

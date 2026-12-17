@@ -4,7 +4,10 @@
   "alignment": "Most dwarves are lawful, believing firmly in the benefits of a well-ordered society. They tend toward good as well, with a strong sense of fair play and a belief that everyone deserves to share in the benefits of a just order.",
   "age": "Dwarves mature at the same rate as humans, but they're considered young until they reach the age of 50. On average, they live about 350 years.",
   "size_description": "Dwarves stand between 4 and 5 feet tall and average about 150 pounds. Your size is Medium.",
-  "language_desc": "You can speak, read, and write Common and Dwarvish. Dwarvish is full of hard consonants and guttural sounds, and those characteristics spill over into whatever other language a dwarf might speak."
+  "language_desc": "You can speak, read, and write Common and Dwarvish. Dwarvish is full of hard consonants and guttural sounds, and those characteristics spill over into whatever other language a dwarf might speak.",
+  "desc": [
+   "Your base walking speed is 25 feet. Your speed is not reduced by wearing heavy armor."
+  ]
  },
  "race:elf": {
   "name": "Elf",
@@ -183,61 +186,71 @@
  "trait:draconic-ancestry-black": {
   "name": "Draconic Ancestry (Black)",
   "desc": [
-   "You have draconic ancestry. Choose one type of dragon from the Draconic Ancestry table. Your breath weapon and damage resistance are determined by the dragon type, as shown in the table."
+   "You have draconic ancestry. Choose one type of dragon from the Draconic Ancestry table. Your breath weapon and damage resistance are determined by the dragon type, as shown in the table.",
+   "Damage type: Acid. Breath weapon: 5 by 30 ft. line (Dexterity saving throw)."
   ]
  },
  "trait:draconic-ancestry-blue": {
   "name": "Draconic Ancestry (Blue)",
   "desc": [
-   "You have draconic ancestry. Choose one type of dragon from the Draconic Ancestry table. Your breath weapon and damage resistance are determined by the dragon type, as shown in the table."
+   "You have draconic ancestry. Choose one type of dragon from the Draconic Ancestry table. Your breath weapon and damage resistance are determined by the dragon type, as shown in the table.",
+   "Damage type: Lightning. Breath weapon: 5 by 30 ft. line (Dexterity saving throw)."
   ]
  },
  "trait:draconic-ancestry-brass": {
   "name": "Draconic Ancestry (Brass)",
   "desc": [
-   "You have draconic ancestry. Choose one type of dragon from the Draconic Ancestry table. Your breath weapon and damage resistance are determined by the dragon type, as shown in the table."
+   "You have draconic ancestry. Choose one type of dragon from the Draconic Ancestry table. Your breath weapon and damage resistance are determined by the dragon type, as shown in the table.",
+   "Damage type: Fire. Breath weapon: 5 by 30 ft. line (Dexterity saving throw)."
   ]
  },
  "trait:draconic-ancestry-bronze": {
   "name": "Draconic Ancestry (Bronze)",
   "desc": [
-   "You have draconic ancestry. Choose one type of dragon from the Draconic Ancestry table. Your breath weapon and damage resistance are determined by the dragon type, as shown in the table."
+   "You have draconic ancestry. Choose one type of dragon from the Draconic Ancestry table. Your breath weapon and damage resistance are determined by the dragon type, as shown in the table.",
+   "Damage type: Lightning. Breath weapon: 5 by 30 ft. line (Dexterity saving throw)."
   ]
  },
  "trait:draconic-ancestry-copper": {
   "name": "Draconic Ancestry (Copper)",
   "desc": [
-   "You have draconic ancestry. Choose one type of dragon from the Draconic Ancestry table. Your breath weapon and damage resistance are determined by the dragon type, as shown in the table."
+   "You have draconic ancestry. Choose one type of dragon from the Draconic Ancestry table. Your breath weapon and damage resistance are determined by the dragon type, as shown in the table.",
+   "Damage type: Acid. Breath weapon: 5 by 30 ft. line (Dexterity saving throw)."
   ]
  },
  "trait:draconic-ancestry-gold": {
   "name": "Draconic Ancestry (Gold)",
   "desc": [
-   "You have draconic ancestry. Choose one type of dragon from the Draconic Ancestry table. Your breath weapon and damage resistance are determined by the dragon type, as shown in the table."
+   "You have draconic ancestry. Choose one type of dragon from the Draconic Ancestry table. Your breath weapon and damage resistance are determined by the dragon type, as shown in the table.",
+   "Damage type: Fire. Breath weapon: 15 ft. cone (Dexterity saving throw)."
   ]
  },
  "trait:draconic-ancestry-green": {
   "name": "Draconic Ancestry (Green)",
   "desc": [
-   "You have draconic ancestry. Choose one type of dragon from the Draconic Ancestry table. Your breath weapon and damage resistance are determined by the dragon type, as shown in the table."
+   "You have draconic ancestry. Choose one type of dragon from the Draconic Ancestry table. Your breath weapon and damage resistance are determined by the dragon type, as shown in the table.",
+   "Damage type: Poison. Breath weapon: 15 ft. cone (Constitution saving throw)."
   ]
  },
  "trait:draconic-ancestry-red": {
   "name": "Draconic Ancestry (Red)",
   "desc": [
-   "You have draconic ancestry. Choose one type of dragon from the Draconic Ancestry table. Your breath weapon and damage resistance are determined by the dragon type, as shown in the table."
+   "You have draconic ancestry. Choose one type of dragon from the Draconic Ancestry table. Your breath weapon and damage resistance are determined by the dragon type, as shown in the table.",
+   "Damage type: Fire. Breath weapon: 15 ft. cone (Dexterity saving throw)."
   ]
  },
  "trait:draconic-ancestry-silver": {
   "name": "Draconic Ancestry (Silver)",
   "desc": [
-   "You have draconic ancestry. Choose one type of dragon from the Draconic Ancestry table. Your breath weapon and damage resistance are determined by the dragon type, as shown in the table."
+   "You have draconic ancestry. Choose one type of dragon from the Draconic Ancestry table. Your breath weapon and damage resistance are determined by the dragon type, as shown in the table.",
+   "Damage type: Cold. Breath weapon: 15 ft. cone (Constitution saving throw)."
   ]
  },
  "trait:draconic-ancestry-white": {
   "name": "Draconic Ancestry (White)",
   "desc": [
-   "You have draconic ancestry. Choose one type of dragon from the Draconic Ancestry table. Your breath weapon and damage resistance are determined by the dragon type, as shown in the table."
+   "You have draconic ancestry. Choose one type of dragon from the Draconic Ancestry table. Your breath weapon and damage resistance are determined by the dragon type, as shown in the table.",
+   "Damage type: Cold. Breath weapon: 15 ft. cone (Constitution saving throw)."
   ]
  },
  "trait:breath-weapon": {
