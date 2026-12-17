@@ -4743,7 +4743,12 @@ function GridLines({ cols, rows, color, opacity, thickness }) {
 		})
 	});
 }
-function Board({ view, images, selected, at, select, tokenMenu, target, getTargetState, dragHero, zoom, drop, dropMonster, plan, placement, fogPlacement, markPlacement, terrainPlacement, signals }) {
+function Board({ view: source, spellTokens, images, selected, at, select, tokenMenu, target, getTargetState, dragHero, zoom, drop, dropMonster, plan, placement, fogPlacement, markPlacement, terrainPlacement, signals }) {
+	const view = spellTokens ? {
+		...source,
+		tokens: spellTokens,
+		area: void 0
+	} : source;
 	const grid = view.grid ?? defaultGrid;
 	const { cols, rows } = grid;
 	const aiming = !!(placement || fogPlacement || markPlacement || terrainPlacement);
@@ -4964,7 +4969,7 @@ function Board({ view, images, selected, at, select, tokenMenu, target, getTarge
 			else target?.(dest);
 		},
 		children: [
-			view.art && view.grid ? /* @__PURE__ */ jsx(TileLayer, { view }) : view.map ? /* @__PURE__ */ jsx("img", {
+			source.art && source.grid ? /* @__PURE__ */ jsx(TileLayer, { view: source }) : view.map ? /* @__PURE__ */ jsx("img", {
 				src: images.get(view.map),
 				alt: ""
 			}) : view.blank ? null : /* @__PURE__ */ jsx(Landscape, {}),
@@ -6593,11 +6598,8 @@ function SpellMap({ view, images, disabled, aoe, range, value, onChange }) {
 			}),
 			/* @__PURE__ */ jsx("p", { children: aoe && !preset ? msg("Для этой области нет шаблона. Укажите цели вручную.") : hint }),
 			/* @__PURE__ */ jsx(MapBoard, {
-				view: {
-					...view,
-					tokens,
-					area: void 0
-				},
+				view,
+				spellTokens: tokens,
 				images,
 				me,
 				placement,
