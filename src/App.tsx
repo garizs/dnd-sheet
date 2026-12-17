@@ -1,5 +1,5 @@
 import { damageColor } from "./ui/DamageType";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useCurrent, useStore } from "./state/store";
 import { derive } from "./rules/derive";
 import { catalog } from "./data/catalog";
@@ -34,6 +34,14 @@ const TABS: { id: Tab; label: string; ic: Icon }[] = [
   { id: "lore", label: "Лор", ic: IconBook },
 ];
 
+const connectionTitles = {
+  connected: "За столом",
+  waiting: "Заявка у мастера",
+  offline: "Нет связи со столом",
+  paused: "Стол на паузе",
+  attention: "Проверьте подключение к столу",
+};
+
 export function classLine(c: Character) {
   return c.classes
     .map((e) => {
@@ -46,11 +54,11 @@ export function classLine(c: Character) {
 
 export default function App() {
   const c = useCurrent();
-  const [combatId, setCombatId] = useState<string | null>(null);
+  const [sessionId, setSessionId] = useState<string | null>(null);
   return (
     <div className="app">
       <StorageWarning />
-      {c ? <CharacterView key={c.id} local={c} initialTab={combatId === c.id ? "combat" : "main"} /> : <CharacterList onPick={setCombatId} />}
+      {c ? <CharacterView key={c.id} local={c} openTable={sessionId === c.id} /> : <CharacterList onPick={setSessionId} />}
       <RollToast />
       <NoticeToast />
     </div>
@@ -103,7 +111,7 @@ function NoticeToast() {
   );
 }
 
-function CharacterList({ onPick }: { onPick: (combatId: string | null) => void }) {
+function CharacterList({ onPick }: { onPick: (sessionId: string | null) => void }) {
   const table = useTable();
   const chars = useStore((s) => s.chars);
   const create = useStore((s) => s.createCharacter);
@@ -124,8 +132,8 @@ function CharacterList({ onPick }: { onPick: (combatId: string | null) => void }
           </div>
         )}
         {list.map((ch) => {
-          const pick = (combat = false) => {
-            onPick(combat ? ch.id : null);
+          const pick = (join = false) => {
+            onPick(join ? ch.id : null);
             select(ch.id);
           };
           const card = (
@@ -176,11 +184,12 @@ function CharacterList({ onPick }: { onPick: (combatId: string | null) => void }
   );
 }
 
-function CharacterView({ local, initialTab }: { local: Character; initialTab: Tab }) {
+function CharacterView({ local, openTable }: { local: Character; openTable: boolean }) {
   const table = useTable();
   const project = table?.project;
   const c = useMemo(() => project?.(local) ?? local, [project, local]);
-  const [tab, setTab] = useState<Tab>(initialTab);
+  const [tab, setTab] = useState<Tab>("main");
+  const [sessionOpen, setSessionOpen] = useState(openTable);
   const [levelUp, setLevelUp] = useState(false);
   const [menu, setMenu] = useState(false);
   const [edit, setEdit] = useState<false | true | "new">(false);
@@ -191,7 +200,48 @@ function CharacterView({ local, initialTab }: { local: Character; initialTab: Ta
   const modeLabel = mode === "normal" ? "к20 обычно" : mode === "advantage" ? "▲ Преимущество" : "▼ Помеха";
   const setMode = useStore((s) => s.setRollMode);
   const sheet = useMemo(() => derive(c), [c]);
-  const enter = () => tab === "combat" ? window.scrollTo(0, 0) : setTab("combat");
+  const enter = () => {
+    setSessionOpen(false);
+    if (tab === "combat") window.scrollTo(0, 0);
+    else setTab("combat");
+  };
+  const linked = !!project;
+  const fighting = !!table?.fighting;
+  const previous = useRef({ linked: false, fighting: false });
+  const returnTab = useRef<Tab | undefined>(undefined);
+  // Only react to session transitions. A turn update must never take the
+  // player away from an intentionally opened sheet or re-open a dismissed form.
+  useLayoutEffect(() => {
+    const before = previous.current;
+    const switching = fighting !== before.fighting;
+    function apply() {
+      previous.current = { linked, fighting };
+      if (before.linked && !linked) setSessionOpen(false);
+      if (switching && fighting) {
+        if (tab !== "combat") returnTab.current = tab;
+        enter();
+      } else if (switching) {
+        if (tab === "combat" && returnTab.current) setTab(returnTab.current);
+        returnTab.current = undefined;
+      } else if (linked && !before.linked && sessionOpen) {
+        enter();
+      }
+    }
+    // Don't unmount an unfinished spell, item or note editor when the GM
+    // changes combat state. Let its owner finish or cancel the dialog first.
+    const editing = () => !!document.querySelector('.overlay, dialog[open]:not(.sheet-session-dialog)');
+    if (!switching || sessionOpen || !editing()) {
+      apply();
+      return;
+    }
+    const observer = new MutationObserver(() => {
+      if (editing()) return;
+      observer.disconnect();
+      apply();
+    });
+    observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["open"] });
+    return () => observer.disconnect();
+  }, [linked, fighting, sessionOpen, tab]);
 
   useEffect(() => { window.scrollTo(0, 0); }, [tab, edit, c.id]);
   if (c.created === false && !edit)
@@ -210,9 +260,14 @@ function CharacterView({ local, initialTab }: { local: Character; initialTab: Ta
       <div className={table ? "topbar with-table" : "topbar"}>
         <button className="ghost small" onClick={() => select(null)} aria-label="К списку">‹</button>
         {table ? (
-          <button className="ghost small open-table" aria-label="Открыть стол" onClick={enter}>
+          <button className="ghost small open-table" aria-label="Открыть стол" aria-haspopup="dialog"
+            data-testid="sheet-open-session" title={table.status ? connectionTitles[table.status] : "Подключиться к столу"}
+            data-status={table.status} onClick={() => setSessionOpen(true)}>
             <Avatar c={c} size={24} />
             Стол
+            {table.status && <span className="table-status" role="status" aria-label={connectionTitles[table.status]}>
+              {table.status === "connected" ? "✓" : table.status === "waiting" ? "…" : table.status === "paused" ? "Ⅱ" : "!"}
+            </span>}
           </button>
         ) : <Avatar c={c} size={34} />}
         <div className="title">
@@ -253,6 +308,7 @@ function CharacterView({ local, initialTab }: { local: Character; initialTab: Ta
           ))}
         </div>
       </nav>
+      {sessionOpen && table?.Session && <table.Session c={c} sheet={sheet} close={() => setSessionOpen(false)} showMap={enter} />}
       {levelUp && <LevelUp c={local} before={c === local ? sheet : derive(local)} onClose={() => setLevelUp(false)} />}
       <CharacterMenu c={c} open={menu} onLevel={() => { setMenu(false); setLevelUp(true); }} onClose={() => setMenu(false)} onEdit={() => { setMenu(false); setEdit(true); }} />
       <DiceTray open={diceOpen} onClose={() => setDiceOpen(false)} />

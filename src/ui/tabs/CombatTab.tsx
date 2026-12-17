@@ -17,6 +17,7 @@ import { Counter, Hint, Sheet as Modal, RulesText, useExplain, usePress } from "
 import { rollCheck, rollDamage } from "../roll";
 import { availableSlots, concentrationDC, divineSmiteDice, finishRestEffects, isStable, resolveConcentrationSave, resolveDeathSave, setCondition, setRage, spendSlot, stabilize, takeDamage, type SlotChoice } from "../../rules/combat";
 import { undoChanges } from "../../rules/undo";
+import { CombatLayout, SlotBalances } from "./CombatLayout";
 import "./CombatTab.css";
 
 export function CombatTab({ c, sheet }: { c: Character; sheet: Sheet }) {
@@ -100,17 +101,21 @@ export function CombatTab({ c, sheet }: { c: Character; sheet: Sheet }) {
 
   const pct = max ? Math.max(0, Math.min(100, (cur / max) * 100)) : 0;
   const down = cur <= 0;
+  const fighting = !!table?.fighting;
+  const showSlots = fighting && (!!sheet.pact || sheet.slots.some((count) => count > 0));
+  const hasResources = showSlots || sheet.resources.length > 0;
+  const turnControls = table?.Turn ? <table.Turn c={c} sheet={sheet} /> : <TurnStrip c={c} turn={turn} perAction={sheet.attacksPerAction} />;
 
   return (
-    <>
-      {table && <table.Combat c={c} sheet={sheet} />}
-      <nav className="combat-shortcuts" aria-label="Быстрый доступ в бою">
-        <button className="small" onClick={() => document.getElementById("combat-attacks")?.scrollIntoView({ behavior: "smooth", block: "start" })}>Атаки</button>
-        <button className="small" onClick={() => document.querySelector("[data-eco='bonus'], [data-eco='action']")?.scrollIntoView({ behavior: "smooth", block: "start" })}>Умения</button>
-        {sheet.resources.length > 0 && <button className="small" onClick={() => setResourcesOpen(true)}>Ресурсы</button>}
-      </nav>
+    <CombatLayout
+      fighting={fighting} c={c} sheet={sheet} hp={cur}
+      board={table && <table.Combat c={c} sheet={sheet} />}
+      reactions={<ReactionPlate c={c} sheet={sheet} cards={cards} turn={turn} />}
+      onResources={hasResources ? () => setResourcesOpen(true) : undefined}
+    >
+      {fighting && turnControls}
       <Hint id="combat">Нажмите на атаку, чтобы бросить попадание. После броска появится кнопка «Урон», при критическом попадании кубы удвоятся сами.</Hint>
-      <div className="card">
+      <div className="card" id="combat-hp" tabIndex={-1}>
         <div className="head">
           <h2>Хиты</h2>
           <span className="faint" onClick={() => setExplain({ title: "Максимум хитов", calc: sheet.hpMax })} style={{ cursor: "pointer" }}>
@@ -178,9 +183,9 @@ export function CombatTab({ c, sheet }: { c: Character; sheet: Sheet }) {
         <Tile label="Вдохновение" value={c.inspiration ? "★" : "☆"} onTap={() => upd((x) => (x.inspiration = !x.inspiration))} />
       </div>
 
-      {table?.Turn ? <table.Turn c={c} sheet={sheet} /> : <TurnStrip c={c} turn={turn} perAction={sheet.attacksPerAction} />}
+      {!fighting && turnControls}
 
-      <div className="card" id="combat-attacks">
+      <div className="card" id="combat-attacks" tabIndex={-1}>
         <div className="head">
           <h2><EcoBadge economy="action" small /> Атаки{turn.action?.includes(ATTACK_ACTION) ? <span className="pill accent" style={{ marginLeft: 6 }}>{Math.min(turn.attacks ?? 0, sheet.attacksPerAction)}/{sheet.attacksPerAction}</span> : sheet.attacksPerAction > 1 ? <span className="faint" style={{ marginLeft: 6 }}>{sheet.attacksPerAction} за действие</span> : null}</h2>
           {sheet.resources.some((r) => r.id === "rage") && (
@@ -311,8 +316,9 @@ export function CombatTab({ c, sheet }: { c: Character; sheet: Sheet }) {
         <div className="faint" style={{ marginTop: 6 }}>Долгое нажатие на состояние — что оно делает.</div>
       </div>
 
-      {sheet.resources.length > 0 && (
+      {hasResources && (
         <Modal open={resourcesOpen} onClose={() => setResourcesOpen(false)} title="Ресурсы">
+          {showSlots && <div className="combat-slots"><SlotBalances c={c} sheet={sheet} /></div>}
           <div className="list">
             {sheet.resources.map((r) => (
               <div className="li" key={r.id}>
@@ -332,13 +338,12 @@ export function CombatTab({ c, sheet }: { c: Character; sheet: Sheet }) {
       )}
 
       {smite && <SmiteDialog c={c} sheet={sheet} crit={smite.crit} onClose={() => setSmite(null)} onApply={(slot, undead) => finishDamage(smite, slot, undead)} />}
-      <ReactionPlate c={c} sheet={sheet} cards={cards} turn={turn} />
       <RestDialog kind={rest} c={c} sheet={sheet} onClose={() => setRest(null)} />
       <Modal open={!!condInfo} onClose={() => setCondInfo(null)} title={condInfo ? conditionById[condInfo]?.name : ""}>
         {condInfo && <RulesText paras={conditionById[condInfo]?.desc} />}
       </Modal>
       {node}
-    </>
+    </CombatLayout>
   );
 }
 
@@ -701,7 +706,7 @@ function ActGroups({ c, sheet, cards }: { c: Character; sheet: Sheet; cards: Act
         const spells = spellsBy(c, sheet, sec.eco);
         if (!own.length && !base.length && !spells.length) return null;
         return (
-          <div className="card" key={sec.eco} data-eco={sec.eco}>
+          <div className="card" key={sec.eco} data-eco={sec.eco} tabIndex={-1}>
             <div className="head">
               <h2><EcoBadge economy={sec.eco} small /> {sec.title}</h2>
             </div>

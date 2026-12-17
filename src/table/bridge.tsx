@@ -67,6 +67,11 @@ export interface TableInvitationProps extends TableCombatProps {
   inCombat: boolean;
 }
 
+export interface TableSessionProps extends TableCombatProps {
+  close: () => void;
+  showMap: () => void;
+}
+
 export interface TableSpellProps extends TableCombatProps {
   access: SpellAccess;
   /** Undefined for cantrips, special uses and ritual-only spells. */
@@ -80,6 +85,10 @@ export interface TableSpellProps extends TableCombatProps {
 /** Local UI extension points. Only the host knows the wire protocol and the bound hero. */
 export interface TableBridge {
   Combat: ComponentType<TableCombatProps>;
+  Session?: ComponentType<TableSessionProps>;
+  /** Presence of a confirmed battle, retained across a transient disconnect. */
+  fighting?: boolean;
+  status?: "waiting" | "connected" | "offline" | "paused" | "attention";
   Invitation?: ComponentType<TableInvitationProps>;
   /** Only set while the table is collecting this hero's initiative. */
   focusInitiative?: () => void;

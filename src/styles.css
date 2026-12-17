@@ -170,8 +170,15 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 12px 0; }
 .topbar.with-table > button { min-width: 48px; min-height: 48px; }
 .topbar.with-table > button:active, .topbar.with-table ~ .bottomnav button:active { transform: none; }
 .topbar.with-table > .open-table {
-  display: grid; place-items: center; align-content: center; font-size: 12px; padding: 0;
+  position: relative; display: grid; place-items: center; align-content: center; font-size: 12px; padding: 0;
 }
+.open-table .table-status {
+  position: absolute; right: 1px; top: 0; display: grid; place-items: center;
+  width: 18px; height: 18px; border-radius: 50%; font: bold 12px/1 system-ui;
+  color: white; background: #8b470c; border: 1px solid var(--surface);
+}
+.open-table[data-status="connected"] .table-status { background: #106549; }
+.open-table[data-status="offline"] .table-status { background: #962f28; }
 @media (max-width: 399px) {
   .topbar.with-table { padding-inline: 4px; gap: 2px; }
   .topbar.with-table > .mode-btn { width: 58px; flex: none; padding-inline: 2px; }

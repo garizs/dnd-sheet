@@ -24,6 +24,9 @@
 .facts > div { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 8px; }
 .facts dt { color: var(--text-2); font-size: 11px; }
 .facts dd { margin: 0; }
+.tableRules { border-top: 1px solid var(--border); overflow-wrap: anywhere; }
+.tableRules summary { min-height: 48px; padding: 13px 0; cursor: pointer; color: var(--accent-text); font-weight: 600; }
+.tableRules [lang=en] { padding-bottom: 8px; }
 .effects { display: grid; gap: 6px; margin: 12px 0; padding: 8px; border-radius: 8px; background: var(--surface-2); }
 .effects:empty { display: none; }
 .slot { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12px; }

@@ -245,6 +245,21 @@ export function SpellCard({ l, c, sheet, onClose }: { l: ListedSpell; c: Charact
     });
   };
 
+  const description = <>
+    <RulesText paras={sp.desc} />
+    {sp.higher && (
+      <>
+        <h4 style={{ margin: "8px 0 4px" }}>На больших уровнях</h4>
+        <RulesText paras={sp.higher} />
+      </>
+    )}
+    <div className="faint">
+      Классы: {sp.classes.map((x) => catalog.classes[x]?.name).join(", ")}
+      {srcLabel(sp.src) && ` · ${srcLabel(sp.src)}`}
+      {!TableSpell && ` · ${sp.en}`}
+    </div>
+  </>;
+
   return (
     <Modal open onClose={onClose} title={<>{sp.name} <UntranslatedBadge tr={sp.tr} /></>}>
       <div className="faint" style={{ marginBottom: 8 }}>
@@ -303,7 +318,7 @@ export function SpellCard({ l, c, sheet, onClose }: { l: ListedSpell; c: Charact
               <b>{e.parts.join(" ")}</b>
             </div>
           ))}
-          {r.cite && <div className="faint" style={{ marginTop: 4 }}>Правило по тексту SRD: «{r.cite}»</div>}
+          {!TableSpell && r.cite && <div className="faint" style={{ marginTop: 4 }}>Правило по тексту SRD: «{r.cite}»</div>}
         </div>
       )}
 
@@ -343,18 +358,17 @@ export function SpellCard({ l, c, sheet, onClose }: { l: ListedSpell; c: Charact
         </>}
       </>}
 
-      <RulesText paras={sp.desc} />
-      {sp.higher && (
-        <>
-          <h4 style={{ margin: "8px 0 4px" }}>На больших уровнях</h4>
-          <RulesText paras={sp.higher} />
-        </>
-      )}
-      <div className="faint">
-        Классы: {sp.classes.map((x) => catalog.classes[x]?.name).join(", ")}
-        {srcLabel(sp.src) && ` · ${srcLabel(sp.src)}`}
-        {` · ${sp.en}`}
-      </div>
+      {TableSpell ? <details className={styles.tableRules}>
+        <summary>Описание заклинания</summary>
+        {description}
+        <details>
+          <summary>Оригинал на английском</summary>
+          <div lang="en" className="faint">
+            <b>{sp.en}</b>
+            {r.cite && <p>SRD · {r.cite}</p>}
+          </div>
+        </details>
+      </details> : description}
     </Modal>
   );
 }
