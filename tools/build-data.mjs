@@ -87,6 +87,7 @@ const RANGE_RU = {
 };
 const DURATION_RU = {
   Instantaneous: "Мгновенная", Special: "Особая", "Until dispelled": "Пока не рассеется",
+  "Until dispelled or triggered": "Пока не рассеется или не сработает",
   "1 round": "1 раунд", "1 minute": "1 минута", "10 minutes": "10 минут", "1 hour": "1 час",
   "8 hours": "8 часов", "24 hours": "24 часа", "7 days": "7 дней", "10 days": "10 дней", "30 days": "30 дней",
   "Up to 1 round": "вплоть до 1 раунда", "Up to 1 minute": "вплоть до 1 минуты", "Up to 10 minutes": "вплоть до 10 минут",
@@ -175,8 +176,8 @@ const spells = en("Spells").map((s) => {
     en: s.name,
     level: s.level,
     school: s.school.index,
-    cast: CAST_RU[s.casting_time] ?? s.casting_time,
-    range: rangeRu(s.range),
+    cast: text("spells", s.index, "casting_time", CAST_RU[s.casting_time] ?? s.casting_time),
+    range: text("spells", s.index, "range", rangeRu(s.range)),
     dur: DURATION_RU[s.duration] ?? s.duration,
     conc: s.concentration,
     ritual: s.ritual,

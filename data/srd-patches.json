@@ -38,6 +38,10 @@
       "_why": "PHB: Make a ranged spell attack for each ray."
     },
     "spirit-guardians": {
+      "area_of_effect": {
+        "type": "sphere",
+        "size": 15
+      },
       "dc": {
         "dc_type": {
           "index": "wis",
@@ -45,7 +49,31 @@
         },
         "dc_success": "half"
       },
-      "_why": "PHB: Wisdom saving throw, half damage on success"
+      "_why": "SRD 5.1 p. 182: 15-foot radius, Wisdom saving throw, half damage on success"
+    },
+    "glyph-of-warding": {
+      "duration": "Until dispelled or triggered",
+      "_why": "SRD 5.1 p. 149: the dormant glyph ends when dispelled or triggered"
+    },
+    "symbol": {
+      "duration": "Until dispelled or triggered",
+      "area_of_effect": {
+        "type": "sphere",
+        "size": 60
+      },
+      "_why": "SRD 5.1 p. 184: the triggered effect fills a sphere of radius 60 feet. 10 feet is the maximum diameter of a glyph on a surface."
+    },
+    "etherealness": {
+      "duration": "Up to 8 hours",
+      "_why": "SRD 5.1 p. 140: duration up to 8 hours"
+    },
+    "prestidigitation": {
+      "duration": "Up to 1 hour",
+      "_why": "SRD 5.1 p. 170: duration up to 1 hour"
+    },
+    "thaumaturgy": {
+      "duration": "Up to 1 minute",
+      "_why": "SRD 5.1 p. 187: duration up to 1 minute"
     },
     "weird": {
       "dc": {
@@ -265,6 +293,16 @@
     "sorcerer-16": {
       "class_specific.metamagic_known": 3,
       "_why": "PHB: fourth Metamagic option at 17th level"
-    }
+    },
+    "rogue-11": {
+      "ability_score_bonuses": 3,
+      "_why": "SRD 5.1 p. 40: increases at levels 4, 8, 10, 12, 16 and 19"
+    },
+    "rogue-13": { "ability_score_bonuses": 4 },
+    "rogue-14": { "ability_score_bonuses": 4 },
+    "rogue-15": { "ability_score_bonuses": 4 },
+    "rogue-17": { "ability_score_bonuses": 5 },
+    "rogue-18": { "ability_score_bonuses": 5 },
+    "rogue-20": { "ability_score_bonuses": 6 }
   }
 }

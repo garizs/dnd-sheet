@@ -60,6 +60,17 @@ def check_slice(name: str) -> int:
                     problems += 1
                     continue
                 ru_val = ru[field]
+                srd_field = field + "_srd"
+                if srd_field in ru:
+                    srd_val = ru[srd_field]
+                    if type(srd_val) is not type(en_val) or (
+                        isinstance(en_val, list) and len(srd_val) != len(en_val)
+                    ):
+                        print(f"[SRD LEN] {index}.{srd_field}: структура отличается от SRD")
+                        problems += 1
+                    elif field != "name" and numbers(srd_val) != numbers(en_val):
+                        print(f"[SRD NUM] {index}.{srd_field}: числа отличаются от SRD")
+                        problems += 1
                 if isinstance(en_val, list) and (not isinstance(ru_val, list) or len(ru_val) != len(en_val)):
                     print(f"[LEN] {index}.{field}: en={len(en_val)} ru={len(ru_val) if isinstance(ru_val, list) else 'not list'}")
                     problems += 1

@@ -255,7 +255,7 @@ export const FEATS_RACES: ActMap = {
   "trait:lizardfolk-bite": { economy: "passive", stats: [{ label: "укус", value: "1к6 + {mod.str}" }], summary: "Безоружный удар пастью наносит колющий урон вместо дробящего." },
   "trait:cunning-artisan": { economy: "passive", summary: "В короткий отдых из костей и шкуры убитого существа Маленького размера и больше вы делаете щит, дубинку, метательное копьё или 1к4 дротиков либо игл для духовой трубки." },
   "trait:hold-breath": { economy: "passive", stats: [{ label: "без воздуха", value: "15 мин" }], summary: "Вы задерживаете дыхание на 15 минут." },
-  "trait:hunters-lore": { economy: "passive", summary: "Владение двумя навыками из: Уход за животными, Природа, Восприятие, Скрытность, Выживание." },
+  "trait:hunters-lore": { economy: "passive", summary: "Владение двумя навыками из: Уход за животными, Природа, Внимательность, Скрытность, Выживание." },
   "trait:lizardfolk-natural-armor": { economy: "passive", stats: [{ label: "КД", value: "{13 + mod.dex}" }], summary: "Без доспеха ваш КД равен 13 + модификатор Ловкости; щит работает как обычно." },
   "trait:hungry-jaws": {
     economy: "bonus",
@@ -266,7 +266,7 @@ export const FEATS_RACES: ActMap = {
   },
   "trait:feline-agility": { economy: "none", when: "вы перемещаетесь в бою в свой ход", summary: "Удваиваете скорость до конца хода. Снова — только после хода, в котором вы переместились на 0 фт." },
   "trait:cats-claws": { economy: "passive", stats: [{ label: "лазание", value: "20 фт" }, { label: "когти", value: "1к4 + {mod.str}" }], summary: "Вы лазаете когтями; безоружный удар ими наносит рубящий урон вместо дробящего." },
-  "trait:cats-talent": { economy: "passive", summary: "Владение навыками Восприятие и Скрытность." },
+  "trait:cats-talent": { economy: "passive", summary: "Владение навыками Внимательность и Скрытность." },
   "trait:tabaxi-language": { economy: "passive", summary: "Общий и ещё один язык на выбор." },
   "trait:triton-swim": { economy: "passive", stats: [{ label: "плавание", value: "30 фт" }], summary: "Вы плаваете со скоростью 30 фт." },
   "trait:control-air-and-water": { economy: "passive", summary: "Раз в продолжительный отдых — «туманное облако», с 3 уровня так же — «порыв ветра», с 5 — «стена воды». Базовая характеристика — Харизма." },
@@ -296,7 +296,7 @@ export const FEATS_RACES: ActMap = {
   "trait:grovel-cower-and-beg": { economy: "action", cost: { res: "grovel-cower-and-beg" }, area: "10 фт", duration: "до конца вашего следующего хода", summary: "Вы съёживаетесь и молите о пощаде: союзники атакуют с преимуществом врагов в 10 фт от вас, которые вас видят." },
   "trait:kobold-pack-tactics": { economy: "passive", summary: "Преимущество на атаки по существу, рядом с которым (в 5 фт) есть ваш дееспособный союзник." },
   "trait:aggressive": { economy: "bonus", summary: "Перемещаетесь на полную скорость к видимому или слышимому врагу, заканчивая ближе к нему, чем начали." },
-  "trait:primal-intuition": { economy: "passive", summary: "Владение двумя навыками из: Восприятие, Выживание, Запугивание, Медицина, Природа, Проницательность, Уход за животными." },
+  "trait:primal-intuition": { economy: "passive", summary: "Владение двумя навыками из: Внимательность, Выживание, Запугивание, Медицина, Природа, Проницательность, Уход за животными." },
   "trait:martial-training-hobgoblin": { economy: "passive", summary: "Владение двумя видами воинского оружия на выбор и лёгкими доспехами." },
   "trait:saving-face": {
     economy: "none",
