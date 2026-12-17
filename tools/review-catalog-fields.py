@@ -2,6 +2,7 @@
 
 import argparse
 from collections import Counter
+from csv import DictReader
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -123,17 +124,39 @@ def report_pdf(path):
         return {n: normalize(document[n - 1].get_text()) for n in pages}
 
 
+def validate_reviews(paths, rows):
+    current = {(row["slice"], row["id"], row["field"]): row for row in rows}
+    reviewed = set()
+    for path in paths:
+        with path.open(encoding="utf-8", newline="") as stream:
+            for line, item in enumerate(DictReader(stream, delimiter="\t"), 2):
+                key = (item["slice"], item["id"], item["field"])
+                source = current.get(key)
+                if key in reviewed or source is None or source["fingerprint"] != item["sha256"]:
+                    raise ValueError(f"{path}:{line}: решение повторено или относится к другой редакции поля {key}")
+                if not item["rationale"].strip() or item["decision"] not in {"fixed", "verified"}:
+                    raise ValueError(f"{path}:{line}: у решения нет статуса или обоснования")
+                reviewed.add(key)
+    return reviewed
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pdf", type=Path, default=ROOT.parent / "work/srd/SRD_CC_v5.1.pdf")
     parser.add_argument("--report", type=Path, required=True)
+    parser.add_argument("--reviewed", type=Path, action="append", default=[])
     args = parser.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
     pdf_text = report_pdf(args.pdf)
     rows = [row for name in REFERENCE for row in pair_slice(name, pdf_text)]
+    reviewed = validate_reviews(args.reviewed, rows)
+    for row in rows:
+        row["reviewed"] = (row["slice"], row["id"], row["field"]) in reviewed
     args.report.write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print("Парных полей:", dict(Counter(row["slice"] for row in rows)))
     print("Полей с сигналами:", dict(Counter(row["slice"] for row in rows if row["signals"])))
+    if reviewed:
+        print("Полей с решениями:", dict(Counter(row["slice"] for row in rows if row["reviewed"])))
     print("Необходимую смысловую сверку проводят по абзацам и PDF, включая поля без сигналов.")
 
 
