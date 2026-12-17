@@ -117,6 +117,12 @@ describe("heroProfile v1", () => {
     });
     expect(profile.attacks.map((a) => a.id)).toEqual(["blade", "knife", "unarmed"]);
     expect(profile.attacks[0]).toMatchObject({ toHit: sheet.attacks[0].toHit.value, damage: formatDice(sheet.attacks[0].damage) });
+    // PHB 2014 pp. 146–149, 195. Melee reach and thrown ranges have different uses.
+    expect(profile.attacks[0]).toMatchObject({ reach: 5, damageType: "slashing", magical: true });
+    expect(profile.attacks[1]).toMatchObject({
+      reach: 5, range: { normal: 20, long: 60 }, damageType: "piercing", magical: false,
+    });
+    expect(profile.attacks[2]).toMatchObject({ reach: 5, damageType: "bludgeoning", magical: false });
     expect(profile.attacks[1].offHand).toBe(true);
     expect(profile.resources.find((r) => r.id === "second-wind")).toMatchObject({ used: 1, reset: "short" });
     expect(profile.abilities.find((a) => a.id === "second-wind#0")).toMatchObject({ key: "second-wind", grants: 0, economy: "bonus", cost: { res: "second-wind", n: 1 } });
@@ -185,6 +191,7 @@ describe("heroProfile v1", () => {
     expect(spells.some((s) => s.id === "magic-missile")).toBe(false);
     const math = (id: string) => computeSpell(catalog.spells[id], c, sheet, { classId: "wizard" });
     expect(spells.find((s) => s.id === "fire-bolt")?.attack).toBe(math("fire-bolt").attack!.value);
+    expect(spells.find((s) => s.id === "fire-bolt")?.mod).toBe(sheet.mods.int);
     expect(spells.find((s) => s.id === "fireball")?.save).toEqual({ ability: "dex", dc: math("fireball").save!.dc.value });
     c.inventory.push(item("armor", "plate-armor"));
     expect(heroProfile(c).spells).toEqual([]);

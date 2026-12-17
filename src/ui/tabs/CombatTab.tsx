@@ -791,7 +791,7 @@ function ReactionPlate({ c, sheet, cards, turn, battle }: { c: Character; sheet:
   const list = cards.filter((k) => k.economy === "reaction");
   const spells = spellsBy(c, sheet, "reaction");
   const n = list.length + spells.length;
-  if (!n) return battle ? <div className="card">Нет особых реакций. Обычную реакцию можно отметить в разделе «Мой ход».</div> : null;
+  if (!n) return battle ? <div className="card">Нет особых реакций. Обычную реакцию можно отметить в разделе «Действия».</div> : null;
   const spent = turn.reaction;
   return (
     <div className={`react-plate${open ? " open" : ""}${spent ? " spent" : ""}`}>

@@ -13,7 +13,7 @@ import "./BattleHud.css";
 
 const headings = {
   attacks: "Оружие и атаки", abilities: "Умения", spells: "Магия", items: "Предметы",
-  turn: "Мой ход", reactions: "Реакции", hp: "Хиты и состояния", more: "За столом",
+  turn: "Действия в бою", reactions: "Реакции", hp: "Хиты и состояния", more: "За столом",
 };
 
 export type Panel = keyof typeof headings;
@@ -92,7 +92,7 @@ export function BattleHud({ hp, sheet, c, expanded, toggle, open, controls, onRe
           return <span key={kind} aria-label={detail} title={detail} data-kind={kind} data-spent={spent}
             data-wait={kind !== "reaction" && turn.outsideTurn}>{spent ? "×" : name[0]}</span>;
         })}</span>
-        {turn.outsideTurn ? "Действия" : "Мой ход"}{turn.extraActions ? " +" + turn.extraActions : ""}
+        Действия{turn.extraActions ? " +" + turn.extraActions : ""}
       </button>
       {onResources && <button className="hud-resources" data-testid="hud-resources" aria-label="Ресурсы" onClick={onResources}>
         <Stock c={c} sheet={sheet} />

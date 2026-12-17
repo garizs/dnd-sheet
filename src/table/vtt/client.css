@@ -334,6 +334,19 @@ button.player-now {
 }
 body:has(.table-aim[open]) { overflow: hidden; overscroll-behavior: none; }
 .table-aim {
+  color-scheme: dark;
+  --surface: #101c22;
+  --surface-2: #1c2d35;
+  --text: #fff6e1;
+  --text-2: #c6cecb;
+  --muted: #c6cecb;
+  --accent: #f5d69d;
+  --accent-text: #f5d69d;
+  --accent-bg: #463824;
+  --border: #655b4a;
+  --warn: #ffd498;
+  --bad: #ffaea4;
+  --bad-bg: #472528;
   position: fixed;
   inset: 0;
   box-sizing: border-box;
@@ -361,6 +374,13 @@ body:has(.table-aim[open]) { overflow: hidden; overscroll-behavior: none; }
 }
 .table-aim > header strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .table-aim > header button { flex: none; }
+.table-aim button:not(.primary), .table-aim select {
+  background: var(--surface-2);
+  color: var(--text);
+  border-color: var(--border);
+}
+.table-aim .primary { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.table-aim .info-box { background: var(--accent-bg); color: var(--accent-text); }
 .table-aim button, .aim-roll select { min-height: 44px; min-width: 0; }
 .aim-grid {
   display: grid;
@@ -444,10 +464,11 @@ body:has(.table-aim[open]) { overflow: hidden; overscroll-behavior: none; }
 .session-roll .roll-entry button { flex: 0 0 48px; margin: 0; font-size: 20px; }
 .session-roll .roll-entry output, .session-roll .roll-entry small { display: block; margin-top: 6px; }
 .session-roll .roll-entry small { color: var(--bad); }
+body:has(.overlay, .roll, dialog[open], .combat-battle[data-panel]) .table-outcome { display: none; }
 .table-outcome {
   position: fixed;
   z-index: 800;
-  top: max(env(safe-area-inset-top), 6px);
+  top: calc(env(safe-area-inset-top) + 64px);
   left: 50%;
   transform: translateX(-50%);
   display: flex;
@@ -461,6 +482,9 @@ body:has(.table-aim[open]) { overflow: hidden; overscroll-behavior: none; }
   background: var(--surface);
   box-shadow: 0 2px 18px #0004;
   font-size: 14px;
+}
+@media (max-width: 567px) {
+  .table-outcome { top: calc(env(safe-area-inset-top) + 116px); }
 }
 .table-outcome [role=status] { overflow: auto; max-height: min(22dvh, 146px); padding: 6px 12px; overflow-wrap: anywhere; }
 .table-outcome strong { color: var(--accent-text); }

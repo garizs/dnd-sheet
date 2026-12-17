@@ -2,6 +2,7 @@
 
 import argparse
 from collections import Counter, defaultdict
+from csv import DictReader
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -174,6 +175,13 @@ def main():
     parser.add_argument("--json", action="store_true", help="Реестр карточек, сигналов и старых замечаний")
     args = parser.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
+    with Path(__file__).with_name("review-spells-features-dispositions.tsv").open(encoding="utf-8", newline="") as file:
+        reviewed = {}
+        for review in DictReader(file, delimiter="\t"):
+            key = (review["group"], review["id"], review["field"], int(review["paragraph"]))
+            if key in reviewed:
+                raise ValueError(f"Повторное решение вычитки: {key}")
+            reviewed[key] = (review["status"], review["decision"])
     source = {group: catalog(ROOT / f"sources/srd/en/5e-SRD-{name}.json") for group, name in GROUPS.items()}
     pages, pdf_spells, class_pages = load_pdf(args.pdf, source["spells"])
     notes = defaultdict(list)
@@ -255,7 +263,13 @@ def main():
                     a, b = signals(en), signals(translated, True)
                     changes = {k: [a.get(k), b.get(k)] for k in sorted(a.keys() | b.keys()) if a.get(k) != b.get(k)}
                     if changes:
-                        mismatches.append({"paragraph": index, "signals": changes})
+                        review = reviewed.get((group, key, field, index))
+                        if review is None:
+                            errors.append(f"{group}/{key}.{field}[{index}]: новый кандидат без решения вычитки")
+                        else:
+                            status, decision = review
+                            mismatches.append({"paragraph": index, "signals": changes,
+                                               "status": status, "decision": decision})
                 p = personal.get(key, {})
                 person_paras = paragraphs(p.get(output))
                 record["fields"][field] = {"source_paragraphs": len(en_paras), "translated_paragraphs": len(ru_paras),
@@ -285,6 +299,7 @@ def main():
               f"{sum(map(len, notes.values()))} вынесены отдельно.")
         if progression:
             print(f"Проверено записей о прогрессии классов: {len(progression)}.")
+        print(f"Ручных решений по исходному набору абзацев: {len(reviewed)}.")
         for error in errors:
             print(error)
     return bool(errors)
