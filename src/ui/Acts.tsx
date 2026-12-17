@@ -224,6 +224,13 @@ export function Stats({ card }: { card: ActCard }) {
   );
 }
 
+/** The connected table tracks payment for all cards. A card that only
+ * supplies a roll still needs a decision about its effect on the target. */
+function manualEffect(card: ActCard) {
+  return !!tableActs() && !card.addsAction && !card.attacks &&
+    !["base:dash", "base:ready", "base:disengage", "rage"].includes(card.key);
+}
+
 /** The full card: Features tab and the "more" sheet from Combat */
 export function ActCardView({ card, c, sheet, showUse = true, bookOpen = false, noBook = false }: { card: ActCard; c: Character; sheet: Sheet; showUse?: boolean; bookOpen?: boolean; noBook?: boolean }) {
   const why = blocked(card, c, sheet);
@@ -247,6 +254,7 @@ export function ActCardView({ card, c, sheet, showUse = true, bookOpen = false, 
       <Stats card={card} />
       {card.dice?.type && <div>{card.dice.text} <DamageType type={damageId(card.dice.type) ?? card.dice.type} /></div>}
       <div className="act-summary">{card.summary}</div>
+      {usable && manualEffect(card) && <div className="act-why">Стол спишет стоимость. Эффект примените вместе с мастером.</div>}
       {usable && (
         <div className="row wrap" style={{ marginTop: 8 }}>
           {why && <span className="faint grow">{why}</span>}
@@ -291,6 +299,7 @@ export function ActRow({ card, c, sheet }: { card: ActCard; c: Character; sheet:
           <b>{card.name}</b> {cost && <span className={`pill ${why ? "bad" : "accent"}`}>{cost}</span>}
           {statLine && <div className="act-line">{statLine}</div>}
           {why ? <div className="act-why">{why}</div> : <div className="faint act-short">{card.when ? `${card.when}. ` : ""}{card.summary}</div>}
+          {!why && !inert(card) && !card.on && manualEffect(card) && <div className="act-why">Эффект вручную</div>}
         </span>
         {card.on ? (
           <span className="pill act-onhit-pill" title="Выбирается в броске атаки после попадания">при попадании</span>

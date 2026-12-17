@@ -1,6 +1,9 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
 import { blankCharacter, type Character } from "../../rules/character";
+import { listedSpells } from "../../rules/listedSpells";
+import { attackOffer } from "./attackOffer";
+import { spellOffer } from "./BattleSpells";
 import { derive } from "../../rules/derive";
 import { TableProvider } from "../../table/bridge";
 import { CombatTab } from "./CombatTab";
@@ -55,4 +58,37 @@ it("distinguishes a second action, exhausted slots and pact magic", () => {
   const solo = renderToStaticMarkup(<CombatTab c={c} sheet={derive(c)} />);
   expect(solo).toContain("combat-attacks");
   expect(solo).not.toContain("battle-hud");
+});
+
+it("uses the first affordable casting source and the projected turn to explain each choice", () => {
+  const c = blankCharacter();
+  c.classes = [{ classId: "wizard", level: 5, subclassId: "evocation", hpRolls: [] }];
+  c.spells = ["shield", "burning-hands"].map(id => ({ id, classId: "wizard", prepared: true }));
+  c.slotsUsed[0] = 4;
+  const sheet = derive(c);
+  const spells = listedSpells(c, sheet);
+  const shield = spells.find(s => s.spell.id === "shield")!;
+  const hands = spells.find(s => s.spell.id === "burning-hands")!;
+  expect(spellOffer(c, sheet, hands)).toMatchObject({ price: "ячейка 2 ур.", economy: "action", reason: null });
+  c.turn = { action: "Атака" };
+  expect(spellOffer(c, sheet, hands).reason).toMatch(/потрачено/);
+  expect(spellOffer(c, sheet, shield)).toMatchObject({ economy: "reaction", reason: null });
+  c.slotsUsed[1] = 3;
+  c.slotsUsed[2] = 2;
+  expect(spellOffer(c, sheet, shield).reason).toMatch(/Нет подходящей ячейки/);
+});
+
+it("quotes granted strikes and extra attacks without mutating the pool or using a second action", () => {
+  const c = blankCharacter();
+  c.classes = [{ classId: "fighter", level: 5, subclassId: "champion", hpRolls: [] }];
+  const sheet = derive(c);
+  const punch = sheet.attacks.find(a => a.uid === "unarmed")!;
+  c.turn = { action: "Атака", attacks: 1, pool: { label: "Умение", left: 1 } };
+  expect(attackOffer(c, sheet, punch).price).toBe("Атака 2 из 2");
+  expect(c.turn.attacks).toBe(1);
+  c.turn.attacks = 2;
+  expect(attackOffer(c, sheet, punch).price).toBe("Умение");
+  expect(c.turn.pool?.left).toBe(1);
+  c.turn.outsideTurn = true;
+  expect(attackOffer(c, sheet, punch).blocked).toBe("Доступно в свой ход");
 });

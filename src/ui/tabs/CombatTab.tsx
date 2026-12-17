@@ -18,6 +18,8 @@ import { rollCheck, rollDamage } from "../roll";
 import { availableSlots, concentrationDC, divineSmiteDice, finishRestEffects, isStable, resolveConcentrationSave, resolveDeathSave, setCondition, setRage, spendSlot, stabilize, takeDamage, type SlotChoice } from "../../rules/combat";
 import { undoChanges } from "../../rules/undo";
 import { CombatLayout, SlotBalances } from "./CombatLayout";
+import { attackOffer } from "./attackOffer";
+import { BattleSpells } from "./BattleSpells";
 import { HudMenu, type BattleControls, type Panel } from "./BattleHud";
 import { ItemsTab } from "./ItemsTab";
 import "./CombatTab.css";
@@ -221,16 +223,19 @@ export function CombatTab({ c, sheet, controls }: { c: Character; sheet: Sheet; 
           )}
         </div>
         <div className="list">
-          {sheet.attacks.map((a) => (
-            <AttackRow key={a.uid} a={a} onTap={() => attack(a)} onLong={() => setExplain({ title: `${a.name}: бонус атаки`, calc: a.toHit, signed: true, note: <>Урон: {a.damageParts.join(" ")}. {a.notes.join(" ")}</> })} />
-          ))}
+          {sheet.attacks.map((a) => {
+            const offer = fighting ? attackOffer(c, sheet, a) : null;
+            const info = () => setExplain({ title: `${a.name}: бонус атаки`, calc: a.toHit, signed: true,
+              note: <>Урон: {a.damageParts.join(" ")}. {a.notes.join(" ")}</> });
+            return <AttackRow key={a.uid} a={a} offer={offer} onTap={offer?.blocked ? info : () => attack(a)} onLong={info} />;
+          })}
         </div>
         {sheet.attacks.length <= 1 && <div className="faint">Экипируйте оружие на вкладке «Вещи», и атаки появятся здесь.</div>}
         {sheet.breath && !cards.some((k) => k.key === "trait:breath-weapon") && (
           <div className="li tap" onClick={() => {
             if ((c.used["breath-weapon"] ?? 0) >= 1) return; // once per short or long rest
             const b = sheet.breath!;
-            rollDamage(`Оружие дыхания (${damageTypeById[b.type ?? ""]?.name ?? ""})`, parseDice(b.dice), { damageType: b.type ?? undefined, note: `Спасбросок ${b.save.toUpperCase()} Сл ${b.dc.value}, при успехе половина урона. ${b.area.type === "line" ? "Линия 5 × 30 фт" : "Конус 15 фт"}.` });
+            rollDamage(`Оружие дыхания (${damageTypeById[b.type ?? ""]?.name ?? ""})`, parseDice(b.dice), { damageType: b.type ?? undefined, note: `Спасбросок ${abilityShort(b.save)} Сл ${b.dc.value}, при успехе половина урона. ${b.area.type === "line" ? "Линия 5 × 30 фт" : "Конус 15 фт"}.` });
             upd((x) => (x.used["breath-weapon"] = 1));
           }}>
             <span className="grow">
@@ -573,19 +578,22 @@ function Tile({ label, value, onTap, onLong }: { label: string; value: string; o
   );
 }
 
-function AttackRow({ a, onTap, onLong }: { a: AttackInfo; onTap: () => void; onLong: () => void }) {
+function AttackRow({ a, onTap, onLong, offer }: { a: AttackInfo; offer: ReturnType<typeof attackOffer> | null; onTap: () => void; onLong: () => void }) {
   const press = usePress(onTap, onLong);
   return (
-    <div className="li tap" {...press} role="button" tabIndex={0} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onTap(); } }}>
-      <span className="grow">
+    <div className="li tap">
+      <div className="grow" {...press} role="button" tabIndex={0} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onTap(); } }}>
         <b>{a.name}</b>
+        {offer && (offer.blocked ? <div className="act-why">{offer.blocked}</div>
+          : <div className="spell-price">{offer.price} · {formatMod(a.toHit.value)} к атаке</div>)}
         <div className="faint">
-          {formatDice(a.damage)} {a.damageType && <DamageType type={a.damageType} />} · {a.range}
+          {offer && !a.damageType ? "Эффект вручную" : formatDice(a.damage)} {a.damageType && <DamageType type={a.damageType} />} · {a.range}
           {a.extra.map((e, i) => <span key={i}> · +{e.dice} {e.type && <DamageType type={e.type} />}</span>)}
           {!a.proficient && " · без владения"}
         </div>
-      </span>
-      <span className="val">{formatMod(a.toHit.value)}</span>
+      </div>
+      {offer ? <button type="button" className="small" aria-label={"Как рассчитана атака " + a.name}
+        onClick={e => { e.stopPropagation(); onLong(); }}>ⓘ</button> : <span className="val">{formatMod(a.toHit.value)}</span>}
     </div>
   );
 }
@@ -718,18 +726,7 @@ function spellsBy(c: Character, sheet: Sheet, eco: Economy): ListedSpell[] {
 
 function ActGroups({ c, sheet, cards, battle }: { c: Character; sheet: Sheet; cards: ActCard[]; battle: Panel | null }) {
   const [spell, setSpell] = useState<ListedSpell | null>(null);
-  if (battle === "spells") {
-    const castable = listedSpells(c, sheet).filter(l => l.prepared || l.spell.level === 0);
-    return <>
-      <div className="card">
-        <div className="combat-slots"><SlotBalances c={c} sheet={sheet} /></div>
-        {castable.length ? <div className="list">
-          {castable.map(l => <SpellRow key={spellListKey(l)} l={l} c={c} sheet={sheet} onOpen={() => setSpell(l)} />)}
-        </div> : <span className="muted">Нет подготовленных заклинаний и заговоров.</span>}
-      </div>
-      {spell && <SpellCard key={spellListKey(spell)} l={spell} c={c} sheet={sheet} onClose={() => setSpell(null)} />}
-    </>;
-  }
+  if (battle === "spells") return <BattleSpells c={c} sheet={sheet} />;
   return (
     <>
       {SECTIONS.map((sec) => {

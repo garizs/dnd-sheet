@@ -194,7 +194,9 @@ const KIND_RU: Record<string, string> = {
 export function SpellCard({ l, c, sheet, onClose }: { l: ListedSpell; c: Character; sheet: Sheet; onClose: () => void }) {
   const catalog = catalogFor(c);
   const update = useStore((s) => s.update);
-  const TableSpell = useTable()?.Spell;
+  const table = useTable();
+  const TableSpell = table?.Spell;
+  const battle = table?.fighting;
   const [targetAc, setTargetAc] = useState("");
   const sp = l.spell;
   const special = TableSpell && (l.resourceId || l.ritualOnly);
@@ -272,6 +274,10 @@ export function SpellCard({ l, c, sheet, onClose }: { l: ListedSpell; c: Charact
       </div>
 
       <div className="faint" style={{ marginBottom: 10 }}>Источник: {sheet.casting.find((k) => k.classId === l.classId)?.className ?? catalog.classes[l.classId]?.name ?? "особое заклинание"}{l.note ? ` · ${l.note}` : ""}</div>
+      {TableSpell && battle && <details className={styles.tableRules}>
+        <summary>Описание заклинания</summary>
+        {description}
+      </details>}
       {sp.level > 0 && !l.resourceId && !l.ritualOnly && sources.length > 0 && (
         <div style={{ marginBottom: 10 }}>
           <div className="faint" style={{ marginBottom: 6 }}>Источник заклинания</div>
@@ -359,7 +365,7 @@ export function SpellCard({ l, c, sheet, onClose }: { l: ListedSpell; c: Charact
         </>}
       </>}
 
-      {TableSpell ? <details className={styles.tableRules}>
+      {TableSpell ? !battle && <details className={styles.tableRules}>
         <summary>Описание заклинания</summary>
         {description}
       </details> : description}
