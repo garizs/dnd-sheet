@@ -217,7 +217,7 @@ export function computeSpell(
     if (firstDamage.count > 1) notes.push("Усиленное воплощение добавляется к одному броску урона, не к каждому лучу.");
   }
   if (has("potent-cantrip") && spell.level === 0 && spell.save) {
-    notes.push("Мощный заговор: при успешном спасброске цель получает половину урона заговора и избегает его дополнительных эффектов.");
+    notes.push("Мощный заговор: при успешном спасброске цель получает половину урона заговора, если он есть, и избегает его дополнительных эффектов.");
   }
   if (has("elemental-affinity") && classId === "sorcerer") {
     const t = ancestryDamageType(c.choices["dragon-ancestor"] ?? []);
