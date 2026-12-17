@@ -109,4 +109,4 @@ the Coast LLC and available at https://dnd.wizards.com/resources/systems-referen
 is licensed under the Creative Commons Attribution 4.0 International License available at
 https://creativecommons.org/licenses/by/4.0/legalcode.
 
-В описаниях доспехов, вместимости контейнеров и отдельных магических предметов использован перевод SRD 5.1 © 2026 Petr Radilov (OmnisGM). Текст сверен с оригиналом и адаптирован к терминологии листа. [Перевод OmnisGM](https://github.com/OmnisGM-App/OmnisGM-Rules/tree/269e35d671f9aff0f45aeaab74fbd9fd904bc62d/src/dnd/srd-5.1/ru) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+В описаниях доспехов, вместимости контейнеров, отдельных предметов и заклинаний использован перевод SRD 5.1 © 2026 Petr Radilov (OmnisGM). Текст сверен с оригиналом и адаптирован к терминологии листа. [Перевод OmnisGM](https://github.com/OmnisGM-App/OmnisGM-Rules/tree/269e35d671f9aff0f45aeaab74fbd9fd904bc62d/src/dnd/srd-5.1/ru) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
