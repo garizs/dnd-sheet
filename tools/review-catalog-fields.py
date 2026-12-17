@@ -3,6 +3,7 @@
 import argparse
 from collections import Counter
 from csv import DictReader
+from difflib import SequenceMatcher
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -124,6 +125,57 @@ def report_pdf(path):
         return {n: normalize(document[n - 1].get_text()) for n in pages}
 
 
+def primary_magic_coverage(path):
+    """Use top-level item headings to detect source spans absent from the English copy."""
+    import pymupdf
+
+    entries = {}
+    for name in ("magic-items-1", "magic-items-2"):
+        entries.update(read(ROOT / "sources/slices" / f"{name}.json"))
+    headings = {}
+    for item_id, item in entries.items():
+        headings.setdefault(normalize(item["name"]), item_id)
+    blocks = {}
+    current = None
+    continued_heading = []
+    with pymupdf.open(path) as document:
+        for index in range(206, 251):
+            for block in document[index].get_text("dict")["blocks"]:
+                for line in block.get("lines", []):
+                    spans = [span for span in line["spans"] if span["text"].strip()]
+                    if not spans:
+                        continue
+                    title = all(abs(span["size"] - 12) < 0.01 and span["font"] == "GillSans-SemiBold"
+                                for span in spans)
+                    text = " ".join(span["text"] for span in spans if abs(span["size"] - 10.8) > 0.01)
+                    if not text.strip():
+                        continue
+                    if normalize(text) == "sentient magic items":
+                        current = None
+                    if title:
+                        continued_heading.append(text)
+                        normalized_heading = normalize(" ".join(continued_heading))
+                        current = headings.get(normalized_heading)
+                        if current:
+                            blocks[current] = (index + 1, [])
+                    else:
+                        continued_heading = []
+                        if current:
+                            blocks[current][1].append(text)
+    checked, candidates = [], []
+    for item_id, (page, paragraphs) in blocks.items():
+        original = normalize(" ".join(paragraphs)).split()
+        if not original:
+            continue
+        checked.append({"id": item_id, "page": page})
+        copy = normalize(" ".join(entries[item_id]["desc"])).split()
+        for operation, start, end, first, last in SequenceMatcher(a=original, b=copy, autojunk=False).get_opcodes():
+            if operation in {"delete", "replace"} and end - start >= 8:
+                candidates.append({"id": item_id, "headingPage": page, "pdf": " ".join(original[start:end]),
+                                   "englishSlice": " ".join(copy[first:last])})
+    return {"checkedHeadings": checked, "possibleOmissions": candidates}
+
+
 def validate_reviews(paths, rows):
     current = {(row["slice"], row["id"], row["field"]): row for row in rows}
     reviewed = set()
@@ -145,6 +197,7 @@ def main():
     parser.add_argument("--pdf", type=Path, default=ROOT.parent / "work/srd/SRD_CC_v5.1.pdf")
     parser.add_argument("--report", type=Path, required=True)
     parser.add_argument("--reviewed", type=Path, action="append", default=[])
+    parser.add_argument("--primary-magic", type=Path, help="Якоря заголовков и возможные пропуски между PDF и английскими срезами")
     args = parser.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
     pdf_text = report_pdf(args.pdf)
@@ -157,6 +210,11 @@ def main():
     print("Полей с сигналами:", dict(Counter(row["slice"] for row in rows if row["signals"])))
     if reviewed:
         print("Полей с решениями:", dict(Counter(row["slice"] for row in rows if row["reviewed"])))
+    if args.primary_magic:
+        coverage = primary_magic_coverage(args.pdf)
+        args.primary_magic.write_text(json.dumps(coverage, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print("Прочитано заголовков предметов из PDF:", len(coverage["checkedHeadings"]))
+        print("Возможных пропусков в английском срезе:", len(coverage["possibleOmissions"]))
     print("Необходимую смысловую сверку проводят по абзацам и PDF, включая поля без сигналов.")
 
 
