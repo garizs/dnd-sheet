@@ -12,6 +12,7 @@ import { undoChanges } from "../rules/undo";
 import { availableSlots, setRage, type SlotChoice } from "../rules/combat";
 import { useStore } from "../state/store";
 import { currentActor, tableActs, type TableActRequest } from "../table/bridge";
+import { abilityAim } from "../table/abilityAim";
 import { tableActLimit } from "../table/profile";
 import { RulesText, Sheet as Modal, srcLabel } from "./common";
 import { rollDamage } from "./roll";
@@ -72,7 +73,7 @@ export function blocked(card: ActCard, c: Character, sheet: Sheet): string | nul
 
 /** Send one use or the whole set of on-hit effects atomically. Match spendCost's slot
  * order unless the player selected a specific Divine Smite slot. No optimistic writes. */
-export function requestTableCards(c: Character, sheet: Sheet, chosen: ActCard[], confirmed: () => void, smite?: SlotChoice): boolean {
+export function requestTableCards(c: Character, sheet: Sheet, chosen: ActCard[], confirmed: () => void, smite?: SlotChoice, pick?: true): boolean {
   const send = tableActs();
   if (!send) return false;
   const cards: Extract<TableActRequest, { kind: "abilities" }>["cards"] = [];
@@ -94,7 +95,7 @@ export function requestTableCards(c: Character, sheet: Sheet, chosen: ActCard[],
     slot.left--;
     cards.push({ id, slot: slot.source === "pact" ? "pact" : slot.level });
   }
-  send({ kind: "abilities", cards }, confirmed);
+  send({ kind: "abilities", cards, ...(pick && { pick }) }, confirmed);
   return true;
 }
 
@@ -121,7 +122,9 @@ export function spendCost(x: Character, sheet: Sheet, card: ActCard): string | n
 }
 
 /** "Использовать": cost + economy + dice, with "Отменить" in a notice */
-export function applyCard(c: Character, sheet: Sheet, card: ActCard) {
+export function applyCard(c: Character, sheet: Sheet, card: ActCard, pick?: true) {
+  // A stale map button must never turn into a local resource spend.
+  if (pick && (!tableActs() || !abilityAim(card, sheet))) return;
   const st = useStore.getState();
   const current = currentActor(c);
   if (!current || blocked(card, current, sheet)) return;
@@ -132,7 +135,7 @@ export function applyCard(c: Character, sheet: Sheet, card: ActCard) {
   const roll = () => {
     if (card.dice) rollCardDice(current, sheet, card, notes.join(". "));
   };
-  if (requestTableCards(current, sheet, [card], roll)) return;
+  if (requestTableCards(current, sheet, [card], roll, undefined, pick) || pick) return;
   const snap = structuredClone(current);
   let spent: string | null = null;
   let hint: string | null = null;
@@ -228,6 +231,7 @@ export function ActCardView({ card, c, sheet, showUse = true, bookOpen = false, 
   const once = card.perTurn ? usedThisTurn(turnOf(c), card.key) >= card.perTurn : false;
   // "on hit" abilities are picked as chips in the attack roll, a separate button would do nothing useful
   const usable = showUse && card.economy !== "passive" && !card.on && !inert(card);
+  const map = tableActs() && abilityAim(card, sheet);
   return (
     <div className={`act ${card.economy}`} data-act={card.key}>
       <div className="act-head">
@@ -244,11 +248,13 @@ export function ActCardView({ card, c, sheet, showUse = true, bookOpen = false, 
       {card.dice?.type && <div>{card.dice.text} <DamageType type={damageId(card.dice.type) ?? card.dice.type} /></div>}
       <div className="act-summary">{card.summary}</div>
       {usable && (
-        <div className="row" style={{ marginTop: 8 }}>
+        <div className="row wrap" style={{ marginTop: 8 }}>
           {why && <span className="faint grow">{why}</span>}
           {!why && once && <span className="faint grow">уже было в этом ходу</span>}
           {!why && !once && <span className="grow" />}
-          <button className="primary small" disabled={!!why} onClick={() => applyCard(c, sheet, card)}>Использовать</button>
+          <button className={map ? "small" : "primary small"} disabled={!!why} onClick={() => applyCard(c, sheet, card)}>Использовать</button>
+          {map && <button className="primary small" data-testid="ability-pick" disabled={!!why}
+            onClick={() => applyCard(c, sheet, card, true)}>На карте</button>}
         </div>
       )}
       {showUse && inert(card) && <div className="act-onhit">Ничего не тратит: просто применяйте, когда выполнено условие.</div>}
@@ -266,6 +272,7 @@ export function ActCardView({ card, c, sheet, showUse = true, bookOpen = false, 
 /** A compact row for the turn screen: tap the row for the full card, the button uses it */
 export function ActRow({ card, c, sheet }: { card: ActCard; c: Character; sheet: Sheet }) {
   const [open, setOpen] = useState(false);
+  const map = tableActs() && abilityAim(card, sheet);
   const why = blocked(card, c, sheet);
   const cost = costText(card);
   const once = card.perTurn ? usedThisTurn(turnOf(c), card.key) >= card.perTurn : false;
@@ -289,6 +296,9 @@ export function ActRow({ card, c, sheet }: { card: ActCard; c: Character; sheet:
           <span className="pill act-onhit-pill" title="Выбирается в броске атаки после попадания">при попадании</span>
         ) : inert(card) ? (
           <span className="pill act-onhit-pill" title="Ничего не тратит: применяйте, когда выполнено условие">по условию</span>
+        ) : map ? (
+          <button className="small" data-testid="ability-pick" disabled={!!why} title={why ?? undefined}
+            onClick={() => applyCard(c, sheet, card, true)}>На карте</button>
         ) : (
           <button className="small" disabled={!!why} title={why ?? (once ? "уже было в этом ходу" : undefined)} onClick={() => applyCard(c, sheet, card)}>
             {once && !why ? "Ещё раз" : "Исп."}

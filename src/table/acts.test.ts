@@ -1,13 +1,16 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { ACTS } from "../data/acts";
 import { actCards } from "../rules/acts";
 import { blankCharacter, type Character } from "../rules/character";
 import { availableSlots } from "../rules/combat";
 import { derive } from "../rules/derive";
 import { installTableSession, useStore } from "../state/store";
-import { applyCard, blocked } from "../ui/Acts";
+import { ActCardView, ActRow, applyCard, blocked } from "../ui/Acts";
 import { combatAttacks } from "../ui/tabs/CombatTab";
 import { installTableActs } from "./bridge";
+import { abilityAim } from "./abilityAim";
 import { installTableRolls } from "./rolls";
 
 const initial = useStore.getState();
@@ -31,6 +34,69 @@ function connect(c: Character, local = structuredClone(c)) {
 }
 
 describe("table abilities", () => {
+  it("opens a bard target picker without spending, keeping manual use and the offline card", () => {
+    const c = blankCharacter();
+    c.classes[0].classId = "bard";
+    c.base.cha = 16;
+    const { sheet, cards, send, change, disconnect } = connect(c);
+    const card = cards.find(k => k.key === "bardic-inspiration-d6")!;
+    expect(abilityAim(card, sheet)).toEqual({ range: 60, harmful: false });
+    const full = () => renderToStaticMarkup(createElement(ActCardView, { c, sheet, card }));
+    expect(full()).toContain("Использовать");
+    expect(full()).toContain("На карте");
+    expect(renderToStaticMarkup(createElement(ActRow, { c, sheet, card }))).toContain("На карте");
+    applyCard(c, sheet, card, true);
+    expect(send).toHaveBeenCalledExactlyOnceWith({ kind: "abilities", cards: [{ id: card.id }], pick: true }, expect.any(Function));
+    expect(change).not.toHaveBeenCalled();
+    expect(c.turn).toBeUndefined();
+    expect(c.used).toEqual({});
+    applyCard(c, sheet, card);
+    expect(send.mock.calls[1][0]).toEqual({ kind: "abilities", cards: [{ id: card.id }] });
+    disconnect();
+    expect(full()).not.toContain("На карте");
+    expect(full()).toContain("Использовать");
+    applyCard(c, sheet, card, true);
+    expect(send).toHaveBeenCalledTimes(2);
+    expect(change).not.toHaveBeenCalled();
+    expect(c.used).toEqual({});
+  });
+
+  it.each([["red", "cone", 15], ["black", "line", 30]])("uses the %s dragonborn's resolved breath shape", (ancestry, type, size) => {
+    const c = blankCharacter();
+    c.raceId = "dragonborn";
+    c.choices["draconic-ancestry"] = ["draconic-ancestry-" + ancestry];
+    const { sheet, cards, send, read, change } = connect(c);
+    const card = cards.find(k => k.key === "trait:breath-weapon")!;
+    expect(abilityAim(card, sheet)).toEqual({ range: "self", aoe: { type, size }, harmful: true });
+    const request = vi.fn<Parameters<typeof installTableRolls>[0]["request"]>();
+    cleanup.push(installTableRolls({ request }));
+    applyCard(c, sheet, card, true);
+    expect(send).toHaveBeenCalledExactlyOnceWith({ kind: "abilities", cards: [{ id: card.id }], pick: true }, expect.any(Function));
+    expect(request).not.toHaveBeenCalled();
+    expect(change).not.toHaveBeenCalled();
+    read.mockReturnValue({ ...c, used: { "breath-weapon": 1 } });
+    applyCard(c, sheet, card, true);
+    expect(send).toHaveBeenCalledOnce();
+    send.mock.calls[0][1]({});
+    expect(request).toHaveBeenCalledOnce();
+  });
+
+  it("uses the monk's long range, never infers shape from prose or overrides on-hit effects", () => {
+    const c = blankCharacter();
+    c.classes[0] = { classId: "monk", level: 5, subclassId: "open-hand", hpRolls: [] };
+    const { sheet, cards } = connect(c);
+    const missile = cards.find(k => k.key === "deflect-missiles" && k.range)!;
+    expect(abilityAim(missile, sheet)?.range).toBe(60);
+    const naked = { ...missile, range: undefined, desc: ["Конус 20 фт"], summary: "60 фт" };
+    expect(abilityAim(naked, sheet)).toBeUndefined();
+    expect(abilityAim({ ...naked, range: "касание" }, sheet)?.range).toBe("touch");
+    expect(abilityAim({ ...naked, range: "30 фт", area: "куб 10 фт" }, sheet)).toMatchObject({ range: 30, aoe: { type: "cube", size: 10 } });
+    expect(abilityAim({ ...naked, area: "10 фт вокруг вас" }, sheet)).toMatchObject({ range: "self", aoe: { type: "sphere", size: 10 } });
+    expect(abilityAim({ ...naked, area: "10 фт от пушки" }, sheet)).toEqual({ range: "special", harmful: false });
+    expect(abilityAim({ ...missile, on: "hit" }, sheet)).toBeUndefined();
+    expect(abilityAim({ ...missile, economy: "passive" }, sheet)).toBeUndefined();
+  });
+
   it("checks confirmed resources and sends only the card id, then requests dice once on acceptance", () => {
     const c = blankCharacter();
     const local = structuredClone(c);

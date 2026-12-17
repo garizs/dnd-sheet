@@ -7,7 +7,8 @@ import { readTableCharacter, useStore } from "../state/store";
 
 export type TableActRequest =
   | { kind: "attack"; attackId: string }
-  | { kind: "abilities"; cards: { id: string; slot?: number | "pact" }[] };
+  // pick opens a local draft. Only the table client submits a confirmed use.
+  | { kind: "abilities"; cards: { id: string; slot?: number | "pact" }[]; pick?: true };
 export type TableActResult = { from?: "action" | "pool"; n?: number };
 type SendAct = (request: TableActRequest, confirmed: (result: TableActResult) => void) => void;
 
