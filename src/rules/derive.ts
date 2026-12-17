@@ -989,13 +989,15 @@ export function derive(c: Character, cat: Catalog = catalogFor(c)): Sheet {
     const notes: string[] = [];
     if (!proficient) notes.push("Нет владения: бонус мастерства не добавляется.");
     if (offHand) notes.push(twf ? "Вторая рука, стиль «Сражение двумя оружиями»: модификатор добавляется." : "Вторая рука: модификатор к урону не добавляется (если он не отрицательный).");
-    if (sneakAttack && (finesse || wd.range === "ranged")) notes.push(`Скрытая атака: +${sneakAttack} раз в ход при преимуществе или союзнике рядом с целью.`);
-    if (has("divine-smite") && wd.range === "melee") notes.push("Божественная кара: трата ячейки, +2к8 излучением за 1 уровень, +1к8 за каждый уровень выше, максимум 5к8; +1к8 по нежити и исчадиям.");
+    if (sneakAttack && (finesse || wd.range === "ranged")) notes.push(`Скрытая атака: +${sneakAttack} при попадании раз в ход. Нужно преимущество на бросок атаки либо другой дееспособный враг цели в пределах 5 футов от неё при отсутствии помехи на бросок.`);
+    if (has("divine-smite") && wd.range === "melee") notes.push("Божественная кара: при попадании можно потратить ячейку. Урон излучением: 2к8 за ячейку 1 уровня и ещё 1к8 за каждый уровень выше, до 5к8. По нежити и исчадиям ещё 1к8, до 6к8.");
     if (has("improved-divine-smite") && wd.range === "melee") extra.push({ dice: "1к8", type: "radiant", when: "Улучшенная божественная кара, каждое попадание" });
     if (has("divine-strike")) extra.push({ dice: classLevel("cleric") >= 14 ? "2к8" : "1к8", type: "radiant", when: "Божественный удар, раз в ход" });
     if (c.concentration === "hunters-mark") extra.push({ dice: "1к6", type: wd.type ?? "", when: "Метка охотника, по отмеченной цели" });
     if (has("fighting-style-great-weapon-fighting") || has("fighter-fighting-style-great-weapon-fighting")) {
-      if (wd.props.includes("two-handed") || twoHands) notes.push("Сражение большим оружием: перебросьте 1 и 2 на кубах урона.");
+      if (wd.range === "melee" && (wd.props.includes("two-handed") || twoHands)) {
+        notes.push("Сражение большим оружием: можете один раз перебросить каждую кость урона оружия, на которой выпало 1 или 2. Используйте новый результат, даже если снова выпало 1 или 2.");
+      }
     }
     // PHB 2014 pp. 146–149, 195. Keep machine-readable distances alongside
     // the label, including both reach and throwing range where applicable.
@@ -1052,7 +1054,7 @@ export function derive(c: Character, cat: Catalog = catalogFor(c)): Sheet {
       melee: true,
       critFrom,
       notes: martialDie
-        ? ["Боевые искусства: после атаки действием можно ударить бонусным действием."]
+        ? ["Боевые искусства: если действием «Атака» вы атаковали без оружия или монашеским оружием, в тот же ход можете сделать один безоружный удар бонусным действием."]
         : martialBlocked
           ? ["Боевые искусства не работают в доспехе или со щитом."]
           : [],
