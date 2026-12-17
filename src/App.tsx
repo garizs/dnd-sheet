@@ -69,7 +69,11 @@ export default function App() {
 
 function exportBackup() {
   const { chars, quarantined } = useStore.getState();
-  void exportFile(backupJson(chars, quarantined), `dnd-герои-${new Date().toISOString().slice(0, 10)}.json`);
+  exportFromList(backupJson(chars, quarantined), `dnd-герои-${new Date().toISOString().slice(0, 10)}.json`);
+}
+
+function exportFromList(text: string, filename: string) {
+  void exportFile(text, filename).catch((error: Error) => useStore.getState().notify({ text: error.message }));
 }
 
 function StorageWarning() {
@@ -169,7 +173,7 @@ function CharacterList({ onPick }: { onPick: (sessionId: string | null) => void 
               <details key={q.id} style={{ marginTop: 10 }}>
                 <summary>{q.name}</summary>
                 <p>{q.reason}</p>
-                <button onClick={() => void exportFile(typeof q.raw === "string" ? q.raw : JSON.stringify(q.raw, null, 2), `${q.name}-исходник.json`)}>Скачать исходник</button>
+                <button onClick={() => exportFromList(typeof q.raw === "string" ? q.raw : JSON.stringify(q.raw, null, 2), `${q.name}-исходник.json`)}>Скачать исходник</button>
               </details>
             ))}
           </div>

@@ -285,7 +285,7 @@ export function useCurrent(): Character | null {
 
 /** The receipt and the hero must survive a reload together. Unlike an ordinary
  * edit, a failed export/import must not leave half a transfer in memory. */
-export function saveTransfer(hero: Character, receipt: unknown, select = false) {
+export function saveTransfer(hero: Character, receipt: unknown, select = false, handoff?: () => void) {
   const state = useStore.getState();
   if (tableSession?.id === hero.id && hero !== state.chars[hero.id]) throw new Error("Сначала отключите героя от стола.");
   if (state.storageReadBlocked || state.storageError) throw new Error("Сначала восстановите сохранение на устройстве.");
@@ -299,6 +299,17 @@ export function saveTransfer(hero: Character, receipt: unknown, select = false) 
   if (error) {
     useStore.setState({ storageError: error });
     throw new Error(error);
+  }
+  try {
+    handoff?.();
+  } catch (error) {
+    // Keep the previous receipt when the browser refuses the synchronous download click.
+    const restore = persist(savedState(state));
+    if (restore) {
+      useStore.setState({ storageError: restore });
+      throw new Error(restore, { cause: error });
+    }
+    throw error;
   }
   lastSnapshot = JSON.stringify(snapshot);
   useStore.setState(patch);

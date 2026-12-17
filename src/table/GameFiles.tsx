@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { IconDownload, IconFileCheck } from "@tabler/icons-react";
 import { totalLevel, type Character } from "../rules/character";
-import { exportFile } from "../state/download";
 import { useStore } from "../state/store";
 import { departure, type Selection } from "./gameResult";
 import { exportGameFile, type previewReturn } from "./transfer";
@@ -13,7 +12,7 @@ export function TakeToGame({ c }: { c: Character }) {
   const [error, setError] = useState("");
   const record = departure.safeParse(pending);
 
-  async function save() {
+  function save() {
     setError("");
     if (!replace && record.success && !record.data.applied) {
       setReplace(true);
@@ -21,8 +20,7 @@ export function TakeToGame({ c }: { c: Character }) {
     }
     setReplace(false);
     try {
-      const text = exportGameFile(c);
-      await exportFile(text, (c.name || "Герой") + "-игра.dnd.json", { download: true });
+      exportGameFile(c, (c.name || "Герой") + "-игра.dnd.json");
       useStore.getState().notify({ text: "Откройте QR стола камерой телефона и выберите скачанный файл." });
     } catch (e) {
       setError((e as Error).message);

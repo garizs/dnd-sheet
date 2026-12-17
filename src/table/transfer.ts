@@ -4,6 +4,7 @@ import { catalogFor } from "../data/personal";
 import { staleChoices } from "../rules/choices";
 import { derive } from "../rules/derive";
 import { newId, type Character } from "../rules/character";
+import { downloadFile } from "../state/download";
 import { normalizeCharacter } from "../state/saves";
 import { saveTransfer, useStore } from "../state/store";
 import { catalogWarnings } from "./catalogWarnings";
@@ -221,7 +222,7 @@ export function installCampaignHero(c: Character, exportedAt: number) {
   return c;
 }
 
-export function exportGameFile(c: Character): string {
+export function exportGameFile(c: Character, downloadName?: string): string {
   const { chars, transfers } = useStore.getState();
   if (c !== chars[c.id] || c.transferId || c.created === false) {
     throw new Error("Откройте готового героя в личном листе и повторите экспорт.");
@@ -233,7 +234,9 @@ export function exportGameFile(c: Character): string {
     kind: "dnd-game", version: 1, transferId: id, exportedAt, ...portable({ ...c, transferId: id }),
   });
   readGameFile(text);
-  saveTransfer(c, { origin: "home", transferId: id, exportedAt, base: baseline(c), applied: false });
+  const receipt = { origin: "home", transferId: id, exportedAt, base: baseline(c), applied: false };
+  if (downloadName) downloadFile(text, downloadName, send => saveTransfer(c, receipt, false, send));
+  else saveTransfer(c, receipt);
   return text;
 }
 

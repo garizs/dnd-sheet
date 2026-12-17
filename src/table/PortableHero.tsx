@@ -87,7 +87,9 @@ export function LoadHero({ targetId, done }: { targetId?: string; done?: () => v
     let text = "";
     try {
       if ((expectResult.current || targetId) && file.size > gameSize) throw new Error("Слишком большой файл итогов.");
-      text = await file.text();
+      text = await file.text().catch(() => {
+        throw new Error("Не удалось прочитать файл. Сохраните его на устройстве и выберите снова.");
+      });
       if (personal && (targetId || expectResult.current || /"kind"\s*:\s*"dnd-(?:result|created)"/.test(text))) {
         setReturned(previewReturn(text, targetId));
         return;
