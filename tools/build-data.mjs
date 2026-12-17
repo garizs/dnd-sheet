@@ -649,7 +649,13 @@ if (!srd && existsSync(BOOKS)) {
         }, rel);
       }
       for (const f of data.feats ?? []) {
-        addUnique("feats", feats, { id: f.id, name: f.name, en: f.en, prereq: f.prereq ?? [], prereqText: f.prereqText ?? null, desc: f.desc ?? [], ...common(f) }, rel);
+        let desc = f.desc ?? [];
+        if (rel === "phb/feats.json" && f.id === "mobile") {
+          // PHB 2014, p. 168. The creature you attacked cannot make an opportunity attack against you.
+          const { mobileOpportunityAttack } = await import("../src/data/acts/feats-races.ts");
+          desc = [...desc.slice(0, 2), mobileOpportunityAttack, ...desc.slice(3)];
+        }
+        addUnique("feats", feats, { id: f.id, name: f.name, en: f.en, prereq: f.prereq ?? [], prereqText: f.prereqText ?? null, desc, ...common(f) }, rel);
       }
       for (const a of data.classSpells ?? []) {
         // expanded class spell lists (e.g. Tasha's): {class, spells: [...]}

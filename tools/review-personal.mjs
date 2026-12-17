@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 import { parseSync } from "vite";
+import { mobileOpportunityAttack } from "../src/data/acts/feats-races.ts";
 
 const root = join(import.meta.dirname, "..");
 const read = (file) => readFileSync(join(root, file), "utf8");
@@ -95,6 +96,8 @@ function reviewBook(section, row, file, context = {}) {
       if (known[key] === undefined) continue;
       const actual = key === "aoe" && record.aoe ? Object.fromEntries(Object.entries(record.aoe).filter(([field]) => field !== "name")) : record[key];
       const expected = section === "subraces" && key === "desc" ? known.desc.join("\n")
+        : section === "feats" && file === "phb/feats.json" && row.id === "mobile" && key === "desc"
+          ? [...known.desc.slice(0, 2), mobileOpportunityAttack, ...known.desc.slice(3)]
         : key === "cast" ? recognizedCast.get(known.cast) ?? known.cast
         : key === "classes" ? [...new Set([...known.classes, ...(classSpells.get(row.id) ?? [])])]
         : key === "levels" ? known.levels.map((level) => ({
