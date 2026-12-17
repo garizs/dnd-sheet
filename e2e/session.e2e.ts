@@ -194,8 +194,11 @@ test("a game session as a level 5 monk", async ({ page }) => {
   await expect(page.locator(".li", { hasText: "Дротик" })).toContainText("×9");
 
   // ---- money and an own item ----
-  const gp = page.locator(".card", { hasText: "Деньги" }).locator("input").nth(1);
+  const gp = page.getByTestId("hero-money-gp");
+  await expect(gp).toHaveValue("15");
+  const platinum = page.getByTestId("hero-money-pp");
   await gp.fill("120");
+  await expect(platinum).toHaveValue("0");
   await expect(page.locator(".stat", { hasText: "Золото" })).toContainText("120");
   await gp.fill("");
   await expect(gp).toHaveValue("0");
