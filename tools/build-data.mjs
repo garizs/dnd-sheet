@@ -306,9 +306,15 @@ const subclasses = subclassesEn.map((s) => ({
   tr: isTr("misc", `subclass:${s.index}`),
 }));
 
-// PHB 2014, Life Domain and Circle of the Land. These entries are absent from the SRD data.
+// SRD 5.1, p. 17. The upstream JSON omits one spell of the Life Domain.
+const lifeSpells = subclasses.find((s) => s.id === "life").spells;
+if (!lifeSpells.some((s) => s.spell === "guardian-of-faith")) {
+  lifeSpells.push({ spell: "guardian-of-faith", level: 7 });
+  lifeSpells.sort((a, b) => a.level - b.level);
+}
+
+// PHB 2014, Circle of the Land. These additions belong to the personal sheet.
 if (!srd) {
-  subclasses.find((s) => s.id === "life").spells.push({ spell: "guardian-of-faith", level: 7 });
   const land = features.find((f) => f.id === "circle-of-the-land");
   land.level = 3;
   land.name = "Земля круга";
