@@ -7,6 +7,7 @@ import type { Equipment, MagicItem } from "../../rules/types";
 import { catalog } from "../../data/catalog";
 import { ITEM_EFFECTS } from "../../rules/itemEffects";
 import { useStore } from "../../state/store";
+import { useTable } from "../../table/bridge";
 import { Counter, Hint, Sheet as Modal, RulesText, srcLabel, UntranslatedBadge } from "../common";
 
 const COIN: { id: keyof Character["money"]; name: string }[] = [
@@ -19,7 +20,36 @@ function isEquippable(base: Equipment | null, magic: MagicItem | null) {
   return Boolean(base?.weapon || base?.armor || magic);
 }
 
+/** Edit the draft locally. Intermediate digits must not become table commands. */
+function CoinInput({ c, coin, connected }: { c: Character; coin: typeof COIN[number]; connected: boolean }) {
+  const update = useStore(s => s.update);
+  const [draft, setDraft] = useState<{ text: string; start: number } | null>(null);
+  const value = c.money[coin.id];
+  const edit = (text: string) => {
+    const amount = Math.min(1_000_000_000, Number(text) || 0);
+    if (connected) setDraft({ text: text === "" ? "" : String(amount), start: draft?.start ?? value });
+    else update(c.id, x => { x.money[coin.id] = amount; });
+  };
+  const save = () => {
+    if (!draft) return;
+    setDraft(null);
+    if (!connected || Number(draft.text) === draft.start) return;
+    update(c.id, x => {
+      if (draft.start !== x.money[coin.id]) throw new Error("Баланс изменился. Сверьте его перед правкой.");
+      x.money[coin.id] = Number(draft.text);
+    });
+  };
+  return <input aria-label={coin.name} data-testid={"hero-money-" + coin.id} inputMode="numeric" enterKeyHint="done"
+    value={draft?.text ?? value} onChange={e => edit(e.target.value.replace(/\D/g, ""))}
+    onBlur={save} onKeyDown={e => {
+      if (e.key === "Enter") e.currentTarget.blur();
+      else if (e.key === "Escape") setDraft(null);
+    }} />;
+}
+
 export function ItemsTab({ c, sheet }: { c: Character; sheet: Sheet }) {
+  const table = useTable();
+  const connected = !!table?.project;
   const update = useStore((s) => s.update);
   const upd = (f: (x: Character) => void) => update(c.id, f);
   const [adding, setAdding] = useState(false);
@@ -46,7 +76,7 @@ export function ItemsTab({ c, sheet }: { c: Character; sheet: Sheet }) {
     return (
       <div className="li" key={item.uid}>
         {isEquippable(base, magic) && (
-          <input type="checkbox" title="Надето / в руках" checked={item.equipped} onChange={(e) => setItem(item.uid, (i) => (i.equipped = e.target.checked))} />
+          <input type="checkbox" title="Надето / в руках" disabled={table?.fighting} checked={item.equipped} onChange={(e) => setItem(item.uid, (i) => (i.equipped = e.target.checked))} />
         )}
         <span className="grow" onClick={() => setInfo(item)} style={{ cursor: "pointer" }}>
           {name} {item.qty > 1 && <span className="faint">×{item.qty}</span>}
@@ -61,7 +91,7 @@ export function ItemsTab({ c, sheet }: { c: Character; sheet: Sheet }) {
         {magic?.attune && (
           <button
             className={`small${item.attuned ? " primary" : ""}`}
-            disabled={!item.attuned && sheet.attuned >= 3}
+            disabled={table?.fighting || (!item.attuned && sheet.attuned >= 3)}
             onClick={() => setItem(item.uid, (i) => (i.attuned = !i.attuned))}
             title={!item.attuned && sheet.attuned >= 3 ? "Уже настроено 3 предмета — это максимум" : "Настройка"}
           >
@@ -75,6 +105,7 @@ export function ItemsTab({ c, sheet }: { c: Character; sheet: Sheet }) {
   return (
     <>
       <Hint id="items">Галочка слева — надето или в руках: так оружие попадает в атаки, а доспех в КД. Магические бонусы считаются сами, если предмет надет (и настроен, где нужно).</Hint>
+      {table?.fighting && <div className="info-box">Сменить экипировку, хват или настройку можно после боя. Монеты можно тратить и сейчас.</div>}
       <div className="grid3">
         <div className="stat"><div className="lb">Вес</div><div className="vl">{Math.round(sheet.weight.total * 10) / 10}</div><div className="sub">из {sheet.weight.capacity} фнт</div></div>
         <div className="stat"><div className="lb">Настройка</div><div className="vl">{sheet.attuned}/3</div><div className="sub">предмета</div></div>
@@ -97,12 +128,17 @@ export function ItemsTab({ c, sheet }: { c: Character; sheet: Sheet }) {
       </div>
 
       <div className="card">
-        <h2>Деньги</h2>
+        <h2>Опыт и деньги</h2>
+        <label className="row">Опыт
+          <input aria-label="Опыт" inputMode="numeric" data-testid="hero-xp" readOnly={connected}
+            value={c.xp ?? 0} onChange={(e) => upd(x => { x.xp = Math.min(1_000_000_000, Number(e.target.value.replace(/\D/g, "")) || 0); })} />
+          {connected && <span className="faint">Начисляет мастер</span>}
+        </label>
         <div className="grid5" style={{ display: "grid", gridTemplateColumns: "repeat(5, minmax(0, 1fr))", gap: 6 }}>
           {COIN.map((m) => (
             <div key={m.id}>
               <label>{m.name}</label>
-              <input inputMode="numeric" value={c.money[m.id]} onChange={(e) => upd((x) => (x.money[m.id] = Number(e.target.value.replace(/\D/g, "")) || 0))} />
+              <CoinInput c={c} coin={m} connected={connected} />
             </div>
           ))}
         </div>
@@ -116,6 +152,7 @@ export function ItemsTab({ c, sheet }: { c: Character; sheet: Sheet }) {
 }
 
 function ItemInfo({ c, uid, onClose }: { c: Character; uid: string; onClose: () => void }) {
+  const table = useTable();
   const update = useStore((s) => s.update);
   const item = c.inventory.find((i) => i.uid === uid);
   if (!item) return null;
@@ -129,19 +166,19 @@ function ItemInfo({ c, uid, onClose }: { c: Character; uid: string; onClose: () 
         <span className="faint">Количество</span>
         <Counter value={item.qty} min={1} onChange={(v) => setItem((i) => (i.qty = v))} />
         <span className="grow" />
-        <button className="small danger" onClick={() => { update(c.id, (x) => (x.inventory = x.inventory.filter((i) => i.uid !== uid))); onClose(); }}>Удалить</button>
+        <button className="small danger" disabled={table?.fighting && (item.equipped || item.attuned)} onClick={() => { update(c.id, (x) => (x.inventory = x.inventory.filter((i) => i.uid !== uid))); onClose(); }}>Удалить</button>
       </div>
       {base?.weapon && (
         <div className="list" style={{ marginBottom: 10 }}>
           {base.weapon.twoHanded && (
             <label className="row li" style={{ margin: 0 }}>
-              <input type="checkbox" checked={!!item.twoHanded} onChange={(e) => setItem((i) => (i.twoHanded = e.target.checked))} />
+              <input type="checkbox" disabled={table?.fighting} checked={!!item.twoHanded} onChange={(e) => setItem((i) => (i.twoHanded = e.target.checked))} />
               Держать двумя руками ({base.weapon.twoHanded.replace("d", "к")}, универсальное)
             </label>
           )}
           {base.weapon.props.includes("light") && (
             <label className="row li" style={{ margin: 0 }}>
-              <input type="checkbox" checked={!!item.offHand} onChange={(e) => setItem((i) => (i.offHand = e.target.checked))} />
+              <input type="checkbox" disabled={table?.fighting} checked={!!item.offHand} onChange={(e) => setItem((i) => (i.offHand = e.target.checked))} />
               Во второй руке (бой двумя оружиями)
             </label>
           )}
@@ -155,7 +192,7 @@ function ItemInfo({ c, uid, onClose }: { c: Character; uid: string; onClose: () 
           Вес {base.weight} фнт.
         </div>
       )}
-      {eff && <div className="info-box" style={{ marginBottom: 10 }}>Учтено в листе: «{eff.cite}»</div>}
+      {eff && <div className="info-box" style={{ marginBottom: 10 }}><strong>Учтено в расчётах листа</strong><div>{eff.ruleText}</div></div>}
       {magic && (
         <>
           <div className="row" style={{ marginBottom: 6 }}>
@@ -171,7 +208,10 @@ function ItemInfo({ c, uid, onClose }: { c: Character; uid: string; onClose: () 
       {item.custom && (
         <>
           <label>Описание</label>
-          <textarea value={item.custom.desc ?? ""} onChange={(e) => setItem((i) => (i.custom!.desc = e.target.value))} />
+          {table?.project
+            ? <textarea key={item.custom.desc} defaultValue={item.custom.desc ?? ""} maxLength={2048}
+              onBlur={(e) => { const desc = e.target.value; setItem((i) => (i.custom!.desc = desc)); }} />
+            : <textarea value={item.custom.desc ?? ""} onChange={(e) => setItem((i) => (i.custom!.desc = e.target.value))} />}
         </>
       )}
       {base?.contents && (

@@ -61,6 +61,8 @@ export interface CustomBackground {
 export interface Character {
   v: 1;
   id: string;
+  /** Present only on an imported game copy. This correlation ID never grants a seat. */
+  transferId?: string;
   name: string;
   player: string;
   createdAt: number;
@@ -96,6 +98,8 @@ export interface Character {
   spells: KnownSpell[];
   inventory: InvItem[];
   money: { cp: number; sp: number; ep: number; gp: number; pp: number };
+  /** Absent on saves that predate experience tracking. */
+  xp?: number;
 
   hp: { current: number; temp: number; maxOverride: number | null };
   hitDiceUsed: Record<string, number>; // die size -> used

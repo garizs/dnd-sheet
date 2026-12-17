@@ -50,6 +50,7 @@ interface State {
   notify: (n: Omit<Notice, "id">) => void;
   dismissNotice: () => void;
   chars: Record<string, Character>;
+  transfers?: SavedState["transfers"];
   quarantined: QuarantinedSave[];
   storageError: string | null;
   storageReadBlocked: boolean;
@@ -138,7 +139,9 @@ export function readTableCharacter(projected: Character): Character {
 // credentials and information about other seats never belong in a save.
 function tableResources(c: Character) {
   const { hp, deathSaves, inspiration, slotsUsed, pactUsed, used, conditions, toggles, concentration, concentrationSlot } = c;
-  return { hp, deathSaves, inspiration, slotsUsed, pactUsed, used, conditions, toggles, concentration, concentrationSlot };
+  const { inventory, money, xp, exhaustion } = c;
+  return { hp, deathSaves, inspiration, slotsUsed, pactUsed, used, conditions, toggles, concentration, concentrationSlot,
+    inventory, money, xp, exhaustion };
 }
 
 export function sameTableResources(a: Character, b: Character): boolean {
@@ -173,6 +176,7 @@ export const useStore = create<State>()((set, get) => ({
   importFile: (text) => {
     const parsed = parseCharacterImport(text);
     const imported = parsed.characters.map((raw) => ({ ...raw, id: newId(), updatedAt: Date.now() }));
+    for (const c of imported) delete c.transferId;
     set((s) => ({
       chars: { ...s.chars, ...Object.fromEntries(imported.map((c) => [c.id, c])) },
       quarantined: [...s.quarantined, ...parsed.quarantined],
@@ -225,11 +229,14 @@ export const useStore = create<State>()((set, get) => ({
     set((s) => {
       const chars = { ...s.chars };
       delete chars[id];
-      return { chars, currentId: s.currentId === id ? null : s.currentId };
+      const transfers = s.transfers && { ...s.transfers };
+      if (transfers) delete transfers[id];
+      return { chars, transfers, currentId: s.currentId === id ? null : s.currentId };
     }),
   duplicate: (id) => {
     const src = get().chars[id];
     const c = structuredClone(src);
+    delete c.transferId;
     c.id = newId();
     c.name = `${src.name} (копия)`;
     c.createdAt = c.updatedAt = Date.now();
@@ -238,6 +245,7 @@ export const useStore = create<State>()((set, get) => ({
   },
   importCharacter: (raw) => {
     const c = { ...normalizeCharacter(raw), id: newId(), updatedAt: Date.now() };
+    delete c.transferId;
     set((s) => ({ chars: { ...s.chars, [c.id]: c } }));
     return c.id;
   },
@@ -253,6 +261,7 @@ export const useStore = create<State>()((set, get) => ({
 function savedState(s: State): SavedState {
   return {
     chars: s.chars,
+    transfers: s.transfers,
     currentId: s.currentId,
     seenHints: s.seenHints,
     animateDice: s.animateDice,
@@ -272,4 +281,25 @@ useStore.subscribe((state) => {
 
 export function useCurrent(): Character | null {
   return useStore((s) => (s.currentId ? s.chars[s.currentId] ?? null : null));
+}
+
+/** The receipt and the hero must survive a reload together. Unlike an ordinary
+ * edit, a failed export/import must not leave half a transfer in memory. */
+export function saveTransfer(hero: Character, receipt: unknown, select = false) {
+  const state = useStore.getState();
+  if (tableSession?.id === hero.id && hero !== state.chars[hero.id]) throw new Error("Сначала отключите героя от стола.");
+  if (state.storageReadBlocked || state.storageError) throw new Error("Сначала восстановите сохранение на устройстве.");
+  const patch = {
+    chars: { ...state.chars, [hero.id]: hero },
+    transfers: { ...state.transfers, [hero.id]: receipt },
+    currentId: select ? hero.id : state.currentId,
+  };
+  const snapshot = savedState({ ...state, ...patch });
+  const error = persist(snapshot);
+  if (error) {
+    useStore.setState({ storageError: error });
+    throw new Error(error);
+  }
+  lastSnapshot = JSON.stringify(snapshot);
+  useStore.setState(patch);
 }

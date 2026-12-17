@@ -1,9 +1,9 @@
 /** The file picker and Web Share work on phones; the download remains available on desktop. */
-export async function exportFile(text: string, name: string): Promise<void> {
+export async function exportFile(text: string, name: string, options: { download?: boolean } = {}): Promise<void> {
   const filename = name.replace(/[\\/:*?"<>|]/g, "_");
   const file = new File([text], filename, { type: "application/json" });
   try {
-    if (navigator.canShare?.({ files: [file] })) {
+    if (!options.download && navigator.canShare?.({ files: [file] })) {
       await navigator.share({ files: [file], title: filename });
       return;
     }

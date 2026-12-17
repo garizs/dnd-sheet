@@ -209,7 +209,17 @@ export function plural(n: number, forms: [string, string, string]): string {
 export function srcLabel(src: string | null | undefined): string | null {
   if (!src) return null;
   const [book, page] = src.split(":");
-  const names: Record<string, string> = { phb: "Книга игрока", dmg: "Руководство мастера", xge: "Занатар", tce: "Таша" };
+  const names: Record<string, string> = {
+    phb: "Книга игрока",
+    dmg: "Руководство мастера",
+    xge: "Руководство Занатара обо всём",
+    tce: "Котёл Таши со всякой всячиной",
+    scag: "Путеводитель приключенца по Побережью Мечей",
+    eepc: "Стихийное зло. Спутник игрока",
+    vgm: "Руководство Воло по монстрам",
+    mtf: "Том врагов Морденкайнена",
+    srd: "SRD 5.1",
+  };
   return `${names[book] ?? book}, стр. PDF ${page}`;
 }
 

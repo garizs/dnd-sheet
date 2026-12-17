@@ -12,6 +12,8 @@ export interface QuarantinedSave {
 }
 export interface SavedState {
   chars: Record<string, Character>;
+  /** Validated by the transfer reader. A corrupt receipt must not quarantine the character. */
+  transfers?: Record<string, unknown>;
   currentId: string | null;
   seenHints: Record<string, boolean>;
   animateDice: boolean;
@@ -57,6 +59,8 @@ export function normalizeCharacter(value: unknown): Character {
   const defaults = blankCharacter();
   fields(raw, {
     id: str, name: str, player: str, createdAt: finite, updatedAt: finite,
+    transferId: (v) => str(v) && /^[a-zA-Z0-9_-]{6,128}$/.test(v),
+    xp: (v) => finite(v) && Number.isSafeInteger(v) && v >= 0,
     raceId: identifier, subraceId: nullableId, backgroundId: nullableId, alignment: nullableString,
     hpMethod: (v) => v === "average" || v === "rolled",
     skills: identifiers, expertise: identifiers, extraProfs: identifiers, languages: identifiers, conditions: identifiers,
@@ -153,6 +157,7 @@ export function normalizeSavedState(value: unknown): SavedState {
     catch (error) { result.quarantined.push(quarantine(raw, (error as Error).message, `Персонаж ${id}`)); }
   }
   result.chars = Object.fromEntries(chars);
+  if (object(value.transfers)) result.transfers = value.transfers;
   result.currentId = str(value.currentId) && Object.hasOwn(result.chars, value.currentId) ? value.currentId : null;
   if (record(value.seenHints, bool)) result.seenHints = value.seenHints as Record<string, boolean>;
   if (bool(value.animateDice)) result.animateDice = value.animateDice;

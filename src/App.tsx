@@ -23,6 +23,7 @@ import { backupJson } from "./state/saves";
 import { exportFile } from "./state/download";
 import { useTable } from "./table/bridge";
 import { LoadHero, SaveHero } from "./table/PortableHero";
+import { TakeToGame } from "./table/GameFiles";
 
 type Tab = "main" | "combat" | "magic" | "items" | "features" | "lore";
 const TABS: { id: Tab; label: string; ic: Icon }[] = [
@@ -125,7 +126,8 @@ function CharacterList({ onPick }: { onPick: (sessionId: string | null) => void 
         <div className="title"><b>Персонажи</b><span>D&D 5e (2014), SRD 5.1</span></div>
       </div>
       <div className="content">
-        {list.length === 0 && (
+        {table?.GameImport && <table.GameImport />}
+        {!table?.GameImport && list.length === 0 && (
           <div className="empty">
             <h2 style={{ marginBottom: 8 }}>Создайте первого персонажа</h2>
             <div>Расы, классы, заклинания и снаряжение уже внутри. Числа считаются сами.</div>
@@ -172,7 +174,9 @@ function CharacterList({ onPick }: { onPick: (sessionId: string | null) => void 
           </div>
         )}
         <div className="faint" style={{ textAlign: "center" }}>
-          {table ? "Листы героев хранятся на этом устройстве. При подключении стол получает игровой профиль выбранного героя." : "Данные хранятся только на этом устройстве."} Скачивайте резервную копию для сохранности и переноса на телефон. При импорте герои добавляются, существующие не заменяются.
+          {table?.GameImport
+            ? "Игровые герои хранятся в этом браузере. После сессии сохраните итоги на телефон и верните их в личный лист."
+            : "Чтобы взять героя на игру, откройте его меню ⋮ и выберите «Взять на игру». Резервная копия хранит всех героев вместе с заметками."}
         </div>
         <div className="faint" style={{ textAlign: "center", fontSize: 11 }}>
           Включает материалы System Reference Document 5.1 («SRD 5.1») от Wizards of the Coast LLC, доступного по лицензии Creative Commons Attribution 4.0
@@ -317,6 +321,7 @@ function CharacterView({ local, openTable }: { local: Character; openTable: bool
 }
 
 function CharacterMenu({ c, open, onClose, onEdit, onLevel }: { onLevel: () => void; c: Character; open: boolean; onClose: () => void; onEdit: () => void }) {
+  const table = useTable();
   const remove = useStore((s) => s.remove);
   const duplicate = useStore((s) => s.duplicate);
   const select = useStore((s) => s.select);
@@ -324,6 +329,10 @@ function CharacterMenu({ c, open, onClose, onEdit, onLevel }: { onLevel: () => v
   return (
     <Modal open={open} onClose={() => { setConfirm(false); onClose(); }} title="Персонаж">
       <div className="list">
+        {!table?.GameImport && !table?.project && !c.transferId && <>
+          <TakeToGame c={c} />
+          <LoadHero targetId={c.id} done={onClose} />
+        </>}
         {totalLevel(c) < 20 && <button className="li tap ghost" onClick={onLevel}>↑ Повысить уровень</button>}
         <button className="li tap ghost" onClick={onEdit}>✎ Редактировать: раса, классы, характеристики, уровень</button>
         <SaveHero c={c} />

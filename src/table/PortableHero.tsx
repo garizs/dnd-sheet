@@ -5,6 +5,9 @@ import { parseCharacterImport, type CharacterImport } from "../state/saves";
 import { useStore } from "../state/store";
 import { Sheet as Modal } from "../ui/common";
 import { catalogWarnings, type CatalogWarning } from "./catalogWarnings";
+import { useTable } from "./bridge";
+import { ResultPanel, ReturnButton } from "./GameFiles";
+import { gameSize, previewReturn } from "./transfer";
 
 function pick<T extends object, K extends keyof T>(value: T, ...keys: K[]): Pick<T, K> {
   return Object.fromEntries(keys.map((key) => [key, value[key]])) as Pick<T, K>;
@@ -17,7 +20,7 @@ function heroJson(c: Character) {
     ...pick(c, "v", "id", "name", "player", "createdAt", "updatedAt", "created", "portrait",
       "raceId", "subraceId", "backgroundId", "customBackground", "alignment", "base", "raceBonusChoice",
       "classes", "hpMethod", "asi", "skills", "expertise", "extraProfs", "languages", "choices", "spells",
-      "inventory", "money", "hitDiceUsed", "slotsUsed", "pactUsed", "used", "conditions", "exhaustion",
+      "inventory", "money", "xp", "hitDiceUsed", "slotsUsed", "pactUsed", "used", "conditions", "exhaustion",
       "concentration", "concentrationSlot", "inspiration", "toggles", "notes", "log", "appearance", "story"),
     hp: pick(c.hp, "current", "temp", "maxOverride"),
     deathSaves: pick(c.deathSaves, "ok", "fail", "stable"),
@@ -63,11 +66,15 @@ function ImportWarnings({ warnings }: { warnings: CatalogWarning[] }) {
   );
 }
 
-export function LoadHero() {
+export function LoadHero({ targetId, done }: { targetId?: string; done?: () => void } = {}) {
+  const table = useTable();
+  const personal = !table?.GameImport;
+  const expectResult = useRef(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const importFile = useStore((s) => s.importFile);
   const notify = useStore((s) => s.notify);
   const [reading, setReading] = useState(false);
+  const [returned, setReturned] = useState<ReturnType<typeof previewReturn> | null>(null);
   const [preview, setPreview] = useState<(CharacterImport & { text: string }) | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [warnings, setWarnings] = useState<CatalogWarning[]>([]);
@@ -77,7 +84,12 @@ export function LoadHero() {
     setReading(true);
     let text = "";
     try {
+      if ((expectResult.current || targetId) && file.size > gameSize) throw new Error("Слишком большой файл итогов.");
       text = await file.text();
+      if (personal && (targetId || expectResult.current || /"kind"\s*:\s*"dnd-(?:result|created)"/.test(text))) {
+        setReturned(previewReturn(text, targetId));
+        return;
+      }
       const parsed = parseCharacterImport(text);
       if (!parsed.characters.length && !parsed.quarantined.length) throw new Error("В файле нет героев.");
       setWarnings(catalogWarnings(parsed));
@@ -102,17 +114,29 @@ export function LoadHero() {
 
   return (
     <>
-      <button disabled={reading} onClick={() => fileRef.current?.click()}>
+      {personal && <ReturnButton menu={!!targetId} disabled={reading} pick={() => {
+        expectResult.current = true;
+        fileRef.current?.click();
+      }} />}
+      {!targetId && <button disabled={reading} onClick={() => {
+        expectResult.current = false;
+        fileRef.current?.click();
+      }}>
         {reading ? "Проверяем файл…" : "Загрузить героя"}<br />
         <span className="faint">Файл JSON героя или резервная копия</span>
-      </button>
-      <input ref={fileRef} type="file" accept="application/json,text/plain,.json" hidden onChange={(e) => {
+      </button>}
+      <input ref={fileRef} data-testid="result-input" type="file" accept="application/json,text/plain,.json" hidden onChange={(e) => {
         const file = e.target.files?.[0];
         e.target.value = "";
         if (file) void read(file);
       }} />
       {error && <div className="bad-box" role="alert">{error}</div>}
       {error && <ImportWarnings warnings={warnings} />}
+      {returned && (
+        <Modal open title={returned.created ? "Герой со стола" : "Итоги игры"} onClose={() => setReturned(null)}>
+          <ResultPanel preview={returned} close={() => { setReturned(null); done?.(); }} />
+        </Modal>
+      )}
       {preview && (
         <Modal open title="Загрузка из файла" onClose={() => setPreview(null)}>
           <p>Импорт добавит копии. Существующие герои останутся без изменений.</p>

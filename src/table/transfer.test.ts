@@ -1,0 +1,258 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { blankCharacter, type Character, type InvItem } from "../rules/character";
+import { baseline } from "./gameResult";
+import { heroProfile } from "./profile";
+import { projectResources } from "./resources";
+
+const privateText = "Запись только для владельца";
+const item = (uid: string, name: string): InvItem => ({
+  uid, baseId: null, magicId: null, custom: { name, desc: "Условие применения", weight: 0.5 },
+  qty: 1, equipped: false, attuned: false, notes: privateText,
+});
+
+function mage(): Character {
+  // PHB 2014 pp. 112–114. Wizard 3 with a prepared first-level spell.
+  const c = blankCharacter();
+  c.classes = [{ classId: "wizard", level: 3, subclassId: "evocation", hpRolls: [] }];
+  c.base.int = 15;
+  c.name = "Мира";
+  c.hp.current = 10;
+  c.xp = 100;
+  c.money.gp = 23;
+  c.spells.push({ id: "magic-missile", classId: "wizard", prepared: true });
+  c.inventory.push(item("one", "Руна"), item("two", "Медальон"));
+  c.player = c.notes = privateText;
+  c.story = { history: privateText };
+  c.appearance = { height: privateText };
+  c.log.push({ label: privateText, text: privateText, at: 1, total: 2 });
+  c.turn = { reaction: privateText };
+  Object.assign(c, { secret: privateText, otherHeroes: [privateText], seat: "hidden-key" });
+  Object.assign(c.hp, { checkedBy: privateText });
+  Object.assign(c.classes[0], { comments: privateText });
+  return c;
+}
+
+function result(c: Character) {
+  return {
+    kind: "dnd-result", version: 1, name: c.name,
+    characterId: c.id, transferId: c.transferId, ...baseline(c),
+  };
+}
+
+async function device(initial: Character[] | string) {
+  let value = typeof initial === "string" ? initial :
+    JSON.stringify({ state: { chars: Object.fromEntries(initial.map(c => [c.id, c])), currentId: initial[0]?.id } });
+  let fail = false;
+  vi.stubGlobal("window", { localStorage: {
+    getItem: () => value,
+    setItem: (_key: string, text: string) => { if (fail) throw new Error(); value = text; },
+  } });
+  vi.resetModules();
+  const { useStore, installTableSession, commitTableResources } = await import("../state/store");
+  const transfer = await import("./transfer");
+  const chars = () => useStore.getState().chars;
+  const first = () => Object.values(chars())[0];
+  return { ...transfer, state: useStore.getState, first, chars, save: () => value, installTableSession, commitTableResources,
+    fail: () => { fail = true; }, race: () => { value = value + " "; } };
+}
+
+afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); });
+
+describe("the personal and game origins share only the selected hero", () => {
+  it("exports a minimal game build, restores the same seat on re-scan, merges after a restart", async () => {
+    const a = mage(), b = mage();
+    b.notes = "Дневник другой Миры";
+    const home = await device([a, b]);
+    const text = home.exportGameFile(home.first());
+    expect(text).not.toContain(privateText);
+    expect(text).not.toContain("hidden-key");
+    expect(text).not.toContain(b.id);
+    expect(text).toContain("magic-missile");
+    const before = home.save();
+    const game = await device([]);
+    const file = game.readGameFile(text);
+    const c = game.installGameFile(file);
+    expect(c.id).toBe(a.id);
+    expect(heroProfile(c)).toMatchObject({ transferId: file.transferId, xp: 100, money: { gp: 23 } });
+    expect(heroProfile(c).spells.find(s => s.id === "magic-missile")).toBeTruthy();
+    game.state().update(c.id, x => {
+      x.slotsUsed[0] = 1;
+      x.hp.current -= 2;
+      x.exhaustion = 1;
+      x.inspiration = true;
+      x.conditions.push("prone", "stunned");
+      x.money.gp += 7;
+      x.xp = 140;
+      x.used["arcane-recovery"] = 1;
+      x.inventory[0].qty = 2;
+      x.inventory.splice(1, 1);
+      x.inventory.push(item("amulet", "Амулет"));
+    });
+    expect(game.installGameFile(game.readGameFile(text)).hp.current).toBe(8);
+    expect(Object.keys(game.chars())).toEqual([c.id]);
+    const downloaded = JSON.stringify(result(game.first()));
+    expect(downloaded).not.toContain(privateText);
+
+    const returned = await device(before);
+    returned.state().update(c.id, x => {
+      x.notes += " — дописано";
+      x.money.sp = 6;
+      x.inventory.push(item("home", "Домашняя вещь"));
+      x.conditions.push("poisoned");
+    });
+    expect(() => returned.previewReturn(downloaded, b.id)).toThrow(/исходного/);
+    const preview = returned.previewReturn(downloaded);
+    expect(preview.hero.id).toBe(a.id);
+    expect(preview.changes.some(d => d.label.includes("Ячейки"))).toBe(true);
+    expect(preview.changes.some(d => d.conflict)).toBe(false);
+    expect(returned.first().hp.current).toBe(10);
+    preview.apply();
+    const restarted = await device(returned.save());
+    expect(Object.keys(restarted.chars())).toEqual([a.id, b.id]);
+    expect(restarted.chars()[b.id]).toStrictEqual(b);
+    const next = restarted.first();
+    expect(next.notes).toContain("дописано");
+    expect(next.notes).toContain("Медальон");
+    expect(next.inventory.map(i => i.uid)).toEqual(["one", "home", "amulet"]);
+    expect(next.inventory[0]).toMatchObject({ qty: 2, notes: privateText });
+    expect(next.inventory[2].notes).toBeUndefined();
+    expect(next.hp.current).toBe(8);
+    expect(next.exhaustion).toBe(1);
+    expect(next.slotsUsed[0]).toBe(1);
+    expect(next.used["arcane-recovery"]).toBe(1);
+    expect(next.inspiration).toBe(true);
+    expect(next.conditions).toEqual(expect.arrayContaining(["prone", "stunned", "poisoned"]));
+    expect(next.money).toMatchObject({ gp: 30, sp: 6 });
+    expect(next.xp).toBe(140);
+    expect(() => restarted.previewReturn(downloaded)).toThrow(/уже применён/);
+    expect(restarted.first().slotsUsed[0]).toBe(1);
+  });
+
+  it("requires an explicit decision for competing edits and rejects a changed preview", async () => {
+    const home = await device([mage()]);
+    const c = home.readGameFile(home.exportGameFile(home.first())).character;
+    const out = result(c);
+    out.hp.current = 1;
+    out.money.gp = 34;
+    out.inventory[0].qty = 4;
+    const text = JSON.stringify(out);
+    const first = home.previewReturn(text);
+    home.state().update(c.id, x => { x.hp.current = 2; x.money.gp = 4; x.inventory[0].qty = 3; });
+    expect(() => first.apply()).toThrow(/изменился/);
+    const p = home.previewReturn(text);
+    expect(p.changes.filter(d => d.conflict)).toHaveLength(3);
+    expect(() => p.apply()).toThrow(/Выберите/);
+    expect(home.first().hp.current).toBe(2);
+    p.apply(Object.fromEntries(p.changes.map((d, i) => [i, d.label.includes("Золотые") ? "table" : "home"])));
+    expect(home.first().hp.current).toBe(2);
+    expect(home.first().inventory[0].qty).toBe(3);
+    expect(home.first().money.gp).toBe(34);
+  });
+
+  it("rejects a superseded export both at the table and at home", async () => {
+    const home = await device([mage()]);
+    const older = home.readGameFile(home.exportGameFile(home.first()));
+    const text = JSON.stringify(result(older.character));
+    const preview = home.previewReturn(text);
+    const newer = home.readGameFile(home.exportGameFile(home.first()));
+    expect(() => home.previewReturn(text)).toThrow(/устарел/);
+    expect(() => preview.apply()).toThrow(/изменился/);
+    expect(() => home.installGameFile(newer)).toThrow(/личный лист/);
+    const table = await device([]);
+    table.installGameFile(older);
+    table.installGameFile(newer);
+    expect(() => table.installGameFile(older)).toThrow(/устарел/);
+    expect(Object.keys(table.chars())).toEqual([older.character.id]);
+  });
+
+  it("cannot silently accept forged fields, overdrawn slots or an incompatible catalogue", async () => {
+    const home = await device([mage()]);
+    const text = home.exportGameFile(home.first());
+    const raw = JSON.parse(text);
+    const out = result(home.readGameFile(text).character);
+    const before = home.save();
+    raw.profile.ac = 99;
+    expect(() => home.readGameFile(JSON.stringify(raw))).toThrow(/Расчёты/);
+    raw.character.spells[0].id = "unknown-spell";
+    expect(() => home.readGameFile(JSON.stringify(raw))).toThrow(/каталоге/);
+    expect(() => home.readGameFile(text.replace('"dnd-game"', '"dnd-result"'))).toThrow();
+    expect(() => home.readGameFile(text.replace('"version":1', '"version":9'))).toThrow();
+    for (const wrong of [
+      { seatKey: "private" }, { characterId: "__proto__" }, { xp: -1 }, { xp: 2.5 },
+      { slot: 3 }, { slotsUsed: Array(9).fill(8) }, { resources: [] }, { conditions: ["xyz"] }, { exhaustion: 7 },
+      { inventory: [out.inventory[0], out.inventory[0]] }, { inventory: [{ ...out.inventory[0], uid: "/invalid" }] },
+      { inventory: [{ ...out.inventory[0], custom: null, baseId: "prototype" }] },
+      { hp: { current: 40000, temp: 0, max: 50000 } }, { hp: { current: 2, temp: 0, max: 1 } },
+    ]) expect(() => home.previewReturn(JSON.stringify({ ...out, ...wrong }))).toThrow();
+    expect(home.save()).toBe(before);
+  });
+
+  it("never loses an outstanding transfer if storage is full or another window wins", async () => {
+    const home = await device([mage()]);
+    const c = home.readGameFile(home.exportGameFile(home.first())).character;
+    const out = result(c);
+    out.hp.current = 5;
+    const preview = home.previewReturn(JSON.stringify(out));
+    const before = home.save();
+    home.fail();
+    expect(() => preview.apply()).toThrow(/хранилище/);
+    expect(home.first().hp.current).toBe(10);
+    expect(home.save()).toBe(before);
+    const other = await device(before);
+    other.race();
+    expect(() => other.exportGameFile(other.first())).toThrow(/другом окне/);
+  });
+
+  it("keeps a hero created at the table and refuses a second copy", async () => {
+    const game = await device([mage()]);
+    const text = game.gameSave(game.first());
+    const before = game.save();
+    expect(text).not.toContain(privateText);
+    const home = await device([]);
+    const preview = home.previewReturn(text);
+    expect(preview.created).toBe(true);
+    preview.apply();
+    expect(home.first().id).toBe(game.first().id);
+    expect(home.first().inventory).toHaveLength(2);
+    expect(() => home.previewReturn(text)).toThrow(/уже есть/);
+    home.state().update(home.first().id, c => { c.xp = 300; });
+    const next = home.exportGameFile(home.first());
+    const sameTable = await device(before);
+    const continued = sameTable.installGameFile(sameTable.readGameFile(next));
+    expect(continued).toMatchObject({ id: game.first().id, xp: 300, notes: privateText });
+    expect(Object.keys(sameTable.chars())).toHaveLength(1);
+  });
+
+  it("legacy copy imports remain additive and cannot reuse a game's transfer ID", async () => {
+    const home = await device([mage()]);
+    const c = home.readGameFile(home.exportGameFile(home.first())).character;
+    expect(home.state().importFile(JSON.stringify(c)).imported).toBe(1);
+    const copy = home.chars()[home.state().currentId!];
+    expect(copy.id).not.toBe(c.id);
+    expect(copy.transferId).toBeUndefined();
+    const file = home.readGameFile(home.exportGameFile(home.first()));
+    const table = await device([]);
+    table.installGameFile(file);
+    const duplicate = table.state().duplicate(c.id);
+    expect(table.chars()[duplicate].transferId).toBeUndefined();
+  });
+
+  it("applies confirmed gear, money and experience before calculating derived limits", async () => {
+    const game = await device([mage()]);
+    const c = game.first();
+    const p = heroProfile(c, undefined, true);
+    const remote = projectResources(c, {
+      characterId: c.id, self: "my-seat", turn: null,
+      inventory: [{ ...p.inventory![0], qty: 3 }], money: { ...p.money!, gp: 50 }, xp: 800, exhaustion: 4,
+      token: { id: "my-seat", kind: "hero", health: p.hp, slots: {
+        levels: p.slots.max.flatMap((max, i) => max ? [{ level: i + 1, max, current: max }] : []),
+      } },
+      resources: p.resources, concentration: p.concentration, pact: p.pact,
+    });
+    game.installTableSession({ id: c.id, read: () => remote, change: () => {} });
+    expect(game.commitTableResources(c, remote)).toMatchObject({ money: { gp: 50 }, xp: 800, exhaustion: 4,
+      hp: { maxOverride: p.hp.max * 2 },
+      inventory: [{ uid: "one", qty: 3, notes: privateText }] });
+    expect((await device(game.save())).first().xp).toBe(800);
+  });
+});

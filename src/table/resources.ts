@@ -6,14 +6,16 @@ import { setRage } from "../rules/combat";
 import { derive, type Sheet } from "../rules/derive";
 import { ATTACK_ACTION, type Turn } from "../rules/turn";
 import { deathSaveCounters, tableActLimit, type HeroProfile } from "./profile";
+import { applyPossessions, type Possessions } from "./possessions";
 
 const movementFlags = ["grappled", "restrained", "paralyzed", "stunned", "unconscious", "petrified"] as const;
 
 /** Structural subset of the private player view. Never store the view, seat key or token in a save. */
-export interface ConfirmedResources extends Pick<HeroProfile, "characterId" | "pact" | "resources" | "concentration" | "deathSaves"> {
+export interface ConfirmedResources extends Partial<Possessions>, Pick<HeroProfile, "characterId" | "pact" | "resources" | "concentration" | "deathSaves"> {
   self: string;
   turn: string | null;
   inCombat?: boolean;
+  exhaustion?: number;
   raging?: boolean;
   turnActs?: {
     attacks?: number;
@@ -207,6 +209,12 @@ export function projectResources(local: Character, confirmed: ConfirmedResources
   const { self, token, concentration, raging } = confirmed;
   check(typeof self === "string" && self && token?.kind === "hero" && token.id === self, "Это место за столом принадлежит другому игроку.");
   const c = structuredClone(local);
+  applyPossessions(c, confirmed);
+  if (confirmed.exhaustion !== undefined) {
+    // PHB 2014 p. 291. The effective maximum depends on exhaustion.
+    check(count(confirmed.exhaustion, 6));
+    c.exhaustion = confirmed.exhaustion;
+  }
   const sheet = derive(c);
   applyHealth(c, sheet, token.health);
   if (c.hp.current === 0 && confirmed.deathSaves !== undefined) c.deathSaves = deathSaveCounters(confirmed.deathSaves);

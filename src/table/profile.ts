@@ -9,11 +9,13 @@ import { listedSpells, spellListKey } from "../rules/listedSpells";
 import { computeSpell } from "../rules/spellcalc";
 import { spellCastingBlocked } from "../rules/spellcasting";
 import { ABILITIES, type Ability } from "../rules/types";
+import { sharedPossessions, type Possessions } from "./possessions";
 
 /** Private snapshot for the selected seat. Keep the wire format independent of local saves. */
-export interface HeroProfile {
+export interface HeroProfile extends Partial<Possessions> {
   version: 1;
   characterId: string;
+  transferId?: string;
   name: string;
   level: number;
   speed: number;
@@ -148,7 +150,7 @@ function concentration(c: Character): HeroProfile["concentration"] {
 }
 
 /** Derive a detached, explicitly selected set of fields. Never copy a save or a catalog entry to the wire. */
-export function heroProfile(source: Character, derived?: Sheet): HeroProfile {
+export function heroProfile(source: Character, derived?: Sheet, shareItems = !!source.transferId): HeroProfile {
   // Rage (PHB 2014, p. 48) is a temporary scene effect. Neither its damage
   // bonus nor its casting ban belongs in the build, even on first binding.
   const c = source.toggles.rage ? { ...source, toggles: { ...source.toggles, rage: false } } : source;
@@ -217,6 +219,8 @@ export function heroProfile(source: Character, derived?: Sheet): HeroProfile {
   const profile: HeroProfile = {
     version: 1,
     characterId: key(c.id),
+    ...(c.transferId && { transferId: key(c.transferId) }),
+    ...(shareItems && sharedPossessions(c)),
     name,
     level: integer("Уровень", sheet.level, 1, 20), // PHB 2014 p. 15, Character Advancement
     speed: integer("Скорость", sheet.speed.value, 0, 999),

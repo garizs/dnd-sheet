@@ -85,6 +85,8 @@ export interface TableSpellProps extends TableCombatProps {
 /** Local UI extension points. Only the host knows the wire protocol and the bound hero. */
 export interface TableBridge {
   Combat: ComponentType<TableCombatProps>;
+  /** The local game build accepts a file from the independent personal sheet. */
+  GameImport?: ComponentType;
   Session?: ComponentType<TableSessionProps>;
   /** Presence of a confirmed battle, retained across a transient disconnect. */
   fighting?: boolean;
