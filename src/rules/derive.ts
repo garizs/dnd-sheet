@@ -490,6 +490,11 @@ export function derive(c: Character, cat: Catalog = catalogFor(c)): Sheet {
 
   // ---------- armor class ----------
   const wornArmor = items.find((x) => x.item.equipped && x.base?.armor && x.base.armor.cat !== "shield");
+  // SRD 5.1 pp. 3, 63–64, 231. A dwarf ignores the speed penalty.
+  // Mithral removes the Strength requirement and Stealth disadvantage.
+  const mithral = wornArmor?.magic?.id === "mithral-armor";
+  const requiredStrength = wornArmor?.base?.armor?.str;
+  const armorSlows = !!requiredStrength && !mithral && c.raceId !== "dwarf" && scores.str.value < requiredStrength;
   const wornShield = items.find((x) => x.item.equipped && x.base?.armor?.cat === "shield");
   const itemArmorBonus = (x: (typeof items)[number] | undefined) =>
     x?.magic && (!x.magic.attune || x.item.attuned)
@@ -511,9 +516,9 @@ export function derive(c: Character, cat: Catalog = catalogFor(c)): Sheet {
     const armorProf = profs.has(`${ar.cat}-armor`) || profs.has("all-armor");
     if (!armorProf)
       warnings.push({ level: "warn", text: `Нет владения доспехом «${wornArmor.base!.name}»: помеха на проверки, спасброски и атаки СИЛ и ЛОВ, нельзя накладывать заклинания.` });
-    if (ar.str && scores.str.value < ar.str)
+    if (armorSlows)
       warnings.push({ level: "warn", text: `Для доспеха «${wornArmor.base!.name}» нужна СИЛ ${ar.str}: скорость уменьшена на 10 футов.` });
-    if (ar.stealth) warnings.push({ level: "note", text: `Доспех «${wornArmor.base!.name}» даёт помеху на проверки Ловкости (Скрытность).` });
+    if (ar.stealth && !mithral) warnings.push({ level: "note", text: `Доспех «${wornArmor.base!.name}» даёт помеху на проверки Ловкости (Скрытность).` });
   } else {
     // unarmored options: take the best one the character qualifies for
     const options: { label: string; parts: Part[]; shieldOk: boolean }[] = [
@@ -575,7 +580,7 @@ export function derive(c: Character, cat: Catalog = catalogFor(c)): Sheet {
     const v = lv?.cs?.unarmored_movement ?? 0;
     if (v) speedParts.push({ label: "Движение без доспехов", value: v });
   }
-  if (wornArmor?.base?.armor?.str && scores.str.value < wornArmor.base.armor.str) speedParts.push({ label: "Тяжёлый доспех без нужной СИЛ", value: -10 });
+  if (armorSlows) speedParts.push({ label: "Тяжёлый доспех без нужной СИЛ", value: -10 });
   const walkBeforeExhaustion = speedParts.reduce((s, p) => s + p.value, 0);
   if (c.exhaustion >= 5) speedParts.push({ label: "Истощение 5", value: -walkBeforeExhaustion });
   // halving rounds down (PHB): 45 ft -> 22 ft, so subtract the larger half

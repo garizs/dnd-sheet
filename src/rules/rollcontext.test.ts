@@ -8,6 +8,24 @@ const worn = (baseId: string, magicId: string | null = null): InvItem => ({ uid:
 const context = (c: Character, kind: RollContext["kind"], extra: Partial<RollContext> = {}): RollContext => ({ character: c, sheet: derive(c), kind, ...extra });
 
 describe("automatic 2014 roll disadvantage", () => {
+  // SRD 5.1 pp. 3, 63–64, 231. Chain mail needs 13 and plate needs 15.
+  it.each(["chain-mail", "plate-armor"])("keeps armor warnings in sync with speed for %s", (armor) => {
+    for (const raceId of ["dwarf", "human"]) {
+      const c = blankCharacter();
+      c.raceId = raceId;
+      c.base.str = 8;
+      c.inventory = [worn(armor)];
+      const sheet = derive(c);
+      expect(sheet.speed.value).toBe(raceId === "dwarf" ? 25 : 20);
+      expect(sheet.warnings.some(w => w.text.includes("скорость уменьшена"))).toBe(raceId === "human");
+      expect(sheet.warnings.some(w => w.text.includes("Скрытность"))).toBe(true);
+      c.inventory = [worn(armor, "mithral-armor")];
+      const lighter = derive(c);
+      expect(lighter.speed.value).toBe(raceId === "dwarf" ? 25 : 30);
+      expect(lighter.warnings.some(w => /скорость уменьшена|Скрытность/.test(w.text))).toBe(false);
+    }
+  });
+
   it("exhaustion 1 affects checks, including initiative, but not attacks or saves", () => {
     const c = blankCharacter();
     c.exhaustion = 1;
