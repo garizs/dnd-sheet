@@ -320,7 +320,7 @@ export const CLASSES_A: ActMap = {
   "trickery-channel-divinity-cloak-of-shadows": { economy: "action", cost: { res: "channel-divinity" }, duration: "до конца вашего следующего хода", summary: "Вы становитесь невидимым. Невидимость кончается, если вы атакуете или накладываете заклинание." },
   "trickery-divine-strike": divineStrike("ядом"),
   "trickery-divine-strike-improved": { economy: "passive", stats: [{ label: "урон", value: "2к8" }], summary: "Дополнительный урон Божественного удара возрастает до 2к8." },
-  "trickery-improved-duplicity": { economy: "passive", stats: [{ label: "копий", value: "до 4" }], summary: "Двуличность создаёт до четырёх копий; бонусным действием можно переместить любое их число." },
+  "trickery-improved-duplicity": { economy: "passive", stats: [{ label: "копий", value: "до 4" }], summary: "Двуличность создаёт до четырёх копий. Бонусным действием в свой ход можно переместить любое их число на 30 фт, сохраняя их в пределах 120 фт от вас." },
   // War Domain
   "war-bonus-proficiencies": { economy: "passive", summary: "Вы владеете воинским оружием и тяжёлыми доспехами." },
   "war-war-priest": { economy: "bonus", cost: { res: "war-war-priest" }, when: "вы совершили действие Атака", summary: "Одна атака оружием." },
@@ -470,7 +470,7 @@ export const CLASSES_A: ActMap = {
     range: "10 фт",
     // the target picks Strength or Dexterity: no single save ability to show
     stats: [{ label: "Сл · спас СИЛ или ЛОВ", value: `{${PALADIN_DC}}` }],
-    summary: "Призрачные лозы опутывают видимое существо, если оно провалит спасбросок Силы или Ловкости. Спасбросок повторяется в конце каждого его хода.",
+    summary: "Видимое существо выбирает спасбросок Силы или Ловкости. При провале лозы опутывают его. Оно повторяет спасбросок в конце каждого своего хода и при успехе освобождается.",
   },
   "ancients-turn-the-faithless": {
     economy: "action",
@@ -479,7 +479,7 @@ export const CLASSES_A: ActMap = {
     duration: "1 минута",
     save: { ability: "wis", dc: PALADIN_DC, effect: "провал: изгнано на 1 минуту или до получения урона" },
     stats: [{ label: "Сл", value: `{${PALADIN_DC}}` }],
-    summary: "Феи и исчадия, слышащие вас, совершают спасбросок Мудрости. Изгнанные бегут и не совершают реакций; их истинный облик раскрывается.",
+    summary: "Покажите символ. Слышащие вас феи и исчадия совершают спасбросок Мудрости. Изгнанные раскрывают истинный облик, бегут от вас и не входят добровольно в радиус 30 фт. Реакции недоступны. Действием можно только Рвануть или освободиться от преграды движению, а если бежать некуда — Уклониться.",
   },
   "ancients-aura-of-warding": { economy: "passive", area: AURA, summary: "Вы и союзники в ауре получаете сопротивление урону от заклинаний." },
   "ancients-undying-sentinel": [
@@ -499,7 +499,7 @@ export const CLASSES_A: ActMap = {
     cost: { res: "channel-divinity-paladin" },
     range: "60 фт",
     duration: "1 минута",
-    save: { ability: "wis", dc: PALADIN_DC, effect: "провал: испугано, скорость 0; успех: скорость вдвое меньше" },
+    save: { ability: "wis", dc: PALADIN_DC, effect: "провал: испугано, скорость 0, бонусы к скорости недоступны. Успех: скорость вдвое меньше" },
     stats: [{ label: "Сл", value: `{${PALADIN_DC}}` }],
     summary: "Видимое существо без иммунитета к испугу совершает спасбросок Мудрости (исчадия и нежить — с помехой). Эффект кончается и при получении урона.",
   },
