@@ -158,7 +158,7 @@ export function MagicTab({ c, sheet }: { c: Character; sheet: Sheet }) {
                     {l.spell.conc && (c.concentration === l.spell.id ? <span className="pill accent">концентрация</span> : <span className="pill" title="Концентрация">К</span>)}{" "}
                     {l.spell.ritual && <span className="pill" title="Ритуал">Р</span>}
                     <div className="faint">
-                      {sheet.casting.find((k) => k.classId === l.classId)?.className ?? l.classId} · {l.spell.cast} · {l.spell.range}
+                      {sheet.casting.find((k) => k.classId === l.classId)?.className ?? catalog.classes[l.classId]?.name ?? "Особое заклинание"} · {l.spell.cast} · {l.spell.range}
                       {r.save && ` · спас ${abilityShort(r.save.ability)} Сл ${r.save.dc.value}`}
                       {r.attack && ` · атака ${formatMod(r.attack.value)}`}
                       {l.note && ` · ${l.note}`}
@@ -256,7 +256,6 @@ export function SpellCard({ l, c, sheet, onClose }: { l: ListedSpell; c: Charact
     <div className="faint">
       Классы: {sp.classes.map((x) => catalog.classes[x]?.name).join(", ")}
       {srcLabel(sp.src) && ` · ${srcLabel(sp.src)}`}
-      {!TableSpell && ` · ${sp.en}`}
     </div>
   </>;
 
@@ -269,7 +268,7 @@ export function SpellCard({ l, c, sheet, onClose }: { l: ListedSpell; c: Charact
         {sp.aoe && ` · ${sp.aoe.name} ${sp.aoe.size} фт`}
       </div>
 
-      <div className="faint" style={{ marginBottom: 10 }}>Источник: {sheet.casting.find((k) => k.classId === l.classId)?.className ?? l.classId}{l.note ? ` · ${l.note}` : ""}</div>
+      <div className="faint" style={{ marginBottom: 10 }}>Источник: {sheet.casting.find((k) => k.classId === l.classId)?.className ?? catalog.classes[l.classId]?.name ?? "особое заклинание"}{l.note ? ` · ${l.note}` : ""}</div>
       {sp.level > 0 && !l.resourceId && !l.ritualOnly && sources.length > 0 && (
         <div style={{ marginBottom: 10 }}>
           <div className="faint" style={{ marginBottom: 6 }}>Источник заклинания</div>
@@ -301,7 +300,7 @@ export function SpellCard({ l, c, sheet, onClose }: { l: ListedSpell; c: Charact
         {r.effects.map((e, i) => (
           <div className="stat hl" key={i} onClick={() => rollEffect(e)}>
             <div className="lb">{KIND_RU[e.kind]} {e.type && <DamageType type={e.type} />}</div>
-            <div className="vl">{e.count > 1 ? `${e.count} × ${formatDice(e.expr)}` : formatDice(e.expr)}</div>
+            <div className="vl">{e.count > 1 ? `${e.count} × (${formatDice(e.expr)})` : formatDice(e.expr)}</div>
             <div className="sub">
               {e.count > 1 && `${e.count} ${plural(e.count, COUNT_FORMS[e.countLabel ?? "луч"] ?? ["раз", "раза", "раз"])}, `}
               в среднем {fmt(average(effectTotal(e)))}
@@ -318,7 +317,6 @@ export function SpellCard({ l, c, sheet, onClose }: { l: ListedSpell; c: Charact
               <b>{e.parts.join(" ")}</b>
             </div>
           ))}
-          {!TableSpell && r.cite && <div className="faint" style={{ marginTop: 4 }}>Правило по тексту SRD: «{r.cite}»</div>}
         </div>
       )}
 
@@ -361,13 +359,6 @@ export function SpellCard({ l, c, sheet, onClose }: { l: ListedSpell; c: Charact
       {TableSpell ? <details className={styles.tableRules}>
         <summary>Описание заклинания</summary>
         {description}
-        <details>
-          <summary>Оригинал на английском</summary>
-          <div lang="en" className="faint">
-            <b>{sp.en}</b>
-            {r.cite && <p>SRD · {r.cite}</p>}
-          </div>
-        </details>
       </details> : description}
     </Modal>
   );
@@ -403,7 +394,7 @@ export function SpellPreview({ c, spell: sp, caster, arcanum = false, ritualOnly
     <RulesText paras={sp.desc} />
     {sp.higher && <><h4>На больших уровнях</h4><RulesText paras={sp.higher} /></>}
     {r.notes.map((n, i) => <p className="faint" key={i}>{n}</p>)}
-    <p className="faint">{schoolById[sp.school]?.name} · {sp.en}{srcLabel(sp.src) && ` · ${srcLabel(sp.src)}`}</p>
+    <p className="faint">{[schoolById[sp.school]?.name, srcLabel(sp.src)].filter(Boolean).join(" · ")}</p>
   </div>;
 }
 

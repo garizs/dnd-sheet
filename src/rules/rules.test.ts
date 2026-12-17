@@ -260,6 +260,19 @@ describe("magic items", () => {
     for (const id of Object.keys(ITEM_EFFECTS)) expect(catalog.magicItems[id], id).toBeTruthy();
     for (const id of Object.keys(SPELL_OVERRIDES)) expect(catalog.spells[id], id).toBeTruthy();
   });
+  it.each(Object.entries(ITEM_EFFECTS))("shows the original values in the Russian rule for %s", (id, effect) => {
+    expect(catalog.magicItems[id].tr).toBe(true);
+    const rolls = effect.ruleText.replace(/к(?=\d)/g, "d");
+    expect(rolls.replace(/\d+d\d+/g, "")).not.toMatch(/[a-z]/i);
+    for (const value of new Set(effect.cite.match(/[+]?\d+(?:d\d+)?/g))) {
+      expect(rolls).toContain(value);
+    }
+    for (const mod of effect.mods) {
+      if (mod.k === "weaponExtra") expect(rolls).toContain(mod.dice);
+      else if (mod.k === "acBase") expect(rolls).toContain(String(mod.base));
+      else expect(rolls).toContain(String(mod.v));
+    }
+  });
 });
 
 describe("race and class specials", () => {

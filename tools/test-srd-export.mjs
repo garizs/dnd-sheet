@@ -56,6 +56,13 @@ test("Изолированный экспорт SRD из локальных ма
   assert.deepEqual(read("guide"), { classes: {}, subclasses: {}, races: {}, backgrounds: {}, glossary: [] });
   assert.equal(read("spells").length, 319);
   assert.equal(read("features").length, 407);
+  const reincarnate = read("spells").find((spell) => spell.id === "reincarnate");
+  assert.equal(reincarnate.src, "srd:174");
+  assert.ok(reincarnate.desc.includes("| 01-04 | Драконорождённый |"));
+  assert.ok(reincarnate.desc.includes("| 97-00 | Тифлинг |"));
+  const equipment = read("equipment");
+  assert.match(equipment.find((item) => item.id === "lance").desc.join(" "), /5 футов.*верхом/);
+  assert.match(equipment.find((item) => item.id === "net").desc.join(" "), /Сл 10.*5 рубящего урона/);
   const allowed = new Set(read("features").map((f) => f.id));
   for (const row of read("traits")) allowed.add("trait:" + row.id);
   for (const row of read("feats")) allowed.add("feat:" + row.id);

@@ -116,6 +116,7 @@ const rangeRu = (s) => RANGE_RU[s] ?? feetRu(s) ?? s;
 let untranslated = 0;
 function text(slice, key, field, fallback) {
   const t = tr(slice, key);
+  if (srd && t?.[`${field}_srd`] !== undefined) return t[`${field}_srd`];
   if (t && t[field] !== undefined) return t[field];
   return fallback;
 }
@@ -124,7 +125,7 @@ function isTr(slice, key) {
   if (!ok) untranslated++;
   return ok;
 }
-const src = (slice, key) => tr(slice, key)?._src ?? null;
+const src = (slice, key) => text(slice, key, "_src", null);
 
 // ---- Reference lists ----
 const skillsRu = ruRef("Skills");
@@ -133,7 +134,9 @@ const skills = en("Skills").map((s) => ({
   name: SKILL_FIX[s.index] ?? skillsRu[s.index]?.name ?? s.name,
   en: s.name,
   ability: s.ability_score.index,
-  desc: skillsRu[s.index]?.desc ?? s.desc,
+  desc: skillsRu[s.index]?.desc?.map((line) => line
+    .replaceAll("(Восприятие)", "(Внимательность)")
+    .replaceAll("(Расследование)", "(Анализ)")) ?? s.desc,
 }));
 
 const conditionsRu = ruRef("Conditions");
@@ -141,7 +144,7 @@ const conditions = en("Conditions").map((c) => ({
   id: c.index,
   name: CONDITION_RU[c.index] ?? c.name,
   en: c.name,
-  desc: conditionsRu[c.index]?.desc ?? c.desc,
+  desc: conditionsRu[c.index]?.desc?.map((line) => line.replace("Оглушённое существо", "Оглохшее существо")) ?? c.desc,
 }));
 
 const languagesRu = ruRef("Languages");
@@ -452,41 +455,47 @@ const categories = Object.fromEntries(
 const categoryItems = Object.fromEntries(
   en("Equipment-Categories").filter((c) => !/wondrous|rod|potion|ring|scroll|staff|wand/.test(c.index)).map((c) => [c.index, (c.equipment ?? []).map((e) => e.index)]),
 );
-const equipment = en("Equipment").map((e) => ({
-  id: e.index,
-  name: text("equipment", e.index, "name", e.name),
-  en: e.name,
-  cat: e.equipment_category.index,
-  sub: e.gear_category?.index ?? e.tool_category ?? e.vehicle_category ?? null,
-  weapon: e.weapon_category
-    ? {
-        cat: e.weapon_category.toLowerCase(),
-        range: e.weapon_range.toLowerCase(),
-        dice: e.damage?.damage_dice ?? null,
-        type: e.damage?.damage_type?.index ?? null,
-        twoHanded: e.two_handed_damage?.damage_dice ?? null,
-        props: (e.properties ?? []).map((p) => p.index),
-        normal: e.range?.normal ?? 5,
-        long: e.range?.long ?? null,
-        thrown: e.throw_range ?? null,
-      }
-    : null,
-  armor: e.armor_category
-    ? {
-        cat: e.armor_category.toLowerCase(),
-        base: e.armor_class.base,
-        dex: e.armor_class.dex_bonus,
-        max: e.armor_class.max_bonus ?? null,
-        str: e.str_minimum ?? 0,
-        stealth: e.stealth_disadvantage ?? false,
-      }
-    : null,
-  weight: e.weight ?? 0,
-  cost: e.cost ? { q: e.cost.quantity, u: e.cost.unit } : null,
-  desc: e.desc?.length ? text("equipment", e.index, "desc", e.desc) : null,
-  contents: e.contents?.map((c) => ({ id: c.item.index, qty: c.quantity })) ?? null,
-  tr: isTr("equipment", e.index),
-}));
+const equipment = en("Equipment").map((e) => {
+  const desc = [
+    ...text("equipment", e.index, "desc", e.desc ?? []),
+    ...text("equipment", e.index, "special", e.special ?? []),
+  ];
+  return {
+    id: e.index,
+    name: text("equipment", e.index, "name", e.name),
+    en: e.name,
+    cat: e.equipment_category.index,
+    sub: e.gear_category?.index ?? e.tool_category ?? e.vehicle_category ?? null,
+    weapon: e.weapon_category
+      ? {
+          cat: e.weapon_category.toLowerCase(),
+          range: e.weapon_range.toLowerCase(),
+          dice: e.damage?.damage_dice ?? null,
+          type: e.damage?.damage_type?.index ?? null,
+          twoHanded: e.two_handed_damage?.damage_dice ?? null,
+          props: (e.properties ?? []).map((p) => p.index),
+          normal: e.range?.normal ?? 5,
+          long: e.range?.long ?? null,
+          thrown: e.throw_range ?? null,
+        }
+      : null,
+    armor: e.armor_category
+      ? {
+          cat: e.armor_category.toLowerCase(),
+          base: e.armor_class.base,
+          dex: e.armor_class.dex_bonus,
+          max: e.armor_class.max_bonus ?? null,
+          str: e.str_minimum ?? 0,
+          stealth: e.stealth_disadvantage ?? false,
+        }
+      : null,
+    weight: e.weight ?? 0,
+    cost: e.cost ? { q: e.cost.quantity, u: e.cost.unit } : null,
+    desc: desc.length ? desc : null,
+    contents: e.contents?.map((c) => ({ id: c.item.index, qty: c.quantity })) ?? null,
+    tr: isTr("equipment", e.index),
+  };
+});
 
 const magicItems = en("Magic-Items").map((m) => {
   const desc = text("magic-items", m.index, "desc", m.desc);

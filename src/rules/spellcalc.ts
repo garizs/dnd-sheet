@@ -98,8 +98,8 @@ export const SPELL_OVERRIDES: Record<string, Override> = {
     effects: () => [eff("rider", dice(1, 6), null, { note: "дополнительно к каждому попаданию оружием по цели" })],
   },
   weird: {
-    cite: "At the start of each of the frightened creature's turns, it must succeed on a wisdom saving throw or take 4d10 psychic damage.",
-    effects: () => [eff("damage", dice(4, 10), "psychic", { note: "в начале каждого хода испуганного существа" })],
+    cite: "At the end of each of the frightened creature's turns, it must succeed on a Wisdom saving throw or take 4d10 psychic damage.",
+    effects: () => [eff("damage", dice(4, 10), "psychic", { note: "в конце каждого хода испуганного существа" })],
   },
   "spike-growth": {
     cite: "When a creature moves into or within the area, it takes 2d4 piercing damage for every 5 feet it travels.",
