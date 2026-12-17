@@ -100,6 +100,25 @@ const CAST_RU = {
   "12 hours": "12 часов", "24 hours": "24 часа", "1 action or 8 hours": "1 действие или 8 часов",
 };
 const AOE_RU = { cone: "конус", cube: "куб", cylinder: "цилиндр", line: "линия", sphere: "сфера" };
+// SRD 5.1 pp. 121–122, 135, 139–140, 144–145, 150. Some upstream
+// values mean an object limit, or one possible placement of several.
+// Leave the complete text and manual targets instead of a false area.
+const noSingleArea = new Set([
+  "blade-barrier", "disintegrate", "fire-shield", "fire-storm",
+]);
+function spellArea(spell) {
+  if (!spell.area_of_effect || noSingleArea.has(spell.index)) return null;
+  const { type, size } = spell.area_of_effect;
+  // The map uses the 2D footprint. Preserve what the spell actually covers.
+  const ground = {
+    "black-tentacles": "квадрат на земле",
+    entangle: "квадрат на земле",
+    grease: "квадрат на земле",
+    earthquake: "круг на земле",
+  };
+  return { type, size, name: ground[spell.index] ?? AOE_RU[type] };
+}
+
 const RARITY_RU = {
   Common: "обычный", Uncommon: "необычный", Rare: "редкий", "Very Rare": "очень редкий",
   Legendary: "легендарный", Artifact: "артефакт", Varies: "разная",
@@ -191,7 +210,7 @@ const spells = en("Spells").map((s) => {
     dmg,
     heal: s.heal_at_slot_level ?? null,
     save: s.dc ? { ability: s.dc.dc_type.index, success: s.dc.dc_success } : null,
-    aoe: s.area_of_effect ? { type: s.area_of_effect.type, size: s.area_of_effect.size, name: AOE_RU[s.area_of_effect.type] } : null,
+    aoe: spellArea(s),
     src: src("spells", s.index),
     tr: isTr("spells", s.index),
   };
