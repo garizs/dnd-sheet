@@ -1,5 +1,25 @@
 {
   "_about": "Structured-data fixes applied by tools/build-data.mjs to the 5e-database copy of SRD 5.1. Found by checking against the Player's Handbook (data/verify/*.json). Format: file -> index -> { dotted.path: value }. `_why` documents each fix.",
+  "Magic-Items": {
+    "mithral-armor": {
+      "desc.0": "Armor (medium or heavy, but not hide), uncommon",
+      "_why": "SRD 5.1 p. 231: hide armor is excluded."
+    },
+    "staff-of-swarming-insects": {
+      "rarity.name": "Rare",
+      "desc.0": "Staff, rare (requires attunement by a bard, cleric, druid, sorcerer, warlock, or wizard)",
+      "_why": "SRD 5.1 p. 244: rare."
+    },
+    "staff-of-the-python": {
+      "rarity.name": "Uncommon",
+      "desc.0": "Staff, uncommon (requires attunement by a cleric, druid, or warlock)",
+      "_why": "SRD 5.1 p. 245: uncommon."
+    },
+    "spell-scroll-6th": {
+      "desc.3": "This scroll contains a 6th level spell. The spell's saving throw DC is 17 and the attack bonus is +9.",
+      "_why": "SRD 5.1 p. 242: Spell Scroll table gives DC 17, +9 for 6th level."
+    }
+  },
   "Spells": {
     "flame-blade": {
       "attack_type": "melee",
