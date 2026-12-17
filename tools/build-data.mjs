@@ -100,24 +100,32 @@ const CAST_RU = {
   "12 hours": "12 часов", "24 hours": "24 часа", "1 action or 8 hours": "1 действие или 8 часов",
 };
 const AOE_RU = { cone: "конус", cube: "куб", cylinder: "цилиндр", line: "линия", sphere: "сфера" };
-// SRD 5.1 pp. 121–122, 135, 139–140, 144–147, 150–152. Some upstream
-// values mean an object limit, or one possible placement of several.
+// SRD 5.1 pp. 121–122, 135, 139–140, 144–147, 150–152, 164–165, 171–172,
+// 179, 182–187, 190–192. Some upstream values mean an object limit,
+// or one possible placement of several.
 // Leave the complete text and manual targets instead of a false area.
 const noSingleArea = new Set([
   "blade-barrier", "disintegrate", "fire-shield", "fire-storm",
   "forbiddance", "forcecage", "guardian-of-faith", "guards-and-wards",
+  "meteor-swarm", "mirage-arcane", "prismatic-wall", "private-sanctum",
+  "programmed-illusion", "silent-image", "storm-of-vengeance", "telekinesis", "teleport",
+  "wall-of-fire", "wall-of-ice", "wall-of-thorns", "wind-wall",
 ]);
 function spellArea(spell) {
   if (!spell.area_of_effect || noSingleArea.has(spell.index)) return null;
+  if (spell.index === "teleportation-circle") return { type: "sphere", size: 5, name: "круг на земле" };
+  if (spell.index === "sunburst") return { type: "sphere", size: 60, name: "сфера" };
   const { type, size } = spell.area_of_effect;
   // The map uses the 2D footprint. Preserve what the spell actually covers.
-  const ground = {
+  const footprint = {
     "black-tentacles": "квадрат на земле",
     entangle: "квадрат на земле",
     grease: "квадрат на земле",
     earthquake: "круг на земле",
+    "spike-growth": "круг на земле",
+    "tiny-hut": "купол",
   };
-  return { type, size, name: ground[spell.index] ?? AOE_RU[type] };
+  return { type, size, name: footprint[spell.index] ?? AOE_RU[type] };
 }
 
 const RARITY_RU = {

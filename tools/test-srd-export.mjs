@@ -57,7 +57,10 @@ test("Изолированный экспорт SRD из локальных ма
   assert.equal(read("spells").length, 319);
   const spells = new Map(read("spells").map((s) => [s.id, s]));
   for (const id of ["blade-barrier", "disintegrate", "fire-shield", "fire-storm",
-    "forbiddance", "forcecage", "guardian-of-faith", "guards-and-wards"]) {
+    "forbiddance", "forcecage", "guardian-of-faith", "guards-and-wards",
+    "meteor-swarm", "mirage-arcane", "prismatic-wall", "private-sanctum",
+    "programmed-illusion", "silent-image", "storm-of-vengeance", "telekinesis", "teleport",
+    "wall-of-fire", "wall-of-ice", "wall-of-thorns", "wind-wall"]) {
     assert.equal(spells.get(id).aoe, null);
     assert.ok(spells.get(id).desc.length);
   }
@@ -66,7 +69,12 @@ test("Изолированный экспорт SRD из локальных ма
     assert.equal(spells.get(id).aoe.size, id === "grease" ? 10 : 20);
   }
   assert.deepEqual(spells.get("gust-of-wind").aoe, { type: "line", size: 60, name: "линия" });
-  assert.equal(spells.get("earthquake").aoe.name, "круг на земле");
+  for (const [id, radius] of [["earthquake", 100], ["spike-growth", 20], ["teleportation-circle", 5]]) {
+    assert.equal(spells.get(id).aoe.name, "круг на земле");
+    assert.equal(spells.get(id).aoe.size, radius);
+  }
+  assert.deepEqual(spells.get("tiny-hut").aoe, { type: "sphere", size: 10, name: "купол" });
+  assert.deepEqual(spells.get("sunburst").aoe, { type: "sphere", size: 60, name: "сфера" });
   assert.deepEqual(spells.get("fireball").aoe, { type: "sphere", size: 20, name: "сфера" });
   const magic = read("magicItems");
   assert.equal(magic.find((i) => i.id === "hammer-of-thunderbolts").attune, true);
