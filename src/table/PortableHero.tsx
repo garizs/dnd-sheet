@@ -29,6 +29,7 @@ function heroJson(c: Character) {
     turn: turn && {
       ...pick(turn, "action", "bonus", "reaction", "attacks", "extraActions", "outsideTurn", "once"),
       pool: turn.pool && pick(turn.pool, "left", "label", "kind"),
+      revelation: turn.revelation && pick(turn.revelation, "form", "rounds"),
       spells: turn.spells?.map((s) => pick(s, "economy", "level")),
     },
   };

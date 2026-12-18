@@ -63,6 +63,24 @@ async function device(initial: Character[] | string) {
 afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); });
 
 describe("the personal and game origins share only the selected hero", () => {
+  it.skipIf(!catalog.races["aasimar-mpmm"])("transfers only the chosen MPMM revelation and keeps the hero's size and stats", async () => {
+    const c = blankCharacter();
+    c.raceId = "aasimar-mpmm";
+    c.raceBonusChoice = ["dex", "cha"];
+    c.classes[0].level = 3;
+    c.choices = { "aasimar-mpmm": ["small"], "mpmm-celestial-revelation": ["mpmm-radiant-soul"] };
+    const home = await device([c]);
+    const text = home.exportGameFile(home.first());
+    const table = await device([]);
+    const stored = table.installGameFile(table.readGameFile(text));
+    expect(stored.choices).toEqual(c.choices);
+    expect(stored.raceBonusChoice).toEqual(c.raceBonusChoice);
+    expect(heroProfile(stored).size).toBe("small");
+    expect(heroProfile(stored).abilities.map(a => a.id)).toContain("trait:mpmm-radiant-soul#0");
+    expect(stored.supplement?.traits["mpmm-necrotic-shroud"]).toBeUndefined();
+    expect(derive(stored).scores.dex.value).toBe(12);
+  });
+
   it.skipIf(!catalog.races.aarakocra)("accepts both historical racial calculations, derives them afresh, and refuses mixed edits", async () => {
     for (const raceId of ["aarakocra", "yuan-ti-pureblood"]) {
       const source = blankCharacter();

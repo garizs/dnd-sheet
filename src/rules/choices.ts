@@ -3,6 +3,7 @@
 // picks of owners that are no longer on the character stay behind as invisible "sleeping" data
 // and come back silently if the old option is chosen again. These helpers find and remove them.
 import type { Character } from "./character";
+import { AASIMAR } from "./aasimar";
 import type { Sheet } from "./derive";
 import { catalog as defaultCatalog, type Catalog } from "../data/catalog";
 import { catalogFor } from "../data/personal";
@@ -25,7 +26,9 @@ export function staleChoices(c: Character, sheet: Sheet, cat: Catalog = catalogF
   for (const key of Object.keys(c.choices)) {
     if (!(c.choices[key] ?? []).length) continue;
     const owner = ownerOf(key);
-    if (owner.startsWith("feat:")) {
+    if (owner === AASIMAR && c.raceId !== AASIMAR) {
+      out.push({ key, owner: "размер аасимара" });
+    } else if (owner.startsWith("feat:")) {
       const id = owner.slice(5);
       if (cat.feats[id] && !feats.has(id)) out.push({ key, owner: `черта «${cat.feats[id].name}»` });
     } else if (owner.startsWith("optional:")) {

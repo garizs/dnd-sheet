@@ -10,6 +10,7 @@ import { ECONOMY_RU, type ActCard, type Economy } from "../rules/acts";
 import { ATTACK_ACTION, addAction, economyBlocked, markOnce, spendEconomy, turnMut, turnOf, usedThisTurn } from "../rules/turn";
 import { undoChanges } from "../rules/undo";
 import { availableSlots, setRage, type SlotChoice } from "../rules/combat";
+import { AASIMAR, REVELATION, revelationAction } from "../rules/aasimar";
 import { useStore } from "../state/store";
 import { currentActor, tableActs, type TableActRequest } from "../table/bridge";
 import { abilityAim } from "../table/abilityAim";
@@ -63,6 +64,19 @@ export const inert = (k: ActCard) =>
 /** why "Использовать" is off: the action / bonus action / reaction is spent, or the resource ran out */
 export function blocked(card: ActCard, c: Character, sheet: Sheet): string | null {
   if (requiresManual(card.id)) return "Ручной учёт с мастером";
+  const revelation = revelationAction(card);
+  if (revelation) {
+    const turn = turnOf(c);
+    const form = c.choices[REVELATION]?.[0];
+    if (c.raceId !== AASIMAR || sheet.level < 3 || c.choices[REVELATION]?.length !== 1 || `trait:${form}` !== card.key) return "откровение недоступно";
+    // In a connected game the server owns the turn and the resource. The
+    // group adjudicates duration and positioning as for other racial powers.
+    const active = tableActs() ? !!c.used[REVELATION] : turn.revelation?.form === form;
+    if (revelation === "start" && active) return "откровение уже использовано";
+    if (revelation !== "start" && !active) return "сначала примите облик";
+    if (revelation === "damage" && turn.outsideTurn) return "только в свой ход";
+    if (revelation === "damage" && usedThisTurn(turn, card.key)) return "уже было в этом ходу";
+  }
   // Offline the player can still override a once-per-turn reminder.
   if (tableActs()) {
     const limit = tableActLimit(card);
@@ -160,6 +174,9 @@ export function applyCard(c: Character, sheet: Sheet, card: ActCard, pick?: true
     const t = turnMut(x);
     spent = spendCost(x, sheet, card);
     if (card.key === "rage") setRage(x, true);
+    const revelation = revelationAction(card);
+    if (revelation === "start") t.revelation = { form: x.choices[REVELATION][0], rounds: 10 };
+    if (revelation === "end") delete t.revelation;
     hint = spendEconomy(t, card.economy, card.name);
     if (card.attacks) t.pool = { label: card.name, left: card.attacks, ...(card.key === "flurry-of-blows" ? { kind: "unarmed" as const } : {}) };
     if (card.addsAction) addAction(t);

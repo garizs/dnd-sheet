@@ -1,4 +1,6 @@
 import { abilityImprovements, cannotAddClass } from "../rules/levelUp";
+import { AASIMAR, REVELATION, raceSize } from "../rules/aasimar";
+import { AasimarOptions, defaultBonuses, RevelationPicker } from "./Aasimar";
 import { BackgroundActions } from "./CustomBackground";
 import { backgroundOf, customOf } from "../rules/background";
 import { useMemo, useState } from "react";
@@ -124,13 +126,14 @@ export function Editor({ c, fresh = false, onDone }: { c: Character; fresh?: boo
 
         <div className="card">
           <h2>Раса</h2>
-          <div className="grid2">
-            <select
+          <div className={race?.subraces.length ? "grid2" : undefined}>
+            <select aria-label="Раса"
               value={c.raceId}
               onChange={(e) => upd((x) => {
                 x.raceId = e.target.value;
                 x.subraceId = defaultSubrace(e.target.value);
-                x.raceBonusChoice = [];
+                x.raceBonusChoice = x.raceId === AASIMAR ? defaultBonuses(x.classes[0].classId) : [];
+                if (x.turn) delete x.turn.revelation;
               })}
             >
               {[...catalog.raceList].sort((a, b) => a.name.localeCompare(b.name, "ru")).map((r) => (
@@ -144,13 +147,15 @@ export function Editor({ c, fresh = false, onDone }: { c: Character; fresh?: boo
                   <option key={s} value={s}>{catalog.subraces[s]?.name}{catalog.subraces[s]?.source !== "srd" ? ` (${bookLabel(catalog.subraces[s]?.source)})` : ""}</option>
                 ))}
               </select>
-            ) : <div />}
+            ) : null}
           </div>
           <div className="faint" style={{ marginTop: 6 }}>
             {Object.entries({ ...(c.subraceId && catalog.subraces[c.subraceId]?.replaceBonuses ? {} : race?.bonuses), ...(c.subraceId ? catalog.subraces[c.subraceId]?.bonuses : {}) }).map(([a, v]) => `${SHORT[a as Ability]} +${v}`).join(", ")}
-            {` · скорость ${(c.subraceId && catalog.subraces[c.subraceId]?.speed) || race?.speed} фт · ${race?.size}`}
+            {` · скорость ${(c.subraceId && catalog.subraces[c.subraceId]?.speed) || race?.speed} фт · ${raceSize(c, race)}`}
             {c.subraceId && catalog.subraces[c.subraceId]?.replaceBonuses && " · характеристики на выбор — на вкладке «Умения»"}
           </div>
+          {race?.id === AASIMAR && <AasimarOptions c={c} upd={upd} />}
+          {sheet.traits.some(t => t.id === REVELATION) && <RevelationPicker c={c} upd={upd} />}
           {race?.bonusChoice && (
             <div style={{ marginTop: 8 }}>
               <label>Ещё +{race.bonusChoice.bonus} к {race.bonusChoice.n} характеристикам на выбор</label>

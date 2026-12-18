@@ -1,5 +1,6 @@
 import { availableAt, grantedChoices, pickedGrants, subclassSpells, wizardSpellFeature } from "./featureOptions";
 import { backgroundOf, customOf } from "./background";
+import { AASIMAR, REVELATION, WINGS, aasimarBonuses, revelationChoice } from "./aasimar";
 // Everything on the sheet that is computed from the character: each number is a
 // Calc with labelled parts, so the UI can show "8 + 3 (мастерство) + 4 (ИНТ) = 15".
 // Rule references are PHB / SRD 5.1 (2014).
@@ -209,7 +210,7 @@ function deriveSheet(c: Character, cat: Catalog, legacyRace: boolean): Sheet {
   const acts = actsFor(c);
   const level = Math.max(1, totalLevel(c));
   const race = cat.races[c.raceId] ?? null;
-  const subrace = c.subraceId ? cat.subraces[c.subraceId] ?? null : null;
+  const subrace = c.subraceId && race?.id !== AASIMAR ? cat.subraces[c.subraceId] ?? null : null;
   const background = backgroundOf(c, cat);
   const classLevel = (id: string) => c.classes.find((e) => e.classId === id)?.level ?? 0;
   const subclassOf = (id: string) => c.classes.find((e) => e.classId === id)?.subclassId ?? null;
@@ -264,6 +265,13 @@ function deriveSheet(c: Character, cat: Catalog, legacyRace: boolean): Sheet {
   const addTrait = (id: string) => {
     const t = cat.traits[id];
     if (!t || traits.includes(t)) return;
+    if (id === REVELATION) {
+      if (level < 3) return;
+      traits.push(t);
+      const chosen = revelationChoice(c, t.options);
+      if (chosen) addTrait(chosen);
+      return;
+    }
     traits.push(t);
     for (const opt of c.choices[id] ?? []) if (t.options?.includes(opt)) addTrait(opt);
   };
@@ -360,8 +368,10 @@ function deriveSheet(c: Character, cat: Catalog, legacyRace: boolean): Sheet {
       if (v) asiAdds[a].push({ label: `Увеличение характеристик (${cat.classes[classId]?.name ?? classId} ${lvStr})`, value: v });
     }
   }
+  const flexibleBonuses = aasimarBonuses(c);
   for (const a of ABILITIES) {
     const parts: Part[] = [{ label: "Базовое значение", value: c.base[a] }];
+    if (race && flexibleBonuses[a]) parts.push({ label: race.name, value: flexibleBonuses[a] });
     if (race?.bonuses[a] && !subrace?.replaceBonuses) parts.push({ label: race.name, value: race.bonuses[a]! });
     if (subrace?.bonuses[a]) parts.push({ label: subrace.name, value: subrace.bonuses[a]! });
     if (race?.bonusChoice && c.raceBonusChoice.includes(a)) parts.push({ label: `${race.name}: на выбор`, value: race.bonusChoice.bonus });
@@ -598,6 +608,9 @@ function deriveSheet(c: Character, cat: Catalog, legacyRace: boolean): Sheet {
   // halving rounds down (PHB): 45 ft -> 22 ft, so subtract the larger half
   else if (c.exhaustion >= 2) speedParts.push({ label: "Истощение 2+: скорость вдвое меньше", value: -Math.ceil(walkBeforeExhaustion / 2) });
   const speed = calc(speedParts);
+  if (hasTrait(WINGS) && c.turn?.revelation?.form === WINGS) {
+    otherSpeeds.fly = Math.max(otherSpeeds.fly ?? 0, speed.value);
+  }
 
   // ---------- hit points ----------
   const hpParts: Part[] = [];
@@ -861,7 +874,7 @@ function deriveSheet(c: Character, cat: Catalog, legacyRace: boolean): Sheet {
     ...feats.map((f) => ({ key: `feat:${f.id}`, name: f.name })),
   ];
   // template variables: base expression vars + every class's level + class table numbers
-  const actVarsCommon: Record<string, number> = { ...varsFor() };
+  const actVarsCommon: Record<string, number> = { ...varsFor(), walk: speed.value };
   for (const id of Object.keys(cat.classes)) {
     actVarsCommon[`lvl.${id}`] = classLevel(id);
     const flat = (o: unknown, path: string) => {
@@ -1092,8 +1105,10 @@ function deriveSheet(c: Character, cat: Catalog, legacyRace: boolean): Sheet {
     }
   }
   for (const t of traits) {
-    if ((t.options || t.profChoice || t.spellOptions) && !(c.choices[t.id] ?? []).length) warnings.push({ level: "info", text: `Нужно выбрать: ${t.name}.` });
+    const chosen = t.id === REVELATION ? revelationChoice(c, t.options) : c.choices[t.id]?.length;
+    if ((t.options || t.profChoice || t.spellOptions) && !chosen) warnings.push({ level: "info", text: `Нужно выбрать: ${t.name}.` });
   }
+  if (race?.id === AASIMAR && !Object.keys(flexibleBonuses).length) warnings.push({ level: "info", text: "Распределите прибавки аасимара между разными характеристиками." });
   for (const e of c.classes) {
     const cls = cat.classes[e.classId];
     if (!cls) continue;

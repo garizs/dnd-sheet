@@ -1,4 +1,5 @@
 import { DamageType } from "../DamageType";
+import { revelationAction } from "../../rules/aasimar";
 import { useMemo, useState } from "react";
 import type { Character } from "../../rules/character";
 import type { AttackInfo, Sheet } from "../../rules/derive";
@@ -13,7 +14,7 @@ import { currentActor, tableActs, useTable } from "../../table/bridge";
 import { conditionById, damageTypeById } from "../../data/catalog";
 import { add, dice, flat, formatDice, formatMod, parseDice } from "../../rules/dice";
 import { useStore } from "../../state/store";
-import { Counter, Hint, Sheet as Modal, RulesText, useExplain, usePress } from "../common";
+import { Counter, Hint, Sheet as Modal, RulesText, plural, useExplain, usePress } from "../common";
 import { rollCheck, rollDamage } from "../roll";
 import { availableSlots, concentrationDC, divineSmiteDice, finishRestEffects, isStable, resolveConcentrationSave, resolveDeathSave, setCondition, setRage, spendSlot, stabilize, takeDamage, type SlotChoice } from "../../rules/combat";
 import { undoChanges } from "../../rules/undo";
@@ -101,6 +102,7 @@ export function CombatTab({ c, sheet, controls }: { c: Character; sheet: Sheet; 
 
   const cards = useMemo(() => actCards(c, sheet, actsFor(c)), [c, sheet]);
   const turn = turnOf(c);
+  const revelation = turn.revelation && sheet.traits.find(t => t.id === turn.revelation?.form);
 
   const { attack, finishDamage } = combatAttacks(c, sheet, cards, setSmite);
   const rage = cards.find((k) => k.key === "rage");
@@ -205,6 +207,13 @@ export function CombatTab({ c, sheet, controls }: { c: Character; sheet: Sheet; 
 
       </>}
       {!fighting && turnControls}
+      {turn.revelation && revelation && (
+        <div className="row card" style={{ flexWrap: "wrap" }}>
+          <b className="grow">{revelation.name}</b>
+          {sheet.otherSpeeds.fly != null && <span className="pill">Полёт {sheet.otherSpeeds.fly} фт</span>}
+          <span className="pill">Ещё {turn.revelation.rounds} {plural(turn.revelation.rounds, ["раунд", "раунда", "раундов"])}</span>
+        </div>
+      )}
 
       {(!fighting || panel === "attacks") && <div className="card" id="combat-attacks" tabIndex={-1}>
         <div className="head">
@@ -737,7 +746,13 @@ function ActGroups({ c, sheet, cards, battle }: { c: Character; sheet: Sheet; ca
   return (
     <>
       {SECTIONS.map((sec) => {
-        const own = cards.filter((k) => (sec.eco === "none" ? k.economy === "none" || k.economy === "free" : k.economy === sec.eco) && !k.key.startsWith("base:"));
+        const own = cards.filter((k) => {
+          if (k.key.startsWith("base:")) return false;
+          if (k.economy !== sec.eco && !(sec.eco === "none" && k.economy === "free")) return false;
+          const action = revelationAction(k);
+          if (!action || tableActs()) return true;
+          return action === "start" ? !c.turn?.revelation : !!c.turn?.revelation;
+        });
         const base = cards.filter((k) => k.economy === sec.eco && k.key.startsWith("base:"));
         const spells = battle ? [] : spellsBy(c, sheet, sec.eco);
         if (!own.length && !base.length && !spells.length) return null;

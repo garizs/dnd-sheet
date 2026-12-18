@@ -1,4 +1,6 @@
 import { FeatureChoices } from "./FeatureChoices";
+import { AASIMAR, REVELATION } from "../rules/aasimar";
+import { AasimarOptions, defaultBonuses, RevelationPicker } from "./Aasimar";
 import { featureCount, grantedChoices, pickedGrants } from "../rules/featureOptions";
 import { fillChoices, languageBudget, suggestedSpells, takeSpells } from "../rules/quickBuild";
 import { BackgroundActions } from "./CustomBackground";
@@ -407,6 +409,7 @@ function SubclassStep({ c, upd }: StepProps) {
 function raceChips(r: Race | null, bonuses: Partial<Record<Ability, number>>, traitIds: string[], speed: number) {
   const chips: ReactNode[] = Object.entries(bonuses).filter(([, v]) => v).map(([a, v]) => pill(`${SHORT[a as Ability]} +${v}`, "accent", a));
   if (r?.bonusChoice) chips.push(pill(`+${r.bonusChoice.bonus} к ${r.bonusChoice.n} на выбор`, "accent", "choice"));
+  if (r?.id === AASIMAR) chips.push(pill("+2 и +1 или три по +1", "accent", "choice"));
   chips.push(pill(`${speed} фт`, "", "speed"));
   const traits = traitIds.map((t) => catalog.traits[t]).filter(Boolean);
   if (traits.some((t) => /darkvision/.test(t.id) || t.effects?.some((e) => e.k === "sense"))) chips.push(pill("Тёмное зрение", "", "dv"));
@@ -441,7 +444,8 @@ function RaceStep({ c, upd }: StepProps) {
       if (x.raceId === id) return;
       x.raceId = id;
       x.subraceId = defaultSubrace(id); // the subrace step shows the choice right after
-      x.raceBonusChoice = [];
+      x.raceBonusChoice = id === AASIMAR ? defaultBonuses(classId) : [];
+      if (x.turn) delete x.turn.revelation;
     });
   const list = [...catalog.raceList].sort((a, b) => Number(b.source === "srd" || b.source === "phb") - Number(a.source === "srd" || a.source === "phb") || a.name.localeCompare(b.name, "ru"));
   return (
@@ -457,7 +461,7 @@ function RaceStep({ c, upd }: StepProps) {
             icon={<Icon size={22} />}
             name={r.name}
             tagline={g?.tagline}
-            badge={fitsClass(r.bonuses, classId, r.bonusChoice) ? pill("подходит", "good") : undefined}
+            badge={r.id === AASIMAR || fitsClass(r.bonuses, classId, r.bonusChoice) ? pill("подходит", "good") : undefined}
             chips={[...raceChips(r, r.bonuses, r.traits, r.speed), ...(r.subraces.length ? [pill(`${r.subraces.length} разновидн.`, "", "sub")] : []), ...(r.source && r.source !== "srd" && r.source !== "phb" ? [pill(bookLabel(r.source), "", "src")] : [])]}
             onPick={() => pick(r.id)}
             onInfo={() => setInfo(r)}
@@ -595,6 +599,7 @@ function AbilityStep({ c, upd, sheet, method, changeMethod }: StepProps & { shee
         })}
       </div>
       </>}
+      {race?.id === AASIMAR && <AasimarOptions c={c} upd={upd} />}
       {race?.bonusChoice && !catalog.subraces[c.subraceId ?? ""]?.replaceBonuses && (
         <div className="card">
           <b>{race.name}: ещё +{race.bonusChoice.bonus} к {race.bonusChoice.n} характеристикам</b>
@@ -728,6 +733,10 @@ function ChoicesStep({ c, upd, sheet }: StepProps & { sheet: Sheet }) {
     </div>);
   }
   for (const t of sheet.traits) {
+    if (t.id === REVELATION) {
+      blocks.push(<div className="card" key={t.id}><h2>{t.name}</h2><RevelationPicker c={c} upd={upd} /></div>);
+      continue;
+    }
     const opts = t.options?.map((o) => ({ id: o, name: catalog.traits[o]?.name ?? o })) ?? t.spellOptions?.map((o) => ({ id: o, name: catalog.spells[o]?.name ?? o }));
     if (t.profChoice) {
       const picked = c.choices[t.id] ?? [];

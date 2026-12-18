@@ -1,0 +1,71 @@
+import { catalogFor } from "../data/personal";
+import { guide } from "../data/guide";
+import { AASIMAR, REVELATION, aasimarBonuses, raceSize, revelationChoice } from "../rules/aasimar";
+import type { Character } from "../rules/character";
+import { ABILITIES, type Ability } from "../rules/types";
+
+type Edit = { c: Character; upd: (change: (x: Character) => void) => void };
+
+export function defaultBonuses(classId: string) {
+  const cls = guide.classes[classId];
+  return [...new Set<Ability>([...(cls?.quickBuild?.abilities ?? cls?.primary ?? []), "con", "dex"])].slice(0, 2);
+}
+
+const full = { str: "Сила", dex: "Ловкость", con: "Телосложение", int: "Интеллект", wis: "Мудрость", cha: "Харизма" };
+
+export function AasimarOptions({ c, upd }: Edit) {
+  const race = catalogFor(c).races[c.raceId];
+  const picks = c.raceBonusChoice;
+  const valid = Object.keys(aasimarBonuses(c)).length > 0;
+  const triple = picks.length === 3;
+  const choose = (index: number, a: Ability) => upd(x => {
+    // Swap the two places if the player picks an already assigned ability.
+    const other = x.raceBonusChoice.indexOf(a);
+    if (other !== -1) x.raceBonusChoice[other] = x.raceBonusChoice[index];
+    x.raceBonusChoice[index] = a;
+  });
+  return <div className="card">
+    <h2>Размер и прибавки</h2>
+    <label>Размер
+      <select value={raceSize(c, race) === "Маленький" ? "small" : "medium"}
+        onChange={e => upd(x => { x.choices[AASIMAR] = [e.target.value]; })}>
+        <option value="medium">Средний</option><option value="small">Маленький</option>
+      </select>
+    </label>
+    <div className="chips" style={{ margin: "10px 0" }}>
+      {[2, 3].map(n => <button type="button" key={n} aria-pressed={valid && picks.length === n}
+        className={`chip${valid && picks.length === n ? " on" : ""}`}
+        onClick={() => upd(x => {
+          const first = valid ? picks : defaultBonuses(c.classes[0].classId);
+          x.raceBonusChoice = [...new Set([...first, ...ABILITIES])].slice(0, n);
+        })}>{n === 2 ? "+2 и +1" : "Три по +1"}</button>)}
+    </div>
+    {valid ? <div style={{ display: "grid", gap: 8, gridTemplateColumns: "repeat(auto-fit, minmax(125px, 1fr))" }}>
+      {picks.map((a, i) => <label key={i}>+{!triple && !i ? 2 : 1}
+        <select aria-label={`Прибавка ${i + 1}`} value={a} onChange={e => choose(i, e.target.value as Ability)}>
+          {ABILITIES.map(id => <option key={id} value={id}>{full[id]}</option>)}
+        </select>
+      </label>)}
+    </div> : <div className="tip">Выберите, как распределить прибавки.</div>}
+    <div className="tip" style={{ marginTop: 6 }}>Для полёта выберите «Сияющую душу» с 3-го уровня. Мировоззрение любое.</div>
+  </div>;
+}
+
+export function RevelationPicker({ c, upd }: Edit) {
+  const { traits } = catalogFor(c);
+  const options = traits[REVELATION]?.options;
+  if (!options) return null;
+  const selected = revelationChoice(c, options);
+  return <fieldset style={{ padding: 0, border: 0, margin: "10px 0" }}>
+    <legend>Выберите одно откровение</legend>
+    {options.map(id => {
+      const t = traits[id];
+      return t && <label key={id} className="li tap">
+        <input type="radio" name={REVELATION} checked={id === selected} disabled={!!c.turn?.revelation}
+          onChange={() => upd(x => { x.choices[REVELATION] = [id]; })} />
+        <span className="grow"><b>{t.name}</b><span className="tip" style={{ display: "block" }}>{t.desc.join(" ")}</span></span>
+      </label>;
+    })}
+    <div className="tip">{c.turn?.revelation ? "Сначала завершите откровение." : "Выбор сохраняется. Бонусным действием примите облик на минуту или завершите его раньше. Одно применение за продолжительный отдых."}</div>
+  </fieldset>;
+}

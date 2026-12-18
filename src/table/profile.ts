@@ -1,4 +1,5 @@
 import { actsFor, catalogFor } from "../data/personal";
+import { raceSize as selectedSize } from "../rules/aasimar";
 import { actCards, spellEconomy, type ActCard, type Economy } from "../rules/acts";
 import type { Character } from "../rules/character";
 import { derive, type Sheet } from "../rules/derive";
@@ -160,7 +161,9 @@ function concentration(c: Character): HeroProfile["concentration"] {
 export function heroProfile(source: Character, derived?: Sheet, shareItems = !!source.transferId): HeroProfile {
   // Rage (PHB 2014, p. 48) is a temporary scene effect. Neither its damage
   // bonus nor its casting ban belongs in the build, even on first binding.
-  const c = source.toggles.rage ? { ...source, toggles: { ...source.toggles, rage: false } } : source;
+  // Temporary wings must never become a permanent movement mode on the map.
+  const c = source.toggles.rage || source.turn?.revelation
+    ? { ...source, turn: undefined, toggles: { ...source.toggles, rage: false } } : source;
   const sheet = c === source && derived ? derived : derive(c);
   const catalog = catalogFor(c);
   const name = c.name.trim() || "Без имени";
@@ -222,7 +225,7 @@ export function heroProfile(source: Character, derived?: Sheet, shareItems = !!s
 
   const offHand = new Set(sheet.items.filter(({ item }) => item.offHand).map(({ item }) => item.uid));
   // Use the same race entry as the editor. Missing or unsupported sizes stay unknown.
-  const raceSize = catalog.races[c.raceId]?.size;
+  const raceSize = selectedSize(c, catalog.races[c.raceId]);
   const size = raceSize === "Маленький" ? "small" : raceSize === "Средний" ? "medium" : undefined;
   const profile: HeroProfile = {
     version: 1,

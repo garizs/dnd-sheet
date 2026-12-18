@@ -46,7 +46,7 @@ for (const stat of ABILITIES) {
   common["score." + stat] = 60;
 }
 const actVars: Record<string, number> = {
-  ...common, attacks: 20, martial: 12,
+  ...common, attacks: 20, martial: 12, walk: 999,
   "cs.artificer.infusions_known": 100, "cs.artificer.infused_items": 100,
   "cs.bard.bardic_inspiration_die": 12, "cs.monk.martial_arts.dice_count": 20,
   "cs.paladin.aura_range": 100, "cs.rogue.sneak_attack.dice_count": 20,
@@ -142,7 +142,7 @@ const effect: z.ZodType<Effect> = z.discriminatedUnion("k", [
   z.strictObject({ ...timed, k: z.literal("dc"), name, value: effectExpr }),
 ]);
 
-const privateEntry = { id, name, en: name, source: z.enum(["phb", "xge", "tce", "scag", "eepc", "vgm", "mtf"]),
+const privateEntry = { id, name, en: name, source: z.enum(["phb", "xge", "tce", "scag", "eepc", "vgm", "mtf", "mpmm"]),
   src: z.string().regex(/^[a-z]{2,4}:[1-9]\d{0,3}$/).nullable() };
 const translated = { ...privateEntry, tr: z.literal(true), effects: z.array(effect).max(32).optional() };
 const spellList = z.strictObject({ spell: id, level, feature: id.optional() });

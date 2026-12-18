@@ -1,6 +1,8 @@
 import { catalogChoiceName, FeatureChoices, type EditCharacter } from "../FeatureChoices";
 import { featureCount, grantedChoices, optionalFeature, pickedGrants } from "../../rules/featureOptions";
 import { DamageType } from "../DamageType";
+import { AASIMAR, REVELATION, aasimarBonuses, raceSize, revelationChoice } from "../../rules/aasimar";
+import { RevelationPicker } from "../Aasimar";
 import { isTool } from "../../rules/background";
 import { backgroundOf, customOf } from "../../rules/background";
 import { useMemo, useState } from "react";
@@ -17,7 +19,7 @@ import { Sheet as Modal, RulesText, srcLabel, UntranslatedBadge } from "../commo
 /** Features whose title is only a pointer ("Path feature", "Ability Score Improvement") are folded */
 const isStub = (f: Feature) => /improvement-\d$|ability-score-improvement/.test(f.id) || /feature$/i.test(f.en);
 const ABILITY_RU: Record<string, string> = { str: "СИЛ", dex: "ЛОВ", con: "ТЕЛ", int: "ИНТ", wis: "МДР", cha: "ХАР" };
-const BOOK_RU: Record<string, string> = { srd: "SRD", phb: "КИ", xge: "Занатар", tce: "Таша", scag: "ППМ", eepc: "СЗ", vgm: "Воло", mtf: "Морденкайнен", dmg: "РМ" };
+const BOOK_RU: Record<string, string> = { srd: "SRD", phb: "КИ", xge: "Занатар", tce: "Таша", scag: "ППМ", eepc: "СЗ", vgm: "Воло", mpmm: "Монстры Мультивселенной", mtf: "Морденкайнен", dmg: "РМ" };
 export const bookLabel = (s?: string) => (s ? BOOK_RU[s] ?? s : "");
 
 /** What the race itself gives, so a race without traits (plain human) doesn't show an empty card */
@@ -25,8 +27,8 @@ export function raceSummary(c: Character): string[] {
   const catalog = catalogFor(c);
   const race = catalog.races[c.raceId];
   if (!race) return [];
-  const sub = c.subraceId ? catalog.subraces[c.subraceId] : null;
-  const b: Partial<Record<string, number>> = { ...(sub?.replaceBonuses ? {} : race.bonuses) };
+  const sub = c.subraceId && race.id !== AASIMAR ? catalog.subraces[c.subraceId] : null;
+  const b: Partial<Record<string, number>> = { ...(sub?.replaceBonuses ? {} : race.bonuses), ...aasimarBonuses(c) };
   for (const [k, v] of Object.entries(sub?.bonuses ?? {})) b[k] = (b[k] ?? 0) + (v ?? 0);
   if (race.bonusChoice) for (const a of c.raceBonusChoice) b[a] = (b[a] ?? 0) + race.bonusChoice.bonus;
   // picks made inside a trait (variant human: +1 to two abilities of your choice)
@@ -41,7 +43,8 @@ export function raceSummary(c: Character): string[] {
   else if (entries.length) out.push(entries.map(([a, v]) => `${ABILITY_RU[a]} ${v > 0 ? "+" : ""}${v}`).join(", "));
   if (race.bonusChoice && c.raceBonusChoice.length < race.bonusChoice.n) out.push(`ещё +${race.bonusChoice.bonus} к ${race.bonusChoice.n - c.raceBonusChoice.length} на выбор`);
   out.push(`скорость ${sub?.speed ?? race.speed} фт`);
-  if (race.size) out.push(`размер: ${race.size.toLowerCase()}`);
+  const size = raceSize(c, race);
+  if (size) out.push(`размер: ${size.toLowerCase()}`);
   const langs = race.languages.map((l) => catalog.ref.languages.find((x) => x.id === l)?.name ?? l);
   const extra = (race.languageChoice?.n ?? 0) + (sub?.languageChoice?.n ?? 0);
   if (langs.length || extra) out.push(`языки: ${[...langs, ...(extra ? [`ещё ${extra} на выбор`] : [])].join(", ").toLowerCase()}`);
@@ -152,10 +155,12 @@ export function FeaturesTab({ c, sheet }: { c: Character; sheet: Sheet }) {
       <div className="card">
         <h2>Раса: {race?.name}{c.subraceId ? `, ${catalog.subraces[c.subraceId]?.name}` : ""}</h2>
         {race && <div className="chips" style={{ marginBottom: 6 }}>{raceSummary(c).map((s) => <span key={s} className="pill">{s}</span>)}</div>}
+        {race?.id === AASIMAR && sheet.level < 3 && <div className="tip">На 3-м уровне здесь появится выбор небесного откровения.</div>}
         <div className="list">
           {sheet.traits.filter((t) => !t.parent).map((t) => {
             const needs = Boolean(t.options || t.spellOptions || t.profChoice);
-            const picked = c.choices[t.id] ?? [];
+            const form = t.id === REVELATION && revelationChoice(c, t.options);
+            const picked = t.id === REVELATION ? (form ? [form] : []) : c.choices[t.id] ?? [];
             const pending = (needs && !picked.length ? 1 : 0) + pendingChoices(t, c);
             return (
               <AbilityLine
@@ -403,6 +408,7 @@ function FeatureSheet({ f, classId, c, sheet, cards, onClose }: { f: Feature; cl
 
 function TraitSheet({ id, c, sheet, cards, onClose, setChoice }: { id: string; c: Character; sheet: Sheet; cards: ActCard[]; onClose: () => void; setChoice: (id: string, v: string[]) => void }) {
   const catalog = catalogFor(c);
+  const update = useStore(s => s.update);
   const t = catalog.traits[id];
   const picked = c.choices[id] ?? [];
   const options = t.options?.map((o) => ({ id: o, name: catalog.traits[o]?.name ?? o })) ?? t.spellOptions?.map((o) => ({ id: o, name: catalog.spells[o]?.name ?? o })) ?? [];
@@ -423,7 +429,7 @@ function TraitSheet({ id, c, sheet, cards, onClose, setChoice }: { id: string; c
           </div>
         </div>
       )}
-      {options.length > 0 && (
+      {id === REVELATION ? <RevelationPicker c={c} upd={change => update(c.id, change)} /> : options.length > 0 && (
         <>
           <h3 style={{ margin: "10px 0 6px" }}>Выберите один вариант</h3>
           <div className="list">

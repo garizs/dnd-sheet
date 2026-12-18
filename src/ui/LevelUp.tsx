@@ -13,6 +13,8 @@ import { useStore } from "../state/store";
 import { ActCardView } from "./Acts";
 import { AsiEditor, subclassLevel } from "./Editor";
 import { choiceName, FeatureChoices, type EditCharacter } from "./FeatureChoices";
+import { REVELATION, revelationChoice } from "../rules/aasimar";
+import { RevelationPicker } from "./Aasimar";
 import { RulesText, Sheet } from "./common";
 import { EffectChoices, missingFeature, pendingChoices } from "./tabs/FeaturesTab";
 import { SpellBrowser, SpellPreview } from "./tabs/MagicTab";
@@ -72,6 +74,8 @@ export function LevelUp({ c, before, onClose }: { c: Character; before: Characte
   const asiReady = owner ? !duplicate && !pendingChoices(owner, draft) :
     pick?.kind === "asi" && Object.values(pick.abilities).reduce((a, b) => a + b, 0) === 2;
   const gained = levelFeatures(before, sheet, draft, cls.id);
+  const revelation = before.level < 3 ? sheet.traits.find(t => t.id === REVELATION) : undefined;
+  const form = revelation && revelationChoice(draft, revelation.options);
   const bookPicks = gained.filter((f) => grantedChoices(f).some((g) => g.book));
   const features = gained.filter((f) => !bookPicks.includes(f));
   const bookPending = bookPicks.reduce((n, f) => n + missingFeature(f, draft), 0);
@@ -91,14 +95,14 @@ export function LevelUp({ c, before, onClose }: { c: Character; before: Characte
   const newSpells = draft.spells.filter((s) => s.classId === cls.id && !c.spells.some((p) => p.classId === cls.id && p.id === s.id && p.prepared === s.prepared));
   const steps: Stage[] = ["level"];
   if (hasAsi(cls.id, e.level)) steps.push("asi");
-  if (features.length || skillCount) steps.push("features");
+  if (features.length || skillCount || revelation) steps.push("features");
   if (caster) steps.push("spells");
   steps.push("review");
   const pos = steps.indexOf(stage);
   const reason = {
     level: chooseSub && !sub ? "Выберите подкласс, чтобы увидеть его умения." : "",
     asi: duplicate ? "Такая черта уже есть у персонажа." : !asiReady ? "Распределите два очка или завершите выбор черты." : "",
-    features: problems[0] || (missing > 0 ? `Осталось сделать выборов · ${missing}` : ""),
+    features: revelation && !form ? "Выберите небесное откровение." : problems[0] || (missing > 0 ? `Осталось сделать выборов · ${missing}` : ""),
     spells: status?.issues.join(" ") || (bookPending ? "Выберите заклинания из книги для нового умения." : ""),
     review: "",
   };
@@ -177,6 +181,10 @@ export function LevelUp({ c, before, onClose }: { c: Character; before: Characte
           <div className="up-stats">{scoreChanges}</div>
         </>}
         {stage === "features" && <>
+          {revelation && <div className="card">
+            <h3>{revelation.name}</h3>
+            <RevelationPicker c={draft} upd={edit} />
+          </div>}
           {skillCount > 0 && <section>
             <h3>Навык нового класса · {extraSkills.length}/{skillCount}</h3>
             {skillOptions.map((s) => <label key={s.id} className="pick-line">
@@ -207,6 +215,7 @@ export function LevelUp({ c, before, onClose }: { c: Character; before: Characte
               <div key={s.id}><span>{s.name}</span><b>{formatMod(before.skills[s.id].calc.value)} → {formatMod(sheet.skills[s.id].calc.value)}</b></div>)}
           </div>
           <SlotChanges before={before} sheet={sheet} />
+          {revelation && form && <div><b>{revelation.name}</b> · {sheet.traits.find(t => t.id === form)?.name}</div>}
           {feat && <div><b>Черта</b> · {feat.name}</div>}
           {gained.length > 0 && <div><h3>Умения</h3>{gained.map((f) => <div key={f.id}>{f.name}
             {draft.choices[f.id]?.length ? " · " + draft.choices[f.id].map(choiceName).join(", ") : ""}</div>)}</div>}

@@ -31,6 +31,7 @@ export function setCondition(c: Character, id: string, active: boolean) {
 /** A completed rest advances time; longer concentration spells can survive a short rest. */
 export function finishRestEffects(c: Character, concentrationDuration: string | undefined, minutes: number) {
   setRage(c, false);
+  if (c.turn && minutes >= 1) delete c.turn.revelation;
   if ((c.concentration === "hex" || c.concentration === "hunters-mark") && (c.concentrationSlot ?? 0) >= 3) {
     concentrationDuration = (c.concentrationSlot ?? 0) >= 5 ? "24 часов" : "8 часов";
   }

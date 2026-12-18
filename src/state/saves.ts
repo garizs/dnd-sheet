@@ -137,6 +137,8 @@ export function normalizeCharacter(value: unknown, checkSelection = false): Char
   }
   if (Object.hasOwn(raw, "turn")) {
     requireValue(object(raw.turn), "turn");
+    fields(raw.turn, { revelation: (v) => object(v) && str(v.form) && finite(v.rounds) &&
+      Number.isInteger(v.rounds) && v.rounds >= 1 && v.rounds <= 10 }, "turn.");
     fields(raw.turn, { action: nullableString, bonus: nullableString, reaction: nullableString, attacks: finite, extraActions: finite, once: (v) => record(v, finite), outsideTurn: bool, spells: (v) => Array.isArray(v) && v.every((spell) => object(spell) && str(spell.economy) && ["action", "bonus", "reaction", "free", "none", "passive"].includes(spell.economy) && finite(spell.level) && Number.isInteger(spell.level) && spell.level >= 0 && spell.level <= 9), pool: (v) => v === null || (object(v) && str(v.label) && finite(v.left)) }, "turn.");
   }
   if (c.supplement) {

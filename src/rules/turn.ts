@@ -7,6 +7,8 @@ import type { Character } from "./character";
 import type { Economy } from "./acts";
 
 export interface Turn {
+  /** One minute, including the turn in which the transformation started. */
+  revelation?: { form: string; rounds: number };
   action?: string | null;
   bonus?: string | null;
   reaction?: string | null;
@@ -31,7 +33,8 @@ export const turnOf = (c: Character): Turn => c.turn ?? {};
 export const turnMut = (x: Character): Turn => (x.turn ??= {});
 
 export function newTurn(x: Character) {
-  x.turn = {};
+  const active = x.turn?.revelation;
+  x.turn = active && active.rounds > 1 ? { revelation: { ...active, rounds: active.rounds - 1 } } : {};
 }
 
 /**

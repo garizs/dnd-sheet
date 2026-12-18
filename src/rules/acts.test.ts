@@ -30,7 +30,7 @@ function bookResources(): Set<string> {
 
 /** every variable a template may use, at class level 20 for every class */
 function sampleVars(): Record<string, number> {
-  const v: Record<string, number> = { prof: 6, level: 20, clevel: 20, martial: 10, attacks: 2 };
+  const v: Record<string, number> = { prof: 6, level: 20, clevel: 20, martial: 10, attacks: 2, walk: 30 };
   for (const a of ["str", "dex", "con", "int", "wis", "cha"]) {
     v[`mod.${a}`] = 3;
     v[`score.${a}`] = 16;

@@ -17,7 +17,49 @@ const ancestry = (shape: string, save: string, type: string, typeBy: string): Ac
   summary: `Ваше оружие дыхания — ${shape}, спасбросок ${save === "Ловкость" ? "Ловкости" : "Телосложения"}, урон ${typeBy}. Сопротивление урону тоже ${typeBy}.`,
 });
 
+// MPMM p. 7. All three choices use the same charge, including after a
+// correction in the editor. The damage rider is optional on the user's turn.
+function revelation(name: string, type: string, effect: Pick<ActDef, "summary" | "area" | "stats" | "save">): ActDef[] {
+  return [
+    {
+      economy: "bonus", min: 3, cost: { res: "mpmm-celestial-revelation" }, duration: "1 минута",
+      ...effect, stats: [...(effect.stats ?? []), { label: "доп. урон", value: "{prof}" }],
+      summary: effect.summary + " Раз в свой ход можно усилить урон атаки или заклинания по одной цели.",
+    },
+    {
+      name: name + " — урон", economy: "none", min: 3, perTurn: 1, on: "hit",
+      when: "В свой ход в этом облике, когда наносите урон атакой или заклинанием",
+      dice: { expr: "{prof}", kind: "damage", type, label: name },
+      stats: [{ label: "урон", value: "{prof}" }],
+      summary: `Добавьте одной цели урон в размере бонуса мастерства. Тип урона — ${type}.`,
+    },
+    {
+      name: "Завершить откровение", economy: "bonus", min: 3,
+      summary: "Досрочно вернитесь в обычный облик. Применение восстановится после продолжительного отдыха.",
+    },
+  ];
+}
+
 export const FEATS_RACES: ActMap = {
+  "trait:mpmm-healing-hands": {
+    economy: "action", cost: { res: "mpmm-healing-hands" }, range: "касание",
+    dice: { expr: "{prof}к4", kind: "heal", label: "Исцеляющие руки" },
+    stats: [{ label: "лечение", value: "{prof}к4" }],
+    summary: "Восстановите хиты касанием. Число к4 равно бонусу мастерства. Следующее применение — после продолжительного отдыха.",
+  },
+  "trait:mpmm-radiant-soul": revelation("Сияющая душа", "излучение", {
+    stats: [{ label: "полёт", value: "{walk} фт" }],
+    summary: "Раскройте светящиеся крылья. Скорость полёта равна скорости ходьбы.",
+  }),
+  "trait:mpmm-radiant-consumption": revelation("Испускание сияния", "излучение", {
+    area: "10 фт вокруг вас", stats: [{ label: "в конце хода", value: "{prof}" }],
+    summary: "Вы освещаете 10 фт ярко и ещё 10 фт тускло. В конце каждого вашего хода все существа в пределах 10 фт получают {prof} урона излучением.",
+  }),
+  "trait:mpmm-necrotic-shroud": revelation("Саван смерти", "некротический", {
+    area: "10 фт вокруг вас", stats: [{ label: "Сл", value: `{${CHA_DC}}` }],
+    save: { ability: "cha", dc: CHA_DC, effect: "при провале цель испугана вами до конца вашего следующего хода" },
+    summary: "При превращении все, кто видит вас в пределах 10 фт, кроме союзников, совершают спасбросок Харизмы. При провале они испуганы вами до конца вашего следующего хода.",
+  }),
   // ---------------- racial traits ----------------
   "trait:darkvision": { economy: "passive", stats: [{ label: "радиус", value: "60 фт" }], summary: "В пределах 60 фт тусклый свет для вас как яркий, а темнота — как тусклый свет. Цвета в темноте вы не различаете." },
   "trait:dwarven-resilience": { economy: "passive", summary: "Преимущество на спасброски от яда и сопротивление урону ядом." },

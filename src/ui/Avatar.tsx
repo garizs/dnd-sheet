@@ -19,7 +19,7 @@ export const CLASS_HUE: Record<string, number> = {
 };
 export const RACE_ICON: Record<string, Icon> = {
   dwarf: IconHammer, elf: IconTrees, halfling: IconFeather, human: IconUserCircle, dragonborn: IconDragon, gnome: IconSparkles,
-  "half-elf": IconMoon, "half-orc": IconMountain, tiefling: IconFlame, aasimar: IconSun, aarakocra: IconFeather, genasi: IconWind,
+  "half-elf": IconMoon, "half-orc": IconMountain, tiefling: IconFlame, aasimar: IconSun, "aasimar-mpmm": IconSun, aarakocra: IconFeather, genasi: IconWind,
   goliath: IconMountain, firbolg: IconTrees, kenku: IconFeather, lizardfolk: IconPaw, tabaxi: IconPaw, triton: IconWind,
   bugbear: IconSkull, goblin: IconSkull, hobgoblin: IconCrown, kobold: IconDragon, orc: IconMountain, "yuan-ti-pureblood": IconEye,
   gith: IconBrain,

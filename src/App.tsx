@@ -2,6 +2,7 @@ import { damageColor } from "./ui/DamageType";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useCurrent, useStore } from "./state/store";
 import { derive } from "./rules/derive";
+import { AASIMAR } from "./rules/aasimar";
 import { catalogFor } from "./data/personal";
 import { totalLevel, type Character } from "./rules/character";
 import { formatMod, parseDice } from "./rules/dice";
@@ -299,7 +300,7 @@ function CharacterView({ local, openTable }: { local: Character; openTable: bool
         ) : <Avatar c={c} size={34} />}
         <div className="title">
           <b>{c.name || "Без имени"}</b>
-          <span>{[catalogFor(c).races[c.raceId]?.name, classLine(c)].filter(Boolean).join(" · ")}</span>
+          <span>{[c.raceId === AASIMAR ? "Аасимар" : catalogFor(c).races[c.raceId]?.name, classLine(c)].filter(Boolean).join(" · ")}</span>
         </div>
         {rollMode}
         <button className="ghost small" onClick={() => setDiceOpen(true)} aria-label="Кубы">🎲</button>
