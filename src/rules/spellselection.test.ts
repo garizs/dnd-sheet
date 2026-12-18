@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { blankCharacter } from "./character";
+import { divineMagic } from "./featureOptions";
+import { listedSpells } from "./listedSpells";
+import { heroSupplement } from "../table/heroSupplement";
+import { assertSupplement } from "./supplement";
 import { derive } from "./derive";
 import { catalog } from "../data/catalog";
 import { classGrantedSpellIds, selectableSpell, spellSelectionBlocked, spellSelectionStatus, subclassSpellAccess } from "./spellselection";
@@ -12,6 +16,57 @@ function character(classId: string, level = 1, subclassId: string | null = null)
 }
 const caster = (c: ReturnType<typeof character>) => derive(c).casting[0];
 const choose = (c: ReturnType<typeof character>, id: string, prepared = true) => c.spells.push({ id, classId: c.classes[0].classId, prepared });
+
+describe("Divine Magic (XGE p. 60)", () => {
+  it("offers cleric spells as sorcerer spells, plus a single affinity at level 1", () => {
+    const c = character("sorcerer", 1, "divine-soul");
+    const k = caster(c);
+    expect(selectableSpell(catalog.spells.guidance, c, k)).toBe(true);
+    expect(selectableSpell(catalog.spells["healing-word"], c, k)).toBe(true);
+    expect(selectableSpell(catalog.spells.revivify, c, k)).toBe(false);
+    c.choices[divineMagic] = ["healing-word"];
+    expect(classGrantedSpellIds(c, "sorcerer").size).toBe(0);
+    c.choices[divineMagic] = ["bless", "bane"];
+    expect([...classGrantedSpellIds(c, "sorcerer")]).toEqual(["bless"]);
+    ["guidance", "thaumaturgy", "sacred-flame", "fire-bolt", "shield", "healing-word"].forEach(id => choose(c, id));
+    expect(spellSelectionStatus(c, k)).toMatchObject({ ready: true, known: { count: 2 } });
+    expect(listedSpells(c, derive(c)).find(s => s.spell.id === "bless")).toMatchObject({ classId: "sorcerer", always: true });
+    expect(spellSelectionBlocked(c, k, catalog.spells.bless)).toContain("умением");
+    c.classes[0].subclassId = null;
+    expect(selectableSpell(catalog.spells.guidance, c, k)).toBe(false);
+    expect(classGrantedSpellIds(c, "sorcerer").size).toBe(0);
+  });
+
+  it("limits replacement to a leveled cleric spell and charges one exchange at level-up", () => {
+    const c = character("sorcerer", 5, "divine-soul");
+    const k = caster(c);
+    for (const invalid of ["shield", "guidance", "death-ward"]) {
+      c.choices[divineMagic] = [invalid];
+      expect(classGrantedSpellIds(c, "sorcerer").size).toBe(0);
+    }
+    c.choices[divineMagic] = ["revivify"];
+    expect([...classGrantedSpellIds(c, "sorcerer")]).toEqual(["revivify"]);
+    const before = character("sorcerer", 4, "divine-soul");
+    before.choices[divineMagic] = ["bless"];
+    choose(before, "shield");
+    expect(spellSelectionStatus(c, k, before).issues.join()).toContain("заменить не более");
+    expect(() => assertSupplement(heroSupplement(c), c)).not.toThrow();
+  });
+});
+
+describe("Oath of Treachery (Unearthed Arcana 2016, pp. 2–3)", () => {
+  it("uses paladin level for oath spells and carries its resources to the table", () => {
+    const c = character("paladin", 7, "treachery");
+    c.classes.push({ classId: "rogue", level: 2, subclassId: null, hpRolls: [] });
+    expect([...subclassSpellAccess(c, "paladin").always]).toEqual(["charm-person", "expeditious-retreat", "invisibility", "mirror-image"]);
+    expect(derive(c).resources).toContainEqual(expect.objectContaining({ id: "treachery-strike", max: 3, reset: "short" }));
+    c.classes = [c.classes[0]];
+    c.classes[0].level = 20;
+    expect(listedSpells(c, derive(c)).filter(s => s.always)).toHaveLength(10);
+    expect(() => assertSupplement(heroSupplement(c), c)).not.toThrow();
+    expect(catalog.ref.languages.find(l => l.id === "undercommon")?.name).toContain("Подземный");
+  });
+});
 
 describe("PHB 2014 spell selection", () => {
   it("counts cantrips separately from optional daily preparation and domain spells", () => {

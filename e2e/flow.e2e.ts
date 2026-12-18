@@ -151,7 +151,7 @@ test("create a Light cleric from scratch and play a round", async ({ page }) => 
 });
 
 test("move only the selected character between offline devices without overwriting a namesake", async ({ page, browser }) => {
-  const hero = { ...blankCharacter(), id: "hero", name: "Сора", notes: "Личные заметки" };
+  const hero = { ...blankCharacter(), id: "hero", name: "Сора", notes: 'Личные заметки «Ёж» 🎲\n"Путь" C:\\Я\\u042f' };
   hero.hp.current = 7;
   const other = { ...blankCharacter(), id: "other", name: "Другой герой" };
   await page.addInitScript(() => Object.defineProperty(navigator, "canShare", { value: () => false, configurable: true }));
@@ -168,7 +168,9 @@ test("move only the selected character between offline devices without overwriti
     page.getByRole("button", { name: /Сохранить героя/ }).click(),
   ]);
   const path = (await download.path())!;
-  expect(JSON.parse(readFileSync(path, "utf8"))).toEqual(hero);
+  const bytes = readFileSync(path);
+  expect(JSON.parse(bytes.toString("utf8"))).toEqual(hero);
+  expect(JSON.parse(new TextDecoder("windows-1251").decode(bytes))).toEqual(hero);
 
   const destination = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   try {

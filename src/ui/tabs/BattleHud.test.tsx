@@ -17,6 +17,29 @@ function render(c: Character) {
   );
 }
 
+it("keeps the same full map before initiative, while fighting and after reconnect", () => {
+  const c = blankCharacter();
+  for (const fighting of [false, true]) {
+    const screen = renderToStaticMarkup(
+      <TableProvider value={{ fighting, project: hero => hero, Combat: () => <div>Поле</div> }}>
+        <CombatTab c={c} sheet={derive(c)} />
+      </TableProvider>,
+    );
+    expect(screen).toContain("Поле");
+    expect(screen).toContain("combat-battle");
+    expect(screen).toContain("hud-dock");
+    expect(screen).not.toContain("combat-flow");
+    expect(screen).not.toContain("react-plate");
+  }
+  const solo = renderToStaticMarkup(
+    <TableProvider value={{ Combat: () => <div>Поле</div> }}>
+      <CombatTab c={c} sheet={derive(c)} />
+    </TableProvider>,
+  );
+  expect(solo).not.toContain("combat-board");
+  expect(solo).not.toContain("Поле");
+});
+
 it("uses the projected turn and real class counters without spending anything on entry", () => {
   const c = blankCharacter();
   c.classes = [{ classId: "monk", level: 5, subclassId: "open-hand", hpRolls: [] }];

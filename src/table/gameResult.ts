@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { fitsFileJson } from "../state/fileJson";
 import { conditionById } from "../data/catalog";
 import { catalogFor } from "../data/personal";
 import type { Character, InvItem } from "../rules/character";
@@ -181,7 +182,7 @@ function differences(c: Character, base: Values, remote: Values): Change[] {
 export const resultSize = 256 * 1024;
 export function previewResult(text: string, selectedId?: string) {
   let raw: unknown;
-  if (text.length > resultSize) throw new Error("Слишком большой файл итогов.");
+  if (text.length > resultSize && !fitsFileJson(text, resultSize)) throw new Error("Слишком большой файл итогов.");
   try { raw = JSON.parse(text.replace(/^\uFEFF/, "")); }
   catch { throw new Error("Не удалось прочитать файл итогов."); }
   const parsed = result.safeParse(raw);

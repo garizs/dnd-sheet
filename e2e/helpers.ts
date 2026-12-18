@@ -46,8 +46,28 @@ export async function expectNoGarbage(page: Page, where: string) {
   expect(bad, `garbage text on ${where}`).toEqual([]);
 }
 
+// Keep the profile's original viewport for editing and reading the sheet.
+// Rotate before entering combat, including after a reload or a repeated tap.
+const sheetSize = new WeakMap<Page, { width: number; height: number }>();
+
 export async function tab(page: Page, name: string) {
-  await page.locator(".bottomnav button", { hasText: name }).click();
+  const size = page.viewportSize();
+  if (name === "Бой" && size && size.width < size.height) {
+    sheetSize.set(page, size);
+    await page.setViewportSize({ width: size.height, height: size.width });
+  }
+  const target = page.locator(".bottomnav").getByRole("button", { name, exact: true });
+  await target.click();
+  await expect(target).toHaveAttribute("aria-current", "page");
+  if (name === "Бой") {
+    expect(await page.evaluate(() => matchMedia("(orientation: landscape)").matches)).toBe(true);
+  } else {
+    const original = sheetSize.get(page);
+    if (original) {
+      await page.setViewportSize(original);
+      sheetSize.delete(page);
+    }
+  }
 }
 
 export async function closeSheet(page: Page) {
@@ -58,6 +78,11 @@ export async function waitRoll(page: Page) {
   const box = page.locator(".roll .box");
   await expect(box).toBeVisible();
   await expect(box.locator(".total")).not.toHaveText("…", { timeout: 3000 });
+  // The total appears one render before the SVG faces finish updating in WebKit.
+  const dice = box.locator(".die");
+  await expect(box.locator(".die.rolling")).toHaveCount(0);
+  const finalFaces = await dice.evaluateAll(items => items.map(die => die.getAttribute("aria-label")!.split(": ")[1]));
+  if (finalFaces.length) await expect(dice.locator(".die-num")).toHaveText(finalFaces);
   return box;
 }
 

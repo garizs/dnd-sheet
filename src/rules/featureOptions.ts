@@ -53,6 +53,22 @@ export function optionRestriction(c: Character, f: Feature, opt: Feature, level:
     return `Требуется «${catalog.spells[spell]?.name}»`;
 }
 
+// XGE p. 60, PHB 2014 p. 101. Subsequent replacements must be cleric spells
+// the sorcerer can learn at this class level, even when multiclassing.
+export const divineMagic = "divine-soul-divine-magic";
+export const affinities: Record<string, string> = {
+  "cure-wounds": "Добро", "inflict-wounds": "Зло", bless: "Закон", bane: "Хаос",
+  "protection-from-evil-and-good": "Нейтралитет",
+};
+export function divineLevel(c: Character) {
+  return c.classes.find(e => e.classId === "sorcerer" && e.subclassId === "divine-soul")?.level ?? 0;
+}
+export function divineSpell(c: Character, spell: Spell) {
+  const level = divineLevel(c);
+  return level > 0 && spell.level >= 1 && spell.level <= Math.min(9, Math.ceil(level / 2))
+    && spell.classes.includes("cleric") && (level > 1 || Object.hasOwn(affinities, spell.id));
+}
+
 export interface GrantedChoice {
   key: string;
   title: string;
@@ -72,6 +88,7 @@ export function grantedChoices(f: Feature): GrantedChoice[] {
     key: f.id, title: list ? `Заговоры · ${catalog.classes[list].name}` : "Заговоры на выбор", count, list, specific, min: 0, max: 0,
   }];
   switch (f.id) {
+    case divineMagic: return [{ key: f.id, title: "Заклинание сверх лимита", count: 1, min: 1, max: 9, list: "cleric" }];
     case "spell-mastery": return [1, 2].map((n) => ({
       key: `${f.id}#${n}`, title: `Из книги · ${n} ур.`, count: 1, min: n, max: n, list: "wizard", book: true,
     }));
@@ -99,11 +116,12 @@ export function grantedChoices(f: Feature): GrantedChoice[] {
   }
   return [];
 }
-export function matchesGrant(g: GrantedChoice, spell: Spell) {
+export function matchesGrant(g: GrantedChoice, spell: Spell, c: Character) {
+  if (g.key === divineMagic) return divineSpell(c, spell);
   return (!g.ritualOnly || spell.ritual) && spell.level >= g.min && spell.level <= g.max && (!g.list || spell.classes.includes(g.list)) && (!g.specific || g.specific.includes(spell.id));
 }
 export function pickedGrants(c: Character, g: GrantedChoice, cat: Catalog = catalogFor(c)) {
-  return [...new Set(c.choices[g.key] ?? [])].filter((id) => cat.spells[id] && matchesGrant(g, cat.spells[id]) &&
+  return [...new Set(c.choices[g.key] ?? [])].filter((id) => cat.spells[id] && matchesGrant(g, cat.spells[id], c) &&
     (!g.book || c.spells.some((s) => s.classId === "wizard" && s.id === id))).slice(0, g.count);
 }
 

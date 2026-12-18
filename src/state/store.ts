@@ -56,7 +56,7 @@ interface State {
   storageError: string | null;
   storageReadBlocked: boolean;
   retrySave: () => void;
-  importFile: (text: string) => { imported: number; isolated: number };
+  importFile: (text: string, recover?: boolean) => { imported: number; isolated: number };
   currentId: string | null;
   rollMode: RollMode;
   lastRoll: RollResult | null;
@@ -174,8 +174,8 @@ export const useStore = create<State>()((set, get) => ({
     if (loaded.blocked) return;
     set({ storageError: persist(savedState(get())) });
   },
-  importFile: (text) => {
-    const parsed = parseCharacterImport(text);
+  importFile: (text, recover) => {
+    const parsed = parseCharacterImport(text, recover);
     const imported = parsed.characters.map((raw) => ({ ...raw, id: newId(), updatedAt: Date.now() }));
     for (const c of imported) delete c.transferId;
     set((s) => ({

@@ -3,7 +3,7 @@ import { catalogFor } from "../data/personal";
 import type { Character } from "./character";
 import type { SpellcastingInfo } from "./derive";
 import type { Spell } from "./types";
-import { grantedChoices, pickedGrants, subclassSpells, wizardSpellFeature } from "./featureOptions";
+import { divineLevel, divineMagic, grantedChoices, pickedGrants, subclassSpells, wizardSpellFeature } from "./featureOptions";
 
 export const preparesFromList = (classId: string) => ["cleric", "druid", "paladin", "artificer"].includes(classId);
 
@@ -45,7 +45,8 @@ export function canReplaceCantrip(c: Character, id: string) {
 export function selectableSpell(s: Spell, c: Character, caster: SpellcastingInfo): boolean {
   const access = subclassSpellAccess(c, caster.classId);
   return s.level <= caster.maxLevel && (s.level > 0 || caster.cantrips > 0) &&
-    (s.classes.includes(caster.list ?? caster.classId) || access.expanded.has(s.id) || access.always.has(s.id));
+    (s.classes.includes(caster.list ?? caster.classId) || access.expanded.has(s.id) || access.always.has(s.id)
+      || (caster.classId === "sorcerer" && divineLevel(c) > 0 && s.classes.includes("cleric")));
 }
 
 function chosen(c: Character, caster: SpellcastingInfo) {
@@ -82,6 +83,8 @@ export function spellSelectionStatus(c: Character, caster: SpellcastingInfo, bef
     limit: before ? oldLevel > 0 ? oldBook.length + 2 * Math.max(0, (entry?.level ?? 0) - oldLevel) : 6 + 2 * Math.max(0, (entry?.level ?? 1) - 1) : c.created ? null : 6 + 2 * Math.max(0, (entry?.level ?? 1) - 1),
   } : null;
   const issues: string[] = [];
+  const divine = caster.classId === "sorcerer" && divineLevel(c) > 0;
+  if (divine && !classGrantedSpellIds(c, caster.classId).has(c.choices[divineMagic]?.[0])) issues.push("Божественная магия — выберите заклинание сверх лимита.");
   if (cantrips.count !== cantrips.limit) issues.push(`Заговоры: выберите ${cantrips.limit}, сейчас ${cantrips.count}.`);
   if (known && known.count !== known.limit) issues.push(`Известные заклинания: выберите ${known.limit}, сейчас ${known.count}.`);
   if (prepared && prepared.count > prepared.limit) issues.push(`Подготовлено ${prepared.count}; можно не более ${prepared.limit}.`);
@@ -95,7 +98,9 @@ export function spellSelectionStatus(c: Character, caster: SpellcastingInfo, bef
     else if (removedCantrips.length > 1) issues.push("За уровень можно заменить только один заговор.");
     if (book && removed.some((s) => catalog.spells[s.id].level > 0)) issues.push("При повышении уровня уже записанные заклинания остаются в книге.");
     const gains = Math.max(0, (entry?.level ?? 0) - oldLevel);
-    if (known && removed.filter((s) => catalog.spells[s.id].level > 0).length > gains) issues.push(`При повышении можно заменить не более ${gains} известных заклинаний.`);
+    const previousBonus = before.choices[divineMagic]?.[0];
+    const exchanged = divine && divineLevel(before) && previousBonus && previousBonus !== c.choices[divineMagic]?.[0] ? 1 : 0;
+    if (known && removed.filter((s) => catalog.spells[s.id].level > 0).length + exchanged > gains) issues.push(`При повышении можно заменить не более ${gains} известных заклинаний.`);
   }
   // PHB: all but one spell at 3rd level, plus one at 8/14/20, must be from two schools.
   const sub = entry?.subclassId;

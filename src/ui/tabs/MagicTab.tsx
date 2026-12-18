@@ -12,9 +12,9 @@ import { Hint, Sheet as Modal, RulesText, plural, srcLabel, useExplain, Untransl
 import { rollCheck, rollDamage } from "../roll";
 import { bookLabel } from "./FeaturesTab";
 import { DamageType } from "../DamageType";
+import { affinities, divineLevel, divineMagic, divineSpell, wizardSpellFeature } from "../../rules/featureOptions";
 import { canReplaceCantrip, classGrantedSpellIds, preparesFromList, selectableSpell, spellSelectionBlocked, spellSelectionStatus, subclassSpellAccess } from "../../rules/spellselection";
 import styles from "./MagicTab.module.css";
-import { wizardSpellFeature } from "../../rules/featureOptions";
 import { canRitualCast, castSpell, spellCastingBlocked, spellSlotSources } from "../../rules/spellcasting";
 import { listedSpells, spellListKey, type ListedSpell } from "../../rules/listedSpells";
 import { useTable } from "../../table/bridge";
@@ -432,6 +432,9 @@ export function SpellBrowser({ caster, c, onClose, onEdit, before }: {
     .filter((s) => filter === "all" || filter === "selected" && selected(s) || filter === "healing" && Boolean(s.heal) || filter === "damage" && Boolean(s.dmg?.length) || filter === "ritual" && s.ritual || filter === "concentration" && s.conc)
     .sort((a, b) => a.level - b.level || a.name.localeCompare(b.name, "ru"));
   const edit = onEdit ?? ((mutate: (x: Character) => void) => update(c.id, mutate));
+  const divine = classId === "sorcerer" && divineLevel(c) > 0;
+  const bonus = divine && catalog.spellList.filter(s => divineSpell(c, s))
+    .sort((a, b) => Number(!!affinities[b.id]) - Number(!!affinities[a.id]) || a.level - b.level || a.name.localeCompare(b.name, "ru"));
   const toggle = (s: Spell, prepare = false) => {
     const reason = spellSelectionBlocked(c, caster, s, before, prepare);
     if (reason) { setMessage(reason); return; }
@@ -459,12 +462,26 @@ export function SpellBrowser({ caster, c, onClose, onEdit, before }: {
           : classId === "wizard"
             ? "Сначала добавьте заклинания в книгу, затем подготовьте нужные. Заговоры известны отдельно и не занимают место подготовки."
             : "Известные заклинания и заговоры всегда готовы. Ячейки — отдельный запас для накладывания."}
+          {divine && " Доступны также заговоры и заклинания жреца. Для них используется Харизма."}
           {access.always.size > 0 && " Заклинания подкласса всегда подготовлены сверх лимита."}
           {access.expanded.size > 0 && " Расширенный список даёт варианты выбора: такие заклинания нужно изучить."}
           {before && caster.cantrips > 0 && (canReplaceCantrip(c, classId) ? " Можно заменить один заговор." : " Изученные заговоры сохраняются.")}
           {before && status.known && " Можно заменить одно известное заклинание за уровень класса."}
           {before && status.book && " Уже записанные заклинания остаются в книге."}
         </p>
+        {bonus && <label className={styles.divine}>Божественная магия · сверх лимита
+          <select aria-label="Божественная магия" value={c.choices[divineMagic]?.[0] ?? ""}
+            onChange={event => {
+              const id = event.target.value;
+              edit(x => { x.choices[divineMagic] = id ? [id] : []; });
+              setMessage("");
+            }}>
+            <option value="">Выберите заклинание жреца</option>
+            {bonus.map(s => <option key={s.id} value={s.id} disabled={mine.has(s.id)}>
+              {affinities[s.id] ?? s.level + " ур."} · {s.name}{mine.has(s.id) && " (уже известно)"}
+            </option>)}
+          </select>
+        </label>}
         <input className={styles.search} aria-label="Поиск заклинаний" placeholder="Название на русском или английском" value={q} onChange={(e) => setQ(e.target.value)} />
         <div className={styles.filters}>
           <label>Уровень<select aria-label="Уровень заклинаний" value={lvl} onChange={(e) => setLvl(e.target.value === "all" ? "all" : Number(e.target.value))}><option value="all">Все уровни</option>{levels.map((i) => <option key={i} value={i}>{i === 0 ? "Заговоры" : `${i} уровень`}</option>)}</select></label>

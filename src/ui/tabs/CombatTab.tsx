@@ -109,20 +109,21 @@ export function CombatTab({ c, sheet, controls }: { c: Character; sheet: Sheet; 
 
   const pct = max ? Math.max(0, Math.min(100, (cur / max) * 100)) : 0;
   const down = cur <= 0;
-  const fighting = !!table?.fighting;
-  const showSlots = fighting && (!!sheet.pact || sheet.slots.some((count) => count > 0));
+  // Initiative changes the rules of a turn, never the layout of a bound map.
+  const onMap = !!table?.project || !!table?.fighting;
+  const showSlots = onMap && (!!sheet.pact || sheet.slots.some((count) => count > 0));
   const hasResources = showSlots || sheet.resources.length > 0;
   const turnControls = table?.Turn ? <table.Turn c={c} sheet={sheet} /> : <TurnStrip c={c} turn={turn} perAction={sheet.attacksPerAction} />;
 
   return (
     <CombatLayout
-      fighting={fighting} c={c} sheet={sheet} hp={cur} {...{ panel, setPanel, controls }}
-      board={table && <table.Combat c={c} sheet={sheet} />}
-      reactions={(!fighting || panel === "reactions") && <ReactionPlate c={c} sheet={sheet} cards={cards} turn={turn} battle={fighting} />}
+      onMap={onMap} c={c} sheet={sheet} hp={cur} {...{ panel, setPanel, controls }}
+      board={onMap && table && <table.Combat c={c} sheet={sheet} />}
+      reactions={(!onMap || panel === "reactions") && <ReactionPlate c={c} sheet={sheet} cards={cards} turn={turn} battle={onMap} />}
       onResources={hasResources ? () => setResourcesOpen(true) : undefined}
     >
-      {fighting && panel === "more" && controls && <HudMenu controls={controls} />}
-      {fighting && panel === "turn" && <>
+      {onMap && panel === "more" && controls && <HudMenu controls={controls} />}
+      {onMap && panel === "turn" && <>
         <div className="hud-turn-status">
           <span>Действие · {turn.extraActions ? "+" + turn.extraActions : turn.action || "свободно"}</span>
           <span>Бонусное действие · {turn.bonus || "свободно"}</span>
@@ -131,12 +132,12 @@ export function CombatTab({ c, sheet, controls }: { c: Character; sheet: Sheet; 
         </div>
         {turnControls}
       </>}
-      {fighting && panel === "items" && <>
+      {onMap && panel === "items" && <>
         {table?.Turn && <table.Turn c={c} sheet={sheet} interactionOnly />}
         <ItemsTab c={c} sheet={sheet} battle />
       </>}
-      {!fighting && <Hint id="combat">Нажмите на атаку, чтобы бросить попадание. После броска появится кнопка «Урон», при критическом попадании кубы удвоятся сами.</Hint>}
-      {(!fighting || panel === "hp") && <>
+      {!onMap && <Hint id="combat">Нажмите на атаку, чтобы бросить попадание. После броска появится кнопка «Урон», при критическом попадании кубы удвоятся сами.</Hint>}
+      {(!onMap || panel === "hp") && <>
       <div className="card" id="combat-hp" tabIndex={-1}>
         <div className="head">
           <h2>Хиты</h2>
@@ -170,8 +171,7 @@ export function CombatTab({ c, sheet, controls }: { c: Character; sheet: Sheet; 
           </div>
         )}
         {down && (
-          <div style={{ marginTop: 10 }}>
-            <div className="bad-box">При 0 хитов вы без сознания. В начале хода совершайте спасбросок от смерти: 10+ успех, 3 успеха — стабилизация, 3 провала — смерть. Урон при 0 хитов — провал (критический удар — два).</div>
+          <div className="death-panel">
             <div className="death-saves">
               <div className="row">
                 <span className="ds-label">Успехи</span>
@@ -187,11 +187,15 @@ export function CombatTab({ c, sheet, controls }: { c: Character; sheet: Sheet; 
                     onClick={() => upd((x) => { if (isStable(x)) x.deathSaves = { ok: 0, fail: 0 }; x.deathSaves.fail = x.deathSaves.fail === i + 1 ? i : i + 1; })} />
                 ))}
               </div>
-              <div className="faint">Кружки можно нажимать вручную: крит по лежащему, стабилизация Медициной и т. п.</div>
               <div className="row"><button className="primary grow" disabled={c.deathSaves.fail >= 3 || isStable(c)} onClick={deathSave}>Спасбросок от смерти</button><button disabled={c.deathSaves.fail >= 3 || isStable(c)} onClick={() => upd(stabilize)}>Стабилизировать</button></div>
             </div>
+            {c.deathSaves.fail < 3 && !isStable(c) && <details className="faint">
+              <summary>При 0 хитов бросьте к20 в начале хода</summary>
+              10 и выше — успех. Три успеха стабилизируют героя, три провала означают смерть.
+              Урон даёт один провал, критическое попадание — два. Нажмите на кружок, чтобы исправить отметку.
+            </details>}
             {c.deathSaves.fail >= 3 && <div className="bad-box" style={{ marginTop: 6 }}>Три провала — персонаж погиб.</div>}
-            {isStable(c) && <div className="info-box" style={{ marginTop: 6 }}>Персонаж стабилизирован. Успехи и провалы сброшены; при уроне спасброски возобновятся.</div>}
+            {isStable(c) && <div className="info-box" style={{ marginTop: 6 }}>Персонаж стабилизирован. При получении урона спасброски возобновятся.</div>}
           </div>
         )}
       </div>
@@ -199,14 +203,17 @@ export function CombatTab({ c, sheet, controls }: { c: Character; sheet: Sheet; 
       <div className="grid4">
         <Tile label="КД" value={String(sheet.ac.value)} onTap={() => setExplain({ title: "Класс Доспеха", calc: sheet.ac, note: sheet.acNote })} />
         <Tile label="Инициатива" value={formatMod(sheet.initiative.value)}
-          onTap={table?.focusInitiative ?? (() => rollCheck("Инициатива", sheet.initiative, { context: { character: c, sheet, kind: "check", ability: "dex" } }))}
+          onTap={table?.focusInitiative ? () => {
+            setPanel(null);
+            table.focusInitiative?.();
+          } : (() => rollCheck("Инициатива", sheet.initiative, { context: { character: c, sheet, kind: "check", ability: "dex" } }))}
           onLong={() => setExplain({ title: "Инициатива", calc: sheet.initiative, signed: true })} />
         <Tile label="Скорость" value={`${sheet.speed.value} фт`} onTap={() => setExplain({ title: "Скорость", calc: sheet.speed })} />
         <Tile label="Вдохновение" value={c.inspiration ? "★" : "☆"} onTap={() => upd((x) => (x.inspiration = !x.inspiration))} />
       </div>
 
       </>}
-      {!fighting && turnControls}
+      {!onMap && turnControls}
       {turn.revelation && revelation && (
         <div className="row card" style={{ flexWrap: "wrap" }}>
           <b className="grow">{revelation.name}</b>
@@ -215,7 +222,7 @@ export function CombatTab({ c, sheet, controls }: { c: Character; sheet: Sheet; 
         </div>
       )}
 
-      {(!fighting || panel === "attacks") && <div className="card" id="combat-attacks" tabIndex={-1}>
+      {(!onMap || panel === "attacks") && <div className="card" id="combat-attacks" tabIndex={-1}>
         <div className="head">
           <h2><EcoBadge economy="action" small /> Атаки{turn.action?.includes(ATTACK_ACTION) ? <span className="pill accent" style={{ marginLeft: 6 }}>{Math.min(turn.attacks ?? 0, sheet.attacksPerAction)}/{sheet.attacksPerAction}</span> : sheet.attacksPerAction > 1 ? <span className="faint" style={{ marginLeft: 6 }}>{sheet.attacksPerAction} за действие</span> : null}</h2>
           {sheet.resources.some((r) => r.id === "rage") && (
@@ -233,7 +240,7 @@ export function CombatTab({ c, sheet, controls }: { c: Character; sheet: Sheet; 
         </div>
         <div className="list">
           {sheet.attacks.map((a) => {
-            const offer = fighting ? attackOffer(c, sheet, a) : null;
+            const offer = onMap ? attackOffer(c, sheet, a) : null;
             const info = () => setExplain({ title: `${a.name}: бонус атаки`, calc: a.toHit, signed: true,
               note: <>Урон: {a.damageParts.join(" ")}. {a.notes.join(" ")}</> });
             return <AttackRow key={a.uid} a={a} offer={offer} onTap={offer?.blocked ? info : () => attack(a)} onLong={info} />;
@@ -259,9 +266,9 @@ export function CombatTab({ c, sheet, controls }: { c: Character; sheet: Sheet; 
         )}
       </div>}
 
-      {(!fighting || panel === "abilities" || panel === "spells") && <ActGroups c={c} sheet={sheet} cards={cards} battle={fighting ? panel : null} />}
+      {(!onMap || panel === "abilities" || panel === "spells") && <ActGroups c={c} sheet={sheet} cards={cards} battle={onMap ? panel : null} />}
 
-      {(!fighting || panel === "abilities") && sheet.dcs.length > 0 && (
+      {(!onMap || panel === "abilities") && sheet.dcs.length > 0 && (
         <div className="card">
           <h2>Сл умений</h2>
           <div className="list">
@@ -276,7 +283,7 @@ export function CombatTab({ c, sheet, controls }: { c: Character; sheet: Sheet; 
       )}
 
 
-      {!fighting && <div className="card">
+      {!onMap && <div className="card">
         <h2>Кости Хитов</h2>
         <div className="list">
           {sheet.hitDice.map((h) => (
@@ -308,7 +315,7 @@ export function CombatTab({ c, sheet, controls }: { c: Character; sheet: Sheet; 
         </div>
       </div>}
 
-      {(!fighting || panel === "hp") && <div className="card">
+      {(!onMap || panel === "hp") && <div className="card">
         <div className="head">
           <h2>Состояния</h2>
           <div className="row">

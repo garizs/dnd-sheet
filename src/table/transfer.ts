@@ -4,6 +4,7 @@ import { catalogFor } from "../data/personal";
 import { staleChoices } from "../rules/choices";
 import { derive, legacyRaceSheet } from "../rules/derive";
 import { newId, type Character } from "../rules/character";
+import { fileJson, fitsFileJson, maxEscapeExpansion } from "../state/fileJson";
 import { downloadFile } from "../state/download";
 import { normalizeCharacter } from "../state/saves";
 import { saveTransfer, useStore } from "../state/store";
@@ -67,9 +68,10 @@ export interface GameFile {
 }
 
 export const gameSize = 1024 * 1024;
+export const gameFileSize = maxEscapeExpansion * gameSize;
 
 export function readGameFile(text: string): GameFile {
-  if (text.length > gameSize || new TextEncoder().encode(text).byteLength > gameSize) {
+  if (!fitsFileJson(text, gameSize)) {
     throw new Error("Размер файла героя превышает 1 МиБ.");
   }
   let raw: unknown;
@@ -236,7 +238,7 @@ export function exportGameFile(c: Character, downloadName?: string): string {
   const previous = z.object({ exportedAt: z.int() }).safeParse(transfers?.[c.id]);
   const exportedAt = Math.max(Date.now(), previous.success ? previous.data.exportedAt + 1 : 0);
   const id = newId();
-  const text = JSON.stringify({
+  const text = fileJson({
     kind: "dnd-game", version: 1, transferId: id, exportedAt, ...portable({ ...c, transferId: id }),
   });
   readGameFile(text);
@@ -250,8 +252,8 @@ export function exportGameFile(c: Character, downloadName?: string): string {
 export function gameSave(c: Character): string {
   if (c.transferId || c.created === false) throw new Error("Для этого героя нужен файл итогов сессии.");
   const exportedAt = Date.now();
-  const text = JSON.stringify({ kind: "dnd-created", version: 1, exportedAt, ...portable(c) });
-  if (new TextEncoder().encode(text).byteLength > gameSize) throw new Error("Размер файла героя превышает 1 МиБ.");
+  const text = fileJson({ kind: "dnd-created", version: 1, exportedAt, ...portable(c) });
+  if (!fitsFileJson(text, gameSize)) throw new Error("Размер файла героя превышает 1 МиБ.");
   const { chars, transfers } = useStore.getState();
   if (chars[c.id] && !departure.safeParse(transfers?.[c.id]).success) {
     // Mark this game origin as replaceable by a future export from home.
@@ -262,7 +264,7 @@ export function gameSave(c: Character): string {
 }
 
 export function previewReturn(text: string, selectedId?: string) {
-  if (text.length > gameSize) throw new Error("Слишком большой файл итогов.");
+  if (text.length > gameSize && !fitsFileJson(text, gameSize)) throw new Error("Слишком большой файл итогов.");
   let raw: unknown;
   try { raw = JSON.parse(text.replace(/^\uFEFF/, "")); }
   catch { throw new Error("Не удалось прочитать файл итогов."); }

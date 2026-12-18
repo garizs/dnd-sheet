@@ -1,7 +1,7 @@
 // Dice: the shown dice add up to the total, advantage shows two d20 and resets,
 // the damage button appears only after the dice land, animation can be turned off.
 import { expect, test } from "@playwright/test";
-import { closeSheet, seedCharacter, waitRoll, watchErrors } from "./helpers";
+import { closeSheet, seedCharacter, waitRoll, tab, watchErrors } from "./helpers";
 
 const FIGHTER = {
   id: "f", name: "Тест", raceId: "human", base: { str: 16, dex: 12, con: 14, int: 10, wis: 10, cha: 10 },
@@ -35,7 +35,7 @@ test("check roll: dice + bonus = total, advantage", async ({ page }) => {
 
 test("attack: damage button after landing, damage dice add up", async ({ page }) => {
   await seedCharacter(page, FIGHTER);
-  await page.locator(".bottomnav button", { hasText: "Бой" }).click();
+  await tab(page, "Бой");
   await page.locator(".li.tap", { hasText: "Длинный меч" }).click();
   const box = page.locator(".roll .box");
   await expect(box.getByRole("button", { name: /Урон/ })).toHaveCount(0); // still rolling

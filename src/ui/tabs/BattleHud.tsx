@@ -25,7 +25,11 @@ function HeroStatus({ c, hp }: { c: Character; hp: number }) {
   if (c.exhaustion) conditions.push(`Истощение ${c.exhaustion}`);
   if (c.concentration) conditions.push("Концентрация");
   if (c.toggles.rage) conditions.push("Ярость");
-  if (hp <= 0) conditions.unshift("При 0 хитов");
+  if (hp <= 0) {
+    const { ok, fail, stable } = c.deathSaves;
+    const status = fail === 3 ? "Погиб" : stable || ok === 3 ? "Стабилен" : "Спасбросок";
+    return <span className="hud-status" role="status" title={[`Спасброски от смерти · успехи ${ok}, провалы ${fail}`, ...conditions].join(", ")}>{status}</span>;
+  }
   return conditions.length ? <span className="hud-status" role="status" title={conditions.join(", ")}>
     {conditions.length === 1 && conditions[0]!.length <= 10 ? conditions[0] : `Эффекты ${conditions.length}`}
   </span> : null;

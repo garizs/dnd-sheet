@@ -3,6 +3,7 @@ import { catalog } from "../data/catalog";
 import { catalogFor } from "../data/personal";
 import { blankCharacter, type Character, type InvItem } from "../rules/character";
 import { derive } from "../rules/derive";
+import { fileJson, fitsFileJson } from "../state/fileJson";
 import { parseCharacterImport } from "../state/saves";
 import { baseline } from "./gameResult";
 import { heroProfile } from "./profile";
@@ -201,7 +202,8 @@ describe("the personal and game origins share only the selected hero", () => {
     b.notes = "Дневник другой Миры";
     const home = await device([a, b]);
     const text = home.exportGameFile(home.first());
-    expect(text).not.toContain(privateText);
+    expect(text).not.toMatch(/[^\x00-\x7f]/);
+    expect(JSON.stringify(JSON.parse(text))).not.toContain(privateText);
     expect(text).not.toContain("hidden-key");
     expect(text).not.toContain(b.id);
     expect(text).toContain("magic-missile");
@@ -368,11 +370,40 @@ describe("the personal and game origins share only the selected hero", () => {
     expect(() => other.exportGameFile(other.first())).toThrow(/другом окне/);
   });
 
+  it("counts Cyrillic and emoji at their UTF-8 size without shrinking literal escape sequences", () => {
+    const text = fileJson({ "Ёж": 'А 🎲 "\\u0410" \\Я' });
+    const size = new TextEncoder().encode(JSON.stringify(JSON.parse(text))).length;
+    expect(fitsFileJson(text, size)).toBe(true);
+    expect(fitsFileJson(text, size - 1)).toBe(false);
+    expect(fitsFileJson("x".repeat(257), 256)).toBe(false);
+  });
+
+  it("returns large Russian inventories within the original payload limits", async () => {
+    const c = mage();
+    c.inventory = Array.from({ length: 45 }, (_, i) => {
+      const row = item("item-" + i, "Руна");
+      row.custom!.desc = "я".repeat(2000);
+      return row;
+    });
+    const home = await device([c]);
+    const text = home.exportGameFile(home.first());
+    expect(text.length).toBeGreaterThan(1024 * 1024);
+    const game = home.readGameFile(text);
+    const returned = fileJson(result(game.character));
+    expect(returned.length).toBeGreaterThan(256 * 1024);
+    expect(home.previewReturn(returned).hero.name).toBe(c.name);
+    const table = await device([c]);
+    const created = table.gameSave(table.first());
+    const fresh = await device([]);
+    expect(fresh.previewReturn(created).hero.inventory[0].custom!.desc).toEqual(c.inventory[0].custom!.desc);
+  });
+
   it("keeps a hero created at the table and refuses a second copy", async () => {
     const game = await device([mage()]);
     const text = game.gameSave(game.first());
     const before = game.save();
-    expect(text).not.toContain(privateText);
+    expect(text).not.toMatch(/[^\x00-\x7f]/);
+    expect(JSON.stringify(JSON.parse(text))).not.toContain(privateText);
     const home = await device([]);
     const preview = home.previewReturn(text);
     expect(preview.created).toBe(true);

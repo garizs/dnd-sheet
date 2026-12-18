@@ -171,7 +171,7 @@
   .hud-dock .hud-magic b { padding-inline: 2px; }
   .hud-types button { padding-inline: 1px; }
 }
-@media (max-width: 350px), (orientation: landscape) and (max-width: 635px) {
+@media (max-width: 350px), (orientation: landscape) and (max-width: 660px) {
   .hud-dock .combat-health { gap: 4px; }
   .hud-gems { font-size: 11px; }
   .hud-gems > span { gap: 3px; }
@@ -252,8 +252,28 @@
   }
 }
 /* Retain the live field behind the spell or ability being read. */
-@media (orientation: portrait) and (max-width: 719px) {
-  .combat-battle[data-panel] { --hud-lift: calc(min(88px, 10dvh - 10px) - 34dvh); }
+.rotate-map { display: none; }
+@media (orientation: portrait) {
+  .combat-battle > :not(.rotate-map) { display: none !important; }
+  .rotate-map {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    padding: 24px;
+    gap: 20px;
+    text-align: center;
+    color: var(--hud-ink);
+  }
+}
+.combat-battle .map-alerts:has(.session-conflict, .player-score) {
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  width: min(440px, 76vw);
+  max-height: calc(100dvh - var(--hud-top) - var(--hud-bottom) - 62px);
+  overscroll-behavior: contain;
 }
 .combat-battle[data-panel] .combat-board :is(.map-alerts, .session-heading),
 .combat-battle:is([data-panel], :has(.combat-panel .overlay)) .battle-hud { visibility: hidden; }

@@ -182,7 +182,8 @@ const conditions = en("Conditions").map((c) => ({
 
 const languagesRu = ruRef("Languages");
 const languages = en("Languages").map((l) => ({
-  id: l.index, name: languagesRu[l.index]?.name ?? l.name, en: l.name, type: l.type,
+  // PHB 2014 p. 123. Keep the existing ID in saves and racial grants.
+  id: l.index, name: l.index === "undercommon" ? "Подземный (Подобщий)" : languagesRu[l.index]?.name ?? l.name, en: l.name, type: l.type,
 }));
 const alignmentsRu = ruRef("Alignments");
 const alignments = en("Alignments").map((a) => ({ id: a.index, name: alignmentsRu[a.index]?.name ?? a.name }));

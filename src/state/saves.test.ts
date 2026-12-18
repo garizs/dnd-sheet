@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { decodeSave } from "./legacyText";
 import { blankCharacter } from "../rules/character";
 import { backupJson, emptySavedState, normalizeCharacter, normalizeSavedState, parseCharacterImport, readSavedState, SAVE_KEY, writeSavedState, type StorageLike } from "./saves";
 
@@ -7,6 +8,33 @@ function memoryStorage(initial: string | null = null): StorageLike & { value: st
 }
 
 describe("character import validation", () => {
+  it("reads UTF-8, UTF-16 BOMs and Windows-1251 bytes before parsing", () => {
+    expect(decodeSave(new TextEncoder().encode("Я ё �"))).toBe("Я ё �");
+    expect(decodeSave(Uint8Array.of(255, 254, 47, 4))).toBe("Я");
+    expect(decodeSave(Uint8Array.of(254, 255, 4, 47))).toBe("Я");
+    expect(decodeSave(Uint8Array.of(223, 32, 184))).toBe("Я ё");
+  });
+  it("recovers text in legacy JSON without modifying IDs, stats, the portrait or valid Russian", () => {
+    const broken = (s: string) => new TextDecoder("windows-1251").decode(new TextEncoder().encode(s));
+    const original = { ...blankCharacter(), name: broken("Орион"), player: broken("Ося"),
+      story: { history: broken("В пути — ёж 🧩"), ideals: "Сила и свобода" },
+      inventory: [{ uid: "item1", custom: { name: broken("Фляга с водой") } }], portrait: "data:image/jpeg;base64,AAA=" };
+    const text = JSON.stringify(original);
+    const { characters, recovered } = parseCharacterImport(text);
+    expect(recovered).toBe(true);
+    expect(characters[0]).toMatchObject({ name: "Орион", player: "Ося", id: original.id,
+      base: original.base, portrait: original.portrait, story: { history: "В пути — ёж 🧩", ideals: "Сила и свобода" },
+      inventory: [{ uid: "item1", custom: { name: "Фляга с водой" } }] });
+    expect(parseCharacterImport(text, false).characters[0].name).toBe(original.name);
+    expect(parseCharacterImport(JSON.stringify(characters[0])).recovered).toBeUndefined();
+  });
+  it("recognizes accent-folded text, and keeps the other hero in a backup intact", () => {
+    const clean = { ...blankCharacter(), name: "Ре Си", notes: "СГ РУ и РК" };
+    const old = { ...blankCharacter(), name: "РћСЂРеРѕРЅ", player: "РћСГСЏ", story: { ideals: "РУРІРѕР±РѕРґР°" } };
+    const { characters } = parseCharacterImport(backupJson({ clean, old }, []));
+    expect(characters[0]).toMatchObject(clean);
+    expect(characters[1]).toMatchObject({ name: "Орион", player: "Ося", story: { ideals: "Свобода" } });
+  });
   it("rejects the class-null reproducer before it can reach the store", () => {
     expect(() => parseCharacterImport('{"v":1,"classes":[null]}')).toThrow("classes[0]");
   });

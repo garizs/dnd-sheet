@@ -2,6 +2,8 @@
 .controls { background: var(--surface); }
 .counters { display: flex; flex-wrap: wrap; gap: 5px; }
 .explanation { color: var(--text-2); font-size: 12px; line-height: 1.45; margin: 10px 0; }
+.divine { display: grid; gap: 5px; font-size: 13px; margin: 0 0 12px; color: var(--accent-text); }
+.divine select { min-width: 0; width: 100%; min-height: 44px; }
 .search { width: 100%; min-height: 44px; }
 .filters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
 .filters label { display: grid; min-width: 0; gap: 4px; font-size: 12px; color: var(--text-2); }

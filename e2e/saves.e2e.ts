@@ -37,7 +37,9 @@ test("a damaged current hero is isolated and both the source and full backup can
   expect(JSON.parse(await readFile((await source.path())!, "utf8"))).toEqual(broken);
   const backupPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: /Резервная копия всех героев/ }).click();
-  const backup = JSON.parse(await readFile((await (await backupPromise).path())!, "utf8"));
+  const bytes = await readFile((await (await backupPromise).path())!);
+  const backup = JSON.parse(bytes.toString("utf8"));
+  expect(JSON.parse(new TextDecoder("windows-1251").decode(bytes))).toEqual(backup);
   expect(backup.characters).toEqual([healthy]);
   expect(backup.quarantined[0].raw).toEqual(broken);
   await expectNoOverflow(page, "save recovery on phone");

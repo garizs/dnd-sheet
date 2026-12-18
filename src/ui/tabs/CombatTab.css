@@ -11,6 +11,19 @@
 }
 .combat-shortcuts button { flex: 1; min-height: 40px; }
 #combat-attacks, [data-eco] { scroll-margin-top: calc(120px + env(safe-area-inset-top)); }
+/* On the battle map a fallen hero should reach the roll without scrolling. */
+.death-panel { margin-top: 10px; }
+.death-panel details { margin-top: 8px; }
+.combat-battle #combat-hp:has(.death-panel) { display: flex; flex-direction: column; }
+.combat-battle .death-panel { order: -1; margin: 0 0 12px; }
+.combat-battle .death-panel .death-saves { margin-top: 0; }
+.combat-battle .death-panel .death-saves .row:has(.primary) { grid-row: 1; }
+/* Keep both death-save actions together across the full card width. */
+.death-saves > .row:has(.primary) { grid-column: 1 / -1; flex-wrap: wrap; }
+/* Leave space for the sticky shortcuts, the reaction toggle and the tab bar. */
+.combat-flow .react-list {
+  max-height: clamp(44px, calc(100dvh - 240px - env(safe-area-inset-top) - env(safe-area-inset-bottom)), 50vh);
+}
 @media (max-width: 420px) {
   .card.turn > .head { flex-wrap: wrap; gap: 8px; }
   .card.turn > .head > .row { flex: 1; justify-content: flex-end; flex-wrap: wrap; }

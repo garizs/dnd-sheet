@@ -4,7 +4,7 @@ import config from "./playwright.config";
 // Run the standard suite once, then repeat the most layout-sensitive flows
 // on a small Android screen and on a phone-sized WebKit viewport in dark mode.
 const repeatOnMobile = {
-  testMatch: /\/(background|level-up|level-options|pointbuy|spell-browser|screens|wizard|magic-rules|combat-regressions|flow)\.e2e\.ts$/,
+  testMatch: /\/(background|level-up|level-options|pointbuy|spell-browser|screens|wizard|magic-rules|combat-regressions|turn|aasimar|rolls|flow)\.e2e\.ts$/,
   grepInvert: /quick build/,
 };
 

@@ -4,7 +4,7 @@ import { catalogFor } from "../data/personal";
 import type { Character } from "../rules/character";
 import type { Sheet } from "../rules/derive";
 import type { Feature } from "../rules/types";
-import { featureCount, grantedChoices, matchesGrant, optionRestriction, pickedGrants, type GrantedChoice } from "../rules/featureOptions";
+import { affinities, divineMagic, featureCount, grantedChoices, matchesGrant, optionRestriction, pickedGrants, type GrantedChoice } from "../rules/featureOptions";
 import { RulesText } from "./common";
 import { SpellPreview } from "./tabs/MagicTab";
 import "./choices.css";
@@ -29,7 +29,7 @@ function GrantPicker({ grant: g, f, c, sheet, edit }: Props & { grant: GrantedCh
   const [pageSize, setPageSize] = useState(12);
   const picked = pickedGrants(c, g);
   const caster = sheet.casting.find((k) => k.classId === f.class || k.classId === `owner:${f.id}`);
-  const list = catalog.spellList.filter((s) => matchesGrant(g, s) && (!g.book || c.spells.some((k) => k.classId === "wizard" && k.id === s.id)) && (s.name + " " + s.en).toLowerCase().includes(query.trim().toLowerCase()))
+  const list = catalog.spellList.filter((s) => matchesGrant(g, s, c) && (!g.book || c.spells.some((k) => k.classId === "wizard" && k.id === s.id)) && (s.name + " " + s.en).toLowerCase().includes(query.trim().toLowerCase()))
     .sort((a, b) => a.level - b.level || a.name.localeCompare(b.name, "ru"));
   const select = (id: string) => edit((x) => {
     x.choices[g.key] = picked.includes(id) ? picked.filter((v) => v !== id) : g.count === 1 ? [id] : [...picked, id];
@@ -37,6 +37,7 @@ function GrantPicker({ grant: g, f, c, sheet, edit }: Props & { grant: GrantedCh
   return <div className="granted-spells">
     <div className="head"><b>{g.title}</b><span className={`pill ${picked.length === g.count ? "good" : "warn"}`}>{picked.length}/{g.count}</span></div>
     {picked.map((id) => <button key={id} className="chip on" onClick={() => select(id)}>{catalog.spells[id].name} ×</button>)}
+    {g.key === divineMagic && <p className="tip">Выберите склонность. С повышением уровня можно заменить это заклинание на другое из списка жреца.</p>}
     {g.book && <p className="tip">{f.id === "spell-mastery" ? "Подготовьте выбранное заклинание, чтобы накладывать его без ячейки на базовом уровне." : "Каждое всегда подготовлено и доступно один раз без ячейки до короткого или продолжительного отдыха."}</p>}
     {g.ritualOnly && <p className="tip">При наличии Книги теней эти заклинания доступны только как ритуалы.</p>}
     {g.arcanum && <p className="tip">Без ячейки, один раз за продолжительный отдых.</p>}
@@ -49,7 +50,7 @@ function GrantPicker({ grant: g, f, c, sheet, edit }: Props & { grant: GrantedCh
       return <div key={sp.id}>
         <div className="pick-line">
           <button className="pick-more" aria-expanded={preview === sp.id} onClick={() => setPreview(preview === sp.id ? "" : sp.id)}>
-            {sp.name} <span className="tip">{sp.level ? `${sp.level} ур.` : "заговор"} · {sp.cast} {preview === sp.id ? "▴" : "▾"}</span>
+            {g.key === divineMagic && affinities[sp.id] && affinities[sp.id] + " · "}{sp.name} <span className="tip">{sp.level ? `${sp.level} ур.` : "заговор"} · {sp.cast} {preview === sp.id ? "▴" : "▾"}</span>
           </button>
           <button className="small" disabled={taken || (!on && g.count > 1 && picked.length >= g.count)} aria-pressed={on}
             aria-label={`${on ? "Убрать" : "Выбрать"} · ${sp.name}`} onClick={() => select(sp.id)}>{taken ? "Уже есть" : on ? "Убрать" : "Выбрать"}</button>

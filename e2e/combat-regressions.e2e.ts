@@ -30,7 +30,7 @@ test("stabilization clears failures and damage starts with a single new failure"
   await damage(page, 1);
   await expect(page.locator(".death-saves .dot.fail")).toHaveCount(1);
   await expect(page.getByRole("button", { name: "Спасбросок от смерти", exact: true })).toBeEnabled();
-  await expectNoOverflow(page, "stabilization at 360px");
+  await expectNoOverflow(page, "stabilization in landscape");
 });
 
 test("Flurry requires Attack and weapon rolls cannot spend its two unarmed strikes; undo keeps damage", async ({ page }) => {
@@ -62,7 +62,7 @@ test("Flurry requires Attack and weapon rolls cannot spend its two unarmed strik
   await expect(page.locator(".turn-slot.bonus")).toContainText("Шквал ударов");
   await page.getByRole("button", { name: "Ресурсы", exact: true }).click();
   await expect(page.locator(".sheet")).toContainText("4/5");
-  await expectNoOverflow(page, "combat resources at 360px");
+  await expectNoOverflow(page, "combat resources in landscape");
   await closeSheet(page);
 });
 
@@ -84,7 +84,7 @@ test("Divine Smite uses the chosen actual slot level and undead bonus", async ({
   await expect(page.getByLabel("Затратить ячейку")).toHaveValue("spell:2");
   await page.getByRole("checkbox", { name: /Цель — нежить/ }).check();
   await expect(page.locator(".sheet .info-box")).toContainText("4к8");
-  await expectNoOverflow(page, "smite selection at 360px");
+  await expectNoOverflow(page, "smite selection in landscape");
   await page.getByRole("button", { name: "Затратить ячейку и бросить урон" }).click();
   const result = await waitRoll(page);
   await expect(result).toContainText("4к8");

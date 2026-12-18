@@ -1,3 +1,5 @@
+import { fileJson } from "./fileJson";
+import { recoverHeroText } from "./legacyText";
 import { skillById } from "../data/catalog";
 import { catalogFor } from "../data/personal";
 import { derive } from "../rules/derive";
@@ -179,9 +181,17 @@ export function normalizeSavedState(value: unknown, checkSelection = false): Sav
   return result;
 }
 
-export interface CharacterImport { characters: Character[]; quarantined: QuarantinedSave[] }
+export interface CharacterImport { characters: Character[]; quarantined: QuarantinedSave[]; recovered?: boolean }
 /** A backup is additive: imports receive fresh IDs and never replace heroes already on the device. */
-export function parseCharacterImport(text: string): CharacterImport {
+export function parseCharacterImport(text: string, recover = true): CharacterImport {
+  const parsed = readImport(text);
+  if (recover) for (const hero of parsed.characters) {
+    if (recoverHeroText(hero)) parsed.recovered = true;
+  }
+  return parsed;
+}
+
+function readImport(text: string): CharacterImport {
   let data: unknown;
   try { data = JSON.parse(text.replace(/^\uFEFF/, "")); }
   catch { throw new Error("Не удалось прочитать JSON. Выберите файл .json из этого приложения."); }
@@ -204,7 +214,7 @@ export function parseCharacterImport(text: string): CharacterImport {
   return { characters: [normalizeCharacter(data, true)], quarantined: [] };
 }
 export function backupJson(chars: Record<string, Character>, quarantined: QuarantinedSave[]): string {
-  return JSON.stringify({ format: "dnd-sheet-backup", version: 1, exportedAt: new Date().toISOString(), characters: Object.values(chars), quarantined }, null, 2);
+  return fileJson({ format: "dnd-sheet-backup", version: 1, exportedAt: new Date().toISOString(), characters: Object.values(chars), quarantined }, 2);
 }
 
 export interface StorageLike { getItem(key: string): string | null; setItem(key: string, value: string): void }

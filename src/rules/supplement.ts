@@ -142,7 +142,7 @@ const effect: z.ZodType<Effect> = z.discriminatedUnion("k", [
   z.strictObject({ ...timed, k: z.literal("dc"), name, value: effectExpr }),
 ]);
 
-const privateEntry = { id, name, en: name, source: z.enum(["phb", "xge", "tce", "scag", "eepc", "vgm", "mtf", "mpmm"]),
+const privateEntry = { id, name, en: name, source: z.enum(["phb", "xge", "tce", "scag", "eepc", "vgm", "mtf", "mpmm", "ua"]),
   src: z.string().regex(/^[a-z]{2,4}:[1-9]\d{0,3}$/).nullable() };
 const translated = { ...privateEntry, tr: z.literal(true), effects: z.array(effect).max(32).optional() };
 const spellList = z.strictObject({ spell: id, level, feature: id.optional() });

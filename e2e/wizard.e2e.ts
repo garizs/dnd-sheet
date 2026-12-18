@@ -1,6 +1,6 @@
 // The creation wizard as a first-time player uses it.
 import { expect, test, type Page } from "@playwright/test";
-import { expectNoGarbage, expectNoOverflow, watchErrors } from "./helpers";
+import { expectNoGarbage, expectNoOverflow, tab, watchErrors } from "./helpers";
 
 const stepTitle = (page: Page) => page.locator(".wiz-step-title");
 const next = (page: Page) => page.locator(".wiz-footer button", { hasText: /^(Далее|Пропустить)$/ }).click();
@@ -67,7 +67,7 @@ test("choosing: halfling rogue with recommended picks", async ({ page }) => {
   await next(page);
   await page.getByRole("button", { name: "Начать играть" }).click();
   await expect(page.locator(".topbar")).toContainText("Пип");
-  await page.locator(".bottomnav button", { hasText: "Бой" }).click();
+  await tab(page, "Бой");
   await expect(page.locator(".li.tap", { hasText: "Рапира" })).toBeVisible();
   expect(errors).toEqual([]);
 });

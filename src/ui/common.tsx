@@ -212,6 +212,7 @@ export function srcLabel(src: string | null | undefined): string | null {
   const names: Record<string, string> = {
     phb: "Книга игрока",
     dmg: "Руководство мастера",
+    ua: "Unearthed Arcana · Паладин (2016)",
     xge: "Руководство Занатара обо всём",
     tce: "Котёл Таши со всякой всячиной",
     scag: "Путеводитель приключенца по Побережью Мечей",

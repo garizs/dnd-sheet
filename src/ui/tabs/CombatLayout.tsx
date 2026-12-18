@@ -7,7 +7,7 @@ type Hero = { c: Character; sheet: Sheet };
 
 // Keep the entire document in the fullscreen layer. Dice, targeting and the
 // sheet's own dialogs can be siblings of the combat tab.
-function useCombatScreen(fighting: boolean) {
+function useCombatScreen(onMap: boolean) {
   const [expanded, setExpanded] = useState(false);
   const requested = useRef(false);
 
@@ -20,7 +20,7 @@ function useCombatScreen(fighting: boolean) {
   }
 
   useEffect(() => {
-    if (!fighting) {
+    if (!onMap) {
       setExpanded(false);
       return;
     }
@@ -45,7 +45,7 @@ function useCombatScreen(fighting: boolean) {
       document.removeEventListener("keydown", escape);
       release();
     };
-  }, [fighting]);
+  }, [onMap]);
 
   async function toggle() {
     if (document.querySelector(".overlay, dialog[open]")) return;
@@ -75,7 +75,7 @@ export function SlotBalances({ c, sheet }: Hero) {
 }
 
 type LayoutProps = Hero & {
-  fighting: boolean;
+  onMap: boolean;
   hp: number;
   board: ReactNode;
   children: ReactNode;
@@ -86,8 +86,8 @@ type LayoutProps = Hero & {
   controls?: BattleControls;
 };
 
-export function CombatLayout({ fighting, hp, c, sheet, board, children, reactions, onResources, panel, setPanel, controls }: LayoutProps) {
-  const { expanded, toggle } = useCombatScreen(fighting);
+export function CombatLayout({ onMap, hp, c, sheet, board, children, reactions, onResources, panel, setPanel, controls }: LayoutProps) {
+  const { expanded, toggle } = useCombatScreen(onMap);
   const body = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLElement | null>(null);
 
@@ -98,18 +98,18 @@ export function CombatLayout({ fighting, hp, c, sheet, board, children, reaction
   }
 
   useLayoutEffect(() => {
-    if (!fighting) setPanel(null);
-    if (panel && fighting) {
+    if (!onMap) setPanel(null);
+    if (panel && onMap) {
       if (body.current) body.current.scrollTop = 0;
       body.current?.parentElement?.querySelector<HTMLButtonElement>("[data-testid=hud-close]")?.focus({ preventScroll: true });
     } else {
       opener.current?.focus({ preventScroll: true });
       opener.current = null;
     }
-  }, [panel, fighting, setPanel]);
+  }, [panel, onMap, setPanel]);
 
   useEffect(() => {
-    if (!fighting || !panel) return;
+    if (!onMap || !panel) return;
     function close() { setPanel(null); }
     function escape(event: KeyboardEvent) {
       if (event.key !== "Escape" || event.defaultPrevented || document.querySelector(".overlay, dialog[open], .roll")) return;
@@ -121,15 +121,19 @@ export function CombatLayout({ fighting, hp, c, sheet, board, children, reaction
       window.removeEventListener("dnd:close-combat-panel", close);
       window.removeEventListener("keydown", escape);
     };
-  }, [fighting, panel, setPanel]);
+  }, [onMap, panel, setPanel]);
 
   // Rotation changes layout only. Keep the same board, choices and form
   // state through rotation, view updates and fullscreen transitions.
-  const drawer = fighting && !!panel;
+  const drawer = onMap && !!panel;
   return (
-    <div className={fighting ? "combat-battle" + (expanded ? " is-expanded" : "") : "combat-flow"} data-panel={drawer ? panel : undefined}>
-      <div className="combat-board" inert={drawer}>{board}</div>
-      {fighting && <div inert={drawer}>
+    <div className={onMap ? "combat-battle" + (expanded ? " is-expanded" : "") : "combat-flow"} data-panel={drawer ? panel : undefined}>
+      {onMap && <div className="combat-board" inert={drawer}>{board}</div>}
+      {onMap && <div className="rotate-map" role="status">
+        <strong>Поверните телефон горизонтально</strong>
+        {controls && <button onClick={controls.sheet}>Открыть лист</button>}
+      </div>}
+      {onMap && <div inert={drawer}>
         <BattleHud {...{ hp, c, sheet, expanded, toggle, controls, onResources }}
           open={value => {
             opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -139,16 +143,16 @@ export function CombatLayout({ fighting, hp, c, sheet, board, children, reaction
       {drawer && <div className="hud-scrim" onClick={() => setPanel(null)} />}
       <div className="combat-panel" role={drawer ? "region" : undefined} aria-labelledby={drawer ? "hud-title" : undefined}>
         {drawer && <PanelHeader panel={panel} close={() => setPanel(null)} />}
-        {!fighting && <nav className="combat-shortcuts" aria-label="Быстрый доступ в бою">
+        {!onMap && <nav className="combat-shortcuts" aria-label="Быстрый доступ в бою">
           <button className="small" onClick={() => jump("#combat-attacks")}>Атаки</button>
           <button className="small" onClick={() => jump("[data-eco='bonus'], [data-eco='action']")}>Умения</button>
           {onResources && <button className="small" onClick={onResources}>Ресурсы</button>}
         </nav>}
         <div className="combat-body" ref={body}>
           {children}
-          {fighting && reactions}
+          {onMap && reactions}
         </div>
-        {!fighting && reactions}
+        {!onMap && reactions}
       </div>
     </div>
   );

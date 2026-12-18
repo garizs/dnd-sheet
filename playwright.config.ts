@@ -6,7 +6,8 @@ export default defineConfig({
   testDir: "e2e",
   testMatch: "**/*.e2e.ts",
   timeout: 60_000,
-  fullyParallel: true,
+  // Keep local browser runs sequential, including the extended mobile matrix.
+  workers: 1,
   reporter: [["list"]],
   use: {
     baseURL: "http://localhost:5174",

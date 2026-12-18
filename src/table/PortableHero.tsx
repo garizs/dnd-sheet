@@ -1,5 +1,8 @@
 import { useRef, useState } from "react";
+import { derive } from "../rules/derive";
 import { totalLevel, type Character } from "../rules/character";
+import { decodeSave } from "../state/legacyText";
+import { fileJson } from "../state/fileJson";
 import { exportFile } from "../state/download";
 import { parseCharacterImport, type CharacterImport } from "../state/saves";
 import { useStore } from "../state/store";
@@ -8,7 +11,7 @@ import { catalogWarnings, type CatalogWarning } from "./catalogWarnings";
 import { useTable } from "./bridge";
 import { heroSupplement } from "./heroSupplement";
 import { ResultPanel, ReturnButton } from "./GameFiles";
-import { gameSize, previewReturn } from "./transfer";
+import { gameFileSize, previewReturn } from "./transfer";
 
 function pick<T extends object, K extends keyof T>(value: T, ...keys: K[]): Pick<T, K> {
   return Object.fromEntries(keys.map((key) => [key, value[key]])) as Pick<T, K>;
@@ -23,7 +26,7 @@ function heroJson(c: Character) {
       "classes", "hpMethod", "asi", "skills", "expertise", "extraProfs", "languages", "choices", "spells",
       "inventory", "money", "xp", "hitDiceUsed", "slotsUsed", "pactUsed", "used", "conditions", "exhaustion",
       "concentration", "concentrationSlot", "inspiration", "toggles", "notes", "log", "appearance", "story"),
-    supplement: c.supplement ? heroSupplement(c) : undefined,
+    supplement: heroSupplement(c),
     hp: pick(c.hp, "current", "temp", "maxOverride"),
     deathSaves: pick(c.deathSaves, "ok", "fail", "stable"),
     turn: turn && {
@@ -33,7 +36,7 @@ function heroJson(c: Character) {
       spells: turn.spells?.map((s) => pick(s, "economy", "level")),
     },
   };
-  const text = JSON.stringify(hero, null, 2);
+  const text = fileJson(hero, 2);
   parseCharacterImport(text); // Check the actual file is readable before handing it to the OS.
   return text;
 }
@@ -55,6 +58,17 @@ export function SaveHero({ c }: { c: Character }) {
   );
 }
 
+function ImportScores({ hero }: { hero: Character }) {
+  // Show the calculated scores with ancestry and ASIs before adding a copy.
+  let scores;
+  try { scores = derive(hero).scores; }
+  catch { return <p role="alert">Не удалось рассчитать характеристики для предпросмотра.</p>; }
+  return <div className="row wrap faint" data-testid="import-scores">
+    <span>СИЛ {scores.str.value}</span><span>ЛОВ {scores.dex.value}</span><span>ТЕЛ {scores.con.value}</span>
+    <span>ИНТ {scores.int.value}</span><span>МДР {scores.wis.value}</span><span>ХАР {scores.cha.value}</span>
+  </div>;
+}
+
 function ImportWarnings({ warnings }: { warnings: CatalogWarning[] }) {
   if (!warnings.length) return null;
   return (
@@ -63,7 +77,7 @@ function ImportWarnings({ warnings }: { warnings: CatalogWarning[] }) {
       {warnings.map(({ hero, summary }, i) => <div key={i}><b>{hero}</b> · {summary}</div>)}
       <div style={{ marginTop: 6 }}>
         Лист может не показать некоторые способности и предметы или иначе рассчитать характеристики.
-        Сохраните исходный файл и сверьте копию с полным листом.
+        Откройте исходный файл в полном личном листе и выберите «Сохранить героя». Новая копия включит записи для этого героя.
       </div>
     </div>
   );
@@ -78,7 +92,7 @@ export function LoadHero({ targetId, done }: { targetId?: string; done?: () => v
   const notify = useStore((s) => s.notify);
   const [reading, setReading] = useState(false);
   const [returned, setReturned] = useState<ReturnType<typeof previewReturn> | null>(null);
-  const [preview, setPreview] = useState<(CharacterImport & { text: string }) | null>(null);
+  const [preview, setPreview] = useState<(CharacterImport & { text: string; original?: boolean }) | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [warnings, setWarnings] = useState<CatalogWarning[]>([]);
 
@@ -87,8 +101,8 @@ export function LoadHero({ targetId, done }: { targetId?: string; done?: () => v
     setReading(true);
     let text = "";
     try {
-      if ((expectResult.current || targetId) && file.size > gameSize) throw new Error("Слишком большой файл итогов.");
-      text = await file.text().catch(() => {
+      if ((expectResult.current || targetId) && file.size > gameFileSize) throw new Error("Слишком большой файл итогов.");
+      text = await file.arrayBuffer().then(buffer => decodeSave(new Uint8Array(buffer))).catch(() => {
         throw new Error("Не удалось прочитать файл. Сохраните его на устройстве и выберите снова.");
       });
       if (personal && (targetId || expectResult.current || /"kind"\s*:\s*"dnd-(?:result|created)"/.test(text))) {
@@ -110,7 +124,7 @@ export function LoadHero({ targetId, done }: { targetId?: string; done?: () => v
     if (!preview) return;
     setPreview(null);
     try {
-      const result = importFile(preview.text);
+      const result = importFile(preview.text, !preview.original);
       notify({ text: `Импортировано героев: ${result.imported}.${result.isolated ? ` Отложено для проверки: ${result.isolated}. Исходники доступны в списке персонажей.` : ""}` });
     } catch (e) {
       setError(`Импорт не выполнен. ${(e as Error).message}`);
@@ -128,9 +142,9 @@ export function LoadHero({ targetId, done }: { targetId?: string; done?: () => v
         fileRef.current?.click();
       }}>
         {reading ? "Проверяем файл…" : "Загрузить героя"}<br />
-        <span className="faint">Файл JSON героя или резервная копия</span>
+        <span className="faint">Герой или резервная копия в формате JSON (.json или .txt)</span>
       </button>}
-      <input ref={fileRef} data-testid="result-input" type="file" accept="application/json,text/plain,.json" hidden onChange={(e) => {
+      <input ref={fileRef} data-testid="result-input" type="file" accept="application/json,text/plain,.json,.txt" hidden onChange={(e) => {
         const file = e.target.files?.[0];
         e.target.value = "";
         if (file) void read(file);
@@ -145,6 +159,14 @@ export function LoadHero({ targetId, done }: { targetId?: string; done?: () => v
       {preview && (
         <Modal open title="Загрузка из файла" onClose={() => setPreview(null)}>
           <p>Импорт добавит копии. Существующие герои останутся без изменений.</p>
+          {(preview.recovered || preview.original) && <div className="warn-box">
+            <label><input type="checkbox" checked={!preview.original} onChange={() => {
+              const parsed = parseCharacterImport(preview.text, !!preview.original);
+              setWarnings(catalogWarnings(parsed));
+              setPreview({ ...parsed, text: preview.text, original: !preview.original });
+            }} /> Восстановить кириллицу</label>
+            <p>В файле нарушена кодировка. Проверьте имя, описание и предметы после импорта. Часть букв могла измениться.</p>
+          </div>}
           <ImportWarnings warnings={warnings} />
           <div className="list" style={{ overflowWrap: "anywhere" }}>
             {preview.characters.map((hero, i) => (
@@ -154,6 +176,7 @@ export function LoadHero({ targetId, done }: { targetId?: string; done?: () => v
               </div>
             ))}
           </div>
+          {preview.characters.length === 1 && !warnings.length && <ImportScores hero={preview.characters[0]} />}
           {preview.quarantined.length > 0 && (
             <div className="bad-box" style={{ overflowWrap: "anywhere" }}>
               Сохраним отдельно для проверки
