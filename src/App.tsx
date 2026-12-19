@@ -7,6 +7,7 @@ import { catalogFor } from "./data/personal";
 import { totalLevel, type Character } from "./rules/character";
 import { formatMod, parseDice } from "./rules/dice";
 import { Sheet as Modal } from "./ui/common";
+import { Appearance, AppearanceButton } from "./ui/Appearance";
 import { rollFree } from "./ui/roll";
 import { DiceRow, prefersReducedMotion } from "./ui/Dice";
 import { Avatar } from "./ui/Avatar";
@@ -59,12 +60,14 @@ export default function App() {
   const c = useCurrent();
   const [sessionId, setSessionId] = useState<string | null>(null);
   return (
-    <div className="app">
-      <StorageWarning />
-      {c ? <CharacterView key={c.id} local={c} openTable={sessionId === c.id} /> : <CharacterList onPick={setSessionId} />}
-      <RollToast />
-      <NoticeToast />
-    </div>
+    <Appearance>
+      <div className="app">
+        <StorageWarning />
+        {c ? <CharacterView key={c.id} local={c} openTable={sessionId === c.id} /> : <CharacterList onPick={setSessionId} />}
+        <RollToast />
+        <NoticeToast />
+      </div>
+    </Appearance>
   );
 }
 
@@ -130,6 +133,7 @@ function CharacterList({ onPick }: { onPick: (sessionId: string | null) => void 
     <>
       <div className="topbar">
         <div className="title"><b>Персонажи</b><span>D&D 5e (2014), SRD 5.1</span></div>
+        <AppearanceButton />
       </div>
       <div className="content">
         {table?.GameImport && <table.GameImport />}
@@ -356,6 +360,7 @@ function CharacterMenu({ c, open, onClose, onEdit, onLevel }: { onLevel: () => v
           <button className="li tap ghost" onClick={onEdit}>✎ Редактировать: раса, классы, характеристики, уровень</button>
         </>}
         <SaveHero c={c} />
+        <AppearanceButton closeMenu={onClose} />
         <button className="li tap ghost" onClick={exportBackup}>⇩ Резервная копия всех героев</button>
         <button className="li tap ghost" onClick={() => { select(duplicate(c.id)); onClose(); }}>⧉ Создать копию</button>
         {!confirm ? (

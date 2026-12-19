@@ -191,7 +191,9 @@ const KIND_RU: Record<string, string> = {
   damage: "Урон", heal: "Лечение", temp: "Временные хиты", hpmax: "Максимум хитов", pool: "Хиты существ", rider: "Доп. урон",
 };
 
-export function SpellCard({ l, c, sheet, onClose }: { l: ListedSpell; c: Character; sheet: Sheet; onClose: () => void }) {
+export function SpellCard({ l, c, sheet, initialSourceId, onClose }: {
+  l: ListedSpell; c: Character; sheet: Sheet; initialSourceId?: string; onClose: () => void;
+}) {
   const catalog = catalogFor(c);
   const update = useStore((s) => s.update);
   const table = useTable();
@@ -203,8 +205,8 @@ export function SpellCard({ l, c, sheet, onClose }: { l: ListedSpell; c: Charact
   const sources = special ? [] : spellSlotSources(sp, c, sheet, l.classId);
   const defaultSource = sources.find((s) => s.left > 0) ?? sources[0];
   // A server update must not silently switch the draft to a more expensive slot.
-  const [sourceId, setSourceId] = useState(() => TableSpell ? defaultSource?.id : undefined);
-  const source = sources.find((s) => s.id === sourceId) ?? (TableSpell && sourceId ? undefined : defaultSource);
+  const [sourceId, setSourceId] = useState(() => initialSourceId ?? (TableSpell ? defaultSource?.id : undefined));
+  const source = sourceId ? sources.find((s) => s.id === sourceId) : defaultSource;
   const r = computeSpell(sp, c, sheet, { classId: l.classId, slot: l.fixedSlot ?? (special ? sp.level : source?.level) });
   // racial / feat spells "once per long rest" are tracked as a resource
   const res = l.resourceId ? sheet.resources.find((x) => x.id === l.resourceId) : undefined;
@@ -280,9 +282,9 @@ export function SpellCard({ l, c, sheet, onClose }: { l: ListedSpell; c: Charact
       </details>}
       {sp.level > 0 && !l.resourceId && !l.ritualOnly && sources.length > 0 && (
         <div style={{ marginBottom: 10 }}>
-          <div className="faint" style={{ marginBottom: 6 }}>Источник заклинания</div>
+          <div className="faint" style={{ marginBottom: 6 }}>Источник и уровень ячейки</div>
           {sources.map((s) => (
-            <label key={s.id} className="row" style={{ minHeight: 44, gap: 8, padding: "6px 4px" }}>
+            <label key={s.id} className="row spell-slot-choice">
               <input type="radio" name={`slot-${spellListKey(l)}`} checked={s.id === source?.id} onChange={() => setSourceId(s.id)} />
               <span className="grow">{{ pact: "Договор", spellcasting: "Обычная", mastery: "Мастерство", signature: "Фирменное" }[s.kind]} · {s.level} уровень</span>
               <span className={`pill${s.left ? "" : " bad"}`}>{s.kind === "mastery" ? "Без ячейки" : `Осталось ${s.left}`}</span>

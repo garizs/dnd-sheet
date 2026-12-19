@@ -19,32 +19,28 @@
   --shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
   color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #16151a;
-    --surface: #211f27;
-    --surface-2: #2b2833;
-    --text: #ece8f2;
-    --text-2: #b1abbd;
-    --text-3: #a39bad;
-    --border: #3a3644;
-    --accent: #b98cf0;
-    --accent-bg: #33264a;
-    --accent-text: #d9c2fa;
-    --good: #7bc77f;
-    --good-bg: #1f3322;
-    --bad: #f08a80;
-    --bad-bg: #3e1f1d;
-    --warn: #f1c35c;
-    --warn-bg: #3a2f14;
-    --shadow: 0 6px 24px rgba(0, 0, 0, 0.6);
-    color-scheme: dark;
-  }
-}
 :root[data-theme="dark"] {
   --bg: #16151a; --surface: #211f27; --surface-2: #2b2833; --text: #ece8f2; --text-2: #b1abbd; --text-3: #a39bad;
   --border: #3a3644; --accent: #b98cf0; --accent-bg: #33264a; --accent-text: #d9c2fa; --good: #7bc77f; --good-bg: #1f3322;
   --bad: #f08a80; --bad-bg: #3e1f1d; --warn: #f1c35c; --warn-bg: #3a2f14; --shadow: 0 6px 24px rgba(0,0,0,.6); color-scheme: dark;
+}
+/* Keep the selected hue on surfaces. Lift dark swatches for readable text and buttons. */
+:root[data-tinted], :root[data-tinted] .combat-battle .combat-panel {
+  --bg: color-mix(in srgb, #080809 94%, var(--tint));
+  --surface: color-mix(in srgb, #0d0d10 90%, var(--tint));
+  --surface-2: color-mix(in srgb, #19191b 88%, var(--tint));
+  --border: color-mix(in srgb, #333335 86%, var(--tint));
+  --text: color-mix(in srgb, white 91%, var(--tint));
+  --text-2: color-mix(in srgb, #c2c2c3 88%, var(--tint));
+  --text-3: color-mix(in srgb, #adadae 93%, var(--tint));
+  --accent: color-mix(in srgb, white 72%, var(--tint));
+  --accent-text: color-mix(in srgb, white 22%, var(--accent));
+  --accent-bg: color-mix(in srgb, var(--surface) 85%, var(--accent));
+}
+@supports (color: oklch(from red l c h)) {
+  :root[data-tinted], :root[data-tinted] .combat-battle .combat-panel {
+    --accent: oklch(from var(--tint) clamp(0.79, l, 0.95) min(0.14, c) h);
+  }
 }
 
 * { box-sizing: border-box; }
@@ -247,9 +243,7 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 12px 0; }
   position: absolute; right: 0; bottom: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center;
   background: var(--surface); color: var(--text-2); border: 1px solid var(--border);
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .emblem { background: hsl(var(--h) 30% 22%); color: hsl(var(--h) 60% 80%); border-color: hsl(var(--h) 40% 45%); }
-}
+:root[data-theme="dark"] .emblem { background: hsl(var(--h) 30% 22%); color: hsl(var(--h) 60% 80%); border-color: hsl(var(--h) 40% 45%); }
 
 /* wizard */
 .wiz { display: flex; flex-direction: column; min-height: 100%; }
@@ -273,9 +267,7 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 12px 0; }
 .choice .chips { margin-top: 6px; gap: 4px; }
 .choice .chips .pill { font-size: 11px; }
 .choice-icon { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex: none; background: hsl(var(--h, 260) 55% 90%); color: hsl(var(--h, 260) 55% 30%); }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .choice-icon { background: hsl(var(--h, 260) 30% 24%); color: hsl(var(--h, 260) 60% 80%); }
-}
+:root[data-theme="dark"] .choice-icon { background: hsl(var(--h, 260) 30% 24%); color: hsl(var(--h, 260) 60% 80%); }
 .timeline .lvl { display: flex; gap: 10px; padding: 6px 0; border-top: 1px solid var(--border); font-size: 13px; }
 .timeline .lvl b { width: 22px; flex: none; color: var(--text-3); font-weight: 600; }
 .timeline .lvl.sub { background: var(--accent-bg); border-radius: 8px; padding: 6px; color: var(--accent-text); }
@@ -342,7 +334,6 @@ button.dot.big { width: 24px; height: 24px; }
 
 /* ---------- ability cards (BG3-style) ---------- */
 :root { --eco-action: #2f8f3a; --eco-bonus: #d07a12; --eco-reaction: #8a2be2; --eco-none: #6f6a78; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --eco-action: #6fcf76; --eco-bonus: #f0a640; --eco-reaction: #b98cf0; --eco-none: #a39cae; } }
 :root[data-theme="dark"] { --eco-action: #6fcf76; --eco-bonus: #f0a640; --eco-reaction: #b98cf0; --eco-none: #a39cae; }
 .eco { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 30px; height: 30px; border-radius: 50%; font-size: 15px; line-height: 1; border: 2px solid currentColor; color: var(--eco-none); background: var(--surface-2); vertical-align: middle; }
 .eco.small { width: 22px; height: 22px; font-size: 11px; border-width: 1.5px; }

@@ -80,13 +80,14 @@ type LayoutProps = Hero & {
   board: ReactNode;
   children: ReactNode;
   reactions: ReactNode;
+  hasSpells: boolean;
   onResources?: () => void;
   panel: Panel | null;
   setPanel: (value: Panel | null) => void;
   controls?: BattleControls;
 };
 
-export function CombatLayout({ onMap, hp, c, sheet, board, children, reactions, onResources, panel, setPanel, controls }: LayoutProps) {
+export function CombatLayout({ onMap, hp, c, sheet, board, children, reactions, hasSpells, onResources, panel, setPanel, controls }: LayoutProps) {
   const { expanded, toggle } = useCombatScreen(onMap);
   const body = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLElement | null>(null);
@@ -145,6 +146,7 @@ export function CombatLayout({ onMap, hp, c, sheet, board, children, reactions, 
         {drawer && <PanelHeader panel={panel} close={() => setPanel(null)} />}
         {!onMap && <nav className="combat-shortcuts" aria-label="Быстрый доступ в бою">
           <button className="small" onClick={() => jump("#combat-attacks")}>Атаки</button>
+          {hasSpells && <button className="small" onClick={() => jump("#combat-spells")}>Заклинания</button>}
           <button className="small" onClick={() => jump("[data-eco='bonus'], [data-eco='action']")}>Умения</button>
           {onResources && <button className="small" onClick={onResources}>Ресурсы</button>}
         </nav>}

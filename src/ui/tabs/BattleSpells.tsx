@@ -3,7 +3,7 @@ import { IconChevronRight, IconSearch } from "@tabler/icons-react";
 import type { Character } from "../../rules/character";
 import type { Sheet } from "../../rules/derive";
 import { spellCastingBlocked, spellSlotSources } from "../../rules/spellcasting";
-import { listedSpells, spellListKey, type ListedSpell } from "../../rules/listedSpells";
+import { spellListKey, type ListedSpell } from "../../rules/listedSpells";
 import { spellEconomy, ECONOMY_RU } from "../../rules/acts";
 import { EcoBadge } from "../Acts";
 import { SlotBalances } from "./CombatLayout";
@@ -17,7 +17,7 @@ export function spellOffer(c: Character, sheet: Sheet, access: ListedSpell) {
   const { spell, classId, resourceId } = access;
   const { economy } = spellEconomy(spell.cast);
   const power = resourceId && sheet.resources.find(x => x.id === resourceId);
-  const sources = resourceId ? [] : spellSlotSources(spell, c, sheet, classId);
+  const sources = resourceId || access.ritualOnly || access.fixedSlot ? [] : spellSlotSources(spell, c, sheet, classId);
   const source = sources.find(s => s.left > 0);
   const price = resourceId ? power && power.unlimited ? "без ячейки" : `особое · ${power ? Math.max(0, power.max - power.used) : 0} ост.`
     : !spell.level ? "заговор" : source?.kind === "mastery" ? "мастерство"
@@ -27,37 +27,44 @@ export function spellOffer(c: Character, sheet: Sheet, access: ListedSpell) {
     (economy === "passive" ? "Долгое наложение доступно вне боя."
       : resourceId ? (!power || (!power.unlimited && power.max <= power.used) ? "Использования закончились до отдыха." : null)
       : spell.level && !source ? "Нет подходящей ячейки." : null);
-  return { access, economy, price, reason };
+  const higher = sources.filter(s => s.left > 0 && s.level > spell.level);
+  return { access, economy, price, reason, higher };
 }
 
 type Offer = ReturnType<typeof spellOffer>;
 
-function Choice({ offer, sheet, open }: { offer: Offer; sheet: Sheet; open: () => void }) {
-  const { access, economy, price, reason } = offer;
+function Choice({ offer, sheet, open }: { offer: Offer; sheet: Sheet; open: (sourceId?: string) => void }) {
+  const { access, economy, price, reason, higher } = offer;
   const { spell, classId } = access;
   const source = sheet.casting.find(s => s.classId === classId)?.className ?? access.note ?? "Особое умение";
-  return <button type="button" data-spell={spell.id} className="battle-spell" onClick={open}
-    data-available={!reason} aria-haspopup="dialog">
-    <EcoBadge economy={economy} small />
-    <span>
-      <strong>{spell.name}</strong>
-      <span className="spell-price">{economy === "bonus" ? "Бонусное действие" : ECONOMY_RU[economy]} · {price}</span>
-      <small>{source} · {spell.range}{spell.aoe && " · " + spell.aoe.name + " " + spell.aoe.size + " фт"}{spell.conc && " · концентрация"}</small>
-      {reason && <span className="act-why">{reason}</span>}
-    </span>
-    <IconChevronRight size={18} aria-hidden />
-  </button>;
+  return <div className="spell-choice" data-available={!reason}>
+    <button type="button" data-spell={spell.id} className="battle-spell" onClick={() => open()}
+      data-available={!reason} aria-haspopup="dialog">
+      <EcoBadge economy={economy} small />
+      <span>
+        <strong>{spell.name}</strong>
+        <span className="spell-price">{economy === "bonus" ? "Бонусное действие" : ECONOMY_RU[economy]} · {price}</span>
+        <small>{source} · {spell.range}{spell.aoe && " · " + spell.aoe.name + " " + spell.aoe.size + " фт"}{spell.conc && " · концентрация"}</small>
+        {reason && <span className="act-why">{reason}</span>}
+      </span>
+      <IconChevronRight size={18} aria-hidden />
+    </button>
+    {!reason && higher.length > 0 && <div className="spell-upcast">
+      <span>Ячейкой выше</span>
+      {higher.map(s => <button key={s.id} type="button" aria-haspopup="dialog"
+        aria-label={spell.name + " · " + (s.kind === "pact" ? "договор" : "ячейка") + " " + s.level + " уровня"}
+        onClick={() => open(s.id)}>{s.kind === "pact" && "Договор "}{s.level} ур.</button>)}
+    </div>}
+  </div>;
 }
 
-export function BattleSpells({ c, sheet }: Hero) {
-  const [spell, open] = useState<ListedSpell | null>(null);
+export function BattleSpells({ c, sheet, spells }: Hero & { spells: ListedSpell[] }) {
+  const [draft, open] = useState<{ access: ListedSpell; sourceId?: string } | null>(null);
   const [query, search] = useState("");
   const [level, filterLevel] = useState("");
   const [filter, change] = useState("");
-  const index = useMemo(() => listedSpells(c, sheet)
-    .filter(l => l.prepared || l.always || l.spell.level === 0)
-    .map(l => spellOffer(c, sheet, l))
-    .sort((a, b) => a.access.spell.level - b.access.spell.level || a.access.spell.name.localeCompare(b.access.spell.name, "ru")), [c, sheet]);
+  // listedSpells already sorts by base level, then Russian name.
+  const index = useMemo(() => spells.map(l => spellOffer(c, sheet, l)), [c, sheet, spells]);
   const many = index.length > 5;
   const levels = [...new Set(index.map(o => o.access.spell.level))];
   const normalize = (s: string) => s.trim().toLowerCase().replaceAll("ё", "е");
@@ -87,7 +94,16 @@ export function BattleSpells({ c, sheet }: Hero) {
     </div>
     {!index.length ? <p>Нет подготовленных заклинаний и заговоров.</p>
       : !visible.length ? <button onClick={() => { search(""); filterLevel(""); change(""); }}>Ничего не найдено · Сбросить фильтры</button>
-      : visible.map(offer => <Choice key={spellListKey(offer.access)} sheet={sheet} offer={offer} open={() => open(offer.access)} />)}
-    {spell && <SpellCard key={spellListKey(spell)} l={spell} c={c} sheet={sheet} onClose={() => open(null)} />}
+      : levels.map(l => {
+        const group = visible.filter(o => o.access.spell.level === l);
+        if (!group.length) return null;
+        return <section className="spell-level" key={l} data-spell-level={l}>
+          <h3>{l ? l + " уровень" : "Заговоры"} <span>{group.length}</span></h3>
+          {group.map(offer => <Choice key={spellListKey(offer.access)} sheet={sheet} offer={offer}
+            open={sourceId => open({ access: offer.access, sourceId })} />)}
+        </section>;
+      })}
+    {draft && <SpellCard key={spellListKey(draft.access)} l={draft.access} initialSourceId={draft.sourceId}
+      c={c} sheet={sheet} onClose={() => open(null)} />}
   </>;
 }

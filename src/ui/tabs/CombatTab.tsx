@@ -1,6 +1,7 @@
 import { DamageType } from "../DamageType";
 import { revelationAction } from "../../rules/aasimar";
 import { useMemo, useState } from "react";
+import { IconDice } from "@tabler/icons-react";
 import type { Character } from "../../rules/character";
 import type { AttackInfo, Sheet } from "../../rules/derive";
 import { abilityShort, derive } from "../../rules/derive";
@@ -111,6 +112,24 @@ export function CombatTab({ c, sheet, controls }: { c: Character; sheet: Sheet; 
   const down = cur <= 0;
   // Initiative changes the rules of a turn, never the layout of a bound map.
   const onMap = !!table?.project || !!table?.fighting;
+  const spells = useMemo(() => listedSpells(c, sheet).filter(l =>
+    (l.prepared || l.always || !l.spell.level) &&
+    (onMap || (!l.ritualOnly && spellEconomy(l.spell.cast).economy !== "passive"))), [c, sheet, onMap]);
+  const initiative = () => {
+    if (table?.focusInitiative) {
+      setPanel(null);
+      table.focusInitiative();
+    } else {
+      rollCheck("Инициатива", sheet.initiative, { context: { character: c, sheet, kind: "check", ability: "dex" } });
+    }
+  };
+  const explainInitiative = () => setExplain({ title: "Инициатива", calc: sheet.initiative, signed: true });
+  const initiativePress = usePress(initiative, explainInitiative);
+  const initiativeButton = <button type="button" className="roll-initiative" {...initiativePress}>
+    <IconDice size={21} aria-hidden />
+    {table?.focusInitiative ? "К броску инициативы" : "Бросить инициативу"}
+    <b>к20 {formatMod(sheet.initiative.value)}</b>
+  </button>;
   const showSlots = onMap && (!!sheet.pact || sheet.slots.some((count) => count > 0));
   const hasResources = showSlots || sheet.resources.length > 0;
   const turnControls = table?.Turn ? <table.Turn c={c} sheet={sheet} /> : <TurnStrip c={c} turn={turn} perAction={sheet.attacksPerAction} />;
@@ -119,11 +138,14 @@ export function CombatTab({ c, sheet, controls }: { c: Character; sheet: Sheet; 
     <CombatLayout
       onMap={onMap} c={c} sheet={sheet} hp={cur} {...{ panel, setPanel, controls }}
       board={onMap && table && <table.Combat c={c} sheet={sheet} />}
-      reactions={(!onMap || panel === "reactions") && <ReactionPlate c={c} sheet={sheet} cards={cards} turn={turn} battle={onMap} />}
+      hasSpells={spells.length > 0}
+      reactions={(!onMap || panel === "reactions") && <ReactionPlate c={c} sheet={sheet} cards={cards} turn={turn} battle={onMap}
+        spells={spells.filter(l => spellEconomy(l.spell.cast).economy === "reaction")} />}
       onResources={hasResources ? () => setResourcesOpen(true) : undefined}
     >
       {onMap && panel === "more" && controls && <HudMenu controls={controls} />}
       {onMap && panel === "turn" && <>
+        {initiativeButton}
         <div className="hud-turn-status">
           <span>Действие · {turn.extraActions ? "+" + turn.extraActions : turn.action || "свободно"}</span>
           <span>Бонусное действие · {turn.bonus || "свободно"}</span>
@@ -136,6 +158,7 @@ export function CombatTab({ c, sheet, controls }: { c: Character; sheet: Sheet; 
         {table?.Turn && <table.Turn c={c} sheet={sheet} interactionOnly />}
         <ItemsTab c={c} sheet={sheet} battle />
       </>}
+      {!onMap && initiativeButton}
       {!onMap && <Hint id="combat">Нажмите на атаку, чтобы бросить попадание. После броска появится кнопка «Урон», при критическом попадании кубы удвоятся сами.</Hint>}
       {(!onMap || panel === "hp") && <>
       <div className="card" id="combat-hp" tabIndex={-1}>
@@ -200,14 +223,9 @@ export function CombatTab({ c, sheet, controls }: { c: Character; sheet: Sheet; 
         )}
       </div>
 
-      <div className="grid4">
+      <div className={onMap ? "grid4" : "grid3"}>
         <Tile label="КД" value={String(sheet.ac.value)} onTap={() => setExplain({ title: "Класс Доспеха", calc: sheet.ac, note: sheet.acNote })} />
-        <Tile label="Инициатива" value={formatMod(sheet.initiative.value)}
-          onTap={table?.focusInitiative ? () => {
-            setPanel(null);
-            table.focusInitiative?.();
-          } : (() => rollCheck("Инициатива", sheet.initiative, { context: { character: c, sheet, kind: "check", ability: "dex" } }))}
-          onLong={() => setExplain({ title: "Инициатива", calc: sheet.initiative, signed: true })} />
+        {onMap && <Tile label="Инициатива" value={formatMod(sheet.initiative.value)} onTap={initiative} onLong={explainInitiative} />}
         <Tile label="Скорость" value={`${sheet.speed.value} фт`} onTap={() => setExplain({ title: "Скорость", calc: sheet.speed })} />
         <Tile label="Вдохновение" value={c.inspiration ? "★" : "☆"} onTap={() => upd((x) => (x.inspiration = !x.inspiration))} />
       </div>
@@ -266,7 +284,12 @@ export function CombatTab({ c, sheet, controls }: { c: Character; sheet: Sheet; 
         )}
       </div>}
 
-      {(!onMap || panel === "abilities" || panel === "spells") && <ActGroups c={c} sheet={sheet} cards={cards} battle={onMap ? panel : null} />}
+      {!onMap && spells.length > 0 && <section className="card" id="combat-spells" tabIndex={-1} aria-label="Заклинания">
+        <h2>Заклинания</h2>
+        <BattleSpells c={c} sheet={sheet} spells={spells} />
+      </section>}
+      {onMap && panel === "spells" && <BattleSpells c={c} sheet={sheet} spells={spells} />}
+      {(!onMap || panel === "abilities") && <ActGroups c={c} sheet={sheet} cards={cards} />}
 
       {(!onMap || panel === "abilities") && sheet.dcs.length > 0 && (
         <div className="card">
@@ -742,14 +765,7 @@ const SECTIONS: { eco: Economy; title: string; hint?: string }[] = [
   { eco: "none", title: "Без действия", hint: "Срабатывают по условию. Те, что «при попадании», предлагаются прямо в броске атаки." },
 ];
 
-function spellsBy(c: Character, sheet: Sheet, eco: Economy): ListedSpell[] {
-  if (!sheet.casting.length) return [];
-  return listedSpells(c, sheet).filter((l) => (l.prepared || l.spell.level === 0) && spellEconomy(l.spell.cast).economy === eco);
-}
-
-function ActGroups({ c, sheet, cards, battle }: { c: Character; sheet: Sheet; cards: ActCard[]; battle: Panel | null }) {
-  const [spell, setSpell] = useState<ListedSpell | null>(null);
-  if (battle === "spells") return <BattleSpells c={c} sheet={sheet} />;
+function ActGroups({ c, sheet, cards }: { c: Character; sheet: Sheet; cards: ActCard[] }) {
   return (
     <>
       {SECTIONS.map((sec) => {
@@ -761,8 +777,7 @@ function ActGroups({ c, sheet, cards, battle }: { c: Character; sheet: Sheet; ca
           return action === "start" ? !c.turn?.revelation : !!c.turn?.revelation;
         });
         const base = cards.filter((k) => k.economy === sec.eco && k.key.startsWith("base:"));
-        const spells = battle ? [] : spellsBy(c, sheet, sec.eco);
-        if (!own.length && !base.length && !spells.length) return null;
+        if (!own.length && !base.length) return null;
         return (
           <div className="card" key={sec.eco} data-eco={sec.eco} tabIndex={-1}>
             <div className="head">
@@ -771,14 +786,7 @@ function ActGroups({ c, sheet, cards, battle }: { c: Character; sheet: Sheet; ca
             {sec.hint && <div className="faint" style={{ marginBottom: 4 }}>{sec.hint}</div>}
             <div className="list">
               {own.map((k) => <ActRow key={k.id} card={k} c={c} sheet={sheet} />)}
-              {sec.eco !== "action" && spells.map((l) => <SpellRow key={spellListKey(l)} l={l} c={c} sheet={sheet} onOpen={() => setSpell(l)} />)}
             </div>
-            {sec.eco === "action" && spells.length > 0 && (
-              <details className="act-more">
-                <summary>Заклинания действием · {spells.length}</summary>
-                <div className="list">{spells.map((l) => <SpellRow key={spellListKey(l)} l={l} c={c} sheet={sheet} onOpen={() => setSpell(l)} />)}</div>
-              </details>
-            )}
             {base.length > 0 && (
               <details className="act-more">
                 <summary>Базовые действия · {base.length}</summary>
@@ -788,7 +796,6 @@ function ActGroups({ c, sheet, cards, battle }: { c: Character; sheet: Sheet; ca
           </div>
         );
       })}
-      {spell && <SpellCard key={spellListKey(spell)} l={spell} c={c} sheet={sheet} onClose={() => setSpell(null)} />}
     </>
   );
 }
@@ -811,11 +818,10 @@ function SpellRow({ l, c, sheet, onOpen }: { l: ListedSpell; c: Character; sheet
 }
 
 /** Reactions live at the bottom of the screen: they happen on other creatures' turns */
-function ReactionPlate({ c, sheet, cards, turn, battle }: { c: Character; sheet: Sheet; cards: ActCard[]; turn: Turn; battle: boolean }) {
+function ReactionPlate({ c, sheet, cards, turn, battle, spells }: { c: Character; sheet: Sheet; cards: ActCard[]; turn: Turn; battle: boolean; spells: ListedSpell[] }) {
   const [open, setOpen] = useState(battle);
   const [spell, setSpell] = useState<ListedSpell | null>(null);
   const list = cards.filter((k) => k.economy === "reaction");
-  const spells = spellsBy(c, sheet, "reaction");
   const n = list.length + spells.length;
   if (!n) return battle ? <div className="card">Нет особых реакций. Обычную реакцию можно отметить в разделе «Действия».</div> : null;
   const spent = turn.reaction;

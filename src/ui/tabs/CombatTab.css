@@ -9,8 +9,24 @@
   border: 1px solid var(--border);
   border-radius: var(--radius);
 }
-.combat-shortcuts button { flex: 1; min-height: 40px; }
-#combat-attacks, [data-eco] { scroll-margin-top: calc(120px + env(safe-area-inset-top)); }
+.combat-shortcuts button.small { flex: 1 1 auto; min-height: 40px; padding-inline: 5px; }
+@media (max-width: 359px) {
+  .combat-shortcuts { gap: 3px; padding-inline: 3px; }
+  .combat-shortcuts button.small { font-size: 12px; padding-inline: 2px; }
+}
+#combat-attacks, #combat-spells, [data-eco] { scroll-margin-top: calc(120px + env(safe-area-inset-top)); }
+.roll-initiative {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  gap: 8px;
+  font-weight: 600;
+  background: var(--accent-bg);
+  color: var(--accent-text);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.roll-initiative b { margin-inline-start: auto; white-space: nowrap; }
+.roll-initiative svg { flex: none; }
 /* On the battle map a fallen hero should reach the roll without scrolling. */
 .death-panel { margin-top: 10px; }
 .death-panel details { margin-top: 8px; }

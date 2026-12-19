@@ -93,12 +93,32 @@ it("uses the first affordable casting source and the projected turn to explain e
   const shield = spells.find(s => s.spell.id === "shield")!;
   const hands = spells.find(s => s.spell.id === "burning-hands")!;
   expect(spellOffer(c, sheet, hands)).toMatchObject({ price: "ячейка 2 ур.", economy: "action", reason: null });
+  expect(spellOffer(c, sheet, hands).higher.map(s => s.id)).toEqual(["spellcasting:2", "spellcasting:3"]);
   c.turn = { action: "Атака" };
   expect(spellOffer(c, sheet, hands).reason).toMatch(/потрачено/);
   expect(spellOffer(c, sheet, shield)).toMatchObject({ economy: "reaction", reason: null });
   c.slotsUsed[1] = 3;
   c.slotsUsed[2] = 2;
   expect(spellOffer(c, sheet, shield).reason).toMatch(/Нет подходящей ячейки/);
+  expect(spellOffer(c, sheet, shield).higher).toEqual([]);
+});
+
+it("offers real higher slots separately from pact magic and never upgrades a racial use", () => {
+  const c = blankCharacter();
+  c.raceId = "tiefling";
+  c.classes = [
+    { classId: "wizard", level: 5, subclassId: "evocation", hpRolls: [] },
+    { classId: "warlock", level: 3, subclassId: "fiend", hpRolls: [] },
+  ];
+  c.spells = [{ id: "magic-missile", classId: "wizard", prepared: true }];
+  const sheet = derive(c);
+  const spells = listedSpells(c, sheet);
+  const missile = spells.find(l => l.spell.id === "magic-missile")!;
+  const racial = spells.find(l => l.resourceId === "infernal-hellish-rebuke")!;
+  expect(spellOffer(c, sheet, racial).higher).toEqual([]);
+  expect(spellOffer(c, sheet, missile).higher.map(s => s.id)).toEqual(["spellcasting:2", "pact", "spellcasting:3"]);
+  c.slotsUsed[1] = 3;
+  expect(spellOffer(c, sheet, missile).higher.map(s => s.id)).toEqual(["pact", "spellcasting:3"]);
 });
 
 it("quotes granted strikes and extra attacks without mutating the pool or using a second action", () => {

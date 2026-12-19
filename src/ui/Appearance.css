@@ -1,0 +1,40 @@
+.appearance-button, .appearance-modes button, .appearance-custom {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+}
+.appearance-button { min-height: 40px; }
+.appearance { display: grid; gap: 16px; }
+.appearance button { min-height: 44px; padding: 6px; }
+.appearance-modes, .appearance-colors {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.appearance-modes { background: var(--surface-2); padding: 4px; border-radius: 13px; }
+.appearance-modes button { border-color: transparent; background: transparent; color: var(--text-2); }
+.appearance button[aria-pressed=true] {
+  background: var(--accent-bg);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+.appearance-colors button { display: grid; gap: 5px; font-size: 13px; }
+.appearance-colors span { display: grid; place-items: center; height: 36px; border-radius: 6px; color: #281e18; }
+.appearance-custom {
+  cursor: pointer;
+  margin: 0;
+  padding: 5px 12px 5px 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+}
+.appearance-custom input { padding: 0; width: 48px; height: 36px; border: 0; cursor: pointer; }
+.appearance-custom input::-webkit-color-swatch-wrapper { padding: 0; }
+.appearance-custom input::-webkit-color-swatch { border: 1px solid var(--border); border-radius: 6px; }
+.appearance-custom code { color: var(--text-2); }
+@media (max-width: 390px) {
+  .appearance-modes button { flex-direction: column; font-size: 13px; gap: 3px; }
+  .appearance-colors button { font-size: 12px; padding: 5px 2px; }
+}
