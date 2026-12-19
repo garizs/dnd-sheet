@@ -1,37 +1,80 @@
 {
-  "name": "dnd-sheet",
+  "name": "@garizs/dnd-sheet-srd",
+  "version": "1.0.0",
   "private": true,
-  "version": "0.1.0",
-  "type": "module",
-  "scripts": {
-    "data": "node tools/build-data.mjs",
-    "dev": "vite",
-    "build": "tsc -b && vite build",
-    "build:srd": "node tools/build-srd.mjs",
-    "preview": "vite preview",
-    "test": "vitest run",
-    "e2e": "playwright test"
-  },
-  "dependencies": {
-    "@garizs/dnd-core": "https://codeload.github.com/garizs/dnd-core/tar.gz/521b16bad3435ecedcf279b3be5704dc52fe701d",
-    "@garizs/dnd-vtt-client": "https://codeload.github.com/garizs/dnd-vtt/tar.gz/208053e74b5d148bd791c47912b1607d9aebae06",
-    "@tabler/icons-react": "^3.53.0",
-    "jsqr": "1.4.0",
-    "lucide-react": "1.91.0",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "zod": "4.6.7",
-    "zustand": "^5.1.0"
-  },
-  "devDependencies": {
-    "@playwright/test": "^1.65.1",
-    "@types/node": "^26.6.10",
-    "@types/react": "^19.3.3",
-    "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.3.0",
-    "typescript": "^7.0.2",
-    "vite": "^8.3.8",
-    "vite-plugin-pwa": "^2.0.0",
-    "vitest": "^5.1.2"
-  }
+  "source": "6b7266a74eedc86a34972088c971db9a9265f8c1",
+  "core": "521b16bad3435ecedcf279b3be5704dc52fe701d",
+  "client": "208053e74b5d148bd791c47912b1607d9aebae06",
+  "builtAt": "2026-12-19T23:30:20.000Z",
+  "chunks": 4,
+  "files": [
+    "*.gz"
+  ],
+  "assets": [
+    {
+      "path": "NOTICE.md",
+      "size": 22478,
+      "sha256": "b8f56d534b47f690c1819b7436b3b9c696f90471bc0a69210fe7d8f24c4c4159"
+    },
+    {
+      "path": "NOTICE.txt",
+      "size": 1986,
+      "sha256": "e84b781982a1b0e8e5686609ab91a236023e76e0d13f632b0383381cf67f099e"
+    },
+    {
+      "path": "assets/catalog-BIdMjfOO.js",
+      "size": 1937639,
+      "sha256": "085b15585136a2850b9a0d7b512336ff5539d0387111eded0dbe8b42202ca83b"
+    },
+    {
+      "path": "assets/index-BfeXpDFZ.css",
+      "size": 88101,
+      "sha256": "ef7506103e034bcf8cfc31804d4440b5068884127598da27b015fbc75d16abc1"
+    },
+    {
+      "path": "assets/index-vPDl5PaY.js",
+      "size": 1379908,
+      "sha256": "6ec57a069114f80c9c7d6c047b54ce4d67fa52eeaa4f5a018f543aab1eb36a6e"
+    },
+    {
+      "path": "assets/workbox-window.prod.es5-Bd17z0YL.js",
+      "size": 5653,
+      "sha256": "17bcc17d60dc78f927834b880c39649b03af46fd1f5cdbb8c42c5ae2b515dce9"
+    },
+    {
+      "path": "icon-192.png",
+      "size": 3280,
+      "sha256": "1dfba32befa207a60e364bdb6e4b1f3de36c04c21a1fc6003844f622ed97c407"
+    },
+    {
+      "path": "icon-512.png",
+      "size": 9925,
+      "sha256": "919ef55664406c3aac60bbed775a9540b1fea988a5b00904ae8d93c6ae55574e"
+    },
+    {
+      "path": "icon.svg",
+      "size": 514,
+      "sha256": "20d906c99183b7812e95f8c96d5fecfecdd97212f4083ab88d849d3aff179da4"
+    },
+    {
+      "path": "index.html",
+      "size": 806,
+      "sha256": "36752c772133b7c28d7bb7e247e9272e9d112098cc2ab44aefb05cd02f7991b6"
+    },
+    {
+      "path": "manifest.webmanifest",
+      "size": 532,
+      "sha256": "a34b1677d99d3e844cdc27d56364be72b0bab41ee2dc17b5071d425061ec2101"
+    },
+    {
+      "path": "sw.js",
+      "size": 1475,
+      "sha256": "85dc64cc24c08c746b40877b7cc6e33d97a1256e6fc2973c9d02c58c0b3d0816"
+    },
+    {
+      "path": "workbox-2fbc6a65.js",
+      "size": 15026,
+      "sha256": "39c2e6ae44c3f29666f6a328b6523bf13a053a1d95c74af8ddea82b1045b0b6e"
+    }
+  ]
 }
