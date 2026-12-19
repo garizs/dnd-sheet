@@ -1,3 +1,4 @@
+import type { TurnActs, Actions, SpellSlots } from "@garizs/dnd-vtt-client/protocol";
 import { actsFor, catalogFor } from "../data/personal";
 import { actCards, ECONOMY_RU } from "../rules/acts";
 import type { Character } from "../rules/character";
@@ -16,13 +17,7 @@ export interface ConfirmedResources extends Partial<Possessions>, Pick<HeroProfi
   inCombat?: boolean;
   exhaustion?: number;
   raging?: boolean;
-  turnActs?: {
-    attacks?: number;
-    extraActions?: number;
-    pool?: { abilityId: string; left: number; kind?: "unarmed" };
-    once?: Record<string, number>;
-    attacking?: boolean;
-  };
+  turnActs?: TurnActs;
   turnSpells?: Turn["spells"];
   token: {
     id: string;
@@ -30,13 +25,8 @@ export interface ConfirmedResources extends Partial<Possessions>, Pick<HeroProfi
     inspiration?: boolean;
     health?: HeroProfile["hp"];
     movement?: { conditions?: Partial<Record<typeof movementFlags[number], boolean>> };
-    slots?: { levels: { level: number; max: number; current: number }[] };
-    actions?: {
-      action: "used" | "dash" | "disengage" | null;
-      bonus: boolean;
-      reaction: boolean;
-      prone: boolean;
-    };
+    slots?: Pick<SpellSlots, "levels">;
+    actions?: Pick<Actions, "action" | "bonus" | "reaction" | "prone">;
   };
 }
 

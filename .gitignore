@@ -10,3 +10,7 @@ src/data/gen/
 e2e/shots/
 test-results/
 playwright-report/
+
+dist-srd/
+.srd-*/
+*.tsbuildinfo

@@ -1,7 +1,9 @@
-import type { ExtraDamage } from "@garizs/dnd-core/items";
+import { abilityRules } from "@garizs/dnd-core/actions";
+import { profileId, type HeroProfile } from "@garizs/dnd-vtt-client/protocol";
+export type { HeroProfile } from "@garizs/dnd-vtt-client/protocol";
 import { actsFor, catalogFor } from "../data/personal";
 import { raceSize as selectedSize } from "../rules/aasimar";
-import { actCards, spellEconomy, type ActCard, type Economy } from "../rules/acts";
+import { actCards, spellEconomy, type ActCard } from "../rules/acts";
 import type { Character } from "../rules/character";
 import { derive, type Sheet } from "../rules/derive";
 import { formatDice } from "../rules/dice";
@@ -9,70 +11,8 @@ import { wizardSpellFeature } from "../rules/featureOptions";
 import { listedSpells, spellListKey } from "../rules/listedSpells";
 import { computeSpell } from "../rules/spellcalc";
 import { spellCastingBlocked } from "../rules/spellcasting";
-import { ABILITIES, type Ability } from "../rules/types";
-import { sharedPossessions, type Possessions } from "./possessions";
-
-/** Private snapshot for the selected seat. Keep the wire format independent of local saves. */
-export interface HeroProfile extends Partial<Possessions> {
-  version: 1;
-  characterId: string;
-  transferId?: string;
-  name: string;
-  level: number;
-  speed: number;
-  travel?: {
-    walk: number;
-    speeds?: Partial<Record<"fly" | "swim" | "climb" | "burrow", number>>;
-    conditions?: Partial<Record<"grappled" | "restrained" | "paralyzed" | "stunned" | "unconscious" | "petrified", boolean>>
-      & { exhaustion?: number };
-  };
-  ac: number;
-  resistances?: string[];
-  size?: "small" | "medium";
-  passivePerception?: number;
-  darkvision?: number;
-  initiative: number;
-  inspiration?: boolean;
-  hp: { current: number; max: number; temp: number };
-  deathSaves?: { ok: number; fail: number; stable?: boolean };
-  slots: { max: number[]; used: number[] };
-  pact: { level: number; max: number; used: number } | null;
-  resources: { id: string; max: number; used: number; reset: "short" | "long"; unlimited: boolean }[];
-  checks: Record<string, number>;
-  saves: Record<string, number>;
-  skills: Record<string, number>;
-  attacksPerAction: number;
-  attacks: {
-    id: string; toHit: number; damage: string; extraDamage?: ExtraDamage[]; critFrom: number; offHand: boolean;
-    reach?: number; range?: { normal: number; long?: number }; damageType?: string; magical?: boolean;
-  }[];
-  abilities: {
-    id: string;
-    key: string;
-    grants: number;
-    economy: Economy;
-    cost: null | { res: string; n: number } | { slot: number };
-    perTurn: number | null;
-    addsAction: boolean;
-  }[];
-  spells: {
-    id: string;
-    classId: string;
-    level: number;
-    economy: Economy;
-    concentration: boolean;
-    attack: number | null;
-    mod?: number;
-    manual?: boolean;
-    save: { ability: Ability; dc: number } | null;
-    resourceId: string | null;
-    fixedSlot: number | null;
-    ritual: boolean;
-    ritualOnly: boolean;
-    feature: "mastery" | "signature" | null;
-  }[];
-  concentration: { id: string; slot: number } | null;
-}
+import { ABILITIES } from "../rules/types";
+import { sharedPossessions } from "./possessions";
 
 // Transport limits. Reject a value that would be truncated or coerced by JSON before sending.
 function integer(label: string, value: number, min = 0, max = 9999): number {
@@ -85,7 +25,7 @@ function integer(label: string, value: number, min = 0, max = 9999): number {
 const bonus = (value: number) => integer("Модификатор броска", value, -999, 999);
 
 // Action Surge remains once per turn even with two uses per rest (PHB 2014, p. 72).
-export const tableActLimit = (card: ActCard) => card.addsAction ? 1 : card.perTurn ?? null;
+export const tableActLimit = (card: ActCard) => abilityRules(card).perTurn;
 
 /** Keep the two counters and the optional stability flag separate from any save metadata. */
 export function deathSaveCounters(saves: Character["deathSaves"]): Character["deathSaves"] {
@@ -100,8 +40,7 @@ export function deathSaveCounters(saves: Character["deathSaves"]): Character["de
 }
 
 function key(value: string): string {
-  if (value.length > 128 || !/^[A-Za-z0-9_-]+(?:[.:#][A-Za-z0-9_-]+)*$/.test(value) ||
-      value.split(/[.:#]/).some((part) => part === "prototype" || Object.hasOwn(Object.prototype, part))) {
+  if (!profileId.safeParse(value).success) {
     throw new RangeError("В листе есть недопустимый идентификатор. Проверьте данные персонажа перед подключением.");
   }
   return value;
@@ -256,9 +195,9 @@ export function heroProfile(source: Character, derived?: Sheet, shareItems = !!s
       used: integer("Расход ячеек договора", c.pactUsed, 0, sheet.pact.count),
     } : null,
     resources,
-    checks: Object.fromEntries(ABILITIES.map((id) => [id, bonus(sheet.checkBonus[id].value)])),
-    saves: Object.fromEntries(ABILITIES.map((id) => [id, bonus(sheet.saves[id].calc.value)])),
-    skills: Object.fromEntries(catalog.ref.skills.map(({ id }) => [id, bonus(sheet.skills[id].calc.value)])),
+    checks: Object.fromEntries(ABILITIES.map((id) => [id, bonus(sheet.checkBonus[id].value)])) as HeroProfile["checks"],
+    saves: Object.fromEntries(ABILITIES.map((id) => [id, bonus(sheet.saves[id].calc.value)])) as HeroProfile["saves"],
+    skills: Object.fromEntries(catalog.ref.skills.map(({ id }) => [id, bonus(sheet.skills[id].calc.value)])) as HeroProfile["skills"],
     attacksPerAction: integer("Атак за действие", sheet.attacksPerAction, 1, 99),
     attacks: unique("Атаки", sheet.attacks.map((a) => ({
       id: key(a.uid),

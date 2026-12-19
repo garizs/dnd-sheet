@@ -1,3 +1,5 @@
+import { sessionResult as result, transferId, resultConditions as flags } from "@garizs/dnd-vtt-client/protocol";
+export { transferId } from "@garizs/dnd-vtt-client/protocol";
 import { z } from "zod";
 import { fitsFileJson } from "../state/fileJson";
 import { formatDice, formatMod, parseDice } from "../rules/dice";
@@ -8,40 +10,16 @@ import { abilityShort, derive, inventoryName } from "../rules/derive";
 import { saveTransfer, useStore } from "../state/store";
 import { heroProfile } from "./profile";
 import { projectResources } from "./resources";
-import { applyPossessions, possessions, restoreNotes, sharedPossessions, withSharedItems } from "./possessions";
+import { applyPossessions, restoreNotes, sharedPossessions, withSharedItems } from "./possessions";
 
 // Mirrors the closed-session contract in dnd-vtt. No imported key is used to
 // look up a setter. Apply only known resource IDs and the fields below.
-export const transferId = z.string().regex(/^[A-Za-z0-9_-]{6,128}$/);
-const id = z.string().max(128).regex(/^[a-zA-Z0-9_-]+(?:[.:#][a-zA-Z0-9_-]+)*$/)
-  .refine(k => k.split(/[.:#]/).every(s => s !== "prototype" && !Object.hasOwn(Object.prototype, s)));
-const count = z.int().min(0).max(9999);
-const slot = count.max(99);
-const mark = count.max(3);
-const flags = ["grappled", "restrained", "paralyzed", "stunned", "unconscious", "petrified", "prone"] as const;
-const values = z.strictObject({
-  hp: z.strictObject({ current: count, temp: count, max: count.min(1) }).refine(h => h.current <= h.max),
-  deathSaves: z.strictObject({ ok: mark, fail: mark, stable: z.boolean().optional() })
-    .refine(s => !(s.fail === 3 && (s.ok === 3 || s.stable))).optional(),
-  inspiration: z.boolean(),
-  exhaustion: count.max(6).optional(), // PHB 2014 p. 291
-  slotsUsed: z.array(slot).length(9),
-  pactUsed: slot,
-  resources: z.array(z.strictObject({ id, used: count })).max(128)
-    .refine(list => new Set(list.map(r => r.id)).size === list.length),
-  conditions: z.array(z.enum(flags)).max(flags.length).refine(list => new Set(list).size === list.length),
-  concentration: z.strictObject({ id, slot: slot.max(9) }).nullable(),
-  ...possessions.shape,
-});
+const { kind: _kind, version: _version, characterId: _character, transferId: _transfer, name: _name, ...fields } = result.shape;
+const values = z.strictObject(fields);
 
 export const departure = z.strictObject({
   origin: z.literal("home"), transferId, exportedAt: z.int(), base: values, applied: z.boolean(),
 });
-const result = values.extend({
-  kind: z.literal("dnd-result"), version: z.literal(1),
-  characterId: id, transferId, name: z.string().min(1).max(32),
-}).refine(r => r.hp.current ? !r.deathSaves : !r.concentration);
-
 type Values = z.infer<typeof values>;
 export function baseline(c: Character): Values {
   const p = heroProfile(withSharedItems(c));

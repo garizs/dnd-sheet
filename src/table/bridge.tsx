@@ -1,3 +1,4 @@
+import type { ActRequest } from "@garizs/dnd-vtt-client/protocol";
 import { createContext, useContext, type ComponentType } from "react";
 import type { Character } from "../rules/character";
 import type { Sheet } from "../rules/derive";
@@ -5,10 +6,9 @@ import type { SpellResult } from "../rules/spellcalc";
 import type { SlotSource, SpellAccess } from "../rules/spellcasting";
 import { readTableCharacter, useStore } from "../state/store";
 
-export type TableActRequest =
-  | { kind: "attack"; attackId: string }
-  // pick opens a local draft. Only the table client submits a confirmed use.
-  | { kind: "abilities"; cards: { id: string; slot?: number | "pact" }[]; pick?: true };
+// pick opens a local draft. Only the confirmed wire request goes to VTT.
+export type TableActRequest = Extract<ActRequest, { kind: "attack" }>
+  | (Extract<ActRequest, { kind: "abilities" }> & { pick?: true });
 export type TableActResult = { from?: "action" | "pool"; n?: number };
 type SendAct = (request: TableActRequest, confirmed: (result: TableActResult) => void) => void;
 

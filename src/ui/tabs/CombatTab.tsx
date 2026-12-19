@@ -1,3 +1,4 @@
+import { hitMatches } from "@garizs/dnd-core/acts";
 import { afterRest, recoversOn } from "@garizs/dnd-core/resources";
 import { damageId, DamageType } from "../DamageType";
 import { revelationAction } from "../../rules/aasimar";
@@ -6,9 +7,9 @@ import { IconDice } from "@tabler/icons-react";
 import type { Character } from "../../rules/character";
 import type { AttackInfo, Sheet } from "../../rules/derive";
 import { abilityShort, derive } from "../../rules/derive";
-import { actCards, spellEconomy, type ActCard, type Economy, type OnHit } from "../../rules/acts";
+import { actCards, spellEconomy, type ActCard, type Economy } from "../../rules/acts";
 import { actsFor, catalogFor } from "../../data/personal";
-import { ATTACK_ACTION, attackStep, markOnce, newTurn, spendEconomy, spentLabel, turnMut, turnOf, usedThisTurn, type Turn } from "../../rules/turn";
+import { ATTACK_ACTION, attackStep, planHit, newTurn, spentLabel, turnMut, turnOf, usedThisTurn, type Turn } from "../../rules/turn";
 import { ActRow, applyCard, blocked, canPayResources, costText, EcoBadge, requestTableCards, spendCost } from "../Acts";
 import { listedSpells, spellListKey, type ListedSpell } from "../../rules/listedSpells";
 import { SpellCard } from "./MagicTab";
@@ -439,11 +440,9 @@ export function combatAttacks(c: Character, sheet: Sheet, cards: ActCard[], setS
       useStore.getState().notify({ text: "Выбранная ячейка уже потрачена. Выберите доступную." });
       return;
     }
-    // Both smites can be selected after one hit. Reserve two pact slots
-    // before changing anything if the player chose pact magic for both.
-    if (smiting && slot?.source === "pact" && chosen.some((k) => k.key === "eldritch-smite")
-      && (sheet.pact?.count ?? 0) - current.pactUsed < 2) {
-      useStore.getState().notify({ text: "Для двух кар нужны две ячейки. Выберите другую ячейку или одну кару." });
+    const plan = planHit(turnOf(current), chosen, sheet.attacksPerAction, !!current.toggles.rage, availableSlots(current, sheet), slot);
+    if (!plan) {
+      useStore.getState().notify({ text: "Проверьте действия и оставшиеся ячейки. Для двух кар нужны две ячейки." });
       return;
     }
     const resolved = chosen.map((k) => {
@@ -460,17 +459,15 @@ export function combatAttacks(c: Character, sheet: Sheet, cards: ActCard[], setS
       const snap = structuredClone(current);
       const spent: string[] = [];
       useStore.getState().update(c.id, (x) => {
-        const tt = turnMut(x);
-        for (const k of chosen) {
-          if (k.key === "divine-smite" && slot) {
+        x.turn = plan.next;
+        for (const { card: k, slot } of plan.selected) {
+          if (slot) {
             spendSlot(x, sheet, slot);
             spent.push(`ячейка ${slot.source === "pact" ? "колдуна " : ""}${slot.level} уровня`);
           } else {
             const what = spendCost(x, sheet, k);
             if (what) spent.push(what);
           }
-          if (k.perTurn) markOnce(tt, k.key);
-          spendEconomy(tt, k.economy, k.name);
         }
       });
       const after = structuredClone(useStore.getState().chars[c.id]);
@@ -571,20 +568,6 @@ const EXHAUSTION = [
   "5: всё выше, скорость 0.",
   "6: смерть.",
 ];
-
-/** an "on hit" card fits this attack: unarmed strikes are melee weapon attacks, but not weapons (Sneak Attack) */
-function hitMatches(on: OnHit, a: AttackInfo, fromPool = false): boolean {
-  const unarmed = a.uid === "unarmed";
-  switch (on) {
-    case "hit": return true;
-    case "hit-melee": return a.melee;
-    case "hit-melee-weapon": return a.melee;
-    case "hit-weapon": return !unarmed;
-    case "hit-unarmed": return unarmed;
-    case "hit-pool-unarmed": return unarmed && fromPool;
-    case "hit-ranged-weapon": return !a.melee && !unarmed;
-  }
-}
 
 function rollAttackDamage(a: AttackInfo, crit: boolean, sheet: Sheet, riders: ActCard[] = [], offered: string[] = []) {
   const extras: DamageGroup[] = [];

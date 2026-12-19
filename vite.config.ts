@@ -14,12 +14,14 @@ function buildId(): string {
   }
 }
 
-export default defineConfig(({ command }) => ({
-  base: "./",
+export default defineConfig(({ command, mode }) => ({
+  base: mode === "srd" ? "/sheet/" : "./",
   resolve: {
-    alias: { "@sheet": fileURLToPath(new URL("./src", import.meta.url)) },
+    alias: { "@garizs/sheet-host": fileURLToPath(new URL("./src/table/host.ts", import.meta.url)) },
   },
+  optimizeDeps: { include: ["jsqr", "react", "react-dom", "react/jsx-runtime", "lucide-react", "zod"], exclude: ["@garizs/dnd-vtt-client"] },
   define: {
+    "import.meta.env.VITE_STANDALONE_SHEET": JSON.stringify("true"),
     // the dev server serves the working copy as it is, so a commit hash read at its start would lie
     __APP_BUILD__: JSON.stringify(command === "serve" ? "dev" : buildId()),
     __APP_BUILT_AT__: JSON.stringify(new Date().toISOString()),
@@ -28,17 +30,18 @@ export default defineConfig(({ command }) => ({
     react(),
     VitePWA({
       // a new version waits for the player's tap ("Обновить") instead of reloading mid-fight
+      ...(mode === "srd" && { scope: "/sheet/" }),
       registerType: "prompt",
       includeAssets: ["icon.svg"],
       manifest: {
-        name: "Лист персонажа D&D 5e",
+        name: mode === "srd" ? "Лист персонажа D&D 5e за столом" : "Лист персонажа D&D 5e",
         short_name: "Лист 5e",
         description: "Лист персонажа D&D 5e (2014) с авторасчётом и кубами",
         lang: "ru",
         theme_color: "#1c1b22",
         background_color: "#1c1b22",
         display: "standalone",
-        start_url: "./",
+        start_url: mode === "srd" ? "/sheet/" : "./",
         icons: [
           { src: "icon-192.png", sizes: "192x192", type: "image/png" },
           { src: "icon-512.png", sizes: "512x512", type: "image/png" },
@@ -46,7 +49,12 @@ export default defineConfig(({ command }) => ({
         ],
       },
       workbox: {
-        globPatterns: ["**/*.{js,css,html,svg,png,json,woff,woff2}", "NOTICE.md"],
+        ...(mode === "srd" ? {
+          globPatterns: ["index.html", "assets/*.{js,css,woff,woff2}"],
+          ignoreURLParametersMatching: [],
+          navigateFallback: "index.html",
+          navigateFallbackAllowlist: [/^\/sheet\/(?:index\.html)?(?:\?.*)?$/],
+        } : { globPatterns: ["**/*.{js,css,html,svg,png,json,woff,woff2}", "NOTICE.md"] }),
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
       },
     }),

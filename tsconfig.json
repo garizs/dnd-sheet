@@ -4,6 +4,8 @@
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "module": "ESNext",
     "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "paths": { "@garizs/sheet-host": ["./src/table/host.ts"] },
     "jsx": "react-jsx",
     "strict": true,
     "noEmit": true,

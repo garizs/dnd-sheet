@@ -7,12 +7,14 @@
     "data": "node tools/build-data.mjs",
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:srd": "node tools/build-srd.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "e2e": "playwright test"
   },
   "dependencies": {
-    "@garizs/dnd-core": "https://codeload.github.com/garizs/dnd-core/tar.gz/95c6bcc96ead6f967a0a06a4268ece0b73826691",
+    "@garizs/dnd-core": "https://codeload.github.com/garizs/dnd-core/tar.gz/521b16bad3435ecedcf279b3be5704dc52fe701d",
+    "@garizs/dnd-vtt-client": "https://codeload.github.com/garizs/dnd-vtt/tar.gz/208053e74b5d148bd791c47912b1607d9aebae06",
     "@tabler/icons-react": "^3.53.0",
     "jsqr": "1.4.0",
     "lucide-react": "1.91.0",

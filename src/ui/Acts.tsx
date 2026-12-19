@@ -1,3 +1,6 @@
+import { tableActLimit } from "../table/profile";
+import { abilitySlot, slotId } from "@garizs/dnd-core/actions";
+export { canPayResources } from "@garizs/dnd-core/actions";
 import { spendResource } from "@garizs/dnd-core/resources";
 import { DamageType, damageId } from "./DamageType";
 // Ability cards (BG3-style): economy icon, cost, range, big numbers, a plain summary, the book text
@@ -8,14 +11,13 @@ import type { Character } from "../rules/character";
 import type { Sheet } from "../rules/derive";
 import { abilityShort } from "../rules/derive";
 import { ECONOMY_RU, type ActCard, type Economy } from "../rules/acts";
-import { ATTACK_ACTION, addAction, economyBlocked, markOnce, spendEconomy, turnMut, turnOf, usedThisTurn } from "../rules/turn";
+import { cardPlan, applyCardPlan, economyBlocked, turnMut, turnOf, usedThisTurn } from "../rules/turn";
 import { undoChanges } from "../rules/undo";
 import { availableSlots, setRage, spendSlot, type SlotChoice } from "../rules/combat";
 import { AASIMAR, REVELATION, revelationAction } from "../rules/aasimar";
 import { useStore } from "../state/store";
 import { currentActor, tableActs, type TableActRequest } from "../table/bridge";
 import { abilityAim } from "../table/abilityAim";
-import { tableActLimit } from "../table/profile";
 import { RulesText, Sheet as Modal, srcLabel } from "./common";
 import { rollDamage } from "./roll";
 import { actGuidance, requiresManual } from "../rules/manualActs";
@@ -55,20 +57,6 @@ export function slotsFrom(c: Character, sheet: Sheet, level: number): number {
   return availableSlots(c, sheet, level).reduce((sum, s) => sum + s.left, 0);
 }
 
-/** Several on-hit cards can share a single counter. Reserve the entire
- * selection before rolling or changing the character, as the table does. */
-export function canPayResources(c: Character, cards: readonly ActCard[]) {
-  const reserved = new Map<string, number>();
-  for (const { cost } of cards) {
-    if (!cost || !("res" in cost) || cost.unlimited) continue;
-    const used = reserved.get(cost.res) ?? c.used[cost.res] ?? 0;
-    const next = spendResource({ ...cost, used }, cost.n);
-    if (next === undefined) return false;
-    reserved.set(cost.res, next);
-  }
-  return true;
-}
-
 /** nothing to spend, roll or mark: a rule you apply when its condition comes up (Reckless Attack, −5/+10) */
 export const inert = (k: ActCard) =>
   (k.economy === "none" || k.economy === "free") && !k.cost && !k.dice && !k.on && !k.attacks && !k.addsAction && !k.perTurn;
@@ -89,16 +77,11 @@ export function blocked(card: ActCard, c: Character, sheet: Sheet): string | nul
     if (revelation === "damage" && turn.outsideTurn) return "только в свой ход";
     if (revelation === "damage" && usedThisTurn(turn, card.key)) return "уже было в этом ходу";
   }
-  // Offline the player can still override a once-per-turn reminder.
-  if (tableActs()) {
-    const limit = tableActLimit(card);
-    if (card.addsAction && turnOf(c).outsideTurn) return "это доступно только в ваш ход";
-    if (limit && usedThisTurn(turnOf(c), card.key) >= limit) return "уже было в этом ходу";
-  }
-  if (card.key === "flurry-of-blows") {
-    const t = turnOf(c);
-    if (t.outsideTurn || t.action?.split(", ").at(-1) !== ATTACK_ACTION || (t.attacks ?? 0) < sheet.attacksPerAction) return "сначала завершите действие Атака";
-  }
+  const plan = cardPlan(turnOf(c), card, sheet.attacksPerAction, !!c.toggles.rage, !tableActs());
+  if (typeof plan === "string") return {
+    manual: "Ручной учёт с мастером", turn: "это доступно только в ваш ход", limit: "уже было в этом ходу",
+    attack: "сначала завершите действие Атака", pool: "сначала завершите дополнительные атаки", rage: "ярость уже активна",
+  }[plan];
   const spent = economyBlocked(turnOf(c), card.economy);
   if (spent) return spent;
   const k = card.cost;
@@ -123,17 +106,14 @@ export function requestTableCards(c: Character, sheet: Sheet, chosen: ActCard[],
       cards.push({ id });
       continue;
     }
-    const slot = slots.find((s) => {
-      if (!s.left || s.level < cost.slot) return false;
-      if (key === "divine-smite") return s.source === smite?.source && s.level === smite.level;
-      return key !== "eldritch-smite" || s.source === "pact";
-    });
+    const selected = key === "divine-smite" && smite ? slotId(smite) : undefined;
+    const slot = abilitySlot(slots, key, cost.slot, selected);
     if (!slot) {
       useStore.getState().notify({ text: "Недостаточно доступных ячеек для выбранных умений." });
       return true;
     }
     slot.left--;
-    cards.push({ id, slot: slot.source === "pact" ? "pact" : slot.level });
+    cards.push({ id, slot: slotId(slot) });
   }
   send({ kind: "abilities", cards, ...(pick && { pick }) }, confirmed);
   return true;
@@ -146,7 +126,7 @@ export function spendCost(x: Character, sheet: Sheet, card: ActCard): string | n
   if (!k) return null;
   if ("slot" in k) {
     // XGE p. 56. Eldritch Smite specifically spends a warlock slot.
-    const slot = availableSlots(x, sheet, k.slot).find(s => card.key !== "eldritch-smite" || s.source === "pact");
+    const slot = abilitySlot(availableSlots(x, sheet), card.key, k.slot);
     if (!slot || !spendSlot(x, sheet, slot)) return null;
     return `ячейка ${slot.source === "pact" ? "колдуна " : ""}${slot.level} уровня`;
   }
@@ -178,15 +158,14 @@ export function applyCard(c: Character, sheet: Sheet, card: ActCard, pick?: true
   let hint: string | null = null;
   st.update(c.id, (x) => {
     const t = turnMut(x);
+    const plan = cardPlan(t, card, sheet.attacksPerAction, !!x.toggles.rage, true);
+    if (typeof plan === "string") return;
     spent = spendCost(x, sheet, card);
-    if (card.key === "rage") setRage(x, true);
+    if (plan.rage) setRage(x, true);
     const revelation = revelationAction(card);
     if (revelation === "start") t.revelation = { form: x.choices[REVELATION][0], rounds: 10 };
     if (revelation === "end") delete t.revelation;
-    hint = spendEconomy(t, card.economy, card.name);
-    if (card.attacks) t.pool = { label: card.name, left: card.attacks, ...(card.key === "flurry-of-blows" ? { kind: "unarmed" as const } : {}) };
-    if (card.addsAction) addAction(t);
-    if (card.perTurn) markOnce(t, card.key);
+    hint = applyCardPlan(t, card, plan);
   });
   const after = structuredClone(useStore.getState().chars[c.id]);
   roll();

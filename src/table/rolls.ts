@@ -1,15 +1,9 @@
+import type { DigitalResult } from "@garizs/dnd-core/dice";
 import { formatDice, maximum, minimum, type DiceExpr, type RollMode } from "../rules/dice";
 import { useStore } from "../state/store";
 
 /** A digital result includes signed groups for dice and for the flat modifier. */
-export type TableRollResult = {
-  kind: "digital";
-  formula: string;
-  mode: RollMode;
-  total: number;
-  natural?: number;
-  groups: { sign: number; values: number[]; dropped?: number }[];
-} | {
+export type TableRollResult = DigitalResult | {
   kind: "physical";
   total: number;
   /** Entered on this phone. Only the total travels to the table. */

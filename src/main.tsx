@@ -4,8 +4,7 @@ import { registerSW } from "virtual:pwa-register";
 import App from "./App";
 import { useStore } from "./state/store";
 import "./styles.css";
-import { SessionProvider } from "./table/vtt/client";
-import "./table/vtt/client.css";
+import { SessionProvider } from "@garizs/dnd-vtt-client";
 
 // A new version is downloaded in the background and waits: the player decides when to reload
 // (all data is in local storage, nothing is lost, but a reload mid-fight closes open dialogs).
