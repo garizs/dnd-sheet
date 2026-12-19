@@ -15,6 +15,21 @@ function wizard(): Character {
 const access = (id: string, extra: Partial<SpellAccess> = {}): SpellAccess => ({ spell: catalog.spells[id], classId: "wizard", prepared: true, always: false, prepares: true, ...extra });
 
 describe("2014 spellcasting restrictions", () => {
+  it("pays for a granted spell from live uses, leaving unlimited powers untouched", () => {
+    const c = wizard();
+    const sheet = derive(c);
+    const resource = { id: "gift", name: "Gift", used: 0, max: 1, reset: "long" as const, unlimited: false };
+    sheet.resources.push(resource);
+    const spell = access("magic-missile", { resourceId: resource.id });
+    c.used.gift = 1;
+    expect(castSpell(c, sheet, spell)).toMatch(/закончились/);
+    expect(c.turn).toBeUndefined();
+    resource.unlimited = true;
+    expect(castSpell(c, sheet, spell)).toBeNull();
+    expect(c.used.gift).toBe(1);
+    expect(c.slotsUsed).toEqual(Array(9).fill(0));
+  });
+
   it("blocks unprepared spells without consuming slots or actions", () => {
     const c = wizard();
     const before = structuredClone(c);

@@ -1,3 +1,4 @@
+import { spendResource } from "@garizs/dnd-core/resources";
 import { DamageType, damageId } from "./DamageType";
 // Ability cards (BG3-style): economy icon, cost, range, big numbers, a plain summary, the book text
 // folded below. Plus "Использовать": spend the resource and the action / bonus / reaction, roll the
@@ -9,7 +10,7 @@ import { abilityShort } from "../rules/derive";
 import { ECONOMY_RU, type ActCard, type Economy } from "../rules/acts";
 import { ATTACK_ACTION, addAction, economyBlocked, markOnce, spendEconomy, turnMut, turnOf, usedThisTurn } from "../rules/turn";
 import { undoChanges } from "../rules/undo";
-import { availableSlots, setRage, type SlotChoice } from "../rules/combat";
+import { availableSlots, setRage, spendSlot, type SlotChoice } from "../rules/combat";
 import { AASIMAR, REVELATION, revelationAction } from "../rules/aasimar";
 import { useStore } from "../state/store";
 import { currentActor, tableActs, type TableActRequest } from "../table/bridge";
@@ -51,10 +52,21 @@ function paymentLabel(card: ActCard, k: Extract<ActCard["cost"], { res: string }
 
 /** how many slots of at least `level` are left (spell slots and pact slots) */
 export function slotsFrom(c: Character, sheet: Sheet, level: number): number {
-  let n = 0;
-  for (let i = level - 1; i < 9; i++) n += Math.max(0, (sheet.slots[i] ?? 0) - (c.slotsUsed[i] ?? 0));
-  if (sheet.pact && sheet.pact.level >= level) n += Math.max(0, sheet.pact.count - c.pactUsed);
-  return n;
+  return availableSlots(c, sheet, level).reduce((sum, s) => sum + s.left, 0);
+}
+
+/** Several on-hit cards can share a single counter. Reserve the entire
+ * selection before rolling or changing the character, as the table does. */
+export function canPayResources(c: Character, cards: readonly ActCard[]) {
+  const reserved = new Map<string, number>();
+  for (const { cost } of cards) {
+    if (!cost || !("res" in cost) || cost.unlimited) continue;
+    const used = reserved.get(cost.res) ?? c.used[cost.res] ?? 0;
+    const next = spendResource({ ...cost, used }, cost.n);
+    if (next === undefined) return false;
+    reserved.set(cost.res, next);
+  }
+  return true;
 }
 
 /** nothing to spend, roll or mark: a rule you apply when its condition comes up (Reckless Attack, −5/+10) */
@@ -95,7 +107,7 @@ export function blocked(card: ActCard, c: Character, sheet: Sheet): string | nul
   if ("slot" in k) return slotsFrom(c, sheet, k.slot) > 0 ? null : `нет ячеек ${k.slot}+ уровня`;
   if (k.unlimited) return null;
   if (k.max <= 0) return "нет ресурса";
-  return k.max - (c.used[k.res] ?? 0) >= k.n ? null : "закончилось — вернётся после отдыха";
+  return spendResource({ ...k, used: c.used[k.res] ?? 0 }, k.n) !== undefined ? null : "закончилось — вернётся после отдыха";
 }
 
 /** Send one use or the whole set of on-hit effects atomically. Match spendCost's slot
@@ -134,20 +146,14 @@ export function spendCost(x: Character, sheet: Sheet, card: ActCard): string | n
   if (!k) return null;
   if ("slot" in k) {
     // XGE p. 56. Eldritch Smite specifically spends a warlock slot.
-    for (let i = k.slot - 1; card.key !== "eldritch-smite" && i < 9; i++) {
-      if ((sheet.slots[i] ?? 0) - (x.slotsUsed[i] ?? 0) > 0) {
-        x.slotsUsed[i] = (x.slotsUsed[i] ?? 0) + 1;
-        return `ячейка ${i + 1} уровня`;
-      }
-    }
-    if (sheet.pact && sheet.pact.level >= k.slot && sheet.pact.count - x.pactUsed > 0) {
-      x.pactUsed += 1;
-      return `ячейка колдуна ${sheet.pact.level} уровня`;
-    }
-    return null;
+    const slot = availableSlots(x, sheet, k.slot).find(s => card.key !== "eldritch-smite" || s.source === "pact");
+    if (!slot || !spendSlot(x, sheet, slot)) return null;
+    return `ячейка ${slot.source === "pact" ? "колдуна " : ""}${slot.level} уровня`;
   }
   if (k.unlimited || !k.n) return k.label;
-  x.used[k.res] = Math.min(k.max, (x.used[k.res] ?? 0) + k.n);
+  const used = spendResource({ ...k, used: x.used[k.res] ?? 0 }, k.n);
+  if (used === undefined) return null;
+  x.used[k.res] = used;
   if (actGuidance[card.id]?.mode === "choice") return `${k.n} из запаса`;
   return paymentLabel(card, k) === k.label ? k.label.replace(/ · .*$/, "") : `${k.n} из запаса (${k.label})`;
 }

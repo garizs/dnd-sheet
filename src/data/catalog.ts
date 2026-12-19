@@ -1,3 +1,5 @@
+import type { Catalog } from "@garizs/dnd-core/catalog";
+export type { Catalog } from "@garizs/dnd-core/catalog";
 import type {
   Background, CharClass, Equipment, Feat, Feature, MagicItem, Race, RefData, Spell, Subclass, Subrace, Trait,
 } from "../rules/types";
@@ -16,26 +18,6 @@ import magicItems from "./gen/magicItems.json";
 
 function byId<T extends { id: string }>(list: T[]): Record<string, T> {
   return Object.fromEntries(list.map((x) => [x.id, x]));
-}
-
-export interface Catalog {
-  ref: RefData;
-  spells: Record<string, Spell>;
-  spellList: Spell[];
-  features: Record<string, Feature>;
-  classes: Record<string, CharClass>;
-  classList: CharClass[];
-  subclasses: Record<string, Subclass>;
-  races: Record<string, Race>;
-  raceList: Race[];
-  subraces: Record<string, Subrace>;
-  traits: Record<string, Trait>;
-  backgrounds: Record<string, Background>;
-  feats: Record<string, Feat>;
-  equipment: Record<string, Equipment>;
-  equipmentList: Equipment[];
-  magicItems: Record<string, MagicItem>;
-  magicItemList: MagicItem[];
 }
 
 const spellList = spells as unknown as Spell[];

@@ -1,3 +1,5 @@
+import { usesResourceId } from "@garizs/dnd-core/resources";
+export { usesResourceId } from "@garizs/dnd-core/resources";
 // "What it costs and what it does" for every active feature, racial trait, feat and basic action.
 //
 // The book text stays as it is (shown under «Текст книги»). On top of it every active thing gets a
@@ -238,8 +240,6 @@ function costLabel(name: string, n: number, id: string): string {
   return n === 1 ? name : `${n} × ${name}`;
 }
 
-/** resource id for a definition's own `uses` */
-export const usesResourceId = (ownerKey: string, i: number) => `act:${ownerKey}${i ? `#${i}` : ""}`;
 
 const CLASS_RU = (cat: Catalog, id: string) => cat.classes[id]?.name ?? id;
 

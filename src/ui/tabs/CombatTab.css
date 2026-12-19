@@ -47,14 +47,14 @@
   #combat-attacks .li { min-height: 58px; }
   .death-saves > .row { flex-wrap: wrap; }
   .death-saves button { min-height: 40px; }
+  .rest-actions { flex-direction: column; align-items: stretch; }
+  .rest-actions button { min-height: 42px; }
 }
 
 @media (max-width: 355px) {
   .hp-controls { grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 4px; }
   .hp-controls input { padding-inline: 6px; }
   .hp-controls button { min-height: 42px; padding-inline: 6px; font-size: 14px; }
-  .rest-actions { flex-direction: column; align-items: stretch; }
-  .rest-actions button { min-height: 42px; }
 }
 
 /* The ordinary sheet keeps its original scrolling column and sticky shortcuts. */

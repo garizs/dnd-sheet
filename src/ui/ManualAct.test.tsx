@@ -10,7 +10,7 @@ import { installTableSession, useStore } from "../state/store";
 import { abilityAim } from "../table/abilityAim";
 import { installTableActs } from "../table/bridge";
 import { heroProfile } from "../table/profile";
-import { ActCardView, ActRow, applyCard, requestTableCards, rollCardDice, spendCost } from "./Acts";
+import { ActCardView, ActRow, applyCard, canPayResources, requestTableCards, rollCardDice, spendCost } from "./Acts";
 
 const initial = useStore.getState();
 const close: (() => void)[] = [];
@@ -93,4 +93,19 @@ it.skipIf(!personal)("retains poison immunity and applies only the racial armor 
     c.inventory[0].equipped = false;
     expect(heroProfile(c).travel?.speeds?.fly).toBe(50);
   }
+});
+
+it("checks the combined cost of on-hit abilities before charging any of them", () => {
+  const c = blankCharacter();
+  c.classes = [{ classId: "monk", level: 3, subclassId: null, hpRolls: [] }];
+  const sheet = derive(c);
+  const card = resolveAct({ economy: "none", cost: { res: "ki" }, summary: "Тест" }, 0,
+    { key: "one", name: "Проверка", desc: [], source: "Книга", level: 1 }, sheet, c)!;
+  const cards = [card, { ...card, id: "two#0", key: "two" }];
+  c.used.ki = 1;
+  expect(canPayResources(c, cards)).toBe(true);
+  c.used.ki = 2;
+  expect(canPayResources(c, [card])).toBe(true);
+  expect(canPayResources(c, cards)).toBe(false);
+  expect(c.used.ki).toBe(2);
 });

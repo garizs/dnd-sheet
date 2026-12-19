@@ -3,31 +3,8 @@
 
 import type { Ability } from "./types";
 
-export type ItemMod =
-  | { k: "ac"; v: number; when?: "noArmorNoShield" }
-  | { k: "acBase"; base: number; label: string } // base AC = base + DEX when no armor
-  | { k: "save"; v: number }
-  | { k: "check"; v: number }
-  | { k: "abilitySet"; ability: Ability; v: number }
-  | { k: "abilityAdd"; ability: Ability; v: number; max: number }
-  | { k: "prof"; v: number }
-  | { k: "spellAttack"; v: number }
-  | { k: "spellDc"; v: number }
-  /** +N to attack and damage with this weapon */
-  | { k: "weapon"; v: number }
-  /** extra damage dice with this weapon, conditional text */
-  | { k: "weaponExtra"; dice: string; type: string; when: string }
-  /** bonus to AC when worn as armor or shield */
-  | { k: "armor"; v: number };
-
-export interface ItemEffect {
-  mods: ItemMod[];
-  /** this item is an armor/shield/weapon variant: the player picks the base item */
-  base?: "armor" | "weapon" | "shield" | "ammunition";
-  cite: string;
-  /** Russian text for the effects represented in the character sheet. */
-  ruleText: string;
-}
+import type { ItemEffect } from "@garizs/dnd-core/catalog";
+export type { ItemMod, ItemEffect } from "@garizs/dnd-core/catalog";
 
 const ioun = (ability: Ability, nameEn: string, nameRu: string): ItemEffect => ({
   mods: [{ k: "abilityAdd", ability, v: 2, max: 20 }],

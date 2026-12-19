@@ -1,3 +1,4 @@
+import { afterRest, recoversOn } from "@garizs/dnd-core/resources";
 import { damageId, DamageType } from "../DamageType";
 import { revelationAction } from "../../rules/aasimar";
 import { useMemo, useState } from "react";
@@ -8,7 +9,7 @@ import { abilityShort, derive } from "../../rules/derive";
 import { actCards, spellEconomy, type ActCard, type Economy, type OnHit } from "../../rules/acts";
 import { actsFor, catalogFor } from "../../data/personal";
 import { ATTACK_ACTION, attackStep, markOnce, newTurn, spendEconomy, spentLabel, turnMut, turnOf, usedThisTurn, type Turn } from "../../rules/turn";
-import { ActRow, applyCard, blocked, costText, EcoBadge, requestTableCards, spendCost } from "../Acts";
+import { ActRow, applyCard, blocked, canPayResources, costText, EcoBadge, requestTableCards, spendCost } from "../Acts";
 import { listedSpells, spellListKey, type ListedSpell } from "../../rules/listedSpells";
 import { SpellCard } from "./MagicTab";
 import { currentActor, tableActs, useTable } from "../../table/bridge";
@@ -429,7 +430,7 @@ export function combatAttacks(c: Character, sheet: Sheet, cards: ActCard[], setS
     const current = currentActor(c);
     if (!current) return;
     // The hit dialog can remain open while resources/turns change. Validate again before spending.
-    if (chosen.some((k) => blocked(k, current, sheet) || (k.perTurn && usedThisTurn(turnOf(current), k.key) >= k.perTurn))) {
+    if (!canPayResources(current, chosen) || chosen.some((k) => blocked(k, current, sheet) || (k.perTurn && usedThisTurn(turnOf(current), k.key) >= k.perTurn))) {
       useStore.getState().notify({ text: "Умение больше недоступно: проверьте ресурсы и текущий ход." });
       return;
     }
@@ -667,35 +668,21 @@ function RestDialog({ kind, c, sheet, onClose }: { kind: null | "short" | "long"
   if (!kind) return null;
   const apply = () => {
     update(c.id, (x) => {
-      for (const r of sheet.resources) {
-        if (r.reset === "short" || kind === "long") delete x.used[r.id];
-      }
-      x.pactUsed = 0;
+      const restored = afterRest(x, sheet, kind);
       // a rest is out of combat: the next fight starts with a fresh turn
       newTurn(x);
       finishRestEffects(x, x.concentration ? catalogFor(x).spells[x.concentration]?.dur : undefined, kind === "short" ? 60 : 8 * 60);
       if (kind === "long") {
-        // the rest also lowers exhaustion: going 4 -> 3 lifts the halving of max HP
-        x.hp.current = x.exhaustion === 4
-          ? sheet.hpMax.value + sheet.hpMax.parts.filter((p) => p.label.startsWith("Истощение 4")).reduce((s, p) => s - p.value, 0)
-          : sheet.hpMax.value;
-        // PHB: temporary hit points last until depleted or until you finish a long rest
+        // PHB 2014 pp. 186, 198, 291. Losing exhaustion level 4 lifts the HP penalty.
+        x.hp.current = restored.exhaustion < 4 ? sheet.hpBeforeExhaustion : sheet.hpMax.value;
         x.hp.temp = 0;
-        x.slotsUsed = [0, 0, 0, 0, 0, 0, 0, 0, 0];
         x.deathSaves = { ok: 0, fail: 0 };
-        // PHB: regain spent Hit Dice up to half of total (minimum 1)
-        let regain = Math.max(1, Math.floor(sheet.level / 2));
-        for (const h of sheet.hitDice) {
-          const back = Math.min(regain, x.hitDiceUsed[h.die] ?? 0);
-          x.hitDiceUsed[h.die] = (x.hitDiceUsed[h.die] ?? 0) - back;
-          regain -= back;
-        }
-        if (x.exhaustion > 0) x.exhaustion -= 1;
       }
+      Object.assign(x, restored);
     });
     onClose();
   };
-  const restored = sheet.resources.filter((r) => r.reset === "short" || kind === "long").map((r) => r.name);
+  const restored = sheet.resources.filter((r) => recoversOn(r, kind)).map((r) => r.name);
   if (sheet.pact) restored.push("ячейки колдуна");
   return (
     <Modal open onClose={onClose} title={kind === "short" ? "Короткий отдых" : "Продолжительный отдых"}>

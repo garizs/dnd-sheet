@@ -1,5 +1,7 @@
+import { meetsRequirements, hasAsi as hasImprovement, hpAfterLevel, nextClasses } from "@garizs/dnd-core/progression";
+import { catalogFor } from "../data/personal";
 import { catalog } from "../data/catalog";
-import { totalLevel, type Character } from "./character";
+import type { Character } from "./character";
 import { staleChoices } from "./choices";
 import { derive, type Sheet } from "./derive";
 import { featureCount, grantedChoices, optionRestriction } from "./featureOptions";
@@ -9,8 +11,7 @@ const abbr: Record<Ability, string> = { str: "СИЛ", dex: "ЛОВ", con: "ТЕ
 export function multiclassRequirement(id: string, sheet: Sheet) {
   const cls = catalog.classes[id];
   const any = cls.multiclass.some((r) => r.any);
-  const ok = (r: { ability: Ability; min: number }) => sheet.scores[r.ability].value >= r.min;
-  if (any ? cls.multiclass.some(ok) : cls.multiclass.every(ok)) return "";
+  if (meetsRequirements(cls, sheet.scores)) return "";
   return cls.name + " · " + cls.multiclass.map((r) => `${abbr[r.ability]} ${r.min}`).join(any ? " или " : " и ");
 }
 
@@ -19,18 +20,18 @@ export function cannotAddClass(c: Character, sheet: Sheet, id: string) {
 }
 
 export function advance(c: Character, id: string): Character {
-  if (totalLevel(c) >= 20) throw new Error("Уже достигнут 20 уровень.");
-  const draft = structuredClone(c);
-  let entry = draft.classes.find((e) => e.classId === id);
+  const classes = nextClasses(c, id);
+  const entry = c.classes.find(e => e.classId === id);
   if (!entry) {
     const blocked = cannotAddClass(c, derive(c), id);
     if (blocked) throw new Error(blocked);
-    entry = { classId: id, level: 0, subclassId: null, hpRolls: [] };
-    draft.classes.push(entry);
   }
+  const draft = structuredClone(c);
+  draft.classes = classes;
+  const catalog = catalogFor(c);
   // Older Land druids could only put the bonus cantrip in the ordinary spell list.
   // Reclassify one excess cantrip in the draft, preserving every playable spell.
-  if (entry.subclassId === "land" && entry.level >= 2 && !draft.choices["bonus-cantrip"]?.length) {
+  if (entry?.subclassId === "land" && entry.level >= 2 && !draft.choices["bonus-cantrip"]?.length) {
     const limit = catalog.classes.druid.levels[entry.level - 1].spell!.cantrips;
     const known = draft.spells.filter((s) => s.classId === "druid" && !s.always && catalog.spells[s.id]?.level === 0);
     const extra = known.filter((s) => catalog.spells[s.id].classes.includes("druid")).at(-1);
@@ -39,15 +40,11 @@ export function advance(c: Character, id: string): Character {
       draft.spells = draft.spells.filter((s) => s !== extra);
     }
   }
-  entry.level++;
-  if (draft.hpMethod === "average") for (const e of draft.classes) e.hpRolls = [];
-  while (entry.hpRolls.length < entry.level) entry.hpRolls.push(null);
-  entry.hpRolls[entry.level - 1] = null;
   return draft;
 }
 
 export function hasAsi(id: string, level: number) {
-  return catalog.classes[id].levels[level - 1]?.features.some((f) => f.includes("ability-score-improvement"));
+  return hasImprovement(catalog.classes[id], level);
 }
 
 export function abilityImprovements(c: Character) {
@@ -95,5 +92,5 @@ export function applyLevel(x: Character, draft: Character, previous: Sheet, next
   x.skills = draft.skills;
   x.expertise = draft.expertise;
   x.choices = choices;
-  if (x.hp.current > 0) x.hp.current = Math.min(next.hpMax.value, x.hp.current + Math.max(0, next.hpMax.value - previous.hpMax.value));
+  x.hp.current = hpAfterLevel(x.hp.current, previous.hpMax.value, next.hpMax.value);
 }

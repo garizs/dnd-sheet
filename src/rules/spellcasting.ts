@@ -1,3 +1,4 @@
+import { spendResource } from "@garizs/dnd-core/resources";
 import { bonusSpellConflict } from "@garizs/dnd-core/spells";
 import { slotChoices } from "./combat";
 import { wizardSpellFeature } from "./featureOptions";
@@ -79,8 +80,9 @@ export function castSpell(c: Character, sheet: Sheet, l: SpellAccess, sourceId?:
   let castLevel = l.fixedSlot ?? l.spell.level;
   if (!ritual && l.resourceId) {
     const resource = sheet.resources.find((r) => r.id === l.resourceId);
-    if (!resource || (!resource.unlimited && (c.used[l.resourceId] ?? 0) >= resource.max)) return "Использования закончились до отдыха.";
-    c.used[l.resourceId] = (c.used[l.resourceId] ?? 0) + 1;
+    const used = resource && spendResource({ ...resource, used: c.used[l.resourceId] ?? 0 });
+    if (used === undefined) return "Использования закончились до отдыха.";
+    if (!resource?.unlimited) c.used[l.resourceId] = used;
   } else if (!ritual && l.spell.level > 0) {
     const source = spellSlotSources(l.spell, c, sheet, l.classId).find((s) => s.id === sourceId);
     if (!source || source.left <= 0) return "Нет доступной ячейки выбранного источника.";

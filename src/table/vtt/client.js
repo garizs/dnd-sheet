@@ -10,6 +10,7 @@ import { extraDamage, itemMechanics } from "@garizs/dnd-core/schema";
 import { incapacitated, speedAfterExhaustion } from "@garizs/dnd-core/character";
 import { z } from "zod";
 import { formulaLimit, formulaLimit as formulaLimit$1, parseFormula, parseFormula as parseFormula$1 } from "@garizs/dnd-core/dice";
+import "@garizs/dnd-core/resources";
 import "@garizs/dnd-core/actions";
 import "@garizs/dnd-core/spells";
 import { ArrowLeft, Axe, Bell, BookOpen, BowArrow, Box, BrickWall, Brush, Check, ChevronDown, ChevronRight, Circle, CircleSlash2, Columns2, Cone, Cylinder, DoorClosed, Download, Eraser, Eye, EyeOff, Flame, Footprints, Hand, Hourglass, Leaf, List, LocateFixed, LockKeyhole, LogOut, MapPin, MapPinPlus, Maximize, Minimize, Mountain, MousePointer2, Move, MoveHorizontal, Music, Package, Pencil, RotateCw, Ruler, ScanLine, Send, Shapes, Shield, StickyNote, Sun, Swords, TriangleAlert, Undo2, VenetianMask, Waypoints, Wifi, WifiOff, Wrench, X } from "lucide-react";
