@@ -16,7 +16,7 @@ import { conditionById, damageTypeById } from "../../data/catalog";
 import { add, dice, flat, formatDice, formatMod, parseDice } from "../../rules/dice";
 import { useStore } from "../../state/store";
 import { Counter, Hint, Sheet as Modal, RulesText, plural, useExplain, usePress } from "../common";
-import { rollCheck, rollDamage } from "../roll";
+import { rollCheck, rollDamage, rollFree } from "../roll";
 import { availableSlots, concentrationDC, divineSmiteDice, finishRestEffects, isStable, resolveConcentrationSave, resolveDeathSave, setCondition, setRage, spendSlot, stabilize, takeDamage, type SlotChoice } from "../../rules/combat";
 import { undoChanges } from "../../rules/undo";
 import { CombatLayout, SlotBalances } from "./CombatLayout";
@@ -626,9 +626,10 @@ function Tile({ label, value, onTap, onLong }: { label: string; value: string; o
 
 function AttackRow({ a, onTap, onLong, offer }: { a: AttackInfo; offer: ReturnType<typeof attackOffer> | null; onTap: () => void; onLong: () => void }) {
   const press = usePress(onTap, onLong);
+  const effect = a.itemEffectDice;
   return (
     <div className="li tap">
-      <div className="grow" {...press} role="button" tabIndex={0} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onTap(); } }}>
+      <div className="grow item-line" {...press} role="button" tabIndex={0} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onTap(); } }}>
         <b>{a.name}</b>
         {offer && (offer.blocked ? <div className="act-why">{offer.blocked}</div>
           : <div className="spell-price">{offer.price} · {formatMod(a.toHit.value)} к атаке</div>)}
@@ -636,8 +637,13 @@ function AttackRow({ a, onTap, onLong, offer }: { a: AttackInfo; offer: ReturnTy
           {offer && !a.damageType ? "Эффект вручную" : formatDice(a.damage)} {a.damageType && <DamageType type={a.damageType} />} · {a.range}
           {a.extra.map((e, i) => <span key={i}> · +{e.dice} {e.type && <DamageType type={e.type} />}</span>)}
           {!a.proficient && " · без владения"}
+          {a.magical && " · магическое"}
         </div>
+        {a.itemEffect && <div className="item-note faint">{a.itemEffect}</div>}
       </div>
+      {effect && <button className="small" type="button" style={{ maxWidth: "35%" }}
+        aria-label={"Бросить эффект · " + a.name}
+        onClick={() => rollFree(effect, "Эффект · " + a.name)}>Эффект<br />{formatDice(effect)}</button>}
       {offer ? <button type="button" className="small" aria-label={"Как рассчитана атака " + a.name}
         onClick={e => { e.stopPropagation(); onLong(); }}>ⓘ</button> : <span className="val">{formatMod(a.toHit.value)}</span>}
     </div>

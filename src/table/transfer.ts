@@ -11,7 +11,7 @@ import { saveTransfer, useStore } from "../state/store";
 import { catalogWarnings } from "./catalogWarnings";
 import { baseline, departure, previewResult, transferId } from "./gameResult";
 import { heroProfile } from "./profile";
-import { possessions, sharedPossessions } from "./possessions";
+import { possessions, sharedPossessions, withBaseItems } from "./possessions";
 import { heroSupplement } from "./heroSupplement";
 import { projectResources, type ConfirmedResources } from "./resources";
 
@@ -155,6 +155,7 @@ export function installGameFile(file: GameFile): Character {
 }
 
 function portable(c: Character) {
+  c = withBaseItems(c);
   const profile = heroProfile(c, undefined, true);
   const sheet = derive(c);
   const stale = new Set(staleChoices(c, sheet).map(row => row.key));

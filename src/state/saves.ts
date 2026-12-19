@@ -3,6 +3,7 @@ import { recoverHeroText } from "./legacyText";
 import { skillById } from "../data/catalog";
 import { catalogFor } from "../data/personal";
 import { derive } from "../rules/derive";
+import { itemStats } from "../rules/itemStats";
 import { assertSupplement, assertSupplementVars } from "../rules/supplement";
 import { isTool } from "../rules/background";
 import { blankCharacter, newId, type Character } from "../rules/character";
@@ -109,12 +110,15 @@ export function normalizeCharacter(value: unknown, checkSelection = false): Char
     requireValue(Array.isArray(raw.inventory), "inventory");
     c.inventory = raw.inventory.map((entry, i) => {
       requireValue(object(entry), `inventory[${i}]`);
+      const stats = itemStats.optional().safeParse(entry.stats);
+      requireValue(stats.success, `inventory[${i}].stats`);
       fields(entry, { uid: str, baseId: nullableId, magicId: nullableId, qty: finite, equipped: bool, attuned: bool, twoHanded: bool, offHand: bool, notes: str }, `inventory[${i}].`);
       if (entry.custom !== undefined && entry.custom !== null) {
         requireValue(object(entry.custom) && str(entry.custom.name), `inventory[${i}].custom`);
         fields(entry.custom, { desc: str, weight: finite }, `inventory[${i}].custom.`);
       }
-      return { uid: newId(), baseId: null, magicId: null, custom: null, qty: 1, equipped: false, attuned: false, ...entry } as Character["inventory"][number];
+      return { uid: newId(), baseId: null, magicId: null, custom: null, qty: 1, equipped: false, attuned: false, ...entry,
+        ...(stats.data && { stats: stats.data }) } as Character["inventory"][number];
     });
   }
   if (Object.hasOwn(raw, "log")) requireValue(Array.isArray(raw.log) && raw.log.every((e) => object(e) && finite(e.at) && str(e.label) && str(e.text) && finite(e.total)), "log");

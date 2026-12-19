@@ -64,6 +64,26 @@ async function device(initial: Character[] | string) {
 afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); });
 
 describe("the personal and game origins share only the selected hero", () => {
+  it("keeps notes and overrides private and restores them on the same item after a game", async () => {
+    const c = mage();
+    const stats = { name: "Секретное имя", dice: "3d6", magical: true, attackBonus: 1, effect: privateText, abilityBonuses: { con: 2 } };
+    c.inventory[0] = { ...c.inventory[0], baseId: "dagger", custom: null, equipped: true, stats };
+    const home = await device([c]);
+    home.state().writeNotes(c.id, "Личный журнал");
+    home.state().writeNotes(c.id, "Личная вещь", "one");
+    const text = home.exportGameFile(home.first());
+    const played = home.readGameFile(text).character;
+    expect(JSON.stringify(JSON.parse(text))).not.toMatch(/Секретное имя|Личная вещь|Личный журнал|Запись только/);
+    expect(played.inventory[0].stats).toBeUndefined();
+    expect(derive(played).attacks[0].magical).toBe(false);
+    expect(derive(played).hpMax.value).toBe(derive(home.first()).hpMax.value - 3);
+    const out = result(played);
+    out.inventory[0].qty = 2;
+    home.previewReturn(JSON.stringify(out)).apply();
+    expect(home.first().inventory[0]).toMatchObject({ stats, notes: "Личная вещь", qty: 2 });
+    expect(home.first().notes).toBe("Личный журнал");
+  });
+
   it.skipIf(!catalog.races["aasimar-mpmm"])("transfers only the chosen MPMM revelation and keeps the hero's size and stats", async () => {
     const c = blankCharacter();
     c.raceId = "aasimar-mpmm";

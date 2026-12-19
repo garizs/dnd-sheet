@@ -18,16 +18,17 @@ import { MagicTab } from "./ui/tabs/MagicTab";
 import { ItemsTab } from "./ui/tabs/ItemsTab";
 import { FeaturesTab } from "./ui/tabs/FeaturesTab";
 import { LoreTab } from "./ui/tabs/LoreTab";
+import { NotesTab } from "./ui/tabs/NotesTab";
 import { Editor } from "./ui/Editor";
 import { LevelUp } from "./ui/LevelUp";
-import { IconUser, IconSwords, IconSparkles, IconBackpack, IconMedal, IconBook, type Icon } from "@tabler/icons-react";
+import { IconUser, IconSwords, IconSparkles, IconBackpack, IconMedal, IconBook, IconNotes, type Icon } from "@tabler/icons-react";
 import { backupJson } from "./state/saves";
 import { exportFile } from "./state/download";
 import { useTable } from "./table/bridge";
 import { LoadHero, SaveHero } from "./table/PortableHero";
 import { TakeToGame } from "./table/GameFiles";
 
-type Tab = "main" | "combat" | "magic" | "items" | "features" | "lore";
+type Tab = "main" | "combat" | "magic" | "items" | "features" | "lore" | "notes";
 const TABS: { id: Tab; label: string; ic: Icon }[] = [
   { id: "main", label: "Лист", ic: IconUser },
   { id: "combat", label: "Бой", ic: IconSwords },
@@ -35,6 +36,7 @@ const TABS: { id: Tab; label: string; ic: Icon }[] = [
   { id: "items", label: "Вещи", ic: IconBackpack },
   { id: "features", label: "Умения", ic: IconMedal },
   { id: "lore", label: "Лор", ic: IconBook },
+  { id: "notes", label: "Заметки", ic: IconNotes },
 ];
 
 const connectionTitles = {
@@ -321,6 +323,7 @@ function CharacterView({ local, openTable }: { local: Character; openTable: bool
         {tab === "items" && <ItemsTab c={c} sheet={sheet} />}
         {tab === "features" && <FeaturesTab c={c} sheet={sheet} />}
         {tab === "lore" && <LoreTab c={c} />}
+        {tab === "notes" && <NotesTab c={local} />}
       </div>
       <nav className="bottomnav">
         <div className="inner">

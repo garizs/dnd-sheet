@@ -105,6 +105,12 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 12px 0; }
 }
 .bottomnav button .ic { font-size: 20px; line-height: 1; }
 .bottomnav button.on { color: var(--accent); }
+.hero-journal { min-height: 48dvh; line-height: 1.65; resize: vertical; }
+.item-note { white-space: pre-wrap; overflow-wrap: anywhere; padding: 8px 0; }
+.item-note + .item-note { border-top: 1px solid var(--border); }
+@media (max-width: 380px) {
+  .bottomnav .inner button { font-size: 10.5px; min-width: 0; }
+}
 
 /* Лор tab */
 .lore-head { display: flex; gap: 14px; align-items: center; }

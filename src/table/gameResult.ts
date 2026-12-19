@@ -7,7 +7,7 @@ import { derive, inventoryName } from "../rules/derive";
 import { saveTransfer, useStore } from "../state/store";
 import { heroProfile } from "./profile";
 import { projectResources } from "./resources";
-import { applyPossessions, possessions, restoreNotes, sharedPossessions } from "./possessions";
+import { applyPossessions, possessions, restoreNotes, sharedPossessions, withBaseItems } from "./possessions";
 
 // Mirrors the closed-session contract in dnd-vtt. No imported key is used to
 // look up a setter. Apply only known resource IDs and the fields below.
@@ -43,7 +43,7 @@ const result = values.extend({
 
 type Values = z.infer<typeof values>;
 export function baseline(c: Character): Values {
-  const p = heroProfile(c);
+  const p = heroProfile(withBaseItems(c));
   return {
     hp: p.hp, deathSaves: p.deathSaves, inspiration: !!p.inspiration, exhaustion: c.exhaustion,
     slotsUsed: p.slots.used, pactUsed: p.pact?.used ?? 0,
@@ -58,7 +58,7 @@ export function baseline(c: Character): Values {
 // play. Caps, resource availability and item choices still come from the sheet.
 function project(c: Character, r: Values): Character {
   const mismatch = "Лимиты героя и итога расходятся. Сверьте класс, уровень и ресурсы с мастером.";
-  const equipped = structuredClone(c);
+  const equipped = structuredClone(withBaseItems(c));
   applyPossessions(equipped, r);
   const p = heroProfile(equipped);
   const resources = new Map(r.resources.map(x => [x.id, x.used]));
@@ -215,7 +215,7 @@ export function previewResult(text: string, selectedId?: string) {
         if (!change.conflict || selection[index] === "table") change.apply(next);
       });
       next.updatedAt = Date.now();
-      heroProfile(next);
+      heroProfile(withBaseItems(next));
       saveTransfer(next, { ...previous.data, applied: true }, true);
     },
   };

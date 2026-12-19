@@ -69,6 +69,7 @@ interface State {
   createCharacter: () => string;
   select: (id: string | null) => void;
   update: (id: string, mut: (c: Character) => void) => void;
+  writeNotes: (id: string, text: string, itemId?: string) => void;
   remove: (id: string) => void;
   duplicate: (id: string) => string;
   importCharacter: (c: unknown) => string;
@@ -201,6 +202,15 @@ export const useStore = create<State>()((set, get) => ({
     return c.id;
   },
   select: (id) => set({ currentId: id }),
+  // Private notes must stay on the device even during a live session.
+  writeNotes: (id, text, itemId) => set(s => {
+    const hero = s.chars[id];
+    if (!hero) return s;
+    const change = itemId === undefined ? { notes: text } : {
+      inventory: hero.inventory.map(item => item.uid === itemId ? { ...item, notes: text } : item),
+    };
+    return { chars: { ...s.chars, [id]: { ...hero, ...change, updatedAt: Date.now() } } };
+  }),
   update: (id, mut) => {
     if (updatingAtTable.has(id)) return;
     const session = tableSession;

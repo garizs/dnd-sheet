@@ -11,7 +11,7 @@ import { totalLevel } from "./character";
 import { ABILITIES, type Ability, type CharClass, type Equipment, type Feat, type Feature, type MagicItem, type Trait } from "./types";
 import { CHOICE_KINDS, choiceKey, countAt, dieAt, evalExpr, type Effect, type EffectOwner, type Expr } from "./effects";
 import { ITEM_BASE_WEAPON, ITEM_EFFECTS, type ItemMod } from "./itemEffects";
-import { add, dice, flat, formatDice, parseDice, type DiceExpr } from "./dice";
+import { add, dice, flat, formatDice, formatMod, parseDice, type DiceExpr } from "./dice";
 import { actsFor, catalogFor } from "../data/personal";
 import { usesResourceId } from "./acts";
 
@@ -83,6 +83,8 @@ export interface AttackInfo {
   reach?: number;
   ranged?: { normal: number; long?: number };
   magical?: boolean;
+  itemEffect?: string;
+  itemEffectDice?: DiceExpr;
   props: string[];
   ability: Ability;
   proficient: boolean;
@@ -184,6 +186,7 @@ function casterLevelOf(cls: { id: string; casting: CharClass["casting"] }, level
 }
 
 function itemName(it: InvItem, base: Equipment | null, magic: MagicItem | null): string {
+  if (it.stats?.name) return it.stats.name;
   if (it.custom) return it.custom.name;
   // generic "+N" variants read better as "Кинжал +1"
   const plus = magic ? /^(?:Weapon|Armor|Ammunition), (\+\d)$/.exec(magic.en) : null;
@@ -193,6 +196,24 @@ function itemName(it: InvItem, base: Equipment | null, magic: MagicItem | null):
 }
 export function inventoryName(it: InvItem, cat: Catalog = defaultCatalog): string {
   return itemName(it, it.baseId ? cat.equipment[it.baseId] ?? null : null, it.magicId ? cat.magicItems[it.magicId] ?? null : null);
+}
+
+export function itemBase(item: InvItem, cat: Catalog, original = false): Equipment | null {
+  const id = item.baseId ?? (item.magicId && ITEM_BASE_WEAPON[item.magicId]);
+  const base = id ? cat.equipment[id] ?? null : null;
+  const s = item.stats;
+  if (!base || !s || original) return base;
+  return {
+    ...base,
+    weight: s.weight ?? base.weight,
+    armor: base.armor && { ...base.armor, base: s.ac ?? base.armor.base },
+    weapon: base.weapon && {
+      ...base.weapon,
+      dice: s.dice ?? base.weapon.dice,
+      twoHanded: base.weapon.twoHanded && (s.twoHanded ?? base.weapon.twoHanded),
+      type: s.damageType ?? base.weapon.type,
+    },
+  };
 }
 
 export function derive(c: Character, cat: Catalog = catalogFor(c)): Sheet {
@@ -312,7 +333,7 @@ function deriveSheet(c: Character, cat: Catalog, legacyRace: boolean): Sheet {
   // ---------- inventory & item effects ----------
   const items = c.inventory.map((item) => ({
     item,
-    base: item.baseId ? cat.equipment[item.baseId] ?? null : item.magicId && ITEM_BASE_WEAPON[item.magicId] ? cat.equipment[ITEM_BASE_WEAPON[item.magicId]] ?? null : null,
+    base: itemBase(item, cat),
     magic: item.magicId ? cat.magicItems[item.magicId] ?? null : null,
   }));
   // only items that require attunement take one of the 3 attunement slots
@@ -327,6 +348,13 @@ function deriveSheet(c: Character, cat: Catalog, legacyRace: boolean): Sheet {
       // weapon / armor bonuses stay on the item itself
       if (m.k === "weapon" || m.k === "weaponExtra" || m.k === "armor") continue;
       globalMods.push({ mod: m, label: itemName(item, base, magic) });
+    }
+  }
+  for (const { item, base, magic } of items) {
+    if (!item.equipped || !item.stats?.abilityBonuses || (magic?.attune && !item.attuned)) continue;
+    for (const ability of ABILITIES) {
+      const v = item.stats.abilityBonuses[ability];
+      if (v) globalMods.push({ mod: { k: "abilityAdd", ability, v, max: 30 }, label: itemName(item, base, magic) });
     }
   }
   const sumMods = (k: ItemMod["k"]) => globalMods.filter((g) => g.mod.k === k).map((g) => ({ label: g.label, value: (g.mod as { v: number }).v }));
@@ -560,7 +588,7 @@ function deriveSheet(c: Character, cat: Catalog, legacyRace: boolean): Sheet {
     if (options.length > usable.length) acNote = "Защита без доспехов монаха не работает со щитом.";
   }
   if (wornShield) {
-    acParts.push({ label: itemName(wornShield.item, wornShield.base, wornShield.magic), value: 2 });
+    acParts.push({ label: itemName(wornShield.item, wornShield.base, wornShield.magic), value: wornShield.base!.armor!.base });
     const mb = itemArmorBonus(wornShield);
     if (mb) acParts.push({ label: "Магия щита", value: mb });
     if (!profs.has("shields")) warnings.push({ level: "warn", text: "Нет владения щитами: помеха на проверки, спасброски и атаки СИЛ и ЛОВ, нельзя накладывать заклинания." });
@@ -573,6 +601,12 @@ function deriveSheet(c: Character, cat: Catalog, legacyRace: boolean): Sheet {
   for (const { o, e } of effs("ac")) {
     if ((e.armor === "none" && wornArmor) || (e.armor === "armored" && !wornArmor)) continue;
     acParts.push({ label: o.name, value: ev(o, e.value) });
+  }
+  for (const x of items) {
+    const value = x.item.stats?.acBonus;
+    if (!value || !x.item.equipped || (x.magic?.attune && !x.item.attuned)) continue;
+    if (x.base?.armor && x !== wornArmor && x !== wornShield) continue;
+    acParts.push({ label: itemName(x.item, x.base, x.magic), value });
   }
   const ac = calc(acParts);
 
@@ -955,6 +989,11 @@ function deriveSheet(c: Character, cat: Catalog, legacyRace: boolean): Sheet {
     const magicOn = x.magic && (!x.magic.attune || x.item.attuned);
     const eff = magicOn ? ITEM_EFFECTS[x.magic!.id] : undefined;
     const magicBonus = (eff?.mods ?? []).filter((m) => m.k === "weapon").reduce((s, m) => s + (m as { v: number }).v, 0);
+    const stats = x.item.stats;
+    const active = !x.magic?.attune || x.item.attuned;
+    const attackBonus = active ? stats?.attackBonus ?? magicBonus : 0;
+    const damageBonus = active ? stats?.damageBonus ?? magicBonus : 0;
+    const magical = active && (stats?.magical ?? !!magicOn);
     const extra = (eff?.mods ?? []).filter((m): m is Extract<ItemMod, { k: "weaponExtra" }> => m.k === "weaponExtra").map((m) => ({ dice: m.dice.replace("d", "к"), type: m.type, when: m.when }));
     const finesse = wd.props.includes("finesse") || x.magic?.id === "sun-blade";
     const monkOk = martialDie != null && isMonkWeapon(w);
@@ -962,20 +1001,21 @@ function deriveSheet(c: Character, cat: Catalog, legacyRace: boolean): Sheet {
     if ((finesse || monkOk) && mods.dex > mods[ability]) ability = "dex";
     // e.g. Hex Warrior: "you can use your Charisma modifier instead of Strength or Dexterity"
     for (const { e } of effs("attackAbility")) if (mods[e.ability] > mods[ability]) ability = e.ability;
+    if (stats?.ability) ability = stats.ability;
     const rangeOk = (r?: "melee" | "ranged") => !r || r === wd.range;
     const proficient =
       profs.has(`${wd.cat}-weapons`) || profs.has(`${w.id}s`) || profs.has(w.id) || (x.magic?.id === "sun-blade" && (profs.has("longswords") || profs.has("shortswords")));
     const toHit = calc([
       { label: `Модификатор ${SHORT[ability]}`, value: mods[ability] },
       ...(proficient ? [{ label: "Бонус мастерства", value: pb }] : []),
-      ...(magicBonus ? [{ label: "Магическое оружие", value: magicBonus }] : []),
+      ...(attackBonus ? [{ label: magical ? "Магическое оружие" : "Бонус оружия", value: attackBonus }] : []),
       ...(archery && wd.range === "ranged" ? [{ label: "Боевой стиль: Стрельба", value: 2 }] : []),
       ...effParts(effs("weaponAttack").filter(({ e }) => rangeOk(e.range))),
     ]);
     // versatile in two hands — impossible while a shield is on the arm
     const twoHands = Boolean(x.item.twoHanded && wd.twoHanded && !wornShield);
     let die = (twoHands && wd.twoHanded) || wd.dice || "1";
-    if (monkOk && martialDie) {
+    if (monkOk && martialDie && !(twoHands ? stats?.twoHanded : stats?.dice)) {
       const cur = parseDice(die);
       const curMax = cur.dice[0]?.d ?? 1;
       if (martialDie > curMax) die = `1d${martialDie}`;
@@ -988,9 +1028,9 @@ function deriveSheet(c: Character, cat: Catalog, legacyRace: boolean): Sheet {
       dmg = add(dmg, flat(abilityDmg));
       dmgParts.push(`${abilityDmg > 0 ? "+" : "−"}${Math.abs(abilityDmg)} (${SHORT[ability]})`);
     }
-    if (magicBonus) {
-      dmg = add(dmg, flat(magicBonus));
-      dmgParts.push(`+${magicBonus} (магия)`);
+    if (damageBonus) {
+      dmg = add(dmg, flat(damageBonus));
+      dmgParts.push(`${formatMod(damageBonus)} (${magical ? "магия" : "оружие"})`);
     }
     // Dueling: "a melee weapon in one hand and no other weapons". A bow ticked only so that its attack
     // shows up is slung on the back between shots, so only other melee weapons cancel the bonus.
@@ -1036,12 +1076,14 @@ function deriveSheet(c: Character, cat: Catalog, legacyRace: boolean): Sheet {
       toHit,
       damage: dmg,
       damageParts: dmgParts,
-      damageType: x.magic?.id === "sun-blade" ? "radiant" : wd.type,
+      damageType: stats?.damageType ?? (x.magic?.id === "sun-blade" ? "radiant" : wd.type),
       extra,
       range,
       reach,
       ranged,
-      magical: Boolean(magicOn),
+      magical,
+      ...(stats?.effect && { itemEffect: stats.effect }),
+      ...(active && stats?.effectDice && { itemEffectDice: parseDice(stats.effectDice) }),
       props: wd.props.map((p) => cat.ref.weaponProps[p]?.name ?? p),
       ability,
       proficient,
@@ -1157,7 +1199,7 @@ function deriveSheet(c: Character, cat: Catalog, legacyRace: boolean): Sheet {
   }
 
   // ---------- weight ----------
-  const weightOf = (x: (typeof items)[number]) => (x.item.custom?.weight ?? x.base?.weight ?? 0) * x.item.qty;
+  const weightOf = (x: (typeof items)[number]) => (x.item.stats?.weight ?? x.item.custom?.weight ?? x.base?.weight ?? 0) * x.item.qty;
   const totalWeight = items.reduce((s, x) => s + weightOf(x), 0);
   const capacity = scores.str.value * 15; // PHB: Strength score × 15
   if (totalWeight > capacity) warnings.push({ level: "warn", text: `Вес снаряжения ${totalWeight} фнт больше грузоподъёмности ${capacity} фнт.` });

@@ -1,0 +1,22 @@
+.item-editor, .item-editor fieldset { display: grid; gap: 10px; min-width: 0; }
+.item-editor fieldset { border-radius: 12px; padding: 10px; border: 1px solid var(--border); margin: 0; }
+.item-editor legend { font-weight: 600; padding: 0 6px; color: var(--accent-text); }
+.item-editor label { margin: 0; min-width: 0; }
+.item-editor summary { cursor: pointer; color: var(--accent-text); padding: 8px 0; }
+.item-editor details .grid3 { margin: 4px 0 8px; }
+.item-editor .seg button { flex: 1; }
+.item-editor label:not(.row) > :is(input, select, textarea) { margin-top: 4px; color: var(--text); background: var(--surface-2); }
+.item-editor textarea { min-height: 76px; }
+.item-editor button, .item-editor select, .item-editor input:not([type=checkbox]) { min-height: 42px; }
+.item-enchant { display: flex; gap: 5px; align-items: center; }
+.item-enchant span { flex: 1; color: var(--text-2); font-size: 13px; }
+.item-enchant button { min-width: 42px; padding: 5px; }
+.item-enchant button[aria-pressed=true] { border-color: var(--accent); color: var(--accent-text); background: var(--accent-bg); }
+.item-save { position: sticky; bottom: -1px; background: var(--surface); padding: 10px 0; border-top: 1px solid var(--border); box-shadow: 0 24px var(--surface); }
+.item-save .bad-box { margin-bottom: 6px; }
+.item-line { min-width: 0; overflow-wrap: anywhere; }
+.item-effect { margin: 8px 0; padding: 10px; background: var(--accent-bg); color: var(--accent-text); border-radius: var(--radius); }
+.item-effect p { margin: 4px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.sheet:has(.item-editor) { scroll-padding-bottom: 90px; }
+.sheet:has(.item-editor) .search { position: static; }
+.sheet .head h2 { overflow-wrap: anywhere; min-width: 0; }

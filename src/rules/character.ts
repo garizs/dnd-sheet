@@ -1,4 +1,5 @@
 import type { Ability } from "./types";
+import type { ItemStats } from "./itemStats";
 
 export interface ClassEntry {
   classId: string;
@@ -21,6 +22,8 @@ export interface InvItem {
   magicId: string | null;
   /** free-form item the player added */
   custom: { name: string; desc?: string; weight?: number } | null;
+  /** Per-copy overrides. The underlying catalogue entry is immutable. */
+  stats?: ItemStats;
   qty: number;
   equipped: boolean;
   attuned: boolean;

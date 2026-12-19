@@ -30,8 +30,16 @@ export function sharedPossessions(c: Character): Possessions {
   return result.data;
 }
 
+/** Game files, their profiles and return receipts must use the same base items. */
+export function withBaseItems(c: Character): Character {
+  return c.inventory.some(i => i.stats) ? { ...c, inventory: sharedPossessions(c).inventory } : c;
+}
+
 export function restoreNotes(item: InvItem, local?: InvItem): InvItem {
-  return local?.notes === undefined ? item : { ...item, notes: local.notes };
+  if (!local) return item;
+  const sameBase = item.baseId === local.baseId && item.magicId === local.magicId;
+  return { ...item, ...(local.notes !== undefined && { notes: local.notes }),
+    ...(sameBase && local.stats && { stats: local.stats }) };
 }
 
 export function applyPossessions(c: Character, update: Partial<Possessions>) {

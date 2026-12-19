@@ -44,7 +44,7 @@ for (const [key, ch] of Object.entries(CHARACTERS)) {
     const errors = watchErrors(page);
     await seedCharacter(page, ch);
     const shot = async (name: string) => page.screenshot({ path: `e2e/shots/${info.project.name}-${key}-${name}.png`, fullPage: true });
-    for (const t of ["Лист", "Бой", "Магия", "Вещи", "Умения", "Лор"]) {
+    for (const t of ["Лист", "Бой", "Магия", "Вещи", "Умения", "Лор", "Заметки"]) {
       await tab(page, t);
       await page.waitForTimeout(150);
       await expectNoOverflow(page, `${key}/${t}`);

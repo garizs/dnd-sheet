@@ -2,7 +2,10 @@ import { DamageType } from "../DamageType";
 import { backgroundOf } from "../../rules/background";
 import { useState } from "react";
 import { newId, type Character, type InvItem } from "../../rules/character";
-import { inventoryName, type Sheet } from "../../rules/derive";
+import { inventoryName, itemBase, type Sheet } from "../../rules/derive";
+import { formatDice, formatMod, parseDice } from "../../rules/dice";
+import { rollFree } from "../roll";
+import { ItemEditor } from "./ItemEditor";
 import type { Equipment, MagicItem } from "../../rules/types";
 import { catalogFor } from "../../data/personal";
 import { ITEM_EFFECTS } from "../../rules/itemEffects";
@@ -20,8 +23,8 @@ function attunementLabel(item: MagicItem) {
 const RARITY_ORDER = ["Common", "Uncommon", "Rare", "Very Rare", "Legendary", "Artifact", "Varies"];
 const RARITY_RU: Record<string, string> = { Common: "Обычные", Uncommon: "Необычные", Rare: "Редкие", "Very Rare": "Очень редкие", Legendary: "Легендарные", Artifact: "Артефакты", Varies: "Разные" };
 
-function isEquippable(base: Equipment | null, magic: MagicItem | null) {
-  return Boolean(base?.weapon || base?.armor || magic);
+function isEquippable(base: Equipment | null, magic: MagicItem | null, stats: InvItem["stats"]) {
+  return Boolean(base?.weapon || base?.armor || magic || stats?.acBonus || stats?.abilityBonuses || stats?.effect || stats?.effectDice);
 }
 
 /** Edit the draft locally. Intermediate digits must not become table commands. */
@@ -76,19 +79,27 @@ export function ItemsTab({ c, sheet, battle }: { c: Character; sheet: Sheet; bat
   };
 
   const row = ({ item, base, magic }: Sheet["items"][number]) => {
-    const name = inventoryName(item);
+    const name = inventoryName(item, catalog);
     const eff = magic ? ITEM_EFFECTS[magic.id] : undefined;
     return (
       <div className="li" key={item.uid}>
-        {isEquippable(base, magic) && (
+        {isEquippable(base, magic, item.stats) && (
           <input type="checkbox" title="Надето / в руках" disabled={table?.fighting} checked={item.equipped} onChange={(e) => setItem(item.uid, (i) => (i.equipped = e.target.checked))} />
         )}
-        <span className="grow" role="button" tabIndex={0} onClick={() => setInfo(item)} style={{ cursor: "pointer" }}
+        <span className="grow item-line" role="button" tabIndex={0} onClick={() => setInfo(item)} style={{ cursor: "pointer" }}
           onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setInfo(item); } }}>
           {name} {item.qty > 1 && <span className="faint">×{item.qty}</span>}
           <div className="faint">
-            {base?.weapon && <>{base.weapon.dice?.replace("d", "к")} {base.weapon.type && <DamageType type={base.weapon.type} />}</>}
-            {base?.armor && (base.armor.cat === "shield" ? "Щит +2 КД" : `КД ${base.armor.base}${base.armor.dex ? (base.armor.max != null ? ` + ЛОВ (макс ${base.armor.max})` : " + ЛОВ") : ""}`)}
+            {base?.weapon && <>{base.weapon.dice?.replaceAll("d", "к")} {base.weapon.type && <DamageType type={base.weapon.type} />}</>}
+            {base?.armor && (base.armor.cat === "shield" ? `Щит +${base.armor.base} КД` : `КД ${base.armor.base}${base.armor.dex ? (base.armor.max != null ? ` + ЛОВ (макс ${base.armor.max})` : " + ЛОВ") : ""}`)}
+            {item.stats?.magical && " · магическое"}
+            {!!item.stats?.attackBonus && item.stats.attackBonus === item.stats.damageBonus && " " + formatMod(item.stats.attackBonus)}
+            {!!item.stats?.acBonus && ` ${formatMod(item.stats.acBonus)} КД`}
+            {catalog.ref.abilities.map(a => {
+              const v = item.stats?.abilityBonuses?.[a.id];
+              return v ? <span key={a.id}> {a.short} +{v}</span> : null;
+            })}
+            {(item.stats?.effect || item.stats?.effectDice) && " ✦ Эффект"}
             {magic && ` ${magic.rarityName}`}
             {magic?.attune && (item.attuned ? " · настроен" : " · " + attunementLabel(magic))}
             {eff && " · бонусы учтены в листе"}
@@ -169,26 +180,58 @@ function ItemInfo({ c, uid, onClose }: { c: Character; uid: string; onClose: () 
   const catalog = catalogFor(c);
   const table = useTable();
   const update = useStore((s) => s.update);
+  const writeNotes = useStore(s => s.writeNotes);
+  const notes = useStore(s => s.chars[c.id]?.inventory.find(i => i.uid === uid)?.notes);
+  const [editing, setEditing] = useState(false);
   const item = c.inventory.find((i) => i.uid === uid);
   if (!item) return null;
-  const base = item.baseId ? catalog.equipment[item.baseId] : null;
+  const base = itemBase(item, catalog);
+  const name = inventoryName(item, catalog);
+  const stats = item.stats;
+  const effectDice = stats?.effectDice && parseDice(stats.effectDice);
   const magic = item.magicId ? catalog.magicItems[item.magicId] : null;
   const setItem = (f: (i: InvItem) => void) => update(c.id, (x) => { const it = x.inventory.find((i) => i.uid === uid); if (it) f(it); });
   const eff = magic ? ITEM_EFFECTS[magic.id] : undefined;
+  if (editing && !table?.project) return (
+    <Modal key="edit" open onClose={() => setEditing(false)} title="Изменить предмет">
+      <ItemEditor c={c} item={item} onClose={() => setEditing(false)} />
+    </Modal>
+  );
   return (
-    <Modal open onClose={onClose} title={inventoryName(item)}>
+    <Modal open onClose={onClose} title={name}>
       <div className="row wrap" style={{ marginBottom: 10 }}>
         <span className="faint">Количество</span>
         <Counter value={item.qty} min={1} onChange={(v) => setItem((i) => (i.qty = v))} />
         <span className="grow" />
         <button className="small danger" disabled={table?.fighting && (item.equipped || item.attuned)} onClick={() => { update(c.id, (x) => (x.inventory = x.inventory.filter((i) => i.uid !== uid))); onClose(); }}>Удалить</button>
       </div>
+      {!table?.project && <button className="primary" style={{ width: "100%", marginBottom: 10 }} onClick={() => setEditing(true)}>Изменить предмет</button>}
+      {stats && <div className="faint" style={{ marginBottom: 8 }}>
+        {base?.name && <div>Основа — {base.name}</div>}
+        {base?.weapon && <div>{base.weapon.dice?.replaceAll("d", "к")} {base.weapon.type && <DamageType type={base.weapon.type} />}
+          {(stats.magical ?? !!magic) && " · магическое оружие"}</div>}
+        {stats.attackBonus != null && <div>К атаке {formatMod(stats.attackBonus)}</div>}
+        {stats.damageBonus != null && <div>К урону {formatMod(stats.damageBonus)}</div>}
+        {stats.ac != null && <div>Базовый КД {stats.ac}</div>}
+        {stats.acBonus != null && <div>Бонус к КД {formatMod(stats.acBonus)}</div>}
+        {catalog.ref.abilities.map(a => {
+          const v = stats.abilityBonuses?.[a.id];
+          return v ? <div key={a.id}>{a.name} +{v}</div> : null;
+        })}
+        {!base?.armor && <div>Вес {stats.weight ?? item.custom?.weight ?? base?.weight ?? 0} фнт.</div>}
+      </div>}
+      {(stats?.effect || effectDice) && <div className="item-effect">
+        <strong>Уникальный эффект</strong>
+        {stats?.effect && <p>{stats.effect}</p>}
+        {effectDice && <button disabled={!!magic?.attune && !item.attuned}
+          onClick={() => rollFree(effectDice, "Эффект · " + name)}>Бросить эффект · {formatDice(effectDice)}</button>}
+      </div>}
       {base?.weapon && (
         <div className="list" style={{ marginBottom: 10 }}>
           {base.weapon.twoHanded && (
             <label className="row li" style={{ margin: 0 }}>
               <input type="checkbox" disabled={table?.fighting} checked={!!item.twoHanded} onChange={(e) => setItem((i) => (i.twoHanded = e.target.checked))} />
-              Держать двумя руками ({base.weapon.twoHanded.replace("d", "к")}, универсальное)
+              Держать двумя руками ({base.weapon.twoHanded.replaceAll("d", "к")}, универсальное)
             </label>
           )}
           {base.weapon.props.includes("light") && (
@@ -229,6 +272,10 @@ function ItemInfo({ c, uid, onClose }: { c: Character; uid: string; onClose: () 
             : <textarea value={item.custom.desc ?? ""} onChange={(e) => setItem((i) => (i.custom!.desc = e.target.value))} />}
         </>
       )}
+      <label style={{ marginTop: 10 }}>Личная заметка
+        <textarea value={notes ?? ""} placeholder="Где нашли, кому обещали отдать…"
+          onChange={e => writeNotes(c.id, e.target.value, uid)} />
+      </label>
       {base?.contents && (
         <div>
           <div className="faint">Содержимое набора:</div>
@@ -253,6 +300,7 @@ function ItemInfo({ c, uid, onClose }: { c: Character; uid: string; onClose: () 
 }
 
 function AddItem({ c, onClose }: { c: Character; onClose: () => void }) {
+  const connected = !!useTable()?.project;
   const catalog = catalogFor(c);
   const update = useStore((s) => s.update);
   const [tab, setTab] = useState<"gear" | "magic" | "custom">("gear");
@@ -356,7 +404,8 @@ function AddItem({ c, onClose }: { c: Character; onClose: () => void }) {
           ))}
         </div>
       )}
-      {tab === "custom" && (
+      {tab === "custom" && !connected && <ItemEditor c={c} onClose={onClose} />}
+      {tab === "custom" && connected && (
         <div>
           <label>Название</label>
           <input value={custom.name} onChange={(e) => setCustom({ ...custom, name: e.target.value })} placeholder="Медальон бабушки" />
@@ -364,7 +413,7 @@ function AddItem({ c, onClose }: { c: Character; onClose: () => void }) {
           <textarea value={custom.desc} onChange={(e) => setCustom({ ...custom, desc: e.target.value })} />
           <label style={{ marginTop: 8 }}>Вес, фнт</label>
           <input inputMode="decimal" value={custom.weight} onChange={(e) => setCustom({ ...custom, weight: e.target.value })} />
-          <div className="faint" style={{ margin: "6px 0" }}>Своя вещь не меняет числа листа. Если у неё есть бонус, Мастер подскажет, как его учесть.</div>
+          <div className="faint" style={{ margin: "6px 0" }}>На столе доступны простые вещи. Свои характеристики можно задать в личном листе после отключения.</div>
           <button
             className="primary"
             style={{ width: "100%" }}
