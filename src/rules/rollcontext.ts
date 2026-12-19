@@ -1,3 +1,4 @@
+import { exhaustionDisadvantage } from "@garizs/dnd-core/character";
 import type { Character } from "./character";
 import type { Sheet } from "./derive";
 import type { Ability } from "./types";
@@ -19,8 +20,8 @@ export function unproficientArmor(sheet: Sheet) {
 /** Only unconditional disadvantages are inferred; target, visibility and distance stay manual. */
 export function automaticDisadvantages({ character: c, sheet, kind, ability, skillId }: RollContext): string[] {
   const reasons: string[] = [];
-  if (kind === "check" && c.exhaustion >= 1) reasons.push("Истощение 1+: помеха проверкам характеристик");
-  if ((kind === "attack" || kind === "save") && c.exhaustion >= 3) reasons.push("Истощение 3+: помеха атакам и спасброскам");
+  if (exhaustionDisadvantage(kind, c.exhaustion)) reasons.push(kind === "check"
+    ? "Истощение 1+: помеха проверкам характеристик" : "Истощение 3+: помеха атакам и спасброскам");
   if (kind !== "save" && c.conditions.includes("poisoned")) reasons.push("Отравление: помеха атакам и проверкам характеристик");
   if (ability === "str" || ability === "dex") {
     const armor = unproficientArmor(sheet);

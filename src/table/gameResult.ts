@@ -1,13 +1,14 @@
 import { z } from "zod";
 import { fitsFileJson } from "../state/fileJson";
-import { conditionById } from "../data/catalog";
+import { formatDice, formatMod, parseDice } from "../rules/dice";
+import { conditionById, damageTypeById } from "../data/catalog";
 import { catalogFor } from "../data/personal";
 import type { Character, InvItem } from "../rules/character";
-import { derive, inventoryName } from "../rules/derive";
+import { abilityShort, derive, inventoryName } from "../rules/derive";
 import { saveTransfer, useStore } from "../state/store";
 import { heroProfile } from "./profile";
 import { projectResources } from "./resources";
-import { applyPossessions, possessions, restoreNotes, sharedPossessions, withBaseItems } from "./possessions";
+import { applyPossessions, possessions, restoreNotes, sharedPossessions, withSharedItems } from "./possessions";
 
 // Mirrors the closed-session contract in dnd-vtt. No imported key is used to
 // look up a setter. Apply only known resource IDs and the fields below.
@@ -43,7 +44,7 @@ const result = values.extend({
 
 type Values = z.infer<typeof values>;
 export function baseline(c: Character): Values {
-  const p = heroProfile(withBaseItems(c));
+  const p = heroProfile(withSharedItems(c));
   return {
     hp: p.hp, deathSaves: p.deathSaves, inspiration: !!p.inspiration, exhaustion: c.exhaustion,
     slotsUsed: p.slots.used, pactUsed: p.pact?.used ?? 0,
@@ -58,7 +59,7 @@ export function baseline(c: Character): Values {
 // play. Caps, resource availability and item choices still come from the sheet.
 function project(c: Character, r: Values): Character {
   const mismatch = "Лимиты героя и итога расходятся. Сверьте класс, уровень и ресурсы с мастером.";
-  const equipped = structuredClone(withBaseItems(c));
+  const equipped = structuredClone(withSharedItems(c));
   applyPossessions(equipped, r);
   const p = heroProfile(equipped);
   const resources = new Map(r.resources.map(x => [x.id, x.used]));
@@ -103,9 +104,21 @@ const yes = (v: boolean) => v ? "Да" : "Нет";
 const currency = { gp: "Золотые", sp: "Серебряные", cp: "Медные", pp: "Платиновые", ep: "Электрумовые" };
 function itemText(item?: InvItem) {
   if (!item) return "Нет";
+  const s = item.stats;
+  const type = (id: string) => damageTypeById[id]?.name ?? id;
+  const mechanics = s && [
+    s.magical != null && (s.magical ? "магическое" : "немагическое"),
+    s.attackBonus != null && "атака " + formatMod(s.attackBonus),
+    s.damageBonus != null && "урон " + formatMod(s.damageBonus),
+    s.dice && formatDice(parseDice(s.dice)), s.twoHanded && "двумя руками " + formatDice(parseDice(s.twoHanded)),
+    s.damageType && type(s.damageType), s.ability && abilityShort(s.ability),
+    ...s.extraDamage?.map(p => "+" + formatDice(parseDice(p.dice)) + " " + type(p.type)) ?? [],
+    s.ac != null && "КД " + s.ac, s.acBonus != null && "КД " + formatMod(s.acBonus),
+    ...Object.entries(s.abilityBonuses ?? {}).map(([id, value]) => id.toUpperCase() + " " + formatMod(value)),
+  ].filter(Boolean).join(" · ");
   return [inventoryName(item) + " × " + item.qty, item.equipped && "надето", item.attuned && "настроено",
     item.offHand && "вторая рука", item.twoHanded && "двумя руками",
-    item.custom?.weight && item.custom.weight + " фнт", item.custom?.desc].filter(Boolean).join(" · ");
+    mechanics, item.custom?.weight && item.custom.weight + " фнт", item.custom?.desc].filter(Boolean).join(" · ");
 }
 
 // Three-way merge by authoritative field. Edits made at home survive unless
@@ -169,7 +182,7 @@ function differences(c: Character, base: Values, remote: Values): Change[] {
         return;
       }
       const old = x.inventory[index];
-      if (item) x.inventory[index] = restoreNotes(structuredClone(item), old);
+      if (item) x.inventory[index] = restoreNotes(structuredClone(item), old, !read(base)?.stats && !item.stats);
       else {
         if (old.notes) x.notes = [x.notes, inventoryName(old) + " — " + old.notes].filter(Boolean).join("\n");
         x.inventory.splice(index, 1);
@@ -215,7 +228,7 @@ export function previewResult(text: string, selectedId?: string) {
         if (!change.conflict || selection[index] === "table") change.apply(next);
       });
       next.updatedAt = Date.now();
-      heroProfile(withBaseItems(next));
+      heroProfile(withSharedItems(next));
       saveTransfer(next, { ...previous.data, applied: true }, true);
     },
   };

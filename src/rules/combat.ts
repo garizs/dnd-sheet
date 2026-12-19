@@ -1,14 +1,11 @@
+import { deathSave, incapacitates, loseHealth, savesAfterDamage, stable } from "@garizs/dnd-core/character";
+import { spellSlots, type SlotChoice } from "@garizs/dnd-core/spells";
+export { concentrationDC, type SlotChoice } from "@garizs/dnd-core/spells";
 import type { Character } from "./character";
 import type { Sheet } from "./derive";
 import { dice } from "./dice";
 
-// D&D Beyond Basic Rules (2014), Combat: Dropping to 0 Hit Points.
-export const isStable = (c: Character) => c.deathSaves.fail < 3 && (!!c.deathSaves.stable || c.deathSaves.ok >= 3);
-
-// PHB 2014 pp. 7, 203. Use the damage taken from one source before deducting temporary HP.
-export function concentrationDC(damage: number) {
-  return Math.max(10, Math.floor(damage / 2));
-}
+export const isStable = (c: Character) => stable(c.deathSaves);
 
 export function resolveConcentrationSave(c: Character, total: number, dc: number): boolean {
   if (total >= dc || !c.concentration) return false;
@@ -24,7 +21,7 @@ export function setRage(c: Character, active: boolean) {
 /** PHB Appendix A: these conditions include incapacitation, which ends concentration. */
 export function setCondition(c: Character, id: string, active: boolean) {
   c.conditions = active ? [...new Set([...c.conditions, id])] : c.conditions.filter((value) => value !== id);
-  if (active && ["incapacitated", "paralyzed", "petrified", "stunned", "unconscious"].includes(id)) c.concentration = null;
+  if (active && incapacitates(id)) c.concentration = null;
   if (active && id === "unconscious") setRage(c, false);
 }
 
@@ -50,49 +47,33 @@ export function stabilize(c: Character) {
 
 export function takeDamage(c: Character, amount: number, max: number, critical = false) {
   if (amount <= 0) return;
-  const before = Math.min(c.hp.current, max);
-  const absorbed = Math.min(c.hp.temp, amount);
-  c.hp.temp -= absorbed;
-  const remaining = amount - absorbed;
-  c.hp.current = Math.max(0, before - remaining);
-  if (before <= 0) {
-    // Temporary hit points absorb lost HP, but taking damage still breaks stability.
-    if (isStable(c)) c.deathSaves = { ok: 0, fail: 0 };
-    c.deathSaves.stable = false;
-    c.deathSaves.fail = amount >= max ? 3 : Math.min(3, c.deathSaves.fail + (critical ? 2 : 1));
-  } else if (c.hp.current === 0) {
-    c.deathSaves = { ok: 0, fail: remaining - before >= max ? 3 : 0 };
-  }
-  if (c.hp.current === 0) {
+  const before = { current: Math.min(c.hp.current, max), temp: c.hp.temp, max };
+  const hp = loseHealth(before, amount);
+  c.hp.current = hp.current;
+  c.hp.temp = hp.temp;
+  if (hp.current === 0) {
+    c.deathSaves = savesAfterDamage(before, c.deathSaves, amount, critical);
+    if (!before.current) c.deathSaves.stable = false;
     c.concentration = null;
     setRage(c, false);
   }
 }
 
 export function resolveDeathSave(c: Character, roll: number, total = roll) {
-  if (c.hp.current > 0 || c.deathSaves.fail >= 3 || isStable(c)) return;
-  if (roll === 20) {
-    c.hp.current = 1;
-    c.deathSaves = { ok: 0, fail: 0 };
-  } else if (roll === 1) c.deathSaves.fail = Math.min(3, c.deathSaves.fail + 2);
-  else if (total >= 10) {
-    c.deathSaves.ok += 1;
-    if (c.deathSaves.ok >= 3) stabilize(c);
-  } else c.deathSaves.fail = Math.min(3, c.deathSaves.fail + 1);
+  if (c.hp.current > 0) return;
+  const result = deathSave(c.deathSaves, roll, total);
+  if (!result) return;
+  c.hp.current = result.current;
+  c.deathSaves = result.saves ?? { ok: 0, fail: 0 };
 }
 
-export interface SlotChoice { source: "spell" | "pact"; level: number; left: number }
+export function slotChoices(c: Character, sheet: Sheet, minimum = 1) {
+  return spellSlots(sheet.slots, c.slotsUsed,
+    sheet.pact && { level: sheet.pact.level, max: sheet.pact.count, used: c.pactUsed }, minimum);
+}
 
 export function availableSlots(c: Character, sheet: Sheet, minimum = 1): SlotChoice[] {
-  const out: SlotChoice[] = [];
-  for (let level = minimum; level <= 9; level++) {
-    const left = (sheet.slots[level - 1] ?? 0) - (c.slotsUsed[level - 1] ?? 0);
-    if (left > 0) out.push({ source: "spell", level, left });
-  }
-  if (sheet.pact && sheet.pact.level >= minimum && sheet.pact.count > c.pactUsed) {
-    out.push({ source: "pact", level: sheet.pact.level, left: sheet.pact.count - c.pactUsed });
-  }
-  return out;
+  return slotChoices(c, sheet, minimum).filter(s => s.left > 0);
 }
 
 export function spendSlot(c: Character, sheet: Sheet, choice: SlotChoice): boolean {

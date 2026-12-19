@@ -64,7 +64,7 @@ async function device(initial: Character[] | string) {
 afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); });
 
 describe("the personal and game origins share only the selected hero", () => {
-  it("keeps notes and overrides private and restores them on the same item after a game", async () => {
+  it("shares item mechanics but keeps personal text private across a round trip", async () => {
     const c = mage();
     const stats = { name: "Секретное имя", dice: "3d6", magical: true, attackBonus: 1, effect: privateText, abilityBonuses: { con: 2 } };
     c.inventory[0] = { ...c.inventory[0], baseId: "dagger", custom: null, equipped: true, stats };
@@ -74,14 +74,49 @@ describe("the personal and game origins share only the selected hero", () => {
     const text = home.exportGameFile(home.first());
     const played = home.readGameFile(text).character;
     expect(JSON.stringify(JSON.parse(text))).not.toMatch(/Секретное имя|Личная вещь|Личный журнал|Запись только/);
-    expect(played.inventory[0].stats).toBeUndefined();
-    expect(derive(played).attacks[0].magical).toBe(false);
-    expect(derive(played).hpMax.value).toBe(derive(home.first()).hpMax.value - 3);
+    expect(played.inventory[0].stats).toEqual({ dice: "3d6", magical: true, attackBonus: 1, abilityBonuses: { con: 2 } });
+    expect(derive(played).attacks[0].magical).toBe(true);
+    expect(derive(played).hpMax.value).toBe(derive(home.first()).hpMax.value);
     const out = result(played);
     out.inventory[0].qty = 2;
     home.previewReturn(JSON.stringify(out)).apply();
     expect(home.first().inventory[0]).toMatchObject({ stats, notes: "Личная вещь", qty: 2 });
     expect(home.first().notes).toBe("Личный журнал");
+  });
+
+  it("retains the psychic dagger after a game and rejects a tampered profile", async () => {
+    const c = mage();
+    const extraDamage = [{ type: "psychic" as const, dice: "3d6" }];
+    c.inventory[0] = { ...c.inventory[0], baseId: "dagger", custom: null, equipped: true,
+      stats: { magical: true, extraDamage, effect: privateText, name: privateText } };
+    const home = await device([c]);
+    const text = home.exportGameFile(home.first());
+    const file = JSON.parse(text);
+    expect(file.profileVersion).toBe(3);
+    expect(file.profile.attacks[0]).toMatchObject({ magical: true, damageType: "piercing", extraDamage });
+    expect(JSON.stringify(file)).not.toContain(privateText);
+    const played = home.readGameFile(text).character;
+    expect(heroProfile(played).attacks[0]).toEqual(file.profile.attacks[0]);
+    expect(derive(played).attacks[0].extra).toEqual([{ dice: "3к6", type: "psychic" }]);
+    file.profile.attacks[0].extraDamage[0].dice = "8d6";
+    expect(() => home.readGameFile(JSON.stringify(file))).toThrow(/Расчёты/);
+    const out = result(played);
+    out.hp.current--;
+    home.previewReturn(JSON.stringify(out)).apply();
+    expect(home.first().inventory[0].stats).toMatchObject({ magical: true, extraDamage, effect: privateText });
+  });
+
+  it("clears a removed damage bonus on return without dropping the private description", async () => {
+    const c = mage();
+    c.inventory[0] = { ...c.inventory[0], baseId: "dagger", custom: null, equipped: true,
+      stats: { magical: true, damageBonus: 2, effect: privateText } };
+    const home = await device([c]);
+    const out = result(home.readGameFile(home.exportGameFile(home.first())).character);
+    delete out.inventory[0].stats!.damageBonus;
+    const preview = home.previewReturn(JSON.stringify(out));
+    expect(preview.changes.find(change => change.label === "Снаряжение")?.base).toContain("урон +2");
+    preview.apply();
+    expect(home.first().inventory[0].stats).toEqual({ magical: true, effect: privateText });
   });
 
   it.skipIf(!catalog.races["aasimar-mpmm"])("transfers only the chosen MPMM revelation and keeps the hero's size and stats", async () => {

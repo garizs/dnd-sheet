@@ -1,3 +1,5 @@
+import { abilityModifier as mod, proficiencyBonus as profByLevel, speedAfterExhaustion } from "@garizs/dnd-core/character";
+import { weaponModifiers, weaponDie, weaponAbilityDamage, type ExtraDamage } from "@garizs/dnd-core/items";
 import { availableAt, grantedChoices, pickedGrants, subclassSpells, wizardSpellFeature } from "./featureOptions";
 import { backgroundOf, customOf } from "./background";
 import { AASIMAR, REVELATION, WINGS, aasimarBonuses, revelationChoice } from "./aasimar";
@@ -28,8 +30,7 @@ export function calc(parts: Part[]): Calc {
   return { value: kept.reduce((s, p) => s + p.value, 0), parts: kept };
 }
 
-export const mod = (score: number) => Math.floor((score - 10) / 2);
-export const profByLevel = (level: number) => Math.ceil(Math.max(1, level) / 4) + 1;
+export { mod, profByLevel };
 
 const SHORT: Record<Ability, string> = { str: "СИЛ", dex: "ЛОВ", con: "ТЕЛ", int: "ИНТ", wis: "МДР", cha: "ХАР" };
 export const abilityShort = (a: Ability) => SHORT[a];
@@ -78,6 +79,8 @@ export interface AttackInfo {
   damage: DiceExpr;
   damageParts: string[];
   damageType: string | null;
+  /** Guaranteed item damage only. Conditional features remain in extra for manual choices. */
+  extraDamage?: readonly ExtraDamage[];
   extra: { dice: string; type: string; when?: string }[];
   range: string;
   reach?: number;
@@ -643,9 +646,10 @@ function deriveSheet(c: Character, cat: Catalog, legacyRace: boolean): Sheet {
   }
   if (armorSlows) speedParts.push({ label: "Тяжёлый доспех без нужной СИЛ", value: -10 });
   const walkBeforeExhaustion = speedParts.reduce((s, p) => s + p.value, 0);
-  if (c.exhaustion >= 5) speedParts.push({ label: "Истощение 5", value: -walkBeforeExhaustion });
-  // halving rounds down (PHB): 45 ft -> 22 ft, so subtract the larger half
-  else if (c.exhaustion >= 2) speedParts.push({ label: "Истощение 2+: скорость вдвое меньше", value: -Math.ceil(walkBeforeExhaustion / 2) });
+  const walking = speedAfterExhaustion(walkBeforeExhaustion, c.exhaustion);
+  if (c.exhaustion >= 2) speedParts.push({
+    label: c.exhaustion >= 5 ? "Истощение 5" : "Истощение 2+: скорость вдвое меньше", value: walking - walkBeforeExhaustion,
+  });
   const speed = calc(speedParts);
   if (hasTrait(WINGS) && c.turn?.revelation?.form === WINGS) {
     otherSpeeds.fly = Math.max(otherSpeeds.fly ?? 0, speed.value);
@@ -996,14 +1000,12 @@ function deriveSheet(c: Character, cat: Catalog, legacyRace: boolean): Sheet {
     const magicBonus = (eff?.mods ?? []).filter((m) => m.k === "weapon").reduce((s, m) => s + (m as { v: number }).v, 0);
     const stats = x.item.stats;
     const active = !x.magic?.attune || x.item.attuned;
-    const attackBonus = active ? stats?.attackBonus ?? magicBonus : 0;
-    const damageBonus = active ? stats?.damageBonus ?? magicBonus : 0;
-    const magical = active && (stats?.magical ?? !!magicOn);
+    const { attackBonus, damageBonus, magical, extraDamage } = weaponModifiers(stats, active, !!magicOn, magicBonus);
     const extra: AttackInfo["extra"] = [];
     for (const m of eff?.mods ?? []) {
       if (m.k === "weaponExtra") extra.push({ dice: m.dice.replace("d", "к"), type: m.type, when: m.when });
     }
-    if (active) for (const part of stats?.extraDamage ?? []) {
+    for (const part of extraDamage) {
       extra.push({ dice: formatDice(parseDice(part.dice)), type: part.type });
     }
     const finesse = wd.props.includes("finesse") || x.magic?.id === "sun-blade";
@@ -1025,16 +1027,12 @@ function deriveSheet(c: Character, cat: Catalog, legacyRace: boolean): Sheet {
     ]);
     // versatile in two hands — impossible while a shield is on the arm
     const twoHands = Boolean(x.item.twoHanded && wd.twoHanded && !wornShield);
-    let die = (twoHands && wd.twoHanded) || wd.dice || "1";
-    if (monkOk && martialDie && !(twoHands ? stats?.twoHanded : stats?.dice)) {
-      const cur = parseDice(die);
-      const curMax = cur.dice[0]?.d ?? 1;
-      if (martialDie > curMax) die = `1d${martialDie}`;
-    }
+    const die = weaponDie((twoHands && wd.twoHanded) || wd.dice || "1",
+      monkOk ? martialDie : null, !!(twoHands ? stats?.twoHanded : stats?.dice));
     const dmgParts: string[] = [`${formatDice(parseDice(die))} (${w.name})`];
     let dmg = parseDice(die);
     const offHand = Boolean(x.item.offHand);
-    const abilityDmg = offHand && !twf ? Math.min(0, mods[ability]) : mods[ability];
+    const abilityDmg = weaponAbilityDamage(mods[ability], offHand, twf);
     if (abilityDmg) {
       dmg = add(dmg, flat(abilityDmg));
       dmgParts.push(`${abilityDmg > 0 ? "+" : "−"}${Math.abs(abilityDmg)} (${SHORT[ability]})`);
@@ -1089,6 +1087,7 @@ function deriveSheet(c: Character, cat: Catalog, legacyRace: boolean): Sheet {
       damageParts: dmgParts,
       damageType: stats?.damageType ?? (x.magic?.id === "sun-blade" ? "radiant" : wd.type),
       extra,
+      ...(extraDamage.length && { extraDamage }),
       range,
       reach,
       ranged,

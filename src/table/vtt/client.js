@@ -6,7 +6,12 @@ import { TableProvider, installTableActs } from "@sheet/table/bridge";
 import { heroProfile as heroProfile$1 } from "@sheet/table/profile";
 import { campaignHero, gameSave, installCampaignHero, installGameFile } from "@sheet/table/transfer";
 import { projectResources } from "@sheet/table/resources";
+import { extraDamage, itemMechanics } from "@garizs/dnd-core/schema";
+import { incapacitated, speedAfterExhaustion } from "@garizs/dnd-core/character";
 import { z } from "zod";
+import { formulaLimit, formulaLimit as formulaLimit$1, parseFormula, parseFormula as parseFormula$1 } from "@garizs/dnd-core/dice";
+import "@garizs/dnd-core/actions";
+import "@garizs/dnd-core/spells";
 import { ArrowLeft, Axe, Bell, BookOpen, BowArrow, Box, BrickWall, Brush, Check, ChevronDown, ChevronRight, Circle, CircleSlash2, Columns2, Cone, Cylinder, DoorClosed, Download, Eraser, Eye, EyeOff, Flame, Footprints, Hand, Hourglass, Leaf, List, LocateFixed, LockKeyhole, LogOut, MapPin, MapPinPlus, Maximize, Minimize, Mountain, MousePointer2, Move, MoveHorizontal, Music, Package, Pencil, RotateCw, Ruler, ScanLine, Send, Shapes, Shield, StickyNote, Sun, Swords, TriangleAlert, Undo2, VenetianMask, Waypoints, Wifi, WifiOff, Wrench, X } from "lucide-react";
 import jsQR from "jsqr";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
@@ -29,63 +34,18 @@ function translator(catalog) {
 	};
 }
 var msg = translator({});
+// packages/shared/src/table/dice.ts
 var physicalLimit = 9999;
-var maxDice = 50;
-var maxSides = 1e3;
-var maxModifier = 9999;
 var mode$2 = z.enum([
 	"normal",
 	"advantage",
 	"disadvantage"
 ]);
-function parseFormula(input, mode = "normal") {
-	if (input.length > 64) return;
-	const text = input.trim().toLowerCase().replaceAll("к", "d").replaceAll("−", "-");
-	const term = /([+-]?) *(?:(\d*)d(\d+)|(\d+)) */y;
-	const terms = [];
-	let dice = 0;
-	let d20s = 0;
-	let formula = "";
-	while (term.lastIndex < text.length) {
-		const match = term.exec(text);
-		if (!match || terms.length && !match[1]) return;
-		const sign = match[1] === "-" ? -1 : 1;
-		formula += sign < 0 ? "-" : terms.length ? "+" : "";
-		if (match[3]) {
-			const count = Number(match[2] || 1);
-			const sides = Number(match[3]);
-			dice += count;
-			if (!count || dice > maxDice || sides < 2 || sides > maxSides) return;
-			if (sides === 20) d20s += count;
-			terms.push({
-				sign,
-				count,
-				sides
-			});
-			formula += count + "d" + sides;
-		} else {
-			const count = Number(match[4]);
-			if (count > maxModifier) return;
-			terms.push({
-				sign,
-				count
-			});
-			formula += count;
-		}
-	}
-	const singleD20 = d20s === 1 && terms.some((t) => t.sides === 20 && t.sign === 1);
-	if (!dice || mode !== "normal" && !singleD20) return;
-	return {
-		formula,
-		terms,
-		singleD20
-	};
-}
 var digital = z.strictObject({
 	kind: z.literal("digital"),
-	formula: z.string().max(64),
+	formula: z.string().max(formulaLimit$1),
 	mode: mode$2
-}).refine((roll) => !!parseFormula(roll.formula, roll.mode));
+}).refine((roll) => !!parseFormula$1(roll.formula, roll.mode));
 var physical = z.strictObject({
 	kind: z.literal("physical"),
 	total: z.int().min(-9999).max(physicalLimit)
@@ -234,9 +194,6 @@ var movementConditions = z.strictObject({
 	exhaustion: z.int().min(0).max(6).optional(),
 	dragging: figure.shape.size.optional()
 });
-function incapacitated(effects) {
-	return !!(effects?.paralyzed || effects?.petrified || effects?.stunned || effects?.unconscious);
-}
 var count = z.int().nonnegative();
 var cost$1 = count.optional();
 var breakdown = z.strictObject({
@@ -272,10 +229,9 @@ function movementRate(token, mode = modeOf(token)) {
 function effectiveSpeed(token, mode = modeOf(token)) {
 	const { speed = 0, conditions: c } = token.movement ?? {};
 	const exhaustion = c?.exhaustion ?? 0;
-	if (c?.grappled || c?.restrained || c?.paralyzed || c?.stunned || c?.unconscious || c?.petrified || exhaustion >= 5) return 0;
+	if (c?.grappled || c?.restrained || c?.paralyzed || c?.stunned || c?.unconscious || c?.petrified) return 0;
 	const fallback = mode === "fly" || mode === "burrow" ? 0 : speed;
-	let result = mode === "walk" ? speed : speedsOf(token)[mode] || fallback;
-	if (exhaustion >= 2) result = Math.floor(result / 2);
+	let result = speedAfterExhaustion(mode === "walk" ? speed : speedsOf(token)[mode] || fallback, exhaustion);
 	if (c?.dragging && sizeRank(token) - figure.shape.size.options.indexOf(c.dragging) < 2) result = Math.floor(result / 2);
 	return result;
 }
@@ -415,7 +371,8 @@ var attack = z.strictObject({
 	}).refine((r) => r.long == null || r.long >= r.normal).optional(),
 	damageType: id$1.optional(),
 	magical: z.boolean().optional(),
-	damage: z.string().max(64).regex(/^[0-9кКdD +−-]+$/).refine((value) => /^[-−]?\d{1,4}$/.test(value) || !!parseFormula(value))
+	extraDamage: extraDamage.optional(),
+	damage: z.string().max(formulaLimit).regex(/^[0-9кКdD +−-]+$/).refine((value) => /^[-−]?\d{1,4}$/.test(value) || !!parseFormula(value))
 });
 var ability = z.strictObject({
 	id: id$1,
@@ -467,6 +424,7 @@ var inventory = list$1(z.strictObject({
 		desc: z.string().max(2048).optional(),
 		weight: z.number().min(0).max(1e6).optional()
 	}).nullable(),
+	stats: itemMechanics.optional(),
 	qty: z.int().positive().max(1e6),
 	equipped: z.boolean(),
 	attuned: z.boolean(),
@@ -525,7 +483,7 @@ var profile = z.strictObject({
 }).refine(completePossessions).refine((p) => {
 	if (p.travel) {
 		const level = p.travel.conditions?.exhaustion ?? 0;
-		if ((level >= 5 ? 0 : level >= 2 ? Math.floor(p.travel.walk / 2) : p.travel.walk) !== p.speed) return false;
+		if (speedAfterExhaustion(p.travel.walk, level) !== p.speed) return false;
 	}
 	const resources = new Set(p.resources.map((r) => r.id));
 	if (p.abilities.some(({ cost }) => cost && "res" in cost && !resources.has(cost.res))) return false;
@@ -6865,7 +6823,7 @@ function PhoneInitiative({ view, images, send, disabled }) {
 }
 // packages/web/src/table/PlayerSignals.tsx
 var storage = "dnd.player.signals.v1";
-var names$1 = {
+var names$2 = {
 	alerts: msg("Показывать ход и очередь"),
 	tone: msg("Звук в начале хода"),
 	wake: msg("Не гасить экран")
@@ -7154,7 +7112,7 @@ function SignalSettings() {
 				checked: options[name],
 				disabled: name === "wake" && !navigator.wakeLock,
 				onChange: () => toggle(name)
-			}), name === "alerts" && typeof navigator.vibrate === "function" ? msg("Ход, очередь и вибрация") : names$1[name]] }, name)),
+			}), name === "alerts" && typeof navigator.vibrate === "function" ? msg("Ход, очередь и вибрация") : names$2[name]] }, name)),
 			options.wake && /* @__PURE__ */ jsx("small", { children: held ? msg("Экран включён, пока открыта игра.") : msg("Браузер не удерживает экран. Он может погаснуть.") })
 		]
 	});
@@ -7614,7 +7572,7 @@ function EnemyList({ view, images }) {
 }
 msg("Прыжки"), msg("ходьба прыжок длина высота пропасть"), msg("Был ли разбег? Сверьте дальность или высоту прыжка с Силой и остатком движения. Проверьте место приземления."), msg("PHB 2014, с. 182"), msg("Полёт и высота"), msg("высоте летит воздух"), msg("Уточните высоту в начале и конце пути. Достаёт ли противник до летящего существа, когда тот проходит над ним?"), msg("PHB 2014, с. 191, 195"), msg("Падение"), msg("полёт высота падает зависание"), msg("Если существо сбили с ног или лишили движения в воздухе, проверьте зависание и поддержку магией. Уточните высоту падения и последствия приземления."), msg("PHB 2014, с. 183, 191"), msg("Плавание и течение"), msg("вода под водой нырнуть"), msg("Нужна ли проверка Атлетики из-за волн или течения? При погружении уточните, кто может дышать под водой."), msg("PHB 2014, с. 182–183"), msg("Лазание по стене"), msg("лазанье высота подъём спуск"), msg("Есть ли опоры, скользит ли поверхность? Решите, нужна ли проверка Атлетики, и отметьте высоту, на которой существо остановилось."), msg("PHB 2014, с. 182"), msg("Копание сквозь камень"), msg("рытьё туннель тоннель земля"), msg("Из чего состоит преграда? Для прохода сквозь сплошную скалу найдите в описании существа особое свойство, которое это позволяет."), msg("SRD 5.1, с. 256"), msg("Верховая езда"), msg("верхом лошадь всадник скакун"), msg("Кто управляет скакуном? Сверьте инициативу и доступные действия скакуна. Учтите движение всадника на посадку или спешивание."), msg("PHB 2014, с. 198"), msg("Протискивание"), msg("узкий проход размер теснота"), msg("Сравните размер существа и ширину прохода. Если оно протискивается, учтите лишний расход движения, помехи и преимущество атакующих."), msg("PHB 2014, с. 192"), msg("Телепортация"), msg("перенос перемещение атаки по возможности"), msg("Сверьте дальность, видимость и свободное место с описанием эффекта. Для смены позиции без прохождения промежуточных клеток есть «Перенести без затрат»."), msg("PHB 2014, с. 195"), msg("Толчки и вынужденное перемещение"), msg("толчок отталкивание принудительное атаки по возможности"), msg("Уточните исход толчка. Цель сбита с ног или сдвинута? Для атак по возможности важно, тратила ли цель своё движение, действие или реакцию."), msg("PHB 2014, с. 195–196"), msg("Захваты"), msg("схвачен тащит перетаскивание вырваться"), msg("Проверьте досягаемость, размеры и исход состязания. При переносе пленника отметьте «Схвачен» у цели и «Тащит существо» у того, кто её держит."), msg("PHB 2014, с. 195, 290"), msg("Укрытие наполовину и на три четверти"), msg("половинное преграда защита"), msg("Посмотрите от источника эффекта к цели. Какая её часть закрыта? При нескольких преградах выберите самое сильное укрытие и учтите его в КД и спасбросках Ловкости."), msg("PHB 2014, с. 196 · DMG 2014, с. 251"), msg("Полное укрытие"), msg("область заклинание стена"), msg("Преграда целиком закрывает цель? Проверьте, может ли область эффекта обойти препятствие, даже если нельзя выбрать цель напрямую."), msg("PHB 2014, с. 196, 204"), msg("Скрытность и освещение"), msg("спрятаться свет тьма тёмное зрение шум восприятие"), msg("Кто может видеть или слышать существо? Учтите свет, особые чувства и шум при проверке Восприятия. Туман карты сам этого не определяет."), msg("PHB 2014, с. 177, 183"), msg("Внезапность"), msg("засада скрытность застигнут врасплох"), msg("Кто заметил угрозу до начала боя? Сопоставьте Скрытность с пассивным Восприятием каждого противника. Проверьте, когда снова доступны реакции."), msg("PHB 2014, с. 189"), msg("Легендарные действия"), msg("монстр чужой ход"), msg("В конце чужого хода проверьте доступные варианты и оставшийся запас. В начале хода существа сверьте восстановление с его описанием."), msg("MM 2014, с. 11"), msg("Действия логова"), msg("логово монстр инициатива"), msg("Встреча проходит в логове? Сверьте момент срабатывания, допустимые эффекты и ограничения на повторы с описанием существа."), msg("MM 2014, с. 11"), msg("Гексы и редакция 2024"), msg("шестиугольники сетка"), msg("Стол проверяет путь по квадратам в редакции 2014 года. При игре на гексах согласуйте способ измерения и проверьте дистанцию вручную."), msg("Настройки стола");
 // packages/web/src/table/SpeedControls.tsx
-var names = {
+var names$1 = {
 	walk: msg("Ходьба"),
 	fly: msg("Полёт"),
 	swim: msg("Плавание"),
@@ -7628,7 +7586,7 @@ function MovementModeSelect({ actor, view, send, disabled }) {
 	const free = !view.initiative;
 	const locked = disabled || actor.defeated || view.paused || !!view.pendingMove || !free && view.turn !== actor.id;
 	const rate = (mode) => free ? 1 : movementRate(actor, mode);
-	const label = (mode) => names[mode] + (rate(mode) > 1 ? " ×" + rate(mode) : "");
+	const label = (mode) => names$1[mode] + (rate(mode) > 1 ? " ×" + rate(mode) : "");
 	return /* @__PURE__ */ jsxs("div", {
 		className: "movement-mode",
 		children: [/* @__PURE__ */ jsxs("span", {
@@ -7680,7 +7638,7 @@ function MovementNotes({ actor, view }) {
 		const rate = movementRate(actor);
 		if (rate > 1) notes.push(msg("Расход ") + rate + msg(" фт за фут"));
 		const spent = spentByMode(actor);
-		if (movementMode.options.some((mode) => mode !== modeOf(actor) && spent[mode])) notes.push(msg("За ход · ") + movementMode.options.filter((mode) => spent[mode]).map((mode) => names[mode].toLowerCase() + " " + spent[mode] + msg(" фт")).join(", "));
+		if (movementMode.options.some((mode) => mode !== modeOf(actor) && spent[mode])) notes.push(msg("За ход · ") + movementMode.options.filter((mode) => spent[mode]).map((mode) => names$1[mode].toLowerCase() + " " + spent[mode] + msg(" фт")).join(", "));
 	}
 	return notes.length > 0 && /* @__PURE__ */ jsx("small", {
 		className: "movement-notes",
@@ -9106,6 +9064,23 @@ function sheetRange(value) {
 	const feet = Number(match[1]) * (/^мил/.test(match[2]) ? 5280 : 1);
 	return feet > 0 && feet <= 1e7 ? feet : "special";
 }
+// packages/web/src/table/damage-type.ts
+var names = /* @__PURE__ */ new Map([
+	["acid", msg("Кислота")],
+	["bludgeoning", msg("Дробящий")],
+	["cold", msg("Холод")],
+	["fire", msg("Огонь")],
+	["force", msg("Силовое поле")],
+	["lightning", msg("Электричество")],
+	["necrotic", msg("Некротический")],
+	["piercing", msg("Колющий")],
+	["poison", msg("Яд")],
+	["psychic", msg("Психический")],
+	["radiant", msg("Излучение")],
+	["slashing", msg("Рубящий")],
+	["thunder", msg("Звук")]
+]);
+var damageName = (type) => names.get(type) ?? type;
 // packages/web/sheet/ability-target.ts
 function wireRequest(request) {
 	return request.kind === "abilities" ? {
@@ -9328,7 +9303,8 @@ function AttackDialog({ attack, offer, actor, view, images, disabled, close, sub
 	const unavailable = manual || disabled || !target || target.id === actor.id || dist?.distant || range == null || blocked;
 	const warning = manual ? msg("Для этого оружия выберите «Вручную». Последствия определит мастер.") : !target ? value.targets.length ? msg("Цель больше не видна.") : msg("Коснитесь цели на карте.") : target.id === actor.id ? msg("Выберите другое существо.") : blocked ? msg("Между вами и целью преграда.") : range == null ? msg("Дальность определит мастер.") : dist?.distant ? msg("Вне дальности оружия.") : long ? msg("Дальняя дистанция даёт помеху.") : null;
 	const bonus = attack.toHit.value;
-	const price = (offer?.price ?? msg("Атака")) + " · " + (bonus >= 0 ? "+" : "") + bonus + msg(" к попаданию") + (manual ? "" : " · " + formatDice(attack.damage) + msg(" урона"));
+	const damage = attack.extraDamage?.length && attack.damageType ? msg("Урон") + " · " + [formatDice(attack.damage) + " (" + damageName(attack.damageType).toLowerCase() + ")", ...attack.extraDamage.map((p) => formatDice(parseDice(p.dice)) + " (" + damageName(p.type).toLowerCase() + ")")].join(" + ") : formatDice(attack.damage) + msg(" урона");
+	const price = (offer?.price ?? msg("Атака")) + " · " + (bonus >= 0 ? "+" : "") + bonus + msg(" к попаданию") + (manual ? "" : " · " + damage);
 	return /* @__PURE__ */ jsxs(AimDialog, {
 		title: attack.name,
 		cost: price,

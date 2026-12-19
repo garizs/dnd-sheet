@@ -4,7 +4,7 @@
 import { useStore, type RollPart, type RollResult } from "../state/store";
 import { damageTypeById } from "../data/catalog";
 import type { Calc } from "../rules/derive";
-import { add, formatDice, rollD20, rollExpr, type D20Roll, type DiceExpr, type ExprRoll } from "../rules/dice";
+import { criticalDice, formatDice, rollD20, rollExpr, type D20Roll, type DiceExpr, type ExprRoll } from "../rules/dice";
 import { contextualRollMode, type RollContext } from "../rules/rollcontext";
 import { requestTableRoll } from "../table/rolls";
 
@@ -77,12 +77,11 @@ export function rollDamage(label: string, expr: DiceExpr, opts: {
 } = {}) {
   // Brutal Critical adds its dice after the ordinary critical doubling, never doubles itself.
   const customCritical = opts.crit && opts.criticalExtra;
-  const critical = (e: DiceExpr) => opts.crit ? { dice: e.dice.map(t => ({ ...t, n: t.n * 2 })), flat: e.flat } : e;
-  const base = customCritical ? add(critical(expr), customCritical) : critical(expr);
+  const base = criticalDice(expr, opts.crit, opts.criticalExtra);
   // Keep equal dice in different damage groups separate, e.g. a monk's d6 and 3d6 psychic.
   const groups = [
     { label: damageTypeById[opts.damageType ?? ""]?.name ?? "Оружие", expr: base },
-    ...(opts.extraDamage ?? []).map(g => ({ label: g.label, expr: critical(g.expr) })),
+    ...(opts.extraDamage ?? []).map(g => ({ label: g.label, expr: criticalDice(g.expr, opts.crit) })),
   ];
   const mixed = groups.length > 1;
   const rolledExpr = mixed ? {

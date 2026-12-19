@@ -11,7 +11,7 @@ import { saveTransfer, useStore } from "../state/store";
 import { catalogWarnings } from "./catalogWarnings";
 import { baseline, departure, previewResult, transferId } from "./gameResult";
 import { heroProfile } from "./profile";
-import { possessions, sharedPossessions, withBaseItems } from "./possessions";
+import { possessions, sharedPossessions, withSharedItems } from "./possessions";
 import { heroSupplement } from "./heroSupplement";
 import { projectResources, type ConfirmedResources } from "./resources";
 
@@ -55,7 +55,7 @@ const playable = z.object({
 
 const portableFields = {
   version: z.literal(1), exportedAt: z.int().nonnegative(), character: playable,
-  profile: z.unknown(), profileVersion: z.literal(2).optional(),
+  profile: z.unknown(), profileVersion: z.literal([2, 3]).optional(),
 };
 const game = z.strictObject({ ...portableFields, kind: z.literal("dnd-game"), transferId });
 const created = z.strictObject({ ...portableFields, kind: z.literal("dnd-created") });
@@ -155,7 +155,7 @@ export function installGameFile(file: GameFile): Character {
 }
 
 function portable(c: Character) {
-  c = withBaseItems(c);
+  c = withSharedItems(c);
   const profile = heroProfile(c, undefined, true);
   const sheet = derive(c);
   const stale = new Set(staleChoices(c, sheet).map(row => row.key));
@@ -176,7 +176,9 @@ function portable(c: Character) {
     used: Object.fromEntries(profile.resources.map(r => [r.id, r.used])),
   });
   if (!fields.success) throw new Error("Проверьте характеристики героя, снаряжение и портрет перед экспортом.");
-  return { character: fields.data, profile, profileVersion: 2 };
+  // Older clients must reject new mechanics instead of silently stripping them.
+  const profileVersion = fields.data.inventory.some(item => item.stats) ? 3 : 2;
+  return { character: fields.data, profile, profileVersion };
 }
 
 /** The server already stores the portrait and authoritative possessions.

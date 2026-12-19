@@ -1,9 +1,10 @@
+import { abilities, type Ability } from "@garizs/dnd-core/character";
 // Types of the generated catalog (src/data/gen/*.json, built by tools/build-data.mjs)
 
 import type { Effect } from "./effects";
 
-export type Ability = "str" | "dex" | "con" | "int" | "wis" | "cha";
-export const ABILITIES: Ability[] = ["str", "dex", "con", "int", "wis", "cha"];
+export type { Ability } from "@garizs/dnd-core/character";
+export const ABILITIES: Ability[] = [...abilities];
 
 /** `tr: false` = no Russian translation yet, text is the English SRD original */
 interface Translated {

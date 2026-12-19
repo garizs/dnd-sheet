@@ -1,3 +1,4 @@
+import { nextAttack } from "@garizs/dnd-core/actions";
 // The current turn: what the action, bonus action and reaction went to, how many attacks of the
 // Attack action are made, bonus attacks granted by abilities (Flurry of Blows: 2) and "once per turn"
 // uses (Sneak Attack). A spent slot blocks abilities and spells of that economy (economyBlocked);
@@ -95,12 +96,13 @@ export function spentLabel(s: string): string {
 export function attackStep(t: Turn, perAction: number, kind: "unarmed" | "weapon" = "unarmed"): { from: "action" | "pool" | "none"; n: number; of: number; hint: string | null } {
   if (t.outsideTurn) return { from: "none", n: 0, of: perAction, hint: "чужой ход — атака не тратит действие вашего хода" };
   const inAttack = t.action === ATTACK_ACTION || t.action?.endsWith(`, ${ATTACK_ACTION}`);
-  if (inAttack && (t.attacks ?? 0) < perAction) {
-    t.attacks = (t.attacks ?? 0) + 1;
+  const step = nextAttack({ attacking: !!inAttack, attacks: t.attacks, pool: t.pool }, perAction, kind);
+  if (step.from === "continue") {
+    t.attacks = step.attacks;
     return { from: "action", n: t.attacks, of: perAction, hint: null };
   }
-  if (t.pool && t.pool.left > 0 && (!t.pool.kind || t.pool.kind === kind)) {
-    t.pool.left -= 1;
+  if (step.from === "pool" && t.pool) {
+    t.pool.left = step.left;
     const label = t.pool.label;
     if (t.pool.left === 0) t.pool = null;
     return { from: "pool", n: 0, of: 0, hint: label };

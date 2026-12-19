@@ -1,3 +1,4 @@
+import type { ExtraDamage } from "@garizs/dnd-core/items";
 import { actsFor, catalogFor } from "../data/personal";
 import { raceSize as selectedSize } from "../rules/aasimar";
 import { actCards, spellEconomy, type ActCard, type Economy } from "../rules/acts";
@@ -42,7 +43,7 @@ export interface HeroProfile extends Partial<Possessions> {
   skills: Record<string, number>;
   attacksPerAction: number;
   attacks: {
-    id: string; toHit: number; damage: string; critFrom: number; offHand: boolean;
+    id: string; toHit: number; damage: string; extraDamage?: ExtraDamage[]; critFrom: number; offHand: boolean;
     reach?: number; range?: { normal: number; long?: number }; damageType?: string; magical?: boolean;
   }[];
   abilities: {
@@ -263,6 +264,7 @@ export function heroProfile(source: Character, derived?: Sheet, shareItems = !!s
       id: key(a.uid),
       toHit: bonus(a.toHit.value),
       damage: formatDice(a.damage),
+      ...(a.extraDamage?.length && { extraDamage: a.extraDamage.map(({ dice, type }) => ({ dice, type })) }),
       critFrom: a.critFrom,
       offHand: offHand.has(a.uid),
       ...(a.reach ? { reach: a.reach } : {}),

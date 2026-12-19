@@ -1,3 +1,5 @@
+import { bonusSpellConflict } from "@garizs/dnd-core/spells";
+import { slotChoices } from "./combat";
 import { wizardSpellFeature } from "./featureOptions";
 import type { Character } from "./character";
 import type { Sheet } from "./derive";
@@ -34,10 +36,10 @@ export function spellSlotSources(spell: Spell, c: Character, sheet: Sheet, class
     const id = "signature-spell:" + spell.id;
     out.push({ id, kind: feature, level: 3, left: Math.max(0, 1 - (c.used[id] ?? 0)) });
   }
-  sheet.slots.forEach((count, i) => {
-    if (count > 0 && i + 1 >= spell.level) out.push({ id: `spellcasting:${i + 1}`, kind: "spellcasting", level: i + 1, left: Math.max(0, count - (c.slotsUsed[i] ?? 0)) });
-  });
-  if (sheet.pact && sheet.pact.level >= spell.level) out.push({ id: "pact", kind: "pact", level: sheet.pact.level, left: Math.max(0, sheet.pact.count - c.pactUsed) });
+  for (const { source, level, left } of slotChoices(c, sheet, spell.level)) {
+    if (source === "pact") out.push({ id: "pact", kind: "pact", level, left });
+    else out.push({ id: `spellcasting:${level}`, kind: "spellcasting", level, left });
+  }
   return out.sort((a, b) => a.level - b.level);
 }
 
@@ -54,12 +56,10 @@ export function canRitualCast(l: SpellAccess): boolean {
  * Two action spells with Action Surge are legal; reactions on another turn are unaffected. */
 export function bonusSpellBlocked(t: Turn, economy: Economy, level: number): string | null {
   if (t.outsideTurn) return economy === "bonus" ? "Бонусное действие доступно только в свой ход." : null;
-  const spells = t.spells ?? [];
-  if (economy === "bonus" && spells.some((s) => s.economy !== "action" || s.level !== 0))
-    return "В этом ходу уже было заклинание, отличное от заговора за 1 действие.";
-  if (spells.some((s) => s.economy === "bonus") && !(economy === "action" && level === 0))
-    return "После заклинания бонусным действием в этом ходу доступен только заговор за 1 действие.";
-  return null;
+  if (!bonusSpellConflict(t.spells ?? [], { economy, level })) return null;
+  return economy === "bonus"
+    ? "В этом ходу уже было заклинание, отличное от заговора за 1 действие."
+    : "После заклинания бонусным действием в этом ходу доступен только заговор за 1 действие.";
 }
 
 export function spellCastingBlocked(c: Character, sheet: Sheet, l: SpellAccess, ritual = false): string | null {

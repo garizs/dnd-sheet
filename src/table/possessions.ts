@@ -1,3 +1,4 @@
+import { itemMechanics } from "@garizs/dnd-core/schema";
 import { z } from "zod";
 import { catalog } from "../data/catalog";
 import type { Character, InvItem } from "../rules/character";
@@ -14,6 +15,7 @@ const item = z.object({
     desc: z.string().max(2048).optional(),
     weight: z.number().min(0).max(1_000_000).optional(),
   }).nullable(),
+  stats: itemMechanics.optional(),
   qty: z.int().min(1).max(1_000_000), equipped: z.boolean(), attuned: z.boolean(),
   twoHanded: z.boolean().optional(), offHand: z.boolean().optional(),
 }).refine(i => !!i.custom !== !!(i.baseId || i.magicId));
@@ -24,22 +26,35 @@ export const possessions = z.object({
 });
 export type Possessions = z.infer<typeof possessions>;
 
+const publicStats = itemMechanics.strip();
+
 export function sharedPossessions(c: Character): Possessions {
-  const result = possessions.safeParse({ inventory: c.inventory, money: c.money, xp: c.xp ?? 0 });
+  const inventory = c.inventory.map(({ stats, ...item }) => {
+    if (!stats) return item;
+    const fields = publicStats.parse(stats);
+    return Object.keys(fields).length ? { ...item, stats: fields } : item;
+  });
+  const result = possessions.safeParse({ inventory, money: c.money, xp: c.xp ?? 0 });
   if (!result.success) throw new Error("Проверьте снаряжение, количество монет и опыт героя перед переносом.");
   return result.data;
 }
 
-/** Game files, their profiles and return receipts must use the same base items. */
-export function withBaseItems(c: Character): Character {
+/** Game files, their profiles and return receipts must use the same mechanics. */
+export function withSharedItems(c: Character): Character {
   return c.inventory.some(i => i.stats) ? { ...c, inventory: sharedPossessions(c).inventory } : c;
 }
 
-export function restoreNotes(item: InvItem, local?: InvItem): InvItem {
+export function restoreNotes(item: InvItem, local?: InvItem, legacy = false): InvItem {
   if (!local) return item;
   const sameBase = item.baseId === local.baseId && item.magicId === local.magicId;
-  return { ...item, ...(local.notes !== undefined && { notes: local.notes }),
-    ...(sameBase && local.stats && { stats: local.stats }) };
+  const restored = { ...item, ...(local.notes !== undefined && { notes: local.notes }) };
+  if (sameBase && local.stats) {
+    // A cleared bonus must stay cleared. Older exports carried no mechanics.
+    const stats = { ...local.stats };
+    if (!legacy) for (const key of Object.keys(itemMechanics.shape) as (keyof typeof itemMechanics.shape)[]) delete stats[key];
+    if (Object.keys(stats).length) restored.stats = { ...stats, ...item.stats };
+  }
+  return restored;
 }
 
 export function applyPossessions(c: Character, update: Partial<Possessions>) {

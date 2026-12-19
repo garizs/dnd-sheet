@@ -57,7 +57,7 @@ test("private notes and an enchanted weapon survive reload and can be used in co
   await expect((await waitRoll(page)).locator(".die")).toHaveCount(2);
 });
 
-test("the personal download retains private fields and the game file uses the original item", async ({ page }) => {
+test("the game file shares weapon mechanics while private fields stay in the personal download", async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(navigator, "canShare", { value: () => false, configurable: true }));
   const stats = { name: "Светоч", effectDice: "2d6", attackBonus: 1, damageBonus: 1, magical: true,
     extraDamage: [{ dice: "3d6", type: "psychic" }] };
@@ -68,12 +68,15 @@ test("the personal download retains private fields and the game file uses the or
   await page.getByRole("button", { name: /Сохранить героя/ }).click();
   const local = JSON.parse(await readFile(await (await personal).path(), "utf8"));
   expect(local).toMatchObject({ notes: "Пароль", inventory: [item] });
-  await expect(page.getByText(/Стол пока получит базовые предметы/)).toBeVisible();
+  await expect(page.getByText(/Для изменённых предметов нужен обновлённый стол/)).toBeVisible();
   const game = page.waitForEvent("download");
   await page.getByTestId("game-export").click();
   const file = JSON.parse(await readFile(await (await game).path(), "utf8"));
   expect(file.character.inventory[0].baseId).toBe("longsword");
-  expect(JSON.stringify(file)).not.toMatch(/Пароль|Заказчик|Светоч|effectDice|extraDamage/);
+  expect(file.profileVersion).toBe(3);
+  expect(file.character.inventory[0].stats).toEqual({ magical: true, attackBonus: 1, damageBonus: 1, extraDamage: stats.extraDamage });
+  expect(file.profile.attacks[0]).toMatchObject({ magical: true, extraDamage: stats.extraDamage });
+  expect(JSON.stringify(file)).not.toMatch(/Пароль|Заказчик|Светоч|effectDice/);
 });
 
 test("editing one catalogue copy preserves its sibling and handles cancellation", async ({ page }) => {

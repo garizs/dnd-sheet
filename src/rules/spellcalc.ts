@@ -1,3 +1,4 @@
+import { cantripCount } from "@garizs/dnd-core/spells";
 // Spell math for a character: save DC / attack bonus and the dice of every
 // damage, healing or hit-point effect at a chosen slot level.
 //
@@ -61,7 +62,7 @@ export const SPELL_OVERRIDES: Record<string, Override> = {
   "eldritch-blast": {
     cite: "On a hit, the target takes 1d10 force damage. The spell creates more than one beam when you reach higher levels: two beams at 5th level, three beams at 11th level, and four beams at 17th level.",
     effects: ({ charLevel }) => [
-      eff("damage", dice(1, 10), "force", { count: charLevel >= 17 ? 4 : charLevel >= 11 ? 3 : charLevel >= 5 ? 2 : 1, countLabel: "луч" }),
+      eff("damage", dice(1, 10), "force", { count: cantripCount(charLevel), countLabel: "луч" }),
     ],
   },
   "scorching-ray": {
