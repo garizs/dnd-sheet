@@ -80,7 +80,7 @@ test("create a Light cleric from scratch and play a round", async ({ page }) => 
   await page.getByRole("button", { name: "+ Добавить" }).click();
   const add = page.locator(".sheet");
   await add.locator("input[placeholder='Поиск']").fill("Булава");
-  await add.locator(".li.tap", { hasText: "Булава" }).first().click();
+  await add.getByRole("button", { name: "Сразу добавить «Булава»", exact: true }).click();
   await add.locator(".seg button", { hasText: "Магические" }).click();
   await add.locator("input[placeholder='Поиск']").fill("Кольцо защиты");
   await add.locator(".li.tap", { hasText: "Кольцо защиты" }).first().click();

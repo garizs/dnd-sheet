@@ -1,4 +1,4 @@
-import { DamageType } from "../DamageType";
+import { damageId, DamageType } from "../DamageType";
 import { revelationAction } from "../../rules/aasimar";
 import { useMemo, useState } from "react";
 import { IconDice } from "@tabler/icons-react";
@@ -16,7 +16,7 @@ import { conditionById, damageTypeById } from "../../data/catalog";
 import { add, dice, flat, formatDice, formatMod, parseDice } from "../../rules/dice";
 import { useStore } from "../../state/store";
 import { Counter, Hint, Sheet as Modal, RulesText, plural, useExplain, usePress } from "../common";
-import { rollCheck, rollDamage, rollFree } from "../roll";
+import { rollCheck, rollDamage, rollFree, type DamageGroup } from "../roll";
 import { availableSlots, concentrationDC, divineSmiteDice, finishRestEffects, isStable, resolveConcentrationSave, resolveDeathSave, setCondition, setRage, spendSlot, stabilize, takeDamage, type SlotChoice } from "../../rules/combat";
 import { undoChanges } from "../../rules/undo";
 import { CombatLayout, SlotBalances } from "./CombatLayout";
@@ -260,7 +260,8 @@ export function CombatTab({ c, sheet, controls }: { c: Character; sheet: Sheet; 
           {sheet.attacks.map((a) => {
             const offer = onMap ? attackOffer(c, sheet, a) : null;
             const info = () => setExplain({ title: `${a.name}: бонус атаки`, calc: a.toHit, signed: true,
-              note: <>Урон: {a.damageParts.join(" ")}. {a.notes.join(" ")}</> });
+              note: <>Урон: {a.damageParts.join(" ")} {a.damageType && <DamageType type={a.damageType} />}
+                {a.extra.map((e, i) => <span key={i}> + {e.dice} <DamageType type={e.type} />{e.when && ` (${e.when})`}</span>)}. {a.notes.join(" ")}</> });
             return <AttackRow key={a.uid} a={a} offer={offer} onTap={offer?.blocked ? info : () => attack(a)} onLong={info} />;
           })}
         </div>
@@ -585,17 +586,18 @@ function hitMatches(on: OnHit, a: AttackInfo, fromPool = false): boolean {
 }
 
 function rollAttackDamage(a: AttackInfo, crit: boolean, sheet: Sheet, riders: ActCard[] = [], offered: string[] = []) {
-  let expr = a.damage;
+  const extras: DamageGroup[] = [];
   const notes: string[] = [];
   for (const e of a.extra) {
     // an extra die that is also offered as a chip (Divine Strike) is added only when picked
-    if (offered.some((n) => e.when.startsWith(n))) continue;
-    expr = add(expr, parseDice(e.dice));
-    notes.push(`+${e.dice} ${damageTypeById[e.type]?.instr ?? ""} (${e.when})`);
+    if (offered.some((n) => e.when?.startsWith(n))) continue;
+    extras.push({ expr: parseDice(e.dice), label: damageTypeById[e.type]?.name ?? e.type });
+    if (e.when) notes.push(`+${e.dice} ${damageTypeById[e.type]?.instr ?? ""} (${e.when})`);
   }
   for (const k of riders) {
     if (k.dice?.kind === "damage") {
-      expr = add(expr, k.dice.expr);
+      const type = damageId(k.dice.type);
+      extras.push({ expr: k.dice.expr, label: type ? damageTypeById[type].name : k.dice.type || k.name });
       notes.push(`+${k.dice.text}${k.dice.type ? ` ${k.dice.type}` : ""} (${k.name})`);
     } else if (!k.save) notes.push(k.name);
     if (k.save) notes.push(`${k.name}: спасбросок ${abilityShort(k.save.ability)} Сл ${k.save.dc}${k.save.effect ? ` — ${k.save.effect}` : ""}`);
@@ -605,12 +607,16 @@ function rollAttackDamage(a: AttackInfo, crit: boolean, sheet: Sheet, riders: Ac
   if (brutal && a.damage.dice[0]) {
     notes.push(`Сильный критический удар: +${brutal}к${a.damage.dice[0].d}`);
   }
-  rollDamage(`Урон: ${a.name}${a.damageType ? ` (${damageTypeById[a.damageType]?.name ?? ""})` : ""}`, expr, {
+  // The table protocol expects a single normalized formula.
+  const mixed = extras.length > 0 && !tableActs();
+  const expr = mixed ? a.damage : add(a.damage, ...extras.map(e => e.expr));
+  rollDamage(`Урон: ${a.name}${!mixed && a.damageType ? ` (${damageTypeById[a.damageType]?.name ?? ""})` : ""}`, expr, {
     crit,
+    extraDamage: mixed ? extras : undefined,
     damageType: a.damageType ?? undefined,
     criticalExtra: brutal && a.damage.dice[0] ? dice(brutal, a.damage.dice[0].d) : undefined,
     partsText: a.damageParts,
-    note: [formatDice(expr), ...notes].join(" · "),
+    note: [...(mixed ? a.damageParts : [formatDice(expr)]), ...notes].join(" · "),
   });
 }
 
@@ -634,8 +640,8 @@ function AttackRow({ a, onTap, onLong, offer }: { a: AttackInfo; offer: ReturnTy
         {offer && (offer.blocked ? <div className="act-why">{offer.blocked}</div>
           : <div className="spell-price">{offer.price} · {formatMod(a.toHit.value)} к атаке</div>)}
         <div className="faint">
-          {offer && !a.damageType ? "Эффект вручную" : formatDice(a.damage)} {a.damageType && <DamageType type={a.damageType} />} · {a.range}
-          {a.extra.map((e, i) => <span key={i}> · +{e.dice} {e.type && <DamageType type={e.type} />}</span>)}
+          {offer && !a.damageType ? "Эффект вручную" : formatDice(a.damage)} {a.damageType && <DamageType type={a.damageType} />}
+          {a.extra.map((e, i) => <span key={i}> + {e.dice} {e.type && <DamageType type={e.type} />}</span>)} · {a.range}
           {!a.proficient && " · без владения"}
           {a.magical && " · магическое"}
         </div>

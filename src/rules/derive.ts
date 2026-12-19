@@ -78,7 +78,7 @@ export interface AttackInfo {
   damage: DiceExpr;
   damageParts: string[];
   damageType: string | null;
-  extra: { dice: string; type: string; when: string }[];
+  extra: { dice: string; type: string; when?: string }[];
   range: string;
   reach?: number;
   ranged?: { normal: number; long?: number };
@@ -190,6 +190,11 @@ function itemName(it: InvItem, base: Equipment | null, magic: MagicItem | null):
   if (it.custom) return it.custom.name;
   // generic "+N" variants read better as "Кинжал +1"
   const plus = magic ? /^(?:Weapon|Armor|Ammunition), (\+\d)$/.exec(magic.en) : null;
+  if (plus && base?.weapon) {
+    const hit = it.stats?.attackBonus ?? Number(plus[1]);
+    const damage = it.stats?.damageBonus ?? Number(plus[1]);
+    return hit && hit === damage ? `${base.name} ${formatMod(hit)}` : base.name;
+  }
   if (plus && base) return `${base.name} ${plus[1]}`;
   if (magic && base && magic.id !== base.id) return `${magic.name} (${base.name})`;
   return magic?.name ?? base?.name ?? "?";
@@ -994,7 +999,13 @@ function deriveSheet(c: Character, cat: Catalog, legacyRace: boolean): Sheet {
     const attackBonus = active ? stats?.attackBonus ?? magicBonus : 0;
     const damageBonus = active ? stats?.damageBonus ?? magicBonus : 0;
     const magical = active && (stats?.magical ?? !!magicOn);
-    const extra = (eff?.mods ?? []).filter((m): m is Extract<ItemMod, { k: "weaponExtra" }> => m.k === "weaponExtra").map((m) => ({ dice: m.dice.replace("d", "к"), type: m.type, when: m.when }));
+    const extra: AttackInfo["extra"] = [];
+    for (const m of eff?.mods ?? []) {
+      if (m.k === "weaponExtra") extra.push({ dice: m.dice.replace("d", "к"), type: m.type, when: m.when });
+    }
+    if (active) for (const part of stats?.extraDamage ?? []) {
+      extra.push({ dice: formatDice(parseDice(part.dice)), type: part.type });
+    }
     const finesse = wd.props.includes("finesse") || x.magic?.id === "sun-blade";
     const monkOk = martialDie != null && isMonkWeapon(w);
     let ability: Ability = wd.range === "ranged" ? "dex" : "str";

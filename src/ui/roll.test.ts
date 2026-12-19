@@ -34,6 +34,27 @@ describe("rollCheck context", () => {
   });
 });
 
+describe("mixed weapon damage", () => {
+  it.each([false, true])("separates equal dice and flat bonuses on one roll (crit %s)", crit => {
+    const factor = crit ? 2 : 1;
+    const result = rollDamage("Кинжал", parseDice("1d6+3"), {
+      crit, maxDice: true, damageType: "piercing", criticalExtra: dice(1, 6),
+      extraDamage: [{ expr: parseDice("3d6+2"), label: "психическая энергия" }, { expr: parseDice("4"), label: "огонь" }],
+    });
+    const base = (factor + Number(crit)) * 6 + 3;
+    const psychic = factor * 18 + 2;
+    expect(result?.total).toBe(base + psychic + 4);
+    const { lastRoll, history } = useStore.getState();
+    expect(history).toHaveLength(1);
+    expect(lastRoll?.damageType).toBeUndefined();
+    expect(lastRoll?.parts).toEqual([
+      { label: `колющий · ${factor + Number(crit)}к6 + 3`, value: base },
+      { label: `психическая энергия · ${factor * 3}к6 + 2`, value: psychic },
+      { label: "огонь · 4", value: 4 },
+    ]);
+  });
+});
+
 describe("Brutal Critical damage", () => {
   it("doubles the base dice and adds the critical extra die once", () => {
     const pushRoll = vi.fn();

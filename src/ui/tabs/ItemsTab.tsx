@@ -1,6 +1,6 @@
 import { DamageType } from "../DamageType";
 import { backgroundOf } from "../../rules/background";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { newId, type Character, type InvItem } from "../../rules/character";
 import { inventoryName, itemBase, type Sheet } from "../../rules/derive";
 import { formatDice, formatMod, parseDice } from "../../rules/dice";
@@ -8,7 +8,7 @@ import { rollFree } from "../roll";
 import { ItemEditor } from "./ItemEditor";
 import type { Equipment, MagicItem } from "../../rules/types";
 import { catalogFor } from "../../data/personal";
-import { ITEM_EFFECTS } from "../../rules/itemEffects";
+import { ITEM_BASE_WEAPON, ITEM_EFFECTS } from "../../rules/itemEffects";
 import { useStore } from "../../state/store";
 import { useTable } from "../../table/bridge";
 import { Counter, Hint, Sheet as Modal, RulesText, srcLabel, UntranslatedBadge } from "../common";
@@ -25,6 +25,19 @@ const RARITY_RU: Record<string, string> = { Common: "Обычные", Uncommon: 
 
 function isEquippable(base: Equipment | null, magic: MagicItem | null, stats: InvItem["stats"]) {
   return Boolean(base?.weapon || base?.armor || magic || stats?.acBonus || stats?.abilityBonuses || stats?.effect || stats?.effectDice);
+}
+
+function WeaponDamage({ weapon, item }: { weapon: NonNullable<Equipment["weapon"]>; item: InvItem }) {
+  const type = item.stats?.damageType ?? (item.magicId === "sun-blade" ? "radiant" : weapon.type);
+  return <>
+    {weapon.dice?.replaceAll("d", "к")} {type && <DamageType type={type} />}
+    {item.stats?.extraDamage?.map((p, i) => <span key={i}> + {formatDice(parseDice(p.dice))} <DamageType type={p.type} /></span>)}
+    {(item.stats?.magical ?? !!item.magicId) && " · магическое"}
+  </>;
+}
+
+function changedWeaponBonus(item: InvItem) {
+  return item.stats?.attackBonus != null || item.stats?.damageBonus != null;
 }
 
 /** Edit the draft locally. Intermediate digits must not become table commands. */
@@ -90,9 +103,8 @@ export function ItemsTab({ c, sheet, battle }: { c: Character; sheet: Sheet; bat
           onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setInfo(item); } }}>
           {name} {item.qty > 1 && <span className="faint">×{item.qty}</span>}
           <div className="faint">
-            {base?.weapon && <>{base.weapon.dice?.replaceAll("d", "к")} {base.weapon.type && <DamageType type={base.weapon.type} />}</>}
+            {base?.weapon && <WeaponDamage weapon={base.weapon} item={item} />}
             {base?.armor && (base.armor.cat === "shield" ? `Щит +${base.armor.base} КД` : `КД ${base.armor.base}${base.armor.dex ? (base.armor.max != null ? ` + ЛОВ (макс ${base.armor.max})` : " + ЛОВ") : ""}`)}
-            {item.stats?.magical && " · магическое"}
             {!!item.stats?.attackBonus && item.stats.attackBonus === item.stats.damageBonus && " " + formatMod(item.stats.attackBonus)}
             {!!item.stats?.acBonus && ` ${formatMod(item.stats.acBonus)} КД`}
             {catalog.ref.abilities.map(a => {
@@ -102,7 +114,7 @@ export function ItemsTab({ c, sheet, battle }: { c: Character; sheet: Sheet; bat
             {(item.stats?.effect || item.stats?.effectDice) && " ✦ Эффект"}
             {magic && ` ${magic.rarityName}`}
             {magic?.attune && (item.attuned ? " · настроен" : " · " + attunementLabel(magic))}
-            {eff && " · бонусы учтены в листе"}
+            {eff && !changedWeaponBonus(item) && " · бонусы учтены в листе"}
           </div>
         </span>
         {magic?.attune && (
@@ -208,8 +220,7 @@ function ItemInfo({ c, uid, onClose }: { c: Character; uid: string; onClose: () 
       {!table?.project && <button className="primary" style={{ width: "100%", marginBottom: 10 }} onClick={() => setEditing(true)}>Изменить предмет</button>}
       {stats && <div className="faint" style={{ marginBottom: 8 }}>
         {base?.name && <div>Основа — {base.name}</div>}
-        {base?.weapon && <div>{base.weapon.dice?.replaceAll("d", "к")} {base.weapon.type && <DamageType type={base.weapon.type} />}
-          {(stats.magical ?? !!magic) && " · магическое оружие"}</div>}
+        {base?.weapon && <div><WeaponDamage weapon={base.weapon} item={item} /></div>}
         {stats.attackBonus != null && <div>К атаке {formatMod(stats.attackBonus)}</div>}
         {stats.damageBonus != null && <div>К урону {formatMod(stats.damageBonus)}</div>}
         {stats.ac != null && <div>Базовый КД {stats.ac}</div>}
@@ -250,7 +261,10 @@ function ItemInfo({ c, uid, onClose }: { c: Character; uid: string; onClose: () 
           Вес {base.weight} фнт.
         </div>
       )}
-      {eff && <div className="info-box" style={{ marginBottom: 10 }}><strong>Учтено в расчётах листа</strong><div>{eff.ruleText}</div></div>}
+      {eff && <div className="info-box" style={{ marginBottom: 10 }}>
+        <strong>{changedWeaponBonus(item) ? "Свойства основы. Бонусы оружия изменены в редакторе." : "Учтено в расчётах листа"}</strong>
+        <div>{eff.ruleText}</div>
+      </div>}
       {magic && (
         <>
           <div className="row" style={{ marginBottom: 6 }}>
@@ -299,6 +313,22 @@ function ItemInfo({ c, uid, onClose }: { c: Character; uid: string; onClose: () 
   );
 }
 
+function PresetRow({ name, children, configure, add }: {
+  name: string; children: ReactNode; configure?: () => void; add: () => void;
+}) {
+  if (!configure) return <button type="button" className="li tap preset-plain" onClick={add}>
+    <span className="grow">{children}</span>
+    <span className="faint">+</span>
+  </button>;
+  return <div className="li tap">
+    <button type="button" className="preset-name grow" onClick={configure}>
+      {children}
+      <span className="preset-edit">Изменить</span>
+    </button>
+    <button type="button" className="preset-add" aria-label={`Сразу добавить «${name}»`} onClick={add}>+</button>
+  </div>;
+}
+
 function AddItem({ c, onClose }: { c: Character; onClose: () => void }) {
   const connected = !!useTable()?.project;
   const catalog = catalogFor(c);
@@ -308,12 +338,15 @@ function AddItem({ c, onClose }: { c: Character; onClose: () => void }) {
   const [cat, setCat] = useState<string>("all");
   const [rarity, setRarity] = useState<string>("fit");
   const [pickBase, setPickBase] = useState<MagicItem | null>(null);
+  const [preset, setPreset] = useState<InvItem | null>(null);
   const [custom, setCustom] = useState({ name: "", desc: "", weight: "" });
   const [added, setAdded] = useState<string | null>(null);
   const level = c.classes.reduce((s, e) => s + e.level, 0);
 
+  const draft = (baseId: string | null, magicId: string | null): InvItem =>
+    ({ uid: newId(), baseId, magicId, custom: null, qty: 1, equipped: false, attuned: false });
   const add = (baseId: string | null, magicId: string | null, name?: string) => {
-    update(c.id, (x) => x.inventory.push({ uid: newId(), baseId, magicId, custom: null, qty: 1, equipped: false, attuned: false }));
+    update(c.id, (x) => x.inventory.push(draft(baseId, magicId)));
     setAdded(name ?? "Добавлено");
     window.setTimeout(() => setAdded(null), 1500);
   };
@@ -340,6 +373,13 @@ function AddItem({ c, onClose }: { c: Character; onClose: () => void }) {
     if (kind === "ammunition") return catalog.equipmentList.filter((e) => e.sub === "ammunition");
     return null;
   };
+
+  if (preset && !connected) {
+    const cancel = () => setPreset(null);
+    return <Modal key="preset" open onClose={cancel} title="Параметры оружия">
+      <ItemEditor c={c} preset={preset} onClose={onClose} onCancel={cancel} />
+    </Modal>;
+  }
 
   return (
     <Modal open onClose={onClose} title="Добавить вещь">
@@ -375,33 +415,35 @@ function AddItem({ c, onClose }: { c: Character; onClose: () => void }) {
       {tab === "gear" && (
         <div className="list">
           {gear.map((e) => (
-            <div className="li tap" key={e.id} onClick={() => add(e.id, null, e.name)}>
-              <span className="grow">
+            <PresetRow key={e.id} name={e.name} add={() => add(e.id, null, e.name)}
+              configure={!connected && e.weapon ? () => setPreset(draft(e.id, null)) : undefined}>
+              <span>
                 {e.name}
-                <div className="faint">
+                <span className="faint">
                   {e.weapon && <>{e.weapon.dice?.replace("d", "к") ?? "—"} {e.weapon.type && <DamageType type={e.weapon.type} />} · </>}
                   {e.armor && (e.armor.cat === "shield" ? "+2 КД · " : `КД ${e.armor.base}${e.armor.dex ? " + ЛОВ" : ""}${e.armor.max != null ? ` (макс ${e.armor.max})` : ""} · `)}
                   {e.cost ? `${e.cost.q} ${({ gp: "зм", sp: "см", cp: "мм", pp: "пм", ep: "эм" } as Record<string, string>)[e.cost.u] ?? e.cost.u}` : ""}
                   {e.weight ? ` · ${e.weight} фнт` : ""}
-                </div>
+                </span>
               </span>
-              <span className="faint">+</span>
-            </div>
+            </PresetRow>
           ))}
         </div>
       )}
       {tab === "magic" && (
         <div className="list">
-          {magic.map((m) => (
-            <div className="li tap" key={m.id} onClick={() => (baseOptions(m) ? setPickBase(m) : add(null, m.id, m.name))}>
-              <span className="grow">
+          {magic.map((m) => {
+            const fixedWeapon = !connected && ITEM_BASE_WEAPON[m.id];
+            return <PresetRow key={m.id} name={m.name}
+              configure={fixedWeapon ? () => setPreset(draft(null, m.id)) : undefined}
+              add={() => !fixedWeapon && baseOptions(m) ? setPickBase(m) : add(null, m.id, m.name)}>
+              <span>
                 {m.name} {ITEM_EFFECTS[m.id] && <span className="pill good">авторасчёт</span>}
                 {m.minLevel > level && <span className="pill warn">обычно с {m.minLevel} ур.</span>}
-                <div className="faint">{m.rarityName}{m.attune ? " · " + attunementLabel(m) : ""}</div>
+                <span className="faint">{m.rarityName}{m.attune ? " · " + attunementLabel(m) : ""}</span>
               </span>
-              <span className="faint">+</span>
-            </div>
-          ))}
+            </PresetRow>;
+          })}
         </div>
       )}
       {tab === "custom" && !connected && <ItemEditor c={c} onClose={onClose} />}
@@ -433,9 +475,11 @@ function AddItem({ c, onClose }: { c: Character; onClose: () => void }) {
           <div className="faint" style={{ marginBottom: 8 }}>Выберите, на каком предмете эта магия.</div>
           <div className="list">
             {(baseOptions(pickBase) ?? []).map((e) => (
-              <div className="li tap" key={e.id} onClick={() => { add(e.id, pickBase.id, `${pickBase.name} (${e.name})`); setPickBase(null); }}>
-                {e.name}
-              </div>
+              <PresetRow key={e.id} name={e.name}
+                configure={!connected && e.weapon ? () => setPreset(draft(e.id, pickBase.id)) : undefined}
+                add={() => { add(e.id, pickBase.id, `${pickBase.name} (${e.name})`); setPickBase(null); }}>
+                <span>{e.name}</span>
+              </PresetRow>
             ))}
           </div>
         </Modal>

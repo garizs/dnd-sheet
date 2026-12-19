@@ -4,7 +4,7 @@ import { normalizeCharacter } from "../state/saves";
 import { blankCharacter, type InvItem } from "./character";
 import { derive, inventoryName } from "./derive";
 import { formatDice } from "./dice";
-import { itemStats, validItemDice } from "./itemStats";
+import { itemStats, MAX_EXTRA_DAMAGE, validItemDice } from "./itemStats";
 
 function weapon(uid: string): InvItem {
   return { uid, baseId: "longsword", magicId: null, custom: null, equipped: true, attuned: false, qty: 1 };
@@ -35,6 +35,54 @@ describe("personal item overrides", () => {
     first.magicId = null;
     first.stats = { magical: true };
     expect(derive(c).attacks[0]).toMatchObject({ magical: true, toHit: { value: 5 }, damage: { flat: 3 } });
+  });
+
+  it("updates generic +N labels when a preset's enchantment changes and preserves custom names", () => {
+    const c = fighter();
+    const item = c.inventory[0];
+    item.magicId = "weapon-1";
+    item.stats = { attackBonus: 0, damageBonus: 0 };
+    expect(inventoryName(item)).toBe("Длинный меч");
+    expect(derive(c).attacks[0]).toMatchObject({ name: "Длинный меч", magical: true, toHit: { value: 5 }, damage: { flat: 3 } });
+    item.stats = { attackBonus: 2, damageBonus: 2 };
+    expect(inventoryName(item)).toBe("Длинный меч +2");
+    item.stats = { name: "Искра", attackBonus: 0, damageBonus: 0 };
+    expect(inventoryName(item)).toBe("Искра");
+  });
+
+  it("keeps damage on hit separate from the monk die and from manual effects", () => {
+    const c = fighter();
+    const dagger = { ...weapon("dagger"), baseId: "dagger" };
+    c.inventory = [{ ...dagger, stats: { magical: true, effectDice: "2к8", extraDamage: [
+      { dice: "3К6", type: "psychic" }, { dice: "1d4 + 1", type: "cold" },
+    ] } }, { ...dagger, uid: "plain" }];
+    const saved = normalizeCharacter(JSON.parse(JSON.stringify(c)));
+    expect(saved.inventory[0].stats?.extraDamage?.[0].dice).toBe("3d6");
+    const [first, plain] = derive(saved).attacks;
+    expect(first).toMatchObject({ magical: true, damageType: "piercing", toHit: plain.toHit, damage: plain.damage,
+      itemEffectDice: { dice: [{ n: 2, d: 8 }] } });
+    expect(formatDice(first.damage)).toBe("1к4 + 3");
+    expect(first.extra).toEqual([{ dice: "3к6", type: "psychic" }, { dice: "1к4 + 1", type: "cold" }]);
+    expect(plain.extra).toEqual([]);
+    saved.classes = [{ classId: "monk", level: 5, subclassId: null, hpRolls: [] }];
+    const monk = derive(saved).attacks[0];
+    expect(formatDice(monk.damage)).toBe("1к6 + 3");
+    expect(monk.extra).toEqual(first.extra);
+  });
+
+  it("respects attunement, both grips and explicit zero bonuses on a magic preset", () => {
+    const c = fighter();
+    const sword = c.inventory[0];
+    sword.magicId = "luck-blade";
+    sword.stats = { attackBonus: 0, damageBonus: 0, extraDamage: [{ dice: "3d6", type: "psychic" }] };
+    expect(derive(c).attacks[0]).toMatchObject({ magical: false, extra: [] });
+    sword.attuned = true;
+    for (const twoHands of [false, true]) {
+      sword.twoHanded = twoHands;
+      const a = derive(c).attacks[0];
+      expect(a).toMatchObject({ magical: true, toHit: { value: 5 }, extra: [{ dice: "3к6", type: "psychic" }] });
+      expect(formatDice(a.damage)).toBe(twoHands ? "1к10 + 3" : "1к8 + 3");
+    }
   });
 
   it("persists new properties, normalizes mixed notation and leaves conditional dice out of regular damage", () => {
@@ -85,7 +133,12 @@ describe("personal item overrides", () => {
   it("rejects malformed or oversized formulas before importing or rolling", () => {
     for (const dice of ["", "0к6", "2d1", "21d8", "20к6 + 1к4", "2d101", "1d6+oops", "1d6+-1"]) {
       expect(validItemDice(dice)).toBe(false);
+      expect(itemStats.safeParse({ extraDamage: [{ dice, type: "fire" }] }).success).toBe(false);
       expect(() => normalizeCharacter({ ...fighter(), inventory: [{ ...weapon("bad"), stats: { dice } }] })).toThrow();
+    }
+    const part = { dice: "1d6", type: "fire" };
+    for (const extraDamage of [[{ dice: "1d6" }], [{ ...part, type: "unknown" }], Array(MAX_EXTRA_DAMAGE + 1).fill(part)]) {
+      expect(itemStats.safeParse({ extraDamage }).success).toBe(false);
     }
     expect(itemStats.safeParse({ effectDice: "1d6", attackBonus: 100 }).success).toBe(false);
     expect(itemStats.safeParse({ effectDice: "к100", damageBonus: -1, dice: "5" }).success).toBe(true);

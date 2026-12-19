@@ -2,6 +2,7 @@
 // RollResult in the store, so every roll shows where its numbers came from.
 
 import { useStore, type RollPart, type RollResult } from "../state/store";
+import { damageTypeById } from "../data/catalog";
 import type { Calc } from "../rules/derive";
 import { add, formatDice, rollD20, rollExpr, type D20Roll, type DiceExpr, type ExprRoll } from "../rules/dice";
 import { contextualRollMode, type RollContext } from "../rules/rollcontext";
@@ -62,8 +63,11 @@ export function rollCheck(
   return finish(rollD20(bonus.value, mode, { critFrom: opts.critFrom }));
 }
 
+export type DamageGroup = { label: string; expr: DiceExpr };
+
 export function rollDamage(label: string, expr: DiceExpr, opts: {
   damageType?: string;
+  extraDamage?: DamageGroup[];
   crit?: boolean;
   criticalExtra?: DiceExpr;
   partsText?: string[];
@@ -73,19 +77,39 @@ export function rollDamage(label: string, expr: DiceExpr, opts: {
 } = {}) {
   // Brutal Critical adds its dice after the ordinary critical doubling, never doubles itself.
   const customCritical = opts.crit && opts.criticalExtra;
-  const base = opts.crit ? { dice: expr.dice.map((t) => ({ ...t, n: t.n * 2 })), flat: expr.flat } : expr;
-  const rolledExpr = customCritical ? add(base, customCritical) : base;
+  const critical = (e: DiceExpr) => opts.crit ? { dice: e.dice.map(t => ({ ...t, n: t.n * 2 })), flat: e.flat } : e;
+  const base = customCritical ? add(critical(expr), customCritical) : critical(expr);
+  // Keep equal dice in different damage groups separate, e.g. a monk's d6 and 3d6 psychic.
+  const groups = [
+    { label: damageTypeById[opts.damageType ?? ""]?.name ?? "Оружие", expr: base },
+    ...(opts.extraDamage ?? []).map(g => ({ label: g.label, expr: critical(g.expr) })),
+  ];
+  const mixed = groups.length > 1;
+  const rolledExpr = mixed ? {
+    dice: groups.flatMap(g => g.expr.dice),
+    flat: groups.reduce((sum, g) => sum + g.expr.flat, 0),
+  } : base;
+  const damageType = mixed ? undefined : opts.damageType;
   const finish = (r: ExprRoll) => {
-    const parts: RollPart[] = r.terms.map((t) => ({ label: `${t.rolls.length}к${t.d}${opts.crit ? customCritical ? " (крит)" : " (крит, кубы ×2)" : ""}`, value: t.sign * t.rolls.reduce((a, b) => a + b, 0) }));
-    if (r.flat) parts.push({ label: opts.partsText?.slice(1).join(" ") || "Модификаторы", value: r.flat });
+    const sum = (t: ExprRoll["terms"][number]) => t.sign * t.rolls.reduce((a, b) => a + b, 0);
+    const details: string[] = [];
+    let offset = 0;
+    const parts: RollPart[] = mixed ? groups.map(g => {
+      const terms = r.terms.slice(offset, offset + g.expr.dice.length);
+      offset += g.expr.dice.length;
+      const faces = terms.flatMap(t => t.rolls);
+      details.push(`${g.label} · ${formatDice(g.expr)}${faces.length ? ` [${faces.join(", ")}]` : ""}`);
+      return { label: `${g.label} · ${formatDice(g.expr)}`, value: terms.reduce((s, t) => s + sum(t), g.expr.flat) };
+    }) : r.terms.map(t => ({ label: `${t.rolls.length}к${t.d}${opts.crit ? customCritical ? " (крит)" : " (крит, кубы ×2)" : ""}`, value: sum(t) }));
+    if (!mixed && r.flat) parts.push({ label: opts.partsText?.slice(1).join(" ") || "Модификаторы", value: r.flat });
     useStore.getState().pushRoll({
       label,
       faces: r.terms.flatMap((t) => t.rolls.map((v) => ({ d: t.d, v, negative: t.sign < 0 }))),
-      dice: exprDiceText(r) || formatDice(expr),
+      dice: mixed ? details.join(" · ") : exprDiceText(r) || formatDice(expr),
       parts,
       total: r.total,
       crit: opts.crit,
-      damageType: opts.damageType,
+      damageType,
       note: opts.note,
     });
     opts.onResult?.(r);
@@ -96,7 +120,7 @@ export function rollDamage(label: string, expr: DiceExpr, opts: {
       // A handwritten sum cannot be split back into individual dice.
       useStore.getState().pushRoll({
         label, dice: `Физический бросок · ${formatDice(rolledExpr)}`, total: result.total,
-        parts: [], crit: opts.crit, damageType: opts.damageType, note: opts.note,
+        parts: [], crit: opts.crit, damageType, note: opts.note,
       });
       opts.onResult?.(result);
       return;

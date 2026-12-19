@@ -17,6 +17,9 @@ export function validItemDice(text: string) {
 
 const formula = z.string().max(48).refine(validItemDice).transform(itemFormula);
 const bonus = z.int().min(-99).max(99);
+const damageType = z.enum(["acid", "bludgeoning", "cold", "fire", "force", "lightning", "necrotic", "piercing",
+  "poison", "psychic", "radiant", "slashing", "thunder"]);
+export const MAX_EXTRA_DAMAGE = 5;
 export const itemStats = z.strictObject({
   name: z.string().trim().min(1).max(128).optional(),
   weight: z.number().min(0).max(1_000_000).optional(),
@@ -26,8 +29,8 @@ export const itemStats = z.strictObject({
   acBonus: bonus.optional(),
   dice: formula.optional(),
   twoHanded: formula.optional(),
-  damageType: z.enum(["acid", "bludgeoning", "cold", "fire", "force", "lightning", "necrotic", "piercing",
-    "poison", "psychic", "radiant", "slashing", "thunder"]).optional(),
+  damageType: damageType.optional(),
+  extraDamage: z.array(z.strictObject({ dice: formula, type: damageType })).max(MAX_EXTRA_DAMAGE).optional(),
   ability: z.enum(ABILITIES).optional(),
   abilityBonuses: z.partialRecord(z.enum(ABILITIES), z.int().min(0).max(29)).optional(),
   attackBonus: bonus.optional(),
