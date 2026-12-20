@@ -8,6 +8,7 @@ import { extraTurn } from "./profiles/fighter";
 import { endRage } from "./profiles/barbarian";
 import { applyBody, formArmor } from "./profiles/beast";
 import { clearDivineChoices, expireDivine } from "./profiles/divineState";
+import { clearUnresolvedHarvest } from "./profiles/arcana";
 import type { Character } from "./character";
 import { ABILITIES, type Ability } from "./types";
 
@@ -137,7 +138,10 @@ export function endSpellEffect(c: Character, id: string) {
     c.concentration = null;
     delete c.concentrationSlot;
   }
-  if (c.pendingSpell?.spellId === id && ["ready", "casting"].includes(c.pendingSpell.stage)) delete c.pendingSpell;
+  if (c.pendingSpell?.spellId === id && ["ready", "casting"].includes(c.pendingSpell.stage)) {
+    clearUnresolvedHarvest(c);
+    delete c.pendingSpell;
+  }
   if (c.vitals?.effects) c.vitals.effects = c.vitals.effects.filter(e => e.id !== id);
   if (old?.condition) dropCondition(c, old.condition);
 }

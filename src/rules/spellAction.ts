@@ -1,4 +1,4 @@
-import { arcaneGate, applyArcaneSpell, effectiveComponents } from "./profiles/arcaneSpells";
+import { arcaneGate, applyArcaneSpell, effectiveComponents, startHarvest } from "./profiles/arcaneSpells";
 import { artificerFocus } from "./profiles/artificer";
 import { computeSpell } from "./spellcalc";
 import { canMoveMark } from "./profiles/ranger";
@@ -283,12 +283,14 @@ export function releaseReadiedSpell(c: Character, pending: PendingSpell): string
   const d = c.pendingSpell;
   if (!d || d.stage !== "ready" || c.concentration !== d.spellId || pending.access !== d.access)
     return "Заклинание больше не подготовлено к выпуску.";
-  const l = listedSpells(c, derive(c)).find(a => spellListKey(a) === d.access);
+  const sheet = derive(c);
+  const l = listedSpells(c, sheet).find(a => spellListKey(a) === d.access);
   if (!l) return "Источник заклинания больше недоступен.";
   const reason = economyReason(c, "reaction");
   if (reason) return reason;
   endSpellEffect(c, d.spellId);
   spendEconomy(turnMut(c), "reaction", l.spell.name);
+  startHarvest(c, sheet, l.spell, d, false);
   if (actualSpell(l.spell, d.slot, d.meta).conc) {
     c.concentration = d.spellId;
     c.concentrationSlot = d.slot;

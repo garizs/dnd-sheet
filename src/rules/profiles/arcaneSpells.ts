@@ -11,11 +11,32 @@ import { arcana, awakened, knowsFeature } from "./caster";
 import { spendResources } from "../resources";
 import { rollDie } from "../dice";
 import { recordHit } from "../combat";
+import { computeSpell } from "../spellcalc";
+import { castOutcome } from "../spellPlan";
 
 export const wild = "wild-magic-wild-magic-surge";
 export const tempest = "storm-sorcery-tempestuous-magic";
 export const harvest = "necromancy-grim-harvest";
 export const sorceryId = "sorcery-points";
+
+/** A possible kill still needs the player's confirmation, never automatic healing. */
+export function offerHarvest(c: Character, sheet: Sheet, d: SpellDraft) {
+  if (!knowsFeature(sheet, harvest) || turnOf(c).once?.[harvest] || !d.classId.trim() || !d.slot) return;
+  const spell = catalogFor(c).spells[d.spellId];
+  if (!spell?.level || d.slot < spell.level) return;
+  arcana(c).aftermath = { classId: d.classId, spellId: d.spellId, slot: d.slot };
+}
+
+/** Saves and effects resolved at the table still allow a manual kill confirmation.
+ * For an attack, wait for the actual damage result (including damage on a miss). */
+export function startHarvest(c: Character, sheet: Sheet, sp: Spell, d: SpellDraft, held: boolean) {
+  if (!knowsFeature(sheet, harvest)) return;
+  delete c.profiles?.arcana?.aftermath;
+  if (held || !sp.level || !d.classId.trim()) return;
+  const result = computeSpell(sp, c, sheet, d);
+  if (castOutcome(result) === "attack" || sp.attack && !sp.save) return;
+  if (result.effects.some(e => e.kind === "damage")) offerHarvest(c, sheet, d);
+}
 
 export function specialSource(c: Character, sheet: Sheet, classId: string, sp: Spell) {
   if (sp.level < 1 || !["sorcerer", "owner:shadow-magic-eyes-of-the-dark"].includes(classId)) return;
@@ -108,9 +129,6 @@ export function applyArcaneSpell(x: Character, sheet: Sheet, sp: Spell, d: Spell
     if (["sorcerer","owner:shadow-magic-eyes-of-the-dark"].includes(d.classId) && sp.level > 0) a.wildSpell = sp.id;
     else delete a.wildSpell;
   }
-  if (knowsFeature(sheet, harvest)) {
-    if (d.slot > 0 && sp.dmg?.length) arcana(x).aftermath = { classId: d.classId, spellId: sp.id, slot: d.slot };
-    else delete arcana(x).aftermath;
-  }
+  startHarvest(x, sheet, sp, d, !!d.ready);
   return null;
 }

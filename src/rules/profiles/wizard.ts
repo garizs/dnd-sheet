@@ -5,7 +5,7 @@ import { spendResources } from "../resources";
 import { economyReason, markOnce, spendEconomy, turnMut, turnOf } from "../turn";
 import { advanceTime, healCharacter, markFeatureEffect } from "../vitals";
 import { arcana, bladeBlocked, bladeSong, knowsFeature, stone } from "./caster";
-import type { ArcanaState } from "./arcana";
+import { harvestSource, type ArcanaState } from "./arcana";
 import { harvest } from "./arcaneSpells";
 
 export const transpose = "conjuration-benign-transposition";
@@ -29,7 +29,7 @@ export function wizardReason(c: Character, sheet: Sheet, key: string): string | 
   if (key === deflect) return economyReason(c,"reaction");
   if (key === harvest) {
     if (turnOf(c).once?.[harvest]) return "Уже применено в этом ходу.";
-    return c.profiles?.arcana?.aftermath ? null : "Сначала убейте противника заклинанием I уровня или выше.";
+    return harvestSource(c) ? null : "Сначала убейте противника заклинанием I уровня или выше.";
   }
   return key === stone ? null : economyReason(c,"action");
 }
@@ -62,7 +62,7 @@ export function useWizardFeature(c: Character, sheet: Sheet, key: string, option
       markOnce(turn, gaze);
     }
   } else if (key === harvest) {
-    const last = c.profiles?.arcana?.aftermath;
+    const last = harvestSource(c);
     if (!last || !options.defeated) return "Подтвердите гибель живого противника.";
     const spell = catalogFor(c).spells[last.spellId];
     if (!spell || last.slot < 1) return "Проверьте источник урона.";

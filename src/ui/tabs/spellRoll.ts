@@ -8,7 +8,9 @@ import { add, dice, flat, formatDice } from "../../rules/dice";
 import { abilityShort, calc, derive, type Sheet } from "../../rules/derive";
 import type { Spell } from "../../rules/types";
 import { applyArtificerSpells } from "../../rules/profiles/artificer";
-import { draconicType } from "../../rules/profiles/arcaneSpells";
+import { draconicType, harvest, offerHarvest } from "../../rules/profiles/arcaneSpells";
+import { clearUnresolvedHarvest } from "../../rules/profiles/arcana";
+import { knowsFeature } from "../../rules/profiles/caster";
 import { castOutcome, labelEffect, manualSpellStep, numeral } from "../../rules/spellPlan";
 import { elements, featureCastingSheet, type FeatureCasting, spellSequence, type PendingSpell, type SpellDraft } from "../../rules/spellAction";
 import { getSpellEffect } from "../../rules/vitals";
@@ -30,6 +32,7 @@ export function snapshot(result: RollResult, picked?: string[]): SavedSpellRoll 
 
 function remember(c: Character, pending?: PendingSpell) {
   useStore.getState().update(c.id, x => {
+    clearUnresolvedHarvest(x);
     if (pending) {
       const previous = x.pendingSpell;
       x.pendingSpell = previous?.access === pending.access && previous.metamagicUsed
@@ -119,6 +122,10 @@ export function resolveSpell(c: Character, d: SpellDraft, read?: Read, resume?: 
   const keep = (p: PendingSpell, r: RollResult | null, picked?: string[]) => {
     if (r) remember(c, { ...p, last: snapshot(r, picked) });
   };
+  const damageDealt = (total: number) => {
+    if (total > 0 && d.slot > 0 && knowsFeature(sheet, harvest))
+      useStore.getState().update(c.id, x => offerHarvest(x, sheet, d));
+  };
 
   const hitDamage = (p: PendingSpell, crit: boolean, extra: string[]) => {
     const n = p.number;
@@ -143,7 +150,11 @@ export function resolveSpell(c: Character, d: SpellDraft, read?: Read, resume?: 
         if (isKnife) explosion();
         else attack({ ...stage, stage: "attack", number: n + 1, outcomes });
       } } : undefined,
-      onResult: () => next ? keep(stage, useStore.getState().lastRoll) : remember(c),
+      onResult: ({total}: {total: number}) => {
+        if (next) keep(stage, useStore.getState().lastRoll);
+        else remember(c);
+        if (e.kind === "damage") damageDealt(total);
+      },
       onDismiss: next ? (r: RollResult, selected: string[]) => keep(stage, r, selected) : undefined,
     };
     if (p.stage === "damage" && p.last) {
@@ -164,7 +175,7 @@ export function resolveSpell(c: Character, d: SpellDraft, read?: Read, resume?: 
     const spellAfter = common.spellAfter;
     remember(c);
     if (cold) rollDamage(sp.name + " · Взрыв", cold.expr, { ...common, spellAfter, damageType: "cold", note: save + " · цель и все в 5 фт",
-      verdict: () => "При успехе — без эффекта" });
+      verdict: () => "При успехе — без эффекта", onResult: r => damageDealt(r.total) });
   };
 
   const attack = (p: PendingSpell) => {
@@ -190,7 +201,8 @@ export function resolveSpell(c: Character, d: SpellDraft, read?: Read, resume?: 
       else if (n < beams) attack({ ...p, number: n + 1, last: undefined, outcomes: [...p.outcomes, target(n) + " · промах"] });
       else {
         remember(c);
-        if (sp.id === "acid-arrow" && first) rollDamage(sp.name, first.expr, { ...common, damageType: "acid", verdict: t => "При промахе — " + Math.floor(t / 2) });
+        if (sp.id === "acid-arrow" && first) rollDamage(sp.name, first.expr, { ...common, damageType: "acid",
+          verdict: t => "При промахе — " + Math.floor(t / 2), onResult: r => damageDealt(Math.floor(r.total / 2)) });
       }
     };
     const onDismiss = (r: RollResult, selected: string[]) => keep(p, r, selected);

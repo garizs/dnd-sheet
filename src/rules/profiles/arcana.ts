@@ -1,3 +1,5 @@
+import type { Character } from "../character";
+
 /** Decisions that survive the end of a modal. Time-bound effects themselves belong to vitals. */
 export interface ArcanaState {
   gaze?: string;
@@ -11,6 +13,26 @@ export interface ArcanaState {
   wildSurge?: { face: number; effect: string };
   aftermath?: { spellId: string; classId: string; slot: number };
   overloads?: number;
+}
+
+// Earlier sheets recorded the spell at payment. Disregard that entry only
+// while its own saved cast is waiting for release or for its first hit.
+function unresolvedHarvest(c: Character) {
+  const p = c.pendingSpell;
+  const last = c.profiles?.arcana?.aftermath;
+  if (!p || !last || p.spellId !== last.spellId || p.slot !== last.slot || p.classId !== last.classId) return false;
+  return p.stage === "ready" || p.stage === "casting" ||
+    (p.stage === "attack" && p.outcomes.every(line => line.endsWith(" · промах")));
+}
+
+export function harvestSource(c: Character) {
+  const last = c.profiles?.arcana?.aftermath;
+  if (last?.classId.trim() && last.slot > 0 && !unresolvedHarvest(c)) return last;
+}
+
+/** Discard a stale offer before replacing or removing the corresponding pending cast. */
+export function clearUnresolvedHarvest(c: Character) {
+  if (unresolvedHarvest(c)) delete c.profiles?.arcana?.aftermath;
 }
 
 const name = (v: unknown) => typeof v === "string" && v.trim().length > 0 && v.length <= 1024;

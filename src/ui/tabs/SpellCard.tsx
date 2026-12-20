@@ -1,5 +1,6 @@
 import { artificerFocus } from "../../rules/profiles/artificer";
 import { ArcaneChoices } from "./ArcaneChoices";
+import { clearUnresolvedHarvest } from "../../rules/profiles/arcana";
 import { effectiveComponents } from "../../rules/profiles/arcaneSpells";
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { actsFor, catalogFor } from "../../data/personal";
@@ -147,6 +148,7 @@ export function PendingAction({ c, sheet, read, reactions }: Hero & { read: Read
   const holding = p.stage === "ready" || p.stage === "casting";
   const casting = p.stage === "casting";
   const cancel = () => useStore.getState().update(c.id, x => {
+    clearUnresolvedHarvest(x);
     if (holding) endSpellEffect(x, p.spellId);
     delete x.pendingSpell;
   });

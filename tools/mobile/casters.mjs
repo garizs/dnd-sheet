@@ -6,7 +6,7 @@ import { resolve } from "node:path";
 import { seedCharacter, watchErrors, expectNoGarbage, expectNoOverflow } from "../../e2e/helpers.ts";
 import { mira, bard, warlock, thea } from "./profiles.mjs";
 
-const root = resolve("test-results/mobile/casters");
+const root = resolve(process.env.CASTER_TEST_RESULTS || "test-results/mobile/casters");
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 const scenarios = process.argv.slice(2);
 const results = [];
@@ -868,8 +868,40 @@ try {
     await choose();await faces(Array(6).fill([12,4]));await tap(primary(page));const second=await snap("second");expect(second.history[0].total).toBe(48);await reload();
     const end=await snap("reopen");expect(end.hp.current).toBe(48);expect(end.slotsUsed[2]).toBe(2);expect(end.profiles.arcana.overloads).toBe(2);
   });
-  await check("harvest",["wizard-19"],wizard("necromancy",2,{hp:{current:6,temp:0,maxOverride:10},spells:spellsOf("ray-of-sickness")}),async({page,row,tap,loc,btn,snap,close,reload})=>{
-    await tap(row("ray-of-sickness"));await tap(primary(page));await tap(loc(".roll .hit"));await snap("rolled");await close();
+  const necromancer=wizard("necromancy",2,{hp:{current:6,temp:0,maxOverride:10},spells:spellsOf("ray-of-sickness")});
+  await check("harvest-miss",["wizard-19"],necromancer,async({page,row,tap,loc,btn,snap,reload,faces,close})=>{
+    await tap(row("ray-of-sickness"));await faces([[20,1]]);await tap(primary(page));
+    await expect(dialog(page)).toContainText("Естественная 1");
+    await expect(loc(".roll .hit")).toHaveCount(0);
+    const attack=await snap("natural","Задана естественная 1. Бросок урона недоступен.");
+    expect(attack.history[0].face).toBe(1);
+    await tap("Промах");
+    const afterMiss=await snap("miss");
+    const offered=await btn(/^Мрачная жатва/).count();
+    await reload();
+    const afterReload=await snap("reopen");
+    for(const entry of [afterMiss,afterReload]){
+      expect(entry.history).toHaveLength(1);expect(entry.hp.current).toBe(6);
+      expect(entry.turn?.once?.["necromancy-grim-harvest"]??0).toBe(0);
+      expect(entry.slotsUsed).toEqual(slots(1));
+    }
+    expect(offered).toBe(0);
+    await expect(btn(/^Мрачная жатва/)).toHaveCount(0);
+    await nextTurn(tap);
+    await tap(row("ray-of-sickness"));await faces([[20,13]]);await tap(primary(page));await close();
+    await reload();const pending=await snap("deferred","Закрыт бросок атаки до выбора попадания.");
+    expect(pending.pendingSpell.stage).toBe("attack");expect(pending.pendingSpell.last.face).toBe(13);
+    await expect(btn(/^Мрачная жатва/)).toHaveCount(0);
+    await tap("Завершить серию");await reload();
+    const skipped=await snap("skipped");expect(skipped.pendingSpell).toBeUndefined();
+    expect(skipped.slotsUsed).toEqual(slots(2));expect(skipped.hp.current).toBe(6);
+    await expect(btn(/^Мрачная жатва/)).toHaveCount(0);
+  });
+  await check("harvest",["wizard-19"],necromancer,async({page,row,tap,loc,btn,snap,close,reload,faces})=>{
+    // The trigger needs a lethal hit. A natural 1 correctly prevents rolling damage.
+    await tap(row("ray-of-sickness"));await faces([[20,13],[8,5],[8,6]]);await tap(primary(page));
+    await tap(loc(".roll .hit"));const hit=await snap("rolled","Заданы грани 13 на атаке и 5, 6 на уроне.");
+    expect(hit.history[1].face).toBe(13);expect(hit.history[0].total).toBe(11);await close();
     await tap(btn(/^Мрачная жатва/).first());await expect(primary(page)).toBeDisabled();await tap(dialog(page).getByRole("checkbox"));await snap("eligible");
     await tap(primary(page));await reload();const end=await snap("reopen");expect(end.hp.current).toBe(9);
     expect(end.turn.once["necromancy-grim-harvest"]).toBe(1);

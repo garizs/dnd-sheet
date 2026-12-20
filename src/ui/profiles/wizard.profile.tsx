@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { catalogFor } from "../../data/personal";
-import type { ArcanaState } from "../../rules/profiles/arcana";
+import { harvestSource, type ArcanaState } from "../../rules/profiles/arcana";
 import { arcana, bladeSong, knowsFeature, stone } from "../../rules/profiles/caster";
 import { availableStone, deflect, endBladeSong, gaze, transpose, useWizardFeature, wizardReason } from "../../rules/profiles/wizard";
 import { harvest } from "../../rules/profiles/arcaneSpells";
@@ -118,7 +118,7 @@ function Stone({ c, sheet }: Hero) {
 function Harvest({ c, sheet }: Hero) {
   const [open, show] = useState(false);
   const [living, choose] = useState(false);
-  const last = c.profiles?.arcana?.aftermath;
+  const last = harvestSource(c);
   const spell = last && catalogFor(c).spells[last.spellId];
   if (!last || !spell) return null;
   const amount = last.slot * (spell.school === "necromancy" ? 3 : 2);
