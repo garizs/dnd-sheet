@@ -7,6 +7,7 @@ import { ActionModal, actionPrice, commit, Confirm, reason, Target } from "./div
 import { rollDamage } from "../roll";
 import type { ProfileActionProps } from "../abilityProfiles";
 import { FeatureSpellCard } from "../tabs/SpellCard";
+import { ChoiceTile } from "../library/ChoiceTile";
 
 export const companion = "wild-companion", infection = "spores-fungal-infestation";
 export const rebirth = "wildfire-blazing-revival", flame = "wildfire-cauterizing-flames", faces = "moon-thousand-forms";
@@ -69,8 +70,8 @@ export function DruidChoice(props: ProfileActionProps) {
     <p>{card.summary}</p>
     {key===flame && <>
       <div className="divine-line">
-        <button aria-pressed={!burn} onClick={()=>change(false)}>Лечение</button>
-        <button aria-pressed={burn} onClick={()=>{ change(true); own(false); }}>Огонь</button>
+        <ChoiceTile title="Лечение" selected={!burn} onTap={()=>change(false)}/>
+        <ChoiceTile title="Огонь" selected={burn} onTap={()=>{ change(true); own(false); }}/>
       </div>
       {!burn && <Confirm checked={self} toggle={own}>Лечить себя</Confirm>}
     </>}

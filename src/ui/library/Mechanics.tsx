@@ -4,7 +4,9 @@ import { IconArrowRight, IconArrowsHorizontal, IconCheck, IconChevronRight, Icon
 import { dieArt } from "../../data/art";
 import { formatMod } from "../../rules/dice";
 import { Art } from "../Art";
-import { GameRow } from "../GameRow";
+import { usePress } from "../press";
+import { IconInfoCircle } from "@tabler/icons-react";
+import "./rows.css";
 import { Sheet } from "../Sheet";
 import { DamageType } from "../DamageType";
 import { Balance, ResourcePrice, SlotPrice } from "../Cost";
@@ -19,7 +21,7 @@ const marks = {action:"●", bonus:"▲", reaction:"◆"};
 const names = {action:"Действие", bonus:"Бонусное действие", reaction:"Реакция"};
 export function EconomyMark({kind,spent=false}: {kind:Economy; spent?:boolean}) {
   return <span className="mechanic-economy" data-economy={kind} data-spent={spent || undefined}
-    role="img" aria-label={names[kind] + (spent ? " потрачено" : "")}>{marks[kind]}</span>;
+    role="img" aria-label={names[kind] + (spent ? kind==="reaction" ? " потрачена" : " потрачено" : "")}>{marks[kind]}</span>;
 }
 
 export function AttackBonus({bonus}: {bonus:number}) {
@@ -36,9 +38,9 @@ export function SaveDC({ability,dc,full,brief}: {ability:string; dc:number; full
     </>}
   </span>;
 }
-function Die({die,text}: {die:number; text?:string}) {
+export function Die({die,text,size=18}: {die:number; text?:string; size?:number}) {
   const art = dieArt(die);
-  return <span data-fact="die" className="mechanic-die">{art && <Art art={art} size={18}/>}{text ?? "к" + die}</span>;
+  return <span data-fact="die" className="mechanic-die">{art && <Art art={art} size={size}/>}{text ?? "к" + die}</span>;
 }
 
 function PriceContent({v}: {v:Price}) {
@@ -149,16 +151,52 @@ export interface MechanicRowProps extends Summary {
   expanded?: boolean;
   size?: number;
 }
-export function MechanicRow({effects,detail,price,meta,source,reason,muted,titleMatches,...row}:MechanicRowProps) {
-  const info: FactList = [
+export function RowHelp({label,onInfo}:{label:string;onInfo:()=>void}) {
+  return <button type="button" className="game-row-info" aria-haspopup="dialog" aria-label={label} onClick={onInfo}>
+    <IconInfoCircle size={19} stroke={1.7} aria-hidden/>
+  </button>;
+}
+
+/** One tap target, plus an independent control or help button. Rows accept
+ * gameplay data only. Their visual slots cannot be replaced by arbitrary JSX. */
+export function MechanicRow({
+  kind,placement,title,titleMatches,art,size,effects,detail,price,meta,source,reason,
+  muted,disabled,selected,expanded,control,hideInfo,label,infoLabel,className,mainClassName,onTap,onInfo,
+}:MechanicRowProps) {
+  const info = visibleFacts([
     source && {kind:"source",text:source}, ...visibleFacts(meta), reason && {kind:"reason",text:reason}
-  ];
-  return <GameRow {...row} title={matches(row.title,titleMatches)} muted={muted || !!reason || row.disabled}
-    detail={(effects?.length || visibleFacts(detail).length) ? <span className="mechanic-line">
-      {!!effects?.length && <EffectsPreview parts={effects}/>}<Facts items={detail}/>
-    </span> : undefined}
-    price={priced(price) ? <MechanicPrice value={price}/> : undefined}
-    meta={visibleFacts(info).length ? <Facts items={info}/> : undefined}/>;
+  ]);
+  const dim = muted || !!reason || disabled;
+  const run = (dim && onInfo ? onInfo : onTap) ?? onInfo;
+  const press = usePress(() => run?.(), () => onInfo?.());
+  const uid = useId();
+  const hasDetail = Boolean(effects?.length || visibleFacts(detail).length);
+  // A concise action label replaces the native name. Keep the facts and
+  // payment available as a description, in their normal reading order.
+  const describe = label && run ? [
+    hasDetail && uid+"-detail", info.length>0 && uid+"-meta", priced(price) && uid+"-price"
+  ].filter(Boolean).join(" ") || undefined : undefined;
+  const mainClass = ["game-row-main",mainClassName].filter(Boolean).join(" ");
+  const content = <>
+    {art && <Art art={art} size={size}/>}
+    <span className="game-row-copy">
+      <span className="game-row-title">{matches(title,titleMatches)}</span>
+      {hasDetail &&
+        <span id={describe && uid+"-detail"} className="game-row-detail"><span className="mechanic-line">
+          {!!effects?.length && <EffectsPreview parts={effects}/>}<Facts items={detail}/>
+        </span></span>}
+      {!!info.length && <span id={describe && uid+"-meta"} className="game-row-meta"><Facts items={info}/></span>}
+    </span>
+    {priced(price) && <span id={describe && uid+"-price"} className="game-row-price"><MechanicPrice value={price}/></span>}
+  </>;
+  return <div className={["game-row",className].filter(Boolean).join(" ")} data-muted={dim || undefined}
+    data-mechanic="row" data-kind={kind} data-placement={placement} data-without-art={!art || undefined}>
+    {run ? <button type="button" className={mainClass} aria-label={label} aria-describedby={describe} aria-pressed={selected}
+      aria-expanded={expanded} disabled={disabled} {...(onInfo ? press : {onClick:run})}>{content}</button>
+      : <div className={mainClass}>{content}</div>}
+    {control != null ? <div className="game-row-control">{control}</div> :
+      !hideInfo && onInfo && <RowHelp label={infoLabel ?? ("Описание. " + title)} onInfo={onInfo}/>}
+  </div>;
 }
 
 export function MechanicSummary({effects,detail,price,source,reason}:Summary) {

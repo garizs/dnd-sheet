@@ -15,6 +15,7 @@ import { blocked } from "./Acts";
 import { RulesText, srcLabel } from "./common";
 import { Balance, SlotPrice } from "./Cost";
 import { Facts, MechanicCard, MechanicPrice, MechanicRow } from "./library/Mechanics";
+import { manifestationSlots } from "./abilityModel";
 export { abilityPrice } from "./abilityModel";
 import "./Abilities.css";
 
@@ -27,6 +28,8 @@ export function abilityReason(card: ActCard, c: Character, sheet: Sheet) {
     const who = defender(c,sheet);
     return !who?.hp ? "Защитник недоступен" : who.reaction ? "Реакция защитника потрачена" : null;
   }
+  const retry=manifestationSlots(card,c,sheet);
+  if (retry) return retry.length ? economyReason(c,card.economy) : "Не осталось применений и ячеек для повтора";
   if (cost && "res" in cost && (!cost.left || card.id === "soulknife-psionic-power#2") && repeatPayments(c,sheet,cost.res,card).length) return economyReason(c,card.economy);
   if (cost && "res" in cost && !cost.unlimited && cost.left < cost.n) {
     return cost.res === "ki" ? (cost.left ? "Не хватает ци" : "Нет ци") : "Не хватает ресурса";
@@ -63,18 +66,20 @@ export function AbilityInfo({c,sheet,cards,art,title,source,onClose,children,foo
   const guide = !manualLight && actGuidance[card.id];
   const economy = row.when;
   const showResult = !palm && !calculation?.reason;
-  return <MechanicCard kind="ability" mode={why ? "blocked" : interactive ? "apply" : "read"}
+  const price = when !== "passive" ? displayedPrice(card,c,sheet) : undefined;
+  const showBalance = typeof price !== "object" || price.kind !== "stock";
+  return <MechanicCard kind={when==="passive" ? "feature" : "ability"} mode={why ? "blocked" : interactive ? "apply" : "read"}
     open onClose={onClose} art={art ?? row.art} title={title ?? row.title}
     effects={showResult ? row.effects : undefined} detail={showResult ? actFacts(card,true) : undefined}
     subtitle={card.id === "deflect-missiles#1" ? "В рамках той же реакции" : timing[when]} className="aa-card"
-    reason={why} price={when !== "passive" ? displayedPrice(card,c,sheet) : undefined}
+    reason={why} price={price}
     footer={footer ?? <button className="secondary" onClick={onClose}>Вернуться</button>}>
     <div className="aa-rule">
       {when !== "passive" && <div className="aa-line">
         {economy === "action" || economy === "bonus" || economy === "reaction"
           ? <MechanicPrice value={{kind:economy,text:ECONOMY_RU[economy]}}/>
           : when === "hit" ? "Часть атаки" : null}
-        {k && "res" in k && !k.unlimited && <span>Осталось <Balance left={k.left} max={k.max}/></span>}
+        {showBalance && k && "res" in k && !k.unlimited && <span>{card.id==="scribes-manifest-mind#0" ? "Без ячейки" : "Осталось"} <Balance left={k.left} max={k.max}/></span>}
         {invocationMinimum(card.key) && sheet.pact && <SlotPrice mode="stock" slot={{source:"pact",level:sheet.pact.level,
           left:sheet.pact.count - c.pactUsed,max:sheet.pact.count}}/>}
       </div>}
@@ -100,7 +105,10 @@ export function AbilityInfo({c,sheet,cards,art,title,source,onClose,children,foo
         {calculation.parts.map((p,i) => <Facts key={i} items={[p.label,p.value]}/>)}
         <Facts items={calculation.reason ? {kind:"warning",text:calculation.reason} : {kind:"positive",text:"Учтено"}}/>
       </div>}
-      {guide && <div className="aa-note"><b>{guide.mode === "manual" ? "Вручную с мастером" : "На выбор"}</b> · {guide.hint}</div>}
+      {guide && <div className="aa-note">
+        {(!interactive || guide.mode!=="manual") && <b>{guide.mode === "manual" ? "Вручную с мастером" : "На выбор"} · </b>}
+        {guide.hint}
+      </div>}
       {restHint(card,sheet) && <div className="aa-note">{restHint(card,sheet)}</div>}
       {children}
       <div className="aa-source">{source ?? card.source}{card.page && <> · {srcLabel(card.page)}</>}</div>

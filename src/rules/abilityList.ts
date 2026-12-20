@@ -105,7 +105,7 @@ export function actFacts(card:ActCard, full=false): Fact[] {
     const when = card.key === "stunning-strike" ? "При попадании в ближнем бою" :
       card.id === "deflect-missiles#0" ? "Дальнобойная атака оружием" : card.when;
     if (when) facts.push(when);
-  } else if (plainText) facts.push(plainText);
+  } else if (plainText) facts.push(card.key==="monk-unarmored-defense" ? {kind:"armor",text:plainText} : plainText);
   else if (card.key === "slow-fall") facts.push("Снизить урон от падения на " + card.stats[0]?.value);
   else if (card.key === "unarmored-movement-1") facts.push({kind:"speed",text:card.stats[0]?.value + " к скорости"});
   else if (card.key === "arcane-recovery") facts.push("Раз в день, до " + card.stats[0]?.value + " ур. ячеек");
@@ -114,7 +114,7 @@ export function actFacts(card:ActCard, full=false): Fact[] {
       if (card.save && stat.label.startsWith("Сл") || card.dice && stat.value === card.dice.text) continue;
       if (card.dice?.kind === "reduce" && stat.label === "снижение") continue;
       if ((card.key==="martial-arts" || card.key==="flurry-of-blows") && stat.label!=="атака") continue;
-      if (card.key==="long-death-touch-of-death" && stat===card.stats[0]) continue;
+      if (card.key==="celestial-healing-light" && stat.label==="запас") continue;
       if (!full && facts.length) break;
       facts.push(statFact(stat));
     }

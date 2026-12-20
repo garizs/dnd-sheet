@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from "react";
+import { create } from "zustand";
+import { useId, useState, type ReactNode } from "react";
 import { IconInfoCircle, IconMoon } from "@tabler/icons-react";
 import { catalogFor } from "../../data/personal";
 import { abilityShort, type SpellcastingInfo } from "../../rules/derive";
@@ -9,6 +10,7 @@ import { listedSpells } from "../../rules/listedSpells";
 import { formatMod } from "../../rules/dice";
 import { useStore } from "../../state/store";
 import { useTable } from "../../table/bridge";
+import { PassiveScore } from "../library/StatScore";
 import { SlotPrice } from "../Cost";
 import { ApplyButton, MechanicCard, MechanicPrice, MechanicRow, type Price } from "../library/Mechanics";
 import { spellMechanics } from "./spellMechanics";
@@ -21,31 +23,43 @@ export const casterLabel = (k:SpellcastingInfo) => k.className + " · " + abilit
 export const differentCastingStats = (casters:SpellcastingInfo[]) => casters.some(caster =>
   caster.attack.value !== casters[0].attack.value || caster.dc.value !== casters[0].dc.value);
 
-export function SpellRow({ c, sheet, l, onTap, onInfo, control, price, combat, status, muted, label, source }: Hero & {
+export function SpellRow({ c, sheet, l, onTap, onInfo, control, price, combat, status, muted, label, source, hideInfo, reason }: Hero & {
   l: ListedSpell; onTap: () => void; onInfo: () => void; control?: ReactNode; price?: Price | null;
   combat?: boolean; status?: string; source?: string; muted?: boolean; label?: string;
+  hideInfo?: boolean; reason?: string|null;
 }) {
   const s = l.spell;
   const r = computeSpell(s, c, sheet, { classId: l.classId, slot: l.fixedSlot });
   const { effects, detail, meta } = spellMechanics(r, combat ? "row" : "book");
   return <MechanicRow kind="spell" art={"spell:" + s.id} title={s.name} label={label} muted={muted}
     source={source} effects={effects} detail={detail} meta={[...meta,status && {kind:"note",text:status}]}
-    price={price} control={control} onTap={onTap} onInfo={onInfo} hideInfo={!combat && price != null} />;
+    price={price} control={control} onTap={onTap} onInfo={onInfo} hideInfo={hideInfo ?? (!combat && price != null)} reason={reason} />;
 }
+
+// A summary choice is shared by the two tabs. It is never a casting right,
+// a new source for a spell, or a saved change to the character.
+const useSummarySource = create<{byHero:Record<string,string>}>(() => ({byHero:{}}));
 
 export function MagicStats({ c, sheet }: Hero) {
   const [open, show] = useState(false);
   const casters = sheet.casting;
-  const [chosen, select] = useState<string>();
+  const description = useId();
+  const chosen = useSummarySource(s => s.byHero[c.id]);
+  const select = (id:string) => {
+    if (casters.some(k => k.classId === id)) useSummarySource.setState(s => ({byHero:{...s.byHero,[c.id]:id}}));
+  };
   const caster = casters.find(k => k.classId === chosen) ?? casters[0];
   const mixed = differentCastingStats(casters);
   if (!caster) return null;
   const known = listedSpells(c, sheet);
   return <>
-    <button className={styles.stats} aria-label="Показатели магии" onClick={() => show(true)}>
+    <button className={styles.stats} aria-label="Показатели магии" aria-describedby={description} onClick={() => show(true)}>
       {mixed && <span className={styles.statsSource}>{casterLabel(caster)}</span>}
-      <span>Спасбросок цели</span><b>{caster.dc.value}</b><span>Атака магией</span><b>{formatMod(caster.attack.value)}</b><IconInfoCircle size={17} aria-hidden />
+      <PassiveScore inline label="Спасбросок цели" value={caster.dc.value} />
+      <PassiveScore inline label="Атака магией" value={caster.attack.value} signed />
+      <IconInfoCircle size={17} aria-hidden />
     </button>
+    <span id={description} hidden>{casterLabel(caster)}. Сложность спасброска {caster.dc.value}. Бонус атаки {formatMod(caster.attack.value)}.</span>
     {open && <MechanicCard kind="stat" mode="read" open title="Кто бросает к20?" onClose={() => show(false)} footer={<button className="secondary" onClick={() => show(false)}>Готово</button>}>
       {mixed && <div role="group" aria-label="Источник показателей" className={styles.choices}>
         {casters.map(k => <button key={k.classId} aria-label={"Сводка · " + casterLabel(k)} aria-pressed={caster.classId === k.classId}

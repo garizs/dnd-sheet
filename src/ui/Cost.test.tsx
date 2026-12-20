@@ -82,6 +82,29 @@ describe("Единое представление цены и остатка", (
     for (const state of [price,scale(r)]) expect(visible(state)).toBe("Без ограничений");
   });
 
+  it("Чувство и Касание имеют свои деления, цена не повторяет число", () => {
+    const c=hero("paladin",14);
+    c.base.cha=16;
+    c.used["divine-sense"]=1;
+    c.used["act:cleansing-touch"]=2;
+    const sheet=derive(c);
+    for (const [id,max,left] of [["divine-sense",4,3],["act:cleansing-touch",3,1]] as const) {
+      const bar=scale(sheet.resources.find(r=>r.id===id)!);
+      const price=render(<MechanicPrice value={{kind:"stock",id,left,max,c,sheet}}/>);
+      for (const output of [bar,price]) {
+        expect(output.match(/<i[ >]/g)).toHaveLength(max);
+        expect(output.match(/class="res-available"/g)).toHaveLength(left);
+        expect(visible(output)).toBe(left+"/"+max);
+        expect(output).toContain('data-art="resource:'+id+'"');
+      }
+    }
+    c.base.cha=8;
+    const empty=derive(c).resources.find(r=>r.id==="divine-sense")!;
+    expect(empty.max).toBe(0);
+    expect(empty.note).toContain("1 − 1 = 0");
+    expect(scale(empty)).not.toContain("res-available");
+  });
+
   it("не рисует чужую вещь или родословную при отсутствии данных", () => {
     const c=hero("fighter",1);
     expect(resourceArt("gear:charges:removed",c)).toBe("");
@@ -135,6 +158,11 @@ describe("Ячейки и особые источники одного уров�
     expect(signature).toContain("0/1");
     expect(signature).toContain('data-art="resource:signature-spell:fireball"');
     expect(signature).not.toContain("resource:spell-slot");
+    const paid=render(<MechanicPrice value={{kind:"slot",level:3,
+      payment:{kind:"signature",id:"signature-spell:fireball",level:3,left:1,max:1}}}/>);
+    expect(paid).toContain('data-source="signature"');
+    expect(paid).toContain('data-art="resource:signature-spell:fireball"');
+    expect(visible(paid)).toBe("Фирменное III");
   });
   it("оплата канала и особого применения одновременно, требование минимального круга", () => {
     const c=hero("cleric",6);

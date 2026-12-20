@@ -25,9 +25,12 @@ export function joltOptions(c:Character,sheet:Sheet,actor:"hero"|"defender"){
   const max=Math.max(1,sheet.mods.int);
   return ["damage","heal"].map((k,i)=>({
     id:jolt+":"+k,choice:"Магическая встряска",fullRow:true,art:joltArt,label:"Магическая встряска · "+(i?"лечение":"урон"),
-    ...(i ? { effects:[{kind:"heal" as const, formula:n+"к6"}],
-      detail:{kind:"range" as const,text:"Существо или предмет в 30 фт"} } : hitEffects(dice(n,6),"force")),
-    price:{kind:"stock" as const,left:max-(c.used[jolt]??0),max},reason:why??undefined,disabled:!!why,
+    ...(i ? {effects:[{kind:"heal" as const, formula:n+"к6"}]} : hitEffects(dice(n,6),"force")),
+    detail:[
+      !!i && {kind:"range" as const,text:"Существо или предмет в 30 фт"},
+      {kind:"price" as const,price:{kind:"stock" as const,left:max-(c.used[jolt]??0),max}},
+    ],
+    price:{kind:"resource" as const,id:jolt,c,sheet},reason:why??undefined,disabled:!!why,
   }));
 }
 
@@ -170,7 +173,7 @@ export function CompanionDialog({c,sheet,id,onClose,accelerated=false}:Props&{on
       <p>Реакция спутника · {who.reaction||"свободна"}. Реакция героя · {c.turn?.reaction||"свободна"}.</p>
       {who.order&&<p>Приказ · {who.order}{who.phase==="waiting"?" · завершите ход героя":""}</p>}
       {who.action&&<p>Действие спутника · {who.action}</p>}
-      {ready&&attacks>1&&<p>Атаки зверя · {count}/{attacks} по одному приказу</p>}
+      {ready&&attacks>1&&<p>Атаки зверя · <MechanicPrice value={{kind:"stock",left:count,max:attacks}}/> по одному приказу</p>}
       {metal&&who.phase==="acting"&&who.order==="Ремонт"&&<MechanicRow kind="ability" art={art} title="Починить себя"
         effects={[{kind:"heal",formula:formatDice(add(dice(2,8),flat(sheet.prof.value)))}]} onTap={repair} />}
       {!who.hp&&id===STEEL&&<Restore c={c} sheet={sheet}/>}
@@ -194,12 +197,12 @@ export function CompanionDialog({c,sheet,id,onClose,accelerated=false}:Props&{on
         <p>При гибели гомункула остаётся сердце.</p>
         <label><input type="checkbox" checked={contact} onChange={e=>confirm(e.target.checked)}/>
           Гомункул в пределах 120 фт, передаю заклинание касанием</label>
-        <ApplyButton intent="secondary" disabled={!contact||!who.hp||!!who.reaction} onClick={()=>update(c.id,x=>{
+        <ApplyButton intent="secondary" price={{kind:"reaction",text:"Реакция гомункула"}} aria-label="Потратить реакцию гомункула" disabled={!contact||!who.hp||!!who.reaction} onClick={()=>update(c.id,x=>{
           (x.companions??={})[id]={...who,reaction:"Канал магии"};
-        },"Канал магии")}>Потратить реакцию гомункула</ApplyButton>
+        },"Канал магии")}>Канал магии</ApplyButton>
       </>}
       {!metal&&<>
-        <ApplyButton intent="secondary" disabled={!!who.reaction||!who.hp} onClick={()=>update(c.id,x=>{(x.companions??={})[id]={...who,reaction:"Потрачена"};})}>Отметить реакцию зверя</ApplyButton>
+        <ApplyButton intent="secondary" price={{kind:"reaction",text:"Реакция зверя"}} aria-label="Отметить реакцию зверя" disabled={!!who.reaction||!who.hp} onClick={()=>update(c.id,x=>{(x.companions??={})[id]={...who,reaction:"Потрачена"};})}>Отметить</ApplyButton>
         <details><summary>Зверь и атака</summary>
           <p>Введите значения из блока зверя без бонуса следопыта.</p>
           <label>Имя<input maxLength={80} value={edit.name} onChange={e=>change({...edit,name:e.target.value})}/></label>

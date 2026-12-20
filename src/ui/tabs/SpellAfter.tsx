@@ -1,11 +1,13 @@
-import { ApplyButton, Facts } from "../library/Mechanics";
+import { ApplyButton, Facts, MechanicRow } from "../library/Mechanics";
 import { BardAfterSpell } from "../profiles/bard.profile";
 import { useState } from "react";
 import type { SpellDraft } from "../../rules/spellAction";
 import { snapshot, spellResult, spellVerdict } from "./spellRoll";
 import { knownMeta, availablePoints, sorcery, adept, pointsCost } from "../../rules/spellAction";
-import { spendResources, usePowerSurge } from "../../rules/resources";
+import { powerSurgeAmount, spendResources, SURGE, usePowerSurge } from "../../rules/resources";
 import { physicalDamage, physicalReroll, type PhysicalDie } from "../../rules/spellReroll";
+import { turnOf } from "../../rules/turn";
+import { damageLabel } from "../DamageType";
 import { rollDie } from "../../rules/dice";
 import { useStore, type RollResult } from "../../state/store";
 import { PowerReroll, SpellPower } from "./SpellPower";
@@ -30,8 +32,10 @@ export function SpellAfter({ c, sheet, roll }: Hero & { roll: RollResult }) {
   const attack = r.effects.find(e => e.kind === "damage");
   if (!attack) return bard;
   const empowered = knownMeta(c, sheet, "empowered") && !d.metamagicUsed?.includes("empowered") && !roll.applied?.includes("empowered");
-  const surge = d.classId === "wizard" && sheet.features.some(f => f.feature.id === "war-magic-power-surge") && !roll.applied?.includes("power-surge");
+  const surge = d.classId === "wizard" && sheet.features.some(f => f.feature.id === SURGE) && !roll.applied?.includes("power-surge");
   if (!empowered && !surge) return bard;
+  const surgeReason = !surge ? null : turnOf(c).once?.[SURGE] ? "В этом ходу уже использован" :
+    !availablePoints(sheet,SURGE) ? "Нет запаса Всплеска мощи" : null;
   const max = Math.max(1, sheet.mods.cha);
   const entered = physical && physicalReroll(physical, roll.total, manual, max);
   const left = physical && Array.from(physical.counts).filter(([d, n]) => manual.filter(m => m.sides === d).length < n);
@@ -44,7 +48,8 @@ export function SpellAfter({ c, sheet, roll }: Hero & { roll: RollResult }) {
     if (store.chars[c.id] !== c || !current || current.id !== roll.id || current.applied?.includes(kind) || current !== roll) return;
     const faces = (current.faces ?? []).map(f => ({ ...f }));
     let delta = 0;
-    const groups = current.groups?.map(g => ({...g}));
+    let groups = current.groups?.map(g => ({...g}));
+    const declared = current.declared?.map(g => ({...g}));
     const changes: string[] = [];
     let paid = false;
     const empower = kind === "empowered";
@@ -75,11 +80,26 @@ export function SpellAfter({ c, sheet, roll }: Hero & { roll: RollResult }) {
     }, empower ? "Усиленное заклинание" : "Всплеск мощи");
     if (!paid) return;
     const total = current.total + delta;
-    const updated = { ...current, total, faces: physical ? undefined : faces, groups, applied: [...(current.applied ?? []), kind],
+    if (paid && !empower) {
+      // Hand-entered mixed damage has no recoverable subtotals. Keep its declared types without guessing the split.
+      const extra = {label:"Всплеск мощи · " + damageLabel("force"),type:"force",formula:String(delta)};
+      if (declared) declared.push(extra);
+      else {
+        groups ??= [{label:current.damageType ? damageLabel(current.damageType) : "Заклинание",type:current.damageType,
+          flat:current.total - faces.reduce((sum,f) => sum + (f.negative ? -f.v : f.v),0),
+          formula:current.formula,count:faces.length,total:current.total}];
+        groups.push({...extra,flat:delta,count:0,total:delta});
+      }
+    }
+    const surgeBonus = empower ? current.parts.find(p => p.label.startsWith("Всплеск мощи"))?.value : delta;
+    const surgeValue = typeof surgeBonus === "number" ? surgeBonus : 0;
+    const verdict = current.describe?.(total - surgeValue) ?? spellVerdict(r, d, total - surgeValue, r.save?.success === "half");
+    const updated = { ...current, total, faces: physical ? undefined : faces, groups, declared,
+      damageType: groups || declared ? undefined : current.damageType, applied: [...(current.applied ?? []), kind],
       parts: [...current.parts, { label: empower ? "Усиленное · " + changes.join(", ") : "Всплеск мощи · силовым полем", value: delta }],
       dice: current.dice + (empower && !physical ? " → " + faces.map(f => f.v).join(", ") : delta < 0 ? " − " + -delta : " + " + delta),
       note: physical && empower ? [current.note, "Усиленное · " + changes.join(", ")].filter(Boolean).join(" · ") : current.note,
-      verdict: current.describe?.(total) ?? spellVerdict(r, d, total, r.save?.success === "half") };
+      verdict: [verdict,surgeValue && "Всплеск мощи · +" + surgeValue + " одной цели"].filter(Boolean).join(" · ") };
     useStore.setState(state => {
       const hero = state.chars[c.id];
       const p = hero.pendingSpell;
@@ -93,7 +113,7 @@ export function SpellAfter({ c, sheet, roll }: Hero & { roll: RollResult }) {
   return <div>
     {bard}
     {empowered && <SpellPower c={c} sheet={sheet} id="metamagic-empowered-spell" name="Усиленное заклинание"
-      resource={pool} price={1} selected={open} onClick={() => show(!open)} reason={!pts && !add ? "Не хватает единиц" : undefined}/>}
+      costs={{[pool]:1}} selected={open} onClick={() => show(!open)} reason={!pts && !add ? "Не хватает единиц" : undefined}/>}
     {empowered && open && <div className={styles.pending} data-reroll="empowered">
       <p>Выберите до {max} костей урона. Новые результаты обязательны.</p>
       {physical && left ? <>
@@ -117,6 +137,9 @@ export function SpellAfter({ c, sheet, roll }: Hero & { roll: RollResult }) {
       <ApplyButton intent="secondary" price={{kind:"resource",id:pool,c,sheet}} aria-label={(physical ? "Принять" : "Перебросить") + " · 1 единица"} disabled={(physical ? !entered : !selected.length) || pts + add < 1} onClick={() => change("empowered")}>{physical ? "Принять" : "Перебросить"}</ApplyButton>
       <ApplyButton intent="secondary" onClick={() => { show(false); choose([]); setManual([]); }}>Отменить переброс</ApplyButton>
     </div>}
-    {surge && <ApplyButton intent="secondary" aria-label="Всплеск мощи" onClick={() => change("power-surge")}>Всплеск мощи</ApplyButton>}
+    {surge && <MechanicRow kind="ability" title="Всплеск мощи" label="Всплеск мощи" art={"feature:" + SURGE}
+      effects={[{kind:"damage",formula:String(powerSurgeAmount(c)),type:"force",conditional:true,additive:true}]}
+      price={{kind:"resource",id:SURGE,c,sheet}} detail="Одной цели" reason={surgeReason} disabled={!!surgeReason}
+      onTap={() => change("power-surge")} />}
   </div>;
 }

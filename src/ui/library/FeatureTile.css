@@ -1,0 +1,24 @@
+.aa-passive-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr)); gap:var(--mobile-gap) }
+.aa-passive-grid .aa-tile {
+  display:flex;
+  flex-direction:column;
+  align-items:start;
+  text-align:left;
+  border:1px solid var(--mobile-line);
+  background:var(--mobile-surface);
+  border-radius:var(--mobile-radius);
+  color:var(--mobile-ink);
+  padding:.8rem;
+  min-width:0;
+  overflow-wrap:anywhere;
+  gap:.375rem;
+  white-space:normal;
+}
+.aa-tile > b { font:700 var(--mobile-name)/1.2 var(--mobile-font-title); margin-top:.125rem }
+.aa-tile > span:not(:first-child) { font-size:var(--mobile-caption); font-weight:400; color:var(--mobile-ki); line-height:1.33 }
+.aa-tile .aa-unmet { color:var(--mobile-gold) !important }
+.aa-passive-grid .aa-tile .game-art {
+  border-radius: 11px;
+  background:var(--mobile-item-bed);
+  box-shadow:inset 0 0 0 1px var(--mobile-item-outline);
+}

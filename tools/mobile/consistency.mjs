@@ -24,6 +24,7 @@ const elemental = new Map([...readFileSync("docs/mobile/damage.md", "utf8")
   .map(([, id, name, icon, dark, light, die]) => [id, { name, icon, dark, light, die }]));
 assert.equal(elemental.size, 13);
 const lock = JSON.parse(readFileSync("src/data/bg3-lock.json", "utf8"));
+const artIndex = JSON.parse(readFileSync("src/data/art-index.json", "utf8"));
 const asset = file => packedName(file, lock[file]);
 const screens = {
   320: { width: 320, height: 640, theme: "light" },
@@ -81,7 +82,7 @@ const readDOM = element => {
       tint: color(badge), arts: arts(e), pieces };
   });
   const controls = list('[data-mechanic="apply"],button.game-row-main').map(e => ({
-    ...line(e), disabled: e.disabled || e.getAttribute("aria-disabled") === "true" }));
+    ...line(e), pressed: e.getAttribute("aria-pressed"), disabled: e.disabled || e.getAttribute("aria-disabled") === "true" }));
   return {
     root: line(element), arts: arts(element), effects, controls,
     facts: list("[data-fact]").map(line),
@@ -229,6 +230,8 @@ const effect = (type, formula, total, mod = 0, times = 1) => ({
 });
 const rowSpec = (kind, parts, extra) => ({ mode: "row", kind, parts, ...extra });
 const cardSpec = (parts, extra) => ({ mode: "card", parts, ...extra });
+const hitChoice = total => ({mode: "result", total, choosing: true});
+const rider = (name, part, active) => rowSpec("ability", [part], { option: name, active });
 
 
 async function weapon(t, w) {
@@ -259,14 +262,15 @@ async function weapon(t, w) {
   } else await t.dice([14, 20]);
   await tap(line.locator(".game-row-main"));
   await expect(modal.locator(".result-sum .total")).toHaveText("20");
-  const attack = await snap("hit-choice", modal);
+  const attack = await snap("hit-choice", modal, hitChoice(20));
   assert.equal(attack.history.length, 1);
   if (isRogue) {
     const add = modal.locator(".game-row").filter({ hasText: "Скрытая атака" }).first();
-    await snap("optional", add, { mode: "row", conditional: "3к6" });
+    await snap("optional", add, rider("Скрытая атака", extra, false));
     await tap(add.locator(".game-row-main"));
     await modal.locator(".aa-inline input").fill("Орк");
-    const chosen = await snap("chosen", modal);
+    const chosen = await snap("chosen", modal, hitChoice(20));
+    await snap("selected", add, rider("Скрытая атака", extra, true));
     assert.equal(chosen.state.turn?.once?.["sneak-attack"] ?? 0, 0);
     assert.deepEqual(chosen.history, attack.history);
     await t.dice([3, 6], [4, 6], [6, 6], [2, 6]);
@@ -319,7 +323,7 @@ async function fire(t) {
   await expect(line).toHaveAttribute("data-muted", "true");
   await snap("empty", line, rowSpec("spell", parts, { muted: true }));
   await tap(line.locator(".game-row-main"));
-  await snap("blocked", modal, { blocked: true });
+  await snap("blocked", modal, cardSpec(parts, { blocked: true }));
   await expect(modal).toContainText(/ячейк/i);
   await t.close();
   await t.unchanged(before);
@@ -365,7 +369,7 @@ async function healing(t, pact) {
     const empty = await t.state();
     await expect(line).toHaveAttribute("data-muted", "true");
     await tap(line.locator(".game-row-main"));
-    await snap("unavailable", modal, { blocked: true });
+    await snap("unavailable", modal, cardSpec(base, { blocked: true }));
     await expect(modal).toContainText(/ячейк/i);
     await t.close();
     await t.unchanged(empty);
@@ -387,18 +391,23 @@ async function rays(t) {
   await tap(/^Наложить/, modal);
   const hex = btn(/^Отмеченная цель/, modal);
   await expect(hex).toBeVisible();
+  const add = modal.locator(".game-row").filter({ has: t.page.locator('[data-art="spell:hex"]') });
+  const extra = effect("necrotic", "1к6", 3);
+  await snap("optional", add, rider("Отмеченная цель · Сглаз", extra, false));
   await tap(hex);
-  const selected = await snap("marked", modal);
+  const selected = await snap("marked", modal, hitChoice(20));
+  await snap("selected", add, rider("Отмеченная цель · Сглаз", extra, true));
   assert.equal(selected.history.length, 1);
   assert.equal(selected.history[0].total, 20);
   await t.dice([5, 10], [3, 6]);
   await tap(/^Попал/, modal);
-  const marked = [effect("force", "1к10 + 4", 9, 4), effect("necrotic", "1к6", 3)];
+  const marked = [effect("force", "1к10 + 4", 9, 4), extra];
   await t.result("first", 12, marked, 2);
   await t.dice([12, 20]);
   await tap(/^Следующий луч/, modal);
   await expect(hex).toHaveCount(0);
-  const second = await snap("other", modal);
+  const second = await snap("other", modal, hitChoice(19));
+  assert(!second.effects.some(a => a.type === "necrotic"));
   assert.equal(second.history[0].total, 19);
   await t.dice([6, 10]);
   await tap(/^Попал/, modal);
@@ -424,7 +433,7 @@ async function wind(t) {
   await t.unchanged(initial);
   await tap(line.locator(".game-row-main"));
   await t.dice([6, 10]);
-  await tap("Лечиться", modal);
+  await tap("Лечиться на 1к10 + 5", modal);
   const response = await t.result("heal", 11, parts, 1);
   assert.equal(response.state.hp.current, 42);
   assert.equal(response.state.used["second-wind"], 1);
@@ -434,7 +443,7 @@ async function wind(t) {
   const spent = await t.state();
   await expect(line).toHaveAttribute("data-muted", "true");
   await tap(line.locator(".game-row-main"));
-  await expect(btn("Лечиться", modal)).toHaveCount(0);
+  await expect(btn(/^Лечиться/, modal)).toHaveCount(0);
   await expect(modal).toContainText(/0\/1/);
   await expect(modal).toContainText(/короткого.*отдыха/);
   await snap("spent", modal, cardSpec(parts, { blocked: true }));
@@ -451,9 +460,9 @@ async function temp(t) {
   const line = page.locator('[data-act="' + key + '"] .game-row').first();
   const before = await t.state();
   const parts = [{ kind: "temp", formula: "1к8 + 3", total: 8, mod: 3, times: 1 }];
-  await snap("combat", line, rowSpec("ability", parts));
+  await snap("combat", line, rowSpec("ability", parts, { debit: key }));
   await tap(line.locator(".game-row-main"));
-  await snap("confirm", modal, cardSpec(parts, { confirm: true }));
+  await snap("confirm", modal, cardSpec(parts, { confirm: true, debit: key }));
   await t.close();
   await t.unchanged(before);
   await tap(line.locator(".game-row-main"));
@@ -479,13 +488,19 @@ function inspect(report) {
   for (const frame of shots) {
     const { tag, expected: e, root, effects, controls, prices, resources, facts, aria } = frame;
     const check = (ok, ...about) => compare(tag, ok, ...about);
-    if (e.parts || e.blocked) {
+    if (e.option) {
+      check(controls[0]?.pressed === String(e.active), "Состояние выбора прибавки", controls[0]?.pressed, e.active);
+      check(effects.length === 1 && (effects[0].conditional === "true") !== e.active,
+        "Условность до и после выбора", effects.map(p => p.conditional), !e.active);
+    } else if (e.parts || e.blocked || e.choosing) {
       check(frame.arts[0]?.file === sourceArt && !!sourceArt, "Основное изображение отличается", frame.arts[0]?.file, sourceArt);
       check(compact(aria).includes(compact(subject)), "Нет доступного имени в представлении", aria.slice(0, 100), subject);
     }
     check(frame.overflow <= 1, "Горизонтальная прокрутка", frame.overflow);
     for (const art of frame.arts) {
       check(art.loaded && art.file, "Изображение не загружено", art.key);
+      const file = artIndex[art.key] ?? artIndex[art.key.replace(/#0$/, "")];
+      check(file && lock[file] && art.file === asset(file), "Несовпадение изображения с реестром BG3", [art.key, art.file], file);
       if (media.has(art.key)) check(art.file === media.get(art.key), "Другой файл того же знака", art.file, media.get(art.key));
       else media.set(art.key, art.file);
     }
@@ -493,16 +508,20 @@ function inspect(report) {
       check(root.mechanic === "row" && (!e.kind || e.kind === root.kind), "Базовый ряд", [root.mechanic, root.kind], e.kind);
       const button = controls[0];
       check(button?.box[3] >= 44, "Малая область нажатия", button?.box);
-      if (e.kind) check(compact(aria).includes(compact(subject)), "Нет имени действия", aria.slice(0, 160), subject);
+      if (e.kind) check(compact(aria).includes(compact(e.option ?? subject)), "Нет имени действия", aria.slice(0, 160), e.option ?? subject);
       if (e.muted) check(root.muted === "true", "Нет признака отказа", root.muted);
     }
     if (e.mode === "card" || e.mode === "result" || e.blocked) {
       check(root.mechanic === "card" && !!root.kind && !!root.mode, "Карточка, вид и состояние", [root.mechanic, root.kind, root.mode]);
-      if (e.mode === "result") check(root.mode === "result", "Ожидался результат", root.mode);
+      if (e.mode === "result") check(root.mode === "result" && root.kind === "roll", "Ожидался результат", root.mode);
+      if (e.confirm) check(root.mode === "apply", "Ожидалось применение", root.mode);
+      if (e.equipment) check(root.mode === "read" && root.kind === "weapon", "Ожидалось описание оружия", root.mode);
       if (e.mode === "card") check(compact(root.value).includes(compact(subject)), "Потеряно имя", root.value.slice(0, 90), subject);
     }
     if (e.mode === "result") check(frame.outcomes.length === 1 && Number(frame.outcomes[0].total) === e.total,
       "Общий итог", frame.outcomes.map(a => a.total), e.total);
+    if (e.choosing) for (const label of ["Попал", "Промах"]) check(controls.some(c => c.mechanic === "apply" &&
+      !c.disabled && c.box[3] >= 44 && c.value.startsWith(label)), "Подтверждение исхода атаки", controls.map(c => c.value), label);
     if (e.mode === "history") {
       check(root.mechanic === "history" && Number(root.total) === e.total, "Общий итог в истории", root.total, e.total);
       check(compact(root.value).includes(compact(e.from)), "Название в истории", root.value, e.from);
@@ -513,10 +532,13 @@ function inspect(report) {
       check(frame.summaries.length > 0 && prices.length > 0, "Нет сводки с ценой", prices);
     }
     const cost = { healing: "bonus", pact: "bonus", rays: "action", fire: "action" }[report.name];
-    if (cost && (e.mode === "row" || e.confirm)) {
+    if (e.option) check(!prices.some(p => ["action", "bonus", "reaction", "resource", "slot"].includes(p.price)),
+      "Добавке приписана отдельная оплата", prices.map(p => p.price));
+    if (cost && !e.option && (e.mode === "row" || e.confirm)) {
       check(prices.some(p => p.price === cost), "Цена действия", prices.map(p => p.price), cost);
     }
     if (e.blocked) {
+      check(root.mode === "blocked", "Ожидалась причина отказа", root.mode);
       check(!controls.some(c => c.mechanic === "apply" && !c.disabled), "Доступна оплата при ограничении", controls.map(c => c.value));
       check(/ячейк|заряд|отдых|применени|недоступ|уже|0\/1/i.test(root.value), "Не видно причины", root.value.slice(-140));
     }
@@ -535,16 +557,16 @@ function inspect(report) {
     }
     if (e.resource) check(resources.some(p => p.resource === e.resource && p.value === "1/1" && p.cost === "stock"),
       "Источник и остаток", resources.map(p => [p.resource, p.value]), e.resource);
+    if (e.debit) check(resources.some(p => p.resource === e.debit && p.value === "1" && p.cost === "resource"),
+      "Источник и цена применения", resources.map(p => [p.resource, p.value]), e.debit);
     if (e.save) check(facts.some(f => f.fact === "save" && f.value.includes("ЛОВ") && f.value.includes(String(e.save))), "Спасбросок ЛОВ", facts, e.save);
     if (e.hit) check(facts.some(f => f.fact === "attack" && compact(f.value).includes("+" + e.hit)) && frame.arts.some(a => a.key === "die:D20"),
       "Обозначение к20 и бонуса", facts, e.hit);
-    if (e.conditional) check(effects.some(p => p.conditional === "true" && compact(p.formula) === compact(e.conditional)),
-      "Не отмечено условие прибавки", effects.map(p => [p.conditional, p.formula]), e.conditional);
     if (!e.parts) continue;
-    const guaranteed = effects.filter(p => p.conditional !== "true" && p.mode === e.mode);
-    check(guaranteed.length === e.parts.length, "Число безусловных частей", guaranteed.length, e.parts.length);
+    const visible = effects.filter(p => p.mode === e.mode && (e.option || p.conditional !== "true"));
+    check(visible.length === e.parts.length, "Число сопоставимых частей", visible.length, e.parts.length);
     for (const [i, part] of e.parts.entries()) {
-      const a = guaranteed[i];
+      const a = visible[i];
       if (!a) continue;
       const key = part.type ?? part.kind;
       const planned = elemental.get(part.type);
@@ -574,6 +596,12 @@ function inspect(report) {
           a.pieces.some(p => compact(p.value).includes(compact(planned.name).slice(0, 3)) ||
             !!inflected && compact(p.value) === compact(inflected)),
           "Видимая и доступная подпись", [a.value, a.labelText], planned.name);
+      }
+      if (part.kind === "heal" || part.kind === "temp") {
+        const label = part.kind === "heal" ? "Лечение" : "Временные хиты";
+        const color = theme === "dark" ? "#91dfbe" : "#2f7d32";
+        check(a.tint === color, "Цвет восстановления", a.tint, color);
+        check(a.labelText.includes(label) && a.value.includes(label), "Вид и подпись восстановления", [a.value, a.labelText], label);
       }
       if (paints.has(key)) check(a.tint === paints.get(key), "Другой цвет того же типа", a.tint, paints.get(key));
       else paints.set(key, a.tint);

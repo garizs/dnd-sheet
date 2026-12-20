@@ -49,8 +49,7 @@
 .res-history > button,
 .res-secondary > summary,
 button.res-bar,
-.res-summary,
-.res-title {
+.res-summary {
   display: flex;
   flex-wrap: wrap;
   gap: 7px 10px;
@@ -72,7 +71,6 @@ button.res-bar,
   overflow-wrap: anywhere;
   white-space: normal;
 }
-.res-title { color: var(--mobile-title-ink); font-weight: 600; flex-wrap: nowrap; }
 .res-summary { font-size: var(--mobile-name, 1.0625rem); }
 .res-bar small { flex-basis: 100%; color: var(--mobile-secondary); font-size: var(--mobile-caption, .8125rem); }
 .res-ally input { width: 100%; min-height: 44px; margin-top: 4px; }
@@ -111,7 +109,7 @@ button.res-compact { justify-content: flex-end; font-size: var(--mobile-body, .9
 .res-faces, .res-steps { display: flex; gap: 8px; margin-block: 5px; }
 .res-faces label, .res-faces button, .res-steps button { flex: 1 1 60px; }
 .res-details button, .res-roll button, .res-ally button { min-height: 44px; white-space: normal; }
-.res-roll button, .res-ally button { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.res-roll [data-mechanic="apply"], .res-ally [data-mechanic="apply"] { display: flex; align-items: center; justify-content: center; gap: 6px; }
 .res-faces [aria-pressed="true"], .res-roll [aria-pressed="true"] {
   border-color: var(--mobile-gold);
   background: var(--mobile-gold-selection);

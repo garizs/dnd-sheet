@@ -4,7 +4,7 @@ import { catalogFor } from "../data/personal";
 import { copyBackground, customOf, isTool } from "../rules/background";
 import type { Character, CustomBackground } from "../rules/character";
 import { Art } from "./Art";
-import { Sheet } from "./common";
+import { ApplyButton, MechanicCard } from "./library/Mechanics";
 
 const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name, "ru");
 const tools = Object.entries(baseCatalog.ref.proficiencies)
@@ -40,12 +40,12 @@ export function BackgroundActions({ c, upd, showSummary = true }: Props & { show
       </button>
       {book && <button onClick={() => setDraft(copyBackground(c, book))}>Изменить «{book.name}»</button>}
       {draft && (
-        <Sheet open onClose={() => setDraft(null)} title="Своя предыстория" footer={<>
+        <MechanicCard kind="character" mode="edit" open onClose={() => setDraft(null)} title="Своя предыстория" footer={<>
             <button onClick={() => setDraft(null)}>Отмена</button>
-            <button className="primary grow" disabled={!draft.name.trim()} onClick={save}>Сохранить</button>
+            <ApplyButton className="grow" disabled={!draft.name.trim()} onClick={save}>Сохранить</ApplyButton>
         </>}>
           <BackgroundForm c={c} draft={draft} change={(patch) => setDraft({ ...draft, ...patch })} />
-        </Sheet>
+        </MechanicCard>
       )}
     </div>
   );

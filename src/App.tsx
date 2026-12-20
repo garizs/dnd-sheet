@@ -11,7 +11,6 @@ import { derive } from "./rules/derive";
 import { catalogFor } from "./data/personal";
 import { totalLevel, type Character } from "./rules/character";
 import { parseDice } from "./rules/dice";
-import { Sheet as Modal } from "./ui/common";
 import { Appearance, AppearanceButton } from "./ui/Appearance";
 import { rollFree } from "./ui/roll";
 
@@ -240,7 +239,10 @@ function CharacterView({ local, openTable }: { local: Character; openTable: bool
   const [modeOpen, showMode] = useState(false);
   const physical = useStore(s => s.physicalDice);
   const mode = useStore((s) => s.rollMode);
-  const modeLabel = mode === "normal" ? "к20 обычно" : mode === "advantage" ? "▲ Преимущество" : "▼ Помеха";
+  const special = c.resourceEffects?.pending;
+  const modeLabel = special === "inspiration" ? "к20 · От мастера" :
+    special ? "Знамение · " + special.face :
+    mode === "normal" ? "к20 обычно" : mode === "advantage" ? "▲ Преимущество" : "▼ Помеха";
   const setMode = useStore((s) => s.setRollMode);
   const sheet = useMemo(() => derive(c), [c]);
   const hasMagic = sheet.casting.length > 0 || sheet.racialSpells.length > 0;
@@ -377,7 +379,11 @@ function CharacterView({ local, openTable }: { local: Character; openTable: bool
         footer={<button className="primary" onClick={()=>showMode(false)}>Готово</button>}>
         <div className="mode-selection">
           {(["normal","advantage","disadvantage"] as const).map((key,i)=>
-            <button key={key} type="button" aria-pressed={mode===key} onClick={()=>{setMode(key);showMode(false)}}>
+            <button key={key} type="button" aria-pressed={!special && mode===key} onClick={()=>{
+              if (special) useStore.getState().update(c.id, hero => { if (hero.resourceEffects) delete hero.resourceEffects.pending; });
+              setMode(key);
+              showMode(false);
+            }}>
               {["Обычно","С преимуществом","С помехой"][i]}
             </button>)}
         </div>
@@ -399,7 +405,7 @@ function CharacterMenu({ c, open, combat, onTable, onClose, onEdit, onLevel }: {
   const select = useStore((s) => s.select);
   const [confirm, setConfirm] = useState(false);
   return (
-    <Modal open={open} onClose={() => { setConfirm(false); onClose(); }} title="Персонаж">
+    <MechanicCard kind="character" mode="choose" open={open} onClose={() => { setConfirm(false); onClose(); }} title="Персонаж">
       <div className="list">
         <div className="row menu-character"><Avatar c={c}/><div className="grow"><b>{c.name}</b><div className="faint">{classLine(c)}</div></div></div>
         {combat && !table?.project && <nav className="combat-links" aria-label="К разделу боя">
@@ -443,7 +449,7 @@ function CharacterMenu({ c, open, combat, onTable, onClose, onEdit, onLevel }: {
       </div>
       <OfflineStatus />
       <div className="faint" style={{ marginTop: 10, textAlign: "center", fontSize: 11 }}>{buildLabel()}</div>
-    </Modal>
+    </MechanicCard>
   );
 }
 

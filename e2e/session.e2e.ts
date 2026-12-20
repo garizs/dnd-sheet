@@ -32,7 +32,7 @@ const MONK = {
   hp: { current: 38, temp: 0, maxOverride: null },
 };
 
-const hpNow = async (page: Page) => Number(await page.locator(".vital-hp b").innerText());
+const hpNow = async (page: Page) => Number((await page.locator(".vital-hp .res-balance").innerText()).split("/")[0]);
 const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name, exact: typeof name === "string" });
 async function hit(page: Page, n: number, action: "Урон" | "Лечение" | "Врем.") {
   if (!await page.locator("#vital-amount").count()) await page.locator(".vital-hp").click();

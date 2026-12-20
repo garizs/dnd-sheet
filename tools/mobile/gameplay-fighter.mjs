@@ -262,8 +262,17 @@ export async function fighterChecks(run) {
     let spent=0;
     for(const key of [jump,wall]){
       const action=loc('[data-act="'+key+'"] .game-row-main').first();
-      await tap(action);await tap(confirm);expect((await snap(key+"-first")).used["act:"+key]).toBe(1);await tap(next);await tap(next);
-      await tap(action);await snap(key+"-second");await tap(confirm);
+      const picture=await action.locator(".game-art img").first().getAttribute("src");
+      await expect(action.locator('[data-price="free"]')).toHaveCount(1);
+      await tap(action);
+      await expect(loc("dialog[open] .sheet-title img").first()).toHaveAttribute("src",picture);
+      await expect(loc('dialog[open] [data-price="free"]')).toHaveCount(1);
+      await snap(key+"-price");await tap(confirm);expect((await snap(key+"-first")).used["act:"+key]).toBe(1);await tap(next);await tap(next);
+      await expect(action.locator('[data-resource="'+psi+'"]')).toHaveCount(1);
+      await tap(action);
+      await expect(loc("dialog[open] .sheet-title img").first()).toHaveAttribute("src",picture);
+      await expect(loc('dialog[open] [data-resource="'+psi+'"]')).toHaveCount(1);
+      await snap(key+"-second");await tap(confirm);
       await reload();expect((await snap(key+"-paid")).used[psi]).toBe(++spent);
       await tap(next);await tap(next);
     }
@@ -433,6 +442,14 @@ export async function fighterChecks(run) {
     await tap(".roll .hit");const hit=await snap("hit");
     expect(hit.warrior.curse).toBe("Лич");expect(hit.turn.attacks).toBe(1);
     await reload();expect((await snap("paid")).warrior.curse).toBe("Лич");
+    await page.setViewportSize({width:320,height:640});
+    await page.evaluate(()=>document.documentElement.style.fontSize="200%");
+    const status=loc('[data-kind="effect"]').filter({hasText:"Мистический удар"});
+    await status.scrollIntoViewIfNeeded();
+    await snap("narrow","320 × 640, размер текста 200%");
+    const release=status.getByRole("button",{name:"Спасбросок сделан",exact:true});
+    await tap(release);const after=await snap("released");
+    expect(after.warrior?.curse).toBeFalsy();expect(after.turn).toEqual(hit.turn);expect(after.history).toEqual(hit.history);
   });
   await run("fighter-11-busy",["fighter-11"],knight(7),async({tap,btn,loc,snap,close,reload})=>{
     await tap(wind);await tap(confirm);await close();const before=await snap("before");

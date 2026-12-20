@@ -27,7 +27,7 @@ test("cleric previews costs and healing, keeps choices across filters and respec
   await dialog.getByLabel("Поиск заклинаний").fill("лечащее слово");
   await dialog.getByRole("button",{ name:/^Лечащее слово/ }).first().tap();
   await expect(dialog).toContainText("бонусное действие");
-  await expect(dialog).toContainText("Ячейка I");
+  await expect(dialog.locator('.slot-price[data-mode="cost"][data-source="ordinary"][data-level="1"]')).toHaveText("Обычная I");
   await expect(dialog).toContainText("1к4 + 6");
   await expect(dialog).toContainText("Лечение");
   await expect(dialog.getByRole("button",{ name:/Наложить/ })).toHaveCount(0);

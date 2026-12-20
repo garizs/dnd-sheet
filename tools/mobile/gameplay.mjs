@@ -39,7 +39,7 @@ async function run(name, ids, initial, procedure, width = 430, height = 932, mot
   const context = await browser.newContext({ baseURL, viewport: { width, height }, hasTouch: true, isMobile: true,
     locale: "ru-RU", reducedMotion: motion, ...(process.env.RECORD_VIDEO ? { recordVideo: { dir:path, size:{width,height} } } : {}) });
   const page = await context.newPage();
-  const log = { name, ids, hero: initial.name, class: initial.classes, version, browser: browser.version(), width, height, motion, observations: [], taps: [], errors: [] };
+  const log = { name, ids, baseURL, startedAt:new Date().toISOString(), hero: initial.name, class: initial.classes, version, browser: browser.version(), width, height, motion, observations: [], taps: [], errors: [] };
   page.setDefaultTimeout(10000);
   page.setDefaultNavigationTimeout(60000);
   page.on("pageerror", e => log.errors.push(e.message));
@@ -74,7 +74,7 @@ async function run(name, ids, initial, procedure, width = 430, height = 932, mot
       warrior:ch.profiles?.warrior, ranger:ch.profiles?.ranger, ally:ch.resourceEffects?.ally,
       exhaustion:ch.exhaustion, death:ch.deathSaves, inventory:ch.inventory,
       classes:ch.classes, asi:ch.asi, choices:ch.choices,
-      slotsUsed:ch.slotsUsed, pactUsed:ch.pactUsed, concentration:ch.concentration,
+      slotsUsed:ch.slotsUsed, pactUsed:ch.pactUsed, createdSlots:ch.resourceEffects?.createdSlots, concentration:ch.concentration,
       effects:ch.vitals, history:state.history, conditions:ch.conditions };
   });
   const snap = async (tag, note = "") => {
@@ -87,19 +87,24 @@ async function run(name, ids, initial, procedure, width = 430, height = 932, mot
     // Record actual, visible mechanics alongside the resulting save. Hidden
     // grouped actions and the sheet behind an open dialog do not count.
     const mechanics=await page.evaluate(()=>{
-      const root=[...document.querySelectorAll("dialog[open]")].at(-1)??document.querySelector(".personal-combat");
-      if(!root)return;
+      const root=[...document.querySelectorAll("dialog[open]")].at(-1)??document.querySelector(".personal-combat")??document.body;
       const visible=e=>e.getClientRects().length>0;
       const take=(selector,key)=>[...new Set([...root.querySelectorAll(selector)].filter(visible).map(e=>e.dataset[key]))];
-      const targets=[...root.querySelectorAll("button[data-mechanic=apply],button.game-row-info,button.game-row-main,.play-budget button")].filter(visible);
+      const targets=[...root.querySelectorAll("button[data-mechanic=apply],button.game-row-info,button.game-row-main,.play-budget button,[data-mechanic=choice-tile] button,.smite-choices button")].filter(visible);
       const dimensions=targets.map(b=>b.getBoundingClientRect());
       return {
+        viewport:[innerWidth,innerHeight],fontSize:getComputedStyle(document.documentElement).fontSize,
         card:root.dataset.mode && [root.dataset.kind,root.dataset.mode],
+        components:take("[data-mechanic]","mechanic"),
         rows:take("[data-mechanic=row]","kind"),
         facts:take("[data-fact]","fact"),
         prices:take("[data-price]","price"),
+        payments:take(".slot-price[data-source]","source"),
         effects:take("[data-effect]","effect"),
         types:take("[data-damage-type]","damageType"),
+        statuses:["[data-muted]","[aria-pressed=true]","[data-conditional=true]","[data-spent=true]","[data-mechanic=apply]:enabled","[data-mechanic=apply]:disabled"]
+          .filter(s=>[...root.querySelectorAll(s)].some(visible)),
+        missingArt:take("[data-art-error]","art"),
         targets:targets.length,
         minSize:targets.length ? Math.min(...dimensions.map(b=>Math.min(b.width,b.height))) : undefined,
         nested:root.querySelectorAll("button button").length,
@@ -108,6 +113,7 @@ async function run(name, ids, initial, procedure, width = 430, height = 932, mot
     log.observations.push({tag,note,state:now,mechanics,file:tag+".png",taps:log.taps.length});
     if(mechanics)expect(mechanics.nested,tag+" nested buttons").toBe(0);
     if(mechanics?.targets)expect(mechanics.minSize,tag+" touch target").toBeGreaterThanOrEqual(43.99);
+    expect(mechanics.missingArt,tag+" BG3").toEqual([]);
     await expectNoOverflow(page,tag);
     await expectNoGarbage(page,tag);
     return now;
@@ -147,6 +153,7 @@ async function run(name, ids, initial, procedure, width = 430, height = 932, mot
   try {
     await seedCharacter(page, initial);
     await enter();
+    log.modules=await page.locator('script[type="module"][src]').evaluateAll(scripts => scripts.map(s=>s.getAttribute("src")));
     await procedure({ page, loc, btn, tap, hold, state, snap, face, reload, close, resume, dagger, log });
     expect(log.errors).toEqual([]);
     await rm(resolve(path, "failure.png"), {force:true});
@@ -181,6 +188,7 @@ try {
     await expect(weapon.locator('[data-fact="attack"] b')).toHaveText("+6");
     await expect(weapon.locator('[data-effect="damage"][data-damage-type="piercing"]')).toHaveAttribute("data-formula","1к6 + 3");
     await expect(weapon.locator('[data-effect="damage"][data-damage-type="psychic"]')).toHaveAttribute("data-formula","3к6");
+    await expect(weapon.locator("button.game-row-main")).toHaveAccessibleName(/1к6 \+ 3 колющий.*3к6 психическая энергия.*5\s*фт/);
     await expect(weapon.locator('[data-fact="range"]')).toContainText(/5\s*фт/);
     await expect(loc(".play-budget [data-economy]")).toHaveCount(3);
     const initial = await snap("opening","Две атаки, четыре бонусных действия и нижняя навигация");
@@ -251,6 +259,21 @@ try {
     const second = await snap("cancelled");
     expect(second.history[0].faces.length).toBe(1);
     expect((await state()).turn?.action).toBeFalsy();
+  });
+  await run("hex-blade",["combat-09"],{...warlock, concentration:"hex",
+    vitals:{effects:[{id:"hex",slot:2,target:"other",targetName:"Огр",concentration:true}]}},async ({tap,loc,resume,snap,face})=>{
+    await face(.51);
+    await tap(loc("[data-attack] .game-row-main").filter({hasText:"Рапира"}));
+    const row=loc(".roll-rider .game-row-main").filter({hasText:"Сглаз · Огр"});
+    await expect(row.locator('[data-art="spell:hex"] img')).toBeVisible();
+    await tap(row);await resume();
+    await expect(row.locator('[data-art="spell:hex"] img')).toBeVisible();
+    await expect(row).toHaveAttribute("aria-pressed","true");
+    await tap(".roll .hit");
+    const after=await snap("hit");
+    expect(after.history[0].note).toContain("Сглаз · Огр");
+    expect(after.history).toHaveLength(2);
+    expect(after.turn.attacks).toBe(1);
   });
   await run("contest",["combat-14"],leo,async ({tap,btn,snap,reload})=>{
     await tap(".aa-base summary");
@@ -362,12 +385,14 @@ try {
     await tap(btn("Сохранить"));
     await close();
     await tap(btn("Продолжить атаку · 17"));
-    await tap(".roll .hit");
-    await expect(loc(".roll .bad-box")).toBeVisible();
+    await expect(loc(".roll .bad-box")).toContainText("Выбранный приём стал недоступен");
+    await expect(loc(".roll-rider .game-row-main")).toHaveAttribute("aria-pressed","false");
+    await expect(loc(".roll .total")).toHaveText("17");
     const denied = await snap("denied");
     expect(denied.used.ki).toBe(5);
     expect(denied.history).toHaveLength(1);
-    await tap(".roll-rider .game-row-main");
+    expect(denied.pendingAttack.damage).toBeUndefined();
+    expect(denied.turn.attacks).toBe(1);
     await tap(".roll .hit");
     await expect(loc(".roll .total")).toHaveText("19");
     await reload();
@@ -470,7 +495,10 @@ try {
   await run("opportunity",["combat-07"],leo,async({loc,tap,face,close,snap,reload})=>{
     await tap(".play-next");
     const open = '[data-act="base:opportunity-attack"] button.game-row-main';
+    const actionArt='[data-art="feature:base:opportunity-attack"] img';
+    const rowImage=await loc(open+" "+actionArt).getAttribute("src");
     await tap(open);
+    await expect(loc("dialog[open] "+actionArt)).toHaveAttribute("src",rowImage);
     await loc("dialog[open] select").selectOption("disengage");
     await expect(loc("dialog[open] button.game-row-main")).toHaveCount(0);
     await close();
@@ -639,6 +667,98 @@ try {
       await reload();
       const after = await snap("after");
       expect(after.slotsUsed[1]).toBe(hit?2:1);
+      await tap(btn("Магия"));
+      const bank=loc('[data-mode="stock"][data-source="ordinary"][data-level="2"]');
+      await expect(bank).toHaveAttribute("aria-label","Ячейки II "+(hit?"0":"1")+"/2");
+      await snap("magic");
+    });
+  }
+  // Three pools with the same level and the same amount. No ordering or
+  // numeric shortcut can tell these payments apart.
+  for (const source of ["ordinary","created","pact","expired"]) {
+    const hero=combatant("paladin","devotion","longsword");
+    const name={ordinary:"Обычная",created:"Создана",pact:"Договор"};
+    await run("smite-"+source,["combat-18"],{...hero,
+      classes:[...hero.classes,{classId:"sorcerer",level:3,subclassId:"draconic",hpRolls:[]},
+        {classId:"warlock",level:3,subclassId:"fiend",hpRolls:[]}],
+      slotsUsed:[0,2,0,0,0,0,0,0,0],pactUsed:1,
+      resourceEffects:{createdSlots:[0,1,0,0,0,0,0,0,0]},
+    },async({tap,loc,btn,snap,close,reload})=>{
+      const pay=source==="expired"?"ordinary":source;
+      const choice=k=>btn(name[k]+" II · 1");
+      const bank=k=>loc('[data-mode="stock"][data-source="'+k+'"][data-level="2"]');
+      const balances=s=>[s.slotsUsed[1],s.createdSlots?.[1]??0,s.pactUsed];
+      await tap('[data-attack="blade"] .game-row-main');
+      await tap(loc(".roll-rider .game-row-main").filter({hasText:"Божественная кара"}));
+      for(const k of Object.keys(name)){
+        await expect(choice(k).locator('[data-source="'+k+'"][data-level="2"]')).toHaveCount(1);
+      }
+      await tap(choice(pay));const draft=await snap("draft");
+      expect(balances(draft)).toEqual([2,1,1]);await close();
+      if(source==="expired"){
+        await tap(btn("Магия"));await tap(bank("ordinary"));await tap(btn("Потратить · II"));await close();
+      }
+      await reload();await tap(btn(/^Продолжить атаку/));
+      const pending=await snap("resumed");
+      expect(pending.turn).toEqual(draft.turn);expect(pending.history).toEqual(draft.history);
+      expect(pending.pendingAttack.smite.level).toBe(2);
+      expect(pending.pendingAttack.smite.source).toBe(pay==="pact"?"pact":"spell");
+      expect(!!pending.pendingAttack.smite.created).toBe(pay==="created");
+      if(source==="expired") {
+        await expect(choice("ordinary")).toHaveCount(0);
+        await expect(loc('.smite-choices button[aria-pressed="true"]')).toHaveCount(0);
+        await tap(".roll .hit");
+        const denied=await snap("denied");expect(balances(denied)).toEqual([3,1,1]);
+        expect(denied.turn).toEqual(draft.turn);expect(denied.history).toEqual(draft.history);
+        await tap(choice("created"));
+      } else await expect(choice(pay)).toHaveAttribute("aria-pressed","true");
+      await tap(".roll .hit");
+      const paid=await snap("damage");
+      const expected={ordinary:[3,1,1],created:[2,0,1],pact:[2,1,2],expired:[3,0,1]}[source];
+      expect(balances(paid)).toEqual(expected);expect(paid.turn.attacks).toBe(1);
+      expect(paid.history[0].groups.find(g=>g.type==="radiant").count).toBe(3);
+      expect(paid.history[0].note).toContain(name[source==="expired"?"created":source]+" II");
+      await close();await reload();await tap(btn("Магия"));
+      await expect(bank("ordinary")).toHaveAttribute("aria-label","Ячейки II "+(3-expected[0])+"/3");
+      await expect(bank("created")).toHaveCount(expected[1]);
+      await expect(bank("pact")).toContainText((2-expected[2])+"/2");
+      const saved=await snap("magic");expect(balances(saved)).toEqual(expected);
+      expect(saved.history).toEqual(paid.history);expect(saved.pendingAttack).toBeUndefined();
+    });
+  }
+  for(const full of [true,false]){
+    const hero=combatant("paladin","devotion","rapier");
+    const blade="pact:my-rapier";
+    await run("smite-pair-"+(full?"full":"last"),["combat-18"],{...hero,
+      classes:[...hero.classes,{classId:"sorcerer",level:5,subclassId:"draconic",hpRolls:[]},
+        {classId:"warlock",level:5,subclassId:"fiend",hpRolls:[]}],
+      choices:{"pact-boon":["pact-of-the-blade"],"eldritch-invocations":["eldritch-invocation-agonizing-blast",
+        "eldritch-invocation-thirsting-blade","eldritch-smite"]},
+      inventory:[{...hero.inventory[0],uid:blade}],profiles:{powers:{blade}},
+      slotsUsed:[0,0,2,0,0,0,0,0,0],pactUsed:full?0:1,
+      resourceEffects:{createdSlots:[0,0,1,0,0,0,0,0,0]},
+    },async({tap,loc,btn,snap,resume,reload,close})=>{
+      const balances=s=>[s.slotsUsed[2],s.createdSlots?.[2]??0,s.pactUsed];
+      await tap('[data-attack="'+blade+'"] .game-row-main');
+      await tap(loc(".roll-rider .game-row-main").filter({hasText:"Божественная кара"}));
+      await tap(btn("Договор III · "+(full?2:1)));
+      await tap(loc(".roll-rider .game-row-main").filter({hasText:"Мистическая кара"}));
+      const before=await resume();expect(balances(before)).toEqual([2,1,full?0:1]);
+      await tap(".roll .hit");
+      if(!full){
+        const denied=await snap("denied");
+        expect(balances(denied)).toEqual([2,1,1]);expect(denied.history).toEqual(before.history);
+        expect(denied.turn).toEqual(before.turn);expect(denied.pendingAttack).toEqual(before.pendingAttack);
+        await tap(btn("Создана III · 1"));await tap(".roll .hit");
+      }
+      const after=await snap("damage");
+      expect(balances(after)).toEqual([2,full?1:0,2]);
+      expect(after.history).toHaveLength(2);expect(after.turn.attacks).toBe(1);
+      expect(after.history[0].groups.find(g=>g.type==="radiant").count).toBe(4);
+      expect(after.history[0].groups.find(g=>g.type==="force").count).toBe(4);
+      await close();await reload();await tap(btn("Магия"));
+      const saved=await snap("magic");
+      expect(balances(saved)).toEqual(balances(after));expect(saved.history).toEqual(after.history);
     });
   }
   await run("rogue",["combat-19"],combatant("rogue","thief"),async ({loc,tap,btn,snap,reload,face,close,resume})=>{

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { applyBardInspiration, applyCuttingWords, BARD, INFECTIOUS } from "../rules/resources";
-import { rollDie } from "../rules/dice";
+import { formatMod, rollDie } from "../rules/dice";
 import { trained } from "../rules/profiles/powers";
 import { validDie } from "./profiles/powers";
 import { actArt } from "../rules/abilityList";
@@ -9,7 +9,7 @@ import type { Sheet } from "../rules/derive";
 import type { ActCard } from "../rules/acts";
 import { useStore } from "../state/store";
 import { tableActs } from "../table/bridge";
-import { ApplyButton, Facts, MechanicCard } from "./library/Mechanics";
+import { ApplyButton, Facts, MechanicCard, SaveDC } from "./library/Mechanics";
 import { abilityReason } from "./AbilityInfo";
 import { Balance } from "./Cost";
 
@@ -80,10 +80,10 @@ export function BardAction({ c,sheet,card,onClose,onInfo }:Props) {
         </div>
         <p>Реакция и одна кость вдохновения потрачены.</p>
       </> : <>
-        <b role="status">{recipient} получает к{die} на 10 минут.</b>
+        <b role="status">{recipient} получает <Facts items={{kind:"die",die}}/> на <Facts items={{kind:"duration",text:"10 минут"}}/>.</b>
         {trained(c, "college-of-eloquence", 6) && <b>Безотказное вдохновение · при провале кость остаётся до прежнего срока.</b>}
         {trained(c,"valor",3) && <b>Боевое вдохновение · вместо добавки к к20 можно увеличить урон оружия или КД против одной атаки за реакцию.</b>}
-        {mote && <b>Частица потенциала · Сл {8+sheet.mods.cha+sheet.prof.value}, ХАР {sheet.mods.cha>=0?"+":""}{sheet.mods.cha}.</b>}
+        {mote && <b>Частица потенциала · <SaveDC ability="ТЕЛ" dc={8+sheet.mods.cha+sheet.prof.value} brief/> · ХАР {formatMod(sheet.mods.cha)}</b>}
         <div>Союзник добавляет кость к атаке, проверке или спасброску после к20, до объявления исхода.</div>
         <div className="aa-note">{infectious ? "Потрачены реакция и применение Заразительного вдохновения." :
           "Бонусное действие и одна кость потрачены."} Получатель отмечает кость у себя.</div>

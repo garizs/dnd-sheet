@@ -1,4 +1,6 @@
-// Run with the local Vite server. Each profile opens a new phone and writes its own before/after evidence.
+// MOBILE_URL points to the personal build. Only stale-slot needs Vite to simulate
+// a concurrent edit of the chosen slot while its confirmation stays open.
+// MOBILE_VITE_URL overrides Vite for that one scenario in a full preview run.
 import { chromium, expect } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -35,14 +37,15 @@ async function check(name, ids, hero, fn, { width = 430, height = 932, record = 
   if (scenarios.length && !scenarios.includes(name) && !ids.some(id=>scenarios.includes(id))) return;
   const dir = resolve(root, name);
   await mkdir(dir, { recursive: true });
-  const ctx = await browser.newContext({ baseURL: process.env.MOBILE_URL || "http://127.0.0.1:5374", locale: "ru-RU",
+  const baseURL = (name === "stale-slot" && process.env.MOBILE_VITE_URL) || process.env.MOBILE_URL || "http://localhost:5174";
+  const ctx = await browser.newContext({ baseURL, locale: "ru-RU",
     viewport: { width, height }, hasTouch: true, isMobile: true, reducedMotion: "reduce",
     ...(record && process.env.RECORD_VIDEO ? { recordVideo: { dir, size: { width, height } } } : {}) });
   const page = await ctx.newPage();
   page.setDefaultTimeout(4200);
   page.setDefaultNavigationTimeout(25000);
   const errors = watchErrors(page);
-  const report = { name, ids, hero:hero.name, viewport: [width, height], browser: browser.version(), classes: hero.classes, errors, observations: [], actions: [] };
+  const report = { name, ids, baseURL, startedAt:new Date().toISOString(), hero:hero.name, viewport: [width, height], browser: browser.version(), classes: hero.classes, errors, observations: [], actions: [] };
   const loc = s => page.locator(s);
   const btn = name => page.getByRole("button", { name, exact: typeof name === "string" });
   const row = id => loc('[data-kind="spell"] > .game-row-main:has([data-art="spell:' + id + '"])').first();
@@ -103,6 +106,7 @@ async function check(name, ids, hero, fn, { width = 430, height = 932, record = 
   };
   try {
     await seedCharacter(page, hero);
+    report.entry = await page.evaluate(()=> [...document.scripts].find(s=>s.type==="module" && s.src && !s.src.includes("@vite"))?.src);
     await tab("Бой");
     await fn({ page, harm, rest, loc, btn, row, tap, tab, close, state, snap, faces, reload, hold, report });
     expect(errors).toEqual([]);
@@ -587,6 +591,10 @@ try {
     await tap("Создать ячейку");await expect(primary(page)).toBeDisabled();await close();
     await tap(row("fire-bolt"));
     await tap(loc('button:has([data-art="feature:metamagic-quickened-spell"])'));
+    for(const area of [dialog(page).locator(".mechanic-summary").first(),loc('button:has([data-art="feature:metamagic-quickened-spell"])')]) {
+      await expect(area.locator('.res-price[data-resource="sorcery-points"]')).toHaveText("1");
+      await expect(area.locator('.res-price[data-resource="metamagic-adept-points"]')).toHaveText("1");
+    }
     await snap("mixed");
     await tap(primary(page));
     const after=await snap("spent");
@@ -668,13 +676,16 @@ try {
     await snap("v"); await close(); await reload();const end=await snap("reopen");expect(end.concentration).toBe("web");expect(end.slotsUsed).toEqual(mira.slotsUsed);
   });
   for (const level of [2,3]) await check("source-"+level,[level===2?"sorcerer-08":"magic-14"],{...sorc("draconic",3),base:{...nara.base,int:13},classes:[career("sorcerer","draconic",3),career("wizard","evocation",level)],
-    spells:[...ready("sorcerer","fire-bolt"),...spellsOf("fire-bolt")]},async({page,loc,row,tap,faces,snap,close,reload})=>{
+    spells:[...ready("sorcerer","fire-bolt"),...spellsOf("fire-bolt")]},async({page,loc,row,tap,faces,snap,close,reload,tab})=>{
     await expect(loc('[data-kind="spell"] > .game-row-main:has([data-art="spell:fire-bolt"])')).toHaveCount(1);
     const stats=page.getByRole("button",{name:"Показатели магии"});
     await expect(stats).toContainText("Чародей · ХАР");await expect(stats).toContainText("+7");
     await expect(row("fire-bolt")).toContainText("Чародей · ХАР");await expect(row("fire-bolt")).toContainText("+7");
     await tap(stats);await tap(dialog(page).getByRole("button",{name:"Сводка · Волшебник · ИНТ"}));await tap("Готово");
     await expect(stats).toContainText("Волшебник · ИНТ");await expect(stats).toContainText("+5");
+    await expect(stats).toHaveAccessibleDescription(/Волшебник · ИНТ.*13.*\+5/);
+    await tab("Магия");await expect(stats).toContainText("Волшебник · ИНТ");await snap("stats-book");
+    await tab("Бой");await expect(stats).toContainText("Волшебник · ИНТ");
     await expect(row("fire-bolt")).toContainText("Чародей · ХАР");await expect(row("fire-bolt")).toContainText("+7");await snap("stats-wizard");
     await tap(row("fire-bolt")); await expect(dialog(page)).toContainText("+7"); await snap("sorcerer");
     await tap("Волшебник · ИНТ"); await expect(dialog(page)).toContainText("+5");await snap("wizard");await close();
@@ -1109,14 +1120,15 @@ try {
     await faces([[10,6],[10,6]]);await tap(loc(".roll .hit"));const r=await snap("damage");
     expect(r.history).toHaveLength(2);expect(r.history[0].total).toBe(12);expect(r.slotsUsed).toEqual(mira.slotsUsed);
   }, { record:true });
-  for (const [width,height,font] of [[320,680,100],[390,844,130],[394,852,100],[430,932,200]]) {
-    await check("rotate-"+width,["rotation","sorcerer-01"],nara,async({page,loc,row,tap,close,snap,tab})=>{
+  for (const [width,height,font] of [[320,680,100],[320,640,200],[390,844,130],[394,852,100],[430,932,200]]) {
+    await check("rotate-"+width+(width===320 && font===200?"-200":""),["rotation","sorcerer-01"],nara,async({page,loc,row,tap,close,snap,tab})=>{
       await page.evaluate(n=>{document.documentElement.style.fontSize=n+"%"},font);await snap("combat");
       await tap(row("fireball"));
       const accel=loc('button:has([data-art="feature:metamagic-quickened-spell"])');
-      await tap(accel);await snap("selected");
+      await tap(accel);await expect(accel).toHaveAttribute("aria-pressed","true");await snap("selected");
       await page.setViewportSize({width:height,height:width});await expect(accel).toHaveAttribute("aria-pressed","true");
       await snap("rotated");
+      await primary(page).scrollIntoViewIfNeeded();await expect(primary(page)).toBeInViewport();await snap("rotated-submit");
       await page.setViewportSize({width,height});await expect(accel).toHaveAttribute("aria-pressed","true");await close();
       await tab("Магия");const end=await snap("book");expect(end.used[sorcery]??0).toBe(0);expect(end.slotsUsed).toEqual(slots());
     },{width,height});
@@ -1329,6 +1341,17 @@ try {
     await expect(effect).toContainText("Тролль · МДР");
     const moved=await snap("moved");expect(moved.pactUsed).toBe(1);
     expect(moved.vitals.effects.find(e=>e.id==="hex")).toMatchObject({hexAbility:"wis",targetName:"Тролль"});
+  });
+  await check("power-surge",["wizard-23"],wizard("war-magic",6),async({page,row,tap,loc,snap,faces,close,reload})=>{
+    const id="war-magic-power-surge";
+    await tap(row("fire-bolt"));await faces([[20,14],[10,3],[10,6]]);await tap(primary(page));await tap(loc(".roll .hit"));
+    const initial=await snap("before");expect(initial.history[0].total).toBe(9);
+    await tap("Всплеск мощи");
+    await expect(page.getByRole("button",{name:"Всплеск мощи",exact:true})).toHaveCount(0);
+    const paid=await snap("after");expect(paid.history[0].total).toBe(12);
+    expect(paid.history[0].groups.map(({type,total})=>[type,total])).toEqual([["fire",9],["force",3]]);
+    expect(paid.turn.once[id]).toBe(1);await close();await reload();
+    const end=await snap("reopen");expect(end.history[0].groups).toEqual(paid.history[0].groups);expect(end.used[id]).toBe(paid.used[id]);
   });
 } finally {
   await browser.close();

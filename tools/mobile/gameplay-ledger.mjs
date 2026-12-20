@@ -15,7 +15,7 @@ const combat=[
   ["flurry","Прочесть Шквал до Атаки. После удара и метания применить его с последней ци. Сменить технику, промахнуться, выбрать технику на втором ударе.","При метании оглушения нет. Шквал занял бонус и списал 1/5 → 0/5. Из трёх техник отмечена одна. Первый промах не переносит выбор. После второго удара остался спасбросок СИЛ, третьего удара нет."],
   ["opportunity","На чужом ходу выбрать Отход, закрыть. Повторить с выходом из досягаемости и промахнуться.","Отход исключил выбор оружия. После отмены ◆ свободна. Один рукопашный бросок потратил ◆ даже при промахе. Повтор закрыт, ● свободно."],
   ["mage shield","Проверить попадание 17 с текущей Паутиной, открыть Щит из хитов, применить и повторно сверить 17. Перейти на чужой и следующий свой ход.","17 попадает по КД 13 и даёт промах при КД 18. КД 13 → 18 → 13. На чужом ходу реакция занята, затем свободна. Ячеек I осталось 0/4, Паутина и 21 хит сохранились."],
-  ["stale","Выбрать платное оглушение, свернуть. Использовать последнюю ци через редактор. Продолжить, получить отказ, снять выбор и подтвердить.","Подтверждение не создало отрицательного запаса. Тот же к20 17 дал обычный урон 19. Осталась одна попытка, ци 0/5."],
+  ["stale hex-blade","Выбрать платное оглушение, свернуть. Использовать последнюю ци через редактор. Продолжить и проверить предупреждение о сброшенном выборе до подтверждения урона. Отдельно при атаке рапирой выбрать Сглаз по огру, перезагрузить и продолжить.","До нажатия остался один к20 17 без урона. После нажатия обычный урон 19. Осталась одна попытка, ци 0/5. Сглаз сохранил свою иллюстрацию, цель и выбор. Повторного к20 нет."],
   ["physical","Перейти к физическим костям. Ввести к20 21, затем 11. Подтвердить попадание с оглушением, ввести 28, закрыть и продолжить с 19.","Недопустимые значения отклонены. В истории ровно 17 и 19, у урона нет выдуманных граней. Цена уплачена по одному разу.","Только личный лист. Передача результата и ответ стола исключены."],
   ["manual","Открыть Лечащий свет, закрыть. В Умениях уменьшить остаток вручную на одну кость и сохранить.","При закрытии снимки героя совпали. После возврата изменён только запас Лечащего света 6/6 → 5/6. Ход, хиты, договор и история бросков прежние."],
   null,null,
@@ -78,7 +78,7 @@ const labels={
   "psi-warrior":"Пси-воин","rune-knight":"Рунный рыцарь",cavalier:"Кавалерист","arcane-archer":"Мистический лучник",samurai:"Самурай",
   "open-hand":"Открытая ладонь",evocation:"Воплощение",lore:"Знания",fiend:"Исчадие",devotion:"Преданность",
   swords:"Коллегия мечей",hunter:"Охотник","fey-wanderer":"Странник фей",swarmkeeper:"Хранитель роя",
-  thief:"Вор",soulknife:"Клинок душ",celestial:"Небожитель",fighter:"Воин",barbarian:"Варвар",
+  thief:"Вор",soulknife:"Клинок душ",celestial:"Небожитель",fighter:"Воин",barbarian:"Варвар",draconic:"Драконья кровь",
 };
 const distinct=values=>[...new Set(values)];
 const number=i=>String(i).padStart(2,"0");
@@ -94,9 +94,20 @@ async function log(name) {
 async function entry(id,names,action,result,scope){
   const runs=await Promise.all(names.map(log));
   assert(runs.some(r=>r.ids.includes(id)),"Нет прогона для "+id);
-  const hero=distinct(runs.map(r=>r.hero+", "+r.class.map(c=>(labels[c.subclassId]||labels[c.classId]||c.classId)+" "+c.level).join(" / ")));
   const scripts=["tools/mobile/gameplay.mjs"];
   const steps=[action];
+  if(id==="combat-18"){
+    for(const source of ["ordinary","created","pact","expired","pair-full","pair-last"])runs.push(await log("smite-"+source));
+    steps.push("У смешанного героя три разных источника II уровня по одной ячейке. Для каждого выбрать источник, закрыть к20, перезапустить лист и подтвердить попадание. Отдельно израсходовать обычную II вручную между выбором и подтверждением.");
+    result+=" В каждом случае списался только выбранный источник. После закрытия последней обычной II платёж отклонён до ручного выбора созданной II. Остатки проверены в Магии после перезапуска.";
+    steps.push("Одним попаданием оружия договора применить обе кары при двух и при одной оставшейся ячейке договора III.");
+    result+=" Двух ячеек договора хватило на обе кары по 4к8. При единственной отказ не изменил ни одного запаса. Явный выбор созданной III для Божественной кары позволил оплатить Мистическую последней ячейкой договора.";
+  }
+  if(id==="barbarian-12"){
+    runs.push(await log("barbarian-12-pact"),await log("barbarian-12-ordinary"));
+    steps.push("Проверить восстановление при исчерпании обычных ячеек и ячеек договора II с одной оставшейся созданной II.");
+    result+=" В каждом варианте восстановлен только выбранный источник. Созданная II осталась отдельной без возможности восстановления.";
+  }
   if(id==="combat-03"){
     steps.push("Указать цель Дрожащей ладони. У барда указать грань и вторую цель Цветения, у получателя вдохновения грань союзника. У следопыта подтвердить замену концентрации, первую атаку по цели и исход спасброска в трёх разных попытках. В каждом случае закрыть к20, перезапустить лист, продолжить атаку и подтвердить попадание.");
     result+=" При возврате отмечены прежние решения. Три ци и одна кость вдохновения оплачены по одному разу, к урону получателя прибавлено 5. Каждая стрела списана при броске к20. Итог спасброска от роя сохранился до отражения в уроне.";
@@ -125,6 +136,7 @@ async function entry(id,names,action,result,scope){
       runs.push(path);
     }
   }
+  const hero=distinct(runs.map(r=>r.hero+", "+r.class.map(c=>(labels[c.subclassId]||labels[c.classId]||c.classId)+" "+c.level).join(" / ")));
   const evidence=[];
   for(const run of runs){
     const path=folder+"/"+run.name+"/";
@@ -140,7 +152,7 @@ async function entry(id,names,action,result,scope){
   steps.push("Число касаний в записи с учётом навигации и возвратов — "+runs.map(r=>r.taps.length).join(", ")+". Удержания и ручной ввод учитываются отдельно в сценарии.");
   entries.push({id,status:"подтверждено",hero:hero.join(". "),steps,result,scope,evidence,
     checks:["ui","action","rules"],script:scripts[0],modules:scripts.slice(1),
-    cases:runs.map(r=>r.name),viewport:distinct(runs.map(r=>r.width+"×"+r.height)).join(", "),
+    cases:runs.map(r=>r.name),viewport:distinct(runs.flatMap(r=>r.observations.map(o=>(o.mechanics?.viewport??[r.width,r.height]).join("×")))).join(", "),
     engine:"Chromium "+distinct(runs.map(r=>r.browser)).join(", ")});
 }
 
@@ -172,5 +184,27 @@ await entry("DMG-02",["dagger"],"Передать результат в реда
   "Колющий 7 и психический 6. Применено 13, хиты 27 → 14. В истории броска осталось 19.",
   "Только личный лист. Проверка применения через ручное указание двух долей урона.");
 assert.equal(new Set(entries.map(e=>e.id)).size,entries.length);
+if(process.argv.includes("--library")){
+  const cases=distinct(entries.flatMap(e=>e.cases??[]));
+  const runs=await Promise.all(cases.map(log));
+  const states=runs.flatMap(r=>r.observations.map(o=>{
+    const m=o.mechanics;
+    assert(m?.viewport?.length===2 && m.missingArt?.length===0 && m.nested===0 && (!m.targets||m.minSize>=43.99),
+      "Повторите проверку библиотеки "+r.name+"/"+o.tag);
+    return {frame:folder+"/"+r.name+"/"+o.file,...m};
+  }));
+  const summary=records=>({
+    frames:records.length,targets:records.reduce((n,m)=>n+m.targets,0),
+    minSize:Math.min(...records.filter(m=>m.targets).map(m=>m.minSize)),
+    cards:distinct(records.flatMap(m=>m.card?[m.card.join("/")]:[])).sort(),
+    ...Object.fromEntries(["components","rows","facts","prices","payments","effects","types","statuses"].map(k=>[k,distinct(records.flatMap(m=>m[k])).sort()])),
+  });
+  const book={cases:cases.length, baseURLs:distinct(runs.map(r=>r.baseURL)), modules:distinct(runs.flatMap(r=>r.modules??[])),
+    ...summary(states), sections:Object.fromEntries(["combat","fighter","barbarian"].map(k=>[k,
+    summary(states.filter(s=>s.frame.split("/")[1].startsWith(k+"-")||k==="combat"&&!/^(fighter|barbarian|path)-/.test(s.frame.split("/")[1])))])),
+    samples:states.map(m=>m.frame)};
+  await writeFile(resolve(root,folder,"mechanics.json"),JSON.stringify(book,null,2)+"\n");
+  console.log(book.cases+" сценариев, "+book.frames+" снимков, минимальная сторона кнопок "+book.minSize+" px.");
+}
 await writeFile(resolve(root,folder,"ledger.json"),JSON.stringify(entries,null,2)+"\n");
 console.log(entries.length+" записей, "+entries.filter(r=>r.status==="подтверждено").length+" подтверждены.");

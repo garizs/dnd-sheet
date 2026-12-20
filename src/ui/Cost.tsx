@@ -1,12 +1,13 @@
 import { dieArt, fileForArt } from "../data/art";
 import { REVELATION } from "../rules/aasimar";
 import type { Character } from "../rules/character";
-import { derive, type Resource, type Sheet } from "../rules/derive";
+import type { Resource, Sheet } from "../rules/derive";
 import { BARD, WARD } from "../rules/resources";
+import { variableResourceArt } from "../rules/resourcesHistory";
 import { slotArt, slotGroup, slotKey, slotName, slotSource, type PriceSlot } from "../rules/resourcesSlot";
 export { slotName, slotSource, type PriceSlot } from "../rules/resourcesSlot";
 import { useCurrent } from "../state/store";
-import { Art, itemArt } from "./Art";
+import { Art } from "./Art";
 import "./Cost.css";
 
 const remaining = (r: Resource) => Math.max(0, r.max - r.used);
@@ -18,23 +19,7 @@ export function resourceArt(id: string, c?: Character, sheet?: Sheet): string {
   if (id === "ally") return "resource:" + BARD;
   if (id === "whispers") return "feature:soulknife-psionic-power#2";
   if (id.startsWith("hd:")) return dieArt(Number(id.slice(3)));
-  if (id.startsWith("gear:charges:")) {
-    const item = c?.inventory.find(it => it.uid === id.slice("gear:charges:".length));
-    return item ? itemArt(item) : "";
-  }
-  if (id === REVELATION) {
-    const form = c?.choices[REVELATION]?.[0];
-    return form ? "resource:" + REVELATION + "/" + form : "";
-  }
-  if (id === "breath-weapon") {
-    const breath = sheet?.breath ?? (c ? derive(c).breath : undefined);
-    return breath?.type ? "resource:" + id + "/" + breath.type + "/" + breath.area.type : "";
-  }
-  if (id.startsWith("act:mystic-arcanum-")) {
-    const spell = (sheet ?? (c ? derive(c) : undefined))?.racialSpells.find(rs => rs.resourceId === id);
-    if (spell) return "spell:" + spell.spellId;
-  }
-  return "resource:" + id;
+  return variableResourceArt(id,c,sheet) ?? "resource:" + id;
 }
 
 /** The drop measures a unit. The reference card uses the original Monk Ki illustration. */
@@ -65,10 +50,20 @@ export function ResourcePrice({ id, n = 1, c, sheet }: Owner & { id: string; n?:
 }
 
 const isPool = (id: string) => id === "lay-on-hands" || id === WARD;
+const smallScale = (id: string) => id === "divine-sense" || id === "act:cleansing-touch";
 
 function Continuous({ left, max }: { left: number; max: number }) {
   const filled = max > 0 && Number.isFinite(left) ? Math.min(100, Math.max(0, left / max * 100)) : 0;
   return <span className="res-continuous" aria-hidden="true"><i style={{width: filled + "%"}}/></span>;
+}
+
+function Bands({ left, max, full = false }: { left: number; max: number; full?: boolean }) {
+  if (!Number.isInteger(max) || max < 1 || max > 100) return null;
+  return <span className={"res-bands" + (full ? " res-all" : "")} aria-hidden="true">
+    {Array.from({length:Math.ceil(max / 5)}, (_, group) =>
+      <span className="res-band" key={group}>{Array.from({length:Math.min(5, max - group * 5)}, (_, i) =>
+        <i key={i} className={group * 5 + i < left ? "res-available" : undefined}/>)}</span>)}
+  </span>;
 }
 
 type BalanceProps = Owner & {
@@ -93,6 +88,7 @@ export function Balance({ id, left, max, unlimited, delta, die, c, sheet }: Bala
   return <span className="res-balance" data-resource={id} data-empty={!unlimited && left <= 0 || undefined}>
     {hasArt && <Marker art={art} ki={id === "ki"}/>}
     {id && isPool(id) && !unlimited && cap !== undefined && <Continuous left={left} max={cap}/>}
+    {id && smallScale(id) && !unlimited && cap !== undefined && <Bands left={left} max={cap}/>}
     {die && <span className="res-die">{typeof die === "number" ? "к" + die : die}</span>}
     {unlimited ? "Без ограничений" : <>{format(left)}{delta !== undefined && <> → {format(left + delta)}</>}</>}
   </span>;
@@ -101,8 +97,7 @@ export function Balance({ id, left, max, unlimited, delta, die, c, sheet }: Bala
 export function ResourceScale({ r, art, full = false }: { r: Resource; art: string; full?: boolean }) {
   const left = remaining(r);
   const pool = isPool(r.id);
-  const units = !pool && r.max <= 6;
-  const bars = !pool && !units && r.max <= 100;
+  const units = !pool && !smallScale(r.id) && r.max > 0 && r.max <= 6;
   return <span className="res-scale" data-resource={r.id}>
     {r.unlimited ? <span className="res-count"><Art art={art} size={18}/><Balance left={left} unlimited/></span> : <>
     {r.die && <b className="res-die">{r.die}</b>}
@@ -110,11 +105,7 @@ export function ResourceScale({ r, art, full = false }: { r: Resource; art: stri
       <Marker key={i} art={art} ki={r.id === "ki"} filled={i < left}/>)}</span> :
       <span className="res-marks"><Marker art={art} ki={r.id === "ki"}/></span>}
     {pool && <Continuous left={left} max={r.max}/>}
-    {bars && <span className={"res-bands" + (full ? " res-all" : "")} aria-hidden="true">
-      {Array.from({ length: Math.ceil(r.max / 5) }, (_, group) =>
-        <span className="res-band" key={group}>{Array.from({ length: Math.min(5, r.max - group * 5) }, (_, i) =>
-          <i key={i} className={group * 5 + i < left ? "res-available" : undefined}/>)}</span>)}
-    </span>}
+    {!pool && !units && <Bands left={left} max={r.max} full={full}/>}
     <b className="res-count"><Balance left={left} max={r.max}/></b>
     </>}
   </span>;

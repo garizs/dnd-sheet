@@ -20,6 +20,7 @@ async function receive({tab,tap,dialog:d,shot,saved},valor=false) {
     await d.getByLabel("Модификатор ХАР барда").fill("4");
   }
   await tap(/^Получить к8/,d);
+  if(!valor)await expect(d.locator('[data-fact="save"][data-save-ability="ТЕЛ"][data-dc="15"]')).toContainText(/ТЕЛ.*15/);
   await shot("gift",d);
   expect((await saved()).resourceEffects.ally.source).toBe("Тея");
 }
@@ -28,7 +29,11 @@ try {
     await scenario(id,source(sub,n),async({tab,tap,btn,dialog:d,shot,saved,reopen,rest})=>{
       await tab("Бой");await tap(/^Вдохновить/);await give(d,"Лев");
       if(n===5)await d.getByLabel(/Создать частицу/).check();
-      await tap(/^Передать к/,d);await shot("grant",d);await tap(/^Готово/,d);
+      await tap(/^Передать к/,d);
+      await expect(d.getByRole("status").locator('[data-fact="die"]')).toContainText(n===5?"к8":"к10");
+      await expect(d.getByRole("status").locator('[data-fact="duration"]')).toContainText("10 минут");
+      if(n===5)await expect(d.locator('[data-fact="save"][data-save-ability="ТЕЛ"][data-dc="15"]')).toContainText(/ТЕЛ.*15/);
+      await shot("grant",d);await tap(/^Готово/,d);
       const first=await reopen();
       expect(first.used[B]).toBe(1);
       if(n===5){

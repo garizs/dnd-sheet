@@ -5,10 +5,9 @@ import { catalogFor } from "../../data/personal";
 import { backgroundOf } from "../../rules/background";
 import { abilityMatches, timing, type AbilityEntry, type AbilityFilter, type Timing } from "../../rules/abilityList";
 import { abilityCalculation } from "../../rules/abilityUse";
-import { Art } from "../Art";
-import { EconomyMark, EffectsPreview, Facts, MechanicRow } from "../library/Mechanics";
+import { FeatureTile } from "../library/FeatureTile";
+import { EconomyMark, MechanicRow, MechanicCard } from "../library/Mechanics";
 import { displayedPrice } from "../abilityProfiles";
-import { Sheet as Modal, usePress } from "../common";
 import { abilityReason } from "../AbilityInfo";
 import { ResourceHeader } from "../Resources";
 
@@ -25,14 +24,8 @@ function heading(moment: Timing) {
 
 function Passive({row,open,sheet,need}: {row: AbilityEntry; open: () => void; sheet:Sheet; need:number}) {
   const calc = abilityCalculation(row.key,sheet);
-  const press = usePress(open,open);
-  return <button className="aa-tile" data-mechanic="passive" data-kind="feature" data-ability={row.key} {...press}>
-    <Art art={row.art} size={42}/>
-    <b>{row.title}</b>
-    {row.effects?.length && !calc?.reason ? <EffectsPreview parts={row.effects}/> : null}
-    <Facts items={calc?.reason ? {kind:"warning",text:calc.reason} : row.detail}/>
-    {need > 0 && <span className="aa-unmet">Выбрать ещё {need}</span>}
-  </button>;
+  return <FeatureTile id={row.key} title={row.title} art={row.art} detail={row.detail}
+    effects={row.effects} reason={calc?.reason} remaining={need} onInfo={open}/>;
 }
 
 type Props = {
@@ -108,7 +101,7 @@ export function FeaturesTabRows({ c, sheet, rows, pending, onRest, onOpen, showS
       {topRecovery && index === 0 && <ResourceHeader c={c} sheet={sheet} onRest={onRest}/>}
     </section>)}
     {filter === "all" && showSupporting(source)}
-    {panel && <Modal open title="Фильтр умений" onClose={() => setPanel(false)}
+    {panel && <MechanicCard kind="choice" mode="choose" open title="Фильтр умений" onClose={() => setPanel(false)}
       footer={<button className="secondary" onClick={() => setPanel(false)}>Готово</button>}>
       <div className="aa-filter">
         <label>Источник
@@ -128,6 +121,6 @@ export function FeaturesTabRows({ c, sheet, rows, pending, onRest, onOpen, showS
           </button>;
         })}
       </div>
-    </Modal>}
+    </MechanicCard>}
   </>;
 }

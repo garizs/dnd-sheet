@@ -1,17 +1,16 @@
 import { useState } from "react";
 import { IconArrowUpRight, IconSword } from "@tabler/icons-react";
-import { damageTypeById } from "../../data/catalog";
 import { aimed, attemptsLeft, canSkip, otherHandOptions, quoteAttempt, sunAttack } from "../../rules/attempt";
 import type { Character } from "../../rules/character";
 import type { AttackInfo, Sheet } from "../../rules/derive";
-import { formatDice, formatMod } from "../../rules/dice";
+import { formatMod } from "../../rules/dice";
 import { ammoFor } from "../../rules/itemGear";
 import { turnMut, turnOf } from "../../rules/turn";
 import { useStore } from "../../state/store";
 import { ApplyButton, EconomyMark, MechanicRow, weaponEffects, type FactList } from "../library/Mechanics";
 import { attackProfiles, profileWeapon } from "../attackProfiles";
 import { ItemUse } from "./ItemUse";
-import { guaranteed } from "./attackDamage";
+import { damageLabel } from "../library/damage";
 import { weaponArt, weaponBlock, withUndo, type WeaponInfo, type useWeaponAttack } from "./useWeaponAttack";
 
 interface Props {
@@ -48,14 +47,15 @@ export function AttackRow({ a, thrown, long, c, sheet, onInfo, weapons }: Props 
     ammo && { kind: "uses", text: ammo.name + " × " + ammo.qty },
   ];
   const drill = () => onInfo(attack, why ?? undefined);
+  const effects = weaponEffects(attack);
   return <div className="play-attack" data-attack={a.uid}>
     <MechanicRow kind="weapon" art={weaponArt(c, a)} title={a.name} label={[
-      "Атака " + a.name, "к20 " + formatMod(attack.toHit.value), formatDice(attack.damage),
-      damageTypeById[attack.damageType ?? ""]?.name,
-      ...attack.extra.filter(guaranteed).map(e => e.dice + " " + (damageTypeById[e.type]?.name ?? e.type)),
-      why,
+      "Атака " + a.name, "к20 " + formatMod(attack.toHit.value),
+      ...effects.map(effect => [effect.formula, effect.type && damageLabel(effect.type)].filter(Boolean).join(" ")),
+      range, long && "помеха", !a.proficient && "без владения",
+      ammo && ammo.name + " × " + ammo.qty, why,
     ].filter(Boolean).join(" · ")}
-      effects={weaponEffects(attack)} detail={concise && { kind:"range", text:"5\u00a0фт" }}
+      effects={effects} detail={concise && { kind:"range", text:"5\u00a0фт" }}
       meta={desc} reason={reason} price={{ kind:"attack", bonus:attack.toHit.value }}
       onTap={why ? drill : () => weapons.shoot(a, "attack", thrown, long)}
       onInfo={drill} infoLabel={"Об атаке · " + a.name}

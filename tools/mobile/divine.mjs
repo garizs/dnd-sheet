@@ -1,4 +1,4 @@
-import { browser, nav, expect, writeFile, resolve, career, hero, hp, slots, requested, results, check, output } from "./divine-browser.mjs";
+import { browser, nav, expect, writeFile, resolve, career, hero, hp, slots, requested, results, check, output, rig } from "./divine-browser.mjs";
 import { leo, mira, bard, thea } from "./profiles.mjs";
 await check("rest-01", leo, async ({$,tap,editor,state,snap,reload,close}) => {
   await snap("closed");
@@ -162,6 +162,7 @@ await check("rest-06",mira,async ({$,btn,tap,hold,state,close,snap,reload})=>{
   await tap("Ошеломлённый");
   await close();
   const stunned=await snap("stunned");
+  await expect($('[data-mechanic="status-group"].effect-summary [data-fact="condition"]')).toHaveCount(2);
   expect(stunned.concentration).toBeNull();
   expect(stunned.history).toHaveLength(0);
   await tap("Состояния");
@@ -176,6 +177,7 @@ await check("rest-07",mira,async ({$,tap,snap,close,reload})=>{
   await snap("reaction");
   await tap("Наложить «Щит»");
   const result=await snap("response");
+  await expect($('[data-mechanic="row"][data-kind="effect"] [data-fact="concentration"]')).toHaveCount(1);
   expect(result.concentration).toBe("web");
   expect(result.slotsUsed[0]).toBe(2);
   await tap("КД 18");
@@ -193,6 +195,28 @@ await check("rest-07",mira,async ({$,tap,snap,close,reload})=>{
   expect((await reload()).turn?.reaction).toBeFalsy();
 });
 
+for(const empty of [true,false])await check("rest-07-"+(empty?"empty":"higher"),{
+  ...mira,slotsUsed:empty?slots(4,3,2):slots(4,2,2)
+},async ({$,tap,close,editor,snap,reload,dialog})=>{
+  const shield='[data-mechanic="row"][data-kind="spell"]:has([data-art="spell:shield"])';
+  const initial=$(shield).first();
+  const summary=async row=>row.locator("[data-price]").evaluateAll(prices=>prices.map(p=>[p.dataset.price,p.innerText]));
+  const price=await summary(initial);
+  expect(price.length).toBeGreaterThan(2);
+  await editor();
+  const reaction=$(".vital-defenses "+shield);
+  expect(await summary(reaction)).toEqual(price);
+  await expect(reaction.locator("[data-price=reaction]")).toHaveCount(1);
+  if(empty)await expect(reaction.locator('[data-fact="reason"]')).toContainText("Нет подходящей ячейки");
+  else await expect(reaction.locator('.slot-price[data-source="ordinary"][data-level="2"]')).toHaveCount(1);
+  await snap("entry");await tap(reaction.locator(".game-row-main"));
+  await expect(dialog()).toContainText("Щит");await snap("card");
+  if(empty)await close();
+  else await tap(dialog().locator(".sheet-footer button.primary"));
+  const end=await reload();
+  expect(end.slotsUsed).toEqual(slots(4,3,2));expect(end.hp.current).toBe(21);
+  expect(!!end.turn?.reaction).toBe(!empty);expect(end.concentration).toBe("web");
+});
 await check("rest-08",mira,async ({$,tap,close,state,snap,reload})=>{
   const choose = async () => { await tap("Открыть · Полёт"); await tap("На союзника"); };
   await choose(); await close();
@@ -344,6 +368,18 @@ await check("rest-17",hero("Веда",[career("druid",5,"moon")],23,{vitals:{for
   expect((await reload()).hp.current).toBe(18);
 });
 
+await check("rest-17-preview",hero("Веда",[career("druid",5,"moon")],23,{hp:hp(23,2,33),
+  vitals:{form:{name:"Волк",current:4,max:11,ac:13,remaining:3600}}}),async ({p,$,editor,snap,reload,tap,dialog})=>{
+  await editor();await tap("По типам");await p.locator(".vital-type").getByLabel("огонь",{exact:true}).fill("11");
+  const preview=dialog().locator('[role="status"]');
+  for(const part of ["Врем. 2 → 0","Волк 4 → 0","Остаток урона 5","Веда 23 → 18"])await expect(preview).toContainText(part);
+  const draft=await snap("preview");
+  expect(draft.hp).toMatchObject({current:23,temp:2});expect(draft.vitals.form.current).toBe(4);
+  await tap("Принять урон · 11");
+  for(const part of ["Врем. 2 → 0","Волк 4 → 0","Остаток урона 5","Веда 23 → 18"])await expect($(".vital-editor [role=status]")).toContainText(part);
+  expect((await snap("overflow")).vitals.form).toBeUndefined();
+  expect((await reload()).hp).toMatchObject({current:18,temp:0});
+},390,844);
 await check("rest-17-rage",hero("Нор",[career("barbarian",11)],3,{toggles:{rage:true}}),async ({p,$,editor,snap,reload,tap,face})=>{
   await editor(); await tap("По типам");await p.locator(".vital-type").getByLabel("огонь",{exact:true}).fill("4");await snap("fire");await tap("Принять урон · 4");
   await face(6);
@@ -489,6 +525,28 @@ await check("small",mira,async ({$,p,tap,editor,snap,rest,close,reload})=>{
   expect((await reload()).concentration).toBe("web");
 },320,680);
 
+for(const mode of ["cap","negative","song"])await check("rest-11-"+mode,{
+  ...leo,hp:hp(mode==="cap"?37:20,0,38),base:{...leo.base,con:mode==="cap"?13:5}
+},async ({p,$,rest,finish,tap,snap,reload,doneRoll})=>{
+  const capped=mode==="cap",song=mode==="song";
+  const expected=capped?38:song?24:20;
+  const roll=capped?6:song?3:-1;
+  const healed=capped?1:song?4:0;
+  await rest();await tap($(".rest-healing summary"));await tap($(".rest-healing .rest-die"));
+  if(song)await p.getByLabel("Песнь отдыха").selectOption("6");
+  await snap("choice");await rig(p,[capped?4:1,8],...(song?[[4,6]]:[]));await finish();
+  const outcome=$("dialog.roll[open]");
+  await expect(outcome.locator(".result-bonus")).toHaveText(capped?"+2":"−2");
+  await expect(outcome.locator(".total")).toHaveText(String(roll));
+  await expect(outcome.locator(".roll-note")).toContainText("Восстановлено хитов · "+healed);
+  if(!capped)await expect(outcome.locator(".roll-note")).toContainText("Кость Хитов даёт 0");
+  await snap("outcome");await doneRoll();
+  await expect($(".rest-hp")).toContainText((capped?"37":"20")+"/38 → "+expected+"/38");
+  await expect($(".rest-roll")).toContainText("Восстановлено хитов · "+healed);
+  await snap("summary");await tap("Готово");
+  const final=await reload();expect(final.hp.current).toBe(expected);expect(final.hitDiceUsed[8]).toBe(1);
+  expect(final.history[0].total).toBe(roll);expect(final.history[0].parts[1].value).toBe(capped?2:-2);
+});
 await check("rest-11-29",leo,async ({$,rest,finish,tap,snap,reload})=>{
   await rest();
   await $(".rest-modal input[type=number]").first().fill("29");
@@ -530,6 +588,8 @@ await check("DMG-05",leo,async ({p,$,tap,editor,snap,close,reload})=>{
   await editor(); await tap("По типам");
   const rows=$(".vital-type");
   await expect(rows).toHaveCount(13);
+  const types=await rows.locator("[data-damage-type]").evaluateAll(nodes=>nodes.map(n=>n.dataset.damageType));
+  expect(new Set(types).size).toBe(13);
   for (const theme of ["dark","light","monochrome"]) {
     await p.emulateMedia({colorScheme:theme==="light"?"light":"dark",forcedColors:theme==="monochrome"?"active":"none"});
     for (let i=0;i<13;i++) {

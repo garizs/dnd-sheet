@@ -15,6 +15,8 @@ import {
   ApplyButton, EffectsPreview, MechanicCard, MechanicRow, MechanicSummary, weaponEffects,
 } from "../library/Mechanics";
 import { Balance, SlotPrice, slotName } from "../Cost";
+import { resourceSlotPools, slotKey } from "../../rules/resourcesSlot";
+import { ChoiceTile } from "../library/ChoiceTile";
 import type { AfterRollProps } from "../AfterRollAbilities";
 import type { AbilityProfile, ProfileActionProps } from "../abilityProfiles";
 import { rollDamage } from "../roll";
@@ -36,22 +38,29 @@ const backlash = "path-of-wild-magic-unstable-backlash";
 const terrain = { sea: "Море", desert: "Пустыня", tundra: "Тундра" };
 const beasts = { claws: "Когти", bite: "Укус", tail: "Хвост" };
 const divine = { radiant: "Излучение", necrotic: "Некротическая энергия" };
+export const stormVariant = (id:keyof typeof terrain) => storm + "#" + ({desert:0,sea:1,tundra:2})[id];
+function firstAura(c:Character,card:ActCard) {
+  const state = c.profiles?.warrior;
+  return !!(c.toggles.rage && state?.tempest && state.terrain && card.id === stormVariant(state.terrain));
+}
+export const beastArt = (id:keyof typeof beasts) => "beastact:" + id;
+const tailGuard = "feature:" + blade + "#1";
 const wild = [
   "Щупальца · некротическая энергия и временные хиты",
-  "Телепортация до 30 фт · повтор за ▲",
-  "Взрывающийся дух · повтор за ▲",
+  "Телепортация до 30 фт · повтор бонусным действием",
+  "Взрывающийся дух · повтор бонусным действием",
   "Метательное оружие · возвращается в руку",
   "Ответный урон силовым полем",
   "КД +1 вам и союзникам в 10 фт",
   "Труднопроходимая местность для врагов",
-  "Луч света · повтор за ▲",
+  "Луч света · повтор бонусным действием",
 ];
 export const wildEffect = (n: number) => wild[n - 1];
 
-function choose<T extends string>(title: string, values: Record<T, string>, value: T | undefined, set: (id: T) => void) {
+function choose<T extends string>(title: string, values: Record<T, string>, art:(id:T)=>string, value: T | undefined, set: (id: T) => void) {
   return <div className="aa-form"><b>{title}</b>
-    {(Object.keys(values) as T[]).map(id => <ApplyButton key={id} intent="secondary"
-      aria-pressed={value === id} onClick={() => set(id)}>{values[id]}</ApplyButton>)}
+    <div className="roll-techniques">{(Object.keys(values) as T[]).map(id =>
+      <ChoiceTile key={id} title={values[id]} art={art(id)} selected={value===id} onTap={() => set(id)} />)}</div>
   </div>;
 }
 
@@ -138,19 +147,20 @@ function RageChoice({ c, sheet, card, onClose }: ProfileActionProps) {
       {heavyArmor(sheet) && <p className="warn-box">Тяжёлый доспех исключает преимущество СИЛ, прибавку к урону и сопротивления. Накладывать заклинания в ярости нельзя.</p>}
       {path === "berserker" && <>
         <Confirmation label="Бешенство" checked={frenzy} set={setFrenzy} />
-        <p>Со следующего хода одна рукопашная атака за ▲. По окончании ярости истощение +1.</p>
+        <MechanicSummary detail={["Со следующего хода одна рукопашная атака",
+          {kind:"price",price:{kind:"bonus",text:"за бонусное действие"}},"По окончании ярости истощение +1."]} />
       </>}
-      {path === "path-of-the-beast" && choose("Форма зверя", beasts, beast, setBeast)}
+      {path === "path-of-the-beast" && choose("Форма зверя", beasts, beastArt, beast, setBeast)}
       {pool && <><label className="row"><input type="checkbox" disabled={pool.used >= pool.max}
-        checked={calling} onChange={e => setCalling(e.target.checked)} />Зов охоты · <Balance left={pool.max - pool.used} max={pool.max} /></label>
+        checked={calling} onChange={e => setCalling(e.target.checked)} />Зов охоты · <Balance id={pool.id} c={c} sheet={sheet} left={pool.max - pool.used} max={pool.max} /></label>
         {calling && <>
           <Target label={"Видимые согласные союзники в 30 фт, до " + limit + " имён через запятую"} value={invited} set={setInvited} />
           {invalidHunt ? <p>Укажите от 1 до {limit} других существ.</p> : <EffectsPreview parts={[{kind:"temp",formula:String(targets.length * 5)}]} />}
           {!!c.hp.temp && <Confirmation label={"Оставить прежние временные хиты · " + c.hp.temp} checked={keep} set={setKeep} />}
         </>}
       </>}
-      {path === "storm-herald" && canChooseTerrain(c) && choose("Аура бури · среда до нового уровня варвара", terrain, element, setElement)}
-      {path === "zealot" && !state?.divine && choose("Божественный гнев · выберите тип при получении умения", divine, type, setType)}
+      {path === "storm-herald" && canChooseTerrain(c) && choose("Аура бури · среда до нового уровня варвара", terrain, id => "feature:" + stormVariant(id), element, setElement)}
+      {path === "zealot" && !state?.divine && choose("Божественный гнев · выберите тип при получении умения", divine, id => "damage:" + id, type, setType)}
     </div>
   </MechanicCard>;
 }
@@ -170,6 +180,7 @@ export function StormAction({ c, sheet, onClose }: Hero & { onClose: () => void 
   const valid = !reason && !covered && (!sea || inRange && target.trim() && target.trim() !== c.name);
   const total = 2 + Math.floor(level / 5);
   const title = "Аура бури · " + terrain[type];
+  const art = "feature:" + stormVariant(type);
   const bolt = dice(1 + Number(level >= 10) + Number(level >= 15) + Number(level >= 20), 6);
   function activate() {
     if (!valid) return;
@@ -183,13 +194,13 @@ export function StormAction({ c, sheet, onClose }: Hero & { onClose: () => void 
     }
     onClose();
     rollDamage(title, bolt, {
-      damageType: "lightning", art: "feature:" + storm + "#1", beforeRoll: paid,
+      damageType: "lightning", art, beforeRoll: paid,
       note: target.trim() + " · ЛОВ против " + dc,
       verdict: n => "Провал · " + n + " электричеством. Успех · " + Math.floor(n / 2),
     });
   }
   return <MechanicCard kind="ability" mode={reason || covered ? "blocked" : "apply"} open title={title}
-    art={"feature:" + storm + (sea ? "#1" : type === "desert" ? "#0" : "#2")} subtitle={cost} onClose={onClose}
+    art={art} subtitle={cost} onClose={onClose}
     reason={reason || (covered ? "Аура не проходит сквозь полное укрытие." : undefined)}
     effects={[sea ? {kind:"damage",formula:formatDice(bolt),type:"lightning"} : type === "desert" ?
       {kind:"damage",formula:String(total),type:"fire"} : {kind:"temp",formula:String(total)}]}
@@ -245,11 +256,7 @@ function SpiritShield({ c, card, onClose }: ProfileActionProps) {
 
 const roman = ["I","II","III"];
 function spentSlots(c: Character, sheet: Sheet, limit: number) {
-  const options: { source:"spell" | "pact"; level:number; index:number }[] = roman.flatMap((_, i) =>
-    i < limit && c.slotsUsed[i] > 0 && sheet.slots[i] > 0 ? [{ source:"spell" as const, level:i+1, index:i }] : []);
-  const pact = sheet.pact;
-  if (pact && pact.level <= limit && c.pactUsed > 0) options.push({ source:"pact", level:pact.level, index:-1 });
-  return options;
+  return resourceSlotPools(c,sheet).filter(slot => !slot.created && slot.level <= limit && slot.left < slot.max);
 }
 
 export function RestoreSlot({ c, sheet }: Hero) {
@@ -257,10 +264,10 @@ export function RestoreSlot({ c, sheet }: Hero) {
   if (!limit) return null;
   const slots = spentSlots(c, sheet, limit);
   return <div className="aa-form"><b>Поддерживающая магия · до {roman[limit - 1]}</b>
-    {slots.length ? slots.map(slot => <ApplyButton key={slotName(slot)} intent="secondary" aria-label={"Восстановить · " + slotName(slot)}
+    {slots.length ? slots.map(slot => <ApplyButton key={slotKey(slot)} intent="secondary" aria-label={"Восстановить · " + slotName(slot)}
       onClick={() => change(c, "Восстановлена ячейка · " + slotName(slot), x => {
-        if (slot.index < 0) x.pactUsed -= 1;
-        else x.slotsUsed[slot.index] -= 1;
+        if (slot.source === "pact") x.pactUsed -= 1;
+        else x.slotsUsed[slot.level - 1] -= 1;
         delete warrior(x).restoreLimit;
       })}>Восстановить · <SlotPrice slot={slot} mode="cost" /></ApplyButton>) : <p>Подходящих потраченных ячеек нет.</p>}
     <ApplyButton intent="secondary" onClick={() => change(c, "Без восстановления", x => { delete warrior(x).restoreLimit; })}>
@@ -359,15 +366,15 @@ function Tail({ c, sheet }: Hero) {
   const title = "Хвост · отражение";
   const close = () => { setOpen(false); setNear(false); };
   return <div className="game-group">
-    <MechanicRow kind="ability" title={title} art={"feature:" + blade} detail="Когда по вам попали"
+    <MechanicRow kind="ability" title={title} art={tailGuard} detail="Когда по вам попали"
       effects={[{kind:"other",formula:"1к8", note:"к КД"}]} price={{kind:"reaction",text:""}} reason={why} onTap={() => setOpen(true)} onInfo={() => setOpen(true)} />
-    {open && <MechanicCard kind="ability" mode={why ? "blocked" : "apply"} open title={title} art={"feature:" + blade}
+    {open && <MechanicCard kind="ability" mode={why ? "blocked" : "apply"} open title={title} art={tailGuard}
       reason={why} price={{kind:"reaction",text:"Реакция"}} detail="Только на эту атаку" onClose={close}
       effects={[{kind:"other",formula:"1к8",note:"к КД"}]}
       footer={<ApplyButton disabled={!near || !!why} onClick={() => {
         close();
         rollDamage(title, dice(1,8), {
-          art:"feature:" + blade, subtitle:"К классу доспеха", verdict:n => "КД " + sheet.ac.value + " → " + (sheet.ac.value + n) + " против этой атаки",
+          art:tailGuard, subtitle:"К классу доспеха", verdict:n => "КД " + sheet.ac.value + " → " + (sheet.ac.value + n) + " против этой атаки",
           beforeRoll:() => !economyReason(c, "reaction") && change(c, title, x => spendEconomy(turnMut(x), "reaction", title)),
         });
       }}>Прибавить 1к8 к КД</ApplyButton>}>
@@ -395,16 +402,21 @@ export default {
     if (entry.key === rage) {
       const card = entry.cards[0];
       const why = blocked(card, c, sheet);
+      const empty = card.cost && "res" in card.cost && !card.cost.unlimited && !card.cost.left;
       return {
         title: "Впасть в ярость", hideInCombat: !!c.toggles.rage,
-        detail: c.toggles.rage ? "Действует" : why ? (card.cost && "res" in card.cost && !card.cost.unlimited && !card.cost.left ? "После продолжительного отдыха" : why) :
-          c.concentration ? "Прервётся " + (catalogFor(c).spells[c.concentration]?.name || c.concentration) : "До 1 минуты",
+        reason: c.toggles.rage ? undefined : empty ? "Не хватает ресурса" : why,
+        detail: c.toggles.rage ? "Действует" : empty ? "После продолжительного отдыха" : why ? undefined :
+          c.concentration ? {kind:"warning", text:"Прервётся " + (catalogFor(c).spells[c.concentration]?.name || c.concentration)} :
+            {kind:"duration",text:"До 1 минуты"},
       };
     }
     if (entry.key === stormFury) return {
       hideInCombat: !c.toggles.rage || c.profiles?.warrior?.terrain !== "desert" || entry.cards[0].id !== stormFury + "#0",
     };
-    if (entry.key === charge) return { title:"Рывок", detail: c.toggles.rage ? "+" + sheet.speed.value + " фт" : "Требуется ярость" };
+    if (entry.key === charge) return { title:"Рывок", detail:{kind:"speed",text:"+" + sheet.speed.value + " фт"},
+      reason:c.toggles.rage ? blocked(entry.cards[0],c,sheet) : "Требуется ярость" };
+    if (entry.key === storm && firstAura(c,entry.cards[0])) return {when:"free",hideInCombat:true};
     if (contextual.includes(entry.key)) return { hideInCombat: true };
     if (entry.key === shield) return { title: "Щит предков", detail: {kind:"range",text:"Союзник в 30 фт"},
       effects:entry.cards[0].dice ? [{kind:"other",formula:formatDice(entry.cards[0].dice.expr),note:"снижение урона"}] : undefined,
@@ -412,6 +424,11 @@ export default {
   },
   reason(card, c) {
     if ([shield, backlash, storm, charge, stormFury].includes(card.key) && !c.toggles.rage) return "Требуется ярость";
+    if (card.key === storm) {
+      const environment = c.profiles?.warrior?.terrain;
+      if (environment && card.id !== stormVariant(environment)) return "Выбрана другая среда · " + terrain[environment];
+      if (firstAura(c,card)) return null;
+    }
     return undefined;
   },
   Action(props) {

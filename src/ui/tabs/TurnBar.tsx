@@ -273,7 +273,7 @@ export function useSpecialActions({ c, sheet, shoot }: Hero & { shoot: Shoot }) 
         changeTurn(c, "Подготовка завершена", x => { delete x.ready; })}>Пропустить</ApplyButton>
     </div>}
     {melee && <div className="game-group" data-act="base:opportunity-attack">
-      <MechanicRow kind="action" title="Провоцированная атака" art={weaponArt(c, melee)}
+      <MechanicRow kind="action" title="Провоцированная атака" art="feature:base:opportunity-attack"
         detail={reaction ?? (["fighter", "rogue"].includes(c.classes[0]?.classId) ? melee.name + " · один удар" : melee.name + " · враг покидает досягаемость")}
         price={{kind:"all",prices:[{kind:"reaction",text:""},{kind:"attack",bonus:melee.toHit.value}]}} muted={!!reaction}
         onInfo={trigger("opportunity-attack")} onTap={trigger("opportunity-attack")} />

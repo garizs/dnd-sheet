@@ -3,13 +3,13 @@ import type { Character } from "./character";
 import { derive, type Sheet, type Resource } from "./derive";
 import { applyCardPlan, cardPlan, economyBlocked, economyReason, markOnce, spendEconomy, turnMut, turnOf, usedThisTurn } from "./turn";
 import { INTERVENTION, normalizeChannelUses, sheetMatchesHero, SURGE, WARD } from "./resourcesBase";
-import { availableSlots, spendSlot, type SlotChoice } from "./combat";
+import { spendSlot, type SlotChoice } from "./combat";
 import { actsFor, catalogFor } from "../data/personal";
 import { actCards, type ActCard } from "./acts";
 import { blockedTurn } from "./vitals";
 import { rangerInitiative } from "./profiles/ranger";
 import { trained } from "./profiles/powers";
-import { slotArt, slotKey, slotName } from "./resourcesSlot";
+import { resourceSlotPools, slotArt, slotKey, slotName } from "./resourcesSlot";
 
 export { primaryResource, normalizeChannelUses, resourceReset, applyRestResources, INTERVENTION,
   interventionRemaining, SURGE, WARD } from "./resourcesBase";
@@ -48,13 +48,7 @@ export type ResourceSlot = SlotChoice & { created?: boolean };
 
 /** Split out temporary slots so no payment can silently substitute its neighbour. */
 export function availableResourceSlots(c: Character, sheet: Sheet, minimum = 1): ResourceSlot[] {
-  const out: ResourceSlot[] = [];
-  for (const slot of availableSlots(c, sheet, minimum)) {
-    const extra = slot.source === "spell" ? c.resourceEffects?.createdSlots?.[slot.level - 1] ?? 0 : 0;
-    if (slot.left > extra) out.push({ ...slot, left: slot.left - extra });
-    if (extra) out.push({ ...slot, left: Math.min(extra, slot.left), created: true });
-  }
-  return out;
+  return resourceSlotPools(c, sheet, minimum).filter(s=>s.left>0).map(({max:_, ...choice})=>choice);
 }
 
 export function spendResourceSlot(c: Character, sheet: Sheet, choice: ResourceSlot) {
@@ -194,11 +188,15 @@ export function absorbWard(c: Character, sheet: Sheet, amount: number): number {
 
 export const addPowerSurge = (c: Character, sheet: Sheet) => adjustResource(c, sheet, SURGE, -1);
 
-export function usePowerSurge(c: Character, sheet: Sheet): number {
+export function powerSurgeAmount(c: Character): number {
   const wizard = c.classes.find(x => x.classId === "wizard");
-  if (!wizard || wizard.level < 6 || turnOf(c).once?.[SURGE] || !spendResources(c, sheet, { [SURGE]: 1 })) return 0;
+  return wizard && wizard.level >= 6 ? Math.floor(wizard.level / 2) : 0;
+}
+export function usePowerSurge(c: Character, sheet: Sheet): number {
+  const amount = powerSurgeAmount(c);
+  if (!amount || turnOf(c).once?.[SURGE] || !spendResources(c, sheet, { [SURGE]: 1 })) return 0;
   (turnMut(c).once ??= {})[SURGE] = 1;
-  return Math.floor(wizard.level / 2);
+  return amount;
 }
 
 export const PSI_RECOVERY: Readonly<Record<string, string>> = {

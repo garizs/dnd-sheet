@@ -1,4 +1,3 @@
-import { IconInfoCircle } from "@tabler/icons-react";
 import { useState } from "react";
 import { catalog as baseCatalog, skillById, type Catalog } from "../data/catalog";
 import { catalogFor } from "../data/personal";
@@ -8,7 +7,7 @@ import type { Feature } from "../rules/types";
 import { affinities, divineMagic, featureCount, grantedChoices, matchesGrant, optionRestriction, pickedGrants, type GrantedChoice } from "../rules/featureOptions";
 import { computeSpell } from "../rules/spellcalc";
 import { spellMechanics } from "./tabs/spellMechanics";
-import { MechanicCard, MechanicRow } from "./library/Mechanics";
+import { MechanicCard, MechanicRow, RowHelp } from "./library/Mechanics";
 import { Balance } from "./Cost";
 import { ProficiencyMark } from "./library/StatScore";
 import { RulesText } from "./common";
@@ -131,9 +130,7 @@ export function FeatureChoices({ f, c, sheet, edit, before }: Props & { f: Featu
           <MechanicRow kind="choice" art={"feature:" + opt.id} title={shortName(opt)} reason={note} selected={on}
             muted={unavailable} onTap={read} onInfo={read} label={"Описание · " + shortName(opt)}
             control={<>
-              <button type="button" className="game-row-info" aria-label={"Правила · " + shortName(opt)} aria-haspopup="dialog" onClick={read}>
-                <IconInfoCircle size={19} stroke={1.7} aria-hidden />
-              </button>
+              <RowHelp label={"Правила · " + shortName(opt)} onInfo={read}/>
               <label className="pick-toggle"><input type={n === 1 ? "radio" : "checkbox"}
               aria-label={shortName(opt)} checked={on} disabled={unavailable} onChange={() => toggle(opt.id)} /></label></>} />
           {open === opt.id && <MechanicCard kind="feature" mode="read" open reason={note} onClose={() => setOpen("")} title={shortName(opt)} art={"feature:" + opt.id}

@@ -13,7 +13,7 @@ const explanations={
   "rest-08":"Выход из Полёта сохранил Паутину. Подтверждение на союзника заняло последнюю III. Справка не прервала Полёт, отдельное снятие не вернуло III.",
   "rest-09":"Проверены III, II + I и три I. Лишняя III недоступна. Отмена сохранила прежние расходы, Паутину и время.",
   "rest-10":"Двойное нажатие после выбора II + I вернуло только эти ячейки, потратило один дневной заряд и сняло Паутину. Прошло 3600 с. Без выбора Паутина истекает, заряд остаётся.",
-  "rest-11":"Лев выбрал к8 и медитацию 30 минут. Грань 4 и ТЕЛ +2 подняли хиты 27 → 33. Отмена сохранила кость и хиты. Потрачена 1 кость, ци восстановлена. Отдельно 29 минут сохранили 3/5 ци.",
+  "rest-11":"Лев выбрал к8 и медитацию 30 минут. Грань 4 и ТЕЛ +2 подняли хиты 27 → 33. Отмена сохранила кость и хиты. Потрачена 1 кость, ци восстановлена. Отдельно 29 минут сохранили 3/5 ци. При 37/38 бросок 4 + 2 восстановил 1 хит. При грани 1 и ТЕЛ −2 кость потрачена, хиты остались прежними. С Песнью отдыха на 4 получено 4 хита.",
   "rest-12":"Метка за III с остатком 90 минут пережила первый час с остатком 30 минут. После второго часа концентрация окончена. Расход III сохранён. Метка за I истекла после первого часа.",
   "rest-13":"Долгий отдых вернул 27/27, к6 4/5 и обычные ячейки. Из подготовки исключён Огненный шар. Отмена вернула исходный черновик. При нуле хитов или повторе до срока завершение заблокировано.",
   "rest-14":"Истощение 3 → 4 дало 13/13. Ручной возврат на 3 не лечит. Долгий отдых с едой дал 27/27 и уровень 3, без неё 13/13 и уровень 4.",
@@ -35,10 +35,10 @@ const explanations={
 const entries=[];
 const parse=async file=>JSON.parse(await readFile(file,"utf8"));
 for(const [id,description] of Object.entries(explanations)){
-  const cases=({"rest-01":["rest-01","small"],"rest-03":["rest-03","rest-03-massive"],"rest-05":["rest-05","rest-05-fail"],"rest-11":["rest-11","rest-11-29"],
-    "rest-07":["rest-07","REF-09","REF-09-other"],"rest-10":["rest-10","rest-10-empty"],"rest-12":["rest-12","rest-12-first"],
+  const cases=({"rest-01":["rest-01","small"],"rest-03":["rest-03","rest-03-massive"],"rest-05":["rest-05","rest-05-fail"],"rest-11":["rest-11","rest-11-29","rest-11-cap","rest-11-negative","rest-11-song"],
+    "rest-07":["rest-07","rest-07-empty","rest-07-higher","REF-09","REF-09-other"],"rest-10":["rest-10","rest-10-empty"],"rest-12":["rest-12","rest-12-first"],
     "rest-13":["rest-13","rest-13-zero"],"rest-16":["rest-16","rest-16-total","ward"],"rest-21":["rest-21","rest-21-fail"],
-    "rest-14":["rest-14","rest-14-dry"],"rest-17":["rest-17","rest-17-rage"],"rest-18":["rest-18-4","rest-18-5"],
+    "rest-14":["rest-14","rest-14-dry"],"rest-17":["rest-17","rest-17-preview","rest-17-rage"],"rest-18":["rest-18-4","rest-18-5"],
     "REF-09":["rest-07","REF-09","REF-09-other"],"REF-10":["rest-13","REF-10-empty"],"REF-11":["rest-09","rest-10"]})[id]??[id];
   const logs=await Promise.all(cases.map(tag=>parse(resolve(root,"divine",tag,"observations.json"))));
   const evidence=logs.flatMap(r=>["observations.json",...r.observations.map(o=>o.name+".png")].map(f=>"divine/"+r.id+"/"+f));

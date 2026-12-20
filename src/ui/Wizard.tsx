@@ -21,7 +21,7 @@ import { formatMod, parseDice, rollExpr } from "../rules/dice";
 import { CHOICE_KINDS, choiceKey } from "../rules/effects";
 import { defaultSubrace, staleChoices } from "../rules/choices";
 import { useStore } from "../state/store";
-import { Counter, Sheet as Modal, RulesText, srcLabel } from "./common";
+import { Counter, RulesText, srcLabel } from "./common";
 import { Avatar, imageToPortrait } from "./Avatar";
 import { ApplyButton, Facts, MechanicCard, MechanicRow, weaponEffects, type Fact } from "./library/Mechanics";
 import { ProficiencyMark, StatScore } from "./library/StatScore";
@@ -199,12 +199,12 @@ export function Wizard({ c, onDone, onAdvanced, onExit }: { c: Character; onDone
           ) : step.id === "gear" && !legacyGear && !c.startingGear ? (
             <>
               <button className="ghost small" onClick={() => go(1)}>Без вещей</button>
-              <button className="primary" disabled={!gearReady} onClick={() => {
+              <ApplyButton disabled={!gearReady} onClick={() => {
                 if (!gearTake.current) return;
                 gearTake.current();
                 gearTake.current = null;
                 go(1);
-              }}>Взять и дальше</button>
+              }}>Взять и дальше</ApplyButton>
             </>
 
           ) : (
@@ -212,7 +212,7 @@ export function Wizard({ c, onDone, onAdvanced, onExit }: { c: Character; onDone
           )}
         </div>
       </div>
-      <Modal open={glossary} onClose={() => setGlossary(false)} title="Словарь">
+      <MechanicCard kind="reference" mode="read" open={glossary} onClose={() => setGlossary(false)} title="Словарь">
         {guide.glossary.length ? (
           <div className="list">
             {guide.glossary.map((g) => (
@@ -222,7 +222,7 @@ export function Wizard({ c, onDone, onAdvanced, onExit }: { c: Character; onDone
             ))}
           </div>
         ) : <div className="faint">Словарь пока пуст.</div>}
-      </Modal>
+      </MechanicCard>
     </div>
   );
 }
@@ -262,13 +262,9 @@ function Choice({ on, art, name, tagline, chips, onPick, onInfo, badge }: {
     meta={[badge,...(chips??[])]}
     onTap={onPick} onInfo={onInfo} infoLabel={"Подробнее: " + name} />;
 }
-function choiceFact(text:string, kind="", key?:string):Fact {
-  if (kind==="good") return {kind:"positive",text};
-  if (kind==="accent") return {kind:"check",text};
-  if (key==="speed") return {kind:"speed",text};
-  if (key==="src") return {kind:"source",text};
-  return text;
-}
+const suggested = (text:string):Fact=>({kind:"positive",text});
+const primary = (text:string):Fact=>({kind:"check",text});
+const source = (text:string):Fact=>({kind:"source",text});
 
 // ---------- class ----------
 function classTimeline(k: CharClass) {
@@ -351,12 +347,12 @@ function ClassStep({ c, upd }: StepProps) {
             art={"badge:" + k.id}
             name={k.name}
             tagline={g?.tagline}
-            badge={g?.difficulty === 1 ? choiceFact("для новичка", "good") : undefined}
+            badge={g?.difficulty === 1 ? suggested("для новичка") : undefined}
             chips={[
               {kind:"die",die:k.hitDie},
-              ...(g?.primary ? [choiceFact(g.primary.map((a) => SHORT[a]).join(" / "), "accent", "p")] : []),
-              ...(g?.roles ?? []).slice(0, 2).map((r) => choiceFact(r, "", r)),
-              ...(k.source && k.source !== "srd" && k.source !== "phb" ? [choiceFact(bookLabel(k.source), "", "src")] : []),
+              ...(g?.primary ? [primary(g.primary.map((a) => SHORT[a]).join(" / "))] : []),
+              ...(g?.roles ?? []).slice(0, 2),
+              ...(k.source && k.source !== "srd" && k.source !== "phb" ? [source(bookLabel(k.source))] : []),
             ]}
             onPick={() => pick(k.id)}
             onInfo={() => setInfo(k)}
@@ -391,8 +387,8 @@ function SubclassStep({ c, upd }: StepProps) {
             art={"badge:" + s.id}
             name={s.name}
             tagline={g?.tagline}
-            chips={[...(g?.roles ?? []).slice(0, 2).map((r) => choiceFact(r, "", r)), choiceFact(bookLabel(s.source), "", "src")]}
-            badge={g?.difficulty === 1 ? choiceFact("просто", "good") : undefined}
+            chips={[...(g?.roles ?? []).slice(0, 2), source(bookLabel(s.source))]}
+            badge={g?.difficulty === 1 ? suggested("просто") : undefined}
             onPick={() => pick(s.id)}
             onInfo={() => setInfo(s.id)}
           />
@@ -423,14 +419,14 @@ function SubclassStep({ c, upd }: StepProps) {
 }
 
 // ---------- race ----------
-function raceChips(r: Race | null, bonuses: Partial<Record<Ability, number>>, traitIds: string[], speed: number) {
-  const chips: Fact[] = Object.entries(bonuses).filter(([, v]) => v).map(([a, v]) => choiceFact(`${SHORT[a as Ability]} +${v}`, "accent", a));
-  if (r?.bonusChoice) chips.push(choiceFact(`+${r.bonusChoice.bonus} к ${r.bonusChoice.n} на выбор`, "accent", "choice"));
-  if (r?.id === AASIMAR) chips.push(choiceFact("+2 и +1 или три по +1", "accent", "choice"));
-  chips.push(choiceFact(`${speed} фт`, "", "speed"));
+function raceFacts(r: Race | null, bonuses: Partial<Record<Ability, number>>, traitIds: string[], speed: number) {
+  const chips: Fact[] = Object.entries(bonuses).filter(([, v]) => v).map(([a, v]) => primary(`${SHORT[a as Ability]} +${v}`));
+  if (r?.bonusChoice) chips.push(primary(`+${r.bonusChoice.bonus} к ${r.bonusChoice.n} на выбор`));
+  if (r?.id === AASIMAR) chips.push(primary("+2 и +1 или три по +1"));
+  chips.push({kind:"speed",text:speed+" фт"});
   const traits = traitIds.map((t) => catalog.traits[t]).filter(Boolean);
-  if (traits.some((t) => /darkvision/.test(t.id) || t.effects?.some((e) => e.k === "sense"))) chips.push(choiceFact("Тёмное зрение", "", "dv"));
-  for (const t of traits) for (const e of t.effects ?? []) if (e.k === "speed" && e.mode && e.mode !== "walk") chips.push(choiceFact(e.mode === "fly" ? "Полёт" : e.mode === "swim" ? "Плавание" : "Лазание", "", `m${e.mode}`));
+  if (traits.some((t) => /darkvision/.test(t.id) || t.effects?.some((e) => e.k === "sense"))) chips.push("Тёмное зрение");
+  for (const t of traits) for (const e of t.effects ?? []) if (e.k === "speed" && e.mode && e.mode !== "walk") chips.push({kind:"speed",text:e.mode === "fly" ? "Полёт" : e.mode === "swim" ? "Плавание" : "Лазание"});
   return chips;
 }
 
@@ -445,7 +441,7 @@ function TraitList({ ids }: { ids: string[] }) {
     <div className="list">
       {ids.map((id) => catalog.traits[id]).filter(Boolean).map((t) => (
         <details key={t.id} className="li" style={{ display: "block" }}>
-          <summary><b>{t.name}</b>{t.effects?.length ? <span className="pill good" style={{ marginLeft: 6 }}>учтено в листе</span> : null}</summary>
+          <summary><b>{t.name}</b>{t.effects?.length ? <Facts items={{kind:"positive",text:"Учтено в листе"}}/> : null}</summary>
           <RulesText paras={t.desc} />
         </details>
       ))}
@@ -477,8 +473,8 @@ function RaceStep({ c, upd }: StepProps) {
             art={"race:" + r.id}
             name={r.name}
             tagline={g?.tagline}
-            badge={r.id === AASIMAR || fitsClass(r.bonuses, classId, r.bonusChoice) ? choiceFact("подходит", "good") : undefined}
-            chips={[...raceChips(r, r.bonuses, r.traits, r.speed), ...(r.subraces.length ? [choiceFact(`${r.subraces.length} разновидн.`, "", "sub")] : []), ...(r.source && r.source !== "srd" && r.source !== "phb" ? [choiceFact(bookLabel(r.source), "", "src")] : [])]}
+            badge={r.id === AASIMAR || fitsClass(r.bonuses, classId, r.bonusChoice) ? suggested("подходит") : undefined}
+            chips={[...raceFacts(r, r.bonuses, r.traits, r.speed), ...(r.subraces.length ? [`${r.subraces.length} разновидн.`] : []), ...(r.source && r.source !== "srd" && r.source !== "phb" ? [source(bookLabel(r.source))] : [])]}
             onPick={() => pick(r.id)}
             onInfo={() => setInfo(r)}
           />
@@ -487,7 +483,7 @@ function RaceStep({ c, upd }: StepProps) {
       {info && (
         <MechanicCard kind="choice" mode="choose" open onClose={()=>setInfo(null)} title={info.name} art={"race:" + info.id}>
           {guide.races[info.id]?.about && <RulesText paras={guide.races[info.id].about} />}
-          <Facts items={raceChips(info, info.bonuses, info.traits, info.speed)}/>
+          <Facts items={raceFacts(info, info.bonuses, info.traits, info.speed)}/>
           <TraitList ids={info.traits} />
           {info.subraces.length > 0 && <div className="faint" style={{ marginTop: 6 }}>Разновидность выберете на следующем шаге.</div>}
           <ApplyButton style={{ width: "100%", marginTop: 12 }} onClick={() => { pick(info.id); setInfo(null); }}>Выбрать: {info.name}</ApplyButton>
@@ -526,11 +522,11 @@ function SubraceStep({ c, upd }: StepProps) {
             art={"race:" + (sid ?? race.id)}
             name={s?.name ?? `Обычный: ${race.name.toLowerCase()}`}
             tagline={g?.tagline}
-            badge={fitsClass(b, classId) ? choiceFact("подходит", "good") : undefined}
+            badge={fitsClass(b, classId) ? suggested("подходит") : undefined}
             chips={[
-              ...raceChips(s?.replaceBonuses ? null : race, b, traitsOf(sid), s?.speed ?? race.speed),
-              ...extra.slice(0, 2).map((n) => choiceFact(n!, "", n)),
-              ...(s?.source && s.source !== "srd" && s.source !== "phb" ? [choiceFact(bookLabel(s.source), "", "src")] : []),
+              ...raceFacts(s?.replaceBonuses ? null : race, b, traitsOf(sid), s?.speed ?? race.speed),
+              ...extra.slice(0, 2).filter((n):n is string=>!!n),
+              ...(s?.source && s.source !== "srd" && s.source !== "phb" ? [source(bookLabel(s.source))] : []),
             ]}
             onPick={() => upd((x) => { x.subraceId = sid; x.raceBonusChoice = []; })}
             onInfo={() => setInfo(sid ?? "__base")}
@@ -544,7 +540,7 @@ function SubraceStep({ c, upd }: StepProps) {
           <MechanicCard kind="choice" mode="choose" open onClose={()=>setInfo(null)} title={s?.name ?? race.name} art={"race:" + (s?.id ?? race.id)}>
             {(sid ? guide.races[sid] : guide.races[race.id])?.about && <RulesText paras={(sid ? guide.races[sid] : guide.races[race.id])!.about} />}
             {s?.desc && <RulesText paras={s.desc} />}
-            <Facts items={raceChips(null, bonusesOf(sid), traitsOf(sid), s?.speed ?? race.speed)}/>
+            <Facts items={raceFacts(null, bonusesOf(sid), traitsOf(sid), s?.speed ?? race.speed)}/>
             <TraitList ids={traitsOf(sid)} />
             <ApplyButton style={{ width: "100%", marginTop: 12 }} onClick={() => { upd((x) => { x.subraceId = sid; x.raceBonusChoice = []; }); setInfo(null); }}>Выбрать</ApplyButton>
           </MechanicCard>
@@ -601,7 +597,7 @@ function AbilityStep({ c, upd, sheet, method, changeMethod }: StepProps & { shee
           return (
             <div className="ability-row" key={a}>
               <span>
-                <b>{FULL[a]}</b> {order.indexOf(a) < 2 && <span className="pill accent">важно</span>}
+                <b>{FULL[a]}</b> {order.indexOf(a) < 2 && <Facts items={{kind:"positive",text:"важно"}}/>}
                 <div className="tip">{ABILITY_WHAT[a]}{bonus ? " · бонус "+formatMod(bonus) : ""}</div>
               </span>
               <select value={c.base[a]} aria-label={FULL[a]} onChange={(e) => swap(a, Number(e.target.value))}>
@@ -651,8 +647,8 @@ function BackgroundStep({ c, upd }: StepProps) {
           art={"background:" + b.id}
           name={b.name}
           tagline={guide.backgrounds[b.id]?.tagline}
-          badge={b.id === recommended ? choiceFact("совет книги", "good") : undefined}
-          chips={[...b.profs.filter((p) => p.startsWith("skill-")).map((p) => choiceFact(skillName(p) ?? p, "accent", p)), ...(b.source !== "srd" && b.source !== "phb" ? [choiceFact(bookLabel(b.source), "", "src")] : [])]}
+          badge={b.id === recommended ? suggested("совет книги") : undefined}
+          chips={[...b.profs.filter((p) => p.startsWith("skill-")).map((p) => primary(skillName(p) ?? p)), ...(b.source !== "srd" && b.source !== "phb" ? [source(bookLabel(b.source))] : [])]}
           onPick={() => { upd((x) => (x.backgroundId = b.id)); window.scrollTo(0, 0); }}
           onInfo={() => setInfo(b.id)}
         />
@@ -662,7 +658,7 @@ function BackgroundStep({ c, upd }: StepProps) {
         return (
           <MechanicCard kind="choice" mode="choose" open onClose={()=>setInfo(null)} title={b.name} art={"background:" + b.id}>
             {guide.backgrounds[info]?.about && <RulesText paras={guide.backgrounds[info].about} />}
-            <Facts items={b.profs.map((p) => choiceFact(catalog.ref.proficiencies[p]?.name ?? p, "", p))}/>
+            <Facts items={b.profs.map((p) => ({kind:"proficiency" as const,text:catalog.ref.proficiencies[p]?.name ?? p}))}/>
             <h3 style={{ margin: "10px 0 4px" }}>{b.feature.name}</h3>
             <RulesText paras={b.feature.desc} />
             <ApplyButton style={{ width: "100%", marginTop: 12 }} onClick={() => { upd((x) => (x.backgroundId = info)); setInfo(null); window.scrollTo(0, 0); }}>Выбрать</ApplyButton>
@@ -717,7 +713,7 @@ function SkillStep({ c, upd, sheet, autoRef }: StepProps & { sheet: Sheet; autoR
               <ProficiencyMark prof={sheet.skills[s.id].prof}/>
               <span className="grow">
                 {s.name} <Facts items={{kind:"check",text:SHORT[s.ability]+" "+formatMod(sheet.skills[s.id].calc.value)}}/>
-                {best.includes(s.ability) && !has && <span className="pill good" style={{ marginLeft: 6 }}>совет</span>}
+                {best.includes(s.ability) && !has && <Facts items={{kind:"positive",text:"совет"}}/>}
                 <div className="tip">{(s.desc?.[0] ?? "").split(". ")[0].replace(/\.+$/, "")}.</div>
               </span>
             </label>
@@ -758,7 +754,7 @@ function ChoicesStep({ c, upd, sheet }: StepProps & { sheet: Sheet }) {
     if (t.profChoice) {
       const picked = c.choices[t.id] ?? [];
       blocks.push(<div className="card" key={t.id}><h2>{t.name}</h2><div className="chips">
-        {t.profChoice.from.map((id) => <button key={id} className={`chip${picked.includes(id) ? " on" : ""}`}
+        {t.profChoice.from.map((id) => <button key={id} aria-pressed={picked.includes(id)} className={`chip${picked.includes(id) ? " on" : ""}`}
           onClick={() => upd((x) => { x.choices[t.id] = picked.includes(id) ? picked.filter((v) => v !== id) : [...picked, id].slice(-t.profChoice!.n); })}>
           {catalog.ref.proficiencies[id]?.name ?? id}</button>)}
       </div></div>);
@@ -839,10 +835,10 @@ function SpellStep({ c, upd, sheet, onRecommend }: StepProps & { sheet: Sheet; o
         </div>
       </div>
       {recommended.length > 0 && (
-        <button className="primary" onClick={takeRecommended}>
+        <ApplyButton onClick={takeRecommended}>
           {mine.length ? "Дополнить набор" : "Взять стартовый набор"}
           <span className="spell-suggestions">{recommended.map((id) => catalog.spells[id].name).join(", ")}</span>
-        </button>
+        </ApplyButton>
       )}
       {!mine.length && recommended.length > 0 && <div className="tip">Если нажать «Далее» без выбора, добавим этот набор.</div>}
       <button onClick={() => setBrowse(true)}>Выбрать заклинания самому</button>

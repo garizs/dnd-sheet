@@ -6,6 +6,8 @@
 .divine-stack input:not([type=checkbox]),.divine-stack select {width:100%; min-width:0; min-height:44px;}
 .divine-stack .divine-info { justify-self:start; padding:2px; min-height:44px; text-decoration:underline; }
 .divine-line { display:flex; align-items:center; flex-wrap:wrap; gap:6px; }
+.divine-slots { display:flex; flex-wrap:wrap; gap:6px; }
+.divine-slots button { flex:1 0 auto; max-width:100%; }
 .divine-line > * { flex:1; min-width:0; }
 .divine-line > span { flex:0 0 auto; }
 .divine-stack button,.divine-stack small, .divine-modal small,.divine-group p {overflow-wrap:anywhere;white-space:normal;}

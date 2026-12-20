@@ -88,7 +88,7 @@ function Hands({c,sheet,card,onClose,onInfo,onDone}: Props) {
     </div>
     {heal ? <>
       <label>Сколько хитов восстановить<input inputMode="numeric" value={text} onChange={e=>setText(e.target.value)}/></label>
-      {self && <p>Хиты {hp}{!reason && " → "+(hp+quote.n)} из {max}</p>}
+      {self && <Facts items={{kind:"uses",text:"Хиты "+hp+(!reason ? " → "+(hp+quote.n) : "")+" из "+max}}/>}
       {left<5 && <p>Для устранения болезни или яда нужно 5 хитов из запаса.</p>}
     </> : <>
       <p>Каждая болезнь и каждый яд стоят 5 хитов из запаса.</p>
@@ -289,13 +289,13 @@ export default {
   reason: paladinReason,
   price: (card,c,sheet) => {
     const value = cost(card);
-    if ((card.key===HANDS || card.key===SENSE) && value?.max)
+    if ([HANDS,SENSE,"cleansing-touch"].includes(card.key) && value?.max)
       return {kind:"stock",id:value.res,left:available(sheet,value.res),max:value.max,c,sheet};
   },
   row: (entry,c,sheet) => {
     const card = entry.cards[0];
     if (card.key===HANDS) return card.id.endsWith("#1") ? {hideInCombat:true}
-      : {title:"Наложение рук",detail:[{kind:"range",text:"Касание"},"Лечение или очищение"]};
+      : {title:"Наложение рук",detail:[{kind:"range",text:"Касание"},"Хиты или очищение"]};
     if (card.key===SENSE && !cost(card)?.max) return {detail:paladinReason(card,c,sheet) || "Нет применений"};
     if (card.key===GUARD) return {title:"Защита",detail:["Щит",{kind:"target",text:"Союзник в 5 фт"},"Помеха атакующему"]};
     if (card.id===GUIDE || card.key===INSPIRE || card.key===SOUL || card.id===UNDYING+"#0") return {hideInCombat:true};

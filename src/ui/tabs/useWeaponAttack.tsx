@@ -6,6 +6,7 @@ import { aimed, hitCards, offHandAttack, quoteAttempt, sunAttack, sunBolt, type 
 import type { Character } from "../../rules/character";
 import { divineSmiteDice } from "../../rules/combat";
 import { availableResourceSlots, spendResourceSlot, type ResourceSlot as SlotChoice } from "../../rules/resources";
+import { slotKey } from "../../rules/resourcesSlot";
 import { abilityShort, derive, type AttackInfo, type Sheet } from "../../rules/derive";
 import { add, criticalDice, flat, formatDice, formatMod, parseDice } from "../../rules/dice";
 import { ammoFor, spendAmmo } from "../../rules/itemGear";
@@ -28,6 +29,8 @@ import { damagePlan, guaranteed, hitEffects } from "./attackDamage";
 
 type Rider = NonNullable<RollResult["riders"]>[number];
 type Smite = NonNullable<PendingAttack["smite"]>;
+const sameSlot = (candidate:SlotChoice, selected?:Pick<SlotChoice,"level"|"source"|"created">) =>
+  candidate.level === selected?.level && slotKey(candidate) === slotKey(selected);
 
 export function weaponArt(c: Character, a: AttackInfo) {
   if (a.uid === sunBolt) return "feature:" + sunBolt + "#0";
@@ -49,7 +52,7 @@ function smiteDice(k: ActCard, slot: SlotChoice, undead: boolean) {
 function SmitePrice({ slots, selected, change }: { slots: SlotChoice[]; selected: () => Smite | undefined; change: (value: Smite) => void }) {
   const [pick, setPick] = useState(selected);
   const critical = useStore(s => s.lastRoll?.crit);
-  const slot = slots.find(s => s.level === pick?.level && s.source === pick.source && !!s.created === !!pick.created);
+  const slot = slots.find(s => sameSlot(s,pick));
   const choose = (s: SlotChoice, undead: boolean) => {
     const value = { source: s.source, level: s.level, created: s.created, undead };
     setPick(value);
@@ -57,7 +60,7 @@ function SmitePrice({ slots, selected, change }: { slots: SlotChoice[]; selected
   };
   return <div className="smite-picker">
     <div className="smite-choices">
-      {slots.map(s => <button key={slotName(s)} type="button" aria-label={slotName(s) + " · " + s.left} aria-pressed={s === slot}
+      {slots.map(s => <button key={slotKey(s)} type="button" aria-label={slotName(s) + " · " + s.left} aria-pressed={s === slot}
         onClick={() => choose(s, !!pick?.undead)}>
         <SlotPrice slot={s} mode="choice" />
       </button>)}
@@ -92,9 +95,16 @@ function hitExtras(c: Character, a: AttackInfo, cards: ActCard[]) {
   const mark = getSpellEffect(c, "hunters-mark")?.targetName;
   const hex = getSpellEffect(c, "hex")?.targetName;
   const extras = a.extra.filter(part => part.when && !guaranteed(part) &&
-    part.when !== "пока клинок пылает" && !cards.some(k => part.when?.startsWith(k.name))).map(part => ({ ...part }));
-  if (mark) for (const part of extras) if (part.when?.startsWith("Метка охотника")) part.when = "Метка охотника · " + mark;
-  if (c.concentration === "hex") extras.push({ type: "necrotic", dice: "1к6", when: "Сглаз · " + (hex || "по отмеченной цели") });
+    part.when !== "пока клинок пылает" && !cards.some(k => part.when?.startsWith(k.name))).map((part, i) => {
+      if (part.when?.startsWith("Метка охотника"))
+        return { ...part, id:"mark:" + (mark ?? ""), art:"spell:hunters-mark", when: mark ? "Метка охотника · " + mark : part.when };
+      return { ...part, id:"extra:" + i, art:"damage:" + part.type };
+    });
+  // A resumed choice belongs to the same spell and the same named target.
+  if (c.concentration === "hex") extras.push({
+    type:"necrotic", dice:"1к6", when:"Сглаз · " + (hex || "по отмеченной цели"),
+    art:"spell:hex", id:"hex:" + (hex ?? ""),
+  });
   return extras;
 }
 
@@ -190,7 +200,7 @@ export function personalAttack(c: Character, sheet: Sheet, info?: (a: WeaponInfo
       const open = k.key === "open-hand-technique";
       const why = blocked(k, actor, s) ??
         (k.perTurn && usedThisTurn(turnOf(actor), k.key) >= k.perTurn ? "Уже применено в этом ходу" : undefined);
-      const disabled = !!why && !saved?.last.picked?.includes(k.id);
+      const disabled = !!why;
       const choice = open ? "При попадании" : undefined;
       const damage = k.dice?.kind === "damage" && k.key !== "divine-smite" ? k.dice : undefined;
       const preview = damage && hitEffects(damage.expr,
@@ -210,8 +220,8 @@ export function personalAttack(c: Character, sheet: Sheet, info?: (a: WeaponInfo
       };
     });
     riders.push(...custom);
-    extra.forEach((part, i) => riders.push({
-      id: "extra:" + i, label: part.when!, art: "damage:" + part.type,
+    extra.forEach(part => riders.push({
+      id: part.id, label: part.when!, art: part.art,
       ...hitEffects(parseDice(part.dice), part.type),
     }));
     return {
@@ -257,7 +267,7 @@ export function personalAttack(c: Character, sheet: Sheet, info?: (a: WeaponInfo
           const chosen = eligible.filter(k => picked.includes(k.id));
           if (pending.mode === "disadvantage" && chosen.some(k => k.key === "sneak-attack"))
             return fail("При помехе Скрытая атака недоступна.");
-          const options = extra.filter((_, index) => picked.includes("extra:" + index));
+          const options = extra.filter(part => picked.includes(part.id));
           const selected = custom.filter(k => picked.includes(k.id));
           const choices = riders.flatMap(k => picked.includes(k.id) && k.choice ? [k.choice] : []);
           if (chosen.length + options.length + selected.length !== picked.length ||
@@ -267,10 +277,14 @@ export function personalAttack(c: Character, sheet: Sheet, info?: (a: WeaponInfo
               !canPayResources(now, chosen) || chosen.some(k => blocked(k, now, derived)))
             return fail("Умение недоступно. Проверьте условия и снимите выбор, чтобы бросить обычный урон.");
           const slots = availableResourceSlots(now, derived);
-          const slot = slots.find(s => s.level === smite?.level && s.source === smite.source && !!s.created === !!smite.created);
+          const slot = slots.find(s => sameSlot(s,smite));
           const useSmite = chosen.some(k => k.key === "divine-smite");
           if (useSmite && !slot) return fail("Выберите доступную ячейку для Божественной кары.");
-          const plan = planHit(turnOf(now), chosen, derived.attacksPerAction, !!now.toggles.rage, slots, useSmite ? slot : undefined);
+          // The core planner distinguishes level and pact, but treats a created
+          // slot as ordinary. Reserve the explicit choice first, then verify
+          // the precise bank again for every payment on the detached draft.
+          const ordered = useSmite && slot ? [slot, ...slots.filter(s => s !== slot)] : slots;
+          const plan = planHit(turnOf(now), chosen, derived.attacksPerAction, !!now.toggles.rage, ordered, useSmite ? slot : undefined);
           if (!plan) return fail("Проверьте остаток ячеек и ограничения приёмов на этот ход.");
           const resolved = chosen.map(k => slot ? smiteDice(k, slot, !!smite?.undead) : k);
           const damage = damagePlan({ ...a, extra: [...a.extra.filter(guaranteed), ...options] }, crit, derived, resolved);
@@ -279,9 +293,10 @@ export function personalAttack(c: Character, sheet: Sheet, info?: (a: WeaponInfo
           draft.turn = plan.next;
           for (const { card, slot: planned } of plan.selected) {
             if (planned) {
-              const pay = card.key === "divine-smite" ? slot :
-                availableResourceSlots(draft, derived).find(s => s.level === planned.level && s.source === planned.source);
-              if (!pay || !spendResourceSlot(draft, derived, pay)) return fail("Ячейка больше недоступна. Выберите другую.");
+              const currentSheet = derive(draft);
+              const pay = availableResourceSlots(draft, currentSheet).find(s => sameSlot(s,planned));
+              if (!pay || card.key === "divine-smite" && !sameSlot(pay,smite) || !spendResourceSlot(draft, currentSheet, pay))
+                return fail("Ячейка больше недоступна. Выберите другую.");
               spent.push(slotName(pay));
             } else {
               const price = spendCost(draft, derived, card);

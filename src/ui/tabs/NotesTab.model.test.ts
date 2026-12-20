@@ -13,4 +13,12 @@ describe("Поиск в заметках", () => {
     expect(text.slice(...range)).toEqual("[A+B](1)");
     expect(noteExcerpt(text, ...range)).toEqual({ before: "🗝️ · ", match: "[A+B](1)", after: "в" });
   });
+  it("находит Е и Ё в обе стороны с исходными буквами и смещениями", () => {
+    const text = "🗝️ · Ёж, еж и ЁЖ";
+    for (const query of ["Еж", "ЁЖ"]) {
+      const ranges = occurrences(text, query);
+      expect(ranges.map(range => text.slice(...range))).toEqual(["Ёж", "еж", "ЁЖ"]);
+      expect(noteExcerpt(text, ...ranges[1]).match).toBe("еж");
+    }
+  });
 });

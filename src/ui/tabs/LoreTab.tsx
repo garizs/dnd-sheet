@@ -6,7 +6,7 @@ import type { Character } from "../../rules/character";
 import { catalogFor } from "../../data/personal";
 import { useStore } from "../../state/store";
 import { useTable } from "../../table/bridge";
-import { Sheet as Modal } from "../common";
+import { MechanicCard } from "../library/Mechanics";
 import { Avatar } from "../Avatar";
 import { Art } from "../Art";
 import { LookStep } from "../Wizard";
@@ -102,8 +102,8 @@ export function LoreTab({ c }: { c: Character }) {
         <BackgroundActions c={c} upd={upd} showSummary={false} />
       </details>}
     </section>}
-    {edit && !locked && <Modal open onClose={() => setEdit(false)} title="О персонаже">
+    {edit && !locked && <MechanicCard kind="character" mode="edit" open onClose={() => setEdit(false)} title="О персонаже">
       <div className="lore-editor"><LookStep c={c} upd={upd} storyOpen /></div>
-    </Modal>}
+    </MechanicCard>}
   </div>;
 }

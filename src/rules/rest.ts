@@ -49,9 +49,13 @@ export function needsSleep(sheet: Sheet) {
   return 6;
 }
 
-export function restingBody(c: Character, sheet: Sheet, kind: Rest, minutes: number) {
+export function keepsBody(c: Character, kind: Rest, minutes: number, sleep = 0) {
+  return !!c.vitals?.form && kind === "short" && !sleep && c.vitals.form.remaining > minutes * 60;
+}
+
+export function restingBody(c: Character, sheet: Sheet, kind: Rest, minutes: number, sleep = 0) {
   const f = c.vitals?.form;
-  if (!f || kind === "short" && f.remaining > minutes * 60) return sheet;
+  if (!f || keepsBody(c,kind,minutes,sleep)) return sheet;
   return derive({ ...c, vitals: { ...c.vitals, form:undefined } });
 }
 
@@ -70,7 +74,7 @@ export function planRest(c: Character, sheet: Sheet, kind: Rest): RestPlan {
 /** Keep as much of a draft as is still payable after a table projection. Never substitute
  * another level, a different pool or a different size of Hit Die. */
 export function reviewDraft(c: Character, sheet: Sheet, d: RestPlan) {
-  sheet = restingBody(c,sheet,d.kind,d.minutes);
+  sheet = restingBody(c,sheet,d.kind,d.minutes,d.sleep);
   const source = recoveries(c, sheet).find(r => r.id === d.source);
   let left = source && !source.used ? source.limit : 0;
   const slots = d.slots.map((n, i) => {
@@ -90,7 +94,7 @@ export function reviewDraft(c: Character, sheet: Sheet, d: RestPlan) {
 }
 
 export function restProblem(c: Character, sheet: Sheet, d: RestPlan): string | null {
-  sheet = restingBody(c,sheet,d.kind,d.minutes);
+  sheet = restingBody(c,sheet,d.kind,d.minutes,d.sleep);
   if (dead(c)) return "Погибший персонаж не может отдыхать";
   if (c.pendingAttack) return "Завершите атаку до отдыха";
   if (c.pendingSpell && ["attack", "damage", "explode"].includes(c.pendingSpell.stage)) return "Завершите заклинание до отдыха";
@@ -189,6 +193,13 @@ export function projectRest(c: Character, sheet: Sheet, d: RestPlan) {
   return { next, ended, active, equipmentIssue };
 }
 
+/** The roll and the actual HP change differ at zero and at the body's HP cap.
+ * An ally's Song of Rest adds healing after applying the Hit Die minimum. */
+export function hitDieRoll(face:number, con:number, song=0) {
+  const raw = face + con;
+  return { raw, total:raw+song, healing:Math.max(0,raw)+song };
+}
+
 export function spendHitDie(c: Character, sheet: Sheet, die: number, face: number, song = 0) {
   const h = sheet.hitDice.find(x => x.die === die);
   const form = c.vitals?.form;
@@ -196,5 +207,5 @@ export function spendHitDie(c: Character, sheet: Sheet, die: number, face: numbe
   if (!h || !c.hp.current || used >= h.total || !safe(face) || face < 1 || face > die || !safe(song)) return;
   if (form?.id) form.diceUsed = used + 1;
   else c.hitDiceUsed[die] = used + 1;
-  return healCharacter(c, sheet, Math.max(0, face + sheet.mods.con) + song);
+  return healCharacter(c, sheet, hitDieRoll(face, sheet.mods.con, song).healing);
 }

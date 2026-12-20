@@ -133,7 +133,7 @@ export function Editor({ c: source, fresh = false, onDone }: { c: Character; fre
       <div className="topbar">
         <button type="button" className="ghost small" onClick={onDone}>Отмена</button>
         <div className="title"><b>Редактор</b><span>{c.name} · ур. {level}</span></div>
-        <button className="primary small" onClick={finish} disabled={invalid}>Готово</button>
+        <ApplyButton className="small" onClick={finish} disabled={invalid}>Готово</ApplyButton>
       </div>
       <div className="content">
         <details className="editor-jump">
@@ -251,7 +251,7 @@ export function Editor({ c: source, fresh = false, onDone }: { c: Character; fre
                   x.classes[i].level = v;
                   if (v < subLv) x.classes[i].subclassId = null;
                 })} />
-                {i > 0 && <button className="small danger" aria-label={"Убрать класс " + cls.name} onClick={() => upd((x) => x.classes.splice(i, 1))}>✕</button>}
+                {i > 0 && <ApplyButton intent="danger" className="small" aria-label={"Убрать класс " + cls.name} onClick={() => upd((x) => x.classes.splice(i, 1))}>✕</ApplyButton>}
                 {e.level >= subLv && accessTo.approval(cls.subclasses, e.subclassId)}
                 {e.level >= subLv ? (
                   <select aria-label={"Подкласс · " + cls.name} value={e.subclassId ?? ""} onChange={(ev) => upd((x) => (x.classes[i].subclassId = ev.target.value || null))}>
@@ -274,9 +274,9 @@ export function Editor({ c: source, fresh = false, onDone }: { c: Character; fre
                 {catalog.classList.filter((k) => !c.classes.some((e) => e.classId === k.id)).map((k) => {
                   const why = cannotAddClass(c, sheet, k.id);
                   return (
-                    <MechanicRow kind="class" key={k.id} art={"badge:"+k.id} title={k.name} label={k.name}
+                    <MechanicRow kind="class" key={k.id} art={"badge:"+k.id} title={k.name} label={why ? k.name+" · нужно "+why : k.name}
                       price={{kind:"die",die:k.hitDie}} reason={why ? "Нужно "+why : undefined}
-                      onTap={why ? undefined : () => upd(x=>x.classes.push({classId:k.id,subclassId:null,level:1,hpRolls:[]}))}/>
+                      disabled={!!why} onTap={()=>{if (!why) upd(x=>x.classes.push({classId:k.id,subclassId:null,level:1,hpRolls:[]}));}}/>
                   );
                 })}
               </div>
@@ -491,9 +491,9 @@ export function Editor({ c: source, fresh = false, onDone }: { c: Character; fre
           )}
         </div>
 
-        <button className="primary" onClick={finish} disabled={invalid}>
+        <ApplyButton onClick={finish} disabled={invalid}>
           Готово
-        </button>
+        </ApplyButton>
       </div>
     </div>
   );

@@ -2,7 +2,7 @@ import { EquipmentRescue } from "./profiles/equipmentRest";
 import { canRescue } from "../rules/profiles/equipmentRest";
 import { applyBastion, BastionChoice, canUseGrave, GraveChoice } from "./profiles/caster";
 import { bastionDice } from "../rules/profiles/caster";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { IconChevronRight, IconInfoCircle, IconPlus, IconX } from "@tabler/icons-react";
 import type { Protection } from "@garizs/dnd-core/combat";
 import { damageTypeById } from "../data/catalog";
@@ -24,7 +24,10 @@ import { Balance } from "./Cost";
 import { revival } from "../rules/combat";
 import { STRENGTH } from "../rules/profiles/fighter";
 import { UNDYING } from "../rules/profiles/paladin";
-import { shapeCastingBlocked } from "../rules/spellAction";
+import { groupKnown } from "../rules/spellPreparation";
+import { battlePrice, spellOffer } from "./tabs/BattleSpells";
+import { SpellRow } from "./tabs/SpellRows";
+import { SpellRead } from "./tabs/SpellCard";
 import { useExplain } from "./common";
 import { rollCheck } from "./roll";
 
@@ -94,10 +97,13 @@ export function concentrationCheck(c: Character, dc: number, explainSave?: Props
 }
 
 function beforeHit(c: Character, next: Character, summary?: string) {
-  const text = [summary, c.vitals?.form && `${c.vitals.form.name} ${c.vitals.form.current} → ${next.vitals?.form?.current ?? 0}`,
-    `Хиты ${c.hp.current} → ${next.hp.current}`,
-    (c.hp.temp || next.hp.temp) ? `Врем. ${c.hp.temp} → ${next.hp.temp}` : ""];
-  return text.filter(Boolean).join(" · ");
+  const form = c.vitals?.form;
+  return <>
+    {summary && <>{summary} · </>}
+    {!!(c.hp.temp || next.hp.temp) && <>Врем. <Balance left={c.hp.temp} delta={next.hp.temp-c.hp.temp}/> · </>}
+    {form && <>{form.name} <Balance left={form.current} delta={(next.vitals?.form?.current ?? 0)-form.current}/> · </>}
+    {form ? c.name : "Хиты"} <Balance left={c.hp.current} delta={next.hp.current-c.hp.current}/>
+  </>;
 }
 
 function ByType({ c, sheet, onDone, onClose, onDampen, dampen }: Pick<Props, "c" | "sheet"> & {
@@ -124,7 +130,11 @@ function ByType({ c, sheet, onDone, onClose, onDampen, dampen }: Pick<Props, "c"
     footer={<div className="vital-stack">
       {nature && <label className="vital-check"><input type="checkbox" checked={dampen} disabled={!applicable && !dampen}
         onChange={e => onDampen(e.target.checked)} /><EconomyMark kind="reaction"/> Сдерживание стихий</label>}
-      {valid && <span role="status">{summary} · Врем. {c.hp.temp} → {preview.result.temp} · Хиты {c.hp.current} → {preview.result.current}</span>}
+      {valid && <span role="status">{summary} · Врем. <Balance left={c.hp.temp} delta={preview.result.temp-c.hp.temp}/> ·{" "}
+        {preview.shape && c.vitals?.form && <>{c.vitals.form.name} <Balance left={c.vitals.form.current} delta={preview.shape.current-c.vitals.form.current}/> ·{" "}
+          {preview.overflow>0 && <>Остаток урона {preview.overflow} · </>}</>}
+        {preview.shape ? c.name : "Хиты"} <Balance left={preview.base.current} delta={preview.result.current-preview.base.current}/>
+      </span>}
       {!!ward.available && ward.kinds.length > 1 && <label className="vital-hit-row">Сначала поглотить
         <select value={first} onChange={e => setFirst(e.target.value)}>
           <option value="">Уточнить порядок</option>
@@ -144,7 +154,7 @@ function ByType({ c, sheet, onDone, onClose, onDampen, dampen }: Pick<Props, "c"
           <span className="vital-hit-name">
             {i ? <small>Часть {i + 1}</small> : <><DamageType type={id}/>
               {sources.length > 0 && <small>{sources.join(" · ")}</small>}
-              {applied && <b>{applied.raw} → {applied.amount}</b>}</>}
+              {applied && <b><Balance left={applied.raw} delta={applied.amount-applied.raw}/></b>}</>}
           </span>
           <input inputMode="numeric" aria-label={info.name + (i ? " " + (i + 1) : "")} value={v}
             aria-invalid={!!v && !positiveAmount(v)}
@@ -177,7 +187,7 @@ export function VitalsEditor({ c, sheet, onSpell, onAct, incoming, explainSave }
   const [dodge, setDodge] = useState(false);
   const [dampen, setDampen] = useState(false);
   const [visible, confirmVisible] = useState(false);
-  const [result, show] = useState("");
+  const [result, show] = useState<ReactNode>("");
   const input = useRef<HTMLInputElement>(null);
   const { setExplain, node } = useExplain();
   const table = useTable();
@@ -284,18 +294,22 @@ export function VitalsEditor({ c, sheet, onSpell, onAct, incoming, explainSave }
   function newTemp(n: number) {
     apply("Временные хиты", x => replaceTemp(x, n, Number(minutes) * 60));
   }
-  const reactions = !dead(c) && listedSpells(c, sheet).filter(l => (l.always || l.prepared) && ["shield", "absorb-elements"].includes(l.spell.id));
+  const [readSpell, read] = useState<{id:string;classId?:string}>();
+  const reactions = !dead(c) && groupKnown(listedSpells(c, sheet).filter(l => ["shield", "absorb-elements"].includes(l.spell.id)), true);
   const actReactions = sheet.features.filter(f => ["deflect-missiles", "slow-fall", "uncanny-dodge", "superior-hunters-defense-uncanny-dodge"].includes(f.feature.id));
   const reactionBlocked = economyReason(c, "reaction");
   return <div className="vital-editor">
     {form && <strong>{form.name} · Хиты героя <Balance left={c.hp.current} max={max}/></strong>}
     {!onTable && !dead(c) && <div className="vital-defenses">
-      {reactions && onSpell && reactions.map(l => {
-        const blocked = reactionBlocked || shapeCastingBlocked(c,sheet,l);
-        return <MechanicRow kind="spell" key={l.spell.id} art={"spell:"+l.spell.id} title={l.spell.name}
-          price={{kind:"all",prices:[{kind:"reaction",text:""},{kind:"slot",level:l.spell.level,minimum:true}]}}
-          reason={blocked} disabled={!!blocked} onTap={() => onSpell(l.spell.id)}/>;
+      {reactions && onSpell && reactions.map(group => {
+        const alternatives = group.map(l=>spellOffer(c,sheet,l));
+        const item = alternatives.find(offer=>!offer.reason) ?? alternatives[0];
+        const {access:l} = item;
+        return <SpellRow c={c} sheet={sheet} key={l.spell.id} l={{...l,fixedSlot:item.slot}} combat hideInfo
+          price={battlePrice(c,sheet,item,true)} reason={reactionBlocked || item.reason}
+          onInfo={()=>read({id:l.spell.id,classId:l.classId})} onTap={() => onSpell(l.spell.id)}/>;
       })}
+      {readSpell && <SpellRead c={c} id={readSpell.id} classId={readSpell.classId} onClose={()=>read(undefined)}/>}
       {onAct && actReactions.map(({ feature: f }) => <MechanicRow kind="ability" key={f.id}
         art={"feature:"+f.id} title={f.name} price={{kind:"reaction",text:""}} reason={reactionBlocked} disabled={!!reactionBlocked}
         selected={f.id.endsWith("uncanny-dodge") ? dodge : undefined} onTap={() => f.id.endsWith("uncanny-dodge") ? setDodge(!dodge) : onAct(f.id)}/>)}
@@ -330,8 +344,8 @@ export function VitalsEditor({ c, sheet, onSpell, onAct, incoming, explainSave }
     {(!c.hp.current || canUseGrave(sheet, false)) && !dead(c) && <label className="vital-check"><input type="checkbox" checked={critical} onChange={e => crit(e.target.checked)} />Критическое попадание</label>}
     {error && <span role="alert">{error}</span>}
     <div className="vital-editor-top">
-      <button className="ghost" disabled={dead(c) || !!waiting} onClick={() => apply("Полное лечение", x => { healCharacter(x, sheet, form?.max ?? max); })}>Полностью</button>
-      <button className="ghost" onClick={() => setExplain({ title: "Максимум хитов", calc: sheet.hpMax })}>Максимум {max} <IconInfoCircle size={17} /></button>
+      <ApplyButton intent="secondary" disabled={dead(c) || !!waiting} onClick={() => apply("Полное лечение", x => { healCharacter(x, sheet, form?.max ?? max); })}>Полностью</ApplyButton>
+      <button className="ghost" onClick={() => setExplain({ title: "Максимум хитов", calc: sheet.hpMax })}>{form ? "Максимум героя" : "Максимум"} {max} <IconInfoCircle size={17} /></button>
     </div>
     {!onTable && <details><summary>Срок временных хитов</summary>
       <label className="vital-hit-row">Особый срок, минут<input inputMode="numeric" value={minutes} onChange={e => setMinutes(e.target.value)} /></label>

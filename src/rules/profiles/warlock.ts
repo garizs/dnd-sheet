@@ -106,13 +106,18 @@ export function wrathAvailable(c: Character) {
 const canRepel = (c:Character,spellId?:string) => spellId==="eldritch-blast" && getLevel(c,"warlock")>=2 &&
   c.choices["eldritch-invocations"]?.includes(REPEL);
 
+type PatronRider = {
+  id:string; label:string; art:string; sub?:string;
+  effects?:{kind:"damage";type:string;formula:string}[];
+};
+
 export function patronAttack(c: Character, target: string, spellId?:string) {
   const p = profile(c);
   const advantage = p.ward && trained(c,"great-old-one",6) && same(p.ward.target, target) ? "Энтропическая опека" : undefined;
   const critFrom = cursed(c, target) ? 19 : undefined;
-  const riders = wrathAvailable(c) && p.genie ? [{
+  const riders:PatronRider[] = wrathAvailable(c) && p.genie ? [{
     id: WRATH, label: "Гнев гения", art: "feature:" + WRATH + "#2",
-    sub: "+" + pb(c) + " · " + PATRONS[p.genie].damage,
+    effects: [{kind:"damage",formula:String(pb(c)),type:PATRONS[p.genie].type}],
   }] : [];
   if (canRepel(c,spellId)) riders.push({id:REPEL,label:"Отталкивающий заряд",art:"feature:"+REPEL,
     sub:"До 10 фт по прямой от вас"});

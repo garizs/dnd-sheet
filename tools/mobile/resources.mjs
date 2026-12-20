@@ -204,12 +204,16 @@ try {
   }, async ({ page, tab, dialog, tap, close, shot, saved, reopen, read }) => {
     await tab("Бой");
     const sources=[["ordinary","Обычная II 2/3"],["created","Создана II 1/1"],["pact","Договор II 1/2"]];
+    const bankControl = page.getByRole("button",{name:/Ячейки II 2.3.*Договор II 1.2/});
     for (const [source] of sources) {
       const bank=page.locator('.slot-price[data-source="'+source+'"][data-level="2"][data-mode="stock"]').first();
       await expect(bank).toBeVisible();
       await expect(bank.locator(".slot-square")).toHaveCount(source==="ordinary"?3:source==="pact"?2:1);
       await expect(bank.locator("[data-pact]")).toHaveCount(source==="pact"?2:0);
     }
+    await expect(bankControl).toHaveAccessibleName(/Ячейки II 2.3.*Создана II 1.1.*Договор II 1.2/);
+    await bankControl.evaluate(el=>el.scrollIntoView({block:"center"}));
+    await shot("sources");
     await tap(/^Дребезги/);
     for (const [source,name] of sources) {
       const choice=dialog.getByRole("button",{name,exact:true});
@@ -225,6 +229,7 @@ try {
       const price=dialog.locator('.slot-price[data-mode="cost"][data-level="2"][data-source="'+source+'"]').first();
       await expect(price).toBeVisible();
       await expect(price).toHaveText(name.split(" ").slice(0,2).join(" "));
+      if(source==="created")await expect(dialog).toContainText("Останется 0/1 · после траты исчезнет");
       const art=source==="pact"?"Warlock_Spell_Slot_Icon.webp":"Spell_Slot_Icon.png";
       expect(await matchesAsset(price,art)).toEqual(await matchesAsset(choice,art));
       expect(await read(source)).toContain(name+", pressed");
@@ -240,9 +245,16 @@ try {
     const end=await reopen();
     expect([end.slotsUsed[1],end.pactUsed,end.resourceEffects.createdSlots[1]]).toEqual([1,1,0]);
     expect(end.resourceHistory[0].changes).toMatchObject([{id:"created:2",name:"Создана II",from:1,to:0}]);
-    await tab("Бой");
     await expect(page.locator('.slot-price[data-mode="stock"][data-source="created"]')).toHaveCount(0);
+    await bankControl.evaluate(el=>el.scrollIntoView({block:"center"}));
     await shot("spent");
+    await tab("Умения");
+    await page.locator(".res-header .res-history button").tap();
+    const logged=page.locator('.res-change[data-resource="created:2"][data-source="created"]');
+    await expect(logged).toContainText("Создана II");
+    await expect(logged.locator(".res-balance")).toHaveText("1 → 0");
+    await logged.evaluate(el=>el.scrollIntoView({block:"center"}));
+    await shot("history");
     return {sources,history:end.resourceHistory,slots:end.slotsUsed,pact:end.pactUsed};
   },320,200);
 
@@ -325,6 +337,10 @@ try {
       expect(c.pactUsed).toBe(0);
       expect(c.used["act:mystic-arcanum-6th-level"]).toBe(1);
       expect(c.used["act:mystic-arcanum-7th-level"] ?? 0).toBe(0);
+      expect(c.resourceHistory.flatMap(e=>e.changes).find(e=>e.id==="act:mystic-arcanum-6th-level")).toMatchObject({
+        art:"spell:circle-of-death",from:1,to:0,
+      });
+      await expect(page.locator('.res-change[data-resource="act:mystic-arcanum-6th-level"] [data-art="spell:circle-of-death"] img')).toBeVisible();
       return c.resourceHistory;
     });
 
@@ -358,6 +374,58 @@ try {
     expect(choices).toContain("Договор II 1/2, pressed");
     await shot("selected",dialog);
     return { borders, replacementRejected: true, restored: true, online: await page.evaluate(() => navigator.onLine) };
+  });
+
+  await scenario("RES-15-switch", {
+    ...mira, classes:[career("wizard",5,"divination")],inspiration:true,
+    resourceEffects:{portents:[{face:12,spent:false},{face:18,spent:false}]},
+  }, async ({ page, dialog, tap, btn, shot, saved, reopen }) => {
+    const menu=page.locator("button.mode-btn");
+    const master=btn(/^От мастера/,dialog), second=btn(/^№2 · 18/,dialog);
+    const reserve=async pending=>{
+      const c=await saved();
+      expect(c.inspiration).toBe(true);
+      expect(c.resourceEffects.pending).toEqual(pending);
+      expect(c.resourceEffects.portents.every(p=>!p.spent)).toBe(true);
+      expect(c.used["divination-portent"] || 0).toBe(0);
+      expect(c.resourceHistory?.length ?? 0).toBe(0);
+    };
+    await menu.tap();await tap(/^С помехой$/,dialog);
+    await expect(menu).toContainText("Помеха");
+    await menu.tap();await master.tap();
+    await expect(master).toHaveAttribute("aria-pressed","true");
+    await expect(dialog.locator('.mode-selection [aria-pressed="true"]')).toHaveCount(0);
+    await reserve("inspiration");await shot("master",dialog);
+    await tap(/^Снять выбор$/,dialog);
+    await expect(btn(/^Обычно$/,dialog)).toHaveAttribute("aria-pressed","true");
+    await reserve(undefined);await shot("cancelled",dialog);
+    await master.tap();await second.tap();
+    await expect(master).toHaveAttribute("aria-pressed","false");
+    await expect(second).toHaveAttribute("aria-pressed","true");
+    await reserve({index:1,face:18});await shot("portent",dialog);
+    await tap(/^Готово$/,dialog);
+    await expect(menu).toHaveText("Знамение · 18");
+    await menu.tap();await tap(/^С преимуществом$/,dialog);
+    await expect(menu).toContainText("Преимущество");
+    await reserve(undefined);
+    await menu.tap();await second.tap();await master.tap();
+    await expect(second).toHaveAttribute("aria-pressed","false");
+    await expect(master).toHaveAttribute("aria-pressed","true");
+    await tap(/^Готово$/,dialog);
+    await expect(menu).toHaveText("к20 · От мастера");
+    await reopen();
+    await expect(menu).toHaveText("к20 · От мастера");
+    await reserve("inspiration");await shot("persisted");
+    await tap(/^Инициатива/);
+    await expect(dialog).toContainText("Вдохновение мастера");
+    const c=await saved();
+    expect(c.inspiration).toBe(false);
+    expect(c.resourceEffects.pending).toBeUndefined();
+    expect(c.resourceEffects.portents.every(p=>!p.spent)).toBe(true);
+    expect(c.resourceHistory).toHaveLength(1);
+    expect(c.resourceHistory[0].changes).toMatchObject([{id:"inspiration",from:1,to:0}]);
+    await shot("paid",dialog);
+    return {portents:c.resourceEffects.portents,history:c.resourceHistory};
   });
 
   await scenario("RES-15", { ...leo, inspiration: true, resourceEffects: { ally: {source:"Лира",die:8,expires:600} } },

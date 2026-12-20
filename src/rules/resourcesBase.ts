@@ -73,7 +73,8 @@ export function applyResourceRules(c: Character, sheet: Sheet): Sheet {
     r.reset = resourceReset(r.id) ?? r.reset;
     if (r.id === "divine-sense") {
       r.max = Math.max(0, 1 + sheet.mods.cha);
-      if (!r.max) r.note = "1 + модификатор Харизмы. Сейчас нет доступных применений.";
+      if (!r.max) r.note = (sheet.mods.cha === -1 ? "1 − 1 = 0" : "1 − " + Math.abs(sheet.mods.cha) + " < 0") +
+        " · 1 + модификатор Харизмы. Сейчас нет доступных применений.";
     }
     if (r.id === SURGE && c.used[r.id] == null) r.used = Math.max(0, r.max - 1);
     if (r.id === WARD && !c.resourceEffects?.ward) r.used = r.max;

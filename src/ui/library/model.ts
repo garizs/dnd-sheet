@@ -4,7 +4,8 @@ import type { Sheet } from "../../rules/derive";
 /** Values are calculated by the rules or a profile. Rendering never pays a
  * cost, chooses the most convenient source or resolves a conditional rider. */
 export type MechanicKind = "weapon" | "spell" | "ability" | "item" | "effect" | "resource"
-  | "choice" | "feature" | "action" | "stat" | "class" | "companion" | "roll";
+  | "choice" | "feature" | "action" | "stat" | "class" | "companion" | "roll"
+  | "character" | "settings" | "reference";
 export type CardMode = "read" | "apply" | "choose" | "result" | "edit" | "blocked";
 export type Economy = "action" | "reaction" | "bonus";
 export type EffectPart = {

@@ -1,4 +1,4 @@
-import { FeatureChoices, type EditCharacter } from "../FeatureChoices";
+import { FeatureChoices, spellChoice, type EditCharacter } from "../FeatureChoices";
 import { InfusionList } from "../profiles/artificer.gear";
 import { artKnown, artLimit } from "../../rules/profiles/artificer";
 import { featureCount, grantedChoices, optionalFeature, pickedGrants } from "../../rules/featureOptions";
@@ -8,19 +8,22 @@ import { RevelationPicker } from "../Aasimar";
 import { isTool } from "../../rules/background";
 import { backgroundOf, customOf } from "../../rules/background";
 import { useEffect, useMemo, useState } from "react";
-import { abilityList } from "../../rules/abilityList";
-import { catalogFor } from "../../data/personal";
+import { Balance } from "../Cost";
+import { SpellRead } from "./MagicTab";
+import { actCards } from "../../rules/acts";
+import { abilityList, actEffects, actFacts } from "../../rules/abilityList";
+import { actsFor, catalogFor } from "../../data/personal";
 import { abilityProfiles, displayedPrice, presentEntries } from "../abilityProfiles";
 import { AbilityInfo } from "../AbilityInfo";
 import { FeaturesTabRows } from "./FeaturesTabRows";
 import { consumeFeature } from "../featureFocus";
 import { RestDialog } from "../Rest";
 import type { Character } from "../../rules/character";
-import { optionalKey, type Sheet } from "../../rules/derive";
+import { derive, optionalKey, type Sheet } from "../../rules/derive";
 import { ABILITIES, type Feature } from "../../rules/types";
 import { CHOICE_KINDS, choiceKey, type Effect, type EffectOwner } from "../../rules/effects";
 import { useStore } from "../../state/store";
-import { Sheet as Modal, RulesText, srcLabel, UntranslatedBadge } from "../common";
+import { RulesText, srcLabel, UntranslatedBadge } from "../common";
 
 const ABILITY_RU: Record<string, string> = { str: "СИЛ", dex: "ЛОВ", con: "ТЕЛ", int: "ИНТ", wis: "МДР", cha: "ХАР" };
 const BOOK_RU: Record<string, string> = { srd: "SRD", phb: "КИ", xge: "Занатар", tce: "Таша", scag: "ППМ", eepc: "СЗ", vgm: "Воло", mpmm: "Монстры Мультивселенной", mtf: "Морденкайнен", dmg: "РМ" };
@@ -191,13 +194,13 @@ export function FeaturesTab({ c, sheet, onCombat }: { c: Character; sheet: Sheet
         {extras}
         {feat && <div className="aa-note">{srcLabel(feat.src as string | undefined)}</div>}
       </MechanicCard>)}
-    {bgOpen && <Modal open title="Предыстория" onClose={() => setBgOpen(false)}>{background}</Modal>}
-    {restPicker && <Modal open title="Отдых" onClose={() => setRestPicker(false)}>
+    {bgOpen && <MechanicCard kind="character" mode="read" open title="Предыстория" onClose={() => setBgOpen(false)}>{background}</MechanicCard>}
+    {restPicker && <MechanicCard kind="action" mode="choose" open title="Отдых" onClose={() => setRestPicker(false)}>
       <div className="aa-form">{(["short","long"] as const).map(kind =>
-        <button className="secondary" key={kind} onClick={() => { setRestPicker(false); setRest(kind); }}>
+          <ApplyButton intent="secondary" key={kind} onClick={() => { setRestPicker(false); setRest(kind); }}>
           {kind === "short" ? "Короткий отдых" : "Продолжительный отдых"}
-        </button>)}</div>
-    </Modal>}
+          </ApplyButton>)}</div>
+    </MechanicCard>}
     {rest && <RestDialog {...{c,sheet}} kind={rest} onClose={() => setRest(null)}/>}
   </>;
 }
@@ -313,9 +316,15 @@ export function EffectChoices({ owner, c, sheet, onEdit }: { owner: EffectOwner;
           });
         return (
           <div key={i} style={{ marginBottom: 8 }}>
-            <div className="row"><b className="grow">{title}</b><span className={`pill ${picked.length === n ? "good" : "warn"}`}>{picked.length}/{n}</span></div>
-            <div className="chips" style={{ marginTop: 4 }}>
-              {options.map((o) => (
+            <div className="row"><b className="grow">{title}</b><span className={`pill ${picked.length === n ? "good" : "warn"}`}><Balance left={picked.length} max={n}/></span></div>
+            <div className={e.k==="featChoice"?"game-group":"chips aa-choice-text"} style={{ marginTop: 4 }}>
+              {options.map((o) => e.k==="featChoice" ? (
+                <MechanicRow kind="choice" key={o.id} title={o.name} label={o.name} art={"feature:feat:"+o.id}
+                  selected={picked.includes(o.id)} onTap={()=>toggle(o.id)} hideInfo
+                  price={picked.includes(o.id)?{kind:"selected"}:undefined}
+                  muted={!picked.includes(o.id) && (o.disabled || picked.length>=n && n>1)}
+                  disabled={!picked.includes(o.id) && (o.disabled || picked.length>=n && n>1)}/>
+              ) : (
                 <button key={o.id} className={`chip${picked.includes(o.id) ? " on" : ""}`} aria-pressed={picked.includes(o.id)}
                   disabled={!picked.includes(o.id) && (o.disabled || (n > 1 && picked.length >= n))} onClick={() => toggle(o.id)}>
                   {o.name}
@@ -337,6 +346,7 @@ function TraitOptions({ id, c, sheet, setChoice }: { id: string; c: Character; s
   const catalog = catalogFor(c);
   const update = useStore(s => s.update);
   const t = catalog.traits[id];
+  const [preview,setPreview]=useState<string>();
   const picked = c.choices[id] ?? [];
   const options = t.options?.map((o) => ({ id: o, name: catalog.traits[o]?.name ?? o })) ?? t.spellOptions?.map((o) => ({ id: o, name: catalog.spells[o]?.name ?? o })) ?? [];
   return (
@@ -344,12 +354,12 @@ function TraitOptions({ id, c, sheet, setChoice }: { id: string; c: Character; s
       <EffectChoices owner={{ id: t.id, name: t.name, effects: t.effects ?? [] }} c={c} sheet={sheet} />
       {t.profChoice && (
         <div style={{ margin: "8px 0" }}>
-          <div className="row"><b className="grow">Владение на выбор</b><span className={`pill ${picked.length === t.profChoice.n ? "good" : "warn"}`}>{picked.length}/{t.profChoice.n}</span></div>
-          <div className="chips" style={{ marginTop: 4 }}>
+          <div className="row"><b className="grow">Владение на выбор</b><span className={`pill ${picked.length === t.profChoice.n ? "good" : "warn"}`}><Balance left={picked.length} max={t.profChoice.n}/></span></div>
+          <div className="chips aa-choice-text" style={{ marginTop: 4 }}>
             {t.profChoice.from.map((p) => (
-              <span key={p} className={`chip${picked.includes(p) ? " on" : ""}`} onClick={() => setChoice(id, picked.includes(p) ? picked.filter((x) => x !== p) : [...picked, p].slice(-t.profChoice!.n))}>
+              <button type="button" aria-pressed={picked.includes(p)} key={p} className={`chip${picked.includes(p) ? " on" : ""}`} onClick={() => setChoice(id, picked.includes(p) ? picked.filter((x) => x !== p) : [...picked, p].slice(-t.profChoice!.n))}>
                 {catalog.ref.proficiencies[p]?.name ?? p}
-              </span>
+              </button>
             ))}
           </div>
         </div>
@@ -357,14 +367,27 @@ function TraitOptions({ id, c, sheet, setChoice }: { id: string; c: Character; s
       {id === REVELATION ? <RevelationPicker c={c} upd={change => update(c.id, change)} /> : options.length > 0 && (
         <>
           <h3 style={{ margin: "10px 0 6px" }}>Выберите один вариант</h3>
-          <div className="list">
-            {options.map((o) => (
-              <div className="li tap" key={o.id} onClick={() => setChoice(id, [o.id])}>
-                <input type="radio" readOnly checked={picked.includes(o.id)} />
-                <span className="grow">{o.name}</span>
-              </div>
-            ))}
+          <div className="game-group">
+            {options.map(o=>{
+              const chosen=picked.includes(o.id);
+              const choose=()=>setChoice(id,[o.id]);
+              const control=<label className="pick-toggle">
+                <input type="radio" name={id} checked={chosen} aria-label={o.name} onChange={choose}/>
+              </label>;
+              if (t.spellOptions) return <MechanicRow key={o.id} kind="spell"
+                {...spellChoice(c,sheet,o.id,"race")} selected={chosen}
+                onTap={()=>setPreview(o.id)} onInfo={()=>setPreview(o.id)} label={"Описание · "+o.name} control={control}/>;
+              // Compute the exact area, save and damage of this prospective
+              // ancestry without mutating the open character or spending its use.
+              const draft={...c,choices:{...c.choices,[id]:[o.id]}};
+              const breath=catalog.traits[o.id]?.breath &&
+                actCards(draft,derive(draft),actsFor(draft)).find(k=>k.key==="trait:breath-weapon");
+              return <MechanicRow key={o.id} kind="choice" title={o.name} art={"feature:trait:"+o.id}
+                detail={breath ? actFacts(breath) : undefined} effects={breath ? actEffects(breath) : undefined}
+                selected={chosen} onTap={choose} control={control}/>;
+            })}
           </div>
+          {preview && <SpellRead c={c} id={preview} classId="race" onClose={()=>setPreview(undefined)}/>}
         </>
       )}
       <div className="faint">{srcLabel(t.src as string | undefined)}</div>

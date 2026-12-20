@@ -46,7 +46,10 @@ export interface SavedSpellRoll {
   faces?: { d: number; v: number; dropped?: boolean; negative?: boolean }[];
   picked?: string[];
   subtitle?: string;
-  groups?: { label: string; type?: string; count: number; total: number; flat: number }[];
+  damageType?: string;
+  effectKind?: "damage" | "temp" | "heal" | "other";
+  declared?: { label:string; type?:string; formula:string }[];
+  groups?: { label: string; type?: string; count: number; total: number; flat: number; formula?:string }[];
   applied?: string[];
   blessed?: boolean;
   forcedHit?: string;
@@ -76,8 +79,12 @@ export function savedRoll(r: SavedSpellRoll) {
       r.faces.every(f => f && num(f.d, 1000) && num(f.v, f.d) && [f.dropped, f.negative].every(b => b === undefined || typeof b === "boolean"))) &&
     (r.note === undefined || text(r.note)) && (r.picked === undefined || strings(r.picked)) &&
     (r.subtitle === undefined || text(r.subtitle)) && (r.formula === undefined || text(r.formula)) &&
+    (r.damageType === undefined || text(r.damageType)) &&
+    (r.effectKind === undefined || ["damage","heal","temp","other"].includes(r.effectKind)) &&
+    (r.declared === undefined || Array.isArray(r.declared) && r.declared.length < 250 &&
+      r.declared.every(g => g && text(g.label) && text(g.formula) && (g.type === undefined || text(g.type)))) &&
     (r.groups === undefined || Array.isArray(r.groups) && r.groups.length < 250 && r.groups.every(g => g && text(g.label) &&
-      (g.type === undefined || text(g.type)) && num(g.count, 250) && Number.isFinite(g.total) && Number.isFinite(g.flat))) &&
+      (g.type === undefined || text(g.type)) && (g.formula === undefined || text(g.formula)) && num(g.count, 250) && Number.isFinite(g.total) && Number.isFinite(g.flat))) &&
     (r.applied === undefined || strings(r.applied)) &&
     (r.forcedHit === undefined || text(r.forcedHit)) &&
     [r.face, r.critFrom].every(f => f === undefined || num(f, 20) && f > 0) &&

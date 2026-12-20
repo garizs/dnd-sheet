@@ -6,7 +6,7 @@ import { actsFor, catalogFor } from "../../data/personal";
 import { derive, abilityShort, type SpellcastingInfo } from "../../rules/derive";
 import type { Character } from "../../rules/character";
 import { ABILITIES, type Spell } from "../../rules/types";
-import { emptyBodyProjection, featureSpellAccess, featureCastingSheet, type FeatureCasting, spellPointCosts, knownMeta, metaId, metaAvailable, metaPrice, availablePoints, castLocalSpell, releaseReadiedSpell,
+import { emptyBodyProjection, featureSpellAccess, featureCastingSheet, type FeatureCasting, pointsCost, spellPointCosts, knownMeta, metaId, metaAvailable, metaPrice, availablePoints, castLocalSpell, releaseReadiedSpell,
   spellGate, moveMark, adept, sorcery, elements, type PendingSpell, type SpellDraft } from "../../rules/spellAction";
 import { spellListKey, listedSpells, type ListedSpell } from "../../rules/listedSpells";
 import { actualSpell, castSeconds, castOutcome, chooseRecipient, damageForms, needsMaterials, numeral,
@@ -100,11 +100,12 @@ function Metamagic({ c, sheet, spell, draft, change }: Hero & { spell: Spell; dr
       const n = metaPrice(k, draft.slot);
       const active = draft.meta === k;
       const allowed = metaAvailable(spell, draft.slot, k);
+      const fromFeat = active ? draft.adept ?? 0 : bonus ? Math.min(n,Math.max(n - points, 0)) : 0;
       const label = catalogFor(c).features[metaId(k)]?.name.replace(/^Метамагия: /, "").replace(/ заклинание$/, "");
       const reason = !active && !allowed ? "Не подходит" : !active && n > points + bonus ? "Не хватает единиц" : undefined;
       return <SpellPower key={k} c={c} sheet={sheet} id={metaId(k)} selected={active} reason={reason}
-        name={label ?? "Метамагия"} resource={points ? sorcery : adept} price={n}
-        onClick={() => change({ meta: active ? undefined : k, adept: active ? 0 : Math.max(n - points, 0), element: undefined, protected: undefined, resist: undefined })} />;
+        name={label ?? "Метамагия"} costs={pointsCost(n,fromFeat)}
+        onClick={() => change({ meta: active ? undefined : k, adept: active ? 0 : fromFeat, element: undefined, protected: undefined, resist: undefined })} />;
     })}</div>
     {!!price && bonus > 0 && <label>Источник единиц <select value={draft.adept ?? 0} onChange={e => change({ adept: +e.target.value })}>
       {Array.from({ length: price + 1 }, (_, i) => <option key={i} value={i} disabled={i > bonus || price - i > points}>
@@ -242,7 +243,8 @@ export function SpellCard({ c, sheet, l: initial, feature, initialSourceId, onCl
   const mixed = sheet.casting.length > 1;
   const choice = <>
     {mixed && casting && !d.special && d.divine !== "card" && !ritual && !repeat && source?.max && source.left > 0 && <small>
-      Останется <Balance left={source.left - 1} max={source.max} /> · {source.kind === "pact" || source.kind === "signature" ? "короткий отдых" : source.created ? "до долгого отдыха" : "долгий отдых"}
+      Останется <Balance left={source.left - 1} max={source.max} /> · {source.kind === "pact" || source.kind === "signature" ? "короткий отдых" :
+        source.created ? source.left === 1 ? "после траты исчезнет" : "до долгого отдыха" : "долгий отдых"}
     </small>}
     {!table && controls}
     {!read && !casting && <>
@@ -257,7 +259,8 @@ export function SpellCard({ c, sheet, l: initial, feature, initialSourceId, onCl
     {read && (footer ?? <button className="secondary" onClick={onClose}>Закрыть</button>)}
   </>;
   const alternatives = feature ? [] : entries.filter(e => mode === "book" || !e.ritualOnly && (!e.spell.level || e.prepared || e.always));
-  return <MechanicCard kind="spell" mode={read ? "read" : !casting ? "choose" : blocked ? "blocked" : "apply"} open title={<>{sp.name} <UntranslatedBadge tr={sp.tr} /></>} label={sp.name} subtitle={mixed && caster ? caster.className + " · " + abilityShort(caster.ability) + " · " + numeral(level) : subheading(r)} art={"spell:" + sp.id}
+  const readReason = read && live && !slot && (c.vitals?.form || !needsMaterials(sp, l.classId)) ? blocked : null;
+  return <MechanicCard kind="spell" mode={readReason || casting && (blocked || error) ? "blocked" : read ? "read" : !casting ? "choose" : "apply"} open title={<>{sp.name} <UntranslatedBadge tr={sp.tr} /></>} label={sp.name} subtitle={mixed && caster ? caster.className + " · " + abilityShort(caster.ability) + " · " + numeral(level) : subheading(r)} art={"spell:" + sp.id}
     className={styles.card} onClose={onClose} footer={casting && TableSpell ? undefined : <div className={styles.footer}>{choice}</div>}>
     {alternatives.length > 1 && !repeat && <div className={styles.choices}>{alternatives.map(a => {
       const k = sheet.casting.find(k => k.classId === a.classId);
@@ -265,8 +268,7 @@ export function SpellCard({ c, sheet, l: initial, feature, initialSourceId, onCl
         {sourceName(sheet, a)}{k && " · " + abilityShort(k.ability)}{a.ritualOnly ? " · Только ритуал" : a.resourceId ? " · Особое" : ""}
       </button>;
     })}</div>}
-    {read && mode === "read" && live && !slot && blocked && (c.vitals?.form || !needsMaterials(sp, l.classId)) &&
-      <div className={styles.reason}>{blocked}</div>}
+    {readReason && <div className={styles.reason}>{readReason}</div>}
     <SpellView c={c} sheet={sheet} draft={casting && !feature ? d : undefined} l={d.divine === "card" ? { ...l, resourceId: "stars-star-map-guiding-bolt", note: "Карта · без ячейки" } : l} r={r} source={source} ritual={ritual} meta={d.meta} repeat={repeat} table={table} freeRolls={freeRolls}
       warning={replacing && old ? "Прервёт концентрацию на " + (priorSpell ? "заклинании «" : "эффекте «") + old + "»." : undefined}
       feature={feature}>

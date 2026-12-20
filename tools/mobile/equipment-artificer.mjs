@@ -210,7 +210,8 @@ try{
     await h.damage("base");assert.equal((await h.state()).used["arcane-jolt"],1);
     await order(h);await power(h,/Магическая встряска · лечение/);await h.tap(h.l("dialog .hit").last(),"Попал");
     await h.roll("jolt");await power(h,/Лечение · 2к6/);await h.roll("heal");
-    assert.equal((await h.state()).used["arcane-jolt"],2);await h.tap("Готово");await h.close();
+    assert.equal((await h.state()).used["arcane-jolt"],2);await h.tap("Готово");await h.wait();await h.close();
+    if(await h.l("dialog[open]").count()){assert.match(await h.dialog(),/Стальной защитник/);await h.wait();await h.close();}
     await h.rest();await h.finish("short");assert.equal((await h.state()).used["arcane-jolt"],2);
     await long(h);await h.finish("long");await h.verify("shared",s=>assert.ok(!s.used["arcane-jolt"]));
   });

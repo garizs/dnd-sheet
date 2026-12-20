@@ -46,7 +46,8 @@ function Status({ c, sheet }: Hero) {
         }) : undefined} />
     </div>}
     {state.allies && <MechanicRow kind="effect" title="Вдохновляющий всплеск"
-      art="feature:purple-dragon-knight-inspiring-surge" detail={state.allies}
+      art="feature:purple-dragon-knight-inspiring-surge" detail={{kind:"target",text:state.allies}}
+      meta={{kind:"price",price:{kind:"reaction",text:"Каждому одна атака оружием за свою реакцию"}}}
       control={<ApplyButton intent="secondary" onClick={() => change(c, "Вдохновляющий всплеск", x => {
         delete warrior(x).allies;
       })}>Готово</ApplyButton>} />}
@@ -113,7 +114,7 @@ function After({ c, sheet, shoot }: Hero & { shoot: Shoot }) {
         reason={reason} price={{kind:"all", prices:[{kind:"bonus",text:""}, {kind:"attack",bonus:a.toHit.value}]}} onTap={reason ? undefined : () => shoot(a, "bonus", false, false, offer)} />)}
     </div>}
     {precision && <details className="aa-base">
-      <summary>Варианты атаки · Сл {maneuverDC(c, sheet)}</summary>
+      <summary>Варианты атаки · <SaveDC ability="" dc={maneuverDC(c, sheet)} /></summary>
       <div className="game-group">
         <MechanicRow kind="ability" title="Точная атака" detail="К следующему попаданию"
           effects={[{kind:"other", formula:formatDice(dice(1,die(c)))}]}
@@ -130,7 +131,7 @@ function After({ c, sheet, shoot }: Hero & { shoot: Shoot }) {
         })}><SaveDC ability={abilityShort(stat)} dc={8 + sheet.prof.value + sheet.mods[stat]} /></ApplyButton>)}</div>
     </details>}
     {archery && <details className="aa-base">
-      <summary>Варианты · Выстрелы <MechanicPrice value={{kind:"stock",left:remaining(c, sheet, ARCHERY),max:2}} /></summary>
+      <summary>Варианты · Выстрелы <MechanicPrice value={{kind:"stock",id:ARCHERY,c,sheet,left:remaining(c, sheet, ARCHERY),max:2}} /></summary>
       {cards.filter(k => shot(k.key)).map(k => <MechanicRow kind="ability" key={k.id} title={k.name} art={"feature:" + k.key}
         detail={k.on ? "При попадании из лука" : "Вместо атаки"} reason={c.turn?.once?.[ARCHERY] ? "Уже в этот ход" : undefined}
         price={{kind:"resource",id:ARCHERY,c,sheet}}

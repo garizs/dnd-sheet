@@ -5,6 +5,10 @@ import { actCards } from "./acts";
 import { blankCharacter, type Character } from "./character";
 import { derive } from "./derive";
 import { newTurn } from "./turn";
+import { resourceSlotPools } from "./resourcesSlot";
+import { parseCharacterImport } from "../state/saves";
+import { gearItem, removeGear, wandId } from "./itemGear";
+import { performGearAction } from "./itemActions";
 import {
   addPowerSurge, absorbWard, applyDivineIntervention, applyWizardCast, availableResourceSlots,
   INTERVENTION, interventionRemaining, spendResourceSlot, SURGE, usePowerSurge, WARD,
@@ -33,6 +37,70 @@ function rest(c: Character, kind: "short" | "long") {
 }
 
 describe("Запас, цена и журнал", () => {
+  it("фиксирует образ дыхания при расходе и сохраняет прежний рисунок после смены предка", () => {
+    const before = hero(career("fighter", 3));
+    before.raceId = "dragonborn";
+    before.choices["draconic-ancestry"] = ["draconic-ancestry-red"];
+    const after = structuredClone(before);
+    after.used["breath-weapon"] = 1;
+    recordResourceChanges(before, after);
+    after.choices["draconic-ancestry"] = ["draconic-ancestry-black"];
+    const [reopened] = parseCharacterImport(JSON.stringify(after)).characters;
+    expect(derive(reopened).breath?.type).toBe("acid");
+    expect(reopened.resourceHistory?.[0].changes).toEqual([
+      expect.objectContaining({id:"breath-weapon", art:"resource:breath-weapon/fire/cone", from:1, to:0}),
+    ]);
+  });
+
+  it("импортирует прежние записи без рисунка и ключи вариантов, отклоняет объект вместо ключа", () => {
+    const c = hero(career("rogue", 5, "soulknife"));
+    const old = {id:"whispers",name:"Психический шёпот",from:1,to:0};
+    c.resourceHistory = [{label:"Применение", at:0, changes:[
+      old, {...old,from:0,to:1,art:"feature:soulknife-psionic-power#2"},
+    ]}];
+    expect(parseCharacterImport(JSON.stringify(c)).characters[0].resourceHistory).toEqual(c.resourceHistory);
+    const malformed = {...c,resourceHistory:[{label:"Применение",at:0,changes:[{...old,art:{key:"item:wand"}}]}]};
+    expect(() => parseCharacterImport(JSON.stringify(malformed))).toThrow(/resourceHistory/);
+  });
+
+  it("RES-16 · пишет последний расход уничтоженной палочки с рисунком и отличает удаление вещи", () => {
+    for (const left of [7,1]) {
+      const c = hero(career("wizard", 6));
+      const item = {...gearItem(null, wandId),equipped:true};
+      c.inventory.push(item);
+      const id = "gear:charges:" + item.uid;
+      if (left < 7) c.used[id] = 7 - left;
+      const removed = structuredClone(c);
+      removeGear(removed,item.uid);
+      recordResourceChanges(c,removed);
+      expect(removed.resourceHistory ?? []).toHaveLength(0);
+      const spent = structuredClone(c);
+      expect(performGearAction(spent, item.uid, {kind:"missiles",level:left}, 3, 1).result).toContain("уничтожена");
+      recordResourceChanges(c,spent);
+      expect(spent.resourceHistory?.[0].changes).toEqual([
+        expect.objectContaining({id,art:"item:wand-of-magic-missiles",from:left,to:0}),
+      ]);
+    }
+  });
+  it("RES-03 · сохраняет видимость пустых источников, но тратит только доступный и не восстанавливает временный", () => {
+    const c=hero(career("sorcerer",3,"draconic"),career("warlock",3,"fiend"));
+    c.slotsUsed[1]=2;
+    c.pactUsed=2;
+    c.resourceEffects={createdSlots:[0,1,0,0,0,0,0,0,0]};
+    const pools=resourceSlotPools(c,derive(c),2);
+    expect(pools).toEqual([
+      {source:"spell",level:2,left:0,max:2},
+      {source:"spell",level:2,left:1,max:1,created:true},
+      {source:"pact",level:2,left:0,max:2},
+    ]);
+    expect(availableResourceSlots(c,derive(c),2)).toEqual([{source:"spell",level:2,left:1,created:true}]);
+    expect(spendResourceSlot(c,derive(c),pools[0])).toBe(false);
+    expect(spendResourceSlot(c,derive(c),pools[2])).toBe(false);
+    expect(spendResourceSlot(c,derive(c),pools[1])).toBe(true);
+    expect(resourceSlotPools(c,derive(c),2)).toEqual([pools[0],pools[2]]);
+    rest(c,"short");
+    expect(resourceSlotPools(c,derive(c),2)).toEqual([pools[0],{...pools[2],left:2}]);
+  });
   it("RES-08 · монах 1–20, stale расход и ручная поправка", () => {
     for (let n = 1; n <= 20; n++) {
       const c = hero(career("monk", n, "open-hand"));

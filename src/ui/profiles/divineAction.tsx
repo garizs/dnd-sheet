@@ -1,10 +1,11 @@
 import { useState, type ReactNode } from "react";
 import type { Character } from "../../rules/character";
 import type { ActCard, Economy } from "../../rules/acts";
+import { actArt } from "../../rules/abilityList";
 import type { Sheet } from "../../rules/derive";
 import { economyReason, spendEconomy, turnMut } from "../../rules/turn";
 import { undoChanges } from "../../rules/undo";
-import { spendResources } from "../../rules/resources";
+import { spendResources, spendResourceSlot, type ResourceSlot } from "../../rules/resources";
 import { divineState } from "../../rules/profiles/divineState";
 import { useStore } from "../../state/store";
 import { channelCards, recovery } from "../../rules/profiles/cleric";
@@ -38,10 +39,11 @@ export const reason = (c: Character, s: Sheet, economy: Economy, prices: Record<
   return [economyReason(c, economy), ...low].filter(Boolean).join(" · ") || null;
 };
 export function commit(c: Character, sheet: Sheet, label: string, economy: Economy, costs: Record<string, number>,
-  apply?: (x: Character) => void, report?: string[]) {
+  apply?: (x: Character) => void, report?: string[], slot?:ResourceSlot) {
   const state = useStore.getState();
   if (state.chars[c.id] !== c || state.currentId !== c.id || reason(c, sheet, economy, costs)) return false;
   const x = structuredClone(c);
+  if (slot && !spendResourceSlot(x, sheet, slot)) return false;
   if (Object.keys(costs).length && !spendResources(x, sheet, costs)) return false;
   if (economy !== "none" && economy !== "passive") spendEconomy(turnMut(x), economy, label);
   apply?.(x);
@@ -62,7 +64,7 @@ export function ActionModal({ c, sheet, card, onClose, onInfo, children, blocked
   price?:Price|null; effects?:EffectPart[]; detail?:FactList; actionLabel?:string;
 }) {
   const cost = price === undefined ? cardPrice(c, sheet, card) : price;
-  return <MechanicCard kind="ability" mode={blocked ? "blocked" : "apply"} open title={name || title(card)} art={bare ? undefined : "feature:" + card.key}
+  return <MechanicCard kind="ability" mode={blocked ? "blocked" : "apply"} open title={name || title(card)} art={bare ? undefined : actArt(card,c,sheet)}
     effects={effects} detail={detail} onClose={onClose} className="divine-modal"
     footer={<div className="vital-stack">
       {status && <strong>{status}</strong>}
@@ -84,8 +86,8 @@ export function AbilityRow({ card, c, sheet, detail, disabled, onOpen, name, pri
   return <div data-act={card.key} className={compact ? undefined : "game-group"}>
     <MechanicRow kind="ability" placement={compact ? "status" : undefined} size={compact?34:undefined}
       title={name || title(card)} detail={detail}
-      reason={disabled} effects={effects} art={"feature:" + card.key} price={cost} onTap={onOpen} onInfo={info}/>
-    {showBlocked && <MechanicCard kind="ability" mode="blocked" open title={name || title(card)} art={"feature:" + card.key}
+      reason={disabled} effects={effects} art={actArt(card,c,sheet)} price={cost} onTap={onOpen} onInfo={info}/>
+    {showBlocked && <MechanicCard kind="ability" mode="blocked" open title={name || title(card)} art={actArt(card,c,sheet)}
       reason={disabled} price={cost} effects={effects} detail={detail} onClose={() => set(false)}>
       <p>{card.summary}</p>
       <button className="secondary" onClick={() => showInfo(card)}>Полное описание</button>

@@ -2,7 +2,10 @@
 export function occurrences(text: string, value: string): [number, number][] {
   const q = value.trim();
   if (!q) return [];
-  const pattern = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "giu");
+  // Ё and Е are interchangeable only for matching. Using a character class
+  // preserves the source string and its exact UTF-16 offsets for selection.
+  const literal = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const pattern = new RegExp(literal.replace(/[её]/giu, "[её]"), "giu");
   const matches: [number, number][] = [];
   for (const match of text.matchAll(pattern)) {
     matches.push([match.index, match.index + match[0].length]);

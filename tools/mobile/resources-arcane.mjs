@@ -1,4 +1,4 @@
-import { career, scenario, finish, expect, faces } from "./resources-mobile.mjs";
+import { career, scenario, finish, expect, faces, expectDamagePrompt } from "./resources-mobile.mjs";
 import { warlock, bard } from "./profiles.mjs";
 import { item } from "./equipment-guide.mjs";
 
@@ -56,7 +56,8 @@ try{
       await expect(btn(/^Крит/,d)).toBeVisible();
       await expect(d).toContainText(/к20: 20/);
       await tap(/^Крит/,d);
-      await expect(d).toContainText("2к10 + 2к6 + 4");await shot("first",d);
+      await expectDamagePrompt(d,[["force","2к10 + 4"],["necrotic","2к6"]],8,36);
+      await shot("first",d);
       await submit(19);await tap(/^Следующий луч/,d);
       await submit(12);
       await expect(btn(/^Отмеченная цель/,d)).toHaveCount(0);

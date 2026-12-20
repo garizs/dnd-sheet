@@ -7,7 +7,7 @@ import { effectTime, getSpellEffect, replaceTemp, setManualCondition } from "../
 import { conditionById } from "../../data/catalog";
 const conditionsById = (id:string) => conditionById[id]?.name ?? id;
 import { rollDamage } from "../roll";
-import { ApplyButton, EffectsPreview, MechanicRow, MechanicCard, type EffectPart } from "../library/Mechanics";
+import { ApplyButton, EconomyMark, EffectsPreview, MechanicRow, MechanicCard, type EffectPart } from "../library/Mechanics";
 import { RulesText } from "../common";
 import { TempChoice } from "../VitalsEditor";
 import { catalogFor } from "../../data/personal";
@@ -81,7 +81,7 @@ export function ClericStatus({ c, sheet }: Owner) {
             {d.orders.map(n => <option key={n}>{n}</option>)}
           </select></label> : <Target text="Союзник под действием заклинания" value={name} change={set}/>}
           <Target text="Видимая жрецу цель атаки" value={target} change={choose}/>
-          <Confirm checked={valid} toggle={check}>Союзник может потратить ◆</Confirm>
+          <Confirm checked={valid} toggle={check}>Союзник может потратить <EconomyMark kind="reaction"/></Confirm>
           <ApplyButton disabled={!name.trim() || !target.trim() || !valid} onClick={() => {
             if (commit(c, sheet, title(voice), "none", {}, x => { delete divineState(x).orders; },
               [name.trim() + " · атака оружием за свою реакцию по цели «" + target.trim() + "»"])) close();
@@ -91,7 +91,7 @@ export function ClericStatus({ c, sheet }: Owner) {
         {open === peace && d?.balm && <>
           <Target text="Цель в 5 фт" value={name} change={set}/>
           {!!d.balm.length && <p>Уже получили лечение · {d.balm.join(", ")}</p>}
-          <ApplyButton disabled={!name.trim() || d.balm.some(n => n.toLowerCase() === name.trim().toLowerCase())}
+          <ApplyButton aria-label="Бросить 2к6 + МДР" disabled={!name.trim() || d.balm.some(n => n.toLowerCase() === name.trim().toLowerCase())}
             onClick={() => rollDamage(title(peace), { ...parseDice("2d6"), flat:sheet.mods.wis }, {
               art:symbol(peace), damageType:"healing", onInfo:() => show(peace),
               verdict:n => name.trim() + " · восстановить " + Math.max(n,1),
@@ -101,7 +101,7 @@ export function ClericStatus({ c, sheet }: Owner) {
                   [name.trim() + " · вручную восстановить " + restored]);
                 set("");
               },
-            })}>Бросить 2к6 + МДР</ApplyButton>
+            })}>Бросить лечение</ApplyButton>
           <ApplyButton intent="secondary" onClick={() => { useStore.getState().update(c.id,x => { delete divineState(x).balm; }); close(); }}>Завершить движение</ApplyButton>
         </>}
         {open === twilight && d?.twilight && <>

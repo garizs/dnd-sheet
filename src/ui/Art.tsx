@@ -2,6 +2,7 @@ import { useState } from "react";
 import { fileForArt, itemArtKey } from "../data/art";
 import type { InvItem } from "../rules/character";
 import { packedName } from "../data/art-url";
+import { packedImage } from "../data/packed-image";
 import lock from "../data/bg3-lock.json";
 import "./Art.css";
 
@@ -11,7 +12,7 @@ export const itemArt = (item: InvItem) => itemArtKey(item.baseId, item.magicId);
 export function imageSource(art: string) {
   const file = fileForArt(art);
   if (!file || !Object.hasOwn(hashes, file)) return;
-  return import.meta.env.BASE_URL + "assets/" + packedName(file, hashes[file]);
+  return packedImage(packedName(file, hashes[file]));
 }
 
 /** One decorative image per object. On failure keep the hit target and the adjacent text at their original positions. */

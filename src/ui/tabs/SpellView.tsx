@@ -14,7 +14,7 @@ import { effectTotal, type SpellResult } from "../../rules/spellcalc";
 import type { ListedSpell } from "../../rules/listedSpells";
 import { canRitualCast } from "../../rules/spellcasting";
 import { AttackBonus, EffectsPreview, Facts, MechanicSummary, SaveDC, type Price } from "../library/Mechanics";
-import { spellMechanics, spellTimePrice } from "./spellMechanics";
+import { pointPrices, spellMechanics, spellTimePrice } from "./spellMechanics";
 import { RulesText, srcLabel } from "../common";
 import { damageColor } from "../DamageType";
 import { SpellGeometry } from "./SpellGeometry";
@@ -97,9 +97,7 @@ export function SpellView({ c, sheet, l, r, source, meta, ritual, repeat, table,
     }
   } else if (!s.level) prices.push({kind:"free",text:"Без ячейки"});
   else prices.push({kind:"slot",level:r.slot,compact:false,payment:source?.level === r.slot ? source : undefined});
-  if (draft) for (const [id,n] of Object.entries(spellPointCosts(draft))) {
-    if (n > 0) prices.push({kind:"resource",id,n,c,sheet});
-  }
+  if (draft) prices.push(...pointPrices(c,sheet,spellPointCosts(draft),true));
   const save = r.save;
   const half = save?.success === "half" || (s.level === 0 && !!e && sheet.features.some(f => f.feature.id === "potent-cantrip"));
   const note: Record<string, string> = {

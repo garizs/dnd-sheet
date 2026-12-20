@@ -2,6 +2,7 @@ import { speedAfterExhaustion } from "@garizs/dnd-core/character";
 import { calc, type Calc, type Sheet } from "@garizs/dnd-core/derive";
 import forms from "../../data/beasts.json";
 import type { Character } from "../character";
+import type { Ability } from "../types";
 import { divineState } from "./divineState";
 
 export interface BeastAttack {
@@ -11,7 +12,7 @@ export interface BeastAttack {
   bonus?: number;
   ranged?: boolean;
   damage: { dice: string; type: string }[];
-  dc?: { ability: string; value: number; prone?: boolean };
+  dc?: { ability: Ability; value: number; prone?: boolean };
   multi?: { name: string; n: number }[];
 }
 export interface Beast {

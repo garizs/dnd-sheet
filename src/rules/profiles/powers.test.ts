@@ -341,6 +341,7 @@ describe("Колдун, Договор и покровители",()=>{
     expect(patronHit(c,"Огр",[WRATH])).toEqual([]);
     newTurn(c);
     expect(patronAttack(c,"Огр").riders).toHaveLength(1);
+    expect(patronAttack(c,"Огр").riders[0].effects).toEqual([{kind:"damage",formula:"3",type:"fire"}]);
     c.classes[0].level++;
     expect(derive(c).resists).toContain("fire");
   });

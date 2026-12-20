@@ -112,6 +112,7 @@ async function scenario(name, profile, run, width = 430, zoom = 100) {
     const reopen = async(label="Бой")=>{
       await page.reload();
       await tab(label);
+      if (zoom !== 100) await page.addStyleTag({ content: "html { font-size:" + zoom + "% !important; }" });
       return saved();
     };
     const badge = async id=>{
@@ -196,6 +197,21 @@ export async function faces(page,...requested) {
     };
   },requested);
 }
+/** Check every displayed damage component and the complete physical input range.
+ * A flat rider must remain distinct from the critical dice of the underlying hit. */
+export async function expectDamagePrompt(dialog, parts, min, max) {
+  await expect(dialog.getByRole("textbox",{name:"Итог с модификаторами · "+min+"–"+max,exact:true})).toBeVisible();
+  const groups=dialog.locator('[data-mechanic="effects"][data-mode="card"] [data-effect="damage"]');
+  await expect(groups).toHaveCount(parts.length);
+  for (const [i,[type,formula]] of parts.entries()) {
+    const group=groups.nth(i);
+    await expect(group).toBeVisible();
+    await expect(group).toHaveAttribute("data-damage-type",type);
+    await expect(group).toHaveAttribute("data-formula",formula);
+    await expect(group).toContainText(formula);
+  }
+}
+
 export async function finish() {
   await browser.close();
   await server?.close();

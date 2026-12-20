@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { IconCheck, IconMoon, IconPlus, IconX } from "@tabler/icons-react";
+import { IconMoon, IconPlus, IconX } from "@tabler/icons-react";
+import { RowChoice } from "../library/RowChoice";
 import type { Character } from "../../rules/character";
 import { derive, type SpellcastingInfo } from "../../rules/derive";
 import type { Spell } from "../../rules/types";
@@ -229,10 +230,8 @@ export function SpellBrowser({ caster, c, onClose, onEdit, before, onDone }: {
           return <SpellRow c={c} sheet={previewSheet} key={s.id} l={asEntry(s)} onTap={() => show(s)} onInfo={() => show(s, true)}
             status={access.expanded.has(s.id) ? "Расширенный список · занимает место известного" :
               grantedNow ? "Всегда · " + (access.name ?? "умение") : undefined}
-            price={grantedNow ? "Всегда" : null} control={grantedNow ? undefined : <button aria-label={(checked ? "Убрать" : "Выбрать") + ": " + s.name}
-              aria-pressed={checked} className={styles.check} onClick={() => picking(s)} aria-disabled={!!blocked} title={blocked ?? undefined}>
-              <i>{checked ? <IconCheck size={17} /> : <IconPlus size={17} />}</i>
-            </button>} />;
+            price={grantedNow ? "Всегда" : null} control={grantedNow ? undefined :
+              <RowChoice mode="choose" title={s.name} selected={checked} onTap={()=>picking(s)} reason={blocked}/>} />;
         })}</div>
       </section>;
     })}

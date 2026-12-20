@@ -162,7 +162,12 @@ try{
       await h.rest(true);await h.tap(h.active().locator("summary").filter({hasText:"Инфузии"}),"Инфузии");
       await h.active().getByLabel("Известная инфузия").selectOption("infusion-repeating-shot");
     };
-    assert.match(await h.body(),/3\/3/);await h.snap("three");await plan();
+    assert.match(await h.body(),/3\/3/);await h.snap("three");
+    await h.rest();await h.tap(h.active().locator("summary").filter({hasText:"Настройка"}),"Настройка при полном запасе");
+    const unavailable=h.active().locator('.bond-choice').filter({hasText:"Плащ защиты"});
+    assert.ok(await unavailable.locator("button.game-row-main").isDisabled());
+    assert.match(await unavailable.locator("[data-fact=reason]").innerText(),/Занято 3\/3/);
+    await h.snap("no-room");await h.close();await plan();
     assert.ok(await h.btn("Настроиться сейчас").isDisabled());await h.snap("later");await h.close();
     await h.startLevel();await h.tap("Далее");await wait(h);
     for(const key of ["Возвращающееся оружие","Доспех сопротивления"])
@@ -190,7 +195,10 @@ try{
     }
     await h.close();
     await h.fight();const prepare=async()=>{
-      await cast(h,"Лечение ран");await h.tap(h.active().locator("button").filter({hasText:"II 2/2"}).first(),"Усилить");
+      await cast(h,"Лечение ран");
+      const second=h.active().locator('button:has(.slot-price[data-source="ordinary"][data-level="2"])');
+      assert.match(await second.innerText(),/II\s*·?\s*2\/2/);
+      await h.tap(second,"Усилить");
       await h.active().getByLabel(/Подтверждаю компоненты/).check();await h.snap("second-slot");
     };
     await prepare();await h.close();assert.equal((await h.state()).slotsUsed[1],0);

@@ -20,6 +20,9 @@ const give=async(p,i,cur,max,amount)=>{
 };
 for(const low of [true,false])await check(low?"cleric-09":"cleric-22",cleric("life",low?2:6,blessing),async ({p,tap,doubleTap,$,snap,btn,close,reload})=>{
   await snap("before");await tap(action($,life));await give(p,1,3,low?16:17,6);
+  await expect(btn(spend).locator('[data-price="resource"] [data-resource="'+channel+'"]')).toHaveCount(1);
+  await expect(btn(spend).locator('[data-price="action"]')).toHaveCount(1);
+  await expect(btn(spend).locator("xpath=ancestor::dialog")).toHaveAttribute("data-mode","blocked");
   await expect(btn(spend)).toBeDisabled();await snap("excess");
   await fill(p,"Прибавка 1",5);
   if(low){
@@ -33,6 +36,8 @@ for(const low of [true,false])await check(low?"cleric-09":"cleric-22",cleric("li
     await expect(p.getByLabel("Прибавка 2")).toHaveValue("13");
   }
   await expect(btn(spend)).toBeEnabled();await snap("allocation");
+  await expect(btn(spend).locator("xpath=ancestor::dialog")).toHaveAttribute("data-mode","apply");
+  await expect(btn(spend).locator("[data-price=resource]")).toHaveCount(1);
   if(low) await tap(spend); else await doubleTap(btn(spend));
   const now=await snap("committed");expect(now.used[channel]).toBe(1);expect(now.turn.action).toContain("Сохранение жизни");
   await expect($("dialog[open]")).toHaveCount(0);
@@ -54,14 +59,39 @@ await check("cleric-04",cleric("life",6,{...blessing,used:{[channel]:1}}),async 
   const now=await reload();expect(now.used[channel]??0).toBe(0);expect(now.slotsUsed[0]).toBe(1);
 });
 await check("cleric-06",cleric("life",6,{slotsUsed:slots(0,1,1),choices:{"optional:cleric":[recovery]}}),async({p,tap,$,snap,btn,rest,finish,reload})=>{
-  await snap("before");await tap(action($,recovery));
+  await snap("before");
+  const cost=async holder=>{
+    await expect(holder.locator('[data-price="bonus"]')).toHaveCount(1);
+    await expect(holder.locator('[data-price="resource"]')).toHaveCount(2);
+    for(const id of [channel,recovery])await expect(holder.locator('[data-price="resource"] [data-resource="'+id+'"]')).toHaveCount(1);
+  };
+  await cost(action($,recovery));await tap(action($,recovery));
   await expect(btn("III · ячейка 2")).toBeDisabled();
-  await tap("II · ячейка 3");await snap("choice");await tap("Подтвердить восстановление · ▲");
+  await tap("II · ячейка 3");await snap("choice");await cost(btn("Подтвердить восстановление · ▲"));await tap("Подтвердить восстановление · ▲");
   const spent=await snap("spent");expect(spent.used).toMatchObject({[channel]:1,[recovery]:1});expect(spent.slotsUsed).toEqual(slots(0,0,1));
   await rest();await finish();await tap("Готово");
   const short=await snap("short");expect(short.used[channel]??0).toBe(0);expect(short.used[recovery]).toBe(1);
   await rest("long");await finish();await tap("Готово");const now=await reload();
   expect(now.used[recovery]??0).toBe(0);
+});
+for(const pact of [false,true])await check(pact?"cleric-06-pact":"cleric-06-cell",cleric("life",6,{
+  classes:[career("cleric",6,"life"),career("warlock",3,"fiend"),career("sorcerer",3,"draconic")],
+  choices:{"optional:cleric":[recovery]},slotsUsed:slots(0,2),pactUsed:1,resourceEffects:{createdSlots:slots(0,1)}
+}),async({tap,$,btn,snap,reload})=>{
+  await tap(action($,recovery));
+  await expect(btn("II · ячейка 1")).toBeDisabled();
+  await expect(btn("II · ячейка 4")).toHaveCount(0);
+  await expect(btn("II · ячейка 3")).toBeEnabled();
+  const mark=btn((pact?"Договор ":"")+"II · ячейка 2");
+  await tap(mark);
+  await expect(mark).toHaveAttribute("aria-pressed","true");
+  await expect(btn("II · ячейка 3")).toHaveAttribute("aria-pressed","false");
+  await expect($(".divine-cell[aria-pressed=true]")).toHaveCount(1);
+  await snap("selected");await tap("Подтвердить восстановление · ▲");
+  const result=await reload();
+  expect(result.slotsUsed).toEqual(slots(0,pact?2:1));
+  expect(result.pactUsed).toBe(pact?0:1);expect(result.resourceEffects.createdSlots).toEqual(slots(0,1));
+  expect(result.used).toMatchObject({[channel]:1,[recovery]:1});
 });
 await check("cleric-11",cleric("light",1,{base:{str:11,dex:9,con:13,int:9,wis:15,cha:11}}),async({p,tap,$,snap,btn,reload})=>{
   await snap("before");await tap(action($,"light-warding-flare"));await tap(p.getByText(/Видимая атака/));
@@ -228,7 +258,8 @@ await check("cleric-18",cleric("order",1,{spells:prepared("cleric","bless")}),as
   await tap($(".game-row-main").filter({hasText:"Голос авторитета"}).first());await dialog().locator("select").selectOption("Яна");
   await fill(p,"Видимая жрецу цель атаки","Кобольд");
   await expect(btn("Отметить атаку союзника")).toBeDisabled();await snap("declined");
-  await tap(p.getByText("Союзник может потратить ◆"));await tap("Отметить атаку союзника");
+  const available=p.getByRole("checkbox",{name:"Союзник может потратить Реакция",exact:true});
+  await tap(available);await tap("Отметить атаку союзника");
   const result=await reload();expect(result.turn.reaction).toBeFalsy();expect(result.profiles.divine.last.lines[0]).toContain("Яна");
 });
 for(const lv of [17,18])await check(lv===17?"cleric-24":"cleric-24-18",cleric("life",lv),async({p,$,tap,snap,dialog,reload})=>{

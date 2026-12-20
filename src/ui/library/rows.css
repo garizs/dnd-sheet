@@ -25,6 +25,7 @@
   background:var(--mobile-item-bed); border-radius:11px;
   box-shadow:inset 0 0 0 1px var(--mobile-item-outline);
 }
+.game-row-main > .game-art[data-art-error=unmapped] {outline:0;box-shadow:none;background:none}
 .game-row-copy { display:flex; min-width:0; flex-direction:column; gap:4px }
 .game-row-title { color:var(--mobile-title-ink); font:700 1.04rem/1.23 var(--mobile-font-title) }
 .game-row-detail, .game-row-meta { color:var(--text-2); font-size:.83rem; line-height:1.34 }
@@ -40,6 +41,8 @@
 .game-row[data-muted] .game-row-main > .game-art { filter:grayscale(1); opacity:.63 }
 .game-row[data-muted] .game-row-title, .game-row[data-muted] .game-row-price { color:var(--text-2) }
 .game-row[data-muted] .game-row-price { filter:grayscale(1) }
+.game-row button.game-row-main:disabled {opacity:1;cursor:default}
+.game-row[data-muted] [data-fact=reason] {color:var(--text-2)}
 .game-row-main[aria-pressed=true] { background:var(--accent-bg); box-shadow:inset 0 0 0 1px var(--accent); border-radius:10px }
 .game-row-main:focus-visible { outline-offset:-3px }
 .game-row:first-child { border-top-left-radius:inherit; border-top-right-radius:inherit }
@@ -56,10 +59,27 @@
   .game-row-price { grid-column:2; max-width:100%; text-align:start; justify-self:start }
 }
 @container (max-width: 14rem) {
+  .game-row:has(> .game-row-control > button[data-mechanic=apply]) {flex-wrap:wrap}
+  .game-row > .game-row-control:has(> button[data-mechanic=apply]) {
+    flex:1 0 100%; max-width:100%; padding:0 7px 7px;
+  }
   .game-row .game-row-main, .game-row .game-row-main:has(.game-row-price) {
     grid-template-columns:auto minmax(0,1fr); gap:6px; align-content:center;
   }
   .game-row .game-row-main > .game-art { grid-area:1/1 }
   .game-row .game-row-main .game-row-copy { grid-column:1/-1; hyphens:auto }
   .game-row .game-row-main .game-row-price { grid-area:1/2; max-width:100%; justify-self:end }
+  .game-row[data-without-art] .game-row-main:has(> .game-row-price):not(:has([data-price=next])) {
+    grid-template-columns:minmax(0,1fr)
+  }
+  .game-row[data-without-art] .game-row-main .game-row-price:not(:has([data-price=next])) {
+    grid-area:auto/1; justify-self:start; text-align:start;
+  }
 }
+/* A navigation chevron stays in the trailing column even with large text. */
+.game-row .game-row-main:has(> .game-row-price > [data-price=next]:only-child) {
+  grid-template-columns:auto minmax(0,1fr) auto;
+}
+.game-row .game-row-main:has(> .game-row-price > [data-price=next]:only-child) > .game-art {grid-row:1}
+.game-row .game-row-main:has(> .game-row-price > [data-price=next]:only-child) > .game-row-copy {grid-column:2}
+.game-row .game-row-main > .game-row-price:has(> [data-price=next]:only-child) {grid-area:1/3;justify-self:end}

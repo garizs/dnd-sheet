@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { IconCheck, IconHeart, IconInfoCircle } from "@tabler/icons-react";
-import { dieArt } from "../data/art";
 import type { Character } from "../rules/character";
 import type { Sheet } from "../rules/derive";
 import { formatMod } from "../rules/dice";
@@ -8,7 +7,7 @@ import { ARCANE, diceCount, diceLimit, recoveries, slotsCost, type RestPlan } fr
 import { Art } from "./Art";
 import { Counter } from "./common";
 import { Balance, SlotPrice, SlotSquare, resourceArt } from "./Cost";
-import { MechanicRow, EffectsPreview } from "./library/Mechanics";
+import { MechanicRow, EffectsPreview, Die } from "./library/Mechanics";
 
 export const levels = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"];
 interface Props { c: Character; sheet: Sheet; d: RestPlan; set: (d: RestPlan) => void }
@@ -77,8 +76,9 @@ export function ChooseSlots({ c, sheet, d, set }: Props) {
 export function ShortDice({ c, sheet, d, set }: Props) {
   const bard = sheet.actVars["cs.bard.song_of_rest_die"] ?? 0;
   return <details className="rest-healing">
-    <summary><IconHeart size={17} />Восстановить хиты{d.firstDie ? " · к" + d.firstDie : ""}</summary>
-    <p>{c.vitals?.form && c.vitals.form.remaining > d.minutes * 60 ? c.vitals.form.name + " · " + c.vitals.form.current + "/" + c.vitals.form.max : c.hp.current + "/" + sheet.hpMax.value} · Бросок после завершения отдыха. Каждая кость расходуется отдельно.</p>
+    <summary><IconHeart size={17} />Восстановить хиты{d.firstDie && <> · <Die die={d.firstDie}/></>}</summary>
+    <p>{c.vitals?.form ? <>{c.vitals.form.name} · <Balance left={c.vitals.form.current} max={c.vitals.form.max}/></>
+      : <Balance left={c.hp.current} max={sheet.hpMax.value}/>} · Бросок после завершения отдыха. Каждая кость расходуется отдельно.</p>
     {sheet.hitDice.map(h => <button key={h.die} className="rest-die" disabled={!c.hp.current || h.total <= h.used}
       aria-pressed={d.firstDie === h.die} onClick={() => set({ ...d, firstDie: d.firstDie === h.die ? undefined : h.die })}>
       <EffectsPreview parts={[{kind:"heal", formula:"к" + h.die + " " + formatMod(sheet.mods.con) + " ТЕЛ"}]}/>
@@ -104,8 +104,8 @@ export function LongDice({ sheet, d, set }: Props) {
       const n = d.regain[h.die] ?? 0;
       const now = h.total - h.used;
       return <div key={h.die} className="rest-between">
-        <div className="rest-dice-title"><Art art={dieArt(h.die)} size={30}/>
-          <div><b>к{h.die}</b><small><Balance left={now} max={h.total} delta={n}/></small></div>
+        <div className="rest-dice-title">
+          <div><b><Die die={h.die} size={30}/></b><small><Balance left={now} max={h.total} delta={n}/></small></div>
         </div>
         <Counter value={n} max={Math.min(h.used, n + left)} onChange={v => set({ ...d, regain: { ...d.regain, [h.die]: v } })} />
       </div>;

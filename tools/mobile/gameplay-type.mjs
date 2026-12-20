@@ -30,7 +30,7 @@ for(const driver of [webkit,chromium]){
             return {title:range.toString(),x:box.left,y:box.top,w:box.width,h:box.height,lines:range.getClientRects().length};
           });
         },scale);
-        evidence.push({name,version:browser.version(),buttons});
+        evidence.push({name,baseURL,version:browser.version(),buttons});
         await page.screenshot({path:resolve(path,name+".png")});
         await expectNoOverflow(page,name);
         console.log(name,buttons.map(b=>[b.title,b.lines,b.y,b.h]));

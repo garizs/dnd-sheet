@@ -6,7 +6,8 @@ import { allocation, channelCards, clericLevel, duplicate, emptyPatient, flare, 
 import { divineState, gameTime } from "../../rules/profiles/divineState";
 import { healCharacter, markFeatureConcentration, markFeatureEffect } from "../../rules/vitals";
 import { ResourceBar } from "../Resources";
-import { SlotSquare } from "../Cost";
+import { SlotSquare, SlotPrice, slotName } from "../Cost";
+import { resourceSlotPools, slotKey } from "../../rules/resourcesSlot";
 import { Confirm, Target } from "./divineAction";
 import { crText } from "../../rules/profiles/beast";
 import type { ProfileActionProps } from "../abilityProfiles";
@@ -89,24 +90,28 @@ function Preservation(props: ProfileActionProps) {
 
 function Harness(props: ProfileActionProps) {
   const { c, sheet, card, onClose } = props;
-  const [level, select] = useState(0);
+  const [cell, select] = useState<{key:string; index:number}>();
+  const pools = resourceSlotPools(c,sheet).filter(pool=>!pool.created);
+  const chosen = pools.find(pool=>cell && cell.key===slotKey(pool) && cell.index>=pool.left && cell.index<pool.max);
   const levels = ["—", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"];
   const costs = { [channel]:1, [recovery]:1 };
-  const blocked = reason(c, sheet, "bonus", costs) || (!recoverSlot(c, sheet, level) ? "Выберите потраченную ячейку" : null);
+  const blocked = reason(c, sheet, "bonus", costs) || (!chosen || !recoverSlot(c, sheet, chosen.level,chosen.source) ? "Выберите потраченную ячейку" : null);
   return <ActionModal {...props} blocked={blocked} button="Подтвердить восстановление" actionLabel="Подтвердить восстановление · ▲" onAccept={() => {
-    if (!blocked && commit(c, sheet, title(card), "bonus", costs, x => { x.slotsUsed[level-1]--; },
-      ["Возвращена ячейка " + levels[level] + " · 1 канал и 1 применение"])) onClose();
+    if (chosen && !blocked && commit(c, sheet, title(card), "bonus", costs, x => {
+      if (chosen.source === "pact") x.pactUsed--;
+      else x.slotsUsed[chosen.level-1]--;
+    }, ["Возвращена ячейка " + slotName(chosen,true) + " · 1 канал и 1 применение"])) onClose();
   }}>
     <p>Коснитесь священного символа. Вручную выберите одну потраченную ячейку до {levels[Math.ceil(sheet.prof.value/2)]}.</p>
     <ResourceBar c={c} sheet={sheet} id={channel}/>
     <ResourceBar c={c} sheet={sheet} id={recovery}/>
-    {sheet.slots.map((max, i) => max > 0 && <div key={i} className="divine-line">
-      <span>{levels[i+1]}</span>
-      {Array.from({length:max},(_,n) => {
-        const used = n >= max-(c.slotsUsed[i] ?? 0);
-        return <button key={n} className="divine-cell" aria-label={levels[i+1] + " · ячейка " + (n+1)}
-          disabled={!used || !recoverSlot(c,sheet,i+1)} aria-pressed={level === i+1 && n === max-1}
-          onClick={() => select(i+1)}><SlotSquare empty={used}/></button>;
+    {pools.map(pool => <div key={slotKey(pool)} className="divine-line">
+      <SlotPrice mode="cost" slot={pool} compact/>
+      {Array.from({length:pool.max},(_,n) => {
+        const used = n >= pool.left;
+        return <button key={n} className="divine-cell" aria-label={slotName(pool,true) + " · ячейка " + (n+1)}
+          disabled={!used || !recoverSlot(c,sheet,pool.level,pool.source)} aria-pressed={cell?.key === slotKey(pool) && n === cell.index}
+          onClick={() => select({key:slotKey(pool),index:n})}><SlotSquare pact={pool.source==="pact"} empty={used}/></button>;
       })}
     </div>)}
   </ActionModal>;

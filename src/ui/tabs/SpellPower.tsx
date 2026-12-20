@@ -8,22 +8,24 @@ import { rollDie } from "../../rules/dice";
 import { featureCards } from "../../rules/acts";
 import { AbilityInfo } from "../AbilityInfo";
 import { ApplyButton, MechanicRow } from "../library/Mechanics";
+import { pointPrices } from "./spellMechanics";
 import type { Hero } from "./SpellView";
 import styles from "./Spells.module.css";
 
 /** Keep the rule beside the choice, so opening it never commits or resets a choice. */
-export function SpellPower({ c, sheet, id, name, price, resource, selected, reason, onClick }: Hero & {
-  id: string; name: string; resource: string; price: number; selected?: boolean; reason?: string;
+export function SpellPower({ c, sheet, id, name, costs, selected, reason, onClick }: Hero & {
+  id: string; name: string; costs:Record<string,number>; selected?: boolean; reason?: string;
   onClick: () => void;
 }) {
   const [open, show] = useState(false);
   const explain = () => show(true);
   const feature = catalogFor(c).features[id];
   const cards = open && feature ? featureCards(feature, "sorcerer", c, sheet, actsFor(c)) : [];
+  const prices = pointPrices(c,sheet,costs);
   return <>
     <MechanicRow kind="ability" title={name} art={"feature:" + id}
       reason={reason} disabled={!!reason} onInfo={explain} onTap={onClick} selected={selected}
-      price={{kind:"resource",id:resource,n:price,c,sheet}} />
+      price={prices.length === 1 ? prices[0] : {kind:"all",prices}} />
     {cards.length > 0 && <AbilityInfo c={c} sheet={sheet} cards={cards} onClose={() => show(false)} />}
   </>;
 }
@@ -57,7 +59,7 @@ export function PowerReroll({c, sheet, roll, seeking}: Hero & {roll: RollResult;
   };
   return <>
     <SpellPower c={c} sheet={sheet} id={seeking ? "metamagic-seeking-spell" : "magical-guidance"} name={name}
-      resource={points ? sorcery : adept} price={price} selected={open} onClick={() => show(!open)}
+      costs={pointsCost(price,bonus ? fromBonus : 0)} selected={open} onClick={() => show(!open)}
       reason={points + bonus < price ? "Не хватает единиц" : undefined}/>
     {open && <div className={styles.pending}>
       <p>{seeking ? "При промахе" : "При провале проверки"} замените к20. Новый результат обязателен.</p>

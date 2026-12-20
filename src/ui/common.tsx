@@ -4,6 +4,7 @@ import { formatMod } from "../rules/dice";
 import { useStore } from "../state/store";
 
 import { Sheet } from "./Sheet";
+import { MechanicCard } from "./library/Mechanics";
 export { Sheet };
 export { usePress } from "./press";
 
@@ -29,14 +30,14 @@ export function Breakdown({ calc, totalLabel = "Итого", signed = false }: {
 export function useExplain() {
   const [explain, setExplain] = useState<{ title: string; calc: Calc; signed?: boolean; note?: ReactNode } | null>(null);
   const node = (
-    <Sheet open={!!explain} onClose={() => setExplain(null)} title={explain?.title}>
+    <MechanicCard kind="stat" mode="read" open={!!explain} onClose={() => setExplain(null)} title={explain?.title}>
       {explain && (
         <>
           <Breakdown calc={explain.calc} signed={explain.signed} />
           {explain.note && <div style={{ marginTop: 10 }} className="faint">{explain.note}</div>}
         </>
       )}
-    </Sheet>
+    </MechanicCard>
   );
   return { setExplain, node };
 }

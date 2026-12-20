@@ -1,7 +1,8 @@
 import { ApplyButton } from "../library/Mechanics";
 import { Balance } from "../Cost";
 import { useMemo, useState } from "react";
-import { IconCheck, IconChevronDown, IconChevronUp } from "@tabler/icons-react";
+import { IconChevronDown, IconChevronUp } from "@tabler/icons-react";
+import { RowChoice } from "../library/RowChoice";
 import type { Character } from "../../rules/character";
 import { spellListKey, type ListedSpell } from "../../rules/listedSpells";
 import { getPreparation, groupKnown, bookEntries, togglePreparation } from "../../rules/spellPreparation";
@@ -9,7 +10,7 @@ import { levelLabel } from "../../rules/spellPlan";
 import { spellSelectionBlocked } from "../../rules/spellselection";
 import { canRitualCast } from "../../rules/spellcasting";
 import { SpellCard } from "./SpellCard";
-import { SpellRow, preparedMark } from "./SpellRows";
+import { SpellRow, preparedMark, casterLabel, differentCastingStats } from "./SpellRows";
 import type { Hero, ReadRequest } from "./SpellView";
 import styles from "./Spells.module.css";
 
@@ -50,14 +51,18 @@ export function SpellBook({ c, sheet, onChange, onRead }: Hero & { onChange?: (s
   };
   const canToggle = (l: ListedSpell) => preparing && !!l.spell.level && !l.always && l.prepares;
   const controls = (l: ListedSpell) => canToggle(l)
-    ? <button type="button" role="checkbox" aria-checked={l.prepared} aria-label={"Подготовка · " + l.spell.name} className={styles.check} onClick={() => switchPrep(l)}>
-      <i>{l.prepared && <IconCheck size={18} stroke={3} aria-hidden />}</i></button>
+    ? <RowChoice mode="prepare" title={l.spell.name} selected={!!l.prepared} onTap={() => switchPrep(l)}/>
     : undefined;
   const cell = (group: ListedSpell[]) => {
     const l = group.find(l => !l.ritualOnly && (l.prepared || l.always)) ?? group.find(l => l.ritualOnly) ?? group[0];
-    const status = group.length > 1 ? group.map(g => sheet.casting.find(k => k.classId === g.classId)?.className ?? g.note).join(" · ") :
+    const owner = sheet.casting.find(k => k.classId === l.classId);
+    const source = owner && (differentCastingStats(sheet.casting) || group.length > 1) ? casterLabel(owner) : undefined;
+    const status = group.length > 1 ? group.filter(g => g !== l).map(g => {
+      const other = sheet.casting.find(k => k.classId === g.classId);
+      return other && other !== owner ? "Также " + casterLabel(other) : g.note;
+    }).filter(Boolean).join(" · ") :
       l.note ?? (l.prepares && l.spell.level && !l.prepared ? (wizard && l.classId === "wizard" ? "В книге · не подготовлено" : "Не подготовлено") : undefined);
-    return <SpellRow key={l.spell.id} c={c} sheet={sheet} l={l} control={controls(l)} status={status}
+    return <SpellRow key={l.spell.id} c={c} sheet={sheet} l={l} control={controls(l)} source={source} status={status}
       price={canToggle(l) ? null : l.always ? (l.ritualOnly ? "Ритуал" : "Всегда") :
         l.prepared && l.prepares && !!l.spell.level ? {kind:"selected"} : l.spell.level && !l.prepares ? "Известно" : null}
       onTap={() => { setError(""); inspect({ l, help: false }); }} onInfo={() => { setError(""); inspect({ l, help: true }); }} />;

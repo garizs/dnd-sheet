@@ -118,4 +118,58 @@ suite["library-paladin"]=async ctx=>{
   expect(c.used[id]).toBe(1);expect(c.slotsUsed[4]).toBe(1);expect(c.hp.current).toBe(41);
   record("Лечение на 7 отменено. Повтор дара Славы за обычную ячейку V.",{uses:c.used[id],slotsUsed:c.slotsUsed,hp:c.hp.current});
 };
+suite["library-status"]=async ctx=>{
+  const {page,capture,record}=ctx;
+  const {enter,loc,modal,condition}=scene(ctx);
+  await enter(ada());
+  const aura=loc('.pal-aura[data-mechanic="status-group"]').first();
+  await expect(aura).toHaveAccessibleName("Ауры · +3 к спасброскам · 10 фт");
+  await expect(aura).toHaveAccessibleDescription(/Аура защиты · действует/);
+  await expect(aura.locator('[data-status="active"]')).toHaveCount(1);
+  const hands=await loc('[data-act="lay-on-hands"]').first().boundingBox();
+  const nav=await loc(".bottomnav").boundingBox();
+  await capture("devotion-six");
+  expect(hands.y+hands.height).toBeLessThanOrEqual(nav.y);
+  await enter(ada("devotion",7));
+  await expect(aura.locator('[data-status="active"]')).toHaveCount(2);
+  await expect(aura).toHaveAccessibleDescription(/Аура преданности · действует/);
+  await capture("devotion-seven");await aura.tap();
+  await expect(modal.locator('.game-row[data-kind="effect"]')).toHaveCount(2);
+  await capture("read");await close(page);
+  await enter(ada("watchers",7));await condition("Недееспособный");
+  await expect(aura.locator('[data-status="active"]')).toHaveCount(1);
+  await expect(aura.locator('[data-status="blocked"]')).toHaveCount(1);
+  await expect(aura).toHaveAccessibleDescription(/Аура стража · Недееспособность/);
+  await capture("limited");
+  await enter(ada("glory",18));
+  await expect(aura).toContainText("30 фт");await expect(loc(".pal-aura").nth(1)).toContainText("10 фт");
+  await capture("different");
+  await enter(ada("devotion",10,{conditions:["unconscious"]}));
+  await expect(aura.locator('[data-status="blocked"]')).toHaveCount(3);
+  await expect(aura).toContainText("Нет сознания");await capture("stopped");
+  record("Ауры в бою. Преданность 6 → 7, Смотрители 7, Слава 18, Преданность 10.",{
+    handsBottom:hands.y+hands.height,navTop:nav.y,active:[1,2],mixed:[1,1],radii:[30,10],blocked:3,
+  });
+};
+suite["library-charisma"]=async ctx=>{
+  const {page,capture,record}=ctx;
+  const {modal}=scene(ctx);
+  await phone(page,ada("devotion",15),100);
+  await menu(page);await button(page,/Повысить уровень/).tap();
+  await button(modal,"Далее").tap();await button(modal,"ХАР").tap();await button(modal,"ХАР +1").tap();
+  await button(modal,"Далее").tap();await expect(modal).toContainText("Сейчас → После");
+  const row = text=>modal.locator(".growth-change").filter({hasText:text});
+  await expect(row("Лимит подготовки")).toContainText("10 → 12");
+  await expect(row("Сл заклинаний")).toContainText("16 → 17");
+  await expect(row("Атака заклинанием").locator('[data-fact="attack"] b')).toHaveText(["+8","+9"]);
+  await expect(row("Аура защиты")).toContainText("+3 → +4");
+  await row("Аура защиты").scrollIntoViewIfNeeded();await capture("magic");
+  await expect(row("Божественное чувство")).toContainText("4/4 → 5/5");
+  await expect(row("Очищающее касание")).toContainText("3/3 → 4/4");
+  await row("Очищающее касание").scrollIntoViewIfNeeded();await capture("stock");
+  await close(page);expect((await current(page)).classes[0].level).toBe(15);
+  record("Паладин 15 → 16. Выбрано +2 к ХАР. Предпросмотр отменён.",{
+    casting:[16,17],attack:[8,9],preparation:[10,12],aura:[3,4],sense:[4,5],touch:[3,4],
+  });
+};
 await run(suite);

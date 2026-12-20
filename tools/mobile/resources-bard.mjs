@@ -1,4 +1,4 @@
-import { scenario, expect, career, finish } from "./resources-mobile.mjs";
+import { scenario, expect, career, finish, expectDamagePrompt } from "./resources-mobile.mjs";
 import { bard } from "./profiles.mjs";
 
 const B="bardic-inspiration",C="college-of-creation-performance-of-creation";
@@ -125,7 +125,7 @@ try{
       }
       await shot("selection",d);
       await waitForTap(btn(/^Попал/,d));
-      await expect(d).toContainText("1к8 + "+(face+2));
+      await expectDamagePrompt(d,[["piercing","1к8 + 2"],["piercing",String(face)]],face+3,face+10);
       const hit=await saved();
       expect(hit.pendingAttack.damage.extra.at(-1)).toMatchObject({label:"Оборонительное цветение",expr:{flat:face}});
       await submit(11);
@@ -167,7 +167,7 @@ try{
     await tap(/^Психические клинки/,d);
     await shot("selected",d);
     await waitForTap(btn(/^Попал/,d));
-    await expect(d).toContainText("1к8 + 3к6 + 2");
+    await expectDamagePrompt(d,[["piercing","1к8 + 2"],["psychic","3к6"]],6,28);
     const hit=await saved();
     expect(hit.pendingAttack.damage.extra).toHaveLength(1);
     expect(hit.pendingAttack.damage.extra[0]).toMatchObject({type:"psychic",expr:{dice:[{n:3,d:6}]}});

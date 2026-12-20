@@ -12,7 +12,7 @@ import { derive, type Sheet } from "../rules/derive";
 import { formatMod, rollDie } from "../rules/dice";
 import type { AttuneChoice } from "../rules/attune";
 import {
-  needsSleep, newGameDay, planRest, restingBody, projectRest, recoveries, restProblem, reviewDraft,
+  hitDieRoll, keepsBody, needsSleep, newGameDay, planRest, restingBody, projectRest, recoveries, restProblem, reviewDraft,
   slotsCost, spendHitDie, type RestPlan,
 } from "../rules/rest";
 import { getPreparation } from "../rules/spellPreparation";
@@ -21,7 +21,7 @@ import { useStore } from "../state/store";
 import { useTable } from "../table/bridge";
 import { Balance } from "./Cost";
 import { RestAttune } from "./Attune";
-import { MechanicCard, ApplyButton, EffectsPreview } from "./library/Mechanics";
+import { MechanicCard, ApplyButton, EffectsPreview, Die, Facts, MechanicPrice } from "./library/Mechanics";
 import { ChooseSlots, LongDice, RestChanges, ShortDice } from "./RestChoices";
 import { RestPreparation } from "./tabs/SpellBook";
 import "./Rest.css";
@@ -54,7 +54,10 @@ function spendDie(x: Character, die: number, song?: number) {
   const faces = [{ d: die, v: face }, ...(song ? [{ d: song, v: extra }] : [])];
   const parts = [{ label: "к" + die, value: face }, { label: "ТЕЛ", value: sheet.mods.con }, ...(song ? [{ label: "Песнь отдыха", value: extra }] : [])];
   const formula = "к" + die + " " + formatMod(sheet.mods.con) + (song ? " + к" + song : "");
-  return { label, dice, total: healed, faces, parts, effectKind:"heal" as const, formula, note: `Восстановлено хитов · ${healed}` };
+  const roll = hitDieRoll(face, sheet.mods.con, extra);
+  const note = [roll.raw < 0 && "Кость Хитов даёт 0", roll.raw < 0 && extra && "Песнь отдыха +" + extra,
+    roll.healing > healed && "Достигнут максимум хитов", "Восстановлено хитов · " + healed].filter(Boolean).join(" · ");
+  return { label, dice, total:roll.total, faces, parts, effectKind:"heal" as const, formula, note };
 }
 
 function RestContent({ c, sheet, kind, attune, onClose, prepare }: Props) {
@@ -81,7 +84,7 @@ function RestContent({ c, sheet, kind, attune, onClose, prepare }: Props) {
   const blocked = onTable ? "Отдых подтверждает мастер. Стол передаст новые остатки, локальный возврат отключён."
     : restProblem(c, sheet, d) ?? equipmentIssue ?? (unknown && d.unknownEnds === undefined && !d.sleep ? "Сверьте неизвестный срок эффекта с мастером" : null);
   const after = derive(next);
-  const bodyAfter = restingBody(c,sheet,d.kind,d.minutes);
+  const bodyAfter = restingBody(c,sheet,d.kind,d.minutes,d.sleep);
   const available = recoveries(c, sheet);
   const monk = sheet.resources.some(r => r.id === "ki");
   const sleep = needsSleep(sheet);
@@ -142,15 +145,23 @@ function RestContent({ c, sheet, kind, attune, onClose, prepare }: Props) {
     footer={<button className="primary" onClick={onClose}>Готово</button>}>
     <h3>Восстановлено</h3>
     <RestChanges c={result.before} sheet={derive(result.before)} next={c} after={sheet} long={long} final />
-    {!long && <p>Хиты {result.before.hp.current} → {c.hp.current}/{sheet.hpMax.value}</p>}
+    {!long && <div className="rest-hp">
+      {c.vitals?.form && result.before.vitals?.form && <div className="rest-between">
+        <Facts items={[c.vitals.form.name,{kind:"duration",text:effectTime(c.vitals.form.remaining)}]}/>
+        <Balance left={result.before.vitals.form.current} max={c.vitals.form.max} delta={c.vitals.form.current-result.before.vitals.form.current}/>
+      </div>}
+      <div className="rest-between"><span>{c.vitals?.form ? c.name : "Хиты"}</span>
+        <Balance left={result.before.hp.current} max={sheet.hpMax.value} delta={c.vitals?.form ? undefined : c.hp.current-result.before.hp.current}/>
+      </div>
+    </div>}
     {result.rolls.map((line,i) => <div className="rest-roll" key={i}>
-      <EffectsPreview mode="result" parts={[{kind:"heal", formula:line.formula,total:line.total,note:line.dice}]}/>
+      <EffectsPreview mode="result" parts={[{kind:"heal", label:"Бросок", formula:line.formula,total:line.total,note:line.dice+" · "+line.note}]}/>
     </div>)}
     {d.attune && !long && <p>{d.attune.mode === "attune" ? "Предмет настроен" : "Настройка прекращена"}</p>}
     {long && c.profiles?.divine?.omen && <p>Космическое знамение · {c.profiles.divine.omen} · {c.profiles.divine.omen % 2 ? "Горе" : "Благо"}</p>}
     {blessing && <p>Благословение кузницы · {blessing.name} · {blessing.bonus}</p>}
     {long && d.prepare && <p>Подготовлено {prep.count}/{prep.limit} · {prep.minutes} мин</p>}
-    {long && sheet.hitDice.map(h => <p key={h.die}>Кости Хитов к{h.die} · <Balance left={h.total-h.used} max={h.total}/></p>)}
+    {long && sheet.hitDice.map(h => <p key={h.die}>Кости Хитов <Die die={h.die}/> · <Balance left={h.total-h.used} max={h.total}/></p>)}
     {result.ended.length > 0 && <><h3>Завершилось</h3><p>{result.ended.join(" · ")}</p></>}
     {!long && !!c.hp.current && (c.vitals?.form ? c.vitals.form.current < c.vitals.form.max : c.hp.current < sheet.hpMax.value) &&
       sheet.hitDice.filter(h => h.used < h.total).map(h => <ApplyButton intent="secondary" key={h.die} className="rest-die" onClick={() => another(h.die)}>
@@ -166,7 +177,14 @@ function RestContent({ c, sheet, kind, attune, onClose, prepare }: Props) {
       warn("");
     }
   };
-  const edit = (fields: Partial<RestPlan>) => set({ ...d, ...fields });
+  const edit = (fields: Partial<RestPlan>) => {
+    const draft = { ...d, ...fields };
+    if (keepsBody(c,d.kind,d.minutes,d.sleep) !== keepsBody(c,draft.kind,draft.minutes,draft.sleep)) {
+      // A die belongs to the body that will spend it, even if both pools use the same size.
+      delete draft.firstDie;
+    }
+    set(draft);
+  };
   const elapsedValid = /^\d+$/.test(elapsed) && Number.isSafeInteger(+elapsed * 60) && (+elapsed > 0 || newDay);
   const form = c.vitals?.form;
   const expires = elapsedValid && form && +elapsed * 60 >= form.remaining;
@@ -229,7 +247,7 @@ function RestContent({ c, sheet, kind, attune, onClose, prepare }: Props) {
     </div>}
     <RestChanges c={c} sheet={sheet} next={next} after={after} long={long}/>
     {!long && <>
-      <ShortDice c={c} sheet={bodyAfter} d={d} set={set} />
+      <ShortDice c={next} sheet={after} d={d} set={set} />
       <RestAttune c={c} sheet={sheet} choice={d.attune ?? null} onChange={attune => edit({ attune })} />
     </>}
     <details className="rest-clock">
@@ -246,7 +264,7 @@ function RestContent({ c, sheet, kind, attune, onClose, prepare }: Props) {
       <p>{interrupted ? "После срыва отдых нужно начать заново. " : ""}Учитывается только прошедшее время. Запасы и хиты не вернутся.</p>
       <label className="rest-between">Прошло минут<input inputMode="numeric" value={elapsed} onChange={e => setElapsed(e.target.value)} /></label>
       {expires && (payable ? <label className="rest-check"><input type="checkbox" checked={extend} onChange={e => renew(e.target.checked)} />
-        Продлить облик «{form.name}» · использований {extensions}
+        Продлить облик «{form.name}» <MechanicPrice value={{kind:"resource",id:wild,n:extensions,c,sheet}}/>
       </label> : <p>«{form.name}» закончится. Для продления не хватает применений.</p>)}
       <label className="rest-check"><input type="checkbox" checked={newDay} onChange={e => changeDay(e.target.checked)} />Мастер подтвердил новый игровой день</label>
     </MechanicCard>}

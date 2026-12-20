@@ -108,8 +108,8 @@
 .main-danger-sense:has(:disabled) small { color: var(--mobile-secondary); }
 .main-abilities + .main-roll-note { margin-top: 6px; }
 .main-tab h2 { hyphens: auto; }
-.main-sense b {
-  flex: none;
+.main-sense .mechanic-facts {
+  min-width:0;
   color: var(--accent);
   font-size: 1.0625rem;
   font-weight: 650;

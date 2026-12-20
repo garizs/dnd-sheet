@@ -1,4 +1,8 @@
 import { paymentName, type SpellPayment } from "./spellPlan";
+import { slotChoices } from "@garizs/dnd-core/conditions";
+import type { Character } from "./character";
+import type { Sheet } from "./derive";
+import type { ResourceSlot } from "./resources";
 
 export type PriceSlot = SpellPayment | {
   source: "spell" | "pact";
@@ -35,3 +39,20 @@ export function slotGroup(id: string) {
 }
 
 export const slotArt = (id: string) => id === "pact" ? "resource:pact-magic" : "resource:spell-slot";
+
+/** Includes exhausted ordinary and pact banks. Spent temporary slots cease to exist. */
+export function resourceSlotPools(c: Character, sheet: Sheet, minimum = 1): Array<ResourceSlot & {max:number}> {
+  const pools: Array<ResourceSlot & {max:number}> = [];
+  for (const slot of slotChoices(c, sheet, minimum)) {
+    if (slot.source === "pact") {
+      if (sheet.pact) pools.push({...slot, max:sheet.pact.count});
+      continue;
+    }
+    const i = slot.level - 1;
+    const extra = c.resourceEffects?.createdSlots?.[i] ?? 0;
+    const max = (sheet.slots[i] ?? 0) - extra;
+    if (max > 0) pools.push({...slot, max, left:Math.max(0,slot.left - extra)});
+    if (extra) pools.push({...slot, max:extra, left:Math.min(extra,slot.left), created:true});
+  }
+  return pools;
+}

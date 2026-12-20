@@ -3,6 +3,8 @@ import { abilityList, actFacts } from "../rules/abilityList";
 import type { ActCard } from "../rules/acts";
 import { blankCharacter } from "../rules/character";
 import { derive } from "../rules/derive";
+import { editManualPool, manualPools } from "../rules/abilitySlots";
+import { slotKey } from "../rules/resourcesSlot";
 import { abilityEffects, abilityPrice, alternativePrice } from "./abilityModel";
 
 function actor(classId:string,subclassId:string,level=5) {
@@ -61,5 +63,33 @@ describe("shared ability presentation",()=>{
     c.resourceEffects={whispers:true};
     expect(abilityPrice(whisper,c,sheet)).toMatchObject({kind:"resource",id:"soulknife-psionic-dice",n:1});
     expect(abilityEffects(get("sneak-attack#0"),sheet)).toMatchObject([{kind:"damage",formula:"3к6",additive:true}]);
+  });
+
+  it("allows one temporary-slot correction only for a charge spent in the open editor",()=>{
+    const {c}=actor("wizard","scribes",6);
+    c.classes.push({classId:"sorcerer",subclassId:"draconic",level:3,hpRolls:[]},
+      {classId:"warlock",subclassId:"fiend",level:2,hpRolls:[]});
+    c.resourceEffects={createdSlots:[1,0,0,0,0,0,0,0,0]};
+    c.slotsUsed[0]=4;
+    const sheet=derive(c);
+    const pools=manualPools(c,sheet,{});
+    const pool=(key:string)=>pools.find(p=>slotKey(p)===key)!;
+    expect(pool("slot:1")).toMatchObject({max:4,left:0});
+    expect(pool("pact")).toMatchObject({max:2,left:2});
+    expect(editManualPool(c,sheet,pool("slot:1"),-1,{})).toBe(false);
+    const temporary=pool("created:1");
+    expect(editManualPool(c,sheet,temporary,0,{})).toBe(true);
+    expect(editManualPool(c,sheet,temporary,0,{})).toBe(false);
+    expect(c.slotsUsed[0]).toBe(4);
+    expect(c.pactUsed).toBe(0);
+    const after=derive(c);
+    expect(manualPools(c,after,{}).some(s=>s.created)).toBe(false);
+    const undo=manualPools(c,after,{1:1}).find(s=>s.created)!;
+    expect(editManualPool(c,after,undo,1,{})).toBe(false);
+    expect(editManualPool(c,after,undo,1,{1:1})).toBe(true);
+    expect(editManualPool(c,after,undo,1,{1:1})).toBe(false);
+    expect(c.resourceEffects.createdSlots?.[0]).toBe(1);
+    expect(c.pactUsed).toBe(0);
+    expect(c.slotsUsed[0]).toBe(4);
   });
 });

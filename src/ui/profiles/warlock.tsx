@@ -238,7 +238,7 @@ export function WarlockActivation(props: ProfileActionProps) {
         <ApplyButton intent="secondary" aria-pressed={fear} onClick={()=>setFear(true)}>Испуг</ApplyButton>
         <ApplyButton intent="secondary" aria-pressed={!fear} onClick={()=>setFear(false)}>Очарование</ApplyButton>
       </div>
-      <small>До конца вашего следующего хода · <SaveDC ability="МДР" dc={dc}/></small>
+      <small>До конца вашего следующего хода · <SaveDC ability="МДР" dc={dc} brief/></small>
     </>}
     {key===TENTACLE && <>
       {current && <div className="power-part">

@@ -4,7 +4,7 @@ import { derive } from "./derive";
 import { isStable, recordHit, deathRoll, setExhaustion, damagePreview, incomingDamage, positiveAmount } from "./combat";
 import { blockedTurn, dead, healCharacter, activeEffects, advanceTime, endMageArmor, endSpellEffect,
   getSpellEffect, isVitalState, markSpellEffect, setManualCondition, startOwnTurnEffects } from "./vitals";
-import { ARCANE, newGameDay, planRest, projectRest, restProblem, reviewDraft, slotsCost, spendHitDie } from "./rest";
+import { ARCANE, hitDieRoll, newGameDay, planRest, projectRest, restProblem, reviewDraft, slotsCost, spendHitDie } from "./rest";
 
 function klass(classId: string, level = 5, subclassId: string | null = null) {
   return { classId, level, subclassId, hpRolls: [] };
@@ -173,6 +173,23 @@ describe("Выбор до подтверждения", () => {
     expect(next.hitDiceUsed[8]).toBe(1);
     expect(c.hp.current).toBe(27);
     expect(c.hitDiceUsed).toEqual({});
+  });
+
+  it("rest-11 · модификатор броска не зависит от предела хитов, Песнь идёт после минимума",()=>{
+    const c=leo(), sheet=derive(c);
+    c.hp.current=37;
+    expect(hitDieRoll(4,sheet.mods.con)).toEqual({raw:6,total:6,healing:6});
+    expect(spendHitDie(c,sheet,8,4)).toBe(1);
+    c.base.con=5;
+    c.hp.current=4;
+    const weakened=derive(c);
+    expect(weakened.mods.con).toBe(-2);
+    expect(hitDieRoll(1,-2,4)).toEqual({raw:-1,total:3,healing:4});
+    expect(spendHitDie(c,weakened,8,1)).toBe(0);
+    expect(c.hp.current).toBe(4);
+    expect(spendHitDie(c,weakened,8,1,4)).toBe(4);
+    expect(c.hp.current).toBe(8);
+    expect(c.hitDiceUsed[8]).toBe(3);
   });
 
   it("rest-13,14 · еда, потолок хитов и 24 часа", () => {

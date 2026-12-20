@@ -1,4 +1,4 @@
-import { scenario, career, expect, finish } from "./resources-mobile.mjs";
+import { scenario, career, expect, finish, expectDamagePrompt } from "./resources-mobile.mjs";
 import { warlock } from "./profiles.mjs";
 
 const CURSE="hexblade-hexblades-curse",PRESENCE="archfey-fey-presence",TENTACLE="fathomless-tentacle-of-the-deeps";
@@ -160,8 +160,9 @@ try{
     await blast(ctx);await submit(11);
     await expect(btn(/^Гнев гения/,d)).toHaveCount(0);await tap(/^Промах/,d);await submit(11);await tap(/^Промах/,d);
     await next();await claimVessel(ctx);await blast(ctx);await submit(11);
+    await expect(btn(/^Гнев гения/,d).locator('[data-effect="damage"][data-damage-type="fire"][data-formula="3"]')).toBeVisible();
     await tap(/^Гнев гения/,d);await shot("selected",d);await tap(/^Попал/,d);
-    await expect(d).toContainText("1к10 + 7");
+    await expectDamagePrompt(d,[["force","1к10 + 4"],["fire","3"]],8,17);
     await shot("first",d);await submit(12);await tap(/^Следующий луч/,d);
     await submit(12);await expect(btn(/^Гнев гения/,d)).toHaveCount(0);
     await tap(/^Попал/,d);await expect(d).toContainText("1к10 + 4");
@@ -191,7 +192,8 @@ try{
     await shot("crit",d);
     await tap(/^Попал|^Крит/,d);
     const expression=hex?"2к10 + 2к6 + 7":"2к10 + 7";
-    await expect(d).toContainText(expression);await shot("first",d);
+    const parts=[["force","2к10 + 4"],...(hex?[["necrotic","2к6"]]:[]),["force","3"]];
+    await expectDamagePrompt(d,parts,hex?11:9,hex?39:27);await shot("first",d);
     await submit(15);
     await expect(d.getByRole("status").first()).toContainText("15");await shot("entered",d);
     await tap(/^Следующий луч/,d);await submit(19);await tap(/^Попал/,d);
@@ -200,7 +202,7 @@ try{
     const c=await reopen();expect(used(c,CURSE)).toBe(1);
     expect(c.concentration).toBe("hex");expect(c.pactUsed).toBe(1);
     expect(used(await rest(),CURSE)).toBe(0);
-    return {paid:capture(c),concentration:c.concentration,hex,expression,manual:15};
+    return {paid:capture(c),concentration:c.concentration,hex,expression,parts,manual:15};
   });
 
   await scenario("warlock-15",hero("celestial"),async({page,tab,tap,btn,dialog:d,shot,reopen,rest})=>{

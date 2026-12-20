@@ -14,7 +14,9 @@ export interface RollPart {
 
 export interface PhysicalPrompt {
   label: string;
+  art?: string;
   formula: string;
+  effects?: readonly import("../ui/library/model").EffectPart[];
   face: boolean;
   min: number;
   max: number;

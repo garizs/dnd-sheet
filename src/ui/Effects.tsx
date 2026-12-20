@@ -92,7 +92,11 @@ export function ConditionsDialog({ c, sheet, onClose }: Props & { onClose: () =>
       })}
     </div>;
   };
-  return <MechanicCard kind="effect" mode="edit" open title="Состояния" onClose={onClose} subtitle={`Скорость ${sheet.speed.value} фт · Хиты ${Math.min(c.hp.current, sheet.hpMax.value)}/${sheet.hpMax.value}`}>
+  const form = c.vitals?.form;
+  const max = form?.max ?? sheet.hpMax.value;
+  return <MechanicCard kind="effect" mode="edit" open title="Состояния" onClose={onClose}
+    detail={[form?.name,{kind:"speed",text:"Скорость "+sheet.speed.value+" фт"},"Хиты",
+      {kind:"price",price:{kind:"stock",left:form?.current ?? c.hp.current,max}}]}>
     {table?.project && <p role="status">Состояния отмечает мастер. Положение лёжа меняется на панели хода.</p>}
     {group(true)}
     <div className="game-group effect-fatigue">

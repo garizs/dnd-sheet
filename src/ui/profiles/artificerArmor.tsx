@@ -27,12 +27,12 @@ export function Guardian({c,sheet,power,onClose}:Props&{power:Power;onClose:()=>
     !distance||+distance<0||+distance>30||!confirm?"Нужна видимая цель в пределах 30 фт.":!result?"Укажите исход спасброска.":
     result==="failed"&&(!move||+move<0||+move>limit)?"Проверьте расстояние перемещения.":null);
   return <MechanicCard kind="ability" mode={blocked ? "blocked" : "apply"} open title={name(power)} art={icon(power)} onClose={onClose}
-    price={payment(power)} reason={blocked} detail={[{kind:"price",price:meter(c,sheet,power)},"Долгий отдых"]}
+    price={{kind:"all",prices:[payment(power),{kind:"resource",id:power,c,sheet}]}} reason={blocked} detail={[{kind:"price",price:meter(c,sheet,power)},"Долгий отдых"]}
     effects={power===field?[{kind:"temp",formula:String(artLevel(c))}]:undefined}
-    footer={<ApplyButton intent="primary" disabled={!!blocked} onClick={()=>{
+    footer={<ApplyButton intent="primary" aria-label={power===field?"Получить хиты · бонусное действие":"Потратить реакцию"} disabled={!!blocked} onClick={()=>{
       const after=result==="failed"?+distance-Number(move):undefined;
       update(c.id,x=>{activateGuardian(x,sheet,power,after);},name(power));onClose();
-    }}>{power===field?"Получить хиты · бонусное действие":"Потратить реакцию"}</ApplyButton>}>
+    }}>{power===field?"Получить хиты":"Потратить реакцию"}</ApplyButton>}>
     <div className="aa-form">
       {power===field?<><p>Хиты исчезнут при снятии особого доспеха.</p>
         {!!c.hp.temp&&<label><input type="checkbox" checked={confirm} onChange={e=>check(e.target.checked)}/>
@@ -74,9 +74,9 @@ export function ArmorActions({c,sheet,shoot}:Props&{shoot:Shoot}) {
   const powers:Power[]=c.turn?.outsideTurn?(artLevel(c)>=15?[pull]:[]):[field];
   return <>
     {!freeHand(c)&&<p>Для Громовой перчатки освободите руку.</p>}
-    {powers.map(key=><MechanicRow kind="ability" key={key} title={name(key)} art={icon(key)} price={meter(c,sheet,key)}
+    {powers.map(key=><MechanicRow kind="ability" key={key} title={name(key)} art={icon(key)} price={{kind:"resource",id:key,c,sheet}}
       effects={key===field?[{kind:"temp",formula:String(artLevel(c))}]:undefined}
-      detail={[{kind:"price",price:payment(key)}, key===pull&&{kind:"range",text:"Существо в 30 фт"}]}
+      detail={[{kind:"price",price:payment(key)}, {kind:"price",price:meter(c,sheet,key)}, key===pull&&{kind:"range",text:"Существо в 30 фт"}]}
       reason={guardianReason(c,sheet,key)} onTap={()=>open(key)} onInfo={()=>open(key)}/>)}
     {panel&&<Guardian c={c} sheet={sheet} power={panel} onClose={()=>open(undefined)}/>}
     {!!c.turn?.once?.["armorer-grasp"]&&c.turn?.reaction==="Притяжение Стража"&&sheet.attacks.filter(a=>a.melee).map(a=><MechanicRow kind="weapon" key={a.uid} effects={weaponEffects(a)} price={{kind:"attack",bonus:a.toHit.value}}

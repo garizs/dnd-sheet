@@ -63,15 +63,16 @@ function AfterRoll({c,sheet,kind,applied,total,dc,purpose,onBonus}:AfterRollProp
   const effect=purpose==="concentration"&&dc&&total<dc&&infused(c).find(i=>i.id===sharpener&&!chargeReason(c,i,true));
   const used=applied?.includes(title);
   return <>
-    {effect&&dc&&<MechanicRow kind="ability" art={"feature:"+sharpener} title="Сохранить · Усилитель разума" price={unit(effect.charges??0,4)}
-      detail={[{kind:"price",price:reactionCost}, {kind:"price",price:{kind:"quantity",text:"1 заряд доспеха"}}]} onTap={()=>{
+    {effect&&dc&&<MechanicRow kind="ability" art={"feature:"+sharpener} title="Сохранить · Усилитель разума" price={{kind:"resource",id:sharpener,c,sheet}}
+      detail={[{kind:"price",price:reactionCost},"Заряды",{kind:"price",price:unit(effect.charges??0,4)}]} onTap={()=>{
         let ok=false;
         update(c.id,x=>{ok=spendCharge(x,effect,true,"Усилитель разума");},"Усилитель разума");
         if(ok) onBonus(dc-total,"Усилитель разума");
       }}/>}
     {artLevel(c)>=7&&!used&&<MechanicRow kind="ability" art={"feature:"+flashKey} title={title}
       label={title+" "+formatMod(sheet.mods.int)} effects={[{formula:formatMod(sheet.mods.int)}]}
-      detail={[{kind:"price",price:reactionCost},"До определения исхода"]} price={unit(n-(c.used[flash]??0),n)}
+      detail={[{kind:"price",price:reactionCost},"До определения исхода",{kind:"price",price:unit(n-(c.used[flash]??0),n)}]}
+      price={{kind:"resource",id:flash,c,sheet}}
       reason={reaction} onTap={reaction?undefined:()=>{
         let ok=false;
         update(c.id,x=>{ok=applyFlash(x,sheet,c.name);},title);
@@ -264,9 +265,9 @@ function TinkerDialog({c,sheet,card,onClose}:ProfileActionProps) {
   const drop=list.length>=max&&!list.some(i=>i.uid===uid)&&c.inventory.find(i=>i.uid===list[0].uid);
   return <MechanicCard kind="ability" mode={reason?"blocked":"apply"} reason={reason} price={action}
     open title={card.name} subtitle={<>На предметах <Balance left={list.length} max={max}/></>} art={"feature:"+crafts} onClose={onClose}
-    footer={<ApplyButton intent="primary" disabled={!!reason} onClick={()=>{
+    footer={<ApplyButton intent="primary" aria-label="Наделить свойством · действие" disabled={!!reason} onClick={()=>{
       update(c.id,x=>{tinker(x,sheet,uid,mode,text,tiny);},card.name);onClose();
-    }}>Наделить свойством · действие</ApplyButton>}>
+    }}>Наделить свойством</ApplyButton>}>
     <div className="aa-form">
       <label>Крошечный предмет<select value={uid} onChange={e=>select(e.target.value)}>
         <option value="">Выберите предмет</option>
@@ -341,11 +342,12 @@ function Action(props:ProfileActionProps) {
     {card.key===flashKey&&<div className="aa-form">
       <label>Видимый союзник в пределах 30 фт<input value={target} maxLength={80} onChange={e=>input(e.target.value)}/></label>
       <MechanicSummary effects={[{formula:formatMod(sheet.mods.int),note:"К проверке или спасброску до определения исхода"}]}
-        price={reactionCost} detail={{kind:"price",price:unit(Math.max(1,sheet.mods.int)-(c.used[flash]??0),Math.max(1,sheet.mods.int))}}
+        price={{kind:"all",prices:[reactionCost,{kind:"resource",id:flash,c,sheet}]}}
+        detail={{kind:"price",price:unit(Math.max(1,sheet.mods.int)-(c.used[flash]??0),Math.max(1,sheet.mods.int))}}
         reason={whyFlash(c,sheet)}/>
-      <ApplyButton intent="primary" disabled={!target.trim()||!!whyFlash(c,sheet)} onClick={()=>{
+      <ApplyButton intent="primary" aria-label="Применить · реакция" disabled={!target.trim()||!!whyFlash(c,sheet)} onClick={()=>{
         update(c.id,x=>{applyFlash(x,sheet,target);},title+" · "+target);onClose();
-      }}>Применить · реакция</ApplyButton>
+      }}>Применить</ApplyButton>
     </div>}
     {card.key==="artificer-soul-of-artifice"&&<p>Выбор инфузии открывается при падении до 0 хитов без мгновенной смерти.</p>}
   </MechanicCard>;

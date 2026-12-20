@@ -28,6 +28,9 @@ export async function barbarianChecks(run) {
     await tap(battle);
     const paid=await snap("active");
     expect(paid.used.rage).toBe(1); expect(paid.turn.bonus).toBeTruthy();
+    for(const damage of ["bludgeoning","piercing","slashing"]) {
+      await expect(loc('[data-kind="effect"] [data-damage-type="'+damage+'"]')).toHaveCount(1);
+    }
     await expect(loc(axe)).toContainText(/1к12\s*\+\s*6/);
     await expect(loc(battle)).toHaveCount(0);
     await face(.51);
@@ -151,13 +154,15 @@ export async function barbarianChecks(run) {
     await tap(battle); await expect(loc("dialog[open]")).toContainText("Тяжёлый доспех");
     await snap("warning");await tap("dialog[open] .sheet-footer .primary");await snap("armored");
     await expect(loc(axe)).toContainText(/1к12\s*\+\s*4/);
-    await expect(loc(".personal-combat")).toContainText("2 из 2");await expect(loc("#combat-stats")).toContainText("30 фт");
+    await expect(loc(".personal-combat")).toContainText("2 из 2");
+    const speed=loc('#combat-stats button[data-score="passive"]').filter({hasText:"Скорость, фт"});
+    await expect(speed.locator("b")).toHaveText("30");
     await expect(loc(axe)).toContainText("+8");await typeDamage(ui,{"рубящий":9},9);
     expect((await snap("no-resistance")).hp.current).toBe(46);
     await tap(btn("Лист"));await expect(loc(".main-stat").filter({hasText:"Скорость"})).toContainText("30");await snap("heavy-sheet");await tap(btn("Вещи"));await tap('[data-gear-uid="chain-mail"] input[type=checkbox]');
     await reload();await snap("light");
     await expect(loc(axe)).toContainText(/1к12\s*\+\s*6/);
-    await expect(loc("#combat-stats")).toContainText("40 фт");
+    await expect(speed.locator("b")).toHaveText("40");
     await typeDamage(ui,{"рубящий":9},4);expect((await snap("resistance")).hp.current).toBe(42);
     await tap(btn("Лист"));await expect(loc(".main-stat").filter({hasText:"Скорость"})).toContainText("40");await snap("light-sheet");
   });
@@ -202,8 +207,12 @@ export async function barbarianChecks(run) {
     await tap(btn(stop));await expect(loc(".vital-ac")).toContainText("15");await snap("expired");
   });
   await report(run,13,rune("path-of-the-beast",5,{inventory:[gear("handaxe")]}),async({tap,snap,reload,loc,btn})=>{
-    await tap(battle);await tap(btn("Когти"));await snap("choice");await tap("dialog[open] .sheet-footer .primary");
+    await tap(battle);await tap(btn("Когти"));
+    const picture='[data-art="beastact:claws"] img';
+    const image=await loc('[data-mechanic="choice-tile"] [aria-pressed="true"] '+picture).getAttribute("src");
+    await snap("choice");await tap("dialog[open] .sheet-footer .primary");
     const claw='[data-attack="rage:claws"] .game-row-main';
+    await expect(loc(claw+" "+picture)).toHaveAttribute("src",image);
     for(let i=0;i<3;i++){
       await tap(claw);const roll=await snap("strike-"+(i+1));
       expect(roll.turn.attacks).toBe(i===2?2:1);expect(roll.pendingAttack.payment.from).toBe(i===1?"claws":"action");
@@ -212,10 +221,21 @@ export async function barbarianChecks(run) {
     await tap(claw);const end=await snap("refused");expect(end.history).toHaveLength(3);expect(end.pendingAttack).toBeUndefined();
     await expect(loc('[data-attack="rage:bite"]')).toHaveCount(0);
   });
-  await report(run,14,rune("storm-herald",3),async({tap,snap,reload,btn,face,page,close})=>{
-    await tap(battle);await tap(btn("Море"));await tap("dialog[open] .sheet-footer .primary");
+  await report(run,14,rune("storm-herald",3),async({tap,snap,reload,btn,face,page,close,loc})=>{
+    await tap(battle);await tap(btn("Море"));
+    const art='[data-art="feature:storm-herald-storm-aura#1"] img';
+    const source=await loc('[data-mechanic="choice-tile"] [aria-pressed="true"] '+art).getAttribute("src");
+    await snap("choice");await tap("dialog[open] .sheet-footer .primary");
+    await tap(btn("Описание. Аура бури · Море"));
+    await expect(loc("dialog[open] "+art)).toHaveAttribute("src",source);
+    await expect(loc("dialog[open]")).toContainText("электричеством");
+    await expect(loc("dialog[open]")).toHaveAttribute("data-mode","read");
+    await expect(loc("dialog[open]")).toContainText("Без затраты действия");
+    await expect(loc('dialog[open] [data-fact="reason"]')).toHaveCount(0);
+    const read=await snap("rule");expect(read.history).toHaveLength(0);expect(read.warrior.tempest).toBe(true);await close();
     for(const i of [1,2]){
       await tap(btn(/Аура бури · Море/).first());await page.getByLabel("Цель",{exact:true}).fill("Скелет");
+      await expect(loc("dialog[open] "+art)).toHaveAttribute("src",source);
       await page.getByLabel(/Другое видимое/).check();await page.getByLabel(/Полное укрытие/).check();
       await expect(btn("Применить ауру")).toBeDisabled();await snap("blocked-"+i);
       await page.getByLabel(/Полное укрытие/).uncheck();await face(.72);await tap(btn("Применить ауру"));
@@ -251,7 +271,10 @@ export async function barbarianChecks(run) {
   for(const critical of [false,true]){
     const id="barbarian-16"+(critical?"-crit":"");
     await run(id,["barbarian-16"],rune("zealot"),async({tap,btn,snap,face,close,reload,loc})=>{
-      await tap(battle);await tap(btn("Излучение"));await tap("dialog[open] .sheet-footer .primary");
+      await tap(battle);await tap(btn("Излучение"));
+      await expect(loc('[data-mechanic="choice-tile"] button')).toHaveCount(2);
+      await expect(loc('[data-mechanic="choice-tile"] [aria-pressed="true"] [data-art="damage:radiant"] img')).toHaveCount(1);
+      await snap("choice");await tap("dialog[open] .sheet-footer .primary");
       await face(.32);await tap(axe);await tap(".roll .miss");await snap("miss");
       await face(critical?.97:.55);await tap(axe);await tap(".roll .hit");
       const d=(await snap("first")).history[0];expect(d.groups[1].type).toBe("radiant");
@@ -489,4 +512,23 @@ export async function barbarianChecks(run) {
     await rest(ui);await tap(wild);await tap(btn("Вернуть ячейку"));await expect(btn("Бросить к3 для ячейки")).toBeDisabled();
     expect((await snap("short")).used[bolt]).toBe(1);
   });
+  for(const pact of [true,false]){
+    await run("barbarian-12-"+(pact?"pact":"ordinary"),["barbarian-12"],rune("path-of-wild-magic",6,{
+      classes:[...rune("path-of-wild-magic",6).classes,{classId:"warlock",level:3,subclassId:"fiend",hpRolls:[]},
+        {classId:"sorcerer",level:3,subclassId:"draconic",hpRolls:[]}],
+      base:{...rune().base,cha:13},slotsUsed:[0,2,0,0,0,0,0,0,0],pactUsed:2,
+      resourceEffects:{createdSlots:[0,1,0,0,0,0,0,0,0]},
+    }),async({tap,btn,snap,reload,face,close})=>{
+      await tap(wild);await tap(btn("Вернуть ячейку"));await face(.44);await tap(btn("Бросить к3 для ячейки"));await close();
+      await reload();const before=await snap("choice");
+      expect(before.warrior.restoreLimit).toBe(2);expect(before.used[bolt]).toBe(1);
+      await expect(btn(/^Восстановить · /)).toHaveCount(2);
+      await expect(btn("Восстановить · Создана II")).toHaveCount(0);
+      await tap(btn(pact?"Восстановить · Договор II":"Восстановить · Обычная II"));await reload();
+      await tap(btn("Магия"));const after=await snap("restored");
+      expect(after.createdSlots[1]).toBe(1);expect(after.warrior.restoreLimit).toBeUndefined();
+      expect(after.slotsUsed[1]).toBe(pact?2:1);expect(after.pactUsed).toBe(pact?1:2);
+      expect(after.used[bolt]).toBe(1);expect(after.history).toEqual(before.history);
+    });
+  }
 }

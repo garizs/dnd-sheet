@@ -158,13 +158,15 @@ function riders(ctx:HitContext):AttackRider[] {
     const existing=c.concentration?effect?.featureName??catalogFor(c).spells[c.concentration]?.name??"Концентрация":"";
     const n=sheet.prof.value-(c.used[preferred]??0);
     const sub=own?target??"Выберите цель":"Отметить до минуты · дополнительный урон в свой ход";
-    const addFoe=make(preferred,tce,sub,x=>{
+    const addFoe=make(preferred,tce,"",x=>{
       if(x.concentration && x.concentration!==inputs.replaceConcentration) return "Подтвердите замену концентрации.";
       const issue=markFoe(x,sheet,inputs.foe??target??"");
       if(issue) return issue;
     },n<1?"Нет применений до долгого отдыха.":undefined);
     const more=own&&!active(c,preferred)?hitEffects(dice(1,foeDie(c)),a.damageType):undefined;
-    Object.assign(addFoe,more,{price:{kind:"stock",left:n,max:sheet.prof.value}});
+    Object.assign(addFoe,more);
+    addFoe.price={kind:"resource",id:preferred,c,sheet};
+    addFoe.detail=[sub,{kind:"price",price:{kind:"stock",left:n,max:sheet.prof.value}}];
     addFoe.control=<RiderField>{()=><div className="aa-form">
       <label>Цель отметки<input defaultValue={inputs.foe??target??""} maxLength={90} onChange={e=>{inputs.foe=e.target.value;}}/></label>
       {existing&&<label><input type="checkbox" defaultChecked={inputs.replaceConcentration===c.concentration}

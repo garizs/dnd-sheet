@@ -135,7 +135,7 @@ export function rollCheck(
   if (portent) return known(portent.portent, false);
   if (state.physicalDice) {
     useStore.setState({ physicalPrompt: {
-      label, face: true, min: 1, max: 20, formula: ["к20", MODE_RU[mode], formatMod(bonus.value)].filter(Boolean).join(" "),
+      label, art:opts.art, face: true, min: 1, max: 20, formula: ["к20", MODE_RU[mode], formatMod(bonus.value)].filter(Boolean).join(" "),
       submit: face => { known(face, true); },
     } });
     return;
@@ -221,7 +221,9 @@ export function rollDamage(label: string, expr: DiceExpr, opts: RollOptions & {
   const current = useStore.getState();
   if (current.physicalDice && !opts.maxDice && rolledExpr.dice.length) {
     const formula = formatDice(rolledExpr);
-    useStore.setState({ physicalPrompt: { label, face:false, formula, min:minimum(rolledExpr), max:maximum(rolledExpr),
+    useStore.setState({ physicalPrompt: { label, art:opts.art, face:false, formula, min:minimum(rolledExpr), max:maximum(rolledExpr),
+      effects: mixed ? groups.map(g => ({formula:formatDice(g.expr),type:g.type,label:g.label,kind:"damage"})) :
+        [{formula,type:damageType,kind:effectKind}],
       submit: total => {
         if (useStore.getState().currentId !== current.currentId || opts.beforeRoll?.() === false) return;
         useStore.getState().pushRoll({ label, ...presentation(opts, total), total,

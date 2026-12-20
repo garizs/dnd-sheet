@@ -2,7 +2,7 @@ import type { ActCard } from "../rules/acts";
 import type { Character } from "../rules/character";
 import type { Sheet } from "../rules/derive";
 import { invocationMinimum } from "../rules/abilityUse";
-import { repeatPayments, type RepeatPayment } from "../rules/resources";
+import { availableResourceSlots, repeatPayments, type RepeatPayment } from "../rules/resources";
 import type { Price } from "./library/model";
 import { weaponEffects } from "./library/Mechanics";
 import { actEffects } from "../rules/abilityList";
@@ -27,6 +27,14 @@ export function alternativePrice(pay: RepeatPayment, c: Character, sheet: Sheet)
   return {kind:"resource",id:pay.id,n:pay.count,c,sheet};
 }
 
+/** The first manifestation is its own charge. The retry is explicitly
+ * manual and may use any actual slot, including pact or temporary slots. */
+export function manifestationSlots(card:ActCard,c:Character,sheet:Sheet) {
+  const k=card.cost;
+  if (card.id!=="scribes-manifest-mind#0" || !k || !("res" in k) || k.left>0) return;
+  return availableResourceSlots(c,sheet);
+}
+
 /** Cost only. The moment of use and the remaining balance are separate data.
  * No selection is made when the actor has more than one payment source. */
 export function abilityPrice(card: ActCard,c:Character,sheet:Sheet): Price | undefined {
@@ -40,6 +48,13 @@ export function abilityPrice(card: ActCard,c:Character,sheet:Sheet): Price | und
   if (k.unlimited) return {kind:"unlimited"};
   if (k.max === 0 || card.key === "arcane-recovery") return;
   if (!k.n) return {kind:"free"};
+  const manual=manifestationSlots(card,c,sheet);
+  if (manual) {
+    if (!manual.length) return {kind:"slot",level:1,minimum:true};
+    if (manual.length>1) return {kind:"choose",text:"Ячейка"};
+    const slot=manual[0];
+    return {kind:"slot",level:slot.level,source:slot.source==="pact"?"pact":"ordinary",created:slot.created,compact:false};
+  }
   if (!k.left || card.id==="soulknife-psionic-power#2") {
     const alternatives=repeatPayments(c,sheet,k.res,card);
     if (alternatives.length > 1) return {kind:"choose",text:"Выбрать"};

@@ -1,13 +1,12 @@
 import { applyRollBonus } from "../state/adjustRoll";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { IconArrowRight, IconInfoCircle } from "@tabler/icons-react";
+import { IconArrowRight } from "@tabler/icons-react";
 import { useCurrent, useStore, type PhysicalPrompt, type RollResult, type RollRider } from "../state/store";
 import { derive } from "../rules/derive";
-import { Art } from "./Art";
+import { ChoiceTile } from "./library/ChoiceTile";
 import { prefersReducedMotion } from "./Dice";
 import { RollOutcome } from "./library/Outcomes";
 import { ApplyButton, MechanicCard, MechanicRow } from "./library/Mechanics";
-import { usePress } from "./press";
 import { AfterRollAbilities } from "./AfterRollAbilities";
 import { SpellAfter } from "./tabs/SpellAfter";
 import { ProfileResponses } from "./profiles";
@@ -27,10 +26,11 @@ function PhysicalEntry({ request }: { request: PhysicalPrompt }) {
     cancel();
     request.submit(Number(input));
   }
-  return <MechanicCard kind="roll" mode="edit" open title="Физический бросок" subtitle={request.label} onClose={cancel}
+  return <MechanicCard kind="roll" mode="edit" open title="Физический бросок" art={request.art} effects={request.effects}
+      detail={request.face ? {kind:"die",die:20,text:request.formula} : undefined} subtitle={request.label} onClose={cancel}
       footer={<><button type="button" className="secondary" onClick={cancel}>Отмена</button>
         <ApplyButton onClick={apply}>Подтвердить</ApplyButton></>}>
-    <p>{request.formula}</p>
+    {!request.face && !request.effects?.length && <p>{request.formula}</p>}
     <label>{request.face ? "Оставленная грань к20" : "Итог с модификаторами"} · {request.min}–{request.max}
       <input ref={field} type="text" inputMode={request.min < 0 ? "text" : "numeric"} value={input}
         aria-invalid={error} onChange={event => {setInput(event.target.value);setError(false);}}
@@ -38,18 +38,6 @@ function PhysicalEntry({ request }: { request: PhysicalPrompt }) {
     </label>
     {error && <div role="alert" className="bad-box">Введите целое число от {request.min} до {request.max}.</div>}
   </MechanicCard>;
-}
-
-function Technique({ rider, picked, choose }: { rider:RollRider; picked:boolean; choose:()=>void }) {
-  const press = usePress(() => rider.disabled ? rider.onInfo?.() : choose(), () => rider.onInfo?.());
-  return <div className="roll-technique">
-    <button type="button" aria-pressed={picked} className={"rider" + (picked ? " on" : "")} {...press}
-      aria-disabled={rider.disabled} title={rider.reason}>
-      {rider.art && <Art art={rider.art} size={36} />}{rider.label}
-    </button>
-    {rider.onInfo && <button type="button" className="ghost technique-help" aria-label={"Описание. " + rider.label}
-      onClick={rider.onInfo}><IconInfoCircle size={17} aria-hidden /></button>}
-  </div>;
 }
 
 function RiderChoices({riders,picked,select,onEdit,crit}: {riders:RollRider[]; crit?:boolean; picked:string[]; select:(ids:string[])=>void; onEdit:()=>void}) {
@@ -69,13 +57,14 @@ function RiderChoices({riders,picked,select,onEdit,crit}: {riders:RollRider[]; c
       <h3>{choice}</h3>
       <div className="roll-techniques">
         {riders.filter(r=>!r.fullRow && r.choice===choice).map(r=>
-          <Technique key={r.id} rider={r} picked={picked.includes(r.id)} choose={()=>toggle(r)}/>)}
+          <ChoiceTile key={r.id} title={r.label} art={r.art} selected={picked.includes(r.id)}
+            reason={r.reason} disabled={r.disabled} onTap={()=>toggle(r)} onInfo={r.onInfo}/>)}
       </div>
     </section>)}
     {riders.filter(r=>!r.choice || r.fullRow).map(r=><div className="roll-rider" key={r.id}>
       {r.fullRow && r.choice && riders.find(item=>item.choice===r.choice)===r && <h3>{r.choice}</h3>}
       <MechanicRow kind="ability" className={"rider"+(picked.includes(r.id)?" on":"")} art={r.art??""} title={r.label}
-        detail={r.reason ?? r.detail ?? r.sub} effects={terms(r)} size={32} price={r.price} muted={r.disabled} selected={picked.includes(r.id)}
+        detail={r.detail ?? r.sub} reason={r.reason} effects={terms(r)} size={32} price={r.price} muted={r.disabled} selected={picked.includes(r.id)}
         onTap={()=>toggle(r)} onInfo={r.onInfo} />
       {picked.includes(r.id) && r.control}
     </div>)}

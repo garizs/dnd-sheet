@@ -1,6 +1,6 @@
 import { createContext, useContext, useLayoutEffect, useState, type ReactNode } from "react";
 import { IconCheck, IconDeviceDesktop, IconMoon, IconPalette, IconSun } from "@tabler/icons-react";
-import { Sheet } from "./common";
+import { MechanicCard } from "./library/Mechanics";
 import "./Appearance.css";
 
 const modes = [
@@ -71,7 +71,7 @@ export function Appearance({ children }: { children: ReactNode }) {
 
   return <OpenAppearance.Provider value={() => setOpen(true)}>
     {children}
-    <Sheet open={open} onClose={() => setOpen(false)} title="Оформление">
+    <MechanicCard kind="settings" mode="edit" open={open} onClose={() => setOpen(false)} title="Оформление">
       <div className="appearance">
         <div className="appearance-modes" role="group" aria-label="Тема">
           {modes.map(([value, name, Icon]) =>
@@ -100,6 +100,6 @@ export function Appearance({ children }: { children: ReactNode }) {
           <button className="primary grow" onClick={() => setOpen(false)}>Готово</button>
         </div>
       </div>
-    </Sheet>
+    </MechanicCard>
   </OpenAppearance.Provider>;
 }

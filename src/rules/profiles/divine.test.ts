@@ -3,7 +3,7 @@ import { blankCharacter, type Character, type InvItem } from "../character";
 import { derive } from "../derive";
 import { damagePreview, recordHit, revival } from "../combat";
 import { advanceTime, isVitalState, markSpellEffect, recordVitalChanges } from "../vitals";
-import { planRest, projectRest, spendHitDie } from "../rest";
+import { planRest, projectRest, restProblem, reviewDraft, spendHitDie } from "../rest";
 import { spendResources } from "../resources";
 import { applyDivineSpell, channel, divineGate, MAP_BOLT, supremeHealing } from "../divineSpells";
 import type { SpellDraft } from "../pendingSpell";
@@ -186,6 +186,19 @@ describe("Друид и разные тела",()=>{
     expect(next.hp.current).toBe(23);
     expect(next.hitDiceUsed[8]).toBe(1);
     expect(isVitalState(next.vitals)).toBe(true);
+    const sheet=derive(c);
+    for (const change of [{sleep:30},{minutes:120}]) {
+      const draft={...planRest(c,sheet,"short"),firstDie:10,...change};
+      expect(restProblem(c,sheet,draft)).toContain("Кость Хитов");
+      expect(reviewDraft(c,sheet,draft).firstDie).toBeUndefined();
+      expect(restProblem(c,sheet,{...draft,firstDie:8})).toBeNull();
+      const hero=projectRest(c,sheet,{...draft,firstDie:8}).next;
+      expect(hero.vitals?.form).toBeUndefined();
+      expect(spendHitDie(hero,derive(hero),10,8)).toBeUndefined();
+      expect(spendHitDie(hero,derive(hero),8,6)).toBe(7);
+      expect(hero.hp.current).toBe(30);
+      expect(hero.hitDiceUsed[8]).toBe(2);
+    }
     const end=rest(next,"short");
     expect(end.vitals?.form).toBeUndefined();
     expect(derive(end).hitDice).toEqual([{die:8,total:5,used:1}]);

@@ -105,7 +105,8 @@ it("rejects invalid saved inputs at import and on storage load, including invali
   ];
   const invalid = [
     ...invalidInputs.map(inputs => ({ inputs })),
-    ...[{ source:"other" }, { level:0 }, { source:"pact", created:true }].map(s=>({ smite:{ ...smite, ...s } })),
+    ...[{ source:"other" }, { level:0 }, { source:"pact", created:true }, { source:"pact", level:6 },
+      { created:true, level:6 }, { created:"false" }].map(s=>({ smite:{ ...smite, ...s } })),
   ];
   for (const patch of invalid) {
     expect(()=>normalizeCharacter(record(patch))).toThrow(/pendingAttack/);
@@ -113,6 +114,49 @@ it("rejects invalid saved inputs at import and on storage load, including invali
   }
   expect(actor().turn?.attacks).toBe(1);
   expect(actor().used.ki).toBe(2);
+});
+
+it.each(["ordinary","created","pact"] as const)("combat-18: never substitutes another equal %s slot on re-entry or a missed payment", source => {
+  const {shoot,dagger}=setup(c=>{
+    c.classes=[
+      {classId:"paladin",subclassId:"devotion",level:5,hpRolls:[]},
+      {classId:"warlock",subclassId:"fiend",level:3,hpRolls:[]},
+      {classId:"sorcerer",subclassId:"draconic",level:3,hpRolls:[]},
+    ];
+    c.base.cha=c.base.str=15;
+    c.slotsUsed[1]=2;
+    c.pactUsed=1;
+    c.resourceEffects={createdSlots:[0,1,0,0,0,0,0,0,0]};
+  });
+  shoot(dagger);
+  const roll=latest();
+  const picked=["divine-smite#0"];
+  expect(roll.riders?.map(k=>k.id)).toContain(picked[0]);
+  roll.onDismiss!(roll,picked);
+  const saved=actor();
+  const smite={source:source==="pact"?"pact":"spell",level:2,created:source==="created",undead:false};
+  const hero=parseCharacterImport(JSON.stringify({...saved,pendingAttack:{...saved.pendingAttack,smite}})).characters[0];
+  useStore.setState({chars:{[hero.id]:hero},lastRoll:null});
+  personalAttack(hero,derive(hero)).resume();
+  const paid=[2,1,1];
+  if(source==="ordinary")paid[0]++;
+  if(source==="created")paid[1]--;
+  if(source==="pact")paid[2]++;
+  const amounts=()=>[actor().slotsUsed[1],actor().resourceEffects?.createdSlots?.[1]??0,actor().pactUsed];
+  const change=(value:number[])=>state().update(hero.id,x=>{
+    x.slotsUsed[1]=value[0];x.resourceEffects!.createdSlots![1]=value[1];x.pactUsed=value[2];
+  });
+  const hit=latest().followUp!;
+  change(paid);
+  expect(hit.run(false,picked)).toBe(false);
+  expect(amounts()).toEqual(paid);
+  expect(state().history).toHaveLength(1);
+  change([2,1,1]);
+  hit.run(false,picked);
+  expect(hit.run(false,picked)).toBe(false);
+  expect(amounts()).toEqual(paid);
+  expect(state().history).toHaveLength(2);
+  expect(latest().groups?.find(g=>g.type==="radiant")?.count).toBe(3);
 });
 
 it("combat-04: discards unpaid choices on a miss and rejects a delayed success", () => {
@@ -124,6 +168,27 @@ it("combat-04: discards unpaid choices on a miss and rejects a delayed success",
   expect(actor().used.ki).toBe(2);
   expect(actor().turn!.attacks).toBe(1);
   expect(state().history).toHaveLength(1);
+});
+
+it("combat-09: does not move a pending Hex choice to a different target", () => {
+  const { shoot, dagger, resume } = setup(c => {
+    c.concentration = "hex";
+    c.vitals = { effects:[{ id:"hex", slot:1, target:"other", targetName:"Огр", concentration:true }] };
+  });
+  shoot(dagger);
+  const hit = latest();
+  const choice = hit.riders!.find(x => x.art === "spell:hex")!;
+  expect(choice.label).toContain("Огр");
+  hit.onDismiss!(hit,[choice.id]);
+  state().update(actor().id, x => { x.vitals!.effects![0].targetName = "Тролль"; });
+  resume();
+  const fresh = latest().riders!.find(x => x.art === "spell:hex")!;
+  expect(fresh.label).toContain("Тролль");
+  expect(fresh.id).not.toBe(choice.id);
+  expect(latest().followUp!.run(false,[choice.id])).toBe(false);
+  expect(state().history).toHaveLength(1);
+  latest().followUp!.run(false,[]);
+  expect(latest().total).toBe(19);
 });
 
 it("combat-09: rejects a stale price without consuming another attempt", () => {

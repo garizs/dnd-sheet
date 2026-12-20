@@ -9,22 +9,20 @@ import { barbarianEnd, barbarianStart, endRage, heavyArmor, natural, spikedArmor
 import { economyReason, markOnce, spendEconomy, turnMut, turnOf } from "../../rules/turn";
 import { blockedTurn, healCharacter, replaceTemp } from "../../rules/vitals";
 import { useActInfo } from "../AbilityInfo";
-import { ApplyButton, EffectsPreview, MechanicCard, MechanicRow, MechanicSummary, weaponEffects } from "../library/Mechanics";
+import { ApplyButton, EffectsPreview, MechanicCard, MechanicRow, MechanicSummary, weaponEffects, type Fact } from "../library/Mechanics";
 import { rollDamage } from "../roll";
 import { plural } from "../common";
 import type { AttackProfile, HitContext, Shoot } from "../attackProfiles";
 import { change, Target, type Hero } from "./WarriorControls";
 import { OtherTurn } from "./rogue.attack";
-import { RestoreSlot, StormAction, wildEffect, wildRoll } from "./barbarian.profile";
+import { beastArt, RestoreSlot, StormAction, stormVariant, wildEffect, wildRoll } from "./barbarian.profile";
 
 const reckless = "reckless-attack";
 const ancestor = "ancestral-guardian-ancestral-protectors";
-const beast = "path-of-the-beast-form-of-the-beast";
 const soul = "path-of-the-beast-bestial-soul";
 const infection = "path-of-the-beast-infectious-fury";
 const ragingStorm = "storm-herald-raging-storm";
 const spikes = "battlerager-armor";
-const storm = "storm-herald-storm-aura";
 const wild = "path-of-wild-magic-wild-surge";
 const own = ({ c, payment }: HitContext) => !turnOf(c).outsideTurn && payment.from !== "reaction";
 const able = ({ c }: Hero) => c.toggles.rage && !turnOf(c).outsideTurn;
@@ -96,12 +94,16 @@ function Status({ c, sheet }: Hero) {
   if (!active && !risk && !state?.ended && !moving && !ward && !state?.restoreLimit) return null;
   const why = economyReason(c, "bonus") || (c.pendingAttack ? "Завершите атаку" : null);
   const show = (key: string) => {
-    const card = actCards(c, sheet, actsFor(c)).find(k => k.key === key);
+    const card = actCards(c, sheet, actsFor(c)).find(k => k.key === key || k.id === key);
     if (card) info.showInfo(card);
   };
-  const shield = sheet.features.some(o => o.feature.id === "totem-warrior-totem-spirit-bear") ?
-    "Сопротивление всему, кроме психического урона" : "Сопротивление дробящему, колющему и рубящему";
+  const shield:Fact[] = heavyArmor(sheet) ? [] :
+    sheet.features.some(o => o.feature.id === "totem-warrior-totem-spirit-bear") ?
+      ["Сопротивление всему, кроме", { kind:"damageType", type:"psychic", text:"психического урона" }] :
+      ["Сопротивление", { kind:"damageType", type:"bludgeoning", text:"дробящему" },
+        { kind:"damageType", type:"piercing", text:"колющему" }, { kind:"damageType", type:"slashing", text:"рубящему" }];
   const effect = state?.terrain === "sea" ? "Море" : state?.terrain === "desert" ? "Пустыня" : "Тундра";
+  const storm = state?.terrain && stormVariant(state.terrain);
   const close = () => setPanel(undefined);
   return <>
     {state?.restoreLimit && <RestoreSlot c={c} sheet={sheet} />}
@@ -133,8 +135,8 @@ function Status({ c, sheet }: Hero) {
         art="feature:rage" size={36}
         detail={heavyArmor(sheet) ? "Тяжёлый доспех · без базовых преимуществ" :
           "+" + sheet.rageDamage + " вблизи через СИЛ · преимущество на проверки и спасброски СИЛ"}
-        meta={[heavyArmor(sheet) ? "" : shield, state?.attacked ? "Враг атакован" : "", state?.damaged ? "Получен урон" : "",
-          state?.frenzy ? "Бешенство" : ""].filter(Boolean).join(" · ")} onInfo={() => show("rage")} />}
+        meta={[...shield, state?.attacked && "Враг атакован", state?.damaged && "Получен урон",
+          state?.frenzy && "Бешенство"]} onInfo={() => show("rage")} />}
       {risk && <MechanicRow kind="effect" title="По вам с преимуществом" art={"feature:" + reckless} size={26}
         detail="До начала вашего следующего хода" onInfo={() => show(reckless)} />}
       {active && state?.abandonOffer && <div className="aa-form">
@@ -155,7 +157,7 @@ function Status({ c, sheet }: Hero) {
       {active && path === "path-of-wild-magic" && !state?.surgeChoice && <MechanicRow kind="effect" title={state?.surge ? "Всплеск дикости · " + state.surge : "Бросить к8 · Всплеск дикости"}
         detail={state?.surge && wildEffect(state.surge)} art={"feature:" + wild}
         onInfo={() => show(wild)} onTap={() => state?.surge ? show(wild) : wildRoll(c)} />}
-      {active && path === "storm-herald" && state?.terrain && <MechanicRow kind="ability" title={"Аура бури · " + effect}
+      {active && path === "storm-herald" && storm && <MechanicRow kind="ability" title={"Аура бури · " + effect}
         art={"feature:" + storm} detail={state?.tempest ? "При входе в ярость" : {kind:"range",text:"10 фт"}}
         reason={state?.tempest ? null : why} price={state?.tempest ? undefined : {kind:"bonus",text:""}} onInfo={() => show(storm)} onTap={() => setPanel("storm")} />}
       {active && <div className="aa-form">
@@ -199,7 +201,9 @@ export default {
   classId: "barbarian",
   Status, Before, After,
   start: barbarianStart, end: barbarianEnd,
-  art: (_c, a) => a.uid === "rage:spikes" ? "feature:" + spikes : a.uid.startsWith("rage:") ? "feature:" + beast : undefined,
+  art: (_c, a) => a.uid === "rage:spikes" ? "feature:" + spikes :
+    a.uid === "rage:bite" ? beastArt("bite") : a.uid === "rage:tail" ? beastArt("tail") :
+    a.uid === "rage:claws" ? beastArt("claws") : undefined,
   extraWeapon: (c, s, uid) => uid === "rage:spikes" && c.toggles.rage && spikedArmor(c, s) ? natural(s, "spikes") : undefined,
   bonusLabel({ c, sheet, a }) {
     if (!able({ c, sheet }) || !a.melee) return;

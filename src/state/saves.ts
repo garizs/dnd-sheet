@@ -86,7 +86,8 @@ export function normalizeCharacter(value: unknown, checkSelection = false): Char
     companions: (v) => record(v, isCompanionState),
     resourceHistory: (v) => Array.isArray(v) && v.length <= 100 && v.every(e =>
       object(e) && str(e.label) && finite(e.at) && Array.isArray(e.changes) && e.changes.every(
-        (d: unknown) => object(d) && identifier(d.id) && str(d.name) && finite(d.from) && finite(d.to))),
+        (d: unknown) => object(d) && identifier(d.id) && str(d.name) &&
+          (d.art === undefined || identifier(d.art)) && finite(d.from) && finite(d.to))),
     ready: (v) => object(v) && str(v.trigger) && str(v.response) && (v.attackId === undefined || identifier(v.attackId)),
     vitals: isVitalState, pendingAttack: validPendingAttack, pendingSpell: isPendingSpell,
     resourceEffects: object,

@@ -121,7 +121,8 @@ test(8,async({enter,tap,act,snap,next,again,rest,apply,modal,loc,hide,hold,close
   await enter(multi);
   await hold(act("channel-divinity-turn-undead"));await expect(modal).toContainText(/Сл\s*14/);
   await snap("cleric-dc");await close();await tap(act("channel-divinity-turn-undead"));
-  await expect(modal).toContainText("МДР против 14");await tap(button(modal,"Применить за 1 канал"));await hide();
+  await expect(modal.locator('[data-fact="save"][data-save-ability="МДР"][data-dc="14"]')).toBeVisible();
+  await tap(button(modal,"Применить за 1 канал"));await hide();
   const first=await snap("cleric");
   expect(used(first,"channel-divinity")).toBe(1);
   await next();await tap(act("channel-divinity-turn-the-unholy"));
@@ -372,7 +373,7 @@ test(25,async({enter,tap,act,modal,snap,rest,again,close,btn,page,apply})=>{
   await rest("long");await again();await expect(act("divine-sense")).toContainText("1 − 1 = 0");await snap("rest");
   await tap("Меню");await tap(btn(/Редактировать/));const field=page.getByLabel("База · Харизма");
   await field.fill("9");await field.blur();await snap("edit");await tap("Готово");await again();
-  await expect(act("lay-on-hands")).toContainText("5 из 5");
+  await expect(act("lay-on-hands").locator('.res-balance[data-resource="lay-on-hands"]')).toHaveText("5/5");
   await tap(act("divine-sense"));await expect(modal).toContainText("Останется 0 из 1");
   const changed=await snap("one");expect(changed.base.cha).toBe(9);expect(used(changed,"divine-sense")).toBe(0);
   await apply();expect(used(await snap("spent"),"divine-sense")).toBe(1);

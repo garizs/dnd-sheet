@@ -108,6 +108,7 @@ try {
       await tap(/^Атака Психический кинжал/);await submit(n);
       await expect(d.getByRole("status").first()).toContainText("Итог "+(n+5));
       const add=btn(/^Вдохновение · Тея/,d);
+      await expect(add).toHaveAttribute("aria-expanded","false");
       if(id==="bard-02") {
         await add.scrollIntoViewIfNeeded();
         const box=await add.boundingBox();
@@ -120,6 +121,7 @@ try {
         expect((await saved()).resourceEffects.ally).toEqual(gift);
       }
       await add.tap();
+      await expect(add).toHaveAttribute("aria-expanded","true");
       await d.getByLabel("Если бросили сами, укажите грань").fill(String(face));
       await shot("before",d);await tap(/^Добавить грань/,d);
       await expect(d.getByRole("status").first()).toContainText("Итог "+(n+5+face));
@@ -236,6 +238,10 @@ try {
     const final=await saved();expect(left(final)).toEqual([5,7]);
     await tab("Умения");await tap(/^История расходов/);await shot("history");
     expect(final.resourceHistory.flatMap(e=>e.changes).find(e=>e.id===price+"first"&&e.from===3)?.to).toBe(2);
+    const wands=final.resourceHistory.flatMap(e=>e.changes).filter(e=>e.id.startsWith(price));
+    expect(wands).toHaveLength(3);
+    expect(wands.every(e=>e.art==="item:wand-of-magic-missiles")).toBe(true);
+    await expect(page.locator('.res-change[data-resource="gear:charges:first"] [data-art="item:wand-of-magic-missiles"] img').first()).toBeVisible();
     return {spent:left(spent),short:left(short),afterReload:left(restored),final:left(final),events:final.resourceHistory};
   });
 }finally{await finish();}

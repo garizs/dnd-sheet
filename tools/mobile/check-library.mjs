@@ -1,0 +1,192 @@
+// Inspect the shipped HTML with the network off. The gallery is not a second
+// implementation. Drill into the same elements and check their structured values.
+import { chromium, webkit, expect } from "@playwright/test";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import assert from "node:assert/strict";
+
+const root = resolve("test-results/mobile/library");
+const file=resolve(root,"index.html");
+const source=pathToFileURL(file).href;
+const summary={
+  sha256:createHash("sha256").update(await readFile(file)).digest("hex"),
+  profiles:[], errors:[],screenshots:[],classes:[],examples:[],
+};
+const engines=[[chromium,430,932,100],[webkit,320,640,200],[chromium,390,844,100],
+  [webkit,394,852,100],[chromium,320,640,200],[webkit,430,932,100]];
+const save=async()=>writeFile(resolve(root,"summary.json"),JSON.stringify(summary,null,2)+"\n");
+const filters=process.argv.slice(2);
+for(const [engine,width,height,scale] of engines) {
+  const profile=[engine.name(),width,scale].join("-");
+  if(filters.length&&!filters.includes(profile))continue;
+  const browser=await engine.launch();
+  const viewport={width,height};
+  const record={name:profile,engine:browser.version(),viewport,scale,visits:[]};
+  summary.profiles.push(record);
+  const page=await browser.newPage({viewport,screen:viewport,isMobile:true,hasTouch:true,locale:"ru-RU",
+    reducedMotion:"reduce",deviceScaleFactor:1,offline:true});
+  page.setDefaultTimeout(3500);
+  const folder=resolve(root,profile);
+  await mkdir(folder,{recursive:true});
+  let current="start";
+  function fail(message) {
+    const item={profile,current,message:String(message).slice(0,520)};
+    summary.errors.push(item);console.error(item);
+  }
+  page.on("pageerror",e=>fail(e.message));
+  page.on("request",r=>{if(/^https?:/.test(r.url()))fail(r.url());});
+  await page.addInitScript(()=>{
+    window.touched=[];
+    for(const key of ["getItem","setItem","removeItem","clear"])Storage.prototype[key]=function(k){window.touched.push([key,k]);return null;};
+  });
+  const stage=page.locator("[data-example]");
+  const dialog=page.locator("dialog[open]").last();
+  async function snapshot(step="") {
+    const name=current+(step?"-"+step:"");
+    const info=await page.evaluate(async()=>{
+      await document.fonts.ready;
+      await new Promise(f=>requestAnimationFrame(()=>requestAnimationFrame(f)));
+      const scope=[...document.querySelectorAll("dialog[open]")].at(-1)??document.querySelector("main");
+      await Promise.all([...scope.querySelectorAll("img")].map(i=>i.decode().catch(()=>{})));
+      const issues=[];
+      if(document.documentElement.scrollWidth>innerWidth+1)issues.push("Ширина "+document.documentElement.scrollWidth);
+      for(const node of scope.querySelectorAll("[data-art]")){
+        if(!node.querySelector("img")?.naturalWidth)issues.push(node.dataset.art);
+      }
+      for(const node of scope.querySelectorAll("[aria-describedby],[aria-labelledby]")){
+        for(const k of ["aria-describedby","aria-labelledby"])for(const id of (node.getAttribute(k)||"").split(" ")){
+          if(id&&!document.getElementById(id))issues.push("Нет подписи "+id);
+        }
+      }
+      let n=0;
+      for(const node of scope.querySelectorAll("button,input,select,summary,[role=button]")) {
+        if(!node.getClientRects().length)continue;
+        const {left,right}=node.getBoundingClientRect();
+        // The pressed state scales the paint briefly. Measure the layout target.
+        const {offsetWidth:w,offsetHeight:h}=node;
+        if(w<43.9||h<43.9||left< -1||right>innerWidth+1)issues.push([node.className,node.textContent.slice(0,22),Math.round(w),Math.round(h),Math.round(left)]);
+        n++;
+      }
+      for(const node of scope.querySelectorAll(".sheet-body,.sheet-footer,.game-row,.mechanic-summary,.mechanic-part,.demo-stage,.demo-pager")){
+        if(node.scrollWidth>node.clientWidth+2&&node.clientWidth>0)issues.push([node.className,node.scrollWidth,node.clientWidth]);
+      }
+      if(/\b(?:undefined|NaN|null)\b|\[object Object\]/.test(scope.innerText))issues.push("Артефакт данных");
+      return {n,issues,art:scope.querySelectorAll("[data-art]").length,
+        markers:[...new Set([...scope.querySelectorAll("[data-mechanic]")].map(el=>el.dataset.mechanic))],
+        parts:[...scope.querySelectorAll("[data-effect]")].map(el=>[el.dataset.effect,el.dataset.formula,el.dataset.damageType||"",el.dataset.total||""])};
+    });
+    if(!info.n)fail("Нет кнопок "+name);
+    if(info.issues.length)fail(name+" "+JSON.stringify(info.issues));
+    record.visits.push({name,...info});
+    if(width===430&&engine===chromium || width===320&&engine===webkit || info.issues.length){
+      const path=profile+"/"+name+".png";
+      await page.screenshot({path:resolve(root,path),fullPage:!(await dialog.count()),animations:"disabled"});
+      summary.screenshots.push(path);
+    }
+    return info;
+  }
+  async function close(){
+    await dialog.locator(".sheet-close").tap();
+    await expect(dialog).toHaveCount(0);
+    await page.waitForFunction(()=>!history.state?.__sheetLayer);
+  }
+  try{
+    await page.goto(source+"#blade");
+    await stage.waitFor();
+    if(scale===200)await page.locator(".demo-font").tap();
+    const options=await page.locator('select[aria-label="Состояние"] option').evaluateAll(nodes=>nodes.map(o=>({
+      id:o.value,title:o.textContent,section:o.parentElement.label})));
+    if(summary.examples.length===0)summary.examples=options;
+    assert.deepEqual(options,summary.examples);
+    assert.equal(new Set(options.map(o=>o.id)).size,options.length);
+    const identities=[];
+    for(const {id,section} of options) {
+      current=id;
+      await page.locator('select[aria-label="Состояние"]').selectOption(id);
+      await expect(stage).toHaveAttribute("data-example",id);
+      await page.evaluate(()=>window.scrollTo(0,0));
+      if(!await stage.locator(":scope > *").count())fail("Пустой пример");
+      const initial=await snapshot();
+      if(id==="types")assert.equal(new Set(initial.parts.map(e=>e[2])).size,13);
+      if(section==="Классы"){
+        identities.push(...await stage.locator("[data-art]").evaluateAll(xs=>xs.map(x=>x.dataset.art)));
+      }
+      const open=stage.locator("[data-open-card]");
+      const count=await open.count();
+      for(let i=0;i<count;i++) {
+        await open.nth(i).tap();await expect(dialog).toBeVisible();
+        await snapshot("open"+(i||""));
+        if(id==="nested") {
+          await dialog.locator(".game-row-info").tap();
+          await expect(page.locator("dialog[open]")).toHaveCount(2);
+          await snapshot("info");
+          await dialog.locator(".sheet-close").tap();
+          await expect(page.locator("dialog[open]")).toHaveCount(1);
+          await expect(dialog.locator(".game-row-main")).toHaveAttribute("aria-pressed","true");
+          // Two close buttons can share the same position. Wait for the
+          // production guard against duplicate taps after dismissal.
+          await page.waitForTimeout(310);
+        }
+        if(id==="edit") {
+          const input=dialog.locator("input");
+          await input.fill("28");await dialog.locator(".sheet-footer button.primary").tap();
+          await expect(dialog.locator("[role=alert]")).toBeVisible();await snapshot("invalid");
+          await input.fill("19");await dialog.locator(".sheet-footer button.primary").tap();
+          await expect(stage.locator("[data-total='19']")).toBeVisible();
+          await snapshot("paid"); continue;
+        }
+        if(id==="choose"){
+          await dialog.locator("button[aria-pressed]").last().tap();
+          await expect(dialog.locator("[data-times='4']")).toBeVisible();await snapshot("second");
+        }
+        if(id==="stale")await expect(dialog.locator(".sheet-footer button.primary")).toBeDisabled();
+        if(id==="blocked"||id==="read")await expect(dialog.locator(".sheet-footer button.primary")).toHaveCount(0);
+        if(id==="apply"||id==="hit"||id==="critical"){
+          await dialog.locator(".sheet-footer button.primary").tap();
+          const total=id==="apply"?32:id==="hit"?19:35;
+          await expect(dialog.locator('[data-mechanic=outcome]')).toHaveAttribute("data-total",String(total));
+          const {parts}=await snapshot("outcome");
+          if(id==="hit")assert.deepEqual(parts.map(e=>e.slice(1)),[["1к6 + 3","piercing","7"],["3к6","psychic","12"]]);
+        }
+        if(id==="fumble")await expect(dialog.locator(".sheet-footer button.primary")).toHaveCount(0);
+        await close();
+      }
+      if(id==="payment") {
+        const names=["pact","created","ordinary"];
+        for(const source of names){
+          await stage.locator("button.game-row-main").tap();await expect(dialog).toBeVisible();
+          await dialog.locator("button:has(.slot-price[data-source="+source+"])").tap();
+          await expect(dialog.locator("[data-mode=preview]")).toHaveAttribute("data-source",source);
+          await snapshot(source);
+          await dialog.locator(".sheet-footer button.primary").tap();
+          await expect(dialog).toHaveCount(0);
+          await expect(stage.locator("[data-mechanic=history]")).toContainText(source==="pact"?"Договор":source==="created"?"Созданная":"Бард · II");
+          await snapshot(source+"-paid");
+        }
+      }
+      if(["added","select","technique","pending","ongoing","inspiration","isolated","auras","search","feature","cast","learn","rolling"].includes(id)){
+        const selector=id==="feature"?"[data-mechanic=apply]":id==="technique"?".rider":["ongoing","isolated","cast","learn"].includes(id)?".game-row-control button":
+          id==="rolling"?".demo-stack button:not(:disabled)":id==="auras"||id==="search"?":scope > button:not([data-mechanic])":"button.game-row-main";
+        await stage.locator(selector).first().tap();await snapshot("changed");
+        if(id==="feature"||id==="cast"){
+          await stage.locator("[data-open-card]").tap();await snapshot("apply");
+          await dialog.locator(".sheet-footer button.primary").tap();
+          if(id==="cast")await close();
+          await expect(stage.locator("[data-open-card]")).toHaveCount(0);await snapshot("paid");
+        }
+      }
+    }
+    if(!summary.classes.length)summary.classes=identities;
+    assert.deepEqual(summary.classes,identities);
+    assert.equal(identities.length,121);
+    assert.equal(new Set(identities).size,121);
+    assert.deepEqual(await page.evaluate(()=>window.touched),[]);
+  }catch(e){fail(e.stack);await page.screenshot({path:resolve(folder,"error.png")}).catch(()=>{});}
+  finally{await browser.close();await save();}
+  console.log(profile,record.visits.length,"states",summary.errors.length,"issues");
+}
+summary.passed=!summary.errors.length&&summary.profiles.length===engines.length;
+await save();
+if(summary.errors.length)process.exitCode=1;

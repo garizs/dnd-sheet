@@ -78,7 +78,7 @@ export function validPendingAttack(v: unknown): v is PendingAttack {
     count(payment.of, 100) && count(payment.n, payment.of) && payment.n > 0 &&
     (inputs === undefined || attackInputs.safeParse(inputs).success) &&
     (smite === undefined || !!smite && ["spell", "pact"].includes(smite.source) && smite.level > 0 &&
-      count(smite.level, 9) && typeof smite.undead === "boolean" &&
+      count(smite.level, smite.source === "pact" || smite.created ? 5 : 9) && typeof smite.undead === "boolean" &&
       (smite.created === undefined || typeof smite.created === "boolean" && (!smite.created || smite.source === "spell"))) &&
     (damage === undefined || validDamage(damage));
 }

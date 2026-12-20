@@ -23,9 +23,32 @@ async function spellLists({ tap, tab, button, dialog, capture, close }, classes)
   }
 }
 
+// Both pools offer a level-II spell. Preserve its identity in the selected
+// button, the cost in the card and its picture, including while unavailable.
+async function healingQuote(dialog, source, blocked = false) {
+  const slot = '[data-source="' + source + '"][data-level="2"]';
+  const cost = dialog.locator('[data-price="slot"] [data-mode="cost"]');
+  const active = dialog.locator('button[aria-pressed="true"] [data-mode="choice"]');
+  await expect(dialog).toHaveAttribute("data-kind", "spell");
+  await expect(dialog).toHaveAttribute("data-mode", blocked ? "blocked" : "apply");
+  await expect(active).toHaveCount(1);
+  await expect(cost).toHaveCount(1);
+  for (const item of [cost, active]) {
+    await expect(item).toHaveAttribute("data-source", source);
+    await expect(item).toHaveAttribute("data-level", "2");
+    await expect(item).toContainText(source === "pact" ? "Договор II" : "Обычная II");
+  }
+  const art = source === "pact" ? "resource:pact-magic" : "resource:spell-slot";
+  const images = dialog.locator(slot + ' [data-art="' + art + '"] img');
+  const files = await images.evaluateAll(es => es.map(e => e.currentSrc));
+  expect(files.length).toBeGreaterThanOrEqual(2);
+  expect(new Set(files).size).toBe(1);
+}
+
 async function heal({ dialog, tap, button, capture, saved, history }, pact, used) {
   await tap(/^Лечащее слово ·/);
   await tap(pact ? /^Договор II / : /^Обычная II /, dialog);
+  await healingQuote(dialog, pact ? "pact" : "ordinary");
   await expect(dialog).toContainText("2к4 + 4");
   await expect(dialog).toContainText("Бард · ХАР");
   await expect(dialog).toContainText(pact ? "Останется 1/2 · короткий отдых" : "Останется 2/3 · долгий отдых");
@@ -39,6 +62,8 @@ async function heal({ dialog, tap, button, capture, saved, history }, pact, used
   const rolls = await history();
   expect(rolls).toHaveLength(before + 1);
   expect(rolls[0].label).toBe("Лечащее слово");
+  expect(rolls[0].subtitle).toBe(pact ? "Бард · II · Договор" : "Бард · II");
+  expect(rolls[0].effectKind).toBe("heal");
   expect(rolls[0].faces.map(f => f.d)).toEqual([4, 4]);
   expect(rolls[0].total).toBe(rolls[0].faces.reduce((total, f) => total + f.v, 4));
   await tap("Готово", dialog);
@@ -298,6 +323,7 @@ export const magic = {
     const reason = "Нет доступной ячейки выбранного источника. Выберите другую оплату или отдохните.";
     await tap(/^Лечащее слово ·/);
     await tap(/^Договор II /, dialog);
+    await healingQuote(dialog, "pact");
     await expect(button("На союзника", dialog)).toHaveAttribute("aria-pressed", "true");
     await expect(dialog).toContainText("Останется 1/2 · короткий отдых");
     await expect(dialog).not.toContainText(reason);
@@ -313,6 +339,7 @@ export const magic = {
     }, hero.id);
     await expect(button(/^Договор II 0\/2/, dialog)).toHaveAttribute("aria-pressed", "true");
     await expect(button(/^Договор II 0\/2/, dialog)).toBeDisabled();
+    await healingQuote(dialog, "pact", true);
     await expect(dialog.getByRole("status")).toHaveText(reason);
     await expect(dialog.getByText(reason, { exact: true })).toBeInViewport({ ratio: 1 });
     await expect(dialog).not.toContainText("Останется 1/2 · короткий отдых");
@@ -322,6 +349,7 @@ export const magic = {
     expect(blocked.turn?.bonus).toBeFalsy();
     expect(await history()).toEqual(rolls);
     await tap("Обычная II 3/3", dialog);
+    await healingQuote(dialog, "ordinary");
     await expect(button("На союзника", dialog)).toHaveAttribute("aria-pressed", "true");
     await expect(dialog).not.toContainText(reason);
     await expect(dialog).toContainText("Останется 2/3 · долгий отдых");

@@ -42,7 +42,9 @@ export function allocation(c: Character, sheet: Sheet, draft: Patient[]) {
   return { total, max, rows, blocked: rows.find(r => r.error)?.error ?? (!total ? "Назначьте хотя бы 1 хит" : total > max ? "Недостаточно хитов" : null) };
 }
 
-export function recoverSlot(c: Character, sheet: Sheet, level: number) {
-  return Number.isInteger(level) && level > 0 && level <= Math.ceil(sheet.prof.value / 2)
-    && sheet.slots[level - 1] > 0 && (c.slotsUsed[level - 1] ?? 0) > 0;
+export function recoverSlot(c: Character, sheet: Sheet, level: number, source:"spell"|"pact" = "spell") {
+  if (!Number.isInteger(level) || level < 1 || level > Math.ceil(sheet.prof.value / 2)) return false;
+  if (source === "pact") return sheet.pact?.level === level && c.pactUsed > 0;
+  const i = level - 1;
+  return sheet.slots[i] > (c.resourceEffects?.createdSlots?.[i] ?? 0) && (c.slotsUsed[i] ?? 0) > 0;
 }

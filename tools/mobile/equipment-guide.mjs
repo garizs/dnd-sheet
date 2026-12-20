@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { chromium } from "@playwright/test";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { captureLibrary } from "./equipment-library.mjs";
 import { seedCharacter } from "../../e2e/helpers.ts";
 
 export const dest = resolve("test-results/mobile/equipment");
@@ -21,7 +22,7 @@ export async function collect(browser, title, ids, hero, run, options = {}) {
   if (filter.length && !filter.some(k => ids.includes(k))) return;
   const dir = resolve(dest, ids[0]);
   await mkdir(dir, { recursive:true });
-  const log = { ids, title, steps:[], shots:[], errors:[], status:"pending" };
+  const log = { ids, title, batch:process.env.EQUIPMENT_BATCH, steps:[], shots:[], errors:[], status:"pending" };
   const page = options.page || await browser.newPage({ ...mobile, ...options.context });
   page.setDefaultTimeout(8400);
   page.setDefaultNavigationTimeout(25000);
@@ -65,7 +66,7 @@ export async function collect(browser, title, ids, hero, run, options = {}) {
     });
     await page.screenshot({path:resolve(dir,name+".png")});
     const {inventory,hp,money,used,turn,slotsUsed,startingGear,log:rolls,profiles,companions,concentration,vitals,choices,conditions,classes,spells,pendingAttack} = await state();
-    log.shots.push({file:name+".png",note,size,inventory,hp,money,used,turn,slotsUsed,startingGear,rolls:rolls.slice(0,3),
+    log.shots.push({file:name+".png",note,size,library:await captureLibrary(page),inventory,hp,money,used,turn,slotsUsed,startingGear,rolls:rolls.slice(0,3),
       profiles,companions,concentration,vitals,choices,conditions,classes,spells,pendingAttack});
     assert.ok(size.scroll <= size.client + 1, `${name}: ${size.scroll} > ${size.client}`);
   };

@@ -1,25 +1,15 @@
-import { Fragment, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { ChevronRight, Search, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { catalogFor } from "../../data/personal";
 import type { Character } from "../../rules/character";
 import { inventoryName } from "../../rules/derive";
 import { useStore } from "../../state/store";
-import { Art, itemArt } from "../Art";
+import { itemArt } from "../Art";
+import { MechanicRow } from "../library/Mechanics";
 import { ItemInfo } from "./ItemsTab";
 import { noteExcerpt, occurrences } from "./NotesTab.model";
 import "./NotesTab.css";
-
-function highlight(text: string, query: string) {
-  const ranges = occurrences(text, query);
-  let index = 0;
-  const result = ranges.map(([start, end]) => {
-    const plain = text.slice(index, start);
-    index = end;
-    return <Fragment key={start}>{plain}<mark>{text.slice(start, end)}</mark></Fragment>;
-  });
-  return <>{result}{text.slice(index)}</>;
-}
 
 // Selection offsets are character positions. Measure wrapped lines with the
 // textarea's font and width so a result far below the fold is visible, too.
@@ -51,9 +41,16 @@ export function NotesTab({ c }: { c: Character }) {
   const show = useRef<HTMLButtonElement>(null);
   const needle = text.trim();
   const journal = occurrences(c.notes, needle);
-  const items = c.inventory.filter(i => i.notes?.trim()).map(item => ({
-    item, name: inventoryName(item, catalogFor(c)), notes: item.notes!,
-  })).filter(({ name, notes }) => !needle || occurrences(name, needle).length || occurrences(notes, needle).length);
+  const catalog = catalogFor(c);
+  const items = c.inventory.flatMap(item => {
+    const notes = item.notes;
+    if (!notes?.trim()) return [];
+    const name = inventoryName(item, catalog);
+    const titleMatches = occurrences(name, needle);
+    const matches = occurrences(notes, needle);
+    if (needle && !titleMatches.length && !matches.length) return [];
+    return [{ item, name, notes, titleMatches, matches }];
+  });
   const current = uid && c.inventory.find(i => i.uid === uid);
 
   useEffect(() => {
@@ -117,12 +114,12 @@ export function NotesTab({ c }: { c: Character }) {
     </section>
     {(items.length > 0 || needle) && <section className="card">
       <h2>Заметки о вещах{needle && " · " + items.length}</h2>
-      {items.map(({ item, name, notes }) =>
-        <button type="button" key={item.uid} className="item-note" onClick={() => setUid(item.uid)}>
-          <Art art={itemArt(item)} />
-          <span><b>{highlight(name, needle)}</b>{highlight(notes, needle)}</span>
-          <ChevronRight size={18} aria-hidden />
-        </button>)}
+      {items.map(({ item, name, notes, titleMatches, matches }) =>
+        <MechanicRow key={item.uid} mainClassName="item-note"
+          kind={item.baseId && catalog.equipment[item.baseId]?.weapon ? "weapon" : "item"}
+          art={itemArt(item)} title={name} titleMatches={titleMatches}
+          detail={[{kind:"match", text:notes, matches}]} price={{kind:"next"}}
+          onTap={() => setUid(item.uid)} />)}
     </section>}
     {current && <ItemInfo c={c} uid={current.uid} returnLabel="Вернуться к заметкам"
       onClose={() => {

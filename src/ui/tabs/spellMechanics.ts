@@ -1,6 +1,8 @@
 import type { EffectPart, Fact, Price } from "../library/model";
 import { formatDice, maximum, minimum } from "../../rules/dice";
-import { abilityShort } from "../../rules/derive";
+import { adept } from "../../rules/spellAction";
+import type { Character } from "../../rules/character";
+import { abilityShort, type Sheet } from "../../rules/derive";
 import { areaShape, castOutcome, durationLabel, labelEffect, rangeLabel } from "../../rules/spellPlan";
 import type { SpellEffect, SpellResult } from "../../rules/spellcalc";
 
@@ -23,7 +25,7 @@ function effectPart(r: SpellResult, e: SpellEffect, index: number, card: boolean
     r.attack ? "При попадании" : fixed ? undefined :
       minimum(e.expr) + "–" + maximum(e.expr) + (r.save ? " до спасброска" : ""));
   return {
-    formula: formatDice(e.expr), type:e.type, note:card ? note : event ?? e.note,
+    formula: formatDice(e.expr), type:e.type, additive:e.kind === "rider", note:card ? note : event ?? e.note,
     kind: e.kind === "pool" || e.kind === "hpmax" ? "other" : e.kind === "rider" ? "damage" : e.kind,
     times: e.count > 1 ? e.count : undefined, conditional, label:card || !e.type ? labelEffect(e) : undefined,
   };
@@ -68,4 +70,15 @@ export function spellMechanics(r: SpellResult, mode:"row"|"card"|"book" = "row",
 export function spellTimePrice(economy: string, text = ""): Price {
   return economy === "action" || economy === "bonus" || economy === "reaction"
     ? { kind:economy, text } : { kind:"time", text };
+}
+
+/** Class and feat points intentionally use the same artwork. A split
+ * payment names each reserve so that the user can verify both deductions. */
+export function pointPrices(c:Character, sheet:Sheet, costs:Record<string,number>, summary = false): Price[] {
+  const spent = Object.entries(costs).filter(([,n]) => n > 0);
+  return spent.map(([id,n]) => {
+    const unit: Price = {kind:"resource",id,n,c,sheet};
+    if (!summary || spent.length === 1 && id !== adept) return unit;
+    return {kind:"all",prices:[id === adept ? "Адепт" : "Класс",unit]};
+  });
 }

@@ -187,7 +187,7 @@ export function ItemInfo({ c, uid, onClose, battle, sheet: supplied, returnLabel
   return <MechanicCard kind={weapon ? "weapon" : "item"} mode={reason ? "blocked" : "read"} open reason={reason} className="item-card" art={itemArt(item)} title={name}
     subtitle={<Facts items={[subtitle, magic && {kind:"rarity", rarity:magic.rarity, text:magic.rarityName}]} />}
     onClose={onClose} footer={wear || returnTo ? <>
-      {returnTo && <ApplyButton intent="secondary" onClick={onClose}>{returnTo}</ApplyButton>}{wear}
+      {returnTo && <button className="secondary" onClick={onClose}>{returnTo}</button>}{wear}
     </> : undefined}>
     {magic && Object.hasOwn(gearLabels, magic.id) && typeof gearLabels[magic.id] !== "string" &&
       <MechanicSummary {...variantView(gearLabels[magic.id])} />}
@@ -248,7 +248,7 @@ export function ItemInfo({ c, uid, onClose, battle, sheet: supplied, returnLabel
         onChange={e => writeNotes(c.id, e.target.value, uid)} /></label>
       {!personal && <p className="faint">Заметку видите только вы. Редактор характеристик будет доступен после отключения.</p>}
       <div className="gear-buttons">
-        {personal && <ApplyButton intent="secondary" onClick={() => setLayer("edit")}>Изменить предмет</ApplyButton>}
+        {personal && <button className="secondary" onClick={() => setLayer("edit")}>Изменить предмет</button>}
         <ApplyButton intent="danger" disabled={locked && (item.equipped || item.attuned)} onClick={() => setLayer("delete")}>Удалить</ApplyButton>
       </div>
     </>}

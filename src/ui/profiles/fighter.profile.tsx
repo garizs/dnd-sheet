@@ -2,6 +2,7 @@ import { useContext, useEffect, useState } from "react";
 import { actsFor } from "../../data/personal";
 import { actCards, type ActCard } from "../../rules/acts";
 import { usePoints } from "../../rules/abilityUse";
+import type { Character } from "../../rules/character";
 import { add, dice, flat, formatDice, rollExpr } from "../../rules/dice";
 import { fighter, warrior } from "../../rules/profiles/warrior";
 import {
@@ -69,7 +70,7 @@ function Surge({ c, sheet, card, onClose }: ProfileActionProps) {
     price={charges(card)} detail={{kind:"duration",text:"До короткого отдыха"}} onClose={onClose}
     footer={<ApplyButton disabled={!!why || invite && !pass} onClick={() => {
       if (applyCard(c, sheet, card, undefined, { effect(x) {
-        if (invite && inspiration && pass) warrior(x).allies = allies.map(ally => ally + " · одна атака оружием за свою ◆").join(". ");
+        if (invite && inspiration && pass) warrior(x).allies = allies.join(", ");
       } })) onClose();
     }}>Получить +1 действие</ApplyButton>}>
     <div className="aa-form">
@@ -125,10 +126,14 @@ function SecondWind({ c, sheet, card, onClose }: ProfileActionProps) {
   </MechanicCard>;
 }
 
+function spiritHitPoints(c:Character) {
+  const level = fighter(c)!.level;
+  return level >= 15 ? 15 : level >= 10 ? 10 : 5;
+}
+
 function Spirit({ c, sheet, card, onClose }: ProfileActionProps) {
   const [keep, setKeep] = useState(true);
-  const level = fighter(c)!.level;
-  const amount = level >= 15 ? 15 : level >= 10 ? 10 : 5;
+  const amount = spiritHitPoints(c);
   const reason = blocked(card, c, sheet);
   return <MechanicCard kind="ability" mode={reason ? "blocked" : "apply"} open title="Боевой дух" art={"feature:" + card.key}
     price={charges(card)} subtitle="Бонусное действие" reason={reason} onClose={onClose}
@@ -304,6 +309,10 @@ function psiReason(k: ActCard, { c, sheet }: Hero) {
   const first = remaining(c, sheet, "act:" + k.key);
   return economyReason(c, "bonus") ?? (!first && !remaining(c, sheet, PSI) ? "Нужна псионическая кость" : null);
 }
+function psiPrice(k: ActCard, c: Character, sheet: Hero["sheet"]): Price {
+  return remaining(c,sheet,"act:" + k.key)
+    ? {kind:"free",text:"Без кости"} : {kind:"resource",id:PSI,c,sheet};
+}
 function PsiAction({ c, sheet, card, onClose }: ProfileActionProps) {
   const id = "act:" + card.key;
   const first = remaining(c, sheet, id);
@@ -328,8 +337,8 @@ function PsiAction({ c, sheet, card, onClose }: ProfileActionProps) {
     if (paid) onClose();
   }
   return <MechanicCard kind="ability" mode={why ? "blocked" : "apply"} open title={card.name}
-    onClose={onClose} art={"feature:" + card.key} subtitle="Бонусное действие" reason={why}
-    price={first ? {kind:"free",text:"Без кости"} : {kind:"resource",id:PSI,c,sheet}}
+    onClose={onClose} art={"feature:" + card.id} subtitle="Бонусное действие" reason={why}
+    price={psiPrice(card,c,sheet)}
     footer={<ApplyButton disabled={!!why} onClick={apply}>
       {first ? "Применить без кости" : "Потратить 1 псионическую кость"}</ApplyButton>}>
     <div className="aa-form">
@@ -346,18 +355,25 @@ export default {
     surge(k.key) || k.key.startsWith("indomitable-") || k.key.startsWith("rune-") && !k.key.startsWith("rune-knight-"),
   row(entry, c, sheet) {
     const k = entry.cards[0];
-    if (psiAct(k)) return { detail: psiReason(k, { c, sheet }) || (remaining(c, sheet, "act:" + k.key) ?
-      "Первое применение без кости" : "Повтор за 1 псионическую кость") };
+    if (psiAct(k)) return { reason:psiReason(k,{c,sheet}),
+      detail:remaining(c,sheet,"act:" + k.key) ? "Первое применение" : "Повторное применение" };
     if (surge(k.key) || k.key === GUARDED || k.key === RAPID || k.key === STRENGTH || k.key === PRECISION || k.key === MARK || k.key.startsWith("indomitable-")) return { hideInCombat: true };
     if (k.key === DEFENDER) return { title: "Особая реакция", detail: "Провоцированная атака · на каждом чужом ходу" };
-    if (k.key === RIPOSTE) return { detail: economyReason(c, "reaction") ?? "После рукопашного промаха" };
+    if (k.key === RIPOSTE) {
+      const reason = blocked(k,c,sheet);
+      return { detail: !reason && "После рукопашного промаха", reason };
+    }
     if (k.key === SECOND_WIND) return {
       effects:[{kind:"heal",formula:formatDice(add(dice(1,10), flat(fighter(c)!.level)))}],
       detail: undefined, reason:blocked(k,c,sheet) ?? undefined,
     };
-    if (k.key === SPIRIT) return { detail: "Преимущество и временные хиты" };
+    if (k.key === SPIRIT) return {
+      detail: "Преимущество на атаки оружием", reason:blocked(k,c,sheet),
+      effects:[{kind:"temp",formula:String(spiritHitPoints(c))}],
+    };
   },
-  price: k => [SECOND_WIND, SPIRIT, WARD, GIANT].includes(k.key) ? charges(k) : undefined,
+  price: (k,c,sheet) => psiAct(k) ? psiPrice(k,c,sheet) :
+    [SECOND_WIND, SPIRIT, WARD, GIANT].includes(k.key) ? charges(k) : undefined,
   reason(k, c, sheet) {
     if (psiAct(k)) return psiReason(k, { c, sheet });
     if (surge(k.key)) return surgeReason(k, { c, sheet });

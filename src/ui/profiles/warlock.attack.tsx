@@ -2,11 +2,11 @@ import type { AttackProfile, AttackRider } from "../attackProfiles";
 import { SMITE, onlyThirst, pactSmite } from "../../rules/profiles/warlockPact";
 import { markOnce, turnMut } from "../../rules/turn";
 import { ChainFamiliar } from "./warlockPact";
-import { PATRONS, WRATH, CURSE, ENTROPIC, onPatronTurnEnd, patronAttack, patronAttackRolled, patronHit, wrathAvailable } from "../../rules/profiles/warlock";
+import { WRATH, CURSE, ENTROPIC, onPatronTurnEnd, patronAttack, patronAttackRolled, patronHit, wrathAvailable } from "../../rules/profiles/warlock";
 import { ownPowers, profile } from "../../rules/profiles/powers";
 import { useStore } from "../../state/store";
 import { MechanicRow } from "../library/Mechanics";
-import { dice, flat } from "../../rules/dice";
+import { dice } from "../../rules/dice";
 import { hitEffects } from "../tabs/attackDamage";
 
 export default {
@@ -44,9 +44,8 @@ export default {
       markOnce(turnMut(c),profile(c).blade===a.uid ? "attack:pact-weapon" : "attack:other-weapon");
   },
   riders({c,a,sheet}) {
-    const genie=profile(c).genie;
     const offers:AttackRider[]=patronAttack(c,profile(c).weaponTarget ?? "").riders.map(r=>({
-      ...r,...(genie && r.id === WRATH ? {...hitEffects(flat(sheet.prof.value),PATRONS[genie].type),sub:undefined} : {}),
+      ...r,
       apply(x) { if (!wrathAvailable(x)) return "Сверьте ход и наличие сосуда в руках."; },
     }));
     if (sheet.pact && a.uid===profile(c).blade && sheet.features.some(f=>f.feature.id===SMITE)) {
@@ -55,7 +54,9 @@ export default {
       offers.push({id:SMITE,art:"feature:"+SMITE,label:"Мистическая кара",
         ...hitEffects(dice(level+1,8),"force"), price:{kind:"slot",source:"pact",level},
         disabled:!!reason,reason,apply(x,damage) {
-          if (x.pactUsed!==c.pactUsed || !pactSmite(x,sheet,a.uid,damage))
+          // Divine Smite may already have consumed one slot on this uncommitted hit.
+          // Recheck the selected pact pool against the draft before paying for this rider.
+          if (!pactSmite(x,sheet,a.uid,damage))
             return "Проверьте оружие договора и доступные ячейки.";
         }});
     }

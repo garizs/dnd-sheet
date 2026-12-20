@@ -45,6 +45,20 @@ export function spellOffer(c: Character, sheet: Sheet, access: ListedSpell) {
   return { access, economy, price, reason, higher, source:source ?? sources[0], usePoints, slot: access.fixedSlot ?? source?.level ?? sources[0]?.level ?? spell.level };
 }
 
+export function battlePrice(c:Character, sheet:Sheet, item:ReturnType<typeof spellOffer>, reaction:boolean, compactFirst=false): Price {
+  const {access,economy,source,higher} = item;
+  const sp = access.spell;
+  const prices: Price[] = [];
+  if (access.resourceId) prices.push({ kind:"resource", id:access.resourceId, c, sheet });
+  else if (!source?.left && item.usePoints) prices.push({ kind:"resource", id:sorcery, n:sp.level, c, sheet });
+  else if (source?.kind === "signature" || source?.kind === "mastery")
+    prices.push({kind:"slot",level:item.slot,payment:source});
+  else if (sp.level && (reaction || compactFirst && sp.level === 1 || item.slot !== sp.level || source?.kind === "pact" || source?.created))
+    prices.push({kind:"slot", level:item.slot, payment:source,
+      minimum:reaction && higher.some(s => s.level > item.slot)});
+  prices.push(spellTimePrice(economy));
+  return {kind:"all",prices};
+}
 
 export function BattleSpells({ c, sheet, spells, group, openSpell, onClose }: Hero & {
   spells?: ListedSpell[]; group?: "reaction" | "main"; openSpell?: string; onClose?: () => void;
@@ -82,20 +96,12 @@ export function BattleSpells({ c, sheet, spells, group, openSpell, onClose }: He
   const compactFirst = !reaction && levels[0] === 1 && !levels.includes(0) &&
     sheet.casting.length === 1 && sheet.casting[0].classId === "ranger" && !tools;
   const row = (item: typeof index[number]) => {
-    const { access, economy, reason, higher, source } = item;
+    const { access, reason, higher } = item;
     const sp = access.spell;
-    const prices: Price[] = [];
-    if (access.resourceId) prices.push({ kind:"resource", id:access.resourceId, c, sheet });
-    else if (!source?.left && item.usePoints) prices.push({ kind:"resource", id:sorcery, n:sp.level, c, sheet });
-    else if (source?.kind === "signature" || source?.kind === "mastery")
-      prices.push({kind:"slot",level:item.slot,payment:source});
-    else if (sp.level && (reaction || compactFirst && sp.level === 1 || item.slot !== sp.level || source?.kind === "pact" || source?.created))
-      prices.push({kind:"slot", level:item.slot, payment:source,
-        minimum:reaction && higher.some(s => s.level > item.slot)});
-    prices.push(spellTimePrice(economy));
+
     return <SpellRow c={c} sheet={sheet} key={sp.id} l={{ ...access, fixedSlot: item.slot }} combat muted={!!reason}
       onTap={() => open({ access })} onInfo={() => read({ id: sp.id, classId: access.classId })}
-      price={{kind:"all",prices}}
+      price={battlePrice(c,sheet,item,reaction,compactFirst)}
       control={<button type="button" className="ghost" aria-label={"Открыть · " + sp.name}
         onClick={() => open({ access })}><IconChevronRight size={17} aria-hidden /></button>}
       source={item.attribution} label={[sp.name, item.price, item.attribution, reason].filter(Boolean).join(" · ")}

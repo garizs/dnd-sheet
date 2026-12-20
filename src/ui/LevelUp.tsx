@@ -251,7 +251,7 @@ function LevelDraft({ c: current, before: active, onClose, onEdit, onFeatures }:
               const why = cannotAddClass(c, before, v.id);
               return <MechanicRow kind="class" key={v.id} art={"badge:" + v.id} title={v.name}
                 detail={!why && (e.classId===v.id?"Новый класс · 1":"Можно добавить")} reason={why ? "Нужно "+why : undefined}
-                price={{kind:"die",die:v.hitDie}} selected={e.classId===v.id} onTap={why ? undefined : () => chooseClass(v.id)} />;
+                price={{kind:"die",die:v.hitDie}} selected={e.classId===v.id} disabled={!!why} onTap={()=>{if (!why) chooseClass(v.id);}} />;
             })}</div>
           </details>
           {!old && <p className="tip">Мультиклассирование согласуйте с Мастером. Умения и доступные заклинания зависят от уровня каждого класса.</p>}

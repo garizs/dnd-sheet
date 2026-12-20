@@ -1,5 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { indexLibrary } from "./equipment-library.mjs";
 import { dest, results } from "./equipment-guide.mjs";
 
 await results();
@@ -61,3 +62,4 @@ for(const id of ["artificer","ranger"]) {
 }
 await writeFile(resolve(dest,"ledger.json"),JSON.stringify(ledger,null,2));
 console.log("Проверки в журнале",ledger.length);
+await indexLibrary(dest,ledger,process.env.EQUIPMENT_BATCH);

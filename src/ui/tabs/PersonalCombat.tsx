@@ -38,7 +38,7 @@ function CombatStats({ c, sheet }: Hero) {
         const trait = sheet.traits.find(t => t.name === d.source);
         const art = owner ? "feature:" + owner.feature.id : trait ? "feature:trait:" + trait.id : "die:D20";
         return <MechanicRow key={i} kind="stat" title={d.name} art={art} source={d.source}
-          price={{ kind:"label", text:"Сл " + d.calc.value }} onTap={() => setExplain({ title: d.name, calc: d.calc })} />;
+          detail={{ kind:"save", ability:"", dc:d.calc.value }} onTap={() => setExplain({ title: d.name, calc: d.calc })} />;
       })}
       <PassiveScore label="Скорость, фт" value={sheet.speed.value}
         onTap={() => setExplain({ title: "Скорость", calc: sheet.speed })} />

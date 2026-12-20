@@ -126,7 +126,7 @@ export function CombatActions({c,sheet,group,onAttack,openKey,onClose,baseAction
     const cost = displayedPrice(card,c,sheet);
     const price: Price|undefined = continuation && strike ? {kind:"attack",bonus:strike.toHit.value} :
       inspiration(card.key) && (card.economy==="reaction" || card.economy==="bonus") ?
-        {kind:"all",prices:[{kind:card.economy,text:""},...cost===undefined ? [] : [cost]]} : cost;
+        {kind:"all",prices:[{kind:card.economy,text:""},...(cost===undefined ? [] : [cost])]} : cost;
     return <div data-act={card.key} data-variant={id} key={id}>
       <MechanicRow kind={entry.source==="base"?"action":"ability"} title={continuation ? next : entry.title}
         effects={continuation && strike ? weaponEffects(strike) : entry.effects}

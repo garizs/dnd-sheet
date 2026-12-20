@@ -1,0 +1,69 @@
+import { useEffect, useState } from "react";
+import { createRoot } from "react-dom/client";
+import { IconArrowLeft, IconArrowRight, IconRefresh } from "@tabler/icons-react";
+import { Art } from "../ui/Art";
+import { examples, sections, type Section } from "./cases";
+import { Scene } from "./Scenes";
+import "../styles.css";
+import "../mobile.css";
+import "./library.css";
+
+const groups = Object.keys(sections) as Section[];
+function start() {
+  return Math.max(0,examples.findIndex(e=>e.id===location.hash.slice(1)));
+}
+
+function Book() {
+  const [index,select]=useState(start);
+  const [attempt,reset]=useState(0);
+  const [scale,zoom]=useState(false);
+  const current=examples[index];
+  const siblings=examples.filter(s=>s.section===current.section);
+  const ordinal=siblings.indexOf(current)+1;
+  function open(next:number) {
+    if(!examples[next])return;
+    select(next);
+    history.replaceState(history.state,"","#"+examples[next].id);
+    window.scrollTo(0,0);
+  }
+  useEffect(()=>{
+    function update(){select(start());}
+    window.addEventListener("hashchange",update);
+    return ()=>window.removeEventListener("hashchange",update);
+  },[]);
+  useEffect(()=>{
+    document.documentElement.style.fontSize=scale?"200%":"";
+  },[scale]);
+  return <main className="demo">
+    <header className="demo-head">
+      <Art art={"badge:"+(current.section==="identity"?current.id:"monk")} size={44}/>
+      <h1>Библио&shy;тека листа</h1>
+      <button type="button" className="ghost demo-font" aria-pressed={scale}
+        aria-label="Увеличить текст вдвое" onClick={()=>zoom(!scale)}>{scale?"100%":"200%"}</button>
+    </header>
+    <nav aria-label="Примеры">
+      <div className="demo-top">
+        <select aria-label="Раздел" value={current.section}
+          onChange={ev=>open(examples.findIndex(e=>e.section===ev.target.value))}>
+          {groups.map(g=><option key={g} value={g}>{sections[g]}</option>)}
+        </select>
+        <span>{ordinal} / {siblings.length}</span>
+      </div>
+      <select aria-label="Состояние" value={current.id} onChange={ev=>open(examples.findIndex(e=>e.id===ev.target.value))}>
+        {groups.map(g=><optgroup key={g} label={sections[g]}>
+          {examples.filter(e=>e.section===g).map(e=><option key={e.id} value={e.id}>{e.title}</option>)}
+        </optgroup>)}
+      </select>
+      <div className="demo-pager">
+        <button type="button" className="secondary" aria-label="Назад" disabled={index===0} onClick={()=>open(index-1)}><IconArrowLeft size={20}/></button>
+        <button type="button" className="ghost" onClick={()=>reset(attempt+1)}><IconRefresh size={18}/>Сначала</button>
+        <button type="button" className="secondary" aria-label="Далее" disabled={index===examples.length-1} onClick={()=>open(index+1)}><IconArrowRight size={20}/></button>
+      </div>
+    </nav>
+    <h2 aria-live="polite">{current.title}</h2>
+    <Scene entry={current} key={current.id+"-"+attempt}/>
+    <p className="demo-explain">{current.summary}</p>
+    <footer>Пример {index+1} из {examples.length} · Броски заданы заранее. Ваши герои и сохранения не меняются.</footer>
+  </main>;
+}
+createRoot(document.getElementById("root")!).render(<Book/>);

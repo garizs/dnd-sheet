@@ -135,10 +135,22 @@ async function run(row) {
     const { id, classes, hp, choices, used, slotsUsed, pactUsed } = state.chars[state.currentId];
     return { id, classes, hp, choices, used, slotsUsed, pactUsed };
   });
-  const abilityRows = () => page.locator("[data-ability]").evaluateAll(es => es.map(el => ({
-    key: el.dataset.ability, variant: el.dataset.variant, art: el.querySelector("[data-art]")?.dataset.art,
-    title: el.querySelector(".game-row-title,b")?.innerText, text: el.innerText,
-  })));
+  const abilityRows = () => page.locator("[data-ability]").evaluateAll(es => es.map(el => {
+    const passive = el.matches("button.aa-tile");
+    const box = passive ? el : el.querySelector(".game-row");
+    const target = passive ? el : box?.querySelector("button.game-row-main");
+    const art = target?.querySelector("[data-art]");
+    const bounds = target?.getBoundingClientRect();
+    return {
+      key: el.dataset.ability, variant: el.dataset.variant, group: el.closest("[data-group]")?.dataset.group,
+      mechanic: box?.dataset.mechanic, kind: box?.dataset.kind, muted: box?.dataset.muted === "true",
+      art: art?.dataset.art, file: art?.querySelector("img")?.currentSrc.split("/").at(-1),
+      title: target?.querySelector(".game-row-title,b")?.innerText, text: el.innerText,
+      size: bounds && [bounds.width, bounds.height], price: box?.querySelector(".game-row-price [data-price]")?.dataset.price,
+      effects: [...el.querySelectorAll("[data-effect]")].map(e => ({kind: e.dataset.effect, formula: e.dataset.formula,
+        type: e.dataset.damageType, mode: e.closest("[data-mechanic=effects]")?.dataset.mode})),
+    };
+  }));
   const capture = async (tag, id) => {
     await page.evaluate(async () => {
       await document.fonts.ready;
@@ -177,7 +189,25 @@ async function run(row) {
     const keys = new Set(frame.abilities.map(a => a.key));
     for (const id of first) assert(keys.has(id), "Пропущено в фильтре " + id);
     for (const id of later) assert(!keys.has(id), "Преждевременный доступ " + id);
-    for (const a of frame.abilities) assert(a.title && a.art && features.get(a.key)?.subclass === sid, a.key);
+    for (const a of frame.abilities) {
+      assert(a.title && a.art && a.group && features.get(a.key)?.subclass === sid, a.key);
+      assert(a.size && Math.min(...a.size) >= 44, "Малая цель " + a.key);
+      const file = index[a.art] ?? index[a.art.replace(/#0$/, "")];
+      assert(file && lock[file], a.art);
+      const owner = "feature:" + a.key;
+      assert(a.art === owner || a.art.startsWith(owner + "#") ||
+        a.art === "badge:" + sid && file === index[owner], "Чужая иллюстрация " + a.art);
+      assert.equal(a.file, packedName(file, lock[file]), a.art);
+      if (a.group === "passive") {
+        assert.equal(a.mechanic, "passive", a.key);
+        assert.equal(a.kind, "feature", a.key);
+      } else {
+        assert.equal(a.mechanic, "row", a.key);
+        assert.equal(a.kind, "ability", a.key);
+        assert(a.price, "Нет цены или перехода " + a.key);
+      }
+      for (const part of a.effects) assert.equal(part.mode, "row", a.key);
+    }
     return frame;
   };
 
@@ -219,7 +249,8 @@ async function run(row) {
 
     const key = first[0], row = page.locator('[data-ability="' + key + '"]').first();
     const target = await row.locator(".game-row-main").count() ? row.locator(".game-row-main") : row;
-    const title = after.abilities.find(a => a.key === key).title;
+    const firstRow = after.abilities.find(a => a.key === key);
+    const { title } = firstRow;
     steps.push("Открыть · " + title);
     // The first ability can overlap the previous filter confirmation.
     // Let the guard for an accidental second tap on that point expire.
@@ -229,6 +260,16 @@ async function run(row) {
     const detail = await capture("right");
     detail.title = await modal.getByRole("heading").first().innerText();
     detail.text = await modal.innerText();
+    const presentation = detail.presentation = await modal.evaluate(el => {
+      const art = el.querySelector(".sheet-title [data-art]");
+      return {mechanic: el.dataset.mechanic, kind: el.dataset.kind, mode: el.dataset.mode,
+        art: art?.dataset.art, file: art?.querySelector("img")?.currentSrc.split("/").at(-1)};
+    });
+    assert.equal(presentation.mechanic, "card");
+    assert.equal(presentation.kind, firstRow.kind, key);
+    assert.equal(presentation.mode, firstRow.muted ? "blocked" : "read", key);
+    assert.equal(presentation.art, firstRow.art, key);
+    assert.equal(presentation.file, firstRow.file, key);
     assert.equal(detail.title, title);
     assert(detail.text.length > title.length + 10);
     await tap("Закрыть", modal);
@@ -273,6 +314,8 @@ async function summary(reports) {
         evidence.push(sheet);
       }
       records.push({ sid, classId: id, name, hero: hero.name, before, level, first, status,
+        rows: frames.after?.abilities?.map(({key, variant, mechanic, kind}) => ({key, variant, mechanic, kind})),
+        presentation: frames.right?.presentation,
         file: frames.after?.badge?.file, title: frames.right?.title, proof: evidence, problem });
     }
     if (!complete) continue;
@@ -286,9 +329,12 @@ async function summary(reports) {
     await page.close();
   }
   if (!sel.length) {
+    const entries = records.flatMap(r => r.rows ?? []);
     const report = { manifest, script: "tools/mobile/progressionBadges.mjs", viewport,
+      rows: entries.filter(r => r.mechanic === "row").length, passiveTiles: entries.filter(r => r.mechanic === "passive").length,
+      openedCards: records.filter(r => r.presentation?.mechanic === "card").length,
       engine: "Chromium " + browser.version(), count: records.length, passed: records.filter(r => r.status === "подтверждено").length,
-      scope: "Личный лист. Эмблемы, выбор в редакторе, права по источнику, первая карточка и повторный вход. На уровне 1 сравнение до и после выбора на том же уровне.",
+      scope: "Личный лист. Эмблемы, выбор в редакторе, права по источнику, все строки и пассивные плитки специализации, первая карточка и повторный вход. На уровне 1 сравнение до и после выбора на том же уровне.",
       records };
     assert.equal(manifest.sha256, hash(JSON.stringify(JSON.parse(read("src/data/bg3-lock.json")))), "Манифест изменён во время прогона");
     await json(resolve(root, "subclasses.json"), report);

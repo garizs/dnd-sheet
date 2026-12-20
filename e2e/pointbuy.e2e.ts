@@ -68,7 +68,10 @@ test("editor preserves manual scores, explains invalid purchase and repairs it e
   await expect(page.getByRole("button", { name: "Готово", exact: true }).last()).toBeDisabled();
   await pointBuy(page).getByRole("button", { name: /Сбросить к 8/ }).click();
   await increase(page, "str").click();
-  await expect(ability(page, "str").locator(".pb-final")).toContainText("Итог 10"); // human +1 is free
+  const result = ability(page, "str").locator('.pb-final [data-score="ability"]');
+  await expect(result.locator(".main-stat-label")).toHaveText("Итог");
+  await expect(result.locator("b")).toHaveText("+0");
+  await expect(result.locator("span:not(.main-stat-label,.main-visually-hidden)")).toHaveText("10"); // human +1 is free
   await expect(pointBuy(page).getByRole("status")).toContainText("Потрачено: 1 из 27");
   await page.getByRole("button", { name: "Вручную", exact: true }).click();
   const card = page.locator(".card", { has: page.getByRole("heading", { name: "Характеристики", exact: true }) });

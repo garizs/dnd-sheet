@@ -220,6 +220,50 @@ await runCases({
     await expect(loc(".main-skill-group .main-check").first()).toContainText("+6");
     await shot("skill","Навык остался у предыстории, место в классе освободилось");
   }],
+  "notes-many":[["REF-13","sheet-09","sheet-16"],{...leo,notes:"Найти ёжика у кузнеца",inventory:
+    Array.from({length:15},(_,i)=>({...leo.inventory[6],uid:"lot-"+i,
+      stats:{name:i===0?"Ёж из меди":i===1?"Кинжал без имени":"Ёж №"+(i+1)},
+      notes:i===0?"Только название":"🗝️ Еж на клинке\nБирка №"+(i+1)}))},
+  async({p,loc,tap,nav,dialog,hero,shot})=>{
+    await p.setViewportSize({width:320,height:640});
+    await nav("Заметки");
+    await tap("Искать в заметках");
+    const query=p.getByLabel("Текст или предмет");
+    const rows=loc('.notes-tab [data-mechanic="row"] .item-note');
+    const before=await hero();
+    for(const term of ["ёж"," ЕЖ "]) {
+      await query.fill(term);
+      await expect(rows).toHaveCount(15);
+      await expect(loc(".notes-hit mark")).toHaveText("ёж");
+      await expect(rows.first().locator(".game-row-title mark")).toHaveText("Ёж");
+      await expect(rows.first().locator('[data-fact="match"] mark')).toHaveCount(0);
+      await expect(rows.nth(1).locator(".game-row-title mark")).toHaveCount(0);
+      await expect(rows.nth(1).locator('[data-fact="match"] mark')).toHaveText("Еж");
+      await expect(rows.last().locator("mark")).toHaveText(["Ёж","Еж"]);
+    }
+    await shot("two-fields","Поиск ЕЖ выделяет исходные буквы заголовка, личного текста и записи на вещи.");
+    const last=rows.last();
+    await last.evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
+    const offset=await last.evaluate(n=>({scroll:scrollY,top:n.getBoundingClientRect().top,
+      clear:n.getBoundingClientRect().bottom<=document.querySelector(".bottomnav").getBoundingClientRect().top}));
+    expect(offset.scroll).toBeGreaterThan(0);
+    expect(offset.clear).toBe(true);
+    await shot("fifteen","Пятнадцатый результат над навигацией.",offset);
+    await tap(last);
+    await expect(dialog).toContainText("Ёж №15");
+    await expect(dialog.getByLabel("Личная заметка")).toHaveValue("🗝️ Еж на клинке\nБирка №15");
+    await shot("entry","Открыта только вещь с биркой №15.");
+    await tap(dialog.getByRole("button",{name:"Вернуться к заметкам"}));
+    await expect(last).toBeFocused();
+    await expect(query).toHaveValue(" ЕЖ ");
+    const back=await last.evaluate(n=>({scroll:scrollY,top:n.getBoundingClientRect().top}));
+    expect(back).toEqual({scroll:offset.scroll,top:offset.top});
+    await shot("returned","После закрытия фокус, запрос и прокрутка прежние.",back);
+    await tap("Очистить запрос");
+    await expect(rows.locator("mark")).toHaveCount(0);
+    await expect(p.getByLabel("Заметки персонажа")).toHaveValue(before.notes);
+    expect((await hero()).inventory).toEqual(before.inventory);
+  }],
   "notes":[["REF-13","sheet-09","sheet-16"],leo,async({p,loc,tap,nav,dialog,close,hero,shot})=>{
     await nav("Заметки");
     const field=p.getByLabel("Заметки персонажа");

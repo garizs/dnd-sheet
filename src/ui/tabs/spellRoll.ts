@@ -24,8 +24,8 @@ type Read = (request: ReadRequest) => void;
 
 /** Save only faces and calculated numbers. Restoring a series must not call the RNG or push history twice. */
 export function snapshot(result: RollResult, picked?: string[]): SavedSpellRoll {
-  const { id, label, dice, total, at, parts, faces, crit, fumble, note, applied, groups, face, blessed, forcedHit, critFrom, subtitle, formula } = result;
-  return { id, label, dice, total, at, parts, faces, crit, fumble, note, picked, applied, groups, face, blessed, forcedHit, critFrom, subtitle, formula };
+  const { id, label, dice, total, at, parts, faces, crit, fumble, note, applied, groups, face, blessed, forcedHit, critFrom, subtitle, formula, damageType, effectKind, declared } = result;
+  return { id, label, dice, total, at, parts, faces, crit, fumble, note, picked, applied, groups, face, blessed, forcedHit, critFrom, subtitle, formula, damageType, effectKind, declared };
 }
 
 function remember(c: Character, pending?: PendingSpell) {
@@ -130,7 +130,8 @@ export function resolveSpell(c: Character, d: SpellDraft, read?: Read, resume?: 
     const extraDamage: DamageGroup[] = hasHex ? [{ label: "Сглаз · " + damageTypeById.necrotic.name, type:"necrotic", expr:dice(1,6) }] : [];
     if (p.stage !== "damage" && c.classes.some(k => k.classId === "warlock")) {
       useStore.getState().update(c.id, x => {
-        extraDamage.push(...patronHit(x, d.targets?.[n - 1]?.trim() ?? "", extra, sp.id));
+        extraDamage.push(...patronHit(x, d.targets?.[n - 1]?.trim() ?? "", extra, sp.id)
+          .map(g => ({...g,type:g.type ?? e.type ?? undefined})));
       }, "Попадание · " + sp.name);
     }
     const opts = {
@@ -146,7 +147,8 @@ export function resolveSpell(c: Character, d: SpellDraft, read?: Read, resume?: 
       onDismiss: next ? (r: RollResult, selected: string[]) => keep(stage, r, selected) : undefined,
     };
     if (p.stage === "damage" && p.last) {
-      useStore.setState({ lastRoll: { ...p.last, spellAfter: d, art: common.art, subtitle: p.last.subtitle ?? opts.subtitle, onInfo, next: opts.next, onDismiss: opts.onDismiss, damageType: opts.damageType } });
+      useStore.setState({ lastRoll: { ...p.last, spellAfter: d, art: common.art, subtitle: p.last.subtitle ?? opts.subtitle, onInfo, next: opts.next, onDismiss: opts.onDismiss, effectKind: p.last.effectKind ?? opts.effectKind,
+        damageType: p.last.groups || p.last.declared ? undefined : p.last.damageType ?? opts.damageType } });
     } else {
       // A one-roll class bonus applies once, never to every ray.
       const once = n > 1 && p.outcomes.some(o => !o.endsWith(" · промах"));
@@ -175,7 +177,13 @@ export function resolveSpell(c: Character, d: SpellDraft, read?: Read, resume?: 
     const marked = hex?.targetName;
     const allowHex = !!hex && (!name || !marked || marked === name);
     const powers = patron.riders.map(rider => ({ ...rider, onInfo: read && (() => read({ id: sp.id, abilityId: rider.art.replace(/^feature:/, "") })) }));
-    const riders = [...powers, ...(allowHex ? [{ id: "hex", label: "Отмеченная цель · Сглаз", art: "spell:hex", sub: "1к6", onInfo: read && (() => read({ id: "hex", slot: hex?.slot })) }] : [])];
+    const riders: RollResult["riders"] = [...powers];
+    if (allowHex) riders.push({
+      id:"hex", label:"Отмеченная цель · Сглаз", art:"spell:hex",
+      effects:[{formula:formatDice(dice(1,6)),type:"necrotic",kind:"damage",additive:true}],
+      criticalEffects:[{formula:formatDice(dice(2,6)),type:"necrotic",kind:"damage",additive:true}],
+      onInfo:read && (() => read({id:"hex",slot:hex?.slot})),
+    });
     const onHit = { label: first ? "Урон" : "Попадание", run: (crit: boolean, riders: string[]) => hitDamage(p, crit, riders) };
     const onMiss = () => {
       if (isKnife) explosion();

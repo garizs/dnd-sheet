@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { PaladinChannel } from "./profiles/paladin.profile";
-import { usePress } from "./press";
 import { IconChevronDown, IconHistory, IconMoon } from "@tabler/icons-react";
 import { Balance, ResourceScale, missingChoice, resourceArt } from "./Cost";
 import { slotGroup } from "../rules/resourcesSlot";
@@ -9,7 +8,7 @@ import { fileForArt } from "../data/art";
 import { catalogFor } from "../data/personal";
 import type { Character } from "../rules/character";
 import { derive, type Sheet, type Resource } from "../rules/derive";
-import { rollDie } from "../rules/dice";
+import { formatMod, rollDie } from "../rules/dice";
 import {
   addPowerSurge, adjustResource, BARD, consumePreparedRoll, INSPIRATION_DICE, INTERVENTION, interventionRemaining,
   PORTENT, prepareRollResource, primaryResource, SURGE, WARD, VALOR, MOTE, type AllyGift,
@@ -29,6 +28,7 @@ const remaining = (r: Resource) => Math.max(0, r.max - r.used);
 
 function resetText(r: Resource) {
   if (r.unlimited) return "Без ограничений";
+  if (!r.max && r.id === "divine-sense") return r.note;
   if (r.id === "arcane-recovery") return "Раз в день · в конце короткого отдыха";
   if (r.id === "spell-storing-item") return "До исчерпания или новой записи";
   if (r.id === "ki") return "Короткий или продолжительный отдых · 30 минут медитации";
@@ -75,7 +75,8 @@ export function ResourceHistory({ c, id }: { c: Character; id?: string }) {
       <span>{entry.label}</span>
       {entry.changes.map(change => {
         const delta = change.to - change.from;
-        const art = resourceArt(change.id, c);
+        // Old, choice-dependent events have no reliable portrait of the previous choice.
+        const art = change.art ?? resourceArt(change.id);
         return <div className="res-change" key={change.id} data-resource={change.id} data-source={slotGroup(change.id)}>
           {art && fileForArt(art) && <Art art={art} size={17}/>}
           <span>{change.name}</span>
@@ -148,7 +149,7 @@ function ResourceDetails({ c, sheet, r, art, onClose }: Props & { r: Resource; a
   return <div className="res-details" data-resource={r.id}>
     <div className="res-summary">{uncast ? "Не создана" : <ResourceScale r={r} art={art} full/>}</div>
     {!r.unlimited && <span>{resetText(r)}</span>}
-    {r.note && r.id !== SURGE && <span>{r.note}</span>}
+    {r.note && r.note !== resetText(r) && r.id !== SURGE && <span>{r.note}</span>}
     {uncast && <span>Защита ещё не создана. Наложите заклинание школы Ограждения.</span>}
     {r.id === WARD && !uncast && !remaining(r) && <span>Защита истощена. Следующее Ограждение восстановит по 2 хита за уровень заклинания.</span>}
     {r.id === SURGE && !connected && <ApplyButton intent="secondary" disabled={!r.used}
@@ -193,7 +194,7 @@ function ResourceDetails({ c, sheet, r, art, onClose }: Props & { r: Resource; a
     <ResourceHistory c={c} id={r.id}/>
     {r.id === "spell-storing-item" || r.id === "experimental-elixir" ?
       <span>Количество зависит от предметов во «Вещах».</span> :
-      !r.unlimited && r.id !== PORTENT && !uncast && !waiting &&
+      r.max > 0 && !r.unlimited && r.id !== PORTENT && !uncast && !waiting &&
       <ManualAdjustment key={r.id + "/" + r.used + "/" + r.max} c={c} sheet={sheet} r={r}/>}
   </div>;
 }
@@ -257,6 +258,7 @@ function setPending(c: Character, choice: ResourceEffects["pending"]) {
   if (tableActs()) return;
   let ok = false;
   useStore.getState().update(c.id, x => { ok = prepareRollResource(x, choice); });
+  if (ok && choice) useStore.getState().setRollMode("normal");
   if (!ok) useStore.getState().notify({ text: "Значение больше недоступно. Сверьте запасы." });
 }
 
@@ -375,7 +377,7 @@ function ReceiveGift({ c }: { c: Character }) {
     <span>От союзника · {ally.source} · <Facts items={{kind:"die",die:ally.die}}/> · <Facts items={{kind:"duration",text:effectTime(left)}}/></span>
     <GiftOutcome c={c}/>
     {ally.valor && <CombatDefence c={c} gift={ally}/>}
-    {ally.mote && <span>Частица потенциала · Сл {ally.mote.dc} · ХАР {ally.mote.charisma}</span>}
+    {ally.mote && <span>Частица потенциала · <SaveDC ability="ТЕЛ" dc={ally.mote.dc} brief/> · ХАР {formatMod(ally.mote.charisma)}</span>}
   </>;
   return <details className="res-secondary">
     <summary><Art art={"resource:" + BARD} size={18}/>Получить кость союзника</summary>
@@ -402,10 +404,9 @@ export function RollResourceControls({ c }: { c: Character }) {
   const sheet = derive(c);
   const portent = sheet.resources.find(r => r.id === PORTENT);
   return <div className="res-roll">
-    {c.inspiration && <ApplyButton type="button" intent="secondary" aria-pressed={pending === "inspiration"}
-      onClick={() => setPending(c, pending === "inspiration" ? undefined : "inspiration")}>
-      <Art art="resource:inspiration" size={20}/>От мастера · преимущество
-    </ApplyButton>}
+    {c.inspiration && <MechanicRow kind="choice" size={24} art="resource:inspiration" title="От мастера · преимущество"
+      selected={pending === "inspiration"} price={pending === "inspiration" && {kind:"selected"}}
+      onTap={() => setPending(c, pending === "inspiration" ? undefined : "inspiration")}/>}
     {portent && <>
       <MechanicRow kind="resource" size={24} art="resource:divination-portent" title="Знамение"
         price={{kind:"stock",left:remaining(portent),max:portent.max}}/>
@@ -413,7 +414,7 @@ export function RollResourceControls({ c }: { c: Character }) {
     </>}
     {pending && <div role="status">
       Следующий к20 · {pending === "inspiration" ? "преимущество от мастера" : "Знамение №" + (pending.index + 1) + " · " + pending.face}
-      <button className="ghost" onClick={() => setPending(c, undefined)}>Снять выбор</button>
+      <ApplyButton intent="secondary" onClick={() => setPending(c, undefined)}>Снять выбор</ApplyButton>
     </div>}
     <ReceiveGift c={c}/>
   </div>;
@@ -427,7 +428,6 @@ export function AllyInspiration({ c, total, onBonus, applied, kind="check" }: {
   const [info,setInfo] = useState(false);
   const [second,setSecond] = useState("");
   const [pair,setPair] = useState<number[]>();
-  const press = usePress(()=>setOpen(!open),()=>setInfo(true));
   const gift = c.resourceEffects?.ally;
   if (tableActs() || !gift || gift.expires <= (c.vitals?.elapsed ?? 0)) return null;
   const label = "Вдохновение · " + gift.source + " · к" + gift.die;
@@ -444,9 +444,9 @@ export function AllyInspiration({ c, total, onBonus, applied, kind="check" }: {
     else useStore.getState().notify({ text: "Эта кость уже недоступна." });
   };
   return <div className="res-ally">
-    <ApplyButton intent="secondary" aria-expanded={open} {...press}>
-      <Art art={"resource:" + BARD} size={22}/>{label}
-    </ApplyButton>
+    <MechanicRow kind="resource" art={"resource:"+BARD} size={28} label={label} expanded={open}
+      title={"Вдохновение · "+gift.source} price={{kind:"die",die:gift.die}} infoLabel="Правило вдохновения союзника"
+      onTap={()=>setOpen(!open)} onInfo={()=>setInfo(true)}/>
     <MechanicCard kind="resource" mode="read" open={info} onClose={()=>setInfo(false)} art={"resource:" + BARD} title={label}>
       <p>Добавьте кость к атаке, проверке или спасброску после к20, до объявления исхода.
         Осталось {effectTime(gift.expires - (c.vitals?.elapsed ?? 0))}.</p>
@@ -454,7 +454,7 @@ export function AllyInspiration({ c, total, onBonus, applied, kind="check" }: {
     </MechanicCard>
     {open && <>
       <span>Добавьте к{gift.die} к результату {total} до объявления исхода. Осталось {effectTime(gift.expires - (c.vitals?.elapsed ?? 0))}.</span>
-      {gift.mote && kind==="attack" && <span>Частица потенциала · цель и выбранные существа в пределах 5 фт от неё совершают <SaveDC ability="ТЕЛ" dc={gift.mote.dc}/>. При провале урон звуком равен грани.</span>}
+      {gift.mote && kind==="attack" && <span>Частица потенциала · цель и выбранные существа в пределах 5 фт от неё совершают спасбросок <SaveDC ability="ТЕЛ" dc={gift.mote.dc} brief/>. При провале урон звуком равен грани.</span>}
       {gift.mote && kind==="save" && <span>Частица потенциала · временные хиты по грани с модификатором ХАР барда ({gift.mote.charisma}), минимум 1. Больший прежний запас сохранится.</span>}
       {pair ? <div className="res-faces">{pair.map((n,i)=><ApplyButton key={i} intent="secondary" onClick={()=>spend(n)}>Выбрать {n} · итог {total+n}</ApplyButton>)}</div> : <>
       <label>Если бросили сами, укажите грань
@@ -462,8 +462,9 @@ export function AllyInspiration({ c, total, onBonus, applied, kind="check" }: {
       </label>
       {gift.mote && kind==="check" && <>
         <label>Повторная грань частицы, если бросили сами<input inputMode="numeric" maxLength={2} value={second} onChange={e=>setSecond(e.target.value)}/></label>
-        <ApplyButton intent="secondary" disabled={!ok} onClick={()=>setPair([Number(manual)||rollDie(gift.die),Number(second)||rollDie(gift.die)])}>
-          <Art art={"feature:"+MOTE} size={22}/>Частица потенциала · выбрать из двух</ApplyButton>
+        <MechanicRow kind="choice" size={24} disabled={!ok} muted={!ok} art={"feature:"+MOTE}
+          title="Частица потенциала · выбрать из двух"
+          onTap={()=>setPair([Number(manual)||rollDie(gift.die),Number(second)||rollDie(gift.die)])}/>
       </>}
       <ApplyButton onClick={()=>spend()} disabled={!ok}>
         {manual ? "Добавить грань" : "Бросить и добавить к" + gift.die}
