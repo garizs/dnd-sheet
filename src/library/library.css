@@ -22,6 +22,15 @@
 .demo-pager > button.ghost {color:var(--mobile-secondary);font-size:.875rem}
 .demo-stage {padding:7px 0;container-type:inline-size}
 .demo-stage>h3 {font-size:1.04rem;color:var(--mobile-gold);margin:6px 0 0}
+.demo-art-tools {display:grid;grid-template-columns:minmax(0,1fr);gap:var(--mobile-gap)}
+.demo-art-tools :is(select,input) {width:100%;min-width:0;min-height:var(--mobile-target);padding:7px 9px;text-overflow:ellipsis}
+.demo-art-tools input::placeholder {color:var(--mobile-secondary);opacity:1}
+.demo-caption {overflow-wrap:anywhere;line-height:1.5}
+.demo-caption summary {color:var(--mobile-gold);cursor:pointer;min-height:var(--mobile-target);padding-block:10px}
+.demo-caption>p:first-child {margin-top:0}
+.demo-caption h3 {color:var(--mobile-gold);font-size:1rem;margin-top:1em}
+.demo-caption ul {padding-inline-start:1.4em}
+.demo-art .game-row+.game-row {border-top:1px solid var(--border)}
 .demo .demo-stock {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;min-height:54px;padding:10px 12px}
 .demo-stock+*,.demo-explain {border-top:1px solid var(--border)}
 .demo-stock>* {min-width:0;max-width:100%}

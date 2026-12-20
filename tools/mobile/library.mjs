@@ -15,6 +15,7 @@ const lock = JSON.parse(await read("src/data/bg3-lock.json"));
 const sources = (await Promise.all((await fs.readdir("src/library")).filter(s=>/\.tsx?$/.test(s))
   .map(s=>read("src/library/"+s)))).join("\n");
 const art = new Set(Array.from(sources.matchAll(/"((?:item|spell|condition|resource|feature):[\w:#-]+)"/g),m=>m[1]));
+for (const key of Object.keys(JSON.parse(await read("src/data/mobile-art.json")))) art.add(key);
 for(const key of ["feature:spell-mastery","feature:aura-of-protection","feature:aura-of-devotion",
   "condition:concentration","resource:ki","resource:rage","resource:lay-on-hands","resource:abjuration-arcane-ward",
   "resource:sorcery-points","resource:channel-divinity","resource:wild-shape","spell:fly",

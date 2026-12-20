@@ -7,6 +7,16 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 
+import { prepareImage, resolveAsset } from "./art-source.mjs";
+
+const manifest=JSON.parse(await readFile("src/data/mobile-art.json","utf8"));
+const lock=JSON.parse(await readFile("src/data/bg3-lock.json","utf8"));
+const hash=bytes=>createHash("sha256").update(bytes).digest("hex");
+const expectedArt=new Map();
+for (const entry of Object.values(manifest)) if (!expectedArt.has(entry.file)) {
+  const source = await resolveAsset(entry.file, lock[entry.file]);
+  expectedArt.set(entry.file,hash(await prepareImage(source)));
+}
 const root = resolve("test-results/mobile/library");
 const file=resolve(root,"index.html");
 const data=async kind=>JSON.parse(await readFile("src/data/gen/"+kind+".json","utf8"));
@@ -107,10 +117,18 @@ for(const [engine,width,height,scale] of engines) {
     const stock=stage.locator(".demo-stock .res-balance");
     const cloak="cloak-of-protection",rod="rod-of-absorption",stone="stone-of-good-luck-luckstone",
       ioun="ioun-stone-of-protection",modern="spell-scroll-2nd",legacy="spell-scroll-1st";
+    async function ordinal(target,id){
+      if(id!==legacy&&id!==modern)return;
+      const token=target.locator(".level-ordinal");
+      await expect(token).toHaveText(id===modern?"2-й":"1-й");
+      assert.equal(await token.evaluate(n=>n.getClientRects().length),1);
+    }
     async function card(id,step,action){
+      await ordinal(gear(id).locator(".game-row-title"),id);
       await gear(id).locator(".game-row-main").tap();
       await expect(dialog).toBeVisible();
       await expect(dialog.locator('[data-art="item:'+id+'"]').first()).toBeVisible();
+      await ordinal(dialog.locator(".sheet-title h2"),id);
       const button=dialog.locator(".sheet-footer button.primary");
       if(id===ioun&&action)await expect(button).toContainText(action);
       else if(action)await expect(button).toHaveText(action);
@@ -188,6 +206,68 @@ for(const [engine,width,height,scale] of engines) {
     await expect(checkbox(ioun)).not.toBeChecked();
     await expect(stock).toHaveText("3/3");
     await snapshot("inactive");
+  }
+  async function illustrations(){
+    const groups=stage.getByRole("combobox",{name:"Группа рисунков"});
+    const search=stage.getByRole("searchbox");
+    const rows=stage.locator(".demo-art .game-row-main");
+    const results=record.illustrations=[];
+    const provenance=async(node,key,size)=>{
+      const img=node.locator('[data-art="'+key+'"] img');
+      await expect(img).toBeVisible();
+      const data=await img.evaluate(async n=>{
+        await n.decode();
+        return {src:n.currentSrc,w:n.offsetWidth,h:n.offsetHeight};
+      });
+      assert.deepEqual([data.w,data.h],[size,size]);
+      assert.match(data.src,/^data:image\/(png|webp);base64,/);
+      const digest=hash(Buffer.from(data.src.split(",")[1],"base64"));
+      assert.equal(digest,expectedArt.get(manifest[key].file),key);
+      return digest;
+    };
+    for(const [group,count] of [["gear",14],["travel",21],["magic",25],["form",21]]){
+      await groups.selectOption(group);
+      await expect(rows).toHaveCount(count);
+      if(group!=="gear")await snapshot(group);
+      for(let i=0;i<count;i++){
+        const row=rows.nth(i);
+        const key=await row.locator("[data-art]").getAttribute("data-art");
+        assert.ok(manifest[key],key);
+        const name=await row.locator(".game-row-title").textContent();
+        const sha256=await provenance(row,key,group==="form"?42:40);
+        await row.tap();
+        await expect(dialog).toHaveAccessibleName(name);
+        const cardSize=width<=360?64:72;
+        assert.equal(await provenance(dialog,key,cardSize),sha256);
+        const text=dialog.locator(".demo-caption");
+        await expect(text).toContainText(manifest[key].reason);
+        await snapshot(key.replace(":","-"));
+        await text.locator("summary").tap();
+        await expect(text.locator("p").last()).toBeVisible();
+        await expect(text.locator("p").last()).toHaveText(manifest[key].file);
+        assert.equal(await text.evaluate(n=>n.scrollWidth<=n.clientWidth+1),true,key);
+        if(key==="item:cart"||key==="item:case-crossbow-bolt"||key==="beast:camel")await snapshot("source-"+group);
+        if(key==="item:cart")await expect(text).toContainText(manifest[key].attribution);
+        if(key==="item:case-crossbow-bolt")await expect(text.locator("ul")).toContainText(/дипломата/i);
+        results.push({key,name,sha256,group,source:manifest[key].kind,cardSize,rowSize:group==="form"?42:40});
+        await close();
+      }
+    }
+    assert.deepEqual(results.map(o=>o.key).sort(),Object.keys(manifest).sort());
+    await search.fill("ВЕРБЛЮД");
+    await expect(rows).toHaveCount(2);
+    await expect(rows.locator("[data-art]")).toHaveCount(2);
+    assert.deepEqual((await rows.locator("[data-art]").evaluateAll(els=>els.map(n=>n.dataset.art))).sort(),["beast:camel","item:camel"]);
+    await snapshot("two");
+    await search.fill("кОвеР");
+    await expect(rows).toHaveCount(4);
+    await snapshot("carpets");
+    await search.fill("вымышленная вещь");
+    await expect(rows).toHaveCount(0);
+    await expect(stage.getByRole("status")).toHaveText("Такого названия нет");
+    await snapshot("empty");
+    await search.clear();
+    await expect(rows).toHaveCount(21);
   }
   async function compareSources(){
     const kinds=["item","weapon","spell","ability"];
@@ -319,6 +399,7 @@ for(const [engine,width,height,scale] of engines) {
       const initial=await snapshot();
       if(id==="comparison")await compareSources();
       if(id==="equipment")await equipment();
+      if(id==="illustrations")await illustrations();
       if(id==="offhand"){
         const rows=stage.locator(".game-row-main"),part=dialog.locator("[data-effect]").first();
         const mark=dialog.getByRole("checkbox",{name:"Закрепить во второй руке",exact:true});

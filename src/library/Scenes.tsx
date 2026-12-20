@@ -14,6 +14,7 @@ import { RollHistoryEntry, RollOutcome } from "../ui/library/Outcomes";
 import { CardExample, dagger, fireball, flurry, OutcomeExample, Payment, ReadingCard, stun, type Inspect, type Reading } from "./Cards";
 import { damageKinds, family, fire, item, point, rolls, weapons, type Example } from "./cases";
 import { DamageComparison } from "./DamageComparison";
+import { Illustrations } from "./Illustrations";
 import { EquipmentExample, DaggerControl, SecondHandExample } from "./Equipment";
 
 const classes: Resource[] = [
@@ -231,6 +232,7 @@ function Paths({id,read,outcome}:SectionProps) {
   const [paid,pay]=useState(false);
   if(id==="payment")return <Payment/>;
   if(id==="equipment")return <EquipmentExample/>;
+  if(id==="illustrations")return <Illustrations/>;
   if(id==="offhand")return <SecondHandExample/>;
   if(id==="blade")return <>
     <h3>Рюкзак</h3>

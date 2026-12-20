@@ -81,6 +81,14 @@ try {
       await choose.selectOption("comparison");
       await expect(stage.locator("[data-mechanic=row]")).toHaveCount(4);
       await capture("comparison");
+      await choose.selectOption("illustrations");
+      await stage.getByRole("searchbox").fill("верблюд");
+      const pair=stage.locator(".demo-art [data-art] img");
+      await expect(pair).toHaveCount(2);
+      await capture("camels");
+      run.drawings=await pair.evaluateAll(nodes=>nodes.map(n=>n.getAttribute("src")));
+      assert.equal(new Set(run.drawings).size,2);
+      for (const file of run.drawings) assert.match(file,/bg3-p\d+-[0-9a-f]{24}\.webp$/);
       run.access=await page.evaluate(()=>window.changes);
       run.modules=[...modules];
       assert.deepEqual(run.modules,["/src/library/preview/store.ts"]);
