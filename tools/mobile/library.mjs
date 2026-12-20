@@ -18,6 +18,7 @@ for(const key of ["feature:spell-mastery","feature:aura-of-protection","feature:
   "condition:concentration","resource:ki","resource:rage","resource:lay-on-hands","resource:abjuration-arcane-ward",
   "resource:sorcery-points","resource:channel-divinity","resource:wild-shape","spell:fly",
   ...[0,1,2].map(i=>"feature:open-hand-technique#"+i)])art.add(key);
+for(const feature of JSON.parse(await read("src/data/gen/features.json")))art.add("feature:"+feature.id);
 const files = new Set(Object.entries(index).filter(([k,f])=>f && (art.has(k) || /^(badge|die|damage):/.test(k))).map(([,f])=>f));
 const images={};
 for(const file of files) {

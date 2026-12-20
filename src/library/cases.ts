@@ -2,6 +2,7 @@
 // edit a hero. Cost, art, choice, focus and outcome components are the app's.
 import classes from "../data/gen/classes.json";
 import subclasses from "../data/gen/subclasses.json";
+import features from "../data/gen/features.json";
 import type { RollResult } from "../state/store";
 import type { EffectPart, Price } from "../ui/library/model";
 
@@ -82,11 +83,28 @@ group("result",[
   ["temporary","Временные хиты","Источник и вид эффекта остаются у результата. Второй временный запас не прибавляется автоматически."],
   ["history","История после применения","Одинаковый итог лечения с разной оплатой. История читает источник, записанный в момент применения."],
 ]);
+// The progression table owns its grants (a subclass can grant a class feature).
+// The remaining entries are references and options, never automatic grants.
+const byId = new Map(features.map(f=>[f.id,f]));
+const awarded = new Set([...classes,...subclasses].flatMap(c=>c.levels.flatMap(l=>l.features)));
+const extra = features.filter(f=>!awarded.has(f.id)).map(f=>{
+  const parent=f.parent?byId.get(f.parent):features.find(p=>p.invocations?.includes(f.id) ||
+    (p.choice?.kind==="feature" && p.choice.options?.some(id=>id===f.id)));
+  return {...f,parentName:parent?.name};
+});
+function awards(entry:{id:string;name:string;levels:{level:number;features:string[]}[]}) {
+  const variants=extra.filter(f=>(f.subclass??f.class)===entry.id);
+  const levels=new Set([...entry.levels.filter(l=>l.features.length).map(l=>l.level), ...variants.map(f=>f.level)]);
+  return {id:entry.id,name:entry.name,levels:[...levels].sort((a,b)=>a-b).map(level=>({
+    level,features:entry.levels.find(l=>l.level===level)?.features.map(id=>byId.get(id)!)??[],
+    variants:variants.filter(f=>f.level===level),
+  }))};
+}
+export type Awards = ReturnType<typeof awards>;
 export const family = classes.map(c=>({
-  id:c.id,name:c.name,children:subclasses.filter(s=>s.class === c.id)
-    .map(s=>({id:s.id,name:s.name,level:s.levels[0].level})),
+  ...awards(c),children:subclasses.filter(s=>s.class === c.id).map(awards),
 }));
-for(const c of family) group("identity",[[c.id,c.name,"Первая эмблема принадлежит классу. Под каждым подклассом указан уровень получения его первой особенности."]]);
+for(const c of family) group("identity",[[c.id,c.name,"Откройте класс или подкласс и выберите уровень. Основная таблица, варианты выбора и дополнительные правила разделены. Изучение текста не выдаёт умение герою."]]);
 export const examples=stories;
 
 export const weapons:EffectPart[] = [{formula:"1к6 + 3",type:"piercing"},{formula:"3к6",type:"psychic"}];

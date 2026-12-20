@@ -5,6 +5,8 @@ import { CheckRow, PassiveScore, StatScore } from "../ui/library/StatScore";
 import { StatusGroup } from "../ui/library/StatusGroup";
 import { ChoiceTile } from "../ui/library/ChoiceTile";
 import { FeatureTile } from "../ui/library/FeatureTile";
+import { RulesText } from "../ui/library/RulesText";
+import type { Awards } from "./cases";
 import { RowChoice } from "../ui/library/RowChoice";
 import { Geometry } from "../ui/library/Geometry";
 import { ApplyButton, EconomyMark, EffectsPreview, MechanicPrice, MechanicRow, MechanicSummary } from "../ui/library/Mechanics";
@@ -174,13 +176,43 @@ function EffectExamples({id,read}:{id:string;read:Inspect}) {
   </div>;
 }
 
+function AwardList({entry}:{entry:Awards}) {
+  const [index,setIndex]=useState(0);
+  const [reading,show]=useState("");
+  const chapter=entry.levels[index];
+  return <>
+    <label className="demo-chapter">Уровень класса
+      <select value={index} onChange={e=>{show("");setIndex(Number(e.target.value));}}>
+        {entry.levels.map((item,i)=><option value={i} key={item.level}>{item.level}</option>)}
+      </select>
+    </label>
+    {[
+      {name:"По таблице уровня",rows:chapter.features},
+      {name:"Варианты и справка",rows:chapter.variants.filter(f=>!f.optional)},
+      {name:"Дополнительные правила",rows:chapter.variants.filter(f=>f.optional)},
+    ].map(section=>section.rows.length>0 && <section className="demo-chapter-body" key={section.name}>
+      <h3>{section.name}</h3>
+      <div className="game-group">
+        {section.rows.map(f=>{
+          const open=reading===f.id;
+          return <div key={f.id} data-award={f.id}>
+            <MechanicRow kind="feature" title={f.name} art={"feature:"+f.id} expanded={open}
+              detail={"parentName" in f && typeof f.parentName==="string"?f.parentName:undefined}
+              price={open?"Скрыть":"Текст"} onTap={()=>show(open?"":f.id)}/>
+            {open && <RulesText paras={f.desc}/>}
+          </div>;
+        })}
+      </div>
+    </section>)}
+  </>;
+}
 function Identity({id,read}:{id:string;read:Inspect}) {
   const c=family.find(f=>f.id===id)!;
   return <div className="game-group">
-    <MechanicRow kind="class" title={c.name} art={"badge:"+id} detail="Основной класс" />
-    {c.children.map(sub=><MechanicRow kind="class" title={sub.name} art={"badge:"+sub.id} key={sub.id}
-      detail={"С "+sub.level+"-го уровня"} price={{kind:"next"}}
-      onTap={()=>read({kind:"class",title:sub.name,art:"badge:"+sub.id,source:c.name,detail:["Уровень получения · "+sub.level]})}/>)}
+    {[c,...c.children].map(sub=><MechanicRow kind="class" title={sub.name} art={"badge:"+sub.id} key={sub.id}
+      detail={sub.id===id?"Основной класс":"С "+sub.levels[0].level+"-го уровня"} price={{kind:"next"}}
+      onTap={()=>read({kind:"class",title:sub.name,art:"badge:"+sub.id,subtitle:sub.id===id?"Класс":c.name,
+        children:<AwardList entry={sub}/>})}/>)}
   </div>;
 }
 

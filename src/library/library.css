@@ -31,6 +31,12 @@
 .demo-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,5.8rem),1fr));gap:6px}
 .demo .demo-explain {color:var(--text);padding-top:12px;margin:0;line-height:1.5;font-size:.95rem}
 .demo footer {color:var(--mobile-secondary);font-size:var(--mobile-caption);padding-top:10px}
+.demo-chapter {display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;justify-content:space-between;margin-bottom:12px}
+.demo-chapter select {min-width:4.5rem;max-width:100%;min-height:var(--mobile-target);padding-inline:10px}
+.demo-chapter-body h3 {margin:12px 0 6px;font-size:1rem;font-weight:650;color:var(--mobile-gold);overflow-wrap:anywhere}
+[data-award] + [data-award] {border-top:1px solid var(--border)}
+[data-award] .rules {margin:0;padding:0 12px 8px;line-height:1.5;overflow-wrap:anywhere}
+[data-award] .rules table {width:100%;table-layout:fixed}
 @media(max-width:350px) {
   .demo-pager>button {padding-inline:7px}
 }

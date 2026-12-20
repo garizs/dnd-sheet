@@ -9,6 +9,10 @@ import assert from "node:assert/strict";
 
 const root = resolve("test-results/mobile/library");
 const file=resolve(root,"index.html");
+const data=async kind=>JSON.parse(await readFile("src/data/gen/"+kind+".json","utf8"));
+const features=new Map((await data("features")).map(f=>[f.id,f]));
+const owners=[...await data("classes"),...await data("subclasses")];
+const grants=new Map(owners.flatMap(c=>c.levels.flatMap(l=>l.features.map(id=>[id,[c.id,l.level]]))));
 const source=pathToFileURL(file).href;
 const summary={
   sha256:createHash("sha256").update(await readFile(file)).digest("hex"),
@@ -23,7 +27,7 @@ for(const [engine,width,height,scale] of engines) {
   if(filters.length&&!filters.includes(profile))continue;
   const browser=await engine.launch();
   const viewport={width,height};
-  const record={name:profile,engine:browser.version(),viewport,scale,visits:[]};
+  const record={name:profile,engine:browser.version(),viewport,scale,visits:[],chapters:[]};
   summary.profiles.push(record);
   const page=await browser.newPage({viewport,screen:viewport,isMobile:true,hasTouch:true,locale:"ru-RU",
     reducedMotion:"reduce",deviceScaleFactor:1,offline:true});
@@ -92,6 +96,59 @@ for(const [engine,width,height,scale] of engines) {
     await expect(dialog).toHaveCount(0);
     await page.waitForFunction(()=>!history.state?.__sheetLayer);
   }
+  async function chapters() {
+    const rows=stage.locator("button.game-row-main");
+    const n=await rows.count();
+    for(let k=0;k<n;k++){
+      const button=rows.nth(k);
+      const owner=(await button.locator("[data-art]").getAttribute("data-art")).split(":")[1];
+      const entry=owners.find(o=>o.id===owner);
+      await button.tap();
+      await expect(dialog).toBeVisible();
+      await expect(dialog).toContainText(entry.name);
+      const levels=dialog.locator(".demo-chapter select");
+      const chapters=await levels.locator("option").allTextContents();
+      assert.ok(chapters.length>0);
+      const extensive=width===430 && engine===chromium || width===320 && engine===webkit;
+      for(const [index,level] of chapters.entries()) {
+        if(index)await levels.selectOption({value:String(index)});
+        await expect(levels).toHaveValue(String(index));
+        const cards=dialog.locator("[data-award]");
+        const items=await cards.evaluateAll(async xs=>Promise.all(xs.map(async row=>{
+          const art=row.querySelector("[data-art]");
+          await art.querySelector("img").decode();
+          const control=row.querySelector("button");
+          return {id:row.dataset.award,title:row.querySelector(".game-row-title").textContent,
+            section:row.closest("section").querySelector("h3").textContent,art:art.dataset.art,
+            size:Math.min(control.offsetWidth,control.offsetHeight)};
+        })));
+        assert.ok(items.length>0);
+        if(index===0)await snapshot(owner+"-level"+level);
+        const chapter={owner,level:Number(level),ids:[],opened:[]};
+        record.chapters.push(chapter);
+        for(const [i,item] of items.entries()){
+          const f=features.get(item.id);
+          assert.ok(f && item.title===f.name && item.art==="feature:"+item.id && item.size>=44,item.id);
+          assert.deepEqual(grants.get(item.id)??[f.subclass??f.class,f.level],[owner,Number(level)],item.id);
+          assert.equal(item.section,grants.has(item.id)?"По таблице уровня":f.optional?"Дополнительные правила":"Варианты и справка");
+          chapter.ids.push(item.id);
+          if(!extensive && (i!==0||index!==0))continue;
+          const target=cards.nth(i);
+          await target.locator("button").tap();
+          const detail=target.locator(".rules");
+          await expect(detail).toBeVisible();
+          const issue=await detail.evaluate(el=>{
+            const body=el.closest(".sheet-body");
+            return !el.innerText.trim() || el.scrollWidth>el.clientWidth+2 || (body && body.scrollWidth>body.clientWidth+2);
+          });
+          if(issue) fail("Ширина или пустой текст "+item.id);
+          if(!i && !index && !k)await snapshot("opened-feature");
+          chapter.opened.push(item.id);
+        }
+      }
+      await close();
+    }
+  }
   try{
     await page.goto(source+"#blade");
     await stage.waitFor();
@@ -112,6 +169,7 @@ for(const [engine,width,height,scale] of engines) {
       if(id==="types")assert.equal(new Set(initial.parts.map(e=>e[2])).size,13);
       if(section==="Классы"){
         identities.push(...await stage.locator("[data-art]").evaluateAll(xs=>xs.map(x=>x.dataset.art)));
+        await chapters();
       }
       const open=stage.locator("[data-open-card]");
       const count=await open.count();
@@ -182,6 +240,9 @@ for(const [engine,width,height,scale] of engines) {
     assert.deepEqual(summary.classes,identities);
     assert.equal(identities.length,121);
     assert.equal(new Set(identities).size,121);
+    const listed=record.chapters.flatMap(c=>c.ids);
+    assert.equal(listed.length,features.size);
+    assert.deepEqual(new Set(listed),new Set(features.keys()));
     assert.deepEqual(await page.evaluate(()=>window.touched),[]);
   }catch(e){fail(e.stack);await page.screenshot({path:resolve(folder,"error.png")}).catch(()=>{});}
   finally{await browser.close();await save();}
