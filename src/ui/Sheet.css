@@ -83,9 +83,7 @@ dialog.sheet-dialog[data-stacked] .sheet-title.with-art {
   padding:10px 12px 11px; gap:6px;
 }
 [data-stacked] .sheet-title.with-art .sheet-caption { grid-column:1/-1 }
-[data-stacked] :is(.sheet-title h2,.sheet-subtitle,.sheet-body p,.sheet-footer button) {
-  hyphens:auto; hyphenate-limit-chars:8 3 3; text-wrap:pretty
-}
+[data-stacked] :is(.sheet-title h2,.sheet-subtitle) { hyphens:auto; text-wrap:pretty }
 [data-stacked] .sheet-title h2 { font-size:1.17rem }
 [data-stacked] .sheet-title .roll-info { inset:3px 48px auto auto; padding:0 }
 [data-stacked] .sheet-title:not(.with-art):has(.roll-info) { padding:50px 12px 10px }
