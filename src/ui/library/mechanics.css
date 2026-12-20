@@ -5,7 +5,7 @@
   overflow-wrap:anywhere; font-variant-numeric:tabular-nums; vertical-align:middle;
 }
 .mechanic-line, .mechanic-facts { gap:3px 8px; line-height:1.34; }
-.mechanic-fact { gap:4px; }
+.mechanic-fact { gap:4px; flex-wrap:nowrap; hyphens:auto; }
 .mechanic-fact svg { flex:none; }
 .mechanic-facts [data-rarity=Uncommon] {color:var(--mobile-positive)}
 .mechanic-facts [data-rarity=Rare] {color:var(--mobile-slot)}

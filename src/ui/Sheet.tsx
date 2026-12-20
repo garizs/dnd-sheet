@@ -148,7 +148,7 @@ function LayerDialog({ onClose, onInfo, title, subtitle, art, footer, label, cla
         cancelAnimationFrame(reveal);
         const field = document.activeElement;
         if (field instanceof HTMLElement && node.contains(field) &&
-            field.matches("input, textarea, [contenteditable=true]")) {
+            field.matches("input, textarea, select, [contenteditable=true]")) {
           reveal = requestAnimationFrame(() => {
             if (node.open && document.activeElement === field) {
               field.scrollIntoView({block:"center", inline:"nearest", behavior:"instant"});

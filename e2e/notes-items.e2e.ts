@@ -31,7 +31,9 @@ test("private notes and an enchanted weapon survive reload and can be used in co
   await form.getByLabel("Надето или в руках").check();
   await expectNoOverflow(page, "weapon editor");
   await form.getByRole("button", { name: "Добавить" }).click();
-  await expect(form.getByRole("alert")).toContainText("Проверьте кубы");
+  await expect(form.getByRole("alert")).toHaveText("1–20 кубов, к2–к100.");
+  await expect(form.getByLabel("Кубы эффекта")).toBeFocused();
+  await expect(form.getByLabel("Кубы эффекта")).toHaveAccessibleDescription("1–20 кубов, к2–к100.");
   await form.getByLabel("Кубы эффекта").fill("2к6");
   await form.getByRole("button", { name: "Добавить" }).click();
   const row = page.locator(".item-line").filter({ hasText: "Светоч" });
@@ -156,7 +158,9 @@ test("a preset dagger opens as a draft and rolls both damage types on a hit", as
   await button("+ Дополнительный урон").click();
   await form.getByLabel("Дополнительный урон 1", { exact: true }).fill("3d6");
   await button("Добавить").click();
-  await expect(form.getByRole("alert")).toContainText("выберите тип");
+  await expect(form.getByRole("alert")).toHaveText("Выберите тип урона.");
+  await expect(form.getByLabel("Тип дополнительного урона 1")).toBeFocused();
+  await expect(form.getByLabel("Тип дополнительного урона 1")).toHaveAccessibleDescription("Выберите тип урона.");
   await form.getByLabel("Тип дополнительного урона 1").selectOption("psychic");
   await expect(form.getByRole("alert")).toHaveCount(0);
   await button("+ Дополнительный урон").click();

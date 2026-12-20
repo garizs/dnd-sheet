@@ -121,6 +121,9 @@ button:is(.primary,.secondary):not(.small):not(.chip) { min-height:46px }
 .info-box.row { flex-wrap:wrap; hyphens:auto }
 .info-box.row > .grow { flex-basis:12rem }
 .info-box.row > button { margin-inline-start:auto }
+.info-box > [data-counter] { gap:4px 8px; padding-block:5px; }
+.info-box > [data-counter] > .grow { flex:1 1 9rem; hyphens:auto; }
+.info-box > [data-counter] > .row.counter { margin-inline-start:auto; }
 .row.counter { display:grid; grid-template-columns:auto minmax(28px,auto) auto; gap:4px; max-width:100%; width:fit-content }
 .row.counter > span { font-weight:600; text-align:center }
 button[disabled] { cursor:default }

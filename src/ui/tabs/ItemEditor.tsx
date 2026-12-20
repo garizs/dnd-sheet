@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { catalogFor } from "../../data/personal";
 import { newId, type Character, type InvItem } from "../../rules/character";
 import { inventoryName, itemBase } from "../../rules/derive";
@@ -17,6 +17,8 @@ type Props = { c: Character; item?: InvItem; preset?: InvItem; onClose: () => vo
 const displayDice = (value?: string | null) => value?.replaceAll("d", "к") ?? "";
 const numberText = (value: string) => value.trim().replace(",", ".").replace("−", "-");
 const optional = (value: number, fallback: number) => value === fallback ? undefined : value;
+type FormulaName = "dice" | "both" | "effectDice";
+const diceHint = "1–20 кубов, к2–к100.";
 
 export function ItemEditor({ c, item: existing, preset, onClose, onCancel = onClose, onSaved }: Props) {
   const item = existing ?? preset;
@@ -60,11 +62,12 @@ export function ItemEditor({ c, item: existing, preset, onClose, onCancel = onCl
   const [magical, setMagical] = useState(stats?.magical ?? !!magic);
   const [equipped, setEquipped] = useState(item?.equipped ?? false);
   const [error, setError] = useState("");
-  const [rowError, setRowError] = useState<number>();
+  const [rowError, setRowError] = useState<number | FormulaName>();
+  const errorId = useId();
   const [split, setSplit] = useState(!!existing && existing.qty > 1 && !existing.custom);
   const canEquip = !holder(c,draftUid)&&!!(linked(c,draftUid).length || weapon || armor || (magic && !["potion", "ammunition"].includes(magic.cat)) || hasScores || Number(numberText(acBonus)) || effect.trim() || effectDice.trim());
 
-  function fail(message: string, field: string, row?: number) {
+  function fail(message: string, field: string, row?: number | FormulaName) {
     setError(message);
     setRowError(row);
     requestAnimationFrame(() => {
@@ -72,15 +75,26 @@ export function ItemEditor({ c, item: existing, preset, onClose, onCancel = onCl
       const section = input?.closest("details");
       if (section) section.open = true;
       input?.focus({ preventScroll: true });
-      (input?.closest(".item-damage") ?? input)?.scrollIntoView({ block: "center" });
+      input?.scrollIntoView({ block: "center" });
     });
   }
 
-  function changeExtra(parts: typeof extra) {
+  function clearError() {
     setRowError(undefined);
-    setExtra(parts);
     setError("");
   }
+
+  function changeExtra(parts: typeof extra) {
+    clearError();
+    setExtra(parts);
+  }
+
+  const alertFor = (row: number | FormulaName) => rowError === row &&
+    <div role="alert" className="bad-box" id={errorId}>{error}</div>;
+  const formulaInput = (name: FormulaName, value: string, set: (next: string) => void, placeholder?: string) =>
+    <input name={name} value={value} maxLength={48} placeholder={placeholder}
+      aria-invalid={rowError === name} aria-describedby={rowError === name ? errorId : undefined}
+      onChange={e => { if (rowError === name) clearError(); set(e.target.value); }} />;
 
   function choose(id: string) {
     const b = catalog.equipment[id];
@@ -90,7 +104,7 @@ export function ItemEditor({ c, item: existing, preset, onClose, onCancel = onCl
     setDice(displayDice(b?.weapon?.dice ?? "1"));
     setTwoHanded(displayDice(b?.weapon?.twoHanded));
     setDamageType(b?.weapon?.type ?? "");
-    setError("");
+    clearError();
   }
 
   const title = name?.trim() || originalName || base?.name;
@@ -142,13 +156,12 @@ export function ItemEditor({ c, item: existing, preset, onClose, onCancel = onCl
       return fail("Укажите целые бонусы от −99 до 99. КД не может быть отрицательным.", "[data-mod]");
     if (weapon) for (const [i, part] of extra.entries()) {
       if (!validItemDice(part.dice))
-        return fail("Проверьте дополнительный урон. До 20 кубов от к2 до к100.", `[name=extra-${i}]`, i);
-      if (!part.type) return fail("Для этой строки выберите тип урона.", `[name=type-${i}]`, i);
+        return fail(diceHint, `[name=extra-${i}]`, i);
+      if (!part.type) return fail("Выберите тип урона.", `[name=type-${i}]`, i);
     }
-    if ((weapon && (!validItemDice(dice) || (weapon.twoHanded && !validItemDice(twoHanded)))) ||
-      (effectDice.trim() && !validItemDice(effectDice)))
-      return fail("Проверьте кубы. Подойдут 1к8, 2d6 + 1к4 + 3 или число. До 20 кубов, от к2 до к100.",
-        weapon && !validItemDice(dice) ? "[name=dice]" : weapon?.twoHanded && !validItemDice(twoHanded) ? "[name=both]" : "[name=effectDice]");
+    if (weapon && !validItemDice(dice)) return fail(diceHint, "[name=dice]", "dice");
+    if (weapon?.twoHanded && !validItemDice(twoHanded)) return fail(diceHint, "[name=both]", "both");
+    if (effectDice.trim() && !validItemDice(effectDice)) return fail(diceHint, "[name=effectDice]", "effectDice");
     if (Object.values(scores).some(n => n.trim() && (!/^\+?\d+$/.test(n.trim()) || Number(n) > 29)))
       return fail("К характеристике можно добавить от 0 до 29. Итоговое значение ограничено 30.", "details input");
     if (!next) return setError("Проверьте название и свойства предмета.");
@@ -201,24 +214,30 @@ export function ItemEditor({ c, item: existing, preset, onClose, onCancel = onCl
     {weapon && <fieldset>
       <legend>Атака оружием</legend>
       <div className="item-damage-base">
-        <label>Кубы урона<input name="dice" placeholder="1к8" maxLength={48} value={dice} onChange={e => setDice(e.target.value)} /></label>
+        <label>Кубы урона{formulaInput("dice", dice, setDice, "1к8")}</label>
         <label>Тип урона<select value={damageType} onChange={e => setDamageType(e.target.value)}>
           {!initialType && <option value="">Не указан</option>}
           {catalog.ref.damageTypes.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
         </select></label>
+        {alertFor("dice")}
       </div>
-      {weapon.twoHanded && <label>Урон двумя руками<input name="both" value={twoHanded} maxLength={48} onChange={e => setTwoHanded(e.target.value)} /></label>}
+      {weapon.twoHanded && <>
+        <label>Урон двумя руками{formulaInput("both", twoHanded, setTwoHanded, "1к10")}</label>
+        {alertFor("both")}
+      </>}
       {extra.map((part, i) => <div className="item-damage" key={i}>
         <label>Доп. урон {i + 1}<input name={`extra-${i}`} aria-invalid={rowError === i && !validItemDice(part.dice)} aria-label={`Дополнительный урон ${i + 1}`} placeholder="3к6" maxLength={48} value={part.dice}
+          aria-describedby={rowError === i && !validItemDice(part.dice) ? errorId : undefined}
           onChange={e => changeExtra(extra.map((p, j) => j === i ? { ...p, dice: e.target.value } : p))} /></label>
-        <label>Тип<select name={`type-${i}`} aria-invalid={rowError === i && !part.type} aria-label={`Тип дополнительного урона ${i + 1}`} value={part.type}
+        <label>Тип<select name={`type-${i}`} aria-invalid={rowError === i && validItemDice(part.dice) && !part.type} aria-label={`Тип дополнительного урона ${i + 1}`} value={part.type}
+          aria-describedby={rowError === i && validItemDice(part.dice) && !part.type ? errorId : undefined}
           onChange={e => changeExtra(extra.map((p, j) => j === i ? { ...p, type: e.target.value } : p))}>
           <option value="">Выберите тип</option>
           {catalog.ref.damageTypes.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
         </select></label>
         <button type="button" className="danger" aria-label={`Удалить дополнительный урон ${i + 1}`}
           onClick={() => changeExtra(extra.filter((_, j) => j !== i))}>✕</button>
-        {rowError === i && <div role="alert" className="bad-box">{error}</div>}
+        {alertFor(i)}
       </div>)}
       {extra.length < MAX_EXTRA_DAMAGE && <button type="button"
         onClick={() => changeExtra([...extra, { dice: "", type: "" }])}>+ Дополнительный урон</button>}
@@ -258,7 +277,8 @@ export function ItemEditor({ c, item: existing, preset, onClose, onCancel = onCl
     </details>
     {(item?.custom || (!item && !base)) && <label>Описание<textarea maxLength={2048} value={description} onChange={e => setDescription(e.target.value)} /></label>}
     <label>Уникальный эффект<textarea maxLength={2048} placeholder="Что происходит и при каком условии" value={effect} onChange={e => setEffect(e.target.value)} /></label>
-    <label>Кубы эффекта<input name="effectDice" maxLength={48} placeholder="Например, 2к6 + 1" value={effectDice} onChange={e => setEffectDice(e.target.value)} /></label>
+    <label>Кубы эффекта{formulaInput("effectDice", effectDice, setEffectDice, "Например, 2к6 + 1")}</label>
+    {alertFor("effectDice")}
     {validItemDice(effectDice) && <EffectsPreview parts={[
       {kind:"other", formula:formatDice(parseDice(itemFormula(effectDice))), label:"Вручную"},
     ]} />}
