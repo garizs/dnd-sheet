@@ -1,5 +1,6 @@
 // Real 430×932 frames corresponding to docs/mobile/reference. No template HTML is
 // loaded by the app. Fixed faces are set before the first navigation in this fixture.
+import { phoneFrame } from "./frame.mjs";
 import { chromium, expect } from "@playwright/test";
 import { mkdir, readdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -81,7 +82,7 @@ async function route(key,hero,ids,procedure){
       await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
     });
     await expectNoGarbage(page,key+"/"+name);
-    await page.screenshot({path:resolve(folder,name+".png")});
+    await phoneFrame(page,{path:resolve(folder,name+".png")});
     const s=await state();
     assert.ok(!s.images.some(([id,w])=>id && !w),"Иллюстрация отсутствует "+JSON.stringify(s.images.filter(([id,w])=>id&&!w)));
     data.frames.push({name,...s});
@@ -145,6 +146,10 @@ await route("monk",leo,["REF-05"],async({tab,loc,card,tap,hold,btn,shot,close,wa
   const dagger=loc('[data-attack="psy"] .game-row-main');
   const series=loc('[data-act="flurry-of-blows"] .game-row-main');
   await shot("battle");
+  const heading=loc(".game-heading").filter({hasText:"Реакции"}).first();
+  const bounds=await heading.boundingBox(), nav=await loc(".bottomnav").boundingBox();
+  assert.ok(bounds && nav && bounds.y>=0 && bounds.y+bounds.height<=nav.y,"Реакции должны быть видны до прокрутки");
+  await expect(series.locator("[data-times='2']")).toHaveCount(1);
   await hold(series);await expect(card).toContainText(/Атак/);
   assert.equal((await shot("flurry-blocked")).used.ki,2);await close();
   await hold(dagger);await shot("blade");await close();

@@ -5,10 +5,14 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync, mkdirSync } from "node:fs";
 import { resolve, relative, isAbsolute, sep } from "node:path";
 import assert from "node:assert/strict";
+import { corroborate, recordFiles } from "./integration.mjs";
 
 const original = "docs/implementation/acceptance.json";
 const out = "test-results/mobile";
 const record = process.argv.includes("--record");
+const strict = process.argv.includes("--final");
+const integrate = strict || process.argv.includes("--review");
+assert.ok(!record || strict, "Для записи нужны независимая сверка и --final.");
 const read = file=>JSON.parse(readFileSync(file,"utf8").trim());
 const save = (file,obj)=>writeFileSync(file,JSON.stringify(obj,null,2)+"\n");
 const sh=(command,args)=>execFileSync(command,args,{encoding:"utf8",maxBuffer:8*1024*1024}).trim();
@@ -27,13 +31,14 @@ for(const name of readdirSync("src/data/gen").filter(n=>n.endsWith(".json")).sor
   catalog.update(name+"\n"+JSON.stringify(data)+"\n");
 }
 const head=git("rev-parse","HEAD");
-const dirty=git("status","--porcelain","--","src","tools","package.json","package-lock.json","vite.config.ts","e2e","playwright.config.ts");
+const dirty=git("status","--porcelain","--","src","data","public","tools","package.json","package-lock.json","vite.config.ts","e2e","playwright.config.ts","library.html");
 const metadata={
   sha:head,dirty:!!dirty,catalogSha256:catalog.digest("hex"),
   artSha256:createHash("sha256").update(JSON.stringify(read("src/data/bg3-lock.json"))).digest("hex"),
   core:read("package.json").dependencies["@garizs/dnd-core"].split("/").pop(),
   scope:"Личный лист персонажа на телефоне, включая PWA. Совместная игра и поставка для стола исключены.",
-  revisions:"SHA относится к сводной версии реализации. Ранние записи на промежуточных версиях дополняются общим прогоном. Версии отдельных проверок указаны в исходных отчётах, когда доступны.",
+  revisions:"SHA относится к сводной версии реализации и методики. Версия приложения и имена модулей указаны в audit.runtime, контрольные суммы в featureart/rc-sha256.json. Чистая установка и два запуска для обновления PWA собраны отдельно из того же кода.",
+  limitations:"Мобильные браузеры Playwright с сенсорным вводом. Проверки клавиатуры используют изменение высоты, сдвиг видимой области и отдельную экранную клавиатуру стенда. Диктор проверен через Guidepup с локальным синтезом речи. На физических устройствах и в нативных дикторах тестов не было.",
   evidenceRoot:"test-results/mobile/",
   sourceRoot:"docs/mobile/",
   runner:"node tools/mobile/acceptance.mjs"
@@ -51,7 +56,14 @@ function verifyFile(name){
   assert.ok(tail && !tail.startsWith(".."+sep) && !isAbsolute(tail),name);
   if(assets.has(name))return;
   assert.ok(existsSync(file) && statSync(file).isFile() && statSync(file).size>0,"нет файла "+name);
-  assets.set(name,{bytes:statSync(file).size,code});
+  if(!code && name.endsWith(".json")){
+    const report=read(file);
+    assert.ok(!report?.error && !report?.errors?.length && !report?.failures?.length &&
+      report?.passed!==false && report?.ok!==false && !["failed","error","running","ошибка"].includes(report?.status),
+      "Незавершённая или ошибочная проверка "+name);
+  }
+  assets.set(name,{bytes:statSync(file).size,code,
+    ...(strict?{sha256:createHash("sha256").update(readFileSync(file)).digest("hex")}:{})});
 }
 const updates=new Map();
 function accept(group,entry) {
@@ -124,6 +136,7 @@ for(const cls of subclasses){
 const all=[], totals=Object.fromEntries(states.map(s=>[s,0]));
 const count=(rows,t)=>rows.filter(r=>r.status==="подтверждено" && r.observations.some(o=>o.status==="подтверждено"&&o.checks.includes(t))).length;
 for(const row of journal.rows){
+  delete row.review;
   const fresh=updates.get(row.id);
   if(fresh){
     // Retain independent observations from other runs. A new run from the
@@ -140,9 +153,10 @@ for(const row of journal.rows){
   }
   const prefix=row.id.replace(/-\d+$/,"");
   (groups[prefix]??=[]).push(row);
-  totals[row.status]++;
   all.push(row);
 }
+if(integrate)metadata.audit=corroborate({all,idMap,verifyFile,assets,metadata,strict});
+for(const row of all)totals[row.status]++;
 const classRows=subset.map(sub=>({...sub,status:states.find(s=>sub.ids.some(id=>idMap.get(id).status===s))}));
 const summary={totals,checks:Object.fromEntries(types.map(t=>[t,count(all,t)])),
   classCount:classList.length,subclassCount:classRows.length,badges:badges?.passed??0,
@@ -154,6 +168,11 @@ journal.integration={...metadata,summary};
 const preview={...metadata,summary,classes:classRows};
 save(out+"/audit.json",preview);
 save(out+"/observations.json",journal);
+if(!integrate && !issues.length){
+  mkdirSync(out+"/review",{recursive:true});
+  save(out+"/review/observations.json",journal);
+}
+if(strict && !issues.length)recordFiles(assets);
 console.log(JSON.stringify({totals,checks:summary.checks,classes:summary.classCount,subclasses:summary.subclassActions,
   threshold:summary.badges,files:assets.size,mb:Math.round(summary.bytes/1024**2),issues:issues.length}));
 for(const [prefix,list] of Object.entries(groups)){

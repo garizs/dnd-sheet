@@ -19,7 +19,18 @@ async function attack(ui, name, n = 14) {
 async function damage(ui, formula, total) {
   const { dialog, tap } = ui;
   await tap("Попал Урон", dialog);
-  await expect(dialog).toContainText(formula);
+  if (Array.isArray(formula)) {
+    const parts = dialog.locator('[data-mechanic="effects"][data-mode="card"] [data-effect="damage"]');
+    await expect(parts).toHaveCount(formula.length);
+    for (const [n, value] of formula.entries()) {
+      const part = parts.nth(n);
+      await expect(part).toHaveAttribute("data-damage-type", "piercing");
+      await expect(part).toHaveAttribute("data-formula", value);
+      await expect(part).toContainText(value);
+      await expect(part).toContainText("колющий");
+    }
+    await ui.capture(formula.length === 2 ? "extra-damage" : "base-damage");
+  } else await expect(dialog).toContainText(formula);
   await face(ui, total);
   await tap("Готово", dialog);
 }
@@ -66,13 +77,13 @@ export const combat = {
     for (const [i, key] of spend.entries()) {
       await tap(key);
       if (i === 0) {
-        await expect(dialog).toContainText("МДР против 14");
+        await expect(dialog.locator('[data-fact="save"][data-save-ability="МДР"][data-dc="14"]')).toContainText("Спасбросок МДР Сложность 14");
         await tap("Добавить цель", dialog);
         await expect(dialog).toContainText("ПО 1/2 · Уничтожена");
         await capture("turn-undead");
         await tap("Применить за 1 канал", dialog);
       } else {
-        await expect(dialog).toContainText("МДР · Сл 16");
+        await expect(dialog.locator('[data-fact="save"][data-save-ability="МДР"][data-dc="16"]')).toContainText("Спасбросок МДР Сложность 16");
         await expect(dialog).toContainText("Останется 0 из 2");
         await capture("turn-unholy");
         await tap("Применить", dialog);
@@ -147,7 +158,7 @@ export const combat = {
     await expect(button(/^Скрытая атака /, dialog).locator('[data-conditional="true"][data-formula="2к6"][data-damage-type="piercing"]')).toBeVisible();
     await tap(/^Скрытая атака /, dialog);
     await capture("sneak");
-    await damage(ui, "1к6 + 2к6 + 4", 14);
+    await damage(ui, ["1к6 + 4", "2к6"], 14);
     await attack(ui, dagger);
     await expect(button(/^Скрытая атака/, dialog)).toContainText(/Уже применено в этом ходу/i);
     await capture("no-repeat");
@@ -214,7 +225,7 @@ export const combat = {
     await capture("limit");
     await close();
     await tap(dialog.locator('[data-shape="brown-bear"]'));
-    await expect(dialog).toContainText("Хиты тела 34/34");
+    await expect(dialog).toContainText(/Хиты тела\s*34\/34/);
     await expect(button(/^Принять облик/, dialog)).toBeDisabled();
     await tap(dialog.getByRole("checkbox", { name: /Видели зверя/ }));
     await capture("choice");
@@ -311,7 +322,7 @@ export const combat = {
       if (marked) await tap(mark, dialog);
       await expect(button(mark, dialog)).toHaveAttribute("aria-pressed", String(marked));
       if (n < 2) await capture(marked ? "mark" : "another");
-      await damage(ui, marked ? "1к8 + 1к6 + 4" : "1к8 + 4", 10);
+      await damage(ui, marked ? ["1к8 + 4", "1к6"] : ["1к8 + 4"], 10);
     }
     const c = await saved();
     expect(c.slotsUsed[0]).toBe(1);

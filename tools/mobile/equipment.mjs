@@ -194,7 +194,7 @@ try {
     await l("[name=extra-0]").fill("21к6"); await tap("Сохранить"); await snap("bad-dice");
     assert.match(await l(".item-editor [role=alert]").innerText(),/20 кубов/);
     await l("[name=extra-0]").fill("3к6"); await tap("Сохранить"); await snap("missing-type");
-    assert.match(await l(".item-editor [role=alert]").innerText(),/выберите тип/);
+    assert.match(await l(".item-editor [role=alert]").innerText(),/выберите тип урона/i);
     await l("[name=type-0]").selectOption("psychic"); await tap("Без бонуса"); await tap("Сохранить");
     await tap("Изменить предмет"); await l("[name=title]").fill("Другая"); await tap("Отмена"); await close();
     await reload();
@@ -283,7 +283,7 @@ try {
   await run("Пять пар урона, клавиатура и крупный текст",["gear-22","UI-05"],{
     ...leo,inventory:[item("dagger",null,1,{stats:{name:"Именной кинжал из обители Красного Лотоса с очень длинным названием", extraDamage:
       ["fire","force","thunder","acid","psychic"].map(type=>({type,dice:"1d6"}))}})],
-  },async ({page,open,tap,snap,l,reload,state})=>{
+  },async ({page,open,tap,snap,l,reload,state,log})=>{
     await page.setViewportSize({width:320,height:670});
     await open("dagger"); await snap("320");
     await tap("Изменить предмет"); await page.evaluate(()=>document.documentElement.style.fontSize="200%");
@@ -294,7 +294,27 @@ try {
     assert.equal(await field.evaluate(el=>el===document.activeElement),true);
     await snap("large-error");
     await page.setViewportSize({width:320,height:368});
-    await field.focus(); await field.scrollIntoViewIfNeeded(); await snap("keyboard");
+    await snap("keyboard");
+    // Let the sheet respond to the viewport change without forced scrolling
+    // or refocusing from Playwright.
+    const layout=await field.evaluate(input=>{
+      const rect=el=>{const {left,top,right,bottom,width,height}=el.getBoundingClientRect();return {left,top,right,bottom,width,height};};
+      const root=input.closest("dialog");
+      return {focus:document.activeElement===input,keyboardViewport:{width:innerWidth,height:innerHeight},
+        frame:rect(root.querySelector(".sheet")),field:rect(input),error:rect(input.closest(".item-damage").querySelector(".bad-box")),
+        buttons:[...root.querySelectorAll(".item-save button")].map(rect)};
+    });
+    log.keyboard=layout;
+    assert.ok(layout.focus);
+    assert.equal(layout.buttons.length,2);
+    assert.ok(layout.error.top>=layout.field.bottom);
+    assert.ok(layout.error.bottom<=Math.min(...layout.buttons.map(b=>b.top)));
+    for(const box of [layout.field,layout.error,...layout.buttons]){
+      assert.ok(box.left>=layout.frame.left&&box.right<=layout.frame.right);
+      assert.ok(box.top>=layout.frame.top&&box.bottom<=layout.frame.bottom);
+    }
+    assert.ok(layout.frame.bottom<=layout.keyboardViewport.height);
+    assert.ok(layout.buttons.every(b=>b.height>=44&&b.width>=44));
     await field.fill("20к6"); await tap("Удалить дополнительный урон 2"); await tap("Сохранить");
     await page.setViewportSize({width:320,height:670}); await reload(); await open("dagger"); await snap("saved");
     const parts=(await state()).inventory[0].stats.extraDamage;

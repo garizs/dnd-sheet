@@ -1,6 +1,7 @@
 // From the repository root: node tools/mobile/gameplay.mjs opening dagger
 // One isolated phone for every scenario. Only the RNG is controlled: all
 // actions, storage, calculations and dialogs are the application's own.
+import { phoneFrame } from "./frame.mjs";
 import { chromium, expect } from "@playwright/test";
 import { mkdir, writeFile, rm } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -82,7 +83,7 @@ async function run(name, ids, initial, procedure, width = 430, height = 932, mot
       await document.fonts.ready;
       await Promise.allSettled([...document.images].filter(img=>img.getBoundingClientRect().y<innerHeight).map(img=>img.decode()));
     });
-    await page.screenshot({path:resolve(path,tag+".png")});
+    await phoneFrame(page,{path:resolve(path,tag+".png")});
     const now = await state();
     // Record actual, visible mechanics alongside the resulting save. Hidden
     // grouped actions and the sheet behind an open dialog do not count.

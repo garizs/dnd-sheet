@@ -1,6 +1,7 @@
 // MOBILE_URL=http://127.0.0.1:5374 node tools/mobile/progressionDamage.mjs [acid ...]
 // One real roll per weapon and phone. Switch OS theme and Chromium vision
 // emulation without replacing the roll, its formulas, the DOM or the artwork.
+import { phoneFrame } from "./frame.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -220,7 +221,7 @@ async function run(job) {
       });
       const records = await Promise.all([0, 1].map(n => inspect(group.nth(n))));
       const file = view + "-" + tone + ".png";
-      const screen = await page.screenshot({ path: resolve(folder, file), animations: "disabled" });
+      const screen = await phoneFrame(page,{ path: resolve(folder, file), animations: "disabled" });
       // Check the actual framebuffer. Colour-blindness emulation must affect
       // the screenshots as well as the live composited page.
       const pixels = await sharp(screen).removeAlpha().raw().toBuffer();
@@ -310,9 +311,7 @@ async function run(job) {
 
 try {
   const results = [];
-  for (let i = 0; i < jobs.length; i += 2) {
-    results.push(...await Promise.all(jobs.slice(i, i + 2).map(run)));
-  }
+  for (const job of jobs) results.push(await run(job));
   const failed = results.filter(r => r.status !== "подтверждено");
   console.log({ cases: results.length, failed: failed.map(r => r.key) });
   if (failed.length) process.exitCode = 1;

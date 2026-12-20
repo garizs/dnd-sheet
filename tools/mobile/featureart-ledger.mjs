@@ -15,6 +15,8 @@ function run(name) {
   const journal = dir + (gear ? "result.json" : "observations.json");
   const data = load(journal);
   assert(Object.hasOwn(expected, data.status), journal);
+  if (gear && process.env.MOBILE_BATCH) assert.equal(data.batch, process.env.MOBILE_BATCH, journal);
+  if (!gear && checks.entry) assert.equal(data.entry, checks.entry, journal);
   const evidence = [journal, ...(data.observations || data.shots).map(shot => dir + shot.file)];
   if (data.video) evidence.push(dir + data.video);
   const result = { ...data, evidence };
@@ -32,6 +34,7 @@ function entry(id, names, hero, steps, result, extra = {}) {
   const failed = records.find(r => r.status === "failed");
   const script = id.startsWith("FIG-") ? "featureart-scenes" : names[0].startsWith("GEAR") ? "equipment-art" : "featureart-ui";
   ledger.push({
+    batch: process.env.MOBILE_BATCH, entry: checks.entry,
     id, status: failed ? "ошибка" : status.includes("заблокировано") ? "заблокировано" : "подтверждено",
     hero, steps, result: failed ? "Не завершили проверку " + failed.name : result,
     checks: failed ? [] : ["ui", "action", "rules"], script: "tools/mobile/" + script + ".mjs",
@@ -41,6 +44,11 @@ function entry(id, names, hero, steps, result, extra = {}) {
 
 const offline = load("featureart/offline/availability.json");
 const checks = load("featureart/checks.json");
+if (checks.entry) assert.equal(offline.entry, checks.entry);
+if (process.env.MOBILE_BUILD) {
+  const html = readFileSync(resolve(process.env.MOBILE_BUILD, "index.html"), "utf8");
+  assert(checks.entry && html.includes('src="' + checks.entry + '"'));
+}
 assert.equal(offline.status, "passed");
 assert.equal(offline.serviceWorkerResponses, checks.delivery.verifiedCachePaths);
 assert.equal(Object.keys(offline.rows).length, 477);
@@ -97,6 +105,9 @@ const pending = gear.filter(x => x.status === "pending");
 const rejected = gear.filter(x => x.status === "rejected");
 const candidates = gear.filter(x => x.file);
 const disputed = shared.filter(x => x.needsReview);
+const recheck = existsSync(resolve(dest, "recheck/views.json")) ? load("featureart/recheck/views.json") : null;
+const related = recheck ? ["views.json", recheck.flyingSnake.image, recheck.flyingSnake.details]
+  .map(path => "featureart/recheck/" + path) : [];
 if (inventory.rows) review();
 entry("GEARART-06", ["catalog"], monk, [
   "Открыть снаряжение и все редкости магических вещей. Прокрутить весь каталог. Сопоставить ID, подпись эффекта, источник и декодированные пиксели в 42 px.",
@@ -106,7 +117,7 @@ entry("GEARART-06", ["catalog"], monk, [
   + pending.length + " вещей. Ещё для " + rejected.length + " вещей рисунки отклонены. "
   + (disputed.length ? "Требуют проверки " + disputed.length + " повторов." : "Проверены все " + shared.length + " повторов рисунков."),
 { scripts: ["tools/mobile/featureart-ui.mjs", "tools/mobile/featureart.mjs", "tools/mobile/featureart-ledger.mjs"],
-  evidence: ["featureart/review.md", "featureart/checks.json", "featureart/rejected.png", "featureart/replacements.png", "featureart/trials.png", "featureart/motif.png", "featureart/shapes.png"] });
+  evidence: ["featureart/review.md", "featureart/checks.json", "featureart/rejected.png", "featureart/replacements.png", "featureart/trials.png", "featureart/motif.png", "featureart/shapes.png", ...related] });
 
 function review() {
   function trial(key) {
@@ -123,6 +134,11 @@ function review() {
   const lines = [
     "# Сверка BG3 для личного листа",
     "",
+    ...(checks.entry ? [
+      "Проверена сборка " + (process.env.MOBILE_BATCH ? process.env.MOBILE_BATCH + ", " : "") + "`" + checks.entry +
+        "`. Каждый сценарий ART-02, FIG и GEARART-06 сверяет точку входа. Набор рисунков совпал со сборкой побайтно.",
+      "",
+    ] : []),
     "В [каталоге](catalog/observations.json) записаны все реальные строки, видимый текст, имя изображения, контроль пикселей и снимок каждой строки. " +
     "Сводные листы при 42 px показывают рисунки отдельно. Для сопоставления с приложением используйте ссылки на отдельные экраны.",
     "",
@@ -131,10 +147,22 @@ function review() {
     "В [обычной мобильной сборке](offline/availability.json) проверены девять списков заклинаний. Для всех 477 заклинаний совпали название, ID, путь, размер 42 × 42 px и пиксели в окне выбора. Примеры из списков [волшебника](offline/" +
       offline.rows.fireball.shot + "), [жреца](offline/" + offline.rows["healing-word"].shot + ") и [колдуна](offline/" + offline.rows["eldritch-blast"].shot + ").",
     "",
-    "При отключённой сети service worker вернул все " + offline.serviceWorkerResponses + " разных файлов. Сверены регистр путей в кэше и сборке, тип содержимого и [пиксели декодированных изображений](images.json). " +
+    "При отключённой сети service worker вернул полный набор рисунков (" + offline.serviceWorkerResponses + " файл). Сверены регистр путей в кэше и сборке, тип содержимого и [пиксели декодированных изображений](images.json). " +
       "Для знаков и остальных объектов это проверка доступности файлов. Само по себе наличие изображения в кэше не подтверждает, что оно выбрано верно на каждом экране.",
     "",
     "[Знаки цены и эффекта](symbols.png) · [Классы и подклассы](badges.png) · [13 пар умений без подписей](pairs.png). Порядок пар и имена файлов хранятся в [checks.json](checks.json) в поле controlPairs.",
+    "",
+    "Из " + checks.delivery.sources + " исходных файлов без перекодирования сохранены " + checks.delivery.originals +
+      ", включая весь комплект эталонов (" + checks.references.length + " файл). У двух пар исходников одинаковое содержимое при разных именах.",
+    "",
+    ...checks.duplicates.map(files => "- " + files.join(" и ")),
+    "",
+    ...(checks.small.length ? ["Меньше 42 px в исходнике — " + checks.small.join(", ") + ". Размер и пиксели исходника приведены в [реестре изображений](images.json).", ""] : []),
+    "| Тип ключа | Рисунок декодирован | Нет рисунка |",
+    "|---|---:|---:|",
+    ...Object.entries(offline.byCategory).map(([key, r]) => "| " + key + " | " + r.decoded + " | " + r.unmapped + " |"),
+    "",
+    "Количество ключей включает варианты и общие записи групп. Ниже предметы подсчитаны только по строкам, доступным игроку.",
     "",
     "На [снимке при 40 px без названий](control-40.png) строки 1–7 повторяют порядок проверок из icons.md, строка 8 повторяет два огненных заклинания без цвета, строки 9–21 содержат пары из feature-icons.md. Порядок файлов записан в поле control40.",
     "",
@@ -180,6 +208,34 @@ function review() {
     " Для " + openForms.length + " форм пока нет подходящего рисунка. Все решения записаны по ID в поле shapes файла [checks.json](checks.json).", "",
     "| ID | № | Проверенный файл BG3 | Ограничение |", "|---|---|---|---|");
   for (const [key] of openForms) lines.push("| " + key + " | " + trial(key) + " |");
+  const reconsidered = [
+    ["beast:flying-snake", "Black_Fist_Enforcers_Icon.webp", "На эмблеме Жентарима изображён [крылатый змей](https://bg3.wiki/wiki/Parchment_%28Serpent%29). При 42 px выделяются крылья и нижнее остриё, голова и тело теряются. Сама [способность](https://bg3.wiki/wiki/Black_Fist_Enforcers) призывает наёмников."],
+    ["beast:elephant", "Portrait_Valeria.png", "Видны хобот, шляпа, трубка и крылья холлифанта. По ним узнаётся конкретный персонаж."],
+    ["beast:giant-centipede", "Anomalous_Coral_Faded.png", "Силуэт сегментирован, по сторонам торчат шипы. У коралла отсутствуют лапки и голова многоножки."],
+    ["beast:giant-fire-beetle", "Scarab_of_Protection_Faded.png", "На подвеске различим скарабей. Цепочка и медальон определяют предмет, нет светящихся желёз жука."],
+    ["beast:vulture", "Portrait_Hook_Horror_(creature).png", "Присутствует загнутый клюв, но заметны усики и панцирь крюкастого ужаса. Нет характерной шеи грифа."],
+    ["item:case-map-or-scroll", "Book_Parchment_F_Unfaded.png", "Видна бумага, свёрнутая на стержне с черепами по торцам. Нет крышки футляра."],
+    ["item:deck-of-many-things", "Book_Pile_B_Item_Icon.png", "Стопка книг с корешками. У единственной [игральной карты](https://bg3.wiki/wiki/File:Book_Note_U_Item_Icon.png) нет остальных карт колоды."],
+    ["item:chain-10-feet", "Restrained_Condition_Icon.webp", "Звенья скреплены с манжетой на ноге. В листе этот рисунок уже используется для состояния condition:restrained."],
+    ["item:dimensional-shackles", "Unshackling_Strike_Icon.webp", "Две части разорванной скобы со звёздами показывают снятие оков. Не различить пару целых манжет."],
+    ["item:wind-fan", "Item_TOOL_GTY_Control_Panel_B_Faded.png", "Металлический пульт расходится вверх как перья. У основания две ножки, ручки веера нет."],
+    ["item:sailing-ship", "Sticker_Banner_Baldurs_Gate.webp", "В 42 px различимо вертикальное полотнище. Узнать корпус корабля с парусами внутри его герба невозможно."],
+  ].filter(([id]) => checks.failedMatches[id]);
+  if (reconsidered.length) {
+    lines.push("", "## Дополнительная проверка спорных рисунков", "",
+      "Поиск охватил названия 27 931 файла [BG3 Wiki](https://bg3.wiki/wiki/Special:ListFiles) и 4 362 перенаправления в пространстве файлов. " +
+      "Отдельно проверены описания предметов и названия игровых действий. При повторном просмотре сравнивались размеры 42 и 90 px. " +
+      "Ниже перечислены дополнительные отклонённые варианты. Решение касается только указанного ID.",
+      ...(recheck ? ["",
+        "В [перечне повторной проверки](recheck/views.json) зафиксировано " + recheck.instances +
+        " просмотров изображений. Уникальных файлов — " + recheck.unique + ". Эмблема Жентарима встретилась в двух группах. " +
+        "[Снимок с исходными цветами](recheck/inspection.png) и [метаданные BG3 Wiki](recheck/source.json) сохранены для сравнения.",
+      ] : []),
+      "", "| ID | Проверенный файл | Причина отказа |", "|---|---|---|");
+    for (const [id, file, reason] of reconsidered) {
+      lines.push("| " + id + " | [" + file + "](https://bg3.wiki/wiki/File:" + encodeURIComponent(file).replaceAll("(", "%28").replaceAll(")", "%29") + ") | " + reason + " |");
+    }
+  }
   writeFileSync(resolve(dest, "review.md"), lines.join("\n") + "\n");
 }
 

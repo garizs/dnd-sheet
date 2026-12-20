@@ -1,4 +1,5 @@
 // Usage: node tools/mobile/control.mjs [case...], on a running local mobile build.
+import { phoneFrame } from "./frame.mjs";
 import { chromium, expect } from "@playwright/test";
 import { writeFile, mkdir } from "node:fs/promises";
 import { narrate } from "./narrate.mjs";
@@ -54,7 +55,7 @@ async function exercise(key, ids, hero, title, steps, test, reducedMotion = "red
     const sample=await state();
     record.states.push({tag,...sample});
     evidence.push(tag+".png");
-    await page.screenshot({path:resolve(path,tag+".png")});
+    await phoneFrame(page,{path:resolve(path,tag+".png")});
     await expectNoGarbage(page,tag);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     return sample;

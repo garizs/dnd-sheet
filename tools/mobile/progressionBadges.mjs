@@ -1,6 +1,7 @@
 // MOBILE_URL=http://127.0.0.1:5374 node tools/mobile/progressionBadges.mjs [fighter ...]
 // This pass isolates the editor and the source filter. It does not claim to
 // complete spell/feature choices, use every power or substitute for LevelUp.
+import { phoneFrame } from "./frame.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -160,7 +161,7 @@ async function run(row) {
     const frame = frames[tag] = { screen: "spellart/subclasses/" + sid + "/" + tag + ".png",
       state: await state(), badge: id && await badge(page, id),
       abilities: id && await abilityRows(), afterStep: steps.length };
-    await page.screenshot({ path: resolve(dir, tag + ".png"), animations: "disabled" });
+    await phoneFrame(page,{ path: resolve(dir, tag + ".png"), animations: "disabled" });
     await writeFile(resolve(dir, tag + ".aria.txt"), await page.locator("body").ariaSnapshot());
     assert.equal(frame.state.id, hero.id);
     assert.equal(await page.locator("[data-art-error]").count(), 0);
@@ -342,9 +343,9 @@ async function summary(reports) {
 }
 try {
   const reports = [];
-  // Keep at most two phone tabs open while the rest of the mobile checks run.
-  for (let i = 0; i < jobs.length; i += 2) {
-    reports.push(...await Promise.all(jobs.slice(i, i + 2).map(run)));
+  // Other mobile suites may run alongside this pass on the same host.
+  for (const job of jobs) {
+    reports.push(await run(job));
     if (reports.length % 12 === 0) console.log(reports.length + "/" + jobs.length);
   }
   await summary(reports);

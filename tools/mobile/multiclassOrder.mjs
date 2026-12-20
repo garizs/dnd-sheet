@@ -1,5 +1,6 @@
 // Supplement to MX-02. All six orders of the same three classes, in one
 // local character list. Changes after seeding are made exclusively by touch.
+import { phoneFrame } from "./frame.mjs";
 import assert from "node:assert/strict";
 import { chromium, expect } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -47,7 +48,7 @@ const report = { status: "ошибка", engine: "Chromium " + browser.version()
   scope: "Три класса. Все порядки, два источника Света, положение и фильтр при возврате из карточки, общие ячейки, смена героев и повторный вход." };
 async function snap(id) {
   await page.evaluate(async () => { await document.fonts.ready; await Promise.all([...document.images].map(img => img.decode())); });
-  await page.screenshot({ path: resolve(root, id + ".png"), animations: "disabled" });
+  await phoneFrame(page,{ path: resolve(root, id + ".png"), animations: "disabled" });
   await writeFile(resolve(root, id + ".aria.txt"), await page.locator("body").ariaSnapshot());
   screens.push("spellart/order/" + id + ".png");
   await expectNoGarbage(page, id);

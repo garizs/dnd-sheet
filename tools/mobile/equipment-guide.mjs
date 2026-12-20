@@ -1,3 +1,4 @@
+import { phoneFrame } from "./frame.mjs";
 import assert from "node:assert/strict";
 import { chromium } from "@playwright/test";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -64,7 +65,7 @@ export async function collect(browser, title, ids, hero, run, options = {}) {
       return { width:innerWidth,height:innerHeight,scroll:scope.scrollWidth,client:scope.clientWidth,
         font:getComputedStyle(document.documentElement).fontSize };
     });
-    await page.screenshot({path:resolve(dir,name+".png")});
+    await phoneFrame(page,{path:resolve(dir,name+".png")});
     const {inventory,hp,money,used,turn,slotsUsed,startingGear,log:rolls,profiles,companions,concentration,vitals,choices,conditions,classes,spells,pendingAttack} = await state();
     log.shots.push({file:name+".png",note,size,library:await captureLibrary(page),inventory,hp,money,used,turn,slotsUsed,startingGear,rolls:rolls.slice(0,3),
       profiles,companions,concentration,vitals,choices,conditions,classes,spells,pendingAttack});

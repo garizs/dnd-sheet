@@ -46,16 +46,16 @@ try{
     });
   await scenario("bard-05",singer(5),async(ctx)=>{
     const {tab,dialog:d,shot,saved,close,btn}=ctx;
-    const prepare=async()=>{
+    const prepare=async(prefix="")=>{
       await open(ctx);await next(ctx);
       const filter=d.locator('.granted-spells input[type=search]').first();
       await filter.fill("Переносящая дверь");
       await expect(btn(/Выбрать · Переносящая дверь/,d)).toHaveCount(0);
       await chooseGrant(ctx,"Контрзаклинание");await chooseGrant(ctx,"Огненный шар");
-      await shot("secrets",d);await next(ctx);
+      await shot(prefix+"secrets",d);await next(ctx);
       await selectSpell(ctx,"Гипнотический узор");await review(ctx);
     };
-    await prepare();await shot("summary",d);await close();
+    await prepare("draft-");await shot("summary",d);await close();
     const cancelled=await saved();expect(cancelled.classes[0].level).toBe(5);expect(cancelled.spells).toHaveLength(11);
     await prepare();const c=await advance(ctx);
     expect(c.classes[0].level).toBe(6);expect(c.spells).toHaveLength(12);
@@ -81,7 +81,7 @@ try{
     expect(multi.spells.filter(s=>s.classId==="bard")).toEqual(singer(4).spells);
     await expect(bar("bardic-inspiration")).toHaveAccessibleName(/к6/);
     await expect(btn(/^Злая насмешка/)).toContainText("2к4");await shot("fifth-level");
-    const prepare=async()=>{
+    const prepare=async(prefix="")=>{
       await open(ctx);
       await d.getByLabel("Повысить уровень класса").selectOption("bard");
       await next(ctx);await selectSpell(ctx,"Гипнотический узор");
@@ -90,9 +90,9 @@ try{
       await search.fill("Порча");
       const second=btn(/^Убрать: Порча/,d);
       if(await second.isEnabled()) {await second.tap();await expect(d).toContainText("За уровень доступна одна замена");}
-      await shot("second-denied",d);await review(ctx);
+      await shot(prefix+"second-denied",d);await review(ctx);
     };
-    await prepare();await shot("confirm",d);await close();expect((await saved()).spells).toEqual(multi.spells);
+    await prepare("draft-");await shot("confirm",d);await close();expect((await saved()).spells).toEqual(multi.spells);
     await prepare();const after=await advance(ctx);
     expect(after.classes.map(x=>x.level)).toEqual([5,1]);
     const songs=after.spells.filter(s=>s.classId==="bard").map(s=>s.id);

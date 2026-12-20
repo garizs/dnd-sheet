@@ -1,5 +1,6 @@
 // Run featureart.mjs first for the decoded per-source pixels, then this against
 // a regular dev or preview server. Keep missing drawings distinct from test failures.
+import { phoneFrame } from "./frame.mjs";
 import { chromium, expect } from "@playwright/test";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -68,7 +69,7 @@ export async function run(name, ids, hero, fn, options = {}) {
   });
   const snap = async (tag, extra = {}) => {
     await decode();
-    await p.screenshot({ path: resolve(dir, tag + ".png") });
+    await phoneFrame(p,{ path: resolve(dir, tag + ".png") });
     report.observations.push({ tag, file: tag + ".png", action: report.actions.length, state: name === "catalog" ? undefined : await state(), ...extra });
   };
   const check = async (tag, scope, key, sample) => {
@@ -97,6 +98,12 @@ export async function run(name, ids, hero, fn, options = {}) {
   };
   try {
     await seedCharacter(p, hero);
+    report.entry = await p.locator('script[type="module"][src]').first().getAttribute("src");
+    if (process.env.MOBILE_BUILD) {
+      const { entry } = JSON.parse(await readFile(resolve(out, "checks.json"), "utf8"));
+      expect(entry).toBeTruthy();
+      expect(report.entry).toBe(entry);
+    }
     await fn({ p, state, loc, tap, hold, close, dialog, report, snap, check, decode, face });
     expect(report.errors).toEqual([]);
     report.status = report.gaps?.length ? "missing-art" : "passed";

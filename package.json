@@ -7,7 +7,7 @@
     "data": "node tools/build-data.mjs",
     "dev": "vite",
     "library": "node tools/mobile/library.mjs",
-    "verify:library": "node tools/mobile/check-library.mjs",
+    "verify:library": "node tools/mobile/verify-components.mjs && node tools/mobile/check-library.mjs",
     "build": "tsc -b && vite build",
     "build:srd": "node tools/build-srd.mjs",
     "preview": "vite preview",

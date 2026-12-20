@@ -202,8 +202,9 @@ await suite({
     await start(t,nika());
     await action(t,"fast-hands");
     await t.shot("lock");
-    assert.match(await t.dialog.innerText(),/к20 \+10/);
-    await t.dialog.locator("footer .primary").tap();
+    const lock=t.dialog.locator('footer [data-mechanic="apply"]');
+    assert.match(await lock.innerText(),/Открыть замок\s+к20\s*\+10/);
+    await lock.tap();
     assert.equal(await total(t),21);
     await t.shot("roll");
     await t.close();

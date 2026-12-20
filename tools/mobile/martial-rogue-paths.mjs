@@ -21,7 +21,9 @@ const spell=(t,id)=>t.page.locator('.game-row-main:has([data-art="spell:'+id+'"]
 await suite({
   "rogue-08":async t=>{
     await start(t,magic(5,true));
-    assert.match(await t.page.locator(".content").innerText(),/Скрытая атака \+3к6/);
+    const sneak=t.page.locator('[data-placement="status"].aa-sneak');
+    assert.match(await sneak.innerText(),/Скрытая атака\s+\+3к6/);
+    assert.equal(await sneak.locator("[data-effect][data-formula]").getAttribute("data-formula"),"3к6");
     await t.nav("Магия");await t.shot("slots");
     for (const [label,key] of [[/Добавить заклинания · Плут/,"rogue"],[/Добавить заклинания · Волшебник/,"wizard"]]) {
       await t.tap(label);

@@ -1,6 +1,7 @@
 // From the project root with a personal build in dist, run gearart-data.mjs,
 // gearart-paladin.mjs, gearart-late.mjs and then gearart-ledger.mjs with Node.
 // GEAR_BUILD may point to a separate personal build in a shared workspace.
+import { phoneFrame } from "./frame.mjs";
 import assert from "node:assert/strict";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -90,7 +91,7 @@ export async function run(scenarios, {root = process.env.GEAR_BUILD || "dist"} =
           await Promise.allSettled([...document.images].filter(x => x.getBoundingClientRect().top < innerHeight).map(x => x.decode()));
         });
         const file = id + "-" + step + ".png";
-        await page.screenshot({path:resolve(destination,file), animations:"disabled"});
+        await phoneFrame(page,{path:resolve(destination,file), animations:"disabled"});
         report.screens.push({file,...page.viewportSize()});
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth+1), "Горизонтальная прокрутка " + step);
       };

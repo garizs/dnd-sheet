@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10161e">
+<title>Проверка листа · D&amp;D 5e</title>
+<style>
+/*FONTS*/
+:root{color-scheme:dark;--canvas:#10161e;--pane:#19222f;--line:#38495d;--ink:#f4f1e9;--soft:#b4c4d7;--gold:#efcf97;--ok:#74dbab;--note:#f6b967;--blue:#9bccff;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--canvas);font-variant-numeric:tabular-nums}
+*{box-sizing:border-box;min-width:0}
+body{margin:0 auto;max-width:34rem;padding:env(safe-area-inset-top) max(12px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));line-height:1.48;overflow-wrap:anywhere}
+h1,h2,h3{font-family:Lora,Georgia,serif;margin:0;line-height:1.22;font-weight:600;hyphens:auto;text-wrap:balance}
+h1{font-size:1.65rem;color:var(--gold);margin:.4rem 0}
+h2{font-size:1.23rem;color:var(--gold)}
+h3{font-size:1.08rem}
+p,ol,ul,figure{margin:0}
+ol,ul{padding-inline-start:1.4rem}
+li+li{margin-top:.36rem}
+a{color:var(--blue);text-underline-offset:3px}
+button,input,select,.link{display:block;font:inherit;color:inherit;background:var(--pane);border:1px solid var(--line);padding:.52rem .65rem;border-radius:9px;min-height:44px;min-width:44px;max-width:100%;touch-action:manipulation}
+button,.link,summary,select{cursor:pointer}
+button:active,.link:active{border-color:var(--gold)}
+button[aria-pressed=true],.gold{background:var(--gold);color:#241c12;font-weight:650;border-color:transparent}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+input,select{width:100%}
+select{padding-right:1.4rem;overflow:hidden;text-overflow:ellipsis}
+input::placeholder{color:var(--soft)}
+label{display:grid;gap:5px;font-size:.87rem;color:var(--soft)}
+label>*{font-size:1rem;color:var(--ink)}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:68px;margin-bottom:8px;border-bottom:1px solid #6f604b}
+header select{flex:1}
+header a{display:flex;align-items:center;padding-inline:2px;min-height:44px;color:var(--gold);font:600 1rem Lora,Georgia,serif;text-decoration:none}
+main,.stack{display:grid;grid-template-columns:minmax(0,1fr);gap:.82rem}
+main:focus{outline:none}
+.sep{padding-top:1rem;border-top:1px solid var(--line)}
+.panel{background:var(--pane);border:1px solid var(--line);border-radius:12px;padding:12px}
+.bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.bar>*{flex:1 1 auto}
+.pager{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:7px}
+.pager button{font-size:1.3rem;line-height:1}
+.pager>span{text-align:center;font-size:.875rem;color:var(--soft)}
+.link{text-decoration:none;text-align:center;display:flex;align-items:center;justify-content:center}
+.go{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.75rem;text-align:left}
+.go::after{content:'›';font-size:1.5rem;color:var(--gold);font-weight:400;line-height:1}
+.go b,.go small{display:block}
+small,.muted,.meta,.ok,.warn,.faint{font-size:.875rem;color:var(--soft)}
+.meta{color:var(--gold);font-weight:600}
+.ok{color:var(--ok)}
+.warn{color:var(--note)}
+.notice{border-inline-start:3px solid var(--note);padding:.15rem 0 .15rem .7rem}
+strong{color:var(--gold)}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0;gap:6px}
+.nums b{font:600 1.68rem Lora,Georgia,serif;color:var(--ok)}
+.nums div:nth-child(2) b{color:var(--note)}
+.nums div:nth-child(3) b{color:var(--soft)}
+.nums span{display:block;font-size:.81rem;line-height:1.29}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start}
+.shot{padding:0;display:block;border:1px solid #62748a;background:var(--canvas);overflow:hidden;max-width:100%;margin:0 auto}
+.shot>img{display:block;max-width:100%;height:auto}
+figcaption{text-align:center;color:var(--soft);font-size:.88rem;margin-bottom:6px}
+figcaption b{color:var(--gold)}
+dialog{position:fixed;padding:0;margin:0;width:100%;height:100%;max-width:100vw;max-height:100dvh;border:0;background:#0a0f15;color:var(--ink)}
+dialog::backdrop{background:var(--canvas)}
+dialog[open]{display:flex;flex-direction:column}
+dialog .toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:max(env(safe-area-inset-top),8px) 12px 8px;border-bottom:1px solid var(--line)}
+dialog .image{flex:1;overflow:auto;overscroll-behavior:contain}
+dialog img{display:block;margin:0 auto;width:100%;max-width:540px}
+dialog .native img{width:auto;max-width:none}
+html:has(dialog[open]){overflow:hidden}
+details{border-top:1px solid var(--line)}
+summary{min-height:46px;padding:.75rem .15rem;font-weight:600}
+summary::marker{color:var(--gold)}
+details[open]{padding-bottom:.75rem}
+details[open]>summary{color:var(--gold)}
+.flat{display:block}
+.flat>.muted{padding:10px 0}
+.refs{display:grid;gap:4px}
+.refs a,.refs button{font-size:.85rem;display:flex;width:100%;text-align:left;min-height:44px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.refs button{padding-inline:8px}
+.refs small{display:block;padding:4px 0}
+code{font: .85rem/1.45 ui-monospace,Consolas,monospace;color:var(--soft)}
+table{border-collapse:collapse;font-size:.88rem;text-align:left;width:100%}
+td,th{padding:8px 4px;border-bottom:1px solid var(--line)}
+td:not(:first-child),th:not(:first-child){text-align:center}
+th{font-weight:550;color:var(--soft)}
+audio{display:block;width:100%}
+footer{margin-top:20px;padding-top:12px;border-top:1px solid var(--line);display:grid;gap:.55rem}
+[hidden]{display:none!important}
+@media(max-width:355px){.nums span{font-size:.75rem}header a{font-size:.92rem}h1{font-size:1.42rem}}
+</style>
+</head>
+<body>
+<header><a href="#home">Лист героя</a><select aria-label="Раздел" id="menu"></select></header>
+<main id="main" tabindex="-1"></main>
+<dialog id="viewer" aria-labelledby="caption"><div class="toolbar"><span id="caption"></span><button id="scale">1∶1</button><button id="close">Закрыть</button></div><div class="image"><img alt=""></div></dialog>
+<footer><a class="link" href="#home">К обзору проверки</a><small id="stamp"></small></footer>
+<noscript>Для переключения между экранами откройте файл в браузере с JavaScript.</noscript>
+<script>
+"use strict";
+const D=/*DATA*/;
+const media=/*MEDIA*/;
+const main=document.getElementById("main"), nav=document.getElementById("menu");
+const viewer=document.getElementById("viewer"), zoom=document.getElementById("scale");
+const sections={home:"Итоги",pairs:"Экраны",mechanics:"Механики",classes:"Классы",journal:"Приёмка",audit:"Доступность",art:"Рисунки BG3",fixes:"Исправления"};
+const n=x=>Number(x).toLocaleString("ru-RU"), suffix=s=>s.split("/").at(-1);
+const url=path=>media[path]||path.split("/").map(encodeURIComponent).join("/");
+function h(tag,cls,...children) {
+  const node=document.createElement(tag);
+  if(cls)node.className=cls;
+  node.append(...children.flat().filter(c=>c!==undefined&&c!==null&&c!==false));
+  return node;
+}
+const text=s=>h("p","",s), info=s=>h("p","muted",s), meta=s=>h("p","meta",s), row=(...x)=>h("div","bar",...x), stack=(...x)=>h("div","stack",...x);
+const head=s=>h("h2","",s), title=s=>h("h1","",s);
+const box=(...x)=>h("section","panel stack",...x);
+const detail=(label,...content)=>h("details","",h("summary","",label),stack(...content));
+const button=(caption,act,style="")=>{const b=h("button",style,caption);b.onclick=act;return b};
+const link=(href,caption,style="link")=>{const a=h("a",style,caption);a.href=href;return a};
+const go=(hash,label,sub)=>link("#"+hash,h("span","",h("b","",label),h("small","",sub)),"link go");
+const openRow=id=>link("#id/"+id,id);
+const toc=()=>link("Библиотека-компонентов.html","Библиотека компонентов","link gold");
+function choices(el, options, val) {
+  for(const [key,label] of options)el.add(new Option(label,key,false,key===val));
+}
+function select(options,initial,change,caption){
+  const el=h("select");
+  el.setAttribute("aria-label",caption);choices(el,options,initial);
+  el.onchange=()=>change(el.value);
+  return el;
+}
+function search(label,placeholder,value,onchange){
+  const el=h("input");el.type="search";el.value=value;el.placeholder=placeholder;
+  el.oninput=()=>onchange(el.value);el.autocomplete="off";
+  return h("label","",label,el);
+}
+function refList(paths) {
+  const group=h("div","refs");
+  for(const path of new Set(paths)){
+    if(D.packed)group.append(link(url(path),path,""));
+    else if(media[path]&&path.endsWith(".png"))group.append(button(path,()=>preview(path,suffix(path))));
+    else group.append(h("small","",path));
+  }
+  return group;
+}
+function refs(paths,label="Материалы"){
+  if(!paths.length)return null;
+  const el=h("details","",h("summary","",label+" · "+paths.length));
+  el.ontoggle=()=>{
+    if(el.open && el.childElementCount===1)
+      el.append(stack(!D.packed&&info("Все файлы по этим путям есть в архиве проверок."),refList(paths)));
+  };
+  return el;
+}
+function preview(path,label){
+  const frame=viewer.querySelector(".image"),img=frame.querySelector("img");
+  img.src=url(path);img.alt=label;
+  document.getElementById("caption").textContent=label;
+  frame.classList.remove("native");
+  zoom.textContent="1∶1"; zoom.setAttribute("aria-label","Исходный размер");
+  zoom.onclick=()=>{
+    const native=frame.classList.toggle("native");
+    zoom.textContent=native?"Вписать":"1∶1";
+    zoom.setAttribute("aria-label",native?"Вписать в экран":"Исходный размер");
+  };
+  document.getElementById("close").onclick=()=>viewer.close();
+  viewer.showModal(); frame.scrollTo(0,0);
+}
+function shot(path,label,strong=false){
+  const img=h("img"); img.src=url(path);img.alt=label;img.decoding="async";
+  const b=button(img,()=>preview(path,label),"shot");b.setAttribute("aria-label","Увеличить · "+label);
+  return h("figure","",h("figcaption","",strong?h("b","",label):label),b);
+}
+function pager(i,total,pick,prefix=""){
+  const prev=button("‹",()=>pick(i-1)),next=button("›",()=>pick(i+1));
+  prev.disabled=!i;next.disabled=i===total-1;
+  prev.setAttribute("aria-label","Назад на один шаг");next.setAttribute("aria-label","Дальше на один шаг");
+  return h("div","pager",prev,h("span","",prefix+(i+1)+" из "+total),next);
+}
+function gallery(list){
+  const frame=stack();
+  const show=i=>{
+    const [name,path]=list[i];frame.replaceChildren(pager(i,list.length,show,"Шаг "),shot(path,name,true));
+    const b=frame.querySelector("span"); b.setAttribute("aria-live","polite");
+  };
+  show(0);return frame;
+}
+const counts=D.summary.totals, tests=D.stats.tests, lib=D.stats.components, sizes=D.totals, classInfo=D.stats.classes;
+const groups={ART:"Графика",REF:"Образцы",UI:"Интерфейс",DMG:"Урон",FIG:"Рисунки",abilities:"Умения",combat:"Бой",data:"Данные",gear:"Вещи",growth:"Развитие",magic:"Магия",rest:"Отдых",sheet:"Лист",GEARART:"Предметы и рисунки",MX:"Мультикласс",RES:"Запасы",screen:"Навигация"};
+for(const c of D.classes)groups[c.id]=c.name;
+const marks={подтверждено:"ok",заблокировано:"warn",неприменимо:"muted"};
+const caveat=r=>r.assessment.includes("оговорк");
+const byStatus=r=>h("span",marks[r.status]||"warn",r.status+(caveat(r)?" · с оговоркой":""));
+function home(){
+  const counter=(v,name)=>h("div","",h("b","",n(v)),h("span","",name));
+  const sample=D.comparison.find(p=>p.id==="blade");
+  main.append(stack(meta("D&D 5e 2014  ·  BG3  ·  Телефон"),title("Проверка листа"),
+    text("Все "+n(D.rows.length)+" критериев сверены с исходными требованиями. В каждом разделе есть результаты и снимки приложения.")),
+    h("div","nums",counter(counts.подтверждено,"Подтверждено"),counter(counts.заблокировано,"Блокеры"),counter(counts.неприменимо,"Вне задачи")),
+    h("div","notice",text("Для "+D.omitted.filter(o=>o.key.startsWith("item:")).length+" предметов и "+D.omitted.filter(o=>o.key.startsWith("beast:")).length+" обликов не найден подходящий рисунок BG3. Причины собраны по каждому объекту.")),
+    go("art","Разобрать пробелы в графике","GEARART-05 и GEARART-06"),
+    toc(),
+    go("mechanics","Одна механика на разных экранах",n(lib.comparisons)+" сопоставлений в "+lib.cases+" маршрутах"),
+    go("classes","Классы и подклассы",classInfo.count+" героев · "+classInfo.subclasses+" подклассов · уровни 1–20"),
+    go("journal","Журнал приёмки",D.rows.length+" требований с поиском по ID и тексту"),
+    go("pairs/blade","Изменения на экране","41 пара · Лев, Мира и отдельные ходы Лиры и Рея"),
+    h("div","pair",shot(sample.reference,"Образец"),shot(sample.file,"В листе",true)),
+    go("audit","Касания, клавиатура и речь",n(sizes.frames)+" кадров с замерами · 4 примера озвучки"),
+    go("fixes","Что изменилось после сверки",D.findings.length+" исправлений с повторной проверкой"),
+    head("Границы проверки"),text(D.meta.scope),info(D.meta.limitations),
+    info(D.packed?"Снимки, видео и журналы открываются после полной распаковки архива.":"Основные экраны и озвучка встроены в файл. Весь набор снимков, видео и журналов есть в архиве проверок. Для перехода к библиотеке положите оба HTML рядом."),
+    detail("Версии и контрольные суммы",text("Проверки логики прошли в "+n(tests.unit)+" случаях. В мобильном проекте Playwright прошли "+n(tests.phone)+" сценариев."),
+      info("Версия приложения"),h("code","",tests.sha),info("Сведение проверок"),h("code","",D.meta.sha),
+      info("D&D Core"),h("code","",D.meta.core),info("Каталог данных · SHA-256"),h("code","",D.meta.catalogSha256),
+      info("Графика · SHA-256"),h("code","",D.meta.artSha256),
+      info("Размер материалов без сжатия · "+n(Math.round(D.summary.bytes/1048576))+" МиБ"),
+      refList(["art/cold.log","geometry/summary.json","suites/vitest.json","suites/playwright.json"])));
+}
+function compare(key){
+  const list=D.comparison;
+  let i=list.findIndex(c=>c.id===key); if(i<0)i=0;
+  const p=list[i],jump=id=>location.hash="pairs/"+id;
+  main.append(title("Сравнение экранов"),
+    h("label","","Лев и Мира · 430 × 932",select(list.map((p,i)=>[p.id,(i+1)+". "+p.task]),p.id,jump,"Кадр для сравнения")),
+    pager(i,list.length,j=>jump(list[j].id)),
+    meta(p.hero+" · "+p.tab),head(p.task),text(p.detail),
+    h("div","pair",shot(p.reference,"Образец"),shot(p.file,"В листе",true)),
+    info("Нажмите на снимок, чтобы рассмотреть детали."),
+    detail("До переноса · "+p.tab,info("Исходная вкладка в d2d58ff показывает вход в этот сценарий. В выбранном кадре может быть открыто следующее окно."),shot(p.before,"Исходный лист")),
+    refs(["pairs/"+p.key+".webm","pairs/"+p.key+".json",p.reference,p.file],"Запись действий и снимки"),head("Отдельные герои"));
+  const captions={choice:"Выбор",die:"Кость",paid:"После расхода",reopened:"Повторный вход",forecast:"План отдыха",rested:"После отдыха"};
+  for(const e of D.extra){
+    main.append(detail(e.hero+(e.id==="bard"?" · бард 5":" · колдун 3"),
+      gallery(e.frames.map(f=>[captions[f.key]||f.tab,f.file])),refs(["pairs/seven-"+e.id+".webm","pairs/seven-"+e.id+".json"])));
+  }
+}
+const factNames={apply:"Применение",blocked:"Недоступно",read:"Чтение",choose:"Выбор",edit:"Редактирование",result:"Результат",action:"Действие",ability:"Умение",spell:"Заклинание",weapon:"Оружие",resource:"Запас",companion:"Спутник",class:"Класс",character:"Герой",choice:"Вариант",item:"Вещь",roll:"Бросок",stat:"Характеристика",effect:"Эффект",feature:"Особенность",reference:"Справка",settings:"Настройки",card:"Карточка",row:"Строка",source:"Источник",pact:"Договор",created:"Созданная",ordinary:"Обычная",mastery:"Мастерство",signature:"Фирменная",damageType:"Вид урона",poison:"Яд",force:"Силовое поле",bludgeoning:"Дробящий",slashing:"Рубящий",piercing:"Колющий",psychic:"Психический",fire:"Огонь",acid:"Кислота",cold:"Холод",lightning:"Электричество",thunder:"Звук",radiant:"Излучение",necrotic:"Некротический",bonus:"Бонусное действие",reaction:"Реакция",economy:"Действия",damage:"Урон",heal:"Лечение",other:"Прочий эффект",temp:"Временные хиты",effects:"Эффекты",history:"История",facts:"Параметры",fact:"Параметр",armor:"Защита",attack:"Атака",check:"Проверка",area:"Область",concentration:"Концентрация",condition:"Состояние",die:"Кость",duration:"Длительность",grip:"Хват",match:"Совпадение",note:"Пометка",positive:"Бонус",proficiency:"Владение",range:"Дистанция",rarity:"Редкость",reason:"Причина",save:"Спасбросок",speed:"Скорость",target:"Цель",time:"Время",uses:"Использования",warning:"Предупреждение",weight:"Вес",geometry:"Форма области",outcome:"Итог",passive:"Пассивное",price:"Цена",all:"Вместе",free:"Бесплатно",label:"Подпись",money:"Деньги",next:"Следующий шаг",quantity:"Количество",selected:"Выбрано",slot:"Ячейка",stock:"Остаток","row-choice":"Строка выбора",prepare:"Подготовка","status-group":"Группа состояний",summary:"Сводка","choice-tile":"Плитка выбора"};
+const translate=k=>k.split("/").map(s=>factNames[s]||s).join(" · ");
+function mechanics(id){
+  const a=D.runs.find(r=>r.id===id)||D.runs.find(r=>r.id==="weapon-430")||D.runs[0];
+  const label=r=>r.width+" px · "+r.subject+(r.id.startsWith("pact")?" · Договор":r.id.startsWith("healing")?" · обычная":"");
+  const steps={inventory:"Рюкзак",item:"Карточка предмета",attack:"Бой",read:"Описание","hit-choice":"Попадание",damage:"Урон",optional:"Дополнительный эффект",chosen:"Выбрано",selected:"Подтверждение",combat:"Бой",confirm:"Подтверждение",empty:"После расхода",blocked:"Причина отказа",choice:"Выбор источника",heal:"Лечение",unavailable:"Недоступно",targets:"Цели",marked:"Отметка цели",first:"Первый луч",other:"Следующий луч",last:"Последний луч",spent:"Запас исчерпан",temporary:"Временные хиты"};
+  const picker=select(D.runs.map(r=>[r.id,label(r)]),a.id,v=>{location.hash="mechanics/"+v},"Сценарий");
+  const list=a.frames.map(path=>{const key=suffix(path).slice(3,-4);return [key.startsWith("history")?"История":steps[key]||key,path]});
+  const labels={item:"Вещь",weapon:"Оружие",spell:"Заклинание",ability:"Умение"};
+  const cross=D.equalDamage.cases.flatMap(c=>c.frames.map((path,i)=>[labels[c.kind]+" · "+["описание","результат","история"][i],path]));
+  main.append(title("Одна механика на разных экранах"),
+    link("Библиотека-компонентов.html#comparison","Сравнить четыре источника урона","link gold"),
+    detail("Как выглядят одни и те же слагаемые",
+      text("В библиотеке сопоставлены четыре отдельных случая. У короткого меча при попадании 1к6 + 3 колющего урона и 1к8 звуком. В истории сохранены 7 и 5, всего 12."),
+      info("В каждом режиме сверены формулы, порядок, подписи, кости, рисунки, цвет и шрифт. Условный урон за движение цели исключён из попадания."),
+      gallery([["Строки четырёх источников",D.equalDamage.row],...cross])),
+    head("Проверка на героях"),
+    text("Проверено "+n(lib.comparisons)+" значений на "+lib.snapshots+" снимках. Сверялись типы и слагаемые урона, цена, источник, расход, состояние и запись в истории."),
+    picker,head(a.hero+" · "+a.subject),h("p","ok",n(a.checks)+" проверок · расхождений "+a.differences.length),
+    gallery(list),refs([a.observations,...a.frames],"Протокол и кадры"),head("Библиотека"),
+    text(n(D.examples.length)+" примеров, "+n(D.visits)+" состояний в каждом из "+D.profiles+" профилей. Внутри есть "+n(classInfo.features.all)+" особенностей с разбивкой по уровням."),
+    toc(),row(link("Библиотека-компонентов.html#payment","Оплата"),link("Библиотека-компонентов.html#mixed","Урон"),link("Библиотека-компонентов.html#inspiration","Вдохновение")),
+    info("Проверено "+lib.files+" файлов интерфейса. Общие компоненты используются в "+lib.consumers+" из них. В коде найдено "+n(lib.placements)+" мест использования, включая вложенные элементы."),
+    refs(["components/consumers.json","library/summary.json","consistency/report.json"],"Проверки компонентов"));
+  let k=D.states.find(s=>s.key==="card/spell/read")||D.states[0];const sample=stack();
+  function show(){
+    sample.replaceChildren(head(translate(k.key)),h("code","",k.key),info("На "+n(k.count)+" кадрах в открытом слое. Элемент может находиться ниже видимой части списка."),shot(k.file,k.width+" × "+k.height+" · "+k.font+" px"),refs([k.file,"geometry/summary.json"]));
+  }
+  main.append(head("Компоненты в листе"),info("Выберите роль или состояние из "+sizes.states+" сочетаний, встреченных в приложении."),
+    select(D.states.map(s=>[s.key,translate(s.key)]),k.key,id=>{k=D.states.find(t=>t.key===id);show()},"Компонент или состояние"),sample);
+  show();
+}
+function classes(id,sid){
+  const c=D.classes.find(a=>a.id===id)||D.classes[0];
+  const list=D.subs.filter(s=>s.owner===c.id);
+  const f=list.find(s=>s.id===sid)||list[0],j=list.indexOf(f);
+  const jump=s=>{location.hash="classes/"+c.id+"/"+s};
+  main.append(title("Классы и подклассы"),
+    info(classInfo.count+" классов · "+classInfo.tabs+" открытых вкладок · "+classInfo.subclasses+" подклассов"),
+    h("label","","Класс",select(D.classes.map(s=>[s.id,s.name]),c.id,id=>location.hash="classes/"+id,"Класс")),
+    h("label","","Подкласс",select(list.map(s=>[s.id,s.name]),f.id,jump,"Подкласс")),
+    pager(j,list.length,i=>jump(list[i].id)),head(f.name),
+    meta(f.hero+(f.level===f.before?" · выбор на 1-м уровне":" · уровень "+f.before+" → "+f.level)),text("Первая особенность · "+f.title),row(...f.ids.map(openRow)),
+    shot(f.screen,f.title,true),refs(f.proof,"До получения, после и при повторном входе"),
+    go("journal/group/"+c.id,"Все проверки класса",D.rows.filter(r=>r.id.startsWith(c.id+"-")).length+" критериев"),
+    head("Отдых и сохранение"),
+    text(c.hero+" · "+c.subclass+" · уровень "+c.level),
+    info("Отдельный герой для проверки восстановления. Обе строки после отдыха сверены при повторном открытии."),
+    meta(c.resource.preview||"Обычные ячейки II"),
+    h("table","",h("thead","",h("tr","",["Этап","Хиты","Кости","Запас"].map(t=>h("th","",t)))),
+      h("tbody","",[["До отдыха","before"],["Короткий","afterShortReload"],["Долгий","afterLongReload"]].map(([label,k])=>{
+        const s=c.states[k];return h("tr","",h("td","",label),h("td","",s.hp+"/"+c.hp),h("td","",s.hitDiceLeft),h("td","",s.remaining+"/"+c.resource.max))}))),
+    gallery(c.screens.map((path,i)=>[["Исходное состояние","Кость хитов","Короткий отдых","Долгий отдых","После перезапуска"][i],path])),
+    detail("Проверки всех уровней",
+      text(n(classInfo.levels)+" состояний персонажа и "+n(classInfo.advances)+" переходов между уровнями проверены по правилам. Для опций TCE проверено ещё "+n(classInfo.variants)+" состояний."),
+      info("Карточки "+n(classInfo.cards)+" подклассов открыты в приложении. В журнале отдельно указаны проверки правил и ручной учёт эффекта."),
+      refList(["classRoutes/"+c.id+".json","spellart/subclasses.json","spellart/summary.json","spellart/tce.json","review/classes.json"])));
+}
+let filter={word:"",state:"",group:""};
+const normalize=s=>String(s).toLowerCase().replaceAll("ё","е").trim();
+const clean=s=>s.replaceAll(String.fromCharCode(96),"");
+function journal(mode,val){
+  if(mode==="group")filter={word:"",state:"",group:val||""};
+  if(mode==="state")filter={word:"",state:val||"",group:""};
+  const list=h("div","flat"), summary=info("");
+  summary.setAttribute("aria-live","polite");
+  const group=select([["","Все разделы"],...Object.keys(D.summary.groups).map(k=>[k,groups[k]||k])],
+    filter.group,v=>{filter.group=v;show()},"Раздел критериев");
+  const state=select([["","Все результаты"],["подтверждено","Подтверждено"],["оговорка","С оговоркой"],["заблокировано","Заблокировано"],["неприменимо","Вне задачи"]],
+    filter.state,v=>{filter.state=v;show()},"Результат");
+  const input=search("Поиск среди 506 критериев","ID, заклинание, класс или эффект",filter.word,s=>{filter.word=s;show()});
+  function show(){
+    const q=normalize(filter.word);
+    const matches=D.rows.filter(r=>(!filter.group||r.id.startsWith(filter.group+"-"))&&
+      (!filter.state||(filter.state==="оговорка"?caveat(r):r.status===filter.state))&&
+      (!q||normalize([r.id,...r.req,r.review,r.observations.map(o=>o.hero+" "+o.result).join(" ")].join(" ")).includes(q)));
+    summary.textContent="Найдено "+matches.length+" из "+D.rows.length;
+    list.replaceChildren();
+    for(const r of matches){
+      const line=h("span","",h("b","",r.id+" · ",byStatus(r)),h("small","",clean(r.req[0]||r.review)));
+      list.append(link("#id/"+r.id,line,"link go"));
+    }
+    if(!matches.length)list.append(text("Совпадений нет. Измените запрос или сбросьте фильтры."));
+  }
+  const reset=button("Сбросить фильтры",()=>{
+    filter={word:"",state:"",group:""};state.value="";group.value="";input.querySelector("input").value="";show();
+  });
+  main.append(title("Журнал приёмки"),info("Сверка исходного текста и наблюдений по каждому ID. В "+D.rows.filter(caveat).length+" классовых проверках есть уточнения о ручных действиях, расчётах или границах задачи."),
+    input,group,state,row(summary,reset),list);
+  show();
+}
+function entry(id){
+  const r=D.rows.find(row=>row.id===id);
+  if(!r)return journal();
+  const sub=D.subs.find(s=>s.ids.includes(id));
+  const top=stack(link("#journal","К журналу"),title(id),byStatus(r),head("Требование"),
+    r.req.map(s=>text(clean(s))),D.packed?link(url("docs/mobile/"+r.source.split("#")[0]),r.source):h("code","",r.source),
+    box(head("Вывод"),text(r.review)));
+  if(sub)top.append(go("classes/"+sub.owner+"/"+sub.id,sub.name,"Уровень "+sub.level+" · "+sub.title));
+  main.append(top);
+  for(const o of r.observations){
+    const section=stack(o.hero&&h("h3","",o.hero),o.viewport&&info(o.viewport),
+      o.steps?.length&&detail("Что проверяли",h("ol","",(Array.isArray(o.steps)?o.steps:[o.steps]).map(s=>h("li","",s)))),
+      text(o.result),o.scope&&info(o.scope));
+    section.classList.add("sep");main.append(section);
+  }
+  const proof=refs(r.paths,"Доказательства");if(proof)main.append(proof);
+  if(r.status==="заблокировано")main.append(go("art","Рисунки по объектам","Файл и причина отказа"));
+}
+function audit(){
+  main.append(title("Касания и речь"),
+    text("В "+n(sizes.frames)+" снимках приложения проверено "+n(sizes.controls)+" элементов управления. Если элемент попал в несколько кадров, его размеры проверены в каждом из них."),
+    box(head("Область касания"),text("Минимальная ширина "+sizes.minWidth+" px, высота "+sizes.minHeight+" px. У основных кнопок высота от "+sizes.minPrimary+" px."),
+      info("Замеры сделаны в CSS-пикселях. Если подпись активирует переключатель, учитывается область всей подписи. Вложенное окно блокирует родительское окно.")),
+    head("Текст и клавиатура"),info("Мобильные профили Playwright в Chromium и WebKit. При 200% текста проверяются расположение поля, доступность ошибки и возврат фокуса."),
+    text("Выполнено "+D.keyboardRuns+" сценариев с экранной клавиатурой тестового стенда. Нажатий на клавиши · "+n(D.keyPresses)+". Отдельно проверены четыре варианта уменьшения и сдвига видимой области."),
+    gallery([["Поиск на русском",D.keyboard[0]],["Поиск на английском",D.keyboard[1]],["Ошибочная формула · 200%",D.keyboard[2]]]),
+    refs(["journey/keyboard.json","journey/keys.json","targets/metrics.json","geometry/summary.json"]),
+    head("Доступные подписи"),
+    text("Записи сделаны по выводу виртуального диктора Guidepup. Русский голос читает подписи, роли и числа. Нативную клавиатуру, TalkBack и VoiceOver на физических телефонах не проверяли."));
+  D.speech.forEach((s,i)=>{
+    const player=h("audio");player.controls=true;player.preload="none";player.src=url(s.track);
+    const name=["Атака и вложенное описание","Ци при 200% текста","Ци при обычном размере","Источники ячеек"][i];
+    player.setAttribute("aria-label",name);
+    const file=link(url(s.track),"Сохранить WAV");
+    file.download=s.audio;
+    main.append(box(h("h3","",name),info(s.id+" · "+s.viewport),player,file,
+      detail("Текст записи",s.list.map(t=>text(t.spoken))),
+      refs([s.source,s.track,...s.screens])));
+  });
+}
+function art(){
+  const missing=D.omitted, list=h("div","flat"),found=info("");
+  const count=key=>missing.filter(o=>o.status===key).length;
+  const ni=count("pending")+count("rejected");
+  let term="",kind="";
+  function show(){
+    const matches=missing.filter(o=>(!kind||o.status===kind)&&normalize(o.key+" "+o.name+" "+o.file+" "+o.reason).includes(normalize(term)));
+    list.replaceChildren();found.textContent="Показано "+matches.length+" из "+missing.length;
+    for(const o of matches)list.append(detail(o.name,meta(o.key),text(o.reason),info("Проверенный файл · "+o.file),
+      info("Образец "+o.number+" на листе кандидатов"),refs([o.row,"featureart/trials.png","featureart/review.md"])));
+  }
+  main.append(title("Графика BG3"),text("В автономном листе проверен "+n(D.stats.art.drawings)+" файл графики. Для всех "+D.stats.spells.count+" заклинаний сверены рисунки в списках. Для "+(D.artCount-ni)+" из "+D.artCount+" выбираемых предметов есть принятый рисунок."),
+    h("div","notice",text("Остаются "+count("pending")+" предметов без источника, "+count("rejected")+" с отклонённым изображением. Ещё "+count("form")+" облик друида без подходящего рисунка. В листе видны названия и свойства. Отвергнутые изображения не установлены.")),
+    row(openRow("GEARART-05"),openRow("GEARART-06")),
+    go("journal/state/заблокировано","Заблокированные критерии","Открыть исходный текст и заключения"),
+    search("Поиск по объектам","Например, Абак или Летающая змея","",s=>{term=s;show()}),
+    select([["","Все объекты"],["pending","Нет источника"],["rejected","Изображение отклонено"],["form","Дикий облик"]],"",v=>{kind=v;show()},"Категория"),
+    found,list,
+    refs(["featureart/checks.json","featureart/review.md","featureart/catalog/observations.json","featureart/offline/availability.json"]));
+  show();
+}
+function fixes(){
+  main.append(title("Исправления после сверки"),text("Показаны выявленные ошибки, условия их воспроизведения и результат после исправления."));
+  for(const f of D.findings)main.append(box(meta(f.id),text(f.case),info(f.issue),head("После исправления"),text(f.result),refs(f.proof)));
+}
+function render(){
+  const [key,...args]=decodeURIComponent(location.hash.slice(1)).split("/");
+  nav.value=key==="id"?"journal":sections[key]?key:"home";
+  if(viewer.open)viewer.close();
+  main.replaceChildren();
+  const show={home,pairs:compare,mechanics,classes,journal,id:entry,audit,art,fixes};
+  (Object.hasOwn(show,key)?show[key]:home)(...args);
+  main.dataset.page=[key||"home",...args].join("/");
+  if(D.draft)main.prepend(meta("Предварительная сверка"));
+  document.title=(sections[nav.value]||"Лист героя")+" · D&D 5e";
+  window.scrollTo(0,0);
+  if(location.hash)main.focus({preventScroll:true});
+}
+choices(nav,Object.entries(sections),"home");nav.onchange=()=>location.hash=nav.value;
+document.getElementById("stamp").textContent="Личный лист · "+tests.sha.slice(0,7)+" · "+(D.packed?"Полный архив":"Автономный просмотр");
+window.addEventListener("hashchange",render);render();
+</script>
+</body>
+</html>

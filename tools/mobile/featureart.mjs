@@ -74,6 +74,14 @@ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PAT
 const checks = { references: [], rejected: [], views: {}, duplicates: Object.values(byHash).filter(f => f.length > 1) };
 const pathFor = file => file ? "/" + packedName(file, inputs[file]) : null;
 const uniquePaths = [...new Set(files.map(pathFor))];
+if (process.env.MOBILE_BUILD) {
+  const build = resolve(process.env.MOBILE_BUILD);
+  for (const path of uniquePaths) {
+    assert(assets.get(path).equals(readFileSync(join(build, "assets", path.slice(1)))), path);
+  }
+  checks.entry = readFileSync(join(build, "index.html"), "utf8").match(/<script[^>]+src="([^"]+)"/)?.[1];
+  assert(checks.entry, "Missing mobile entry script");
+}
 checks.delivery = {
   sources: files.length,
   verifiedCachePaths: uniquePaths.length,
@@ -181,13 +189,13 @@ group("also", "Другие изображения", all.filter(k => !shown.has(
 
 try {
   await new Promise(done => server.listen(0, "127.0.0.1", done));
-  const page = await browser.newPage({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 1 });
+  const page = await browser.newPage({ viewport: { width: 430, height: 932 }, deviceScaleFactor: 1, isMobile:true, hasTouch:true });
   await page.goto("http://127.0.0.1:" + server.address().port);
-  await page.setContent(`<style>
+  await page.setContent(`<meta name="viewport" content="width=device-width, initial-scale=1"><style>
     *{box-sizing:border-box}
     body{margin:0;background:#101824;color:#fff2d7;font:13px Arial}
     h1{font:700 20px Georgia;margin:0;padding:12px 10px}
-    section{display:grid;grid-template-columns:repeat(10,1fr);gap:2px}
+    section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}
     article{display:flex;align-items:center;gap:6px;background:#1a2332;height:60px;padding:4px;overflow:hidden}
     img,i{width:42px;height:42px;object-fit:contain;border-radius:8px;background:#0c101a;flex-shrink:0}
     i{border:1px dashed #fa8988}
@@ -258,7 +266,6 @@ try {
   assert.deepEqual(control.map(row => row.length), [2, 2, 3, 3, 2, 4, 5]);
   checks.control40 = [...control, control[1]];
   for (let i = 0; i < pairs.length; i += 2) checks.control40.push([pairs[i].file, pairs[i+1].file]);
-  await page.setViewportSize({ width: 430, height: 932 });
   await page.evaluate(async rows => {
     const main = document.querySelector("main");
     main.replaceChildren();
@@ -281,7 +288,7 @@ try {
     }
   }, checks.control40.map(row => row.map(pathFor)));
   await page.locator("main").screenshot({ path: join(output, "control-40.png") });
-  await page.setContent('<img width="42" height="42">');
+  await page.setContent('<meta name="viewport" content="width=device-width, initial-scale=1"><img width="42" height="42">');
   const image = page.locator("img");
   const set = src => image.evaluate((el, url) => { el.src = url; }, src);
   for (const { file, sampleKey } of samples) {

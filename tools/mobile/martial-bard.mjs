@@ -90,7 +90,8 @@ await suite({
     await page.getByText("Акробатика",{exact:true}).first().tap();
     const total=async()=>Number(await dialog.locator(".result-sum .total").innerText());
     assert.equal(await total(),11);
-    await dialog.locator(".res-ally .secondary").tap();
+    const received=dialog.locator(".res-ally [data-mechanic=row][data-kind=resource]");
+    await received.getByRole("button",{name:"Вдохновение · "+before.name+" · к"+grant.die,exact:true}).tap();
     await dialog.locator(".res-ally input").fill("5");
     await shot("ally-choice");
     await tap("Добавить грань",dialog);

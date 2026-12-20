@@ -166,7 +166,26 @@ await check("cleric-16",cleric("arcana",6),async({p,tap,$,snap,dialog,btn,reload
   await tap(dialog().getByRole("button",{name:/II 3\/3/}).first());await tap("На союзника");await snap("before");
   await tap(/Наложить и бросить/);await tap(p.getByText(/Разрушитель заклинаний · до/));
   await fill(p,"Заклинание на союзнике","Паутина");await expect(dialog().getByRole("button",{name:"III",exact:true})).toBeDisabled();
-  await tap(dialog().getByRole("button",{name:"II",exact:true}));await snap("choose");await tap("Прекратить одно заклинание");
+  const levels=dialog().locator(".divine-levels button");
+  const checkTargets=async()=>{
+    await expect(levels).toHaveCount(10);
+    const broken=await levels.evaluateAll(buttons=>buttons.filter(b=>{
+      const r=document.createRange();r.selectNodeContents(b);
+      return b.offsetWidth<44 || b.offsetHeight<44 || b.scrollWidth>b.clientWidth || r.getClientRects().length!==1;
+    }).map(b=>b.innerText));
+    expect(broken).toEqual([]);
+  };
+  await tap(dialog().getByRole("button",{name:"II",exact:true}));await snap("choose");await checkTargets();
+  const initial=p.viewportSize();
+  await p.setViewportSize({width:320,height:740});
+  await p.evaluate(()=>{document.documentElement.style.fontSize="200%"});
+  await levels.nth(2).scrollIntoViewIfNeeded();
+  await expect(levels.nth(2)).toHaveAttribute("aria-pressed","true");await checkTargets();
+  await snap("choose-320-200");
+  await expect(levels.last()).toBeDisabled();await btn("Прекратить одно заклинание").scrollIntoViewIfNeeded();
+  await snap("limit-320-200");
+  await tap("Прекратить одно заклинание");
+  await p.setViewportSize(initial);await p.evaluate(()=>{document.documentElement.style.removeProperty("font-size")});
   await expect(btn("Прекратить одно заклинание")).toHaveCount(0);await snap("ended");
   expect((await reload()).profiles.divine.last.lines[0]).toContain("Паутина");
 });

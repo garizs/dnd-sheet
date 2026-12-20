@@ -1,6 +1,7 @@
 // Run after a personal build: node tools/mobile/classRoutes.mjs
 // CLASS_ROUTES_BUILD may point to an isolated build. Every route is single-class,
 // uses its own mobile browser context, and installs its fixture only once.
+import { phoneFrame } from "./frame.mjs";
 import assert from "node:assert/strict";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -102,7 +103,7 @@ async function exercise([fixture,key,max,spent,reset]) {
       }).map(i=>i.decode()));
     });
     const file=classId+"-"+label+".png";
-    await page.screenshot({path:resolve(out,file),animations:"disabled"});
+    await phoneFrame(page,{path:resolve(out,file),animations:"disabled"});
     row.screens.push(file);
   };
   const state=async (label,hp,used,left)=>{
@@ -229,7 +230,7 @@ async function exercise([fixture,key,max,spent,reset]) {
     await button(modal,"Продолжительный").tap();
     await expect(modal.locator(".rest-regain")).toContainText((level-1)+"/"+level+" → "+level+"/"+level);
     row.longResult=await finish("long");
-    assert.ok(row.longResult.includes("Кости Хитов к"+die+" · "+level+"/"+level),row.longResult);
+    assert.ok(row.longResult.replace(/\s+/g," ").includes("Кости Хитов к"+die+" · "+level+"/"+level),row.longResult);
     const long=await state("long",hpMax,0,max);
     assert.equal(long.vitals.elapsed,32400);
     assert.equal(long.vitals.lastLongRest,32400);

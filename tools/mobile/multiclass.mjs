@@ -1,6 +1,7 @@
 // MOBILE_URL=http://127.0.0.1:5374 node tools/mobile/multiclass.mjs [MX-01 ...]
-// A fresh phone and save per scenario. Only MX-17 injects an intervening
-// resource change while the player's previously selected spell stays open.
+// A fresh phone and save per scenario. In MX-17 only, open the sheet's slot
+// editor programmatically while the previously selected spell stays open.
+import { phoneFrame } from "./frame.mjs";
 import { chromium, expect } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -73,7 +74,7 @@ async function run(id) {
     const data = await state();
     const character = data.chars[data.currentId];
     const path = resolve(folder, file + ".png");
-    await page.screenshot({ path, animations: "disabled" });
+    await phoneFrame(page,{ path, animations: "disabled" });
     await writeFile(resolve(folder, file + ".aria.txt"), await body.ariaSnapshot());
     await save(file, { character, history: data.history });
     screens.push({ name, file: file + ".png", afterStep: steps.length, failed,

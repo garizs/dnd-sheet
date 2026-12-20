@@ -56,14 +56,19 @@ try {
     const submit = dialog.getByRole("button", { name:"Подтвердить снижение" });
     await expect(submit).toBeEnabled();
     await shot("priced");
-    // Независимый расход последней кости воина при открытом решении.
-    await page.evaluate(async ({ id, key }) => {
-      const url = performance.getEntriesByType("resource")
-        .find(entry => new URL(entry.name).pathname === "/src/state/store.ts")?.name;
-      if (!url) throw new Error("Для моделирования второго расхода нужен dev-сервер");
-      const { useStore } = await import(url);
-      useStore.getState().update(id, draft => { draft.used[key] = 8; });
-    }, { id:leo.id, key:fighter });
+    // Имитируем конкурирующую правку. Программно открываем поверх решения
+    // обычный редактор. Значение меняем штатными кнопками и читаем из сохранения.
+    const editing=page.locator('dialog[open][data-kind=resource]').last();
+    const nested=!await bar(fighter).count();
+    if(nested)await page.locator(".play-stocks").evaluate(el=>el.click());
+    await bar(fighter).evaluate(el=>el.click());
+    await editing.getByRole("button",{name:"Исправить остаток вручную"}).tap();
+    await editing.getByRole("button",{name:"Уменьшить остаток"}).tap();
+    await editing.getByRole("button",{name:"Сохранить",exact:true}).tap();
+    await expect.poll(async()=>(await saved()).used[fighter]).toBe(8);
+    await page.keyboard.press("Escape");
+    if(nested)await page.keyboard.press("Escape");
+    await expect(page.locator("dialog[open]")).toHaveCount(1);
     await expect(submit).toBeDisabled();
     await shot("blocked");
     await reopen("Умения");

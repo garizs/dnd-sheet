@@ -81,6 +81,7 @@ try{
     await tap(/^Наложить/,d);
     const checks=[];
     for(let i=1;i<=6;i++){
+      await page.waitForTimeout(300);
       await submit(i+8);
       await expect(d.getByRole("heading").first()).toContainText(i+"/6");
       await expect(btn(/^Отталкивающий заряд/,d)).toHaveCount(0);
@@ -98,8 +99,16 @@ try{
       }
       if(i%2===0)await tap(/^Промах/,d);
       else {
-        await tap(/^Попал/,d);await expect(d).toContainText("2к6");
-        await submit(4+i);await tap(/^Следующий луч/,d);
+        // At 320 px physical-entry confirmation and the next sheet's hit
+        // button overlap. Make a separate tap outside Sheet's 270 ms guard.
+        await page.waitForTimeout(300);
+        await tap(/^Попал/,d);
+        await expectDamagePrompt(d,[["fire","2к6"]],2,12);
+        await shot("damage-"+i,d);
+        await page.waitForTimeout(300);
+        await submit(4+i);
+        await page.waitForTimeout(300);
+        await tap(/^Следующий луч/,d);
       }
     }
     const c=await reopen();expect(c.pactUsed).toBe(1);expect(c.pendingSpell).toBeFalsy();

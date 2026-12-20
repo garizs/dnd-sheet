@@ -20,7 +20,7 @@ for(const sub of [...circles,...domains])await check("divine-level-"+sub,initial
       const badge=dialog().locator('.game-group [data-art="badge:'+sub+'"] img');
       await expect(btn("Далее")).toBeDisabled();
       await tap(badge);
-      expect(await badge.evaluate(e=>e.naturalWidth)).toBeGreaterThan(0);
+      expect(await badge.evaluate(async e=>{await e.decode();return e.naturalWidth;})).toBeGreaterThan(0);
       await snap("choice");
     }
     await tap("Далее");

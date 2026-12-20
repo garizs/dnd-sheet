@@ -93,7 +93,12 @@ test(6,async({enter,tap,btn,snap,modal,close,loc,again,spell})=>{
     await modal.getByLabel("Подготовка · Приказ").uncheck();
     await modal.getByLabel("Подготовка · Божественное благоволение").check();
     const pinned=modal.locator(".game-row").filter({hasText:"Убежище"}).first();
+    await expect(pinned).toContainText("всегда подготовлено");
+    await expect(pinned.getByRole("checkbox")).toHaveCount(0);
     await tap(pinned.getByText("Всегда",{exact:true}));
+    await expect(modal).toContainText("Убежище");
+    await expect(button(modal,/^(Снять с подготовки|Подготовить)$/)).toHaveCount(0);
+    await close();
     await expect(pinned).toContainText("всегда подготовлено");
     await expect(modal).toContainText("6/6");
   };

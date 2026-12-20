@@ -79,7 +79,13 @@ try{
   });
   await run("ranger-14","Изначальная осведомлённость и два способа оплаты",ranger("hunter",5,[awe]),async h=>{
     await h.enter(ranger("hunter",2,[awe]));await h.fight();assert.doesNotMatch(await h.body(),/Разговор с животными/);
-    await h.snap("second");await h.enter();await h.tab("Магия");assert.match(await h.body(),/Известно 4\/4/);
+    await h.snap("second");
+    await h.enter(ranger("hunter",3,[awe]));await h.fight();
+    assert.doesNotMatch(await h.body(),/Животные чувства/);
+    await cast(h,speak);await h.snap("third");await h.close();
+    assert.equal((await h.state()).classes[0].level,3);
+    assert.equal((await h.state()).slotsUsed[0],0);
+    await h.enter();await h.tab("Магия");assert.match(await h.body(),/Известно 4\/4/);
     await h.fight();assert.doesNotMatch(await h.body(),/Первозданная осведомлённость/);
     await cast(h,speak);await h.snap("free");await spell(h,speak);
     const s=await h.state();assert.equal(s.used[awe+":speak-with-animals"],1);

@@ -33,7 +33,9 @@ try {
     await snap("base"); await tap(choice);
     const dagger=active().locator(".preset-name").filter({hasText:/^Кинжал/}).locator(".game-row-main");
     await tap(dagger);
-    await assertBG3(l(".item-base-line .game-art"),"blade");
+    const base = active().locator('[data-mechanic="row"][data-kind="weapon"]').filter({hasText:"Основа · Кинжал"});
+    await assertBG3(base.locator('[data-art="item:dagger"]'),"blade");
+    assert.equal(await base.locator(".game-row-title").innerText(),"Кинжал +1");
     assert.equal(await l("[name=title]").inputValue(),"Кинжал +1");
     await snap("draft"); await tap("Отмена"); await close();
     assert.equal((await state()).inventory.length,0); await snap("cancelled");
@@ -74,8 +76,14 @@ try {
       ["portable-hole","item:portable-hole","Вихрь без расстилаемой ткани отклонён"]];
     for(const [uid,key,why] of cases){
       const art=row(uid).locator(".game-row-main > .game-art");
-      assert.equal(await art.getAttribute("data-art"),key);
-      assert.equal(await art.locator("img").count(),0);
+      if (key) {
+        assert.equal(await art.getAttribute("data-art"),key);
+        assert.equal(await art.getAttribute("data-art-error"),"unmapped");
+      } else {
+        assert.equal(await row(uid).locator('[data-mechanic="row"][data-without-art=true]').count(),1);
+        assert.equal(await row(uid).locator("[data-art]").count(),0);
+      }
+      assert.equal(await row(uid).locator("img").count(),0);
       await open(uid); await snap(uid,why); await close();
     }
     await reload(); assert.equal((await state()).inventory.length,3);

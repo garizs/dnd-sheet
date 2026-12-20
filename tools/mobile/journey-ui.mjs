@@ -1,5 +1,6 @@
 // Execute from the project root against the normal Vite or preview server.
 // node tools/mobile/journey-sheet.mjs [scenario name ...]
+import { phoneFrame } from "./frame.mjs";
 import { chromium, expect } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -57,7 +58,14 @@ export async function runCases(cases) {
     const dialog = loc("dialog[open]").last();
     const state = () => p.evaluate(() => JSON.parse(localStorage.getItem("dnd-sheet-v1"))?.state);
     const hero = async () => { const s=await state(); return s.chars[s.currentId]; };
-    const close = async () => {await tap(dialog.locator(".sheet-close"),"Закрыть");await p.waitForTimeout(120);};
+    const close = async () => {
+      const panel = await dialog.elementHandle();
+      await tap(dialog.locator(".sheet-close"),"Закрыть");
+      await panel.waitForElementState("hidden");
+      // Two successive close buttons can share a position. Separate deliberate
+      // taps past the 270 ms guard against hitting the newly exposed control.
+      await p.waitForTimeout(310);
+    };
     const seed = async character => {
       await seedCharacter(p,character);
       await p.locator(".main-tab, .wiz-step-title").first().waitFor();
@@ -73,10 +81,14 @@ export async function runCases(cases) {
       });
       const missing = await loc("[data-art-error]").evaluateAll(els => els.filter(el=>el.getBoundingClientRect().height).map(el=>el.getAttribute('data-art')));
       const file = tag + ".png";
-      await p.screenshot({path:resolve(dest,file)});
+      await phoneFrame(p,{path:resolve(dest,file)});
+      const assets=await p.evaluate(()=>({
+        bundle:document.querySelector("script[src*='assets/index-']")?.getAttribute("src"),
+        stylesheet:document.querySelector("link[rel=stylesheet][href*='assets/index-']")?.getAttribute("href"),
+      }));
       const sheet = await state();
       const ch = sheet?.chars[sheet?.currentId];
-      log.observations.push({tag, note, file, size:p.viewportSize(), action:log.actions.length, missing, extra,
+      log.observations.push({tag, note, file, ...assets, size:p.viewportSize(), action:log.actions.length, missing, extra,
         state:ch && {id:ch.id, created:ch.created, classes:ch.classes, base:ch.base, hp:ch.hp, slotsUsed:ch.slotsUsed,
           pactUsed:ch.pactUsed, used:ch.used, concentration:ch.concentration,
           spells:ch.spells, choices:ch.choices, notes:ch.notes, story:ch.story,

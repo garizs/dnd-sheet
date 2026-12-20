@@ -1,5 +1,6 @@
 // Run featureart.mjs and npx vite build --outDir test-results/mobile/featureart/build.
 // Install on a phone once. Open all catalogues and check all images offline.
+import { phoneFrame } from "./frame.mjs";
 import { preview } from "vite";
 import { chromium, expect } from "@playwright/test";
 import { createHash } from "node:crypto";
@@ -13,7 +14,7 @@ import { packedName } from "../../src/data/art-url.ts";
 
 const { index, files } = catalogArt();
 const dest = resolve("test-results/mobile/featureart");
-const build = resolve(dest, "build");
+const build = process.env.MOBILE_BUILD ? resolve(process.env.MOBILE_BUILD) : resolve(dest, "build");
 const out = resolve(dest, "offline");
 await mkdir(out, { recursive: true });
 const report = { viewport: { width: 430, height: 932 }, profiles: {}, rows: {}, downloads: {} };
@@ -32,8 +33,9 @@ for (const { file } of references) {
   expect(createHash("sha256").update(bytes).digest("hex"), file).toBe(lock[file]);
 }
 
-const server = await preview({ build: { outDir: build }, preview: { host: "127.0.0.1", port: 0, open: false } });
-const baseURL = "http://127.0.0.1:" + server.httpServer.address().port;
+const shared = process.env.MOBILE_BUILD && process.env.MOBILE_URL;
+const server = shared ? undefined : await preview({ build: { outDir: build }, preview: { host: "127.0.0.1", port: 0, open: false } });
+const baseURL = shared || "http://127.0.0.1:" + server.httpServer.address().port;
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 const context = await browser.newContext({ baseURL, viewport: report.viewport, hasTouch: true, isMobile: true, reducedMotion: "reduce", locale: "ru-RU" });
 const p = await context.newPage();
@@ -46,6 +48,9 @@ for (const file of files) signatures.set(pathFor(file), contact[file].hash42);
 
 try {
   await p.goto("/");
+  report.entry = await p.locator('script[type="module"][src]').first().getAttribute("src");
+  const html = await readFile(resolve(build, "index.html"), "utf8");
+  expect(report.entry).toBe(html.match(/<script[^>]+src="([^"]+)"/)?.[1]);
   const keys = await p.evaluate(async () => {
     await Promise.race([navigator.serviceWorker.ready, new Promise((_, reject) => setTimeout(() => reject(Error("PWA timeout")), 120000))]);
     const keys = [];
@@ -133,7 +138,7 @@ try {
       }, first);
       expect(visible.length, profile.ids[first]).toBeGreaterThan(0);
       const shot = classId + "-" + String(first + 1).padStart(3, "0") + ".png";
-      await p.screenshot({ path: resolve(out, shot) });
+      await phoneFrame(p,{ path: resolve(out, shot) });
       for (const id of visible) report.rows[id].shot ??= shot;
       first = profile.ids.findIndex(id => !report.rows[id].shot);
     }
@@ -194,5 +199,5 @@ try {
 } finally {
   await save();
   await browser.close();
-  await server.close();
+  await server?.close();
 }

@@ -1,10 +1,11 @@
+import { phoneFrame } from "./frame.mjs";
 import { strict as assert } from "node:assert";
 import { chromium } from "@playwright/test";
 import { seedCharacter } from "../../e2e/helpers.ts";
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
-const baseURL = process.env.BASE_URL || "http://127.0.0.1:5374";
+const baseURL = process.env.MOBILE_URL || process.env.BASE_URL || "http://127.0.0.1:5374";
 const root = resolve(process.env.MARTIAL_PROBE ? "test-results/mobile/martial-probe" : "test-results/mobile/martial");
 export async function suite(cases) {
   await mkdir(root, {recursive:true});
@@ -13,6 +14,7 @@ export async function suite(cases) {
   for (const [name,test] of Object.entries(cases)) {
     if (requested.length && !requested.includes(name)) continue;
     const errors = [], checks = [], screenshots = [];
+    const assets = new Set();
     const dest = resolve(root,name);
     await mkdir(dest,{recursive:true});
     const page = await browser.newPage({
@@ -22,6 +24,11 @@ export async function suite(cases) {
     page.setDefaultTimeout(6800);
     page.setDefaultNavigationTimeout(35000);
     page.on("pageerror", e => errors.push(e.message));
+    page.on("response", response => {
+      const url = new URL(response.url());
+      if (url.origin === new URL(baseURL).origin && /^\/assets\/index-[^/]+\.(js|css)$/.test(url.pathname) && response.ok())
+        assets.add(url.pathname.split("/").pop());
+    });
     page.on("console", msg => {
       if(msg.type() === "error" && !msg.text().startsWith("Failed to load resource")) errors.push(msg.text().slice(0,250));
     });
@@ -52,7 +59,7 @@ export async function suite(cases) {
       const filename = title + ".png";
       const missingArt = await page.locator("[data-art-error]:visible").evaluateAll(els=>els.map(x=>x.dataset.art));
       screenshots.push({filename,missingArt});
-      await page.screenshot({path:resolve(dest,filename)});
+      await phoneFrame(page,{path:resolve(dest,filename)});
     };
     const face = async (value,sides) => page.evaluate(([value,sides]) => {
       const random = crypto.getRandomValues.bind(crypto);
@@ -79,6 +86,8 @@ export async function suite(cases) {
     };
     try {
       await test({page,seed,face,dialog,button,tap,nav,close,ability,action,hero,shot,hold,note});
+      if (process.env.MARTIAL_BUNDLE) assert(assets.has(process.env.MARTIAL_BUNDLE), "Сценарий не загрузил ожидаемую сборку");
+      if (process.env.MARTIAL_CSS) assert(assets.has(process.env.MARTIAL_CSS), "Сценарий не загрузил ожидаемые стили");
       assert.deepEqual(errors,[],"browser errors");
       console.log("PASS",name,"missing images", [...new Set(screenshots.flatMap(x=>x.missingArt))].join(" "));
     } catch(e) {
@@ -92,7 +101,8 @@ export async function suite(cases) {
       await page.close();
       await video.saveAs(resolve(dest,"run.webm"));
       await video.delete();
-      await writeFile(resolve(dest,"evidence.json"),JSON.stringify({name,viewport:"430 × 932",screenshots,checks,errors},null,2));
+      const {width,height}=page.viewportSize();
+      await writeFile(resolve(dest,"evidence.json"),JSON.stringify({name,assets:[...assets],viewport:width+" × "+height,screenshots,checks,errors},null,2));
     }
   }
   await browser.close();

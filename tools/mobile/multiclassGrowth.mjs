@@ -10,7 +10,7 @@ export const growth = {
     await expect(button("Ячейки I 3/3")).toBeVisible();
     await growthMenu(ui);
     await tap(dialog.getByText("Новый класс · требования"));
-    await tap("Колдун Можно добавить", dialog);
+    await tap("Колдун Можно добавить к8", dialog);
     await expect(button("Далее", dialog)).toBeDisabled();
     await capture("requires-patron");
     steps.push("Выбор покровителя «Исчадие»");
@@ -31,8 +31,8 @@ export const growth = {
     expect(x.hp.current).toBe(43);
     await tab("Бой");
     await tap(/Ячейки I 3\/3.*Договор I 1\/1/);
-    await expect(dialog).toContainText("I · 3/3");
-    await expect(dialog).toContainText("1/1");
+    await expect(dialog.locator('[data-mode="choice"][data-source="ordinary"][data-level="1"]')).toHaveText(/^I\s*·\s*3\/3$/);
+    await expect(dialog.locator('[data-mode="choice"][data-source="pact"][data-level="1"]')).toHaveText(/^Договор I\s*·\s*1\/1$/);
     await capture("ordinary-and-pact");
     await ui.close();
   },
@@ -43,13 +43,13 @@ export const growth = {
     await expect(button(/Вдохновение барда .*к6.*Продолжительный отдых/)).toBeVisible();
     await expect(button(/Ячейки I 4\/4 Ячейки II 3\/3.*Договор I 1\/1/)).toBeVisible();
     await growthMenu(ui);
-    await expect(button("Вдохновение барда к6 → к8", dialog)).toBeVisible();
-    await expect(button("Ячейки III 0 → 2", dialog)).toBeVisible();
+    await expect(button("Вдохновение барда · к6 → к8", dialog)).toBeVisible();
+    await expect(button("Ячейки III · 0 → 2", dialog)).toBeVisible();
     await capture("bard");
     steps.push("Вместо барда выбрать колдуна 1 → 2");
     await dialog.getByRole("combobox", { name: "Повысить уровень класса" }).selectOption({ label: "Колдун · 1 → 2" });
-    await expect(button("Договор I × 1 → I × 2", dialog)).toBeVisible();
-    await expect(button("Ячейки III 0 → 2", dialog)).toHaveCount(0);
+    await expect(button("Договор · I × 1 → I × 2", dialog)).toBeVisible();
+    await expect(button("Ячейки III · 0 → 2", dialog)).toHaveCount(0);
     await capture("warlock");
     await tap("Далее", dialog);
     await expect(dialog).toContainText(/Воззвания\s*0\/2/);
@@ -68,8 +68,10 @@ export const growth = {
     await expect(button("К итогам", dialog)).toBeDisabled();
     await tap("Выбрать: Гипнотический узор", dialog);
     await tap("К итогам", dialog);
-    await expect(button(/^Вдохновение барда к6 → к8.*Короткий отдых/, dialog)).toBeVisible();
-    await expect(button(/^Ячейки III 0 → 2/, dialog)).toBeVisible();
+    const inspiration = button("Вдохновение барда · к6 → к8", dialog);
+    await expect(inspiration).toBeVisible();
+    await expect(inspiration).toContainText("Осталось 4/4 · Короткий отдых");
+    await expect(button(/^Ячейки III · 0 → 2/, dialog)).toBeVisible();
     await capture("bard-confirm");
     await tap("Повысить уровень", dialog);
     await tab("Бой");

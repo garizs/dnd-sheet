@@ -188,7 +188,13 @@ try{
     await magic.tap();await submit(12);
     await expect(d).toContainText("Боевая магия");
     await shot("weapon",d);
-    await tap(/^Попал/,d);await submit(8);await tap(/^Готово/,d);
+    await tap(/^Попал/,d);
+    await expectDamagePrompt(d,[["piercing","1к8 + 2"]],3,10);
+    await shot("damage",d);
+    // The new confirmation is under the same finger as the closed hit
+    // action. Enter this distinct roll after Sheet's double-tap guard.
+    await page.waitForTimeout(300);
+    await submit(8);await tap(/^Готово/,d);
     const c=await reopen();
     expect(c.turn.bonus).toBe("Боевая магия");
     expect(powers(c).battleMagic).toBeFalsy();

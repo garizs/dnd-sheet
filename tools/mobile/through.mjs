@@ -1,4 +1,5 @@
 // A quick second tap may fall on an unrelated ability underneath a modal.
+import { phoneFrame } from "./frame.mjs";
 import { chromium, webkit, expect } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -36,7 +37,7 @@ for(const launcher of [chromium,webkit]) {
     });
     trace.steps.push({tag,...state});
     const file=name+"-"+tag+".png";
-    await page.screenshot({path:resolve(out,file)});evidence.push("through/"+file);
+    await phoneFrame(page,{path:resolve(out,file)});evidence.push("through/"+file);
     return state;
   };
   try{

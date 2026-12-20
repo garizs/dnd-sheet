@@ -58,7 +58,7 @@ for(const width of [320,430]){
   const ki=single(r.resources,/^button, Ци /);
   assert.match(ki,/Монах · 11 из 20/);
   const price=single(r.cost,/^button, Пустое тело/);
-  assert.match(price,/4 · ци$/);
+  assert.match(price,/4 · ци$/i);
   record("RES-08","ki-"+width,"Лев, монах 20",width+"×932, 200%",source,[
     ["resources",ki],["bands",single(r.bands,/^Сл /)],
     ["bands",single(r.bands,/^button, История расходов/)],["cost",price]

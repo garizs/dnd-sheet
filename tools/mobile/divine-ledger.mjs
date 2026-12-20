@@ -55,7 +55,7 @@ for(const [id,description] of Object.entries(explanations)){
   entries.push({id,status:success?"подтверждено":"ошибка",hero:[...new Set(hero)].join(" · "),
     steps:logs.flatMap(r=>r.steps),result:success?description:"Ошибка прогона, подробности в наблюдениях",evidence,
     checks:["ui","action","rules"],script:"tools/mobile/divine.mjs",viewport:logs[0].width+"×"+logs[0].height,engine:"Chromium",
-    scope: id==="rest-20" ? "Только личный лист. Внешняя коррекция воспроизведена локальным обновлением через штатный store." : "Только личный лист."});
+    scope: id==="rest-20" ? "Только личный лист. Для имитации одновременной правки программно открыт редактор ячеек поверх черновика отдыха. Возврат выполнен нажатием кнопки редактора." : "Только личный лист."});
 }
 for(const file of ["cleric","druid"]) {
   const path=resolve(root,"divine",file+"-ledger.json");

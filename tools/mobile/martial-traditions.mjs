@@ -193,11 +193,16 @@ await suite({
       await shot("miss-"+i);
     }
     assert.equal((await hero()).used.ki,1);
-    assert.match(await page.locator(".content").innerText(),/50 фт/);
+    const speed=page.locator('.content [data-score="passive"]',{hasText:"Скорость, фт"});
+    assert.match(await page.locator(".content").innerText(),/Техника пьяницы\s+До конца хода\s+Отход · \+10 фт/);
+    assert.equal(await speed.locator("b").innerText(),"50");
+    await speed.scrollIntoViewIfNeeded();await shot("speed-50");
     const before=await hero();
     await tap(/Завершить ход/);
     await shot("other-turn");
-    assert.match(await page.locator(".content").innerText(),/40 фт/);
+    assert.equal(await speed.locator("b").innerText(),"40");
+    assert.doesNotMatch(await page.locator(".content").innerText(),/Отход · \+10 фт/);
+    await speed.scrollIntoViewIfNeeded();await shot("speed-40");
     note("После двух промахов скорость 50 фт и Отход. После окончания хода 40 фт.", {before:before.vitals,after:(await hero()).vitals});
     await reload(ctx);
   },

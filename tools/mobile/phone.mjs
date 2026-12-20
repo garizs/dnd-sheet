@@ -1,5 +1,6 @@
 // One real mobile route per tab. Repeat on the second rendering engine and with enlarged text.
 // npm run dev -- --port 5174, then node tools/mobile/phone.mjs
+import { phoneFrame } from "./frame.mjs";
 import { chromium, webkit, expect } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -40,7 +41,15 @@ async function sample(engine,driver,width,height,scale) {
       const box=node=>{const {x,y,width,height}=node.getBoundingClientRect();return [x,y,width,height].map(Math.round)};
       const [head,foot]=[".player-bar",".bottomnav"].map(s=>document.querySelector(s));
       const active=document.activeElement;
-      return {width:document.documentElement.clientWidth,extent:document.documentElement.scrollWidth,
+      const rootFont=parseFloat(getComputedStyle(document.documentElement).fontSize);
+      const scope=d??document.querySelector(".app");
+      const small=[];
+      for(const el of scope.querySelectorAll("label,.info-box,.info-box button,.vital-beast small,.vital-beast strong,.chip,.tip,.divine-report")){
+        if(!el.getClientRects().length||!el.innerText.trim()||el.closest("[inert]"))continue;
+        const size=parseFloat(getComputedStyle(el).fontSize);
+        if(size+0.05<rootFont*.75)small.push([el.className,el.innerText.slice(0,28),size]);
+      }
+      return {small,width:document.documentElement.clientWidth,extent:document.documentElement.scrollWidth,
         height:innerHeight,scrollY:Math.round(scrollY),dialog:d?.querySelector("h2")?.textContent,
         focus:active?.getAttribute("aria-label")||active?.className?.toString().slice(0,75),
         panel:body && [body.clientWidth,body.scrollWidth,body.clientHeight,body.scrollHeight],
@@ -51,10 +60,11 @@ async function sample(engine,driver,width,height,scale) {
     report.steps.push({tag,...result});
     if(save){
       const file=key+"/"+tag+".png";
-      await page.screenshot({path:resolve(root,file)});
+      await phoneFrame(page,{path:resolve(root,file)});
       report.shots.push("phone/"+file);
     }
     assert.ok(result.extent<=result.width+1,tag+" горизонтальное переполнение "+result.extent);
+    assert.ok(!result.small.length,tag+" мелкий текст "+JSON.stringify(result.small));
     assert.ok(result.title>=42,tag+" нет места для имени");
     if(result.panel) {
       assert.ok(result.panel[1]<=result.panel[0]+2,tag+" переполнение карточки "+result.panel);

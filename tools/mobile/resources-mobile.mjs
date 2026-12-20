@@ -1,5 +1,6 @@
 // Exercise the personal sheet through the same controls used in a campaign.
 // MOBILE_URL may refer to the separate production-preview process.
+import { phoneFrame } from "./frame.mjs";
 import { chromium, expect } from "@playwright/test";
 import { createServer } from "vite";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
@@ -56,7 +57,7 @@ async function scenario(name, profile, run, width = 430, zoom = 100) {
       await document.fonts.ready;
       await Promise.allSettled([...document.images].filter(x => x.loading !== "lazy").map(x => x.decode()));
     });
-    await page.screenshot({ path: resolve(target, file + ".png") });
+    await phoneFrame(page,{ path: resolve(target, file + ".png") });
     await writeFile(resolve(target, file + ".aria.txt"), await root.ariaSnapshot());
     shots.push(file + ".png");
     const overflow = await root.locator(".res-bar, .res-header, .res-summary, .res-history, .res-price, .res-portent, .res-adjust, .res-details, .power-form, .power-list, .res-scale, .res-balance, .slot-price, .slot-squares")

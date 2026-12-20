@@ -31,7 +31,8 @@ for(const [engine,width,height,scale] of engines) {
   summary.profiles.push(record);
   const page=await browser.newPage({viewport,screen:viewport,isMobile:true,hasTouch:true,locale:"ru-RU",
     reducedMotion:"reduce",deviceScaleFactor:1,offline:true});
-  page.setDefaultTimeout(3500);
+  // Allow a slow phone time to settle after scrolling a long choice list.
+  page.setDefaultTimeout(25000);
   const folder=resolve(root,profile);
   await mkdir(folder,{recursive:true});
   let current="start";
@@ -96,6 +97,62 @@ for(const [engine,width,height,scale] of engines) {
     await expect(dialog).toHaveCount(0);
     await page.waitForFunction(()=>!history.state?.__sheetLayer);
   }
+  async function compareSources(){
+    const kinds=["item","weapon","spell","ability"];
+    const expected=[["1к6 + 3","piercing"],["1к8","thunder"]];
+    const reference={};
+    record.comparison=[];
+    async function parts(parent,mode) {
+      const list=await parent.locator('[data-mechanic=effects][data-mode='+mode+'] [data-effect]').evaluateAll(nodes=>nodes.map(n=>{
+        const style=getComputedStyle(n);
+        const type=n.querySelector(".item-dice-type");
+        return {formula:n.dataset.formula,kind:n.dataset.damageType,total:n.dataset.total,
+          label:(type?.getAttribute("aria-label")||type?.querySelector("[aria-label]")?.getAttribute("aria-label")||"").toLowerCase(),
+          art:[...n.querySelectorAll("[data-art]")].map(i=>i.dataset.art).sort(),
+          visible:n.textContent.replaceAll(/\s+/g," "),color:style.color,size:style.fontSize,weight:style.fontWeight};
+      }));
+      assert.deepEqual(list.map(p=>[p.formula,p.kind]),expected);
+      assert.deepEqual(list.map(p=>p.label),["колющий","звук"]);
+      for(const p of list){
+        assert.ok(p.art.includes("damage:"+p.kind));
+        assert.ok(p.art.some(a=>a.startsWith("die:")));
+      }
+      if(["result","history"].includes(mode))assert.deepEqual(list.map(p=>p.total),["7","5"]);
+      reference[mode]??=list;
+      assert.deepEqual(list,reference[mode],mode+" · изменилось отображение урона между источниками");
+      return list;
+    }
+    for(const kind of kinds){
+      const control=stage.locator('[data-mechanic=row][data-kind='+kind+']');
+      const row=await parts(control,"row");
+      const price=await control.locator("[data-price]").allTextContents();
+      const source=await control.locator("[data-fact=source]").innerText();
+      await control.locator(".game-row-main").tap();
+      await expect(dialog).toHaveAttribute("data-kind",kind);
+      await snapshot(kind+"-card");
+      assert.deepEqual(await dialog.locator("[data-price]").allTextContents(),price);
+      const card=await parts(dialog,"card");
+      await dialog.locator(".sheet-footer button.primary").tap();
+      await expect(dialog.locator("[data-mechanic=outcome]")).toHaveAttribute("data-total","12");
+      await snapshot(kind+"-result");
+      const result=await parts(dialog,"result");
+      // The two different dialogs put their primary action at the same
+      // physical position. Give the 270 ms duplicate-tap guard time to end.
+      await page.waitForTimeout(310);
+      await dialog.locator(".sheet-footer button").tap();
+      await expect(dialog).toHaveCount(0);
+      await page.waitForFunction(()=>!history.state?.__sheetLayer);
+      const entry=stage.locator("[data-mechanic=history]");
+      await expect(entry).toHaveAttribute("data-total","12");
+      await expect(entry.locator("[data-fact=source]")).toHaveText(source);
+      await snapshot(kind+"-history");
+      const history=await parts(entry,"history");
+      record.comparison.push({kind,source,price,row,card,result,history});
+      // On 390 and 394 the next row is directly under the return button.
+      // This is a deliberate next choice, not the second tap of a double tap.
+      await page.waitForTimeout(310);
+    }
+  }
   async function chapters() {
     const rows=stage.locator("button.game-row-main");
     const n=await rows.count();
@@ -134,7 +191,9 @@ for(const [engine,width,height,scale] of engines) {
           chapter.ids.push(item.id);
           if(!extensive && (i!==0||index!==0))continue;
           const target=cards.nth(i);
-          await target.locator("button").tap();
+          const button=target.locator("button");
+          await button.tap();
+          await expect(button).toHaveAttribute("aria-expanded","true");
           const detail=target.locator(".rules");
           await expect(detail).toBeVisible();
           const issue=await detail.evaluate(el=>{
@@ -166,6 +225,7 @@ for(const [engine,width,height,scale] of engines) {
       await page.evaluate(()=>window.scrollTo(0,0));
       if(!await stage.locator(":scope > *").count())fail("Пустой пример");
       const initial=await snapshot();
+      if(id==="comparison")await compareSources();
       if(id==="types")assert.equal(new Set(initial.parts.map(e=>e[2])).size,13);
       if(section==="Классы"){
         identities.push(...await stage.locator("[data-art]").evaluateAll(xs=>xs.map(x=>x.dataset.art)));

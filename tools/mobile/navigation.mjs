@@ -1,4 +1,5 @@
 // Native phone Back, including a reload while the second help layer is open.
+import { phoneFrame } from "./frame.mjs";
 import { chromium, webkit, expect } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -38,7 +39,7 @@ for(const launcher of [chromium,webkit]) {
         depth:history.state?.__sheetLayer??0,dialogs:[...document.querySelectorAll("dialog[open] h2")].map(n=>n.innerText)};
     });
     const file=name+"-"+tag+".png";
-    await p.screenshot({path:resolve(root,file)});
+    await phoneFrame(p,{path:resolve(root,file)});
     evidence.push("navigation/"+file);
     data.steps.push({tag,...state});
     return state;

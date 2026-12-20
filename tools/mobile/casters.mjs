@@ -1,6 +1,5 @@
-// MOBILE_URL points to the personal build. Only stale-slot needs Vite to simulate
-// a concurrent edit of the chosen slot while its confirmation stays open.
-// MOBILE_VITE_URL overrides Vite for that one scenario in a full preview run.
+// MOBILE_URL points to the personal build, including the concurrent slot editor.
+import { phoneFrame } from "./frame.mjs";
 import { chromium, expect } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -37,7 +36,7 @@ async function check(name, ids, hero, fn, { width = 430, height = 932, record = 
   if (scenarios.length && !scenarios.includes(name) && !ids.some(id=>scenarios.includes(id))) return;
   const dir = resolve(root, name);
   await mkdir(dir, { recursive: true });
-  const baseURL = (name === "stale-slot" && process.env.MOBILE_VITE_URL) || process.env.MOBILE_URL || "http://localhost:5174";
+  const baseURL = process.env.MOBILE_URL || "http://localhost:5174";
   const ctx = await browser.newContext({ baseURL, locale: "ru-RU",
     viewport: { width, height }, hasTouch: true, isMobile: true, reducedMotion: "reduce",
     ...(record && process.env.RECORD_VIDEO ? { recordVideo: { dir, size: { width, height } } } : {}) });
@@ -62,8 +61,9 @@ async function check(name, ids, hero, fn, { width = 430, height = 932, record = 
     return { classes, choices, profiles, toggles, money, resourceEffects, hitDiceUsed, hp, slotsUsed, pactUsed, used, spells, concentration, concentrationSlot, turn, vitals, pendingSpell, resourceHistory, history:x.history };
   });
   const snap = async (tag, note = "") => {
+    expect(report.observations.map(o=>o.tag)).not.toContain(tag);
     await page.evaluate(async () => { await document.fonts.ready; await Promise.allSettled([...document.images].map(i => i.decode())); });
-    await page.screenshot({ path: resolve(dir, tag + ".png") });
+    await phoneFrame(page,{ path: resolve(dir, tag + ".png") });
     const data = await state();
     report.observations.push({ tag, note, data, steps: report.actions.length });
     await expectNoOverflow(page, tag);
@@ -321,14 +321,14 @@ try {
     expect(next.vitals.effects.find(e=>e.id==="shield")).toBeUndefined();
   });
   await check("ritual", ["magic-08","wizard-10"], mira, async ({page,row,tap,tab,snap,loc,reload}) => {
-    const begin = async () => {
+    const begin = async tag => {
       await tap(row("alarm"));
       await tap("Ритуал · без ячейки");
-      await snap("ritual");
+      await snap(tag);
       await tap("Начать ритуал · 11 мин");
     };
     await tab("Магия"); await tap(loc('[data-spell-level="1"] > button[aria-expanded]'));
-    await begin();
+    await begin("ritual");
     const begun = await snap("casting");
     expect(begun.concentration).toBe("alarm");
     expect(begun.slotsUsed).toEqual(mira.slotsUsed);
@@ -338,7 +338,7 @@ try {
     expect(stop.pendingSpell).toBeUndefined();
     await tab("Бой"); await tap("Завершить ход"); await tap("Следующий ход"); await tab("Магия");
     await tap(loc('[data-spell-level="1"] > button[aria-expanded]'));
-    await begin();
+    await begin("ritual-restart");
     await tap(page.getByRole("checkbox",{name:/Прошло/}));
     await tap("Завершить ритуал");
     await reload();
@@ -933,6 +933,9 @@ try {
   await check("recover-empty",["wizard-07","wizard-08"],mira,async({page,tap,loc,btn,snap,close,reload,rest})=>{
     await tap("Отдых");await tap("III · ячейка 1");await snap("draft");await close();
     expect((await snap("cancel")).slotsUsed[2]).toBe(1);
+    // The close icon and the underlying Rest button share the same coordinates.
+    // Reopening is a separate interaction, after Sheet's 270 ms double-tap guard.
+    await page.waitForTimeout(300);
     await rest();await reload();const left=await snap("unspent");expect(left.used["arcane-recovery"]??0).toBe(0);expect(left.slotsUsed[2]).toBe(1);
     await tap("Отдых");await tap("I · ячейка 1");await tap("II · ячейка 1");await expect(btn("III · ячейка 1")).toBeDisabled();await tap(primary(page));
     await reload();const end=await snap("restored");expect(end.slotsUsed.slice(0,3)).toEqual([0,0,1]);expect(end.used["arcane-recovery"]).toBe(1);
@@ -1234,21 +1237,26 @@ try {
     await reload();const after=await snap("reopen");expect(after.used[sorcery]??0).toBe(0);expect(after.slotsUsed).toEqual(slots(0,1));
     expect(after.concentration).toBe("detect-thoughts");expect(after.turn.action).toBe("Обнаружение мыслей");
   });
-  // Deliberately change the active save between selection and confirmation on the local Vite server.
-  await check("stale-slot",["magic-05"],{...mira, slotsUsed:slots(1,2,1)},async({page,row,tap,btn,snap,reload,close})=>{
+  // Open the inert bank programmatically to simulate an independent edit. Payment
+  // then goes through the production editor and all normal touch controls.
+  await check("stale-slot",["magic-05"],{...mira, slotsUsed:slots(1,2,1)},async({page,row,tap,btn,snap,reload,close,report})=>{
     await tap(row("magic-missile"));await tap("Обычная II 1/3");await expect(primary(page)).toBeEnabled();
-    await snap("ready");
-    await page.evaluate(async()=>{
-      const entry=performance.getEntriesByType("resource").find(r=>new URL(r.name).pathname==="/src/state/store.ts");
-      if(!entry)throw new Error("Для проверки смены остатка нужен локальный Vite");
-      const {useStore}=await import(entry.name);
-      const current=useStore.getState();
-      current.update(current.currentId,x=>{x.slotsUsed[1]++;},"Расход последней II до подтверждения");
-    });
+    const ready=await snap("ready");
+    expect(ready.slotsUsed).toEqual(slots(1,2,1));
+    report.actions.push("Смоделировать параллельную правку. Программно открыть редактор поверх заклинания");
+    await page.locator("button[data-compact]:has(.slot-price)").first().evaluate(el=>el.click());
+    const bank=page.locator('dialog[open][data-kind="resource"][data-mode="edit"]');
+    await expect(bank).toHaveAccessibleName("Ячейки");
+    const spend=bank.getByRole("button",{name:"Потратить · II",exact:true});
+    await tap(spend);await expect(spend).toBeDisabled();
+    const edited=await snap("bank","Обе карточки открыты. В редакторе вручную списана последняя ячейка II.");
+    expect(edited.slotsUsed).toEqual(slots(1,3,1));
+    await tap(bank.getByRole("button",{name:"Закрыть",exact:true}));
+    await expect(bank).toHaveCount(0);
     await expect(btn("Обычная II 0/3")).toHaveAttribute("aria-pressed","true");
     await expect(btn("Обычная III 1/2")).toHaveAttribute("aria-pressed","false");
     await expect(primary(page)).toBeDisabled();await expect(dialog(page)).toContainText("Нет доступной ячейки выбранного источника");
-    const closed=await snap("blocked","В открытой карточке изменён остаток последней II в хранилище приложения. III доступна и не выбрана.");
+    const closed=await snap("blocked","При открытой карточке израсходована последняя II через редактор ячеек. III доступна и не выбрана.");
     expect(closed.history).toHaveLength(0);expect(closed.slotsUsed).toEqual(slots(1,3,1));expect(closed.turn?.action).toBeFalsy();
     await close();await reload();const fresh=await snap("reopen");expect(fresh.slotsUsed).toEqual(slots(1,3,1));
     expect(fresh.history).toHaveLength(0);expect(fresh.concentration).toBe("web");

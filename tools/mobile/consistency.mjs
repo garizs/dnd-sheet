@@ -2,6 +2,7 @@
 // Each route has an independent expected outcome. Missing semantics are recorded
 // during the actual interaction, so an early missing marker cannot hide a later
 // mismatch in the roll, the spent resource, the inventory or the history.
+import { phoneFrame } from "./frame.mjs";
 import { chromium, expect } from "@playwright/test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -160,7 +161,7 @@ async function run(name, width, browser) {
     const frame = { tag, after: steps.length, screenshot: "consistency/" + id + "/" + file + ".png", aria,
       ...snapshot, expected, state: brief(c), history };
     shots.push(frame);
-    await page.screenshot({ path: resolve(dest, file + ".png"), animations: "disabled" });
+    await phoneFrame(page,{ path: resolve(dest, file + ".png"), animations: "disabled" });
     await expectNoGarbage(page, tag);
     return frame;
   };

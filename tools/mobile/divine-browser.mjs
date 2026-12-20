@@ -1,5 +1,6 @@
-// Run against the shared development server. Test-only random draws are injected into
+// Run against a local app URL. Test-only random draws are injected into
 // crypto in an isolated browser context. The character, persistence and UI are unmodified.
+import { phoneFrame } from "./frame.mjs";
 import { chromium, expect } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -33,7 +34,7 @@ async function check(id, initial, scenario, width=430, height=932) {
   const btn = name => p.getByRole("button",{name,exact:typeof name==="string"});
   const text = t => p.getByText(t,{exact:typeof t==="string"});
   const dialog = () => $("dialog[open]").last();
-  const log = { id, initial, width, height, browser:browser.version(), steps:[], observations:[], errors };
+  const log = { id, initial, width, height, browser:browser.version(), baseURL, steps:[], observations:[], errors };
   let previousTap;
   const tap = async target => {
     const obj = typeof target === "string" || target instanceof RegExp ? btn(target) : target;
@@ -69,7 +70,7 @@ async function check(id, initial, scenario, width=430, height=932) {
       await document.fonts.ready;
       await Promise.allSettled([...document.images].filter(e=>e.getBoundingClientRect().top<innerHeight).map(e=>e.decode()));
     });
-    await p.screenshot({path:resolve(dir, name+".png")});
+    await phoneFrame(p,{path:resolve(dir, name+".png")});
     const current = await state();
     log.observations.push({name, state:current, step:log.steps.length});
     await expectNoGarbage(p,name);
@@ -113,6 +114,7 @@ async function check(id, initial, scenario, width=430, height=932) {
   try {
     await seedCharacter(p,initial);
     await enter();
+    log.entry=await p.locator('script[type=module][src]').evaluateAll(nodes=>nodes.map(n=>new URL(n.src).pathname));
     await scenario({p,$,btn,text,tap,doubleTap,close,state,snap,face,reload,dialog,editor,input,rest,finish,hold,doneRoll});
     expect(errors).toEqual([]);
     log.status = "passed";

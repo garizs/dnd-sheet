@@ -1,4 +1,5 @@
 // Additional screen-06 coverage for a refused cast. Serve the personal build locally.
+import { phoneFrame } from "./frame.mjs";
 import { chromium, webkit, expect } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -43,7 +44,7 @@ async function exercise(engine,driver,width,height,scale) {
     await expectNoGarbage(page,key);
     await page.evaluate(async()=>{ await document.fonts.ready; });
     const name=key+"-"+label+".png";
-    await page.screenshot({path:resolve(root,name),animations:"disabled"});
+    await phoneFrame(page,{path:resolve(root,name),animations:"disabled"});
     report.screens.push("denial/"+name);
   };
   try {

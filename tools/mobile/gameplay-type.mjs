@@ -1,4 +1,5 @@
 // Verify legibility without assuming the browser's default font metrics.
+import { phoneFrame } from "./frame.mjs";
 import { chromium, webkit, expect } from "@playwright/test";
 import { resolve } from "node:path";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -31,7 +32,7 @@ for(const driver of [webkit,chromium]){
           });
         },scale);
         evidence.push({name,baseURL,version:browser.version(),buttons});
-        await page.screenshot({path:resolve(path,name+".png")});
+        await phoneFrame(page,{path:resolve(path,name+".png")});
         await expectNoOverflow(page,name);
         console.log(name,buttons.map(b=>[b.title,b.lines,b.y,b.h]));
         expect(buttons.map(b=>b.lines)).toEqual([1,1,1]);

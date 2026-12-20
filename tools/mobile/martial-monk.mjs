@@ -44,7 +44,13 @@ await suite({
     const flurry = action("flurry-of-blows");
     assert.equal(await flurry.locator(".game-row").getAttribute("data-muted"),"true");
     assert.equal(await action("martial-arts").locator(".game-row").getAttribute("data-muted"),"true");
-    assert((await action("step-of-the-wind").boundingBox()).y < (await page.locator(".bottomnav").boundingBox()).y);
+    const bottom=(await page.locator(".bottomnav").boundingBox()).y;
+    const heading=page.locator("#combat-reactions h2");
+    const reactions=await heading.boundingBox();
+    assert.match(await heading.innerText(),/Реакции/);
+    assert((await action("step-of-the-wind").boundingBox()).y < reactions.y);
+    note("До прокрутки на 430×932 начало «Реакций» видно над навигацией.",{bottom,reactions});
+    assert(reactions.y < bottom,"До прокрутки начало «Реакций» должно быть видно");
     await hold(flurry.locator(".game-row-main"));
     await dialog.waitFor();
     await shot("hold");

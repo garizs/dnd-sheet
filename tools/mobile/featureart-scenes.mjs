@@ -177,8 +177,9 @@ try {
   await run("palm", ["FIG-02"], { ...leo, turn: afterAttack }, palm);
   await run("chain", ["FIG-03"], familiar, chain);
   if (active("FIG-04") || selection.some(x => /^(red|brass)-(dev|offline)$/.test(x))) {
-    server = await preview({ build: { outDir: "test-results/mobile/featureart/build" }, preview: { host: "127.0.0.1", port: 0, open: false } });
-    const baseURL = "http://127.0.0.1:" + server.httpServer.address().port;
+    const shared = process.env.MOBILE_BUILD && process.env.MOBILE_URL;
+    if (!shared) server = await preview({ build: { outDir: process.env.MOBILE_BUILD || "test-results/mobile/featureart/build" }, preview: { host: "127.0.0.1", port: 0, open: false } });
+    const baseURL = shared || "http://127.0.0.1:" + server.httpServer.address().port;
     for (const [ancestor, shape, name] of [["brass","line","Латунь"], ["red","cone","Пламя"]]) {
       const hero = { ...leo, name, raceId: "dragonborn", choices: { "draconic-ancestry": ["draconic-ancestry-" + ancestor] } };
       for (const offline of [false, true]) {

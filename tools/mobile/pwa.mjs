@@ -1,5 +1,6 @@
 // npm run build && npx vite build --outDir test-results/mobile/pwa-next && node tools/mobile/pwa.mjs
 // Two complete production releases served sequentially from the same loopback origin.
+import { phoneFrame } from "./frame.mjs";
 import { createServer } from "node:http";
 import { resolve, extname, sep } from "node:path";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -62,7 +63,7 @@ const snap = async name=>{
     await document.fonts.ready;
     await Promise.allSettled([...document.images].map(i=>i.decode()));
   });
-  await page.screenshot({path:resolve(folder,name+".png")});
+  await phoneFrame(page,{path:resolve(folder,name+".png")});
   const rec = await page.evaluate(async()=>{
     const {state:s}=JSON.parse(localStorage.getItem("dnd-sheet-v1"));
     const c=s.chars[s.currentId];

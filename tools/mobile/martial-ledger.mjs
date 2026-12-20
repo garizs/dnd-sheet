@@ -2,6 +2,20 @@ import {readFile,writeFile,access} from "node:fs/promises";
 import {resolve} from "node:path";
 const root=resolve("test-results/mobile");
 const ledger=[];
+const runs=new Map();
+const bundle=process.env.MARTIAL_BUNDLE;
+const css=process.env.MARTIAL_CSS;
+const otherScripts={
+  small:["small-skills","small-rogue"],
+  extra:["monk-body","monk-calm","monk-mercy","monk-save","rogue-check","rogue-luck","rogue-rend"],
+  bard:["bard-01","bard-08","combat-20"],
+  mechanics:["library-ancestry","library-cantrip","library-flurry","library-healing","library-slots","library-sneak"],
+};
+const related={
+  "abilities-01":["small-skills"], "abilities-07":["library-healing"],
+  "abilities-10":["bard-01","bard-08","combat-20"], "monk-01":["library-flurry"],
+  "monk-19":["monk-mercy"], "rogue-01":["library-sneak","small-rogue"],
+};
 const scope="Только личный мобильный лист. Выбор другой стороны подтверждает игрок, сетевой стол исключён.";
 const monk="Лев, монах Открытой ладони 5";
 const thief="Ника, Вор 5";
@@ -21,7 +35,7 @@ const abilities=[
   [monk,"Пустая комбинация источника и реакций → Показать все → открыть Терпеливую оборону при 0 ци → К бою","Порядок восстановлен. Видны нулевой запас и требование медитировать 30 минут. Открытие правила ничего не тратит.","abilities"],
 ];
 const monks=[
-  [monk,"Удержать Шквал до Атаки → закрыть правило","Две атаки и четыре варианта за ▲ видны. Приём объясняет недоступность. Осталось 2 из 2 и 3/5.","monk"],
+  [monk,"Открыть Бой без прокрутки → удержать Шквал до Атаки → закрыть правило","Видны две атаки, четыре варианта за ▲ и заголовок «Реакции» над навигацией. Приём объясняет недоступность. Осталось 2 из 2 и 3/5.","monk"],
   [monk,"Кинжал вблизи → ошеломление → справка → подтвердить попадание","11 + 6 = 17. После возврата выделение сохранено. Потрачена одна ци, остаток 2/5 и одна атака. Урон 7 + 12 = 19.","rolls"],
   [monk,"Метнуть кинжал на дальней дистанции → промах → пропустить вторую атаку","Бросок с помехой, ошеломления и урона нет. Попытки 2 → 1 → 0, ци 3/5. Шквал доступен после пропуска.","basics"],
   abilities[2],
@@ -70,6 +84,28 @@ const rogues=[
   ["Фантом 13","Снять выбор цены → Вопли за первую безделушку → Походка за вторую → создать новую реакцией","После отмены обе вещи на месте. Вопли дали 4к6 некротического. Предмет исчез. За ▲ началась Походка на 600 секунд, повторный платёж тем же предметом исключён.","phantom"],
 ];
 
+async function checkRun(path,script) {
+  if (runs.has(path)) return runs.get(path);
+  const file="martial/"+path+"/evidence.json";
+  const result={name:path,script:"tools/mobile/martial-"+script+".mjs",assets:[],checks:0,evidence:[],errors:[]};
+  try {
+    const e=JSON.parse(await readFile(resolve(root,file),"utf8"));
+    result.assets=e.assets ?? [];
+    result.checks=e.checks.length;
+    result.viewport=path.startsWith("small-") ? "320 × 720 · текст 200%" : e.viewport;
+    if (e.name!==path || !e.screenshots.length || !e.checks.length) result.errors.push("Неполная запись "+path);
+    if (bundle && !result.assets.includes(bundle)) result.errors.push("Нет подтверждения загрузки "+bundle);
+    if (css && !result.assets.includes(css)) result.errors.push("Нет подтверждения загрузки "+css);
+    result.errors.push(...e.errors,...e.screenshots.flatMap(s=>s.missingArt));
+    const files=[file,"martial/"+path+"/run.webm",...e.screenshots.map(s=>"martial/"+path+"/"+s.filename)];
+    for (const f of new Set(files)) {await access(resolve(root,f));result.evidence.push(f)}
+  } catch {result.errors.push("Отсутствует файл прогона "+path)}
+  runs.set(path,result);
+  return result;
+}
+
+for (const [script,paths] of Object.entries(otherScripts)) for (const path of paths) await checkRun(path,script);
+
 async function record(group,index,row){
   const id=group+"-"+String(index+1).padStart(2,"0");
   if(!row){
@@ -80,15 +116,10 @@ async function record(group,index,row){
   const evidence=[];
   const dir=id==="monk-04"?"abilities-03":id;
   const errors=[];
-  for (const path of [dir,...(profile?["level-"+profile]:[])]) {
-    const file="martial/"+path+"/evidence.json";
-    try{
-      const e=JSON.parse(await readFile(resolve(root,file),"utf8"));
-      if (e.name!==path || !e.screenshots.length || !e.checks.length) errors.push("Неполная запись "+path);
-      errors.push(...e.errors,...e.screenshots.flatMap(s=>s.missingArt));
-      const files=[file,"martial/"+path+"/run.webm",...e.screenshots.map(s=>"martial/"+path+"/"+s.filename)];
-      for (const f of new Set(files)) {await access(resolve(root,f));evidence.push(f)}
-    }catch{errors.push("Отсутствует файл прогона "+path)}
+  for (const path of [dir,...(profile?["level-"+profile]:[]),...(related[id]??[])]) {
+    const run=await checkRun(path,path.startsWith("level-")?"levels":script);
+    evidence.push(...run.evidence);
+    errors.push(...run.errors);
   }
   const steps=step.split(" → ");
   if(profile)steps.unshift("Сверить второй и третий уровни, эмблему и доступность особенности");
@@ -104,6 +135,11 @@ for(const [group,rows] of Object.entries({abilities,monk:monks,rogue:rogues}))fo
   await record(group,i,row);
 }
 await writeFile(resolve(root,"martial/ledger.json"),JSON.stringify(ledger,null,2)+"\n");
+await writeFile(resolve(root,"martial/runs.json"),JSON.stringify([...runs.values()],null,2)+"\n");
+const failed=[...runs.values()].filter(r=>r.errors.length);
+for (const r of failed) console.error(r.name,r.errors);
+console.log(runs.size,"mobile runs,",failed.length,"failed",bundle??"");
+if (failed.length || runs.size!==90) process.exitCode=1;
 for(const l of ledger.filter(l=>l.status==="ошибка"))console.error(l.id,l.result);
 console.log(ledger.length,ledger.filter(l=>l.status==="подтверждено").length,"confirmed");
 if(ledger.some(l=>l.status==="ошибка"))process.exitCode=1;

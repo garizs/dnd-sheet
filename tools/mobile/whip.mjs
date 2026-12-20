@@ -1,4 +1,5 @@
 // The analogue is an object from BG3. Its gameplay properties come from the sheet.
+import { phoneFrame } from "./frame.mjs";
 import { chromium, expect } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -37,7 +38,7 @@ async function check(name,section=p) {
     const s=JSON.parse(localStorage.getItem("dnd-sheet-v1")).state;
     return {inventory:s.chars[s.currentId].inventory,turn:s.chars[s.currentId].turn,history:s.history};
   });
-  await p.screenshot({path:resolve(root,name+".png")});
+  await phoneFrame(p,{path:resolve(root,name+".png")});
   report.steps.push({name,...state,...size});
   return report.steps.at(-1);
 }

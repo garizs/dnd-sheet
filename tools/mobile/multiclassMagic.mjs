@@ -145,7 +145,7 @@ export const magic = {
   async "MX-09"(ui) {
     const { button, tap, capture, dialog, close, saved } = ui;
     await tap(/Ячейки I 4\/4 Ячейки II 3\/3/);
-    await expect(dialog).toContainText("II · 3/3");
+    await expect(dialog.locator('[data-mode="choice"][data-source="ordinary"][data-level="2"]')).toHaveText(/^II\s*·\s*3\/3$/);
     await expect(dialog).toContainText("2 + 2 = 4");
     await expect(dialog).toContainText("Изобретатель 3 · половина вверх → 2");
     await expect(dialog).toContainText("II · Для усиления");
@@ -228,7 +228,7 @@ export const magic = {
   async "MX-12"({ tap, button, capture, tab, close, dialog }) {
     await expect(button("Ячейки I 3/3")).toBeVisible();
     await tap("Ячейки I 3/3");
-    await expect(dialog).toContainText("I · 3/3");
+    await expect(dialog.locator('[data-mode="choice"][data-source="ordinary"][data-level="1"]')).toHaveText(/^I\s*·\s*3\/3$/);
     await expect(dialog).toContainText("1 + 1 = 2");
     await expect(dialog).toContainText("Мистический рыцарь 4 · треть вниз → 1");
     await expect(dialog).toContainText("Мистический ловкач 4 · треть вниз → 1");
@@ -319,7 +319,7 @@ export const magic = {
     await cost(button(name), 1, 2);
   },
 
-  async "MX-17"({ page, hero, dialog, button, tap, capture, history, saved, steps }) {
+  async "MX-17"({ page, dialog, button, tap, capture, history, saved, steps }) {
     const reason = "Нет доступной ячейки выбранного источника. Выберите другую оплату или отдохните.";
     await tap(/^Лечащее слово ·/);
     await tap(/^Договор II /, dialog);
@@ -330,13 +330,25 @@ export const magic = {
     const quote = await capture("quote");
     expect([quote.slotsUsed[1], quote.pactUsed]).toEqual([0, 0]);
     const rolls = await history();
-    steps.push("Между выбором и оплатой другой расход исчерпывает две ячейки договора");
-    await page.evaluate(async id => {
-      const entry = performance.getEntriesByType("resource").find(r => new URL(r.name).pathname === "/src/state/store.ts");
-      if (!entry) throw new Error("MX-17 needs the local Vite server");
-      const { useStore } = await import(entry.name);
-      useStore.getState().update(id, c => { c.pactUsed = 2; });
-    }, hero.id);
+    // Open a second editor while the spell is pending. The bank is inert behind
+    // the first dialog, so opening it is the only synthetic click. Use its own
+    // ordinary touch controls to spend the two slots in the production build.
+    steps.push("Для проверки параллельной правки программно открыть редактор ячеек поверх выбора заклинания");
+    await page.locator("button").filter({ has: page.locator('[data-mode="stock"][data-source="pact"]') })
+      .first().evaluate(el => el.click());
+    const bank = page.locator('dialog[open][data-kind="resource"][data-mode="edit"]');
+    await expect(bank).toHaveAccessibleName("Ячейки");
+    const spend = button("Потратить · Договор", bank);
+    for (const used of [1, 2]) {
+      await tap(spend);
+      await expect.poll(async () => (await saved()).pactUsed).toBe(used);
+      await expect(bank.locator('[data-source="pact"][data-mode="choice"]')).toContainText((2 - used) + "/2");
+      await capture("bank-" + used);
+      await page.waitForTimeout(300);
+    }
+    await expect(spend).toBeDisabled();
+    await tap("Закрыть", bank);
+    await expect(bank).toHaveCount(0);
     await expect(button(/^Договор II 0\/2/, dialog)).toHaveAttribute("aria-pressed", "true");
     await expect(button(/^Договор II 0\/2/, dialog)).toBeDisabled();
     await healingQuote(dialog, "pact", true);

@@ -435,18 +435,18 @@ for(const passed of [true,false])await check("rest-21"+(passed?"":"-fail"),{...m
   expect(final.history).toHaveLength(passed?2:1);if(!passed)expect(final.concentration).toBeNull();
 });
 
-await check("rest-20",mira,async ({p,btn,tap,snap,rest,finish,reload})=>{
+await check("rest-20",mira,async ({p,btn,tap,snap,rest,finish,reload,state})=>{
   await rest();
   await tap("I · ячейка 1"); await tap("II · ячейка 1");
   await snap("before-external-event");
-  // Test input: a correction was confirmed elsewhere while the local draft was open.
-  // Only this incoming event is supplied. UI reconciliation and commit run normally.
-  await p.evaluate(async () => {
-    const entry=performance.getEntriesByType("resource").find(e=>new URL(e.name).pathname==="/src/state/store.ts");
-    const {useStore} = await import(entry?.name ?? "/src/state/store.ts");
-    const {currentId,update}=useStore.getState();
-    update(currentId,c=>{ c.slotsUsed[1] -= 1; },"Подтверждён возврат II");
-  });
+  // Simulate a concurrent local correction. Only opening the other editor is
+  // synthetic. Its real refund button and the draft both use the shipped app.
+  await p.locator('button:has(.slot-price[data-mode="stock"][data-level="2"])').first().dispatchEvent("click");
+  const slotEditor=p.locator('dialog[open]').filter({has:p.locator('button[aria-label="Вернуть · II"]')});
+  await tap(slotEditor.getByRole("button",{name:"Вернуть · II",exact:true}));
+  await expect(slotEditor.getByRole("button",{name:"Вернуть · II",exact:true})).toBeDisabled();
+  expect((await state()).slotsUsed).toEqual(slots(1,0,1));
+  await snap("slot-editor");await tap(slotEditor.locator(".sheet-close"));
   await expect(btn("II · ячейка 1")).toBeDisabled();
   await expect(btn("I · ячейка 1")).toHaveAttribute("aria-pressed","true");
   await expect(btn("III · ячейка 1")).toHaveAttribute("aria-pressed","false");

@@ -4,6 +4,7 @@ import fs from "node:fs/promises";
 import { resolve } from "node:path";
 import react from "@vitejs/plugin-react";
 import { build } from "vite";
+import { fonts, notices } from "./notices.mjs";
 import { packedName } from "../../src/data/art-url.ts";
 import { prepareImage, resolveAsset } from "./art-source.mjs";
 
@@ -51,6 +52,7 @@ const script=output.filter(c=>c.type==="chunk"),style=output.filter(c=>c.fileNam
 if(script.length!==1||style.length!==1||output.length!==2)throw Error("Нужны встроенные файлы "+output.map(c=>c.fileName));
 if(Object.keys(script[0].modules).some(k=>k.replaceAll("\\","/").endsWith("/state/store.ts")))throw Error("Библиотека подключает сохранения");
 const html=(await read("library.html")).replace("</head>",()=>"<style>"+style[0].source+"</style></head>")
+  .replace("</body>",()=>notices([...fonts,"react","react-dom","scheduler","lucide-react","@tabler/icons-react"])+"</body>")
   .replace(/<script[^>]*><\/script>/,()=>"<script>"+script[0].code.replace(/<\/script/gi,"<\\/script")+"</script>");
 await fs.mkdir(dir,{recursive:true});
 await fs.writeFile(dir+"/index.html",html);
