@@ -123,7 +123,7 @@ export function CombatActions({c,sheet,group,onAttack,openKey,onClose,baseAction
     if (tableActs()) return <ActRow card={card} c={c} sheet={sheet} key={id}/>;
     const number = (turn.once?.["flurry-total"] ?? 2) - (turn.pool?.left ?? 0) + 1;
     const next = mode === "sun" ? "Второй луч" : number === 2 ? "Второй удар" : "Удар № " + number;
-    const cost = displayedPrice(card,c,sheet);
+    const cost = displayedPrice(card,c,sheet) ?? (mode==="martial" ? {kind:"next"} as const : undefined);
     const price: Price|undefined = continuation && strike ? {kind:"attack",bonus:strike.toHit.value} :
       inspiration(card.key) && (card.economy==="reaction" || card.economy==="bonus") ?
         {kind:"all",prices:[{kind:card.economy,text:""},...(cost===undefined ? [] : [cost])]} : cost;

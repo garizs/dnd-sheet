@@ -42,7 +42,11 @@ export function presentEntry(row:AbilityEntry,c:Character,sheet:Sheet): AbilityE
   const card = row.cards[0];
   if (!card) return row;
   const effects = row.cards.length===1 ? abilityEffects(card,sheet) : row.effects;
-  const base = {...row, effects};
+  // The series multiplier and the formula already identify the number of
+  // strikes. Avoid a duplicate caption in both lists. Keep the textual fallback
+  // when there is no attack and never discard restrictions from the profile.
+  const strikes = (card.key==="flurry-of-blows" || card.key==="martial-arts") && effects?.length;
+  const base = {...row, effects, detail:strikes ? [] : row.detail};
   const overrides = profileFor(card,c,sheet)?.row?.(base,c,sheet);
   return overrides ? {...base,...overrides} : base;
 }

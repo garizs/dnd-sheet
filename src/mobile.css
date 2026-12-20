@@ -109,6 +109,7 @@ h1,h2,h3 { font-family:var(--mobile-font-title); line-height:1.25; color:var(--m
 h1 { font-size:1.42rem } h2 { font-size:1.22rem } h3 { font-size:1.05rem }
 button { font-weight:530 }
 button,summary { min-inline-size:var(--mobile-target); min-block-size:var(--mobile-target) }
+label:has(> input:is([type=checkbox],[type=radio])) { min-inline-size:var(--mobile-target); min-block-size:var(--mobile-target) }
 button,[role="button"],.sheet-title { user-select:none; -webkit-user-select:none; -webkit-touch-callout:none }
 button:focus-visible,summary:focus-visible,[role=button]:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible {
   outline:2px solid var(--mobile-focus); outline-offset:2px;
@@ -255,6 +256,7 @@ a { color:var(--accent) }
   max-height:min(28dvh, 10rem); overflow:auto; overscroll-behavior:contain;
 }
 .app .notice-box button { min-width:44px; min-height:44px; font-size:.8125rem }
+.app .notice-box button.primary { min-height:46px }
 .app:has(> .notice) > .topbar { top:var(--notice-offset,0px); padding-top:6px; min-height:62px }
 html:has(.app > .notice) { scroll-padding-top:calc(82px + var(--notice-offset,0px)) }
 .app .game-row-title, .app .game-row-detail, .app .item-note, .sheet-dialog .game-row-title { hyphens:auto; text-wrap:pretty }
