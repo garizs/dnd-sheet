@@ -5,7 +5,7 @@ import { catalog } from "../data/catalog";
 import { blankCharacter, type Character } from "./character";
 import { derive, type Sheet } from "./derive";
 import { gearItem } from "./itemGear";
-import { issueStoredSpell, takeElixir } from "./profiles/artificerUse";
+import { giveReagents, issueStoredSpell, takeElixir } from "./profiles/artificerUse";
 import { applyEquipmentRest } from "./profiles/equipmentRest";
 import { newTurn } from "./turn";
 import { featureCount, grantedChoices } from "./featureOptions";
@@ -271,9 +271,9 @@ function verifyItemPayments(c: Character, sheet: Sheet) {
     expect(pool(id)).toMatchObject({ max: 4, used: 0 });
     paid.push(id);
   }
-  if (subclassId === "alchemist" && [3, 6, 15].includes(level)) {
+  if (subclassId === "alchemist" && [3, 6, 8, 9, 15].includes(level)) {
     const id = "experimental-elixir";
-    const count = level === 3 ? 1 : level === 6 ? 2 : 3;
+    const count = level === 3 ? 1 : level < 15 ? 2 : 3;
     expect(sheet.resources.find(r => r.id === id)).toMatchObject({ max: count, used: count });
     hero.inventory.push(gearItem("alchemists-supplies"), gearItem("vial", null, 4));
     const fill = { bottles: count, rolls: [2, 3, 4].slice(0, count) };
@@ -285,6 +285,24 @@ function verifyItemPayments(c: Character, sheet: Sheet) {
     for (let n = 1; n <= count; n++) {
       newTurn(hero);
       expect(takeElixir(hero, derive(hero), 0, "")).toBe(true);
+      expect(pool(id)?.used).toBe(n);
+      if (level < 9) {
+        expect(hero.profiles?.artificer?.reagents).toBeUndefined();
+        continue;
+      }
+      // From 9th level every dose first grants 2d6 + INT temporary HP.
+      // A new action cannot consume another vial while that roll is pending.
+      expect(hero.profiles?.artificer?.reagents).toEqual({ target: "", bonus: 2 });
+      newTurn(hero);
+      const pending = structuredClone(hero);
+      expect(takeElixir(hero, derive(hero), 0, "")).toBe(false);
+      expect(giveReagents(hero, 3)).toBe(false);
+      expect(giveReagents(hero, 15)).toBe(false);
+      expect(hero).toEqual(pending);
+      const temp = n === 1 ? 4 : 14;
+      expect(giveReagents(hero, temp)).toBe(true);
+      expect(hero.hp.temp).toBe(temp);
+      expect(giveReagents(hero, temp)).toBe(false);
       expect(pool(id)?.used).toBe(n);
     }
     newTurn(hero);

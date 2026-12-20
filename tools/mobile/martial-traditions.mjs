@@ -162,6 +162,26 @@ await suite({
     assert.match(await page.locator(".content").innerText(),/КД\s*17|17\s*КД/);
     note("Ловкое парирование даже при промахе, КД 17 → 19 → 17 после снятия оружия.",(await hero()).turn);
     await reload(ctx);
+    await begin(ctx,"kensei",3,{choices:{"kensei-melee":["psy"]}});
+    await face(8,20);
+    await page.locator('[data-attack="psy"] .game-row-main').tap();
+    await tap("Промах",dialog);
+    await shot("weapon-attempt");
+    await row(ctx,"martial-arts").tap();
+    await shot("bonus-unarmed");
+    await tap("Промах",dialog);
+    const c=await hero();
+    assert(c.turn.action && c.turn.bonus);
+    assert.equal(c.turn.once["attack:weapon"],1);
+    assert(!c.turn.once["attack:unarmed"]);
+    assert(!c.turn.once["agile-parry"]);
+    assert.equal(await row(ctx,"agile-parry").count(),0);
+    await shot("no-parry");
+    await nav("Лист");await shot("ac-unchanged");
+    const sheetText=await page.locator(".content").innerText();
+    assert.match(sheetText,/КД\s*17|17\s*КД/);
+    note("Кинжал в действии Атака, кулак только за ▲. Парирование не предлагается, КД по-прежнему 17.",
+      {turn:c.turn,classes:c.classes,choices:c.choices,sheetText,history:await page.evaluate(()=>JSON.parse(localStorage.getItem("dnd-sheet-v1")).state.history)});
   },
   "monk-17":async ctx=>{
     const {tap,hero,dialog,shot,note,page}=ctx;
@@ -183,15 +203,44 @@ await suite({
   },
   "monk-18":async ctx=>{
     const {tap,hero,dialog,shot,note,page,face}=ctx;
-    await begin(ctx,"sun-soul",5);
+    await begin(ctx,"sun-soul",5,{used:{ki:2}});
     const key="sun-soul-radiant-sun-bolt";
     const pair=ctx.action(key);
     assert.equal(await pair.locator(".game-row").getAttribute("data-muted"),"true");
+    const history=()=>page.evaluate(()=>JSON.parse(localStorage.getItem("dnd-sheet-v1")).state.history);
+    const before=await hero();
     await face(11,20);
+    await page.locator('[data-attack="psy"] .game-row-main').tap();
+    await tap("Промах",dialog);
+    await tap(/Пропустить 2/);
+    assert.equal((await hero()).turn.attacks,2);
+    assert.equal(await pair.locator(".game-row").getAttribute("data-muted"),"true");
+    await pair.locator(".game-row-main").tap();
+    await shot("without-ray");
+    assert.match(await dialog.innerText(),/Сначала используйте Луч сияющего солнца/);
+    await ctx.close();
+    const blocked=await hero();
+    assert(!blocked.turn.bonus && !blocked.turn.pool);
+    assert.equal(blocked.used.ki,2);
+    assert.equal((await history()).length,1);
+    note("Без луча в действии Атака бонусная пара закрыта. Тап открыл объяснение без траты.",
+      {turn:blocked.turn,used:blocked.used,history:await history()});
+    await tap(/Завершить ход/);await tap(/Следующий ход/);
+    const line=page.locator('[data-attack="sun-soul-radiant-sun-bolt"]');
+    assert.match(await line.innerText(),/30 фт/);
     await page.locator('[data-attack="sun-soul-radiant-sun-bolt"] .game-row-main').tap();
     await shot("sun");
     assert(!((await dialog.innerText()).includes("Ошеломляющий")));
-    await tap("Промах",dialog);
+    assert.equal(await dialog.locator(".result-sum .total").innerText(),"17");
+    await face(4,6);
+    await dialog.locator("button.hit").tap();
+    await shot("radiant");
+    const damage=(await history())[0];
+    assert.equal(damage.damageType,"radiant");
+    assert.equal(damage.total,7);
+    assert.deepEqual(damage.faces.map(({d,v})=>[d,v]),[[6,4]]);
+    assert.equal(damage.parts.at(-1).value,3);
+    await ctx.close();await face(11,20);
     await tap(/Пропустить 2/);
     for(const n of [1,2]){
       await pair.locator(".game-row-main").tap();
@@ -199,9 +248,12 @@ await suite({
       assert.equal(await dialog.locator(".total").innerText(),"17");
       await tap("Промах",dialog);
     }
-    assert.equal((await hero()).used.ki,1);
+    assert.equal((await hero()).used.ki,3);
     assert(!(await hero()).turn.pool);
-    note("Две самостоятельные попытки лучом, одна ци без ячейки",{turn:(await hero()).turn,used:(await hero()).used});
+    assert.equal((await history()).filter(r=>r.label.startsWith("Атака: Луч сияющего солнца")).length,3);
+    assert.deepEqual((await hero()).slotsUsed,before.slotsUsed);
+    note("Первый луч 11 + 6 = 17, излучение 1к6 + 3 = 7. Ещё два отдельных к20, ци 3/5 → 2/5, ячейки без изменений.",
+      {turn:(await hero()).turn,used:(await hero()).used,history:await history(),slots:(await hero()).slotsUsed});
     await reload(ctx);
   },
   "monk-19":ctx=>mercy(ctx,11),

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { catalogFor } from "../../data/personal";
+import { turnMut, markOnce } from "../../rules/turn";
 import { rollDie } from "../../rules/dice";
 import { channel } from "../../rules/divineSpells";
 import { divineState } from "../../rules/profiles/divineState";
@@ -21,9 +22,18 @@ export function AfterRoll({ c, sheet, roll, onBonus }: AfterRollProps) {
   const attempt = c.profiles?.divine?.afterRoll;
   const canBreak = has(breaker) && d && d.slot > 0 && d.target === "other" && !!catalogFor(c).spells[d.spellId]?.heal;
   const bless = roll.blessed && (roll.contextKind === "attack" || roll.contextKind === "save") && !roll.applied?.includes("Благословение");
-  if (!guide && !canBreak && !bless) return null;
+  const blessing = "blessed-strikes";
+  const cantrip = d && !d.slot && catalogFor(c).spells[d.spellId]?.dmg?.length && !roll.followUp && roll.faces?.length;
+  const strike = !!cantrip && has(blessing) && !c.turn?.once?.[blessing] && !roll.applied?.includes("Благословлённые удары");
+  if (!guide && !canBreak && !bless && !strike) return null;
   const blocked = reason(c, sheet, "none", { [channel]: 1 });
   return <div className="divine-response">
+    {strike && <button className="secondary" onClick={() => {
+      if (useStore.getState().lastRoll?.id !== roll.id) return;
+      if (commit(c,sheet,"Благословлённые удары","none",{},x=>markOnce(turnMut(x),blessing))) {
+        onBonus(rollDie(8),"Благословлённые удары");
+      }
+    }}><Art art={"feature:"+blessing} size={28}/> Благословлённые удары · +1к8 излучением одной цели</button>}
     {bless && <button className="secondary" onClick={() => onBonus(rollDie(4), "Благословение")}>
       <Art art="spell:bless" size={28}/>Благословение · добавить к4
     </button>}

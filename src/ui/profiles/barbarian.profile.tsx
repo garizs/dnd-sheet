@@ -4,14 +4,15 @@ import type { ActCard } from "../../rules/acts";
 import { usePoints } from "../../rules/abilityUse";
 import type { Character } from "../../rules/character";
 import type { Sheet } from "../../rules/derive";
-import { dice, formatDice, formatMod } from "../../rules/dice";
+import { dice, formatDice, formatMod, rollDie } from "../../rules/dice";
 import { barbarian, warrior, type WarriorState } from "../../rules/profiles/warrior";
 import { heavyArmor, startRage } from "../../rules/profiles/barbarian";
 import { economyReason, spendEconomy, turnMut } from "../../rules/turn";
-import { endSpellEffect, replaceTemp } from "../../rules/vitals";
+import { endSpellEffect, markFeatureEffect, replaceTemp } from "../../rules/vitals";
 import { useStore } from "../../state/store";
 import { applyCard, blocked } from "../Acts";
 import { GameRow } from "../GameRow";
+import type { AfterRollProps } from "../AfterRollAbilities";
 import type { AbilityProfile, ProfileActionProps } from "../abilityProfiles";
 import { Sheet as Modal } from "../common";
 import { rollDamage } from "../roll";
@@ -28,6 +29,7 @@ const stormFury = "storm-herald-raging-storm";
 const storm = "storm-herald-storm-aura";
 const rage = "rage";
 const call = "path-of-the-beast-call-the-hunt";
+const bolster = "path-of-wild-magic-bolstering-magic";
 const backlash = "path-of-wild-magic-unstable-backlash";
 const terrain = { sea: "Море", desert: "Пустыня", tundra: "Тундра" };
 const beasts = { claws: "Когти", bite: "Укус", tail: "Хвост" };
@@ -229,6 +231,96 @@ function SpiritShield({ c, card, onClose }: ProfileActionProps) {
   </Modal>;
 }
 
+const roman = ["I","II","III"];
+function spentSlots(c: Character, sheet: Sheet, limit: number) {
+  const options = roman.flatMap((level, i) => i < limit && c.slotsUsed[i] > 0 && sheet.slots[i] > 0 ?
+    [{ name:"Обычная " + level, index:i }] : []);
+  const pact = sheet.pact;
+  if (pact && pact.level <= limit && c.pactUsed > 0) options.push({ name:"Договор " + roman[pact.level - 1], index:-1 });
+  return options;
+}
+
+export function RestoreSlot({ c, sheet }: Hero) {
+  const limit = c.profiles?.warrior?.restoreLimit;
+  if (!limit) return null;
+  const slots = spentSlots(c, sheet, limit);
+  return <div className="aa-form"><b>Поддерживающая магия · до {roman[limit - 1]}</b>
+    {slots.length ? slots.map(slot => <button key={slot.name} className="secondary"
+      onClick={() => change(c, "Восстановлена ячейка · " + slot.name, x => {
+        if (slot.index < 0) x.pactUsed -= 1;
+        else x.slotsUsed[slot.index] -= 1;
+        delete warrior(x).restoreLimit;
+      })}>Восстановить · {slot.name}</button>) : <p>Подходящих потраченных ячеек нет.</p>}
+    <button className="ghost" onClick={() => change(c, "Без восстановления", x => { delete warrior(x).restoreLimit; })}>
+      Пропустить</button>
+  </div>;
+}
+
+function Bolster({ c, sheet, card, onClose }: ProfileActionProps) {
+  const [target, set] = useState(c.name);
+  const [restore, chooseSlot] = useState(false);
+  const state = c.profiles?.warrior;
+  const others = state?.restoredOthers ?? [];
+  const name = target.trim();
+  const self = name.toLocaleLowerCase() === c.name.trim().toLocaleLowerCase();
+  const spent = self ? state?.restoredSelf : others.some(n => n.toLocaleLowerCase() === name.toLocaleLowerCase());
+  const why = blocked(card,c,sheet) || (restore && (spent ? "Только после продолжительного отдыха получателя" :
+    self && !spentSlots(c,sheet,3).length ? "Нет потраченных ячеек I–III" : undefined));
+  function apply() {
+    if (!name || why) return;
+    if (!restore) {
+      if (applyCard(c, sheet, card, undefined, {effect:x =>
+        markFeatureEffect(x, self ? bolster : bolster + "#" + name, card.name, 600, name + " · +1к3 к атакам и проверкам"),
+      })) onClose();
+      return;
+    }
+    onClose();
+    rollDamage(card.name, dice(1,3), {
+      art:"feature:" + card.key, subtitle:name + " · уровень ячейки",
+      beforeRoll: () => !!applyCard(c,sheet,card,undefined,{quiet:true}),
+      verdict:n => name + " · одна потраченная ячейка до " + roman[n-1] +
+        (self ? ". Выберите в Бою." : ". Получатель отмечает её в своём листе."),
+      onResult:r => {
+        const st = useStore.getState();
+        if (st.currentId === c.id) st.update(c.id,x => {
+          const w = warrior(x);
+          if (self) {
+            w.restoredSelf = true;
+            if (spentSlots(x,sheet,r.total).length) w.restoreLimit = r.total;
+          } else w.restoredOthers = [...others, name];
+        }, "Поддерживающая магия · " + name);
+      },
+    });
+  }
+  return <Modal open title={card.name} art={"feature:" + card.key} subtitle="Действие · касание" onClose={onClose}
+    footer={<button className="primary" disabled={!name || !!why} onClick={apply}>
+      {restore ? "Бросить к3 для ячейки" : "Дать прибавку на 10 минут"}</button>}>
+    <div className="aa-form">
+      <Target label="Получатель" value={target} set={set} />
+      <button className="secondary" aria-pressed={!restore} onClick={() => chooseSlot(false)}>+1к3 к атакам и проверкам</button>
+      <button className="secondary" aria-pressed={restore} onClick={() => chooseSlot(true)}>Вернуть ячейку</button>
+      {restore && <p>Одна потраченная ячейка до выпавшего уровня. Повторно получить можно только после своего продолжительного отдыха.</p>}
+      {why && <p className="aa-reason">{why}</p>}
+      {!!others.length && <details><summary>Получили восстановление</summary>
+        {others.map(n => <button className="secondary" key={n} onClick={() =>
+          change(c, n + " · продолжительный отдых", x => { warrior(x).restoredOthers = others.filter(v => v !== n); })}>
+          {n} · завершён продолжительный отдых</button>)}
+      </details>}
+    </div>
+  </Modal>;
+}
+
+function SupportDie({ onBonus, applied }: AfterRollProps) {
+  const physical = useStore(s => s.physicalDice);
+  const [face, set] = useState(0);
+  if (applied?.includes("Поддерживающая магия")) return null;
+  return <div className="aa-form">
+    {physical && <Positive value={face} set={set} label="Грань к3" />}
+    <button type="button" className="secondary" disabled={physical && (face < 1 || face > 3)}
+      onClick={() => onBonus(physical ? face : rollDie(3), "Поддерживающая магия")}>Поддерживающая магия · +1к3</button>
+  </div>;
+}
+
 function Retaliate({ c, sheet, card, onClose }: ProfileActionProps) {
   const [near, setNear] = useState(false);
   const shoot = useContext(WeaponShoot) ?? personalAttack(c, sheet).shoot;
@@ -274,7 +366,7 @@ const contextual = ["reckless-attack", "battlerager-armor", "frenzy", "zealot-di
   "zealot-fanatical-focus", "path-of-the-beast-infectious-fury", "battlerager-reckless-abandon", surge, blade, call, storm, "indomitable-might"];
 export default {
   classId: "barbarian",
-  handles: k => contextual.includes(k.key) || [rage, shield, backlash, retaliation, charge, stormFury].includes(k.key),
+  handles: k => contextual.includes(k.key) || [rage, shield, backlash, retaliation, charge, stormFury, bolster].includes(k.key),
   Section({ c, sheet, group }) {
     return group === "reaction" && c.toggles.rage && c.profiles?.warrior?.beast === "tail" ? <Tail c={c} sheet={sheet} /> : null;
   },
@@ -308,6 +400,7 @@ export default {
   },
   Action(props) {
     const { c, sheet, card, onClose } = props;
+    if (card.key === bolster) return <Bolster {...props} />;
     if (card.key === retaliation) return <Retaliate {...props} />;
     if (card.key === charge || card.key === stormFury) {
       const dash = card.key === charge;
@@ -335,14 +428,15 @@ export default {
     const { c, sheet, kind, total, ability, onBonus } = props;
     const cl = barbarian(c);
     if (!cl) return null;
+    const support = kind !== "save" && c.vitals?.features?.some(f => f.id === bolster) && <SupportDie {...props} />;
     if (kind === "check" && cl.level >= 18 && ability === "str" && total < sheet.scores.str.value) {
-      return <GameRow title="Неукротимая мощь" detail={"Использовать СИЛ · " + sheet.scores.str.value}
-        art="feature:indomitable-might" onTap={() => onBonus(sheet.scores.str.value - total, "Неукротимая мощь")} />;
+      return <>{support}<GameRow title="Неукротимая мощь" detail={"Использовать СИЛ · " + sheet.scores.str.value}
+        art="feature:indomitable-might" onTap={() => onBonus(sheet.scores.str.value - total, "Неукротимая мощь")} /></>;
     }
     if (kind === "save" && cl.level >= 6 && cl.subclassId === "zealot" && c.toggles.rage && !c.profiles?.warrior?.zeal) {
       return <SaveAgain {...props} label="Фанатичная решимость" art="feature:zealot-fanatical-focus" detail="Раз за ярость"
         pay={x => warrior(x).zeal = true} />;
     }
-    return null;
+    return support || null;
   },
 } satisfies AbilityProfile;

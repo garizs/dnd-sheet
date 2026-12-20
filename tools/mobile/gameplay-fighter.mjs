@@ -130,6 +130,9 @@ export async function fighterChecks(run) {
       await expect(loc(sword)).toContainText(save?"+8":"+7");
       await expect(loc("summary").filter({hasText:"Варианты атаки"})).toContainText(save?"16":"15");
       await expect(loc(".play-left")).toContainText("2 из 2");
+      await tap(btn("Лист"));const stat=loc(".main-abilities .main-stat").filter({hasText:"СИЛ"});
+      await expect(stat).toContainText(save?"20":"18");await expect(stat).toContainText(save?"+5":"+4");
+      await snap(save?"saved-sheet":"cancelled-sheet");await tap(btn("Бой"));
     }
   });
   const knight=level=>rada("eldritch-knight",level,{
@@ -183,7 +186,10 @@ export async function fighterChecks(run) {
     await close();await tap(btn("Бой"));await tap(sword);await snap("available");
     await tap(loc(trip).filter({hasText:"Огненная руна"}));await tap(".roll .hit");
     const r=await snap("flame");expect(r.history[0].groups[1].type).toBe("fire");expect(r.history[0].groups[1].count).toBe(2);
-    expect(r.history[0].note).toContain("13");await reload();
+    expect(r.history[0].note).toContain("13");
+    await tap(btn("Успех"));await expect(loc("dialog.roll")).toContainText("Оков нет. Урон огнём остаётся.");
+    const safe=await snap("free");expect(safe.warrior.restrained).toBe(false);expect(safe.history[0].total).toBe(r.history[0].total);
+    await reload();
     await tap(sword);const next=await snap("spent");expect(next.used["act:rune-fire#1"]).toBe(1);
   });
   await report(run,15,rada("cavalier"),async({tap,btn,snap,loc,page,close,reload,face})=>{
@@ -304,5 +310,122 @@ export async function fighterChecks(run) {
   await run("fighter-17-replace",["fighter-17"],rada("samurai",5,{hp:{current:44,temp:7,maxOverride:null}}),async({tap,btn,snap,reload})=>{
     await tap('[data-act="samurai-fighting-spirit"] .game-row-main');await tap(btn("Взять 5"));await snap("choice");await tap(confirm);
     await reload();const x=await snap("replaced");expect(x.hp.temp).toBe(5);expect(x.used["samurai-fighting-spirit"]).toBe(1);
+  });
+
+  await run("fighter-12-bulwark",["fighter-12"],rada("purple-dragon-knight",18),async({tap,snap,page,loc,reload,btn,close})=>{
+    await tap(surge);await page.getByLabel("Вдохновляющий всплеск").check();
+    const targets=page.getByLabel("До двух союзников");
+    await targets.fill("Ивар, Орк, Сира");await page.getByLabel(/В 30 фт, видит/).check();await page.getByLabel(/Свободна реакция/).check();
+    await expect(btn("Получить +1 действие")).toBeDisabled();await snap("limit");await targets.fill("Ивар, Орк");await tap(confirm);
+    const hero=await snap("two");expect(hero.warrior.allies).toContain("Ивар");expect(hero.warrior.allies).toContain("Орк");expect(hero.turn.reaction).toBeFalsy();
+    await tap(wind);
+    const allies=page.getByLabel(/До трёх союзников/);await allies.fill("Сира");await expect(loc(confirm)).toBeDisabled();
+    await allies.fill("Ивар, Орк, Мира");await tap(confirm);
+    const healing=await snap("heal");expect(healing.history[0].note).toContain("Ивар, Орк, Мира · каждому +18");
+    await close();await tap(btn("Лист"));await tap(loc(".main-check").filter({hasText:"Сила"}).first());
+    await expect(btn(/^Упорный/)).not.toContainText("Оплот");await close();
+    await tap(loc(".main-check").filter({hasText:"Мудрость"}).first());await expect(btn(/^Упорный/)).toContainText("Оплот");
+    await tap(btn(/^Упорный/));await snap("wisdom");await tap(btn("Перебросить"));await reload();
+    const done=await snap("end");expect(done.used.indomitable).toBe(1);expect(done.turn.reaction).toBeFalsy();
+  });
+  await run("fighter-19-mind",["fighter-19"],rada("psi-warrior",10,{conditions:["charmed","frightened","poisoned"]}),async({tap,snap,btn,loc,reload})=>{
+    await tap(next);await expect(btn(/^Защищённый разум/)).toHaveCount(0);await tap(next);await reload();
+    await snap("opening");await tap(btn(/^Защищённый разум/));await reload();
+    const done=await snap("clean");expect(done.conditions).toEqual(["poisoned"]);expect(done.used[psi]).toBe(1);
+    expect(done.turn.action).toBeFalsy();expect(done.turn.bonus).toBeFalsy();expect(done.turn.reaction).toBeFalsy();
+    await expect(btn(/^Защищённый разум/)).toHaveCount(0);
+  });
+
+  const rapid='[data-rapid="exchange"]',strike=rapid+" .game-row-main",extra='[data-rapid="extra"] .game-row-main';
+  const spirit='[data-act="samurai-fighting-spirit"] .game-row-main';
+  const trade=async({tap,page})=>{await tap(rapid+" summary");await page.getByLabel("Общая цель двух атак").fill("Гоблин");await tap(strike);};
+  await run("fighter-17-rapid",["fighter-17"],rada("samurai",15),async ui=>{
+    const {tap,loc,page,snap,btn,reload}=ui;await tap(spirit);await tap(confirm);await trade(ui);
+    const paid=await snap("traded");expect(paid.hp.temp).toBe(15);expect(paid.history[0].faces).toHaveLength(1);
+    expect(paid.history[0].note).toContain("преимущество обменено");expect(paid.turn.attacks).toBe(1);
+    await tap(".roll .miss");await reload();await snap("extra");await tap(extra);
+    const nextHit=await snap("same");expect(nextHit.history[0].note).toContain("Гоблин");expect(nextHit.history[0].faces).toHaveLength(2);
+    expect(nextHit.turn.attacks).toBe(1);await tap(".roll .hit");await tap(btn("Готово"));
+    await expect(loc(rapid)).toHaveCount(0);await expect(loc(extra)).toHaveCount(0);
+    await tap(sword);await tap(".roll .miss");await tap(sword);await tap(".roll .miss");
+    const done=await snap("done");expect(done.turn.attacks).toBe(3);expect(done.history).toHaveLength(5);
+  });
+  for(const kind of ["physical","inspiration","poisoned"])await run("fighter-17-"+kind,["fighter-17"],rada("samurai",15,{
+    ...(kind==="poisoned"?{conditions:["poisoned"]}:{}),...(kind==="physical"?{}:{inspiration:true,resourceEffects:{pending:"inspiration"}})
+  }),async ui=>{
+    const {tap,loc,page,snap,btn,reload,close}=ui;
+    if(kind==="physical"){
+      await tap(".mode-btn");await page.getByLabel("Физические кости").check();await tap(btn("Готово"));
+      await tap(".mode-btn");await tap(btn("С преимуществом"));
+    }
+    await trade(ui);
+    if(kind==="poisoned"){
+      const denied=await snap("conflict");expect(denied.turn?.action).toBeFalsy();expect(denied.inspiration).toBe(true);
+      expect(denied.nextRoll).toBe("inspiration");expect(denied.history).toHaveLength(0);await tap(sword);
+      const paid=await snap("ordinary");expect(paid.history[0].faces).toHaveLength(1);expect(paid.inspiration).toBeFalsy();
+      expect(paid.history[0].note).toContain("отменяют");
+      return;
+    }
+    if(kind==="physical"){
+      await close();const cancelled=await snap("cancel");
+      expect(cancelled.history).toHaveLength(0);expect(cancelled.turn?.action).toBeFalsy();expect(cancelled.warrior?.rapidTarget).toBeFalsy();
+      await tap(strike);await loc('dialog[open] input[inputmode=numeric]').fill("11");await tap(btn("Подтвердить"));
+    }
+    const chosen=await snap("paid");expect(chosen.history[0].note).toContain("преимущество обменено");expect(chosen.inspiration).toBeFalsy();expect(chosen.nextRoll).toBeUndefined();
+    expect(chosen.turn.attacks).toBe(1);await tap(".roll .miss");
+    if(kind==="physical"){await tap(".mode-btn");await page.getByLabel("Физические кости").uncheck();await tap(btn("Готово"));}
+    await tap(extra);const after=await snap("next");expect(after.history[0].faces).toHaveLength(1);expect(after.turn.attacks).toBe(1);
+  });
+
+  for(const mode of ["heal","zero","die","spent"])await run("fighter-17-"+mode,["fighter-17"],rada("samurai",18,{
+    hp:{current:4,temp:0,maxOverride:null},turn:{action:"Атака",attacks:2,bonus:"Рывок",outsideTurn:mode!=="heal",reaction:mode==="spent"?"Провоцированная атака":null}
+  }),async({tap,loc,btn,snap,reload,close})=>{
+    const key="samurai-strength-before-death";
+    const hit=async(amount)=>{await loc("#vital-amount").fill(String(amount));await tap(loc(".vital-entry").getByText("Урон",{exact:true}));};
+    await tap(".vital-hp");await hit(6);
+    if(mode==="spent"){
+      await expect(btn(/Стойкость перед смертью/)).toHaveCount(0);const lost=await snap("blocked");expect(lost.used[key]).toBeFalsy();
+      await expect(loc(".vital-death")).toContainText("Без сознания");return;
+    }
+    const before=await snap("choice");expect(before.hp.current).toBe(4);
+    await close();await hit(6);await tap(btn(/Стойкость перед смертью/));await reload();
+    const extra=await snap("interrupt");expect(extra.hp.current).toBe(0);expect(extra.used[key]).toBe(1);
+    expect(extra.warrior.interrupted.turn.reaction).toBe("Стойкость перед смертью");
+    expect(extra.turn.action).toBeFalsy();expect(extra.turn.bonus).toBeFalsy();expect(extra.turn.reaction).toBeFalsy();
+    await expect(loc(".vital-death")).toContainText("В сознании");await tap(sword);await tap(".roll .miss");
+    if(mode==="heal"){
+      await tap(wind);await tap(confirm);const healed=await snap("healed");expect(healed.hp.current).toBeGreaterThan(0);await close();
+    }else if(mode==="die"){
+      await tap(".vital-hp");for(const i of [1,2,3]){await hit(1);expect((await snap("damage-"+i)).death.fail).toBe(i);}
+      await expect(loc(".vital-death")).toContainText("Погиб");await reload();await expect(loc(".vital-death")).toContainText("Погиб");return;
+    }
+    await tap(next);await reload();const end=await snap("back");expect(end.warrior.interrupted).toBeUndefined();expect(end.used[key]).toBe(1);
+    expect(end.turn.action).toBe("Атака");expect(end.turn.attacks).toBe(2);expect(end.turn.bonus).toBe("Рывок");
+    expect(end.turn.outsideTurn).toBe(mode!=="heal");
+    if(mode==="zero")await expect(loc(".vital-death")).toContainText("Без сознания");
+    else {await tap(sword);expect((await snap("continued")).turn.attacks).toBe(3);}
+  });
+
+  await run("fighter-11-busy",["fighter-11"],knight(7),async({tap,btn,loc,snap,close,reload})=>{
+    await tap(wind);await tap(confirm);await close();const before=await snap("before");
+    await tap(spell("fire-bolt"));await tap(confirm);await tap(".roll .miss");await reload();
+    await expect(loc("#combat-attacks button.game-row-main").filter({hasText:"Боевая магия"})).toHaveCount(0);
+    await expect(loc("#combat-attacks")).toContainText("Второе дыхание");
+    const denied=await snap("denied");expect(denied.slotsUsed).toEqual(before.slotsUsed);expect(denied.turn.bonus).toBe(before.turn.bonus);
+    expect(denied.history).toHaveLength(before.history.length+1);
+  });
+  await run("fighter-14-tools",["fighter-14"],rada("rune-knight",5,{extraProfs:["thieves-tools"]}),async({tap,snap,loc,btn,reload,face,close})=>{
+    const tool=async(tag,n)=>{
+      await tap(btn("Лист"));await tap(btn("Проверка инструментами"));
+      await snap(tag+"-formula");await face(.51);await tap(btn(/^Бросить к20/));const check=await snap(tag+"-roll");
+      const roll=check.history[0];expect(roll.total).toBe(n);await close();
+    };
+    const shield='[data-gear-uid="shield"] .game-row-main';
+    await tool("before",15);await tap(btn("Вещи"));await tap(shield);
+    await tap(loc("dialog[open] .game-row-main").filter({hasText:"Огненная руна"}));await close();
+    await tap('[data-gear-uid="shield"] input[type=checkbox]');await reload();
+    await tool("carried",18);await tap(btn("Вещи"));await tap(shield);await tap(btn("Удалить"));await tap(btn("Удалить").last());
+    await reload();await tool("gone",15);await tap(btn("Бой"));await tap(sword);
+    await expect(loc(trip).filter({hasText:"Огненная руна"})).toHaveCount(0);await snap("no-rune");
   });
 }

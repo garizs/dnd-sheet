@@ -7,9 +7,10 @@ import { conqueror, UNDYING } from "./profiles/paladin";
 import type { Sheet } from "@garizs/dnd-core/derive";
 import type { Character } from "./character";
 import { onPatronDeathSuccess } from "./profiles/warlock";
+import { extraTurn, interruptTurn, remaining, STRENGTH } from "./profiles/fighter";
 import { endRage, tookDamage } from "./profiles/barbarian";
 import { expireDivine } from "./profiles/divineState";
-import { dead, endIncapacitatedFeatures, endSpellEffect, healCharacter, rageBeyondDeath, setManualCondition } from "./vitals";
+import { blockedTurn, dead, startOwnTurnEffects, endIncapacitatedFeatures, endSpellEffect, healCharacter, rageBeyondDeath, setManualCondition } from "./vitals";
 
 export * from "@garizs/dnd-core/conditions";
 
@@ -71,15 +72,17 @@ export function damagePreview(c: Character, sheet: Sheet, amount: number) {
   const spirit = c.profiles?.divine?.spirit;
   const rekindle = !!(falling && !rageBeyondDeath(c) && spirit && spirit.hp > 0 &&
     spirit.expires > (c.vitals?.elapsed ?? 0) && sheet.resources.some(r => r.id === revival && (c.used[revival] ?? 0) < r.max));
-  return { base, result, shape, overflow, instant, orc, sentinel, rekindle, dc: relentless ? c.vitals?.relentlessDC ?? 10 : undefined };
+  const samurai = falling && !c.turn?.reaction && !extraTurn(c) && !blockedTurn(c) &&
+    remaining(c, sheet, STRENGTH) > 0 && c.classes.some(cl => cl.classId === "fighter" && cl.subclassId === "samurai" && cl.level >= 18);
+  return { base, result, shape, overflow, instant, orc, sentinel, rekindle, samurai, dc: relentless ? c.vitals?.relentlessDC ?? 10 : undefined };
 }
 
 /** Input is the final damage of one hit after all reductions. A save is proposed only after
  * accounting for overflow, instant death and explicitly selected defenses. */
 export function recordHit(c: Character, sheet: Sheet, amount: number, critical = false,
-  rescue?: { rekindle?: boolean; endurance?: boolean; sentinel?: boolean; relentlessRoll?: number; graveRoll?: number; sacrifice?: (x: Character) => boolean }) {
+  rescue?: { samurai?: boolean; rekindle?: boolean; endurance?: boolean; sentinel?: boolean; relentlessRoll?: number; graveRoll?: number; sacrifice?: (x: Character) => boolean }) {
   if (!Number.isSafeInteger(amount) || amount <= 0 || dead(c)) return;
-  const { result, shape, overflow, instant, orc, sentinel, rekindle, dc } = damagePreview(c, sheet, amount);
+  const { result, shape, overflow, instant, orc, sentinel, rekindle, samurai, dc } = damagePreview(c, sheet, amount);
   const prior = c.concentration;
   const beyond = rageBeyondDeath(c) && !instant;
   const rage = c.toggles.rage;
@@ -113,13 +116,20 @@ export function recordHit(c: Character, sheet: Sheet, amount: number, critical =
   } else if (overflow > 0) {
     takeDamage(c, overflow, sheet.hpMax.value, critical);
     if (!c.hp.current && beyond) c.toggles.rage = rage;
+    if (samurai && rescue?.samurai && !c.hp.current && !dead(c)) {
+      interruptTurn(c);
+      c.concentration = prior;
+      delete c.ready;
+      if (c.pendingSpell?.stage === "ready") endSpellEffect(c, c.pendingSpell.spellId);
+      startOwnTurnEffects(c, true);
+    } else if (extraTurn(c) && !dead(c)) c.concentration = prior;
   }
   if (c.vitals) {
     if (!c.hp.temp) delete c.vitals.tempSeconds;
     if (!isStable(c)) delete c.vitals.stableSeconds;
   }
   tookDamage(c);
-  if (!c.hp.current && !beyond) {
+  if (!c.hp.current && !beyond && (!extraTurn(c) || dead(c))) {
     if (rage) endRage(c, "zero");
     endIncapacitatedFeatures(c);
     // Revival happens after falling unconscious. The previous concentration still ends.

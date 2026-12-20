@@ -3,7 +3,20 @@ import { replaceD20 } from "../roll";
 import { Art, itemArt } from "../Art";
 import type { AfterRollProps } from "./index";
 
-export function AfterRoll({ c, roll }: AfterRollProps) {
+export function AfterRoll({ c, sheet, roll, onBonus }: AfterRollProps) {
+  const spirit = c.profiles?.divine?.spirit;
+  const spell = roll.spellAfter;
+  if (spirit && !spirit.enhanced && spell && !roll.followUp && roll.faces?.length &&
+    (roll.damageType === "fire" || catalogFor(c).spells[spell.spellId]?.heal) &&
+    sheet.features.some(k => k.feature.id === "wildfire-enhanced-bond") && !roll.applied?.includes("Усиленная связь")) {
+    return <button className="secondary" onClick={() => {
+      if (useStore.getState().lastRoll?.id !== roll.id) return;
+      if (commit(c,sheet,"Усиленная связь","none",{},x => {
+        const summoned = divineState(x).spirit;
+        if (summoned) summoned.enhanced = true;
+      })) onBonus(rollDie(8),"Усиленная связь");
+    }}><Art art="feature:wildfire-enhanced-bond" size={28}/> Усиленная связь · +1к8</button>;
+  }
   const stars = c.profiles?.divine?.stars;
   if (stars?.type !== "dragon" || !roll.face || roll.face >= 10) return null;
   if (roll.purpose !== "concentration" && !(roll.contextKind === "check" && (roll.ability === "int" || roll.ability === "wis"))) return null;
@@ -18,7 +31,8 @@ import { actsFor, catalogFor } from "../../data/personal";
 import { actCards } from "../../rules/acts";
 import { body, druid, duration, moon, wild, type BeastAttack } from "../../rules/profiles/beast";
 import { inventoryName } from "../../rules/derive";
-import { formatDice, formatMod, parseDice } from "../../rules/dice";
+import { divineState } from "../../rules/profiles/divineState";
+import { formatDice, formatMod, parseDice, rollDie } from "../../rules/dice";
 import { effectTime, healCharacter } from "../../rules/vitals";
 import { useStore } from "../../state/store";
 import { ResourceBar, ResourcePrice } from "../Resources";
@@ -86,6 +100,7 @@ export function BeastActions({ c, sheet, reaction }: Owner & { reaction?: boolea
   const hunt = !!b?.pack && pack;
   const magical = moon(c) && (druid(c)?.level ?? 0) >= 6;
   const left = sheet.resources.find(r => r.id === wild);
+  const extendLabel = left?.unlimited ? "Продлить без ограничений" : "Продлить за 1 использование";
   const cast = c.concentration && catalogFor(c).spells[c.concentration]?.name;
   const damage = (a: BeastAttack, crit: boolean) => {
     const hit = a.damage[0];
@@ -154,11 +169,11 @@ export function BeastActions({ c, sheet, reaction }: Owner & { reaction?: boolea
             <span key={it.uid}>{inventoryName(it, catalogFor(c))} · Нужны руки</span>)}
           <button className="secondary" disabled={!!reason(c, sheet, "bonus") && !!reason(c, sheet, "action")} onClick={() => edit("shape")}>Сменить облик</button>
           <button disabled={!left?.unlimited && (!left || left.used >= left.max)}
-            onClick={() => edit("extend")}>Продлить за 1 использование</button>
+            onClick={() => edit("extend")}>{extendLabel}</button>
         </div>
       </details></div>
       {open === "extend" && <ActionModal card={shape} onClose={close} onInfo={showInfo} name="Продлить облик"
-        blocked={reason(c, sheet, "none", { [wild]: 1 })} button="Продлить за 1 использование" onAccept={() => {
+        blocked={reason(c, sheet, "none", { [wild]: 1 })} button={extendLabel} onAccept={() => {
           if (commit(c, sheet, "Продлить · " + form.name, "none", { [wild]: 1 }, x => {
             if (x.vitals?.form) x.vitals.form.remaining += duration(x);
           })) close();
@@ -190,7 +205,9 @@ export function DruidGroup({ c, sheet }: Owner) {
     <div className="divine-head"><h2>Дикий облик</h2><ResourceBar c={c} sheet={sheet} id={wild} compact/></div>
     <AbilityRow c={c} sheet={sheet} card={card} name={secondary ? "Дикий облик" : moon(c) ? "Боевой дикий облик" : "Дикий облик"}
       detail={"До " + effectTime(duration(c))} disabled={unavailable}
-      price={secondary ? <>● <ResourcePrice c={c} sheet={sheet} id={wild}/></> : undefined}
+      price={sheet.resources.some(r => r.id === wild && r.unlimited)
+        ? <>{secondary || !moon(c) ? "●" : "▲"} <Art art="resource:wild-shape" size={18}/></>
+        : secondary ? <>● <ResourcePrice c={c} sheet={sheet} id={wild}/></> : undefined}
       onOpen={() => edit(true)} />
     {thousand && <AbilityRow c={c} sheet={sheet} card={thousand}
       detail="Смена обличья · без ячейки" price="●" disabled={reason(c,sheet,"action")} onOpen={() => alter(true)}/>}

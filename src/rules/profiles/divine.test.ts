@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { blankCharacter, type Character, type InvItem } from "../character";
 import { derive } from "../derive";
-import { recordHit } from "../combat";
+import { damagePreview, recordHit, revival } from "../combat";
 import { advanceTime, isVitalState, markSpellEffect, recordVitalChanges } from "../vitals";
 import { planRest, projectRest, spendHitDie } from "../rest";
 import { spendResources } from "../resources";
@@ -36,6 +36,18 @@ function rest(c:Character, kind:"long"|"short"){
 }
 
 describe("Жрец, домен и общий Божественный канал",()=>{
+  it("cleric-19 · урон уже после выбора Святилища не даёт повторной выгоды в этот ход",()=>{
+    const c=cleric(2,"twilight");
+    c.hp.temp=8;
+    divineState(c).twilight=60;
+    divineState(c).twilightTurn=[c.name];
+    recordHit(c,derive(c),6);
+    expect(c.hp.temp).toBe(2);
+    expect(divineState(c).twilightTurn).toEqual([c.name]);
+    advanceTime(c,6);
+    expect(divineState(c).twilightTurn).toBeUndefined();
+    expect(divineState(c).twilight).toBe(60);
+  });
   it("cleric-04 · порог уничтожения зависит от уровня жреца",()=>{
     expect([1,4,5,7,8,10,11,13,14,16,17,20].map(threshold)).toEqual([-1,-1,.5,.5,1,1,2,2,3,3,4,4]);
   });
@@ -138,6 +150,30 @@ describe("Друид и разные тела",()=>{
     expect(c.vitals?.form).toBeUndefined();
     expect(derive(c).ac.value).toBe(16);
   });
+  it("druid-02 · доспех, магический щит и Доспехи мага используют ЛОВ зверя",()=>{
+    const c=druid();
+    c.inventory=[gear("leather-armor"),{...gear("shield"),stats:{acBonus:1,magical:true}}];
+    takeBody(c,wolf,{"leather-armor":"worn",shield:"worn"});
+    expect(derive(c).ac.value).toBe(11+2+2+1);
+    takeBody(c,wolf,{shield:"worn"});
+    expect(derive(c).ac.value).toBe(14+2+1);
+    markSpellEffect(c,"mage-armor",1,"self");
+    expect(derive(c).ac.value).toBe(13+2+2+1);
+    takeBody(c,wolf,{});
+    expect(derive(c).ac.value).toBe(15);
+    expect(c.inventory.every(item=>item.equipped)).toBe(true);
+  });
+  it("druid-02 · Защита без доспехов монаха недоступна в облике со щитом",()=>{
+    const c=druid();
+    c.classes.push(career("monk",1,""));
+    c.inventory=[gear("shield")];
+    takeBody(c,wolf,{});
+    expect(derive(c).ac.value).toBe(10+2+4);
+    expect(derive(c).ac.parts[0].label).toContain("монах");
+    takeBody(c,wolf,{shield:"worn"});
+    expect(derive(c).ac.value).toBe(14+2);
+    expect(derive(c).ac.parts[0].label).toBe(wolf.name);
+  });
   it("druid-07/11 · при коротком отдыхе в облике кости и лечение остаются у зверя",()=>{
     const c=druid();
     takeBody(c,wolf,{});
@@ -153,6 +189,47 @@ describe("Друид и разные тела",()=>{
     const end=rest(next,"short");
     expect(end.vitals?.form).toBeUndefined();
     expect(derive(end).hitDice).toEqual([{die:8,total:5,used:1}]);
+  });
+  it("druid-12 · возрождение срабатывает один раз, при потере сознания концентрация завершается",()=>{
+    const c=druid(14,"wildfire");
+    const spirit={hp:75,max:75,expires:3600};
+    divineState(c).spirit={...spirit};
+    c.concentration="call-lightning";
+    markSpellEffect(c,"call-lightning",3,"other");
+    const sheet=derive(c);
+    expect(damagePreview(c,sheet,23).rekindle).toBe(true);
+    expect(recordHit(c,sheet,23,false,{rekindle:true})).toBeUndefined();
+    expect(c.hp.current).toBe(Math.floor(sheet.hpMax.value/2));
+    expect(c.concentration).toBeNull();
+    expect(divineState(c).spirit).toBeUndefined();
+    expect(c.used[revival]).toBe(1);
+    divineState(c).spirit={...spirit};
+    expect(damagePreview(c,derive(c),c.hp.current).rekindle).toBe(false);
+    expect(rest(c,"short").used[revival]).toBe(1);
+    expect(rest(c,"long").used[revival]??0).toBe(0);
+  });
+  it("druid-12 · без выбора, при мгновенной смерти, без духа или вне срока запас сохраняется",()=>{
+    const c=druid(14,"wildfire");
+    const s=derive(c);
+    const canRevive=(n=23)=>damagePreview(c,s,n).rekindle;
+    expect(canRevive()).toBe(false);
+    divineState(c).spirit={hp:0,max:75,expires:3600};
+    expect(canRevive()).toBe(false);
+    divineState(c).spirit={hp:75,max:75,expires:0};
+    expect(canRevive()).toBe(false);
+    divineState(c).spirit={hp:75,max:75,expires:3600};
+    expect(canRevive(22)).toBe(false);
+    expect(canRevive(23+s.hpMax.value)).toBe(false);
+    expect(canRevive(22+s.hpMax.value)).toBe(true);
+    const fatal=structuredClone(c);
+    recordHit(fatal,s,23+s.hpMax.value,false,{rekindle:true});
+    expect(fatal.hp.current).toBe(0);
+    expect(fatal.used[revival]??0).toBe(0);
+    recordHit(c,s,23);
+    expect(c.hp.current).toBe(0);
+    expect(canRevive()).toBe(false);
+    expect(c.used[revival]??0).toBe(0);
+    expect(divineState(c).spirit?.hp).toBe(75);
   });
   it("druid-18/19 · разные владельцы платы, у архидруида нет расхода обликов",()=>{
     const c=druid(6,"stars");c.used[MAP_BOLT]=2;

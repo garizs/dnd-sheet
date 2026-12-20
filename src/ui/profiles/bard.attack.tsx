@@ -15,6 +15,7 @@ function FlourishControl({options, ctx}: {options:ReturnType<typeof optionsFor>;
   const [state,setState] = useState(options);
   const update = (change:Partial<typeof options>) => {
     Object.assign(options,change);
+    ctx.inputs.flourish=options;
     setState({...options});
   };
   const sides = state.master ? 6 : inspirationDie(sheet);
@@ -41,7 +42,7 @@ function FlourishControl({options, ctx}: {options:ReturnType<typeof optionsFor>;
 }
 
 const hasDie = ({sheet}:HitContext) => sheet.resources.some(r=>r.id===BARD && r.max>r.used);
-const optionsFor = (ctx:HitContext) => ({
+const optionsFor = (ctx:HitContext) => ctx.inputs.flourish ?? ({
   type:0,master:trained(ctx.c,"swords",14) && !hasDie(ctx),manual:"",other:"",follow:false
 });
 function bardRiders(ctx:HitContext):AttackRider[] {

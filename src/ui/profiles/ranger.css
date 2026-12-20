@@ -1,0 +1,15 @@
+.play-weapons button.ghost.ranger-target {
+  min-height: var(--mobile-target);
+  min-width: 44px;
+  max-width: 100%;
+  padding: 2px 7px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  color: var(--mobile-gold);
+  font: 500 var(--mobile-caption)/1.25 var(--mobile-font-body);
+}
+.play-weapons:has(.ranger-target) .play-left { flex-wrap: wrap; }
+.personal-combat #combat-attacks > h2.game-heading:has(.ranger-target) { margin-block: 7px 4px; }
+.personal-combat:has(.ranger-target) #combat-reactions > h2.game-heading { margin-block: 6px 5px; }
+.personal-combat .play-weapons:has(.ranger-target) .play-long { margin-block-end: 0; }
+.play-weapons:has(.ranger-series) .play-left:has(span:nth-of-type(6)) > span { display: none; }

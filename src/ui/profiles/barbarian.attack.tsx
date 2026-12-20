@@ -15,7 +15,8 @@ import { rollDamage } from "../roll";
 import { Sheet as Modal, plural } from "../common";
 import type { AttackProfile, HitContext, Shoot } from "../attackProfiles";
 import { change, Target, type Hero } from "./WarriorControls";
-import { StormAction, wildEffect, wildRoll } from "./barbarian.profile";
+import { OtherTurn } from "./rogue.attack";
+import { RestoreSlot, StormAction, wildEffect, wildRoll } from "./barbarian.profile";
 
 const reckless = "reckless-attack";
 const ancestor = "ancestral-guardian-ancestral-protectors";
@@ -44,9 +45,9 @@ function Before({ c, sheet }: Hero) {
   </div>;
 }
 
-function NamedEnemy({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-  const [name, setName] = useState(value);
-  return <Target label="Первый противник, по которому попали" value={name} set={v => { setName(v); onChange(v); }} />;
+function NamedEnemy({ inputs }: Pick<HitContext, "inputs">) {
+  const [name, setName] = useState(inputs.ancestor ?? "");
+  return <Target label="Первый противник, по которому попали" value={name} set={v => { setName(v); inputs.ancestor = v; }} />;
 }
 const movement = { swim:"Плавание и дыхание под водой", climb:"Лазание по потолку", jump:"Прыжки · + Атлетика раз за ход" };
 function BeastMovement({ c, sheet }: Hero) {
@@ -93,7 +94,7 @@ function Status({ c, sheet }: Hero) {
     delete warrior(x).abandonOffer;
   });
   const risk = state?.first && state.reckless;
-  if (!active && !risk && !state?.ended && !moving && !ward) return null;
+  if (!active && !risk && !state?.ended && !moving && !ward && !state?.restoreLimit) return null;
   const why = economyReason(c, "bonus") || (c.pendingAttack ? "Завершите атаку" : null);
   const show = (key: string) => {
     const card = actCards(c, sheet, actsFor(c)).find(k => k.key === key);
@@ -104,6 +105,9 @@ function Status({ c, sheet }: Hero) {
   const effect = state?.terrain === "sea" ? "Море" : state?.terrain === "desert" ? "Пустыня" : "Тундра";
   const close = () => setPanel(undefined);
   return <>
+    {state?.restoreLimit && <RestoreSlot c={c} sheet={sheet} />}
+    {active && c.turn?.outsideTurn && !c.classes.some(cl => cl.classId === "rogue" || cl.subclassId === "cavalier") &&
+      <OtherTurn c={c} />}
     {moving && <BeastMovement c={c} sheet={sheet} />}
     <div className="game-group">
       {ward && <GameRow title={"Душа бури · " + effect} art="feature:storm-herald-storm-soul"
@@ -247,12 +251,12 @@ export default {
     }
     if (!firstSpirit(ctx)) return [];
     const card = actCards(ctx.c, ctx.sheet, actsFor(ctx.c)).find(k => k.key === ancestor);
-    let name = "";
+    const { inputs } = ctx;
     return [{
       id: ancestor, art: "feature:" + ancestor, label: "Древние защитники", sub: "Первое попадание · указать цель",
       onInfo: card && (() => ctx.showInfo?.(card)),
-      control: <NamedEnemy value={name} onChange={v => { name = v; }} />,
-      apply: x => { warrior(x).ancestors = name.trim() || "Первая цель"; },
+      control: <NamedEnemy inputs={inputs} />,
+      apply: x => { warrior(x).ancestors = inputs.ancestor?.trim() || "Первая цель"; },
     }];
   },
   hit(x, d, ctx) {

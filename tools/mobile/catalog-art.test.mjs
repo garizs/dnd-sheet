@@ -124,8 +124,10 @@ describe("Registry against the mobile specification", () => {
   it("covers 599 item IDs, retaining the real basis and tracking every pending object", () => {
     expect(keys("item").sort()).toEqual(idKeys("item", catalog.equipment, catalog.magicItems));
     expect(keys("item").filter(k => bindings[k].status === "pending")).toHaveLength(39);
-    expect(keys("item").filter(k => bindings[k].status === "rejected")).toHaveLength(24);
-    expect(keys("item").filter(k => bindings[k].review)).toHaveLength(34);
+    expect(keys("item").filter(k => bindings[k].status === "rejected")).toHaveLength(23);
+    expect(keys("item").filter(k => bindings[k].review)).toHaveLength(33);
+    expect(fileForArt("item:whip")).toBe("Broken_Cane_Faded.png");
+    expect(fileForArt("item:whip")).not.toBe(fileForArt("spell:thorn-whip"));
     expect(fileForArt("item:portable-hole")).toBeUndefined();
     expect(fileForArt("item:goggles-of-night")).toBe("Sticker_Cosmetic_Glasses_A.webp");
     expect(fileForArt("item:playing-card-set")).toBe("Book_Note_U_Item_Icon.png");

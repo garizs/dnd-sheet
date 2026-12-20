@@ -87,6 +87,9 @@ async function run(id) {
     return character;
   };
   const rest = async (kind = "short", verify) => {
+    // The upper right Close button can sit directly above Rest. A separate
+    // tap after reading the result is outside the double-tap guard.
+    await page.waitForTimeout(300);
     await tap("Отдых");
     if (kind === "long") await tap("Продолжительный", dialog);
     const confirm = button(kind === "long" ? "Завершить продолжительный отдых" : "Завершить короткий отдых", dialog);

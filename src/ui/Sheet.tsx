@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { IconInfoCircle, IconX } from "@tabler/icons-react";
 import { usePress } from "./press";
@@ -20,6 +20,34 @@ interface Props {
 
 type Layer = { dialog: HTMLDialogElement; close: () => void };
 const layers: Layer[] = [];
+// A second tap at the same physical location can land on a new button exposed by
+// closing the first sheet. Do not delay the first tap, other controls, keyboard
+// actions or a counter that is still in the same dialog.
+let releaseGuard: (() => void) | undefined;
+function protectTap(e: ReactMouseEvent<HTMLDialogElement>) {
+  if (e.detail === 0 || e.button !== 0) return;
+  const {currentTarget: origin, clientX, clientY} = e;
+  releaseGuard?.();
+  const guard = (next: MouseEvent) => {
+    if (origin.open || next.button !== 0 || next.type === "click" && next.detail === 0) return;
+    if (Math.hypot(next.clientX - clientX, next.clientY - clientY) > 12) {
+      remove();
+      return;
+    }
+    next.preventDefault();
+    next.stopImmediatePropagation();
+  };
+  const timer = window.setTimeout(remove, 270);
+  function remove() {
+    clearTimeout(timer);
+    window.removeEventListener("pointerdown", guard, true);
+    window.removeEventListener("click", guard, true);
+    releaseGuard = undefined;
+  }
+  releaseGuard = remove;
+  window.addEventListener("pointerdown", guard, true);
+  window.addEventListener("click", guard, true);
+}
 const flag = "__sheetLayer";
 function layerDepth(state: unknown) {
   const value = (state as Record<string, unknown> | null)?.[flag];
@@ -123,6 +151,7 @@ function LayerDialog({ onClose, onInfo, title, subtitle, art, footer, label, cla
     <dialog ref={ref} className={("sheet-dialog " + (className ?? "")).trim()}
       aria-modal="true" aria-label={label || (!title ? "Подробности" : undefined)}
       aria-labelledby={title && !label ? titleId : undefined}
+      onClickCapture={protectTap}
       onCancel={e => {e.preventDefault(); onClose();}}
       onPointerDown={e => { pressedOutside.current = e.target === e.currentTarget; e.stopPropagation(); }}
       onClick={e => {

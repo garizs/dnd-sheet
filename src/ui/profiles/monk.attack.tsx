@@ -37,16 +37,18 @@ export default {
     if (!card?.cost || !("res" in card.cost)) return [];
     const disabled=card.cost.left<3;
     const existing=c.vitals?.features?.find(f=>f.id===palm);
-    let target="";
+    const {inputs}=ctx;
     return [{
       id:card.id,label:card.name,art:"feature:"+card.id,
       sub:existing ? "Заменить метку · "+existing.detail : "Одна цель · "+monkLevel(c)+" дней",
       price:<ResourcePrice id="ki" n={3}/>, disabled, reason:disabled?"Нужно 3 ци":undefined,
       onInfo:()=>showInfo?.(card),
       control:<label className="aa-inline">Цель Дрожащей ладони
-        <input maxLength={48} placeholder="Имя или метка" onChange={e=>{target=e.currentTarget.value.trim()}}/>
+        <input maxLength={48} placeholder="Имя или метка" defaultValue={inputs.palmTarget}
+          onChange={e=>{inputs.palmTarget=e.currentTarget.value;}}/>
       </label>,
       apply:(x,damage)=>{
+        const target=inputs.palmTarget?.trim();
         if (!target) return "Укажите цель Дрожащей ладони";
         if (!usePoints(x,sheet,"ki",3)) return "Для Дрожащей ладони нужно ещё 3 ци";
         markFeatureEffect(x,palm,card.name,monkLevel(x)*86400,target);

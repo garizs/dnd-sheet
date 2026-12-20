@@ -51,11 +51,11 @@ await check("rest-09", {...mira, slotsUsed:slots(3,1,1)}, async ({tap,rest,close
   expect(now.vitals?.elapsed).toBeUndefined();
 });
 
-await check("rest-10", mira, async ({tap,rest,finish,snap,reload,close}) => {
+await check("rest-10", mira, async ({$,tap,rest,snap,reload,close}) => {
   await rest();
   await tap("II · ячейка 1"); await tap("I · ячейка 1");
   await snap("chosen");
-  await finish();
+  await $(".rest-modal .sheet-footer button.primary").evaluate(b=>{b.click();b.click();});
   expect((await snap("result")).slotsUsed).toEqual(slots(0,0,1));
   await tap("Готово");
   await rest();
@@ -76,6 +76,9 @@ await check("rest-11", leo, async ({$,tap,rest,close,snap,face,reload,finish,don
   await tap($(".rest-healing summary"));
   await tap($(".rest-healing .rest-die"));
   await snap("chosen");
+  await close();
+  const cancelled=await snap("cancelled");expect(cancelled.hp.current).toBe(27);expect(cancelled.hitDiceUsed[8]??0).toBe(0);
+  await rest();await tap($(".rest-healing summary"));await tap($(".rest-healing .rest-die"));
   await face(4,8);
   await finish();
   await snap("roll");
@@ -210,18 +213,18 @@ await check("rest-08",mira,async ({$,tap,close,state,snap,reload})=>{
 });
 
 await check("rest-13",{...mira,hitDiceUsed:{6:3}},async ({p,$,tap,rest,finish,snap,reload,close})=>{
-  const choose = async () => {
+  const choose = async (reading) => {
     await rest("long");
     await tap($(".rest-book .rest-die"));
     const ball=$('.rest-book .game-row-main:has([data-art="spell:fireball"])');
-    await tap(ball);await expect($("dialog[open]").last()).toContainText("Огненный шар");await snap("read");await close();
+    await tap(ball);await expect($("dialog[open]").last()).toContainText("Огненный шар");await snap(reading);await close();
     await tap(p.getByRole("checkbox",{name:/Подготовка · Огненный шар/i}));
     await expect($(".rest-modal .sheet-footer")).toContainText("8/9");
   };
-  await choose(); await snap("draft");
+  await choose("read-before-cancel"); await snap("draft");
   await close();
   expect((await snap("cancel")).spells.find(s=>s.id==="fireball").prepared).toBe(true);
-  await choose(); await finish();
+  await choose("read-before-commit"); await finish();
   const result=await snap("prepared");
   expect(result.spells.find(s=>s.id==="fireball").prepared).toBe(false);
   expect(result.hitDiceUsed[6]).toBe(1);
@@ -288,11 +291,18 @@ await check("REF-09",mira,async ({$,tap,snap,close,reload})=>{
   await expect($(".vital-ac")).toContainText("КД 16");
 });
 
-await check("rest-12",{...mira, concentration:"hunters-mark",concentrationSlot:3,
-  vitals:{effects:[{id:"hunters-mark",remaining:5400,slot:3,target:"other",concentration:true}]}},async ({tap,snap,rest,finish,reload})=>{
+for(const slot of [1,3]) await check("rest-12"+(slot===1?"-first":""),hero("Сава",[career("ranger",9,"hunter")],54,{
+  base:{str:11,dex:17,con:11,int:9,wis:15,cha:11},spells:[{classId:"ranger",id:"hunters-mark",prepared:true}],
+  slotsUsed:slot===3?slots(0,0,1):slots(1),concentration:"hunters-mark",concentrationSlot:slot,
+  vitals:{effects:[{id:"hunters-mark",remaining:slot===3?5400:3600,slot,classId:"ranger",target:"other",concentration:true}]}
+}),async ({tap,snap,rest,finish,reload})=>{
   await rest();
   await snap("preview");
   await finish(); await tap("Готово");
+  if(slot===1){
+    const ended=await reload();expect(ended.concentration).toBeNull();expect(ended.slotsUsed[0]).toBe(1);
+    return;
+  }
   expect((await snap("thirty")).vitals.effects[0].remaining).toBe(1800);
   await rest();
   await finish(); await tap("Готово");
@@ -334,11 +344,11 @@ await check("rest-17",hero("Веда",[career("druid",5,"moon")],23,{vitals:{for
   expect((await reload()).hp.current).toBe(18);
 });
 
-await check("rest-17-rage",hero("Нор",[career("barbarian",11)],3,{toggles:{rage:true}}),async ({input,snap,reload,tap,face})=>{
-  await input(4);
+await check("rest-17-rage",hero("Нор",[career("barbarian",11)],3,{toggles:{rage:true}}),async ({p,$,editor,snap,reload,tap,face})=>{
+  await editor(); await tap("По типам");await p.getByLabel("огонь",{exact:true}).fill("4");await snap("fire");await tap("Принять урон · 4");
   await face(6);
   await tap(/Непреклонная ярость · ТЕЛ/);
-  const final=await snap("rage");
+  const final=await snap("rage");await expect($("dialog.roll[open] .total")).toHaveText("10");await expect($(".vital-death")).toHaveCount(0);
   expect(final.vitals.relentlessDC).toBe(15);
   expect((await reload()).hp.current).toBe(1);
 });
@@ -351,33 +361,42 @@ for (const level of [4,5]) await check("rest-18-"+level,{...bard,classes:[career
   expect((await reload()).used["bardic-inspiration"]??0).toBe(level===4?3:0);
 });
 
-await check("rest-19",hero("Арн",[career("fighter",3),career("wizard",2)],20,{hitDiceUsed:{6:2,10:3}}),async ({$,rest,finish,tap,snap,reload})=>{
+await check("rest-19",hero("Арн",[career("fighter",3),career("wizard",2)],20,{hitDiceUsed:{6:2,10:3}}),async ({$,rest,finish,tap,snap,reload,close})=>{
   await rest("long");
   const buttons=$(".rest-regain button[aria-label=Больше]");
   await tap(buttons.first()); await tap(buttons.last());
   await expect(buttons.first()).toBeDisabled();
   await expect(buttons.last()).toBeDisabled();
-  await snap("mixed");
+  await snap("mixed");await close();expect((await snap("cancelled")).hitDiceUsed).toEqual({6:2,10:3});
+  await rest("long");await tap(buttons.first());await tap(buttons.last());
   await finish(); await tap("Готово");
   expect((await reload()).hitDiceUsed).toEqual({6:1,10:2});
 });
 
-await check("rest-21",{...mira,hp:hp(50,0,50)},async ({p,tap,input,editor,snap,reload,face,doneRoll})=>{
+for(const passed of [true,false])await check("rest-21"+(passed?"":"-fail"),{...mira,hp:hp(50,0,50)},async ({p,$,tap,input,editor,snap,reload,face,doneRoll})=>{
   await editor(); await tap("По типам");
   await p.getByLabel("огонь",{exact:true}).fill("6");
   await p.getByLabel("холод",{exact:true}).fill("7");
-  await face(13);
+  await face(passed?13:3);
   await tap("Принять урон · 13");
   const one=await snap("first");
   expect(one.hp.current).toBe(37);
   expect(one.history[0].label).toContain("Сл 10");
+  await tap("Описание броска");
+  const info=$("dialog[open]").filter({hasText:"Для каждого источника урона"});
+  await expect(info).toContainText("Спасбросок ТЕЛ · Сл 10");
+  const read=await snap("read");
+  expect(read.history).toEqual(one.history);
+  expect(read.hp).toEqual(one.hp);
+  expect(read.concentration).toEqual(one.concentration);
+  await tap(info.locator(".sheet-close"));
   await doneRoll();
   await face(14);
   await input(24);
   const final=await reload();
   expect(final.hp.current).toBe(13);
-  expect(final.history[0].label).toContain("Сл 12");
-  expect(final.history).toHaveLength(2);
+  expect(final.history[0].label).toContain(passed?"Сл 12":"Сл 10");
+  expect(final.history).toHaveLength(passed?2:1);if(!passed)expect(final.concentration).toBeNull();
 });
 
 await check("rest-20",mira,async ({p,btn,tap,snap,rest,finish,reload})=>{
@@ -464,6 +483,9 @@ await check("small",mira,async ({$,p,tap,editor,snap,rest,close,reload})=>{
   await rest("long"); await snap("long-large");
   await tap($(".rest-book .rest-die")); await snap("prepare-large");
   await close();
+  await p.evaluate(()=>{document.documentElement.style.fontSize="200%"});
+  await snap("opening-200");await tap("Состояния");await snap("conditions-200");await close();
+  await rest("long");await snap("long-200");await tap($(".rest-book .rest-die"));await snap("prepare-200");await close();
   expect((await reload()).concentration).toBe("web");
 },320,680);
 
@@ -537,6 +559,18 @@ await check("REF-10-empty",{...mira,spells:mira.spells.map(s=>s.id==="fireball"?
   await expect(row).toHaveAttribute("data-muted","true");await row.scrollIntoViewIfNeeded();await snap("empty");
   await expect($('[aria-label="Открыть · Огненный шар"]')).toHaveCount(0);
   const next=await reload();expect(next.slotsUsed[2]).toBe(2);expect(next.spells.find(s=>s.id==="fly").prepared).toBe(true);
+});
+
+await check("rest-10-empty",mira,async ({tap,rest,finish,snap,reload})=>{
+  await rest();await snap("nothing");await finish();await tap("Готово");const now=await reload();
+  expect(now.used["arcane-recovery"]??0).toBe(0);expect(now.slotsUsed).toEqual(slots(1,1,1));expect(now.concentration).toBeNull();
+});
+await check("rest-13-zero",{...mira,hp:hp(0),concentration:null},async({$,rest,snap,reload})=>{
+  await rest("long");await expect($(".rest-modal .sheet-footer .primary")).toBeDisabled();await snap("blocked");
+  const now=await reload();expect(now.hp.current).toBe(0);expect(now.spells.find(s=>s.id==="fireball").prepared).toBe(true);
+});
+await check("rest-16-total",hero("Нор",[career("barbarian",5)],55,{hp:hp(55,0,55),toggles:{rage:true}}),async({input,snap,reload})=>{
+  await snap("before");await input(9);expect((await reload()).hp.current).toBe(46);
 });
 
 await browser.close();

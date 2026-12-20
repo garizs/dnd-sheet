@@ -113,6 +113,7 @@ export function Weapons(props: Props & { hideUnarmed?: boolean; hideCounter?: bo
   const toggle = (uid: string, value: "melee" | "normal" | "long") => setRanges(old => ({ ...old, [uid]: value }));
   return <section id="combat-attacks" className="play-weapons" data-act="attack" tabIndex={-1} aria-label="Атаки">
     <h2 className="game-heading"><span className="play-dot" aria-hidden>●</span> Атаки
+      {profiles.map(({ classId, Header }) => Header && <Header key={classId} c={c} sheet={sheet} />)}
       {!props.hideCounter && <span className="play-left" aria-live="polite">
         {Array.from({ length: max }, (_, i) => <span key={i} data-paid={i >= left} aria-hidden="true" />)}
         {left} из {max}

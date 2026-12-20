@@ -69,7 +69,7 @@ async function run(name, ids, initial, procedure, width = 430, height = 932, mot
   const state = () => page.evaluate(() => {
     const { state } = JSON.parse(localStorage.getItem("dnd-sheet-v1"));
     const ch = state.chars[state.currentId];
-    return { id:ch.id, turn:ch.turn, used:ch.used, spending:ch.resourceHistory, hp:ch.hp, pendingAttack:ch.pendingAttack, toggles:ch.toggles,
+    return { id:ch.id, turn:ch.turn, used:ch.used, inspiration:ch.inspiration, nextRoll:ch.resourceEffects?.pending, spending:ch.resourceHistory, hp:ch.hp, pendingAttack:ch.pendingAttack, toggles:ch.toggles,
       warrior:ch.profiles?.warrior, exhaustion:ch.exhaustion, death:ch.deathSaves, inventory:ch.inventory,
       classes:ch.classes, asi:ch.asi, choices:ch.choices,
       slotsUsed:ch.slotsUsed, pactUsed:ch.pactUsed, concentration:ch.concentration,
@@ -506,8 +506,15 @@ try {
     expect(after.pactUsed).toEqual(before.pactUsed);
     expect(after.hp).toEqual(before.hp);
   });
-  await run("shield",["combat-08"],{...mira,slotsUsed:[3,1,1,0,0,0,0,0,0]},async ({loc,tap,snap,reload})=>{
+  await run("shield",["combat-08"],{...mira,slotsUsed:[3,1,1,0,0,0,0,0,0]},async ({loc,tap,snap,reload,close})=>{
+    async function against(expected, tag) {
+      await tap(".vital-ac");await tap(".vital-attack summary");
+      await loc(".vital-attack input[inputmode=numeric]").fill("17");
+      await expect(loc(".vital-attack")).toContainText(expected);
+      await snap(tag);await close();
+    }
     await snap("start","Обычное попадание против КД 13, итог 17");
+    await against("Попадание","hit");
     await tap(".vital-hp");
     await tap(".vital-defenses button");
     await snap("card");
@@ -518,6 +525,7 @@ try {
     expect(cast.slotsUsed[0]).toBe(4);
     expect(cast.hp.current).toBe(21);
     expect(cast.concentration).toBe("web");
+    await against("Промах","miss");
     await tap(".vital-hp");
     await tap(".play-next");
     const outside = await snap("outside");
@@ -599,6 +607,7 @@ try {
     await tap('[data-act="base:opportunity-attack"] .game-row-main');
     await tap(loc("dialog[open] button.game-row-main").first());
     await tap(sneak);
+    await loc('dialog[open] input[placeholder="Имя или метка"]').fill("Орк");
     await snap("again");
     await tap(".roll .hit");
     const again = await snap("other");
@@ -607,7 +616,29 @@ try {
     expect(again.history[0].faces.filter(f=>f.d===6)).toHaveLength(3);
     await close();
     await reload();
-    expect((await snap("after")).history).toHaveLength(4);
+    const used=await snap("after");
+    expect(used.history).toHaveLength(4);
+    await tap('[data-act="base:opportunity-attack"] .game-row-main');
+    await expect(loc("dialog[open] button.game-row-main")).toHaveCount(0);
+    const refused=await snap("another","Другая цель выходит из досягаемости на ходу орка");
+    expect(refused.turn.once["sneak-attack"]).toBe(1);
+    expect(refused.history).toEqual(used.history);
+  });
+  const thief=combatant("rogue","thief","shortsword");
+  await run("rogue-repeat",["combat-19"],{...thief,inventory:[...thief.inventory,
+    {...thief.inventory[0],uid:"knife",baseId:"dagger",offHand:true}]},async ({loc,tap,btn,snap,reload,close})=>{
+    const sneak=loc(".roll-rider .game-row-main").filter({hasText:"Скрытая атака"});
+    await tap('[data-attack="blade"] .game-row-main');await tap(sneak);
+    await loc('dialog[open] input[placeholder="Имя или метка"]').fill("Орк");
+    await tap(".roll .hit");
+    const first=await snap("orc");expect(first.history[0].faces.filter(f=>f.d===6)).toHaveLength(4);
+    await close();await reload();
+    await tap(".mode-btn");await tap(btn("С преимуществом"));await tap(".play-hand .game-row-main");
+    await snap("goblin","Другая цель, гоблин, в тот же ход. На этот удар есть преимущество.");
+    await expect(sneak).toContainText(/ход|использован|применено/i);
+    await tap(".roll .hit");
+    const second=await snap("cost");expect(second.history[0].faces.map(f=>f.d)).toEqual([4]);
+    expect(second.turn.once["sneak-attack"]).toBe(1);expect(second.turn.bonus).toBeTruthy();expect(second.turn.reaction).toBeFalsy();
   });
   for (const ch of [bard, thea]) {
     await run(ch===bard?"bard":"multiclass",["REF-14","combat-20"],ch,async({page,loc,btn,tap,snap,reload,face,close})=>{

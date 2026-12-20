@@ -65,3 +65,10 @@
   .rest-modal .rest-modes {gap:4px;flex-wrap:wrap}
   .rest-slots b {font-size:.875rem}
 }
+@container card (max-width: 16rem) {
+  .rest-modal .rest-modes {flex-wrap:wrap}
+  .rest-modal .rest-modes button {flex-basis:100%;hyphens:auto;text-wrap:balance}
+  .rest-modal button.rest-die {flex-wrap:wrap;justify-content:flex-start;hyphens:auto}
+  .rest-modal button.rest-die strong {text-align:right}
+  .rest-modal .sheet-footer button {hyphens:auto;text-wrap:balance}
+}

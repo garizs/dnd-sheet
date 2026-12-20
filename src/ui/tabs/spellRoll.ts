@@ -1,4 +1,5 @@
 import { patronAttack, patronAttackRolled, patronHit } from "../../rules/profiles/warlock";
+import { damageTypeById } from "../../data/catalog";
 import { catalogFor } from "../../data/personal";
 import type { Character } from "../../rules/character";
 import { computeSpell, type SpellEffect, type SpellResult } from "../../rules/spellcalc";
@@ -195,9 +196,9 @@ export function resolveSpell(c: Character, d: SpellDraft, read?: Read, resume?: 
   else if (resume?.stage === "attack") attack(resume);
   else if (castOutcome(r) === "attack") attack(spellSequence(d, "attack"));
   else if (castOutcome(r) === "roll" && first) {
-    const extraDamage = r.effects.slice(1).map(e => ({ label: labelEffect(e), expr: e.expr }));
+    const extraDamage = r.effects.slice(1).map(e => ({ label: damageTypeById[e.type ?? ""]?.name ?? labelEffect(e), type: e.type ?? undefined, expr: e.expr }));
     rollDamage(sp.name, first.expr, { ...common, damageType: first.type ?? undefined, maxDice: d.overchannel || divineMaximum(c,d), extraDamage,
-      note: [labelEffect(first), save].filter(Boolean).join(" · "), verdict: total => spellVerdict(r, d, total, half) });
+      note: [!extraDamage.length && labelEffect(first), save].filter(Boolean).join(" · "), verdict: total => spellVerdict(r, d, total, half) });
   } else if (sp.id === "counterspell" && d.triggerLevel != null && d.triggerLevel > d.slot && r.ability) {
     const dc = 10 + d.triggerLevel;
     const bonus = sheet.mods[r.ability];

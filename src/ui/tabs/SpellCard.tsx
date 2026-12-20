@@ -317,7 +317,7 @@ export function SpellCard({ c, sheet, l: initial, feature, initialSourceId, onCl
         </label>}
         {needsMaterials(s, d.artificerFocus || feature?.sourceKey === "alchemist-chemical-mastery" ? "" : l.classId) && <label className={styles.warn}>
           <input type="checkbox" checked={!!d.confirmed} onChange={e => patchDraft({ confirmed: e.target.checked })} />
-          <span>{l.classId === "artificer" && "Фокусировка изобретателя. "}{sp.id === "revivify" ? "Алмазы на 300 зм · расходуются. Цель умерла не более минуты назад." : sp.mat && <>{sp.mat}<br /></>} Подтверждаю компоненты и цель за столом.</span>
+          <span>{l.classId === "artificer" && "Фокусировка изобретателя. "}{sp.id === "revivify" ? "Алмазы на 300 зм · расходуются. Цель умерла не более минуты назад." : s.mat && <>{s.mat}<br /></>} Подтверждаю компоненты и цель за столом.</span>
         </label>}
         {duration > 0 && <p className={styles.condition}>Время {effectTime(duration)}. До завершения нужны концентрация и действие каждый ход. {feature ? "Срыв не расходует ресурс умения." : "Срыв не расходует ячейку."}</p>}
       </>}

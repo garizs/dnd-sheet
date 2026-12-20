@@ -101,9 +101,10 @@ if (inventory.rows) review();
 entry("GEARART-06", ["catalog"], monk, [
   "Открыть снаряжение и все редкости магических вещей. Прокрутить весь каталог. Сопоставить ID, подпись эффекта, источник и декодированные пиксели в 42 px.",
   "Сопоставить каждую группу общих рисунков. Открыть увеличенный кинжал и перезапустить.",
-], "В каталоге " + gear.length + " конкретных вещей, исключена 21 группа. Совпали " + candidates.length
-  + " изображений. Без источника " + pending.length + ", отклонено " + rejected.length
-  + ". Из " + shared.length + " общих изображений требуют дополнительной проверки " + disputed.length + ".",
+], "В каталоге " + gear.length + " конкретных вещей, исключена 21 группа. Для " + candidates.length
+  + " вещей пиксели совпали с выбранным источником, включая Broken_Cane_Faded.png у кнута. Без источника остались "
+  + pending.length + " вещей. Ещё для " + rejected.length + " вещей рисунки отклонены. "
+  + (disputed.length ? "Требуют проверки " + disputed.length + " повторов." : "Проверены все " + shared.length + " повторов рисунков."),
 { scripts: ["tools/mobile/featureart-ui.mjs", "tools/mobile/featureart.mjs", "tools/mobile/featureart-ledger.mjs"],
   evidence: ["featureart/review.md", "featureart/checks.json", "featureart/rejected.png", "featureart/replacements.png", "featureart/trials.png", "featureart/motif.png", "featureart/shapes.png"] });
 
@@ -115,6 +116,10 @@ function review() {
   const forms = Object.entries(checks.shapes).filter(([key]) => key.startsWith("beast:"));
   const openForms = forms.filter(([, b]) => !b.file);
   assert.equal(Object.keys(checks.failedMatches).length, pending.length + rejected.length + openForms.length);
+  const whip = inventory.rows.whip;
+  assert.equal(whip.previous, "Thorn_Whip_Icon.webp");
+  assert.equal(whip.file, "Broken_Cane_Faded.png");
+  assert.equal(whip.hash42, offline.downloads[whip.src].hash42);
   const lines = [
     "# Сверка BG3 для личного листа",
     "",
@@ -134,6 +139,13 @@ function review() {
     "На [снимке при 40 px без названий](control-40.png) строки 1–7 повторяют порядок проверок из icons.md, строка 8 повторяет два огненных заклинания без цвета, строки 9–21 содержат пары из feature-icons.md. Порядок файлов записан в поле control40.",
     "",
     "На строке 8 и без цвета различаются спираль Шара и направленный Снаряд. На строке 6 у кинжала широкое лезвие, у посоха утолщение на конце, у дротика узкий наконечник. Ближе всего по силуэту пара следопыта в строке 20. У Залпа видны отдельные наконечники стрел, у Вихревой атаки сплошная дуга. Сравнение выполнено по снимку, это не исследование узнаваемости среди игроков.",
+    "",
+    "## Что изменилось после повторной сверки",
+    "",
+    "Для [обычного кнута](catalog/" + whip.screenshot + ") выбран аналог BG3 " + whip.file +
+      ". При 42 px слева видна обмотанная рукоять, справа тонкая дуга. Под названием видны кость 1к4 и рубящий тип урона. " +
+      "Исходный " + whip.previous + " изображает шипастый круг. Оба варианта можно [сравнить рядом](replacements.png). " +
+      "Контрольные суммы пикселей в каталоге и автономном кэше совпали.",
     "",
     "## Без источника или с отклонённым изображением",
     "",

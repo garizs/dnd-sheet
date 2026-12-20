@@ -118,7 +118,10 @@ for (const s of json("src/data/gen/spells.json")) label["spell:" + s.id] = s.nam
 for (const prefix of ["classes", "subclasses"]) {
   for (const entry of json("src/data/gen/" + prefix + ".json")) label["badge:" + entry.id] = entry.name;
 }
-group("motif", "Предметы · Проверка образа", gear.filter(t => t.kind === "motif").map(t => "item:" + t.id));
+group("motif", "Предметы · Исходные образы до проверки", gear.filter(t => t.kind === "motif").map(t => {
+  const key = "item:" + t.id;
+  return bindings[key].previous ? "review:" + key : key;
+}));
 group("pending", "Предметы · Нет файла", all.filter(k => k.startsWith("item:") && bindings[k].status === "pending"));
 group("rejected", "Предметы · Отклонённые кандидаты", all.filter(k => bindings[k].status === "rejected"));
 const failed = failedMatches(bindings, gear);
@@ -307,7 +310,7 @@ try {
     const b = bindings[key];
     if (!b.review && !b.previousStatus && b.status !== "pending") return [];
     return [[key, { ...b, name: item.name, groupOnly: !!item.groupOnly, criteria: item.rationale,
-      evidence: Object.keys(checks.views).filter(name => checks.views[name].some(row => row.key === key)) }]];
+      evidence: Object.keys(checks.views).filter(name => checks.views[name].some(row => row.key === key || row.key === "review:" + key)) }]];
   }));
   checks.shapes = Object.fromEntries(all.filter(k => /^beast(act)?:/.test(k)).map(k => [k, bindings[k]]));
   save("images.json", images);

@@ -9,11 +9,11 @@ import { derive } from "../derive";
 import { formatDice } from "../dice";
 import { computeSpell } from "../spellcalc";
 import { getSpellEffect } from "../vitals";
-import { ammoFor, gearItem, removeGear, spendAmmo } from "../itemGear";
+import { ammoFor, gearItem, removeGear, setEquipped, spendAmmo } from "../itemGear";
 import { newTurn, turnMut } from "../turn";
-import { applyArtificerSpells, artificerFocus, artLimit, artisan, clearForgottenInfusions, gearAdvantages, giveGear, infused, needsLink, repeating, replicated,
+import { applyArtificerSpells, artificerFocus, artLimit, artisan, clearForgottenInfusions, field, gauntlet, gearAdvantages, giveGear, infused, needsLink, pull, repeating, replicated,
   sharpener, type Infusion } from "./artificer";
-import { dawnCharge, giveReagents, issueStoredSpell, spendCharge, takeElixir, tinker } from "./artificerUse";
+import { activateGuardian, dawnCharge, giveReagents, issueStoredSpell, spendCharge, takeElixir, tinker } from "./artificerUse";
 import { applyEquipmentRest, availableStoredSpells, canRescue, infusionProblem, rescue, setInfusion } from "./equipmentRest";
 import { currentFoe, designate, foeDie, markFoe, preferred, rangerInitiative, rangerState, removeVeil, spendRanger,
   acceptFlurry, chooseTarget, missed, rangerAttackReason, recordRangerAttack, startSeries, whirlwind,
@@ -173,6 +173,23 @@ describe("инфузии и носители",()=>{
     expect(applyEquipmentRest(c,derive(c),"short",{model:"infiltrator"})).toBeNull();
     expect(gearAdvantages(c,false,"stealth")).toEqual(["Лазутчик"]);
     expect(derive(c).speed.value).toBe(35);expect(infused(c)).toHaveLength(5);
+  });
+  it("Страж использует свободную руку, поле и притяжение с независимыми ценами",()=>{
+    const c=character(15,"armorer");
+    artisan(c).armor="scale-mail";artisan(c).model="guardian";
+    expect(derive(c).attacks.some(a=>a.uid===gauntlet)).toBe(false);
+    setEquipped(c,"longsword",false);
+    expect(derive(c).attacks.some(a=>a.uid===gauntlet)).toBe(true);
+    expect(activateGuardian(c,derive(c),field)).toBe(true);
+    expect(activateGuardian(c,derive(c),field)).toBe(false);
+    expect(c.hp.temp).toBe(15);
+    expect(activateGuardian(c,derive(c),pull,5)).toBe(false);
+    finishTurn(turnMut(c));
+    expect(activateGuardian(c,derive(c),pull,5)).toBe(true);
+    expect(c.turn?.once?.["armorer-grasp"]).toBe(1);
+    expect(c.used[field]).toBe(1);expect(c.used[pull]).toBe(1);
+    setEquipped(c,"scale-mail",false);
+    expect(c.hp.temp).toBe(0);
   });
   it("artificer-13/17: настройка, спасброски и спасение за одну инфузию",()=>{
     expect([9,10,14,18,20].map(n=>attuneLimit(character(n)))).toEqual([3,4,5,6,6]);

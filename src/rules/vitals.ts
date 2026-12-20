@@ -4,9 +4,10 @@ import { setCondition } from "@garizs/dnd-core/conditions";
 import { catalogFor } from "../data/personal";
 import { onPatronTurn, onPatronTurnEnd } from "./profiles/warlock";
 import { onBardTurn } from "./profiles/bard";
+import { extraTurn } from "./profiles/fighter";
 import { endRage } from "./profiles/barbarian";
-import { applyBody } from "./profiles/beast";
-import { expireDivine } from "./profiles/divineState";
+import { applyBody, formArmor } from "./profiles/beast";
+import { clearDivineChoices, expireDivine } from "./profiles/divineState";
 import type { Character } from "./character";
 
 /** The in-game clock advances only on explicit events. Time spent in a UI never counts. */
@@ -204,9 +205,8 @@ export function endOwnTurnEffects(c: Character) {
   onPatronTurnEnd(c);
   const d = c.profiles?.divine;
   if (d?.path?.nextTurn) delete d.path;
-  if (d) { delete d.balm; delete d.orders; delete d.twilightTurn; }
+  clearDivineChoices(c);
   if (d?.stars) { delete d.stars.initial; delete d.stars.change; }
-  if (d) delete d.healing;
   const v = c.vitals;
   if (v?.features) v.features = v.features.filter(f => f.remaining !== 0);
 }
@@ -227,11 +227,12 @@ export function advanceTime(c: Character, seconds: number) {
     delete v.tempSeconds;
   }
   if (v.stableSeconds !== undefined) v.stableSeconds = Math.max(v.stableSeconds - seconds, 0);
+  clearDivineChoices(c);
   expireDivine(c);
   if (v.rageSeconds !== undefined && (v.rageSeconds -= seconds) <= 0) endRage(c, "expired");
 }
-export function startOwnTurnEffects(c: Character) {
-  advanceTime(c, 6);
+export function startOwnTurnEffects(c: Character, interrupt = false) {
+  if (!interrupt) advanceTime(c, 6);
   onPatronTurn(c);
   onBardTurn(c);
   const d = c.profiles?.divine;
@@ -248,7 +249,7 @@ export const dead = (c: Character) => c.exhaustion >= 6 ||
   (c.hp.current === 0 && c.deathSaves.fail >= 3 && !rageBeyondDeath(c));
 export function blockedTurn(c: Character): string | null {
   if (dead(c)) return "Персонаж погиб";
-  if (c.hp.current === 0 && !rageBeyondDeath(c)) return "Нет хитов, персонаж без сознания";
+  if (c.hp.current === 0 && !rageBeyondDeath(c) && !extraTurn(c)) return "Нет хитов, персонаж без сознания";
   if (c.conditions.some(incapacitates)) return "Недееспособность исключает действия и реакции";
   return null;
 }
@@ -288,17 +289,15 @@ export function adjustSheetEffects(c: Character, sheet: Sheet): Sheet {
   const armored = sheet.items.some(x => x.item.equipped && x.base?.armor && x.base.armor.cat !== "shield");
   const form = c.vitals?.form;
   if (form) {
-    const shield = sheet.items.some(x => x.item.equipped && x.base?.armor?.cat === "shield");
-    const carried = armored ? sheet.ac : calc([{ label: form.name, value: form.ac }, ...(shield ? [{ label: "Щит", value: 2 }] : [])]);
-    out.ac = carried;
+    out.ac = formArmor(c, sheet);
     out.acNote = null;
   }
-  else if (!armored && has("mage-armor")) {
+  if ((!form || form.id) && !armored && has("mage-armor")) {
     // Replace just the base expression. Shields and other additive bonuses still apply once.
-    const parts = sheet.ac.parts.slice(1);
+    const parts = out.ac.parts.slice(1);
     while (parts[0]?.label.startsWith("Модификатор ")) parts.shift();
     const option = calc([{ label: "Доспехи мага", value: 13 }, { label: "Модификатор ЛОВ", value: sheet.mods.dex }, ...parts]);
-    if (option.value >= sheet.ac.value) out.ac = option;
+    if (option.value >= out.ac.value) out.ac = option;
   }
   if (out.ac.parts[0]?.label === "Защита без доспехов") {
     const first = c.classes.find(cl => cl.classId === "barbarian" || cl.classId === "monk");
@@ -328,7 +327,7 @@ export function adjustSheetEffects(c: Character, sheet: Sheet): Sheet {
   }
   const aimed = !!c.turn?.once?.["steady-aim"] && !c.turn.outsideTurn;
   const immobile = c.conditions.find(id => ["grappled", "restrained", "paralyzed", "petrified", "stunned", "unconscious"].includes(id));
-  if (aimed || immobile || (c.created && !c.hp.current && !rageBeyondDeath(c)) || c.exhaustion >= 5) {
+  if (aimed || immobile || (c.created && !c.hp.current && !rageBeyondDeath(c) && (!extraTurn(c) || dead(c))) || c.exhaustion >= 5) {
     const label = aimed ? "Точное прицеливание" : immobile ? catalogFor(c).ref.conditions.find(cd => cd.id === immobile)?.name : c.exhaustion >= 5 ? "Истощение" : "Нет хитов";
     out.speed = calc([...out.speed.parts, { label: label ?? "Состояние", value: -out.speed.value }]);
     other = Object.fromEntries(Object.keys(other).map(k => [k, 0]));

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { fileForArt } from "../../data/art";
 import { catalogFor } from "../../data/personal";
-import { inventoryName } from "../../rules/derive";
+import { derive, inventoryName } from "../../rules/derive";
 import { positiveAmount } from "../../rules/combat";
 import { economyReason } from "../../rules/turn";
 import { effectTime } from "../../rules/vitals";
@@ -31,6 +31,7 @@ export function ShapePicker(props: ProfileActionProps) {
   const [modes, equip] = useState<Record<string, EquipmentMode>>({});
   const known = c.profiles?.divine?.wildSeen ?? [];
   const label = card.key === combatShape ? "Боевой дикий облик" : "Дикий облик";
+  const unlimited = sheet.resources.some(r => r.id === wild && r.unlimited);
   const options = beasts.filter(b => (!b.elemental || moon(c) && (druid(c)?.level ?? 0) >= 10) &&
       b.name.toLocaleLowerCase("ru").replaceAll("ё", "е").includes(search.toLocaleLowerCase("ru").trim().replaceAll("ё", "е")))
     .sort((a, b) => Number(known.includes(b.id)) - Number(known.includes(a.id))
@@ -55,7 +56,7 @@ export function ShapePicker(props: ProfileActionProps) {
               <small>{movement(b)}</small>
               {why && <small>{why}</small>}
             </span>
-            <ResourcePrice c={c} sheet={sheet} id={wild} n={needs}/>
+            {!unlimited && <ResourcePrice c={c} sheet={sheet} id={wild} n={needs}/>}
           </button>;
         })}
       </div>
@@ -63,6 +64,11 @@ export function ShapePicker(props: ProfileActionProps) {
     {chosen && (() => {
       const cost = costOfForm(chosen);
       const manual = !chosen.id;
+      // Worn equipment and active spells can change the final AC. Preview the same
+      // transformation on a separate character without touching any spent resources.
+      const preview = structuredClone(c);
+      takeBody(preview, chosen, modes);
+      const projected = manual ? undefined : derive(preview);
       const blocked = formLimit(c, chosen) || reason(c, sheet, economy, { [wild]: cost }) ||
         (manual && (!chosen.name.trim() || !chosen.ac || !chosen.hp) ? "Укажите имя, КД и хиты" : "") ||
         (!seen ? "Подтвердите встречу и параметры облика" : null);
@@ -71,7 +77,7 @@ export function ShapePicker(props: ProfileActionProps) {
           x => takeBody(x, { ...chosen, name: chosen.name.trim() }, modes))) onClose();
       };
       return <ActionModal {...props} bare onClose={back} name={manual ? "Вручную с мастером" : chosen.name}
-        button={(chosen.id === "dire-wolf" ? "Стать волком" : "Принять облик") + " · " + glyph[economy] + " · " + cost}
+        button={<>{chosen.id === "dire-wolf" ? "Стать волком" : "Принять облик"} · {glyph[economy]} · {unlimited ? "Без ограничений" : cost} <Art art="resource:wild-shape" size={18}/></>}
         onAccept={accept} blocked={blocked}>
         {manual ? <>
           <Target text="Название" value={chosen.name} change={name => select({ ...chosen, name })}/>
@@ -83,7 +89,7 @@ export function ShapePicker(props: ProfileActionProps) {
           <p>Уточните вид, ПО, ограничения и действия у мастера. Вручную учитываются КД, хиты и ТЕЛ. Атаки и перемещение отмечайте отдельно.</p>
         </> : <div className="divine-center">
           {fileForArt("beast:" + chosen.id) && <Art art={"beast:" + chosen.id} size={88}/>}
-          <b>КД {sheet.ac.value} → {chosen.ac} · Хиты тела {chosen.hp}/{chosen.hp}</b>
+          <b>КД {sheet.ac.value} → {projected?.ac.value} · Хиты тела {chosen.hp}/{chosen.hp}</b>
           <span>{movement(chosen)}</span>
           <span>СИЛ {chosen.scores.str} · ЛОВ {chosen.scores.dex} · ТЕЛ {chosen.scores.con}</span>
           <span>{chosen.hd.replace("d", "к")} · до {effectTime(duration(c))}</span>

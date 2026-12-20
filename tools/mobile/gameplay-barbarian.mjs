@@ -62,14 +62,18 @@ export async function barbarianChecks(run) {
     const next=await snap("next");
     expect(next.warrior?.reckless).toBeFalsy(); expect(next.used.rage||0).toBe(0);
   });
-  await report(run,3,rune(undefined,5,{inventory:[gear("javelin")]}),async({tap,face,snap,reload,btn,loc})=>{
+  await report(run,3,rune(undefined,5,{inventory:[gear("javelin")]}),async({tap,face,snap,reload,btn,loc,close})=>{
     const spear='[data-attack="javelin"] .game-row-main';
     await tap(battle); await tap(risk); await face(.22,.67,.67); await tap(spear);
     expect((await snap("melee")).history[0].faces).toHaveLength(2);
-    await tap(".roll .miss"); await tap(btn(/^Метнуть/));
+    await face(.51);await tap(".roll .hit");
+    const near=(await snap("melee-damage")).history[0];expect(near.total).toBe(10);expect(near.formula).toMatch(/1к6\s*\+\s*6/);
+    await close();await tap(btn(/^Метнуть/));
     await expect(loc(spear)).toContainText(/1к6\s*\+\s*4/); await tap(spear);
     expect((await snap("thrown")).history[0].faces).toHaveLength(1);
-    await tap(".roll .miss"); await tap(".play-next"); await tap(".play-next");
+    await face(.51);await tap(".roll .hit");const far=(await snap("thrown-damage")).history[0];
+    expect(far.total).toBe(8);expect(far.formula).toMatch(/1к6\s*\+\s*4/);await close();
+    await tap(".play-next"); await tap(".play-next");
     await reload(); await expect(loc(spear)).toContainText(/1к6\s*\+\s*6/);
     await tap(spear); await tap(".roll .miss");
     await expect(loc(risk)).toContainText("Только перед первой"); await tap(risk);
@@ -138,15 +142,20 @@ export async function barbarianChecks(run) {
     expect((await snap("long")).used.rage||0).toBe(0);
   });
   await report(run,8,rune(undefined,5,{classes:[{classId:"fighter",subclassId:"champion",level:5,hpRolls:[]},...rune().classes],
-    inventory:[gear("greataxe",{twoHanded:true}),gear("chain-mail")]}),async({tap,loc,btn,snap,reload})=>{
+    inventory:[gear("greataxe",{twoHanded:true}),gear("chain-mail")]}),async ui=>{
+    const {tap,loc,btn,snap,reload}=ui;
     await tap(battle); await expect(loc("dialog[open]")).toContainText("Тяжёлый доспех");
     await snap("warning");await tap("dialog[open] .sheet-footer .primary");await snap("armored");
     await expect(loc(axe)).toContainText(/1к12\s*\+\s*4/);
     await expect(loc(".personal-combat")).toContainText("2 из 2");await expect(loc("#combat-stats")).toContainText("30 фт");
-    await tap(btn("Вещи"));await tap('[data-gear-uid="chain-mail"] input[type=checkbox]');
+    await expect(loc(axe)).toContainText("+8");await typeDamage(ui,{"рубящий":9},9);
+    expect((await snap("no-resistance")).hp.current).toBe(46);
+    await tap(btn("Лист"));await expect(loc(".main-stat").filter({hasText:"Скорость"})).toContainText("30");await snap("heavy-sheet");await tap(btn("Вещи"));await tap('[data-gear-uid="chain-mail"] input[type=checkbox]');
     await reload();await snap("light");
     await expect(loc(axe)).toContainText(/1к12\s*\+\s*6/);
     await expect(loc("#combat-stats")).toContainText("40 фт");
+    await typeDamage(ui,{"рубящий":9},4);expect((await snap("resistance")).hp.current).toBe(42);
+    await tap(btn("Лист"));await expect(loc(".main-stat").filter({hasText:"Скорость"})).toContainText("40");await snap("light-sheet");
   });
   await report(run,9,rune("berserker",3),async({tap,btn,snap,reload,page,loc})=>{
     await tap(battle); await page.getByLabel("Бешенство",{exact:true}).check();
@@ -236,7 +245,7 @@ export async function barbarianChecks(run) {
   });
   for(const critical of [false,true]){
     const id="barbarian-16"+(critical?"-crit":"");
-    await run(id,["barbarian-16"],rune("zealot"),async({tap,btn,snap,face,close,reload})=>{
+    await run(id,["barbarian-16"],rune("zealot"),async({tap,btn,snap,face,close,reload,loc})=>{
       await tap(battle);await tap(btn("Излучение"));await tap("dialog[open] .sheet-footer .primary");
       await face(.32);await tap(axe);await tap(".roll .miss");await snap("miss");
       await face(critical?.97:.55);await tap(axe);await tap(".roll .hit");
@@ -249,15 +258,27 @@ export async function barbarianChecks(run) {
       }
       await tap(".play-next");await reload();const s=await snap("outside");
       expect(s.warrior.divine).toBe("radiant");
+      await tap('[data-act="base:opportunity-attack"] .game-row-main');await tap(loc("dialog[open] .game-row-main").filter({hasText:"Секира"}));
+      await tap(".roll .hit");const outside=(await snap("reaction")).history[0];
+      expect(outside.groups).toBeUndefined();expect(outside.faces.map(f=>f.d)).toEqual([12]);
     });
   }
-  await report(run,17,rune(undefined,5,{used:{rage:2}}),async({tap,snap,btn,reload})=>{
+  await report(run,17,rune(undefined,5,{used:{rage:2}}),async({tap,snap,btn,reload,page,loc})=>{
     await tap(battle);await tap(axe);await tap(".roll .miss");await tap(".play-next");
     const outside=await snap("outside");expect(outside.used.rage).toBe(3);expect(outside.effects.rageSeconds).toBe(60);
-    await reload();await tap(".play-next");const next=await snap("next");
+    await reload();
+    for(const [i,name] of ["Гоблин","Лев","Мира"].entries()){
+      await tap(btn(i?/сменить участника/:"Чей ход"));
+      await page.getByLabel(i?"Следующий участник":"Сейчас ходит").fill(name);
+      await tap(btn(i?"Начать другой чужой ход":"Указать участника"));
+      const other=await snap("other-"+(i+1));expect(other.effects.rageSeconds).toBe(60);expect(other.used.rage).toBe(3);
+    }
+    await tap(".play-next");const next=await snap("next");
     expect(next.effects.rageSeconds).toBe(54);expect(next.toggles.rage).toBe(true);
     await tap(btn(stop));await reload();const after=await snap("off");
     expect(after.toggles.rage).toBe(false);expect(after.used.rage).toBe(3);
+    await tap(battle);await expect(loc("dialog[open]")).toContainText("Не хватает ресурса");
+    const refused=await snap("empty");expect(refused.used.rage).toBe(3);expect(refused.toggles.rage).toBeFalsy();
   });
   for(const heal of [false,true]){
     await run("barbarian-18"+(heal?"-healed":""),["barbarian-18"],rune("zealot",14,{...rage,hp:hp(0),deathSaves:{ok:0,fail:3}}),
@@ -414,5 +435,53 @@ export async function barbarianChecks(run) {
     await page.getByLabel("Видимый враг в 10 фт попал по мне").check();await tap(btn("Прибавить 1к8 к КД"));
     const result=await snap("protected");expect(result.turn.reaction).toBe("Хвост · отражение");expect(result.history[0].verdict).toContain("КД 15 → 20");
     await close();await reload();await expect(loc(".vital-ac")).toContainText("КД 15");await snap("after");
+  });
+
+  await run("barbarian-18-instant",["barbarian-18"],rune("zealot",14,{...rage,hp:hp(3)}),async ui=>{
+    const {tap,btn,snap,reload,loc}=ui;
+    await typeDamage(ui,{"огонь":250},250);
+    await expect(btn(/Непреклонная ярость · ТЕЛ/)).toHaveCount(0);await reload();
+    const end=await snap("instant");expect(end.toggles.rage).toBeFalsy();expect(end.hp.current).toBe(0);expect(end.death.fail).toBe(3);
+    await expect(loc(".vital-death")).toContainText("Погиб");
+  });
+  await run("barbarian-14-level",["barbarian-14"],rune("storm-herald",5),async ui=>{
+    const {tap,btn,snap,reload,loc}=ui;
+    await tap(battle);await tap(btn("Море"));await tap("dialog[open] .sheet-footer .primary");
+    await rest(ui);await tap(battle);await expect(btn("Пустыня")).toHaveCount(0);expect((await snap("fixed")).warrior.terrain).toBe("sea");
+    await rest(ui);await tap(btn("Меню"));await tap(btn(/Повысить уровень/));await tap(btn("Далее"));
+    if(await btn("Далее").count())await tap(btn("Далее"));await tap(btn("Повысить уровень"));await reload();
+    const before=await snap("inherited");expect(before.classes[0].level).toBe(6);expect(before.warrior.terrain).toBe("sea");
+    await tap(battle);await tap(btn("Пустыня"));await tap("dialog[open] .sheet-footer .primary");await reload();
+    const after=await snap("desert");expect(after.warrior.terrain).toBe("desert");expect(after.warrior.terrainLevel).toBe(6);
+    await expect(loc(".personal-combat")).toContainText("Сопротивление огню");
+  });
+
+  const bolt="path-of-wild-magic-bolstering-magic",aware="path-of-wild-magic-magic-awareness";
+  const wild='[data-act="'+bolt+'"] .game-row-main';
+  await run("barbarian-12-bolster",["barbarian-12"],rune("path-of-wild-magic",6),async ui=>{
+    const {tap,btn,page,snap,reload,face,close,loc}=ui;
+    async function choose(){await tap(wild);await page.getByLabel("Получатель",{exact:true}).fill("Мира");await tap(btn("Вернуть ячейку"));}
+    await choose();await face(.5);await tap(btn("Бросить к3 для ячейки"));
+    const d=await snap("die");expect(d.history[0].total).toBe(2);expect(d.warrior.restoredOthers).toEqual(["Мира"]);
+    expect(d.used[bolt]).toBe(1);expect(d.used[aware]||0).toBe(0);await close();await rest(ui,true);await choose();
+    await expect(btn("Бросить к3 для ячейки")).toBeDisabled();const saved=await snap("recipient");expect(saved.used[bolt]||0).toBe(0);
+    await tap(loc("dialog[open] summary").filter({hasText:"Получили восстановление"}));await tap(btn(/^Мира · завершён/));
+    await expect(btn("Бросить к3 для ячейки")).toBeEnabled();await close();
+    await tap(wild);await tap(btn("Дать прибавку на 10 минут"));await tap(".play-next");await tap(".play-next");
+    await reload();await tap(axe);const d20=await snap("attack");await face(.81);await tap(btn(/^Поддерживающая магия ·/));const increased=await snap("added");
+    expect(increased.history[0].total).toBe(d20.history[0].total+3);expect(increased.used[bolt]).toBe(1);expect(increased.used[aware]||0).toBe(0);
+    await tap(".roll .miss");await rest(ui);const after=await snap("short");expect(after.used[bolt]).toBe(1);
+    expect(after.effects.features?.some(f=>f.id===bolt)||false).toBe(false);
+  });
+  await run("barbarian-12-slots",["barbarian-12"],rune("path-of-wild-magic",6,{classes:[
+    ...rune("path-of-wild-magic",6).classes,{classId:"wizard",level:3,subclassId:"evocation",hpRolls:[]}
+  ],base:{...rune().base,int:13},slotsUsed:[1,2,0,0,0,0,0,0,0]}),async ui=>{
+    const {tap,btn,snap,reload,face,close}=ui;
+    await tap(wild);await tap(btn("Вернуть ячейку"));await face(.44);await tap(btn("Бросить к3 для ячейки"));await close();
+    await reload();const before=await snap("choice");expect(before.warrior.restoreLimit).toBe(2);expect(before.slotsUsed[1]).toBe(2);
+    await tap(btn("Восстановить · Обычная II"));await reload();
+    const after=await snap("restored");expect(after.warrior.restoreLimit).toBeUndefined();expect(after.slotsUsed.slice(0,2)).toEqual([1,1]);
+    await rest(ui);await tap(wild);await tap(btn("Вернуть ячейку"));await expect(btn("Бросить к3 для ячейки")).toBeDisabled();
+    expect((await snap("short")).used[bolt]).toBe(1);
   });
 }

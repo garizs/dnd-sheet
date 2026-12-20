@@ -1,7 +1,7 @@
 import type { Character } from "../character";
 import type { AttackInfo, Sheet } from "../derive";
 import { fighter, warrior } from "./warrior";
-import { markOnce, turnMut } from "../turn";
+import { endCreatureTurn, markOnce, spendEconomy, turnMut } from "../turn";
 
 export const SUPERIORITY = "superiority-dice";
 export const PRECISION = "maneuver-precision-attack";
@@ -11,8 +11,11 @@ export const MARK = "cavalier-unwavering-mark";
 export const DEFENDER = "cavalier-vigilant-defender";
 export const WARD = "cavalier-warding-maneuver";
 export const ARCHERY = "arcane-archer-arcane-shot";
+export const STRENGTH = "samurai-strength-before-death";
+export const RAPID = "samurai-rapid-strike";
 export const SPIRIT = "samurai-fighting-spirit";
 export const GIANT = "rune-knight-giants-might";
+export const GUARDED = "psi-warrior-guarded-mind";
 export const PSI = "psi-warrior-psionic-dice";
 export const STRIKE = "psi-warrior-psionic-power";
 export const SHOT = "Магический выстрел";
@@ -58,10 +61,39 @@ export function otherCreature(c: Character) {
   if (c.turn.reaction) state.ordinary = c.turn.reaction;
   delete state.special;
   state.otherTurn = Math.min(1000, (state.otherTurn || 0) + 1);
-  delete c.turn.once;
-  delete c.turn.spells;
+  endCreatureTurn(c.turn);
 }
+/** An extra turn interrupts the current one. It does not advance the clock
+ * or spend a second action of the interrupted Attack. Reactions refresh at
+ * the start of the extra turn and their new expenditure carries back. */
+export function extraTurn(c: Character) {
+  const cl = fighter(c);
+  return cl?.subclassId === "samurai" && cl.level >= 18 && !!c.profiles?.warrior?.interrupted;
+}
+export function interruptTurn(c: Character) {
+  const state = warrior(c);
+  const turn = turnMut(c);
+  spendEconomy(turn, "reaction", "Стойкость перед смертью");
+  c.used[STRENGTH] = (c.used[STRENGTH] ?? 0) + 1;
+  state.interrupted = { turn, spirit: state.spirit, rapidTarget: state.rapidTarget };
+  delete state.spirit;
+  delete state.rapidTarget;
+  c.turn = turn.revelation ? { revelation: turn.revelation } : {};
+}
+export function resumeTurn(c: Character) {
+  const state = warrior(c);
+  const paused = state.interrupted;
+  if (!paused) return;
+  c.turn = { ...paused.turn, reaction:c.turn?.reaction, revelation:c.turn?.revelation };
+  state.spirit = paused.spirit;
+  state.rapidTarget = paused.rapidTarget;
+  delete state.interrupted;
+}
+
 export function fighterStart(c: Character) {
+  const cl = fighter(c);
+  if (cl?.subclassId === "psi-warrior" && cl.level >= 10 && c.conditions.some(id => id === "charmed" || id === "frightened"))
+    markOnce(turnMut(c), GUARDED);
   const state = c.profiles?.warrior;
   if (!state) return;
   delete state.special;
@@ -78,6 +110,7 @@ export function fighterEnd(c: Character) {
   const state = c.profiles?.warrior;
   if (state) {
     delete state.spirit;
+    delete state.rapidTarget;
     delete state.reprisal;
     delete state.precision;
     delete state.precisionUsed;

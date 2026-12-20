@@ -7,7 +7,6 @@ import {
   freeHands, has, insightTarget, marked, markValue, mindBlade, secondBladeReason, sneakDice, suddenReason,
 } from "../../rules/rogueActs";
 import { economyReason, markOnce, turnMut, turnOf } from "../../rules/turn";
-import type { Payment } from "../../rules/attempt";
 import { useStore } from "../../state/store";
 import { useActInfo } from "../AbilityInfo";
 import { GameRow } from "../GameRow";
@@ -16,49 +15,50 @@ import { Sheet as Modal } from "../common";
 import { finishTurn } from "../../rules/attempt";
 import type { AttackProfile, HitContext } from "../attackProfiles";
 
-const targetNames = new WeakMap<Payment,string>();
 const isExtra = ({payment}:HitContext) => payment.from==="bonus" && payment.label===SUDDEN;
 const eligibleExtra = (ctx:HitContext) => isExtra(ctx) && turnOf(ctx.c).once?.[SNEAK];
 const idScout = SNEAK+"#scout";
 const bonusTarget = "scout-target";
 const rolled = "steady-shot";
 
+export function OtherTurn({ c }: { c: import("../../rules/character").Character }) {
+  const [open,setOpen]=useState(false);
+  const [name,setName]=useState("");
+  const turn=turnOf(c);
+  const other=marked(c,"other-turn");
+  const update=useStore(s=>s.update);
+  if (!turn.outsideTurn) return null;
+  const change=()=>{
+    if (!name.trim() || c.pendingAttack) return;
+    update(c.id,x=>{
+      const t=turnMut(x);
+      if (!t.outsideTurn || x.pendingAttack) return;
+      if (other) finishTurn(t);
+      markValue(x,"other-turn",name);
+    },"Ход · "+name.trim());
+    setName("");
+    setOpen(false);
+  };
+  return <>
+    <button type="button" className="ghost" disabled={!!c.pendingAttack} onClick={()=>setOpen(true)}>
+      {other?"Ход · "+other+" · сменить участника":"Чей ход"}
+    </button>
+    {open && <Modal open title="Чужой ход" onClose={()=>setOpen(false)}
+      footer={<button className="primary" disabled={!name.trim() || !!c.pendingAttack} onClick={change}>
+        {other?"Начать другой чужой ход":"Указать участника"}</button>}>
+      <div className="aa-form">
+        <label>{other?"Следующий участник":"Сейчас ходит"}<input maxLength={48} value={name}
+          onChange={e=>setName(e.currentTarget.value)}/></label>
+        <small>{other && c.classes.some(cl => cl.classId === "rogue") ? "Скрытая атака снова станет доступна." : "Описание текущего хода сохранится до его конца."}
+          {" "}Ваша реакция восстановится в начале вашего хода.</small>
+      </div>
+    </Modal>}
+  </>;
+}
+
 export default {
   classId:"rogue",
-  Status:({c})=>{
-    const [open,setOpen]=useState(false);
-    const [name,setName]=useState("");
-    const turn=turnOf(c);
-    const other=marked(c,"other-turn");
-    const update=useStore(s=>s.update);
-    if (!turn.outsideTurn) return null;
-    const change=()=>{
-      if (!name.trim() || c.pendingAttack) return;
-      update(c.id,x=>{
-        const t=turnMut(x);
-        if (!t.outsideTurn || x.pendingAttack) return;
-        if (other) finishTurn(t);
-        markValue(x,"other-turn",name);
-      },"Ход · "+name.trim());
-      setName("");
-      setOpen(false);
-    };
-    return <>
-      <button type="button" className="ghost" disabled={!!c.pendingAttack} onClick={()=>setOpen(true)}>
-        {other?"Ход · "+other+" · сменить участника":"Чей ход"}
-      </button>
-      {open && <Modal open title="Чужой ход" onClose={()=>setOpen(false)}
-        footer={<button className="primary" disabled={!name.trim() || !!c.pendingAttack} onClick={change}>
-          {other?"Начать другой чужой ход":"Указать участника"}</button>}>
-        <div className="aa-form">
-          <label>{other?"Следующий участник":"Сейчас ходит"}<input maxLength={48} value={name}
-            onChange={e=>setName(e.currentTarget.value)}/></label>
-          <small>{other?"Скрытая атака снова станет доступна.":"Описание текущего хода сохранится до его конца."}
-            {" "}Ваша реакция восстановится в начале вашего хода.</small>
-        </div>
-      </Modal>}
-    </>;
-  },
+  Status:OtherTurn,
   Before:({c,sheet})=>{
     const once=turnOf(c).once;
     const update = useStore(s=>s.update);
@@ -157,20 +157,20 @@ export default {
   },
   allow:(card,ctx)=>card.key!==WAILS && card.key!==REND && !(card.key===SNEAK && eligibleExtra(ctx)),
   sneakOptions:(rider,mode,ctx)=>{
-    const {c,sheet,payment}=ctx, once=turnOf(c).once;
+    const {c,sheet,inputs}=ctx, once=turnOf(c).once;
     if (rider.disabled || mode==="disadvantage") return rider;
     const target=insightTarget(c);
     const duel=mode==="normal" && has(sheet,DUEL) && once?.["duel-near"] && once["duel-alone"];
     const sight=mode==="normal" && target;
     const scout=has(sheet,SCOUT);
-    const initial=targetNames.get(payment) ?? (sight || "");
-    if (initial) targetNames.set(payment,initial);
+    const initial=inputs.sneakTarget ?? (sight || "");
+    if (initial) inputs.sneakTarget=initial;
     return {...rider, label:duel?"Лихая удаль · "+rider.label:rider.label,
       sub:duel ? "В 5 фт от меня только цель" : sight ? "Проницательный бой · "+target+" или другой враг рядом с целью" : rider.sub,
       control:<>
         {<label className="aa-inline">Цель{scout ? "" : " · необязательно"}
           <input placeholder="Имя или метка" maxLength={48} defaultValue={initial}
-            onChange={e=>targetNames.set(payment,e.currentTarget.value.trim())}/></label>}
+            onChange={e=>{inputs.sneakTarget=e.currentTarget.value;}}/></label>}
         {eligibleExtra(ctx) && <small>Первая цель · {marked(c,"sneak-target")}. Для повторной добавки выберите другую.</small>}
       </>};
   },
@@ -190,13 +190,13 @@ export default {
       }}];
   },
   hit:(x,damage,ctx,picked)=>{
-    const {sheet,c,payment}=ctx;
+    const {sheet,c,inputs}=ctx;
     if (has(sheet,ASSASSIN) && turnOf(c).once?.surprised) {
       damage.crit=true;
       damage.note+=" · Ликвидация, цель застигнута врасплох";
     }
     if (!picked.some(id=>id.startsWith(SNEAK+"#"))) return;
-    const name=targetNames.get(payment)?.trim() || "";
+    const name=inputs.sneakTarget?.trim() || "";
     const original=marked(x,"sneak-target");
     if (ctx.saved?.mode==="disadvantage") return "При помехе Скрытая атака недоступна";
     if (has(sheet,SCOUT) && !name) return "Укажите цель Скрытой атаки";

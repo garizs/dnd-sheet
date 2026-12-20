@@ -18,12 +18,20 @@ import { Sheet as Modal } from "../common";
 import { GameRow } from "../GameRow";
 import { SpellRead } from "../tabs/SpellCard";
 import { CompanionRow } from "./Companion";
+import "./ranger.css";
 
 const readMark=new EventTarget();
 const title="Метка охотника";
 const first="gloom-stalker-dread-ambusher";
 const tce="Предпочтительный противник";
 const active=(c:Character,key:string)=>!!c.turn?.once?.[key];
+const inHeader=(c:Character)=>rangerSub(c)==="hunter"&&!!marks(c)&&!c.profiles?.ranger?.wounded;
+
+function Header({c}:{c:Character}) {
+  if(!inHeader(c))return null;
+  return <button type="button" className="ghost ranger-target" aria-haspopup="dialog"
+    onClick={()=>readMark.dispatchEvent(new Event("target"))}>Цель · {currentTarget(c)}</button>;
+}
 
 function Before({c,sheet}:{c:Character;sheet:Sheet}) {
   const [open,set]=useState(false);
@@ -57,12 +65,17 @@ function Before({c,sheet}:{c:Character;sheet:Sheet}) {
     readMark.addEventListener("rule",show);
     return ()=>readMark.removeEventListener("rule",show);
   },[]);
+  useEffect(()=>{
+    if(!inHeader(c))return;
+    readMark.addEventListener("target",edit);
+    return ()=>readMark.removeEventListener("target",edit);
+  });
   const why=economyReason(c,"bonus");
   const canConfirm=r?.transfer!=="wait"&&r?.transfer!=="ready";
   return <>
-    <GameRow title={target?"Цель · "+target:"Выбрать цель"} art={art} detail={label+(r?.wounded?" · ранена":"")}
-      onTap={edit} onInfo={marked?()=>read(true):edit}/>
-    {series&&<div className="aa-form">
+    {!inHeader(c)&&<GameRow title={target?"Цель · "+target:"Выбрать цель"} art={art} detail={label+(r?.wounded?" · ранена":"")}
+      onTap={edit} onInfo={marked?()=>read(true):edit}/>}
+    {series&&<div className="aa-form ranger-series">
       <p>{series.kind===volley?"Залп":"Вихревая атака"} · {done}/{series.targets.length}
         {done<series.targets.length?" · "+series.targets[done]:" · завершено"}</p>
       {!done&&<button onClick={()=>update(c.id,x=>{delete rangerState(x).series;},"Отмена Мультиатаки")}>Отменить Мультиатаку</button>}
@@ -140,20 +153,20 @@ function riders(ctx:HitContext):AttackRider[] {
   }
   const foe=currentFoe(c);
   if(rangerHas(sheet,preferred)&&!sameTarget(foe,target)) {
-    let chosen=target??"";
-    let confirmed=false;
+    const {inputs}=ctx;
     const effect=c.concentration?getSpellEffect(c,c.concentration):undefined;
     const existing=c.concentration?effect?.featureName??catalogFor(c).spells[c.concentration]?.name??"Концентрация":"";
     const n=sheet.prof.value-(c.used[preferred]??0);
     const sub=own?`${target??"Выберите цель"} · +1к${foeDie(c)} · ${n}/${sheet.prof.value}`:"Отметить до минуты · дополнительный урон в свой ход";
     const addFoe=make(preferred,tce,sub,x=>{
-      if(existing&&!confirmed) return "Подтвердите замену концентрации.";
-      const issue=markFoe(x,sheet,chosen);
+      if(x.concentration && x.concentration!==inputs.replaceConcentration) return "Подтвердите замену концентрации.";
+      const issue=markFoe(x,sheet,inputs.foe??target??"");
       if(issue) return issue;
     },n<1?"Нет применений до долгого отдыха.":undefined);
     addFoe.control=<div className="aa-form">
-      <label>Цель отметки<input defaultValue={chosen} maxLength={90} onChange={e=>{chosen=e.target.value;}}/></label>
-      {existing&&<label><input type="checkbox" onChange={e=>{confirmed=e.target.checked;}}/>
+      <label>Цель отметки<input defaultValue={inputs.foe??target??""} maxLength={90} onChange={e=>{inputs.foe=e.target.value;}}/></label>
+      {existing&&<label><input type="checkbox" defaultChecked={inputs.replaceConcentration===c.concentration}
+        onChange={e=>{inputs.replaceConcentration=e.target.checked?c.concentration??undefined:undefined;}}/>
         Завершить «{existing}» · {effect?.targetName} · {effect?.remaining??0} сек.</label>}
       <p>Урон · {formatDice(a.damage)}{own&&!active(c,preferred)?" + 1к"+foeDie(c):""}</p>
     </div>;
@@ -167,29 +180,28 @@ function riders(ctx:HitContext):AttackRider[] {
     },!r?.wounded?"Укажите неполные хиты у цели атаки.":active(c,colossus)?"Уже в этот ход.":undefined));
   }
   if(weapon&&rangerHas(sheet,dreadful)) {
-    let name=target??"";
-    let manual=false;
+    const name=target??"";
     const die=rangerLevel(c)>=11?6:4;
     const fey=make(dreadful,"Ужасающие удары","Психический · +1к"+die,(x,d)=>{
-      if(!name.trim()&&!manual) return "Подтвердите первую атаку по этой цели.";
+      if(!name.trim()&&!ctx.inputs.firstFey) return "Подтвердите первую атаку по этой цели.";
       if(rangerState(x).fey?.some(s=>sameTarget(s,name))) return "Уже применено к этой цели.";
       if(name.trim()) (rangerState(x).fey??=[]).push(name.trim());
       rangerEvent(x,"Ужасающие удары · "+(name.trim()||"цель подтверждена вручную"));
       d.extra.push({label:"Ужасающие удары",expr:dice(1,die),type:"psychic"});
     },r?.fey?.some(k=>sameTarget(k,target))?"Уже применено к этой цели.":undefined);
     fey.control=target?<p>{target} · первое применение в этот ход</p>:<label><input type="checkbox"
-      onChange={e=>{manual=e.target.checked;}}/>Первое применение к этой цели в этот ход</label>;
+      defaultChecked={ctx.inputs.firstFey} onChange={e=>{ctx.inputs.firstFey=e.target.checked;}}/>Первое применение к этой цели в этот ход</label>;
     list.push(fey);
   }
   if(rangerHas(sheet,swarm)&&own){
     const dc=8+sheet.prof.value+sheet.mods.wis;
     const die=rangerLevel(c)>=11?8:6;
     for(const [idx,label] of ["Урон роя","Сдвинуть цель","Сдвинуть себя"].entries()){
-      let result="";
       const save="Цель · СИЛ против "+dc;
       const sub=["Колющий · +1к"+die,save,"До 5 фт по горизонтали"][idx];
       const option=make(swarm,label,sub,(x,d)=>{
         if(active(x,swarm))return "Рой уже действовал в этот ход.";
+        const result=ctx.inputs.swarmSave;
         if(idx===1&&!result)return "Укажите исход спасброска цели.";
         markOnce(turnMut(x),swarm);
         if(idx===0) d.extra.push({label:"Собранный рой",expr:dice(1,die),type:"piercing"});
@@ -201,7 +213,10 @@ function riders(ctx:HitContext):AttackRider[] {
         }
       },active(c,swarm)?"Рой уже действовал в этот ход.":undefined);
       option.id=swarm+":"+idx;option.choice="Собранный рой";option.fullRow=true;
-      if(idx===1) option.control=<label>{save}<select defaultValue="" onChange={e=>{result=e.target.value;}}>
+      if(idx===1) option.control=<label>{save}<select defaultValue={ctx.inputs.swarmSave??""} onChange={e=>{
+        const value=e.target.value;
+        ctx.inputs.swarmSave=value==="failed"||value==="passed"?value:"";
+      }}>
         <option value="">Исход спасброска</option><option value="failed">Провал · до 15 фт</option><option value="passed">Успех · 0 фт</option>
       </select></label>;
       list.push(option);
@@ -217,7 +232,7 @@ function riders(ctx:HitContext):AttackRider[] {
 }
 
 export default {
-  classId:"ranger",Before,
+  classId:"ranger",Before,Header,
   weapon:({a})=>({...a,extra:a.extra.filter(i=>!i.when?.startsWith("Метка охотника")&&!i.when?.startsWith("Ужасающие удары"))}),
   allow:k=>![colossus,preferred,slayer,prey,planar,first,dreadful,swarm].includes(k.key),
   riders,

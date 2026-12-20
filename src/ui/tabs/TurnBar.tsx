@@ -6,11 +6,12 @@ import { type AttackInfo, type Sheet } from "../../rules/derive";
 import { formatMod } from "../../rules/dice";
 import { economyReason, newTurn, spendEconomy, spentLabel, turnMut, turnOf } from "../../rules/turn";
 import { undoChanges } from "../../rules/undo";
-import { blockedTurn, endOwnTurnEffects, endSpellEffect, startOwnTurnEffects } from "../../rules/vitals";
+import { blockedTurn, endIncapacitatedFeatures, endOwnTurnEffects, endSpellEffect, startOwnTurnEffects } from "../../rules/vitals";
 import { useStore } from "../../state/store";
 import { Sheet as Modal } from "../common";
 import { GameRow } from "../GameRow";
 import { attackProfiles } from "../attackProfiles";
+import { extraTurn, resumeTurn } from "../../rules/profiles/fighter";
 import { needsRageEvent } from "../../rules/profiles/barbarian";
 import { warrior } from "../../rules/profiles/warrior";
 import { rollCheck } from "../roll";
@@ -41,7 +42,13 @@ function advance(x: Character) {
   } else {
     for (const p of attackProfiles(x)) p.end?.(x);
     endOwnTurnEffects(x);
-    finishTurn(turnMut(x));
+    if (extraTurn(x)) {
+      resumeTurn(x);
+      if (!x.hp.current) {
+        if (x.concentration) endSpellEffect(x, x.concentration);
+        endIncapacitatedFeatures(x);
+      }
+    } else finishTurn(turnMut(x));
   }
 }
 
@@ -87,6 +94,7 @@ export function TurnBar({ c, resume, undoFlurry }: { c: Character; resume: () =>
     else jump(key === "bonus" ? "combat-bonus" : "combat-attacks");
   }
   return <>
+    {extraTurn(c) && <div className="play-state">Дополнительный ход · Стойкость перед смертью</div>}
     <div className="play-budget" aria-label={t.outsideTurn ? "Чужой ход" : "Ваш ход"}>
       {(["action", "bonus", "reaction"] as const).map(k => {
         const extra = k === "action" ? t.extraActions : undefined;
@@ -101,7 +109,7 @@ export function TurnBar({ c, resume, undoFlurry }: { c: Character; resume: () =>
         </button>;
       })}
       <button type="button" className="play-next" onClick={() => next()}>
-        {t.outsideTurn ? "Следующий ход" : "Завершить ход"} <span aria-hidden="true">»</span>
+        {t.outsideTurn ? "Следующий ход" : extraTurn(c) ? "Продолжить прерванный ход" : "Завершить ход"} <span aria-hidden="true">»</span>
       </button>
     </div>
     {t.outsideTurn && <div className="play-outside">

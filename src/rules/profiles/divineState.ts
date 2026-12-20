@@ -11,7 +11,7 @@ export interface DivineState {
   forge?: string;
   path?: { target: string; nextTurn?: boolean };
   twilight?: number;
-  spirit?: { hp: number; max: number; expires: number; order?: string };
+  spirit?: { hp: number; max: number; expires: number; order?: string; enhanced?: boolean };
   totem?: { type: string; expires: number };
   stars?: { type: "dragon" | "archer" | "chalice"; expires: number; initial?: boolean; change?: boolean };
   healing?: "chalice" | "unicorn";
@@ -34,7 +34,7 @@ export function validDivineState(value: unknown): value is DivineState {
     && (d.path === undefined || !!d.path && text(d.path.target) && optional(d.path.nextTurn, v => typeof v === "boolean"))
     && optional(d.twilight, validNumber)
     && (d.spirit === undefined || !!d.spirit && validNumber(d.spirit.hp) && validNumber(d.spirit.max)
-      && d.spirit.hp <= d.spirit.max && validNumber(d.spirit.expires) && optional(d.spirit.order, text))
+      && d.spirit.hp <= d.spirit.max && validNumber(d.spirit.expires) && optional(d.spirit.order, text) && optional(d.spirit.enhanced, x=>typeof x==="boolean"))
     && (d.totem === undefined || !!d.totem && text(d.totem.type) && validNumber(d.totem.expires))
     && (d.stars === undefined || !!d.stars && ["dragon", "archer", "chalice"].includes(d.stars.type)
       && validNumber(d.stars.expires) && optional(d.stars.initial, x => typeof x === "boolean") && optional(d.stars.change, x => typeof x === "boolean"))
@@ -49,13 +49,17 @@ export function divineState(c: Character): DivineState {
   return (c.profiles ??= {}).divine ??= {};
 }
 export const gameTime = (c: Character) => c.vitals?.elapsed ?? 0;
-export function expireDivine(c: Character) {
+export function clearDivineChoices(c: Character) {
   const d = c.profiles?.divine;
   if (!d) return;
   delete d.balm;
   delete d.healing;
   delete d.orders;
   delete d.twilightTurn;
+}
+export function expireDivine(c: Character) {
+  const d = c.profiles?.divine;
+  if (!d) return;
   const now = gameTime(c);
   if (d.spirit && d.spirit.expires <= now) delete d.spirit;
   if (d.totem && d.totem.expires <= now) delete d.totem;

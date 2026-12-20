@@ -20,7 +20,12 @@ export const damageForms: Record<string, string> = {
   lightning: "электричеством", necrotic: "некротической энергией", piercing: "колющий",
   poison: "ядом", psychic: "психической энергией", radiant: "излучением", slashing: "рубящий", thunder: "звуком",
 };
-export const labelEffect = (e: SpellEffect) => [effectNames[e.kind], e.type && damageForms[e.type]].filter(Boolean).join(" ");
+export function labelEffect(e: SpellEffect) {
+  const form = e.type && damageForms[e.type];
+  if (e.kind === "damage" && form && ["дробящий","колющий","рубящий"].includes(form))
+    return form.charAt(0).toUpperCase() + form.slice(1) + " урон";
+  return [effectNames[e.kind], form].filter(Boolean).join(" ");
+}
 
 export interface SpellPayment extends SlotSource {
   created?: boolean;

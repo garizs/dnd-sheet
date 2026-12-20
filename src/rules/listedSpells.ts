@@ -1,7 +1,8 @@
 import { catalogFor } from "../data/personal";
 import type { Character } from "./character";
 import type { Sheet } from "./derive";
-import { subclassSpells, wizardSpellFeature } from "./featureOptions";
+import { classSpellsWithOrigin } from "./spellOrigins";
+import { wizardSpellFeature } from "./featureOptions";
 import type { SpellAccess } from "./spellcasting";
 import { classGrantedSpellIds } from "./spellselection";
 
@@ -20,14 +21,14 @@ export function listedSpells(c: Character, sheet: Sheet): ListedSpell[] {
   for (const e of c.classes) {
     const sub = e.subclassId ? catalog.subclasses[e.subclassId] : null;
     if (sub?.spellMode === "expanded") continue; // patron lists only widen the class list
-    const grants = [...subclassSpells(c, e)];
+    const grants = [...classSpellsWithOrigin(c, e)];
     if (e.classId === "wizard" && e.subclassId === "illusion" && e.level >= 2) grants.push({ spell: "minor-illusion", level: 2 });
     for (const s of grants) {
       const sp = catalog.spells[s.spell];
       const key = `${e.classId}:${sp?.id}`;
       if (sp && e.level >= s.level && !seen.has(key)) {
         seen.add(key);
-        out.push({ spell: sp, classId: e.classId, prepared: true, always: true, note: `${sub!.name}: всегда подготовлено` });
+        out.push({ spell: sp, classId: e.classId, prepared: true, always: true, note: e.classId === "sorcerer" ? sub!.name + " · сверх лимита известных" : sub!.name + " · всегда подготовлено" });
       }
     }
   }

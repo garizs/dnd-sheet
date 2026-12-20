@@ -20,7 +20,7 @@ export const tinker=(sub="battle-smith",level=7,overrides={})=>({
   created:true,id:"runa",name:"Руна",raceId:"human",classes:career("artificer",level,level<3?null:sub),
   base:{str:9,dex:13,con:13,int:17,wis:11,cha:7},
   choices:{"artificer-infuse-item":level>=2?[defense,sharp,enhance,rep,strength,shield,arcane,"infusion-returning-weapon"].slice(0,level<6?4:level<10?6:8):[]},
-  hp:{current:level>=6?42:18,temp:0,maxOverride:null},
+  hp:{current:level===7?39:level>=6?42:18,temp:0,maxOverride:null},
   inventory:[item("longsword",null,1,worn),item("shield",null,1,worn),item("scale-mail",null,1,worn),item("crossbow-light"),item("smiths-tools"),
     item("thieves-tools"),item("quarterstaff")],
   spells:["guidance","mending","cure-wounds","alarm","feather-fall","detect-magic","identify","web","invisibility"].slice(0,level>=5?9:7).map(id=>({id,classId:"artificer",prepared:true})),
@@ -53,7 +53,9 @@ export const heroRun=(b,title,ids,hero,fn)=>collect(b,title,ids,hero,async h=>{
     return result;
   };
   const fight=()=>tab("Бой");
-  const wait=async()=>{await page.waitForTimeout(160);};
+  // Consecutive level-up sheets put their footer buttons at the same
+  // coordinates. Give each new step a deliberate tap, outside double-tap time.
+  const wait=async()=>{await page.waitForTimeout(330);};
   const rest=async(long=false)=>{
     await fight();await tap("Отдых");if(long) await tap(exact("Продолжительный",active()),"Продолжительный отдых");
   };

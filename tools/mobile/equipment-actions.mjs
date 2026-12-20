@@ -103,10 +103,18 @@ try {
   await run("Две стрелы, промах, отмена, попадание и пустой запас",["gear-13"],{
     ...ranger,inventory:[bow,item("arrow",null,2)],
   },async h=>{
-    await h.tab("Бой"); assert.equal(await shoot(h,"miss",false),1);
+    await h.tab("Бой");await h.snap("two");assert.equal(await shoot(h,"miss",false),1);
     await h.hold(h.l('[data-attack="bow"] .game-row-main'));
     await h.tap("Вернуться в бой");
     assert.equal((await h.state()).inventory[1].qty,1);
+    const physical=async value=>{
+      await h.tap(h.l(".mode-btn"),"Режим броска");await h.page.getByLabel("Физические кости").setChecked(value);await h.tap("Готово");
+    };
+    await physical(true);await h.tap(h.l('[data-attack="bow"] .game-row-main'),"Подготовить выстрел");
+    await h.snap("pending");await h.tap("Отмена");await h.snap("cancelled");
+    const cancel=await h.state();
+    assert.equal(cancel.inventory[1].qty,1);assert.equal(cancel.turn.attacks,1);assert.equal(cancel.log.length,1);
+    await physical(false);
     assert.equal(await shoot(h,"hit",true),0);
     await next(h);
     await h.tap(h.l('[data-attack="bow"] .game-row-main'));

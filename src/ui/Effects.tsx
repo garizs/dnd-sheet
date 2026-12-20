@@ -140,7 +140,11 @@ export function ConditionsSummary({ c, sheet }: Props) {
   </>;
 }
 
-const temporaryArt = (id: string) => "feature:" + (id.startsWith("spores-fungal-infestation#") ? id.split("#")[0] : id);
+function temporaryArt(id: string) {
+  const [base] = id.split("#");
+  const perTarget = base === "spores-fungal-infestation" || base === "path-of-wild-magic-bolstering-magic";
+  return "feature:" + (perTarget ? base : id);
+}
 function modifier(e: SpellEffect) {
   if (e.detail) return e.detail;
   if (e.id === "call-lightning") return e.storm ? "Гроза" : "";

@@ -1,6 +1,17 @@
 import { expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 
+async function mixedBook({ page, capture }, limits, frame = "mixed-book") {
+  await expect(page.getByRole("heading", { name: "Заклинания", exact: true })).toBeVisible();
+  for (const [name, expected] of limits) {
+    const line = page.locator("b").filter({ hasText: new RegExp("^" + name + "$") });
+    await expect(line.locator("..")).toContainText(expected);
+  }
+  const firstLevel = page.locator('[data-spell-level="1"] > button');
+  await expect(firstLevel).toContainText("в списке");
+  await capture(frame);
+}
+
 async function spellLists({ tap, tab, button, dialog, capture, close }, classes) {
   await tab("Магия");
   for (const [title, max] of classes) {
@@ -96,6 +107,7 @@ export const magic = {
     await capture("target-save");
     await close();
     await tab("Магия");
+    await mixedBook(ui, [["Волшебник", "Подготовлено 6/6"], ["Жрец", "Подготовлено 4/4"]]);
     await tap("Подготовка");
     await expect(button("Волшебник 6/6", dialog)).toBeVisible();
     await tap("Жрец 4/4", dialog);
@@ -132,6 +144,7 @@ export const magic = {
     await capture("two-rights");
     await close();
     await tab("Магия");
+    await mixedBook(ui, [["Волшебник", "Подготовлено 4/4"], ["Бард", "Известно 6/6"]]);
     await tap("Подготовка");
     const box = dialog.getByRole("checkbox", { name: "Подготовка · Усыпление" });
     await expect(box).toBeChecked();
@@ -140,6 +153,7 @@ export const magic = {
     await capture("remove-wizard");
     await tap("Завершить отдых и подготовить");
     await tap("Готово", dialog);
+    await mixedBook(ui, [["Волшебник", "Подготовлено 3/4"], ["Бард", "Известно 6/6"]], "book-after-rest");
     const original = await saved();
     const available = async label => {
       await tab("Бой");

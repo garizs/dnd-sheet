@@ -35,8 +35,9 @@ export function warriorRest(c: Character, long: boolean) {
   if (c.toggles.rage) endRage(c, "rest");
   const state = c.profiles?.warrior;
   if (!state) return;
-  const { spiked, bonds, runes, maneuverAbility, divine, terrain, terrainLevel } = state;
-  c.profiles!.warrior = { spiked, bonds, runes, maneuverAbility, divine, terrain, terrainLevel };
+  const { spiked, bonds, runes, maneuverAbility, divine, terrain, terrainLevel, restoredOthers } = state;
+  c.profiles!.warrior = { spiked, bonds, runes, maneuverAbility, divine, terrain, terrainLevel, restoredOthers };
+  if (!long && state.restoredSelf) c.profiles!.warrior.restoredSelf = true;
   if (long) delete c.profiles!.warrior.ended;
 }
 

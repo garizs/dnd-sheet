@@ -1,4 +1,4 @@
-import { SorceryBar } from "../profiles/sorcerer.profile";
+import { SorceryBar, sorceryFirst } from "../profiles/sorcerer.profile";
 import { specialSource } from "../../rules/profiles/arcaneSpells";
 import { useMemo, useState } from "react";
 import { IconChevronRight, IconSearch } from "@tabler/icons-react";
@@ -40,7 +40,7 @@ export function spellOffer(c: Character, sheet: Sheet, access: ListedSpell) {
       : resourceId ? (!power || (!power.unlimited && power.max <= power.used) ? "Использования закончились до отдыха." : null)
       : spell.level && !source && !usePoints ? "Нет подходящей ячейки." : null);
   const higher = sources.filter(s => s.left > 0 && s.level > spell.level);
-  return { access, economy, price, reason, higher };
+  return { access, economy, price, reason, higher, slot: access.fixedSlot ?? source?.level ?? sources[0]?.level ?? spell.level };
 }
 
 
@@ -68,12 +68,15 @@ export function BattleSpells({ c, sheet, spells, group, openSpell, onClose }: He
     normalize(o.access.spell.name + " " + o.access.spell.en).includes(normalize(query)));
   const external = openSpell && index.find(o => o.access.spell.id === openSpell.replace(/^repeat:/, ""))?.access;
   const active = external || draft?.access;
+  // The ranger's first group follows the level filters directly. Keep the level in the row and for screen readers.
+  const compactFirst = !reaction && levels[0] === 1 && !levels.includes(0) &&
+    sheet.casting.length === 1 && sheet.casting[0].classId === "ranger" && !tools;
   const row = (item: typeof index[number]) => {
     const { access, economy, reason, higher } = item;
     const sp = access.spell;
-    return <SpellRow c={c} sheet={sheet} key={sp.id} l={access} combat muted={!!reason}
+    return <SpellRow c={c} sheet={sheet} key={sp.id} l={{ ...access, fixedSlot: item.slot }} combat muted={!!reason}
       onTap={() => open({ access })} onInfo={() => read({ id: sp.id, classId: access.classId })}
-      price={<>{reaction && numeral(sp.level)} <EcoBadge economy={economy} small /></>}
+      price={<>{(reaction || compactFirst && sp.level === 1) && numeral(item.slot)}{reaction && higher.some(s => s.level > item.slot) && "+"} <EcoBadge economy={economy} small /></>}
       control={<button type="button" className="ghost" aria-label={"Открыть · " + sp.name}
         onClick={() => open({ access })}><IconChevronRight size={17} aria-hidden /></button>}
       label={[sp.name, item.price, reason].filter(Boolean).join(" · ")}
@@ -84,7 +87,7 @@ export function BattleSpells({ c, sheet, spells, group, openSpell, onClose }: He
   return <section className={styles.battle} id={reaction ? undefined : "battle-spells"}>
     {!bridge?.Spell && <PendingAction c={c} sheet={sheet} read={read} reactions={group ? reaction : undefined} />}
     {!index.length ? null : reaction ? <div className="game-group">{visible.map(row)}</div> : <>
-      <SorceryBar c={c} sheet={sheet} />
+      {(!group || !sorceryFirst(c)) && <SorceryBar c={c} sheet={sheet} />}
       <div className={styles.caption}><h2 className="game-heading">Заклинания</h2><SlotBank c={c} sheet={sheet} compact /></div>
       <div className={styles.filters}>
         <button aria-pressed={!level} onClick={() => filterLevel("")}>Все</button>
@@ -104,7 +107,7 @@ export function BattleSpells({ c, sheet, spells, group, openSpell, onClose }: He
           const rows = visible.filter(o => o.access.spell.level === l);
           if (!rows.length) return null;
           return <section key={l} data-spell-level={l}>
-            <h3>{levelLabel(l)}</h3>
+            <h3 className={compactFirst && l === 1 || level === String(l) ? "sr-only" : undefined}>{levelLabel(l)}</h3>
             <div className="game-group">{rows.map(row)}</div>
             {tools && <div className={styles.choices}>{rows.flatMap(o => o.higher.map(s => <button
               key={spellListKey(o.access) + s.id} disabled={!!o.reason}

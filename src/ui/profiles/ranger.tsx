@@ -13,6 +13,8 @@ export function TrackingCheck({c,sheet,onClose}:{c:Character;sheet:Sheet;onClose
   const survival=sheet.skills.survival;
   const canDouble=survival.prof==="prof"&&!rangerHas(sheet,"deft-explorer");
   const favored=!rangerHas(sheet,"favored-foe");
+  const known=(kind:string)=>Object.entries(c.choices).filter(([id])=>id.startsWith(kind)).flatMap(([,items])=>items).join(", ");
+  const lands=known("natural-explorer-"),enemies=known("favored-enemy-");
   const mark=marks(c);
   const advantage=enemy&&favored?"След избранного врага":marked&&mark?"Метка охотника":undefined;
   const bonus=calc([...survival.calc.parts,...(terrain&&canDouble?[{
@@ -27,9 +29,9 @@ export function TrackingCheck({c,sheet,onClose}:{c:Character;sheet:Sheet;onClose
   return <Modal open onClose={onClose} title="Выживание" subtitle="Проверка Мудрости"
     footer={<button className="primary" onClick={roll}>Бросить к20 {formatMod(bonus.value)}</button>}>
     {favored&&<label className="gear-check"><input type="checkbox" checked={enemy} onChange={e=>setEnemy(e.target.checked)}/>
-      Выслеживаю избранного врага</label>}
+      Выслеживаю избранного врага{enemies?" · "+enemies:""}</label>}
     {canDouble&&<label className="gear-check"><input type="checkbox" checked={terrain} onChange={e=>setTerrain(e.target.checked)}/>
-      В избранной местности</label>}
+      В избранной местности{lands?" · "+lands:""}</label>}
     {mark&&<label className="gear-check"><input type="checkbox" checked={marked} onChange={e=>setMarked(e.target.checked)}/>
       Ищу отмеченную цель · {mark}</label>}
     {advantage&&<p className="gear-positive">Преимущество · {advantage}</p>}

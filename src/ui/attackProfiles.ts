@@ -4,7 +4,7 @@ import type { AttemptType, Payment } from "../rules/attempt";
 import type { RollMode } from "../rules/dice";
 import type { Character } from "../rules/character";
 import type { AttackInfo, Sheet } from "../rules/derive";
-import type { PaidDamage, PendingAttack } from "../rules/pendingAttack";
+import type { AttackInputs, PaidDamage, PendingAttack } from "../rules/pendingAttack";
 import type { RollResult } from "../state/store";
 
 export interface WeaponContext {
@@ -14,6 +14,8 @@ export interface WeaponContext {
 }
 export interface HitContext extends WeaponContext {
   payment: Payment;
+  /** Detached, editable form state shared by a roll's controls and their callbacks. */
+  inputs: AttackInputs;
   saved?: PendingAttack;
   showInfo?: (card: ActCard) => void;
 }
@@ -34,6 +36,7 @@ export interface AttackProfile {
   applies?: (c: Character) => boolean;
   /** Auras and other persistent, class-specific state just below Effects. */
   Status?: ComponentType<{ c: Character; sheet: Sheet; shoot: Shoot }>;
+  Header?: ComponentType<{ c: Character; sheet: Sheet }>;
   /** Compact pre-attack controls, next to the action counter. */
   Before?: ComponentType<{ c: Character; sheet: Sheet; shoot: Shoot }>;
   /** Additional selections below the weapon rows. For type "bonus" provide a bonusLabel. */

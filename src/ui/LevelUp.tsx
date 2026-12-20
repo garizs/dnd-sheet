@@ -117,12 +117,16 @@ function LevelDraft({ c: current, before: active, onClose, onEdit, onFeatures }:
   const prior = subclassSpellAccess(c, cls.id);
   const newGranted = [...access.always, ...access.expanded].filter((id) => !prior.always.has(id) && !prior.expanded.has(id));
   const newSpells = draft.spells.filter((s) => s.classId === cls.id && !c.spells.some((p) => p.classId === cls.id && p.id === s.id && p.prepared === s.prepared));
+  const oldSpells = c.spells.filter(s => s.classId === cls.id && !draft.spells.some(k => k.classId === cls.id && k.id === s.id));
+  const spellsChanged = newSpells.length > 0 || oldSpells.length > 0;
   const steps: Stage[] = ["level"];
   if (hasAsi(cls.id, e.level)) steps.push("asi");
   if (features.length || skillCount || revelation) steps.push("features");
   const priorCaster = before.casting.find(k => k.classId === cls.id);
-  const learn = !!caster?.list && (!!status?.book || !!status?.known || !!status?.issues.length ||
-    (priorCaster?.cantrips ?? 0) < caster.cantrips);
+  // Fixing a missing cantrip removes the last issue. Keep the step in the
+  // route through review so the player can also go back and revise the fix.
+  const learn = !!caster?.list && (stage === "spells" || spellsChanged || !!status?.book ||
+    !!status?.known || !!status?.issues.length || (priorCaster?.cantrips ?? 0) < caster.cantrips);
   if (learn) steps.push("spells");
   if (bookPicks.length) steps.push("book");
   steps.push("review");
@@ -139,7 +143,6 @@ function LevelDraft({ c: current, before: active, onClose, onEdit, onFeatures }:
   const scoreChanges = ABILITIES.map((a) => before.scores[a].value !== sheet.scores[a].value &&
     <div key={a}><span>{abilityNames[a]}</span><b>{before.scores[a].value} ({formatMod(before.mods[a])}) → {sheet.scores[a].value} ({formatMod(sheet.mods[a])})</b></div>);
 
-  const oldSpells = c.spells.filter(s => s.classId === cls.id && !draft.spells.some(k => k.classId === cls.id && k.id === s.id));
   const go = (target: Stage) => {
     setStage(target);
   };
@@ -150,7 +153,7 @@ function LevelDraft({ c: current, before: active, onClose, onEdit, onFeatures }:
       setDraft(next);
       setWarning("");
     };
-    if (roll || newSpells.length || pick || (chooseSub && sub) || JSON.stringify(draft.choices) !== JSON.stringify(c.choices))
+    if (roll || spellsChanged || pick || (chooseSub && sub) || JSON.stringify(draft.choices) !== JSON.stringify(c.choices))
       setConfirmChange({ text: "Смена класса сбросит выборы и бросок хитов этого повышения.", accept });
     else accept();
   };
@@ -160,7 +163,7 @@ function LevelDraft({ c: current, before: active, onClose, onEdit, onFeatures }:
       if (sub?.casting) x.spells = [...x.spells.filter(s => s.classId !== cls.id), ...c.spells.filter(s => s.classId === cls.id)];
       x.classes[index].subclassId = id || null;
     });
-    if (sub && (newSpells.length || JSON.stringify(draft.choices) !== JSON.stringify(c.choices))) {
+    if (sub && (spellsChanged || JSON.stringify(draft.choices) !== JSON.stringify(c.choices))) {
       const removed = newSpells.map(s => choiceName(s.id)).join(", ");
       setConfirmChange({ text: "При смене специализации будут потеряны её выборы" + (removed ? " · " + removed : "."), accept });
     } else accept();
@@ -337,7 +340,8 @@ function LevelDraft({ c: current, before: active, onClose, onEdit, onFeatures }:
               onInfo={() => setSpellId(s.id)} onTap={() => setSpellId(s.id)}
               control={<button className="small" onClick={() => go("spells")}>Изменить</button>} />)}
           </div>}
-          {newGranted.length > 0 && <div><h3>{access.expanded.size ? "Добавлено в список класса" : "Всегда подготовлены"}</h3>
+          {newGranted.length > 0 && <div><h3>{access.expanded.size ? "Добавлено в список класса" :
+            caster?.known != null ? "Сверх лимита известных" : "Всегда подготовлены"}</h3>
             {newGranted.map(id => <GameRow key={id} title={choiceName(id)} art={"spell:" + id}
               detail={access.name} onTap={() => setSpellId(id)} />)}
           </div>}

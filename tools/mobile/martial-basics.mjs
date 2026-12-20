@@ -69,7 +69,7 @@ await suite({
     await page.reload();
     assert.equal((await hero()).used[healing]||0,0);
   },
-  "monk-09":async ({page,seed,nav,dialog,tap,ability,shot,note,hero})=>{
+  "monk-09":async ({page,seed,nav,dialog,tap,ability,shot,note,hero,face,close})=>{
     await seed({...leo,classes:[leo.classes[0],{classId:"fighter",level:5,subclassId:"champion",hpRolls:[]}]});
     await nav("Бой");
     const text=await page.locator("#combat-attacks").innerText();
@@ -82,5 +82,26 @@ await suite({
     assert.match(await dialog.innerText(),/15/);
     await shot("ki");
     note("Две атаки, к6, +7 к попаданию, Сл ци 15",{attacks:text,ki:await dialog.innerText()});
+    await close();await nav("Бой");
+    const weapon=page.locator('[data-attack="psy"] .game-row-main');
+    const original=(await hero()).used.ki;
+    const history=()=>page.evaluate(()=>JSON.parse(localStorage.getItem("dnd-sheet-v1")).state.history);
+    for (const n of [1,2]) {
+      await face(8+n,20);await weapon.tap();
+      assert.equal(await dialog.locator(".result-sum .total").innerText(),String(15+n));
+      await shot("attempt-"+n);
+      await tap("Промах",dialog);
+      assert.equal((await hero()).turn.attacks,n);
+      assert.equal((await history()).length,n);
+    }
+    assert.match(await page.locator("#combat-attacks").innerText(),/0 из 2/);
+    await weapon.tap();
+    await shot("third-blocked");
+    assert.equal(await dialog.locator(".result-sum .total").count(),0);
+    assert.equal((await hero()).turn.attacks,2);
+    assert.equal((await hero()).used.ki,original);
+    assert.equal((await history()).length,2);
+    note("Две реальные попытки 9 + 7 = 16 и 10 + 7 = 17. Третье нажатие не дало к20, расходы ци не изменились.",
+      {turn:(await hero()).turn,history:await history(),used:(await hero()).used});
   },
 });

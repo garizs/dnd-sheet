@@ -6,6 +6,7 @@ import { STEEL } from "../../rules/companion";
 import { add, dice, flat, formatMod } from "../../rules/dice";
 import { artEvent, artLevel, artisan, carriedBySelf, infused, sharpener, model, perfected, field, pull } from "../../rules/profiles/artificer";
 import { Guardian } from "./artificerArmor";
+import { EquipmentMeasure } from "./EquipmentMeasure";
 import { chargeReason, prepareElixir, elixirNames, spendCharge, tinker, tinkeringModes } from "../../rules/profiles/artificerUse";
 import { instanceName } from "./equipmentRest";
 import { alchemy, openVial, smithTools } from "../../rules/profiles/equipmentRest";
@@ -195,8 +196,11 @@ function Cannon({c,sheet,onClose}:Pick<ProfileActionProps,"c"|"sheet"|"onClose">
         </select></label>}
         <strong>{modes[gun.mode]} · КД 18 · {gun.hp}/{5*level} хитов</strong>
         <p>Осталось {Math.ceil((gun.expires-(c.vitals?.elapsed??0))/60)} мин</p>
-        <p>{gun.mode==="fire"?`Конус 15 фт · ЛОВ против ${dc} · огонь ${n}к8, при успехе половина`:
-          gun.mode==="force"?`Атака до 120 фт · силовое поле ${n}к8`:"Временные хиты в пределах 10 фт · 1к8 "+formatMod(sheet.mods.int)}</p>
+        {gun.mode==="fire"?<EquipmentMeasure type="cone" title="Конус 15 фт">
+          <span>От пушки · ЛОВ против {dc}</span><span>Огонь {n}к8, при успехе половина</span>
+        </EquipmentMeasure>:gun.mode==="protect"?<EquipmentMeasure type="sphere" title="Радиус 10 фт">
+          <span>От пушки · 1к8 {formatMod(sheet.mods.int)} временных хитов</span>
+        </EquipmentMeasure>:<p>Атака до 120 фт · силовое поле {n}к8</p>}
         <label>До пушки, фт<input type="number" inputMode="numeric" value={distance}
           onChange={e=>range({...distances,[key(gun)]:e.target.value})}
           onBlur={()=>{if(distance!==""&&Number.isInteger(+distance)&&+distance>=0&&+distance<=10000&&gun.distance!==+distance)
@@ -331,12 +335,15 @@ function Action(props:ProfileActionProps) {
 export default {
   classId:"artificer",Action,AfterRoll,
   handles:k=>[cannon,explosive,elixir,reagents,infuse,store,flashKey,crafts,"artificer-soul-of-artifice"].includes(k.key)||!!remedies[k.id]||k.key.startsWith("infusion-")
-    ||k.key===STEEL&&!k.id.endsWith("#2")&&!k.id.endsWith("#3")||k.id===model+"#2"||k.id===perfected+"#0",
-  row:(row,c)=>{
+    ||k.key===STEEL&&!k.id.endsWith("#2")||k.id===model+"#2"||k.id===perfected+"#0",
+  row:(row,c,sheet)=>{
     const k=row.cards[0];
     if(k.key===STEEL||k.key===model||k.key===perfected||k.key.startsWith("infusion-")||k.key===cannon||k.key===explosive||k.id===reagents+"#0"
       ||k.key===elixir&&k.id!==elixir+"#1") return {hideInCombat:true};
-    if(k.key===flashKey) return {detail:"Реакция · до определения исхода"};
+    if(k.key===flashKey) {
+      const max=Math.max(1,sheet.mods.int);
+      return {detail:formatMod(sheet.mods.int)+" до исхода · "+(max-(c.used[flash]??0))+"/"+max};
+    }
     return undefined;
   },
   reason:(k,c,sheet)=>k.key===flashKey?whyFlash(c,sheet):remedies[k.id]?

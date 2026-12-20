@@ -4,6 +4,7 @@ import type { Character } from "../../rules/character";
 import { calc, type Sheet } from "../../rules/derive";
 import { formatMod } from "../../rules/dice";
 import { artLevel } from "../../rules/profiles/artificer";
+import { runeActive } from "../../rules/profiles/fighter";
 import type { Ability } from "../../rules/types";
 import { Art } from "../Art";
 import { Breakdown, Sheet as Modal } from "../common";
@@ -13,14 +14,16 @@ export function ToolChecks({c,sheet}:{c:Character;sheet:Sheet}) {
   const [open,setOpen]=useState(false);
   const [tool,setTool]=useState("thieves-tools");
   const [ability,setAbility]=useState<Ability>("dex");
-  if(!artLevel(c)) return null;
+  const knight=c.classes.some(cl=>cl.subclassId==="rune-knight");
+  const fire=knight&&runeActive(c,"rune-fire");
+  if(!artLevel(c)&&!knight) return null;
   const cat=catalogFor(c);
   const tools=cat.equipmentList.filter(i=>i.cat==="tools"||i.id==="thieves-tools");
   const prof=sheet.profs.has(tool)||sheet.profs.has(tool+"s")||c.extraProfs.includes(tool);
-  const doubled=prof&&(artLevel(c)>=6||sheet.expertise.includes(tool));
+  const doubled=prof&&(fire||artLevel(c)>=6||sheet.expertise.includes(tool));
   const base=sheet.checkBonus[ability];
   const scores=calc([...base.parts,...(prof?[{
-    label:doubled?"Компетентность в инструментах":"Бонус мастерства",value:sheet.prof.value*(doubled?2:1),
+    label:fire?"Огненная руна":doubled?"Компетентность в инструментах":"Бонус мастерства",value:sheet.prof.value*(doubled?2:1),
   }]:[])]);
   function roll() {
     setOpen(false);

@@ -45,6 +45,7 @@ export const unsuitable = {
 // Additional BG3 analogues. The original choice remains in the audit trail.
 const feather = ["Planetar_Feather_Icon.png", "Само перо с золотистым опахалом. Исходный жетон в строке выглядит как монета."];
 export const replacements = {
+  whip: ["Broken_Cane_Faded.png", "Аналог из BG3. Толстая обмотанная рукоять и длинный конец образуют хорошо различимую дугу. У исходного Thorn Whip виден лишь колючий круг. В листе это обычный кнут."],
   "goggles-of-night": ["Sticker_Cosmetic_Glasses_A.webp", "Два тёмных круглых окуляра в общей оправе. Исходная одиночная линза выглядит как тёмный кубок."],
   "playing-card-set": ["Book_Note_U_Item_Icon.png", "Одна карта с орнаментом по краям и повторяющимися знаками. Комплект указан в названии."],
   "hunting-trap": ["Dungeon_Delver_Resist_Traps_Icon.webp", "Две зубчатые дуги раскрытого капкана. Исходный рисунок изображает растяжку."],

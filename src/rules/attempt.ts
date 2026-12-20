@@ -6,11 +6,11 @@ import { add, dice, flat, formatMod } from "./dice";
 import { offHandReason } from "./itemGear";
 import type { AttackInfo, Sheet } from "./derive";
 import {
-  ATTACK_ACTION, attackStep, economyBlocked, markOnce, spendEconomy, type Turn,
+  ATTACK_ACTION, attackStep, economyBlocked, endCreatureTurn, markOnce, spendEconomy, type Turn,
 } from "./turn";
 
-export type AttemptType = "attack" | "contest" | "opportunity" | "ready" | "offhand" | "bonus" | "riposte" | "vigilance" | "grasp";
-export type Payment = { from: "action" | "pool" | "reaction" | "offhand" | "bonus" | "claws" | "vigilance"; n: number; of: number; label: string };
+export type AttemptType = "attack" | "contest" | "opportunity" | "ready" | "offhand" | "bonus" | "riposte" | "vigilance" | "grasp" | "exchange" | "rapid";
+export type Payment = { from: "action" | "pool" | "reaction" | "offhand" | "bonus" | "claws" | "vigilance" | "rapid"; n: number; of: number; label: string };
 export type Attempt = { error: string } | { next: Turn; payment: Payment };
 export const sunBolt = "sun-soul-radiant-sun-bolt";
 export const sunSeries = "Луч сияющего солнца: ещё два";
@@ -82,11 +82,7 @@ export function finishTurn(t: Turn) {
   delete t.attacks;
   delete t.pool;
   delete t.extraActions;
-  // Some windows last until the next *own* turn. Reset per-turn allowances.
-  const kept = Object.entries(t.once ?? {}).filter(([k]) => k === "agile-parry" || k === "blessed-strikes");
-  if (kept.length) t.once = Object.fromEntries(kept);
-  else delete t.once;
-  delete t.spells;
+  endCreatureTurn(t);
   // Leave all three expenditures for review. A reaction is refreshed only by newTurn.
 }
 
@@ -137,6 +133,17 @@ export function quoteAttempt(t: Turn, sheet: Sheet, a: AttackInfo, type: Attempt
     return { next, payment: { from: "reaction", n: 1, of: 1, label } };
   }
   if (t.outsideTurn) return { error: "Доступно в свой ход" };
+  if (type === "exchange" || type === "rapid") {
+    if (!sheet.features.some(f => f.feature.id === "samurai-rapid-strike") || a.uid === "unarmed")
+      return { error: "Стремительный удар доступен с оружием" };
+    if (type === "rapid") {
+      if (!attacking(t) || !t.once?.["attack:rapid"] || t.once["rapid-paid"])
+        return { error: "Стремительный удар уже недоступен" };
+      markOnce(next, "rapid-paid");
+      return { next, payment: { from: "rapid", n: 1, of: 1, label: "Стремительный удар" } };
+    }
+    if (t.once?.["samurai-rapid-strike"]) return { error: "Стремительный удар уже применён в этом ходу" };
+  }
   if (type === "attack" && a.uid === "rage:claws" && t.once?.["attack:claws"] && !t.once["extra-claws"]) {
     markOnce(next, "extra-claws");
     return { next, payment: { from: "claws", n: 1, of: 1, label: "Дополнительная атака когтями" } };
@@ -157,7 +164,7 @@ export function quoteAttempt(t: Turn, sheet: Sheet, a: AttackInfo, type: Attempt
   }
   const contest = type === "contest";
   const ownPool = t.pool?.label === sunSeries;
-  const bypassPool = contest || ownPool !== (a.uid === sunBolt);
+  const bypassPool = contest || type === "exchange" || ownPool !== (a.uid === sunBolt);
   if (bypassPool) delete next.pool;
   const step = attackStep(next, sheet.attacksPerAction, !contest && a.uid === "unarmed" ? "unarmed" : "weapon");
   if (bypassPool && t.pool) next.pool = { ...t.pool };
@@ -174,6 +181,10 @@ export function quoteAttempt(t: Turn, sheet: Sheet, a: AttackInfo, type: Attempt
     for (const key of Object.keys(next.once)) if (key.startsWith("attack:")) delete next.once[key];
   }
   markAttempt(next, sheet, contest ? undefined : a);
+  if (type === "exchange") {
+    markOnce(next, "samurai-rapid-strike");
+    markOnce(next, "attack:rapid");
+  }
   if (!contest && a.uid === "rage:claws") markOnce(next, "attack:claws");
   const origin = next.action?.includes(", ") ? "Всплеск · " : "";
   const label = origin + (step.of > 1 ? `Атака ${step.n} из ${step.of}` : "Действие Атака");

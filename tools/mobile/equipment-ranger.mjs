@@ -8,7 +8,7 @@ const pre="monster-slayer-slayers-prey",planar="horizon-walker-planar-warrior";
 const row=(h,title)=>h.l("dialog .roll-rider .game-row-main").filter({hasText:title}).first();
 const rider=(h,title)=>h.tap(row(h,title),title);
 const pick=async(h,name)=>{
-  await h.tap(h.l("button.game-row-main").filter({hasText:/Цель ·|Выбрать цель/}).first(),"Цель атаки");
+  await h.tap(h.l("button.game-row-main,button.ranger-target").filter({hasText:/Цель ·|Выбрать цель/}).first(),"Цель атаки");
   await h.active().getByLabel("Имя цели").fill(name);await h.tap(h.btn("Выбрать цель",h.active()),"Выбрать "+name);
 };
 const appoint=async(h,id,feet)=>{
@@ -75,6 +75,13 @@ try{
       assert.equal(count(await h.damage("new-dmg"+n),4),1);
     }
     await h.verify("fey",s=>assert.deepEqual(s.profiles.ranger.fey,["Орк","Огр"]));
+    const arcane=ranger("fey-wanderer");
+    arcane.classes.push({classId:"wizard",level:1,subclassId:null,hpRolls:[]});
+    arcane.spells.push({id:"fire-bolt",classId:"wizard",prepared:true});
+    await h.enter(arcane);await h.fight();await h.tap(h.exact("Огненный снаряд"),"Дальняя атака заклинанием");
+    await h.faces([20,11]);await h.tap("Наложить и бросить к20");await h.roll("spell");
+    assert.doesNotMatch(await h.dialog(),/Ужасающие удары/);await h.tap(h.l("dialog .hit").last(),"Урон заклинания");
+    await h.roll("spell-damage");assert.equal(count((await h.state()).log[0],4),0);
   });
   await run(10,"Рой, СИЛ 14 и оба исхода",ranger("swarmkeeper"),async h=>{
     await h.growth();await h.fight();
@@ -114,6 +121,10 @@ try{
     }
     await h.next();assert.match(await h.body(),/30 фт/);assert.match(await h.body(),/2 из 2/);
     await h.verify("ambush",s=>assert.ok(!s.profiles.ranger.first));
+    await h.enter(ranger("gloom-stalker"));await h.fight();await h.faces([20,8]);
+    await h.tap(h.match(/Инициатива/),"Инициатива");await h.roll("new-fight");await h.tap("Готово");
+    for(let i=0;i<3;i++){await h.shot("longbow",7,"miss-attempt-"+i);await h.tap(defeated);}
+    await h.next();await h.shot("longbow",10,"after-miss");assert.equal(count(await h.damage("no-transfer"),8),1);
     await h.enter(ranger("gloom-stalker",11));await h.fight();await h.shot("longbow",9,"miss");await h.tap(defeated);
     await h.snap("offer");await h.tap(h.match(/Охотничья ярость/),"Охотничья ярость");
     for(let n=0;n<2;n++){await h.shot("longbow",9,"flurry-"+n);await h.tap(defeated);}

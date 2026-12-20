@@ -20,7 +20,11 @@ const spell=async(h,name)=>{
 };
 const speak="Разговор с животными",awe="ranger-primal-awareness";
 try{
-  await run("ranger-01","Цена и цель Метки охотника",ranger(),async h=>{
+  const iva=ranger();
+  iva.hp.current=38;iva.inventory=iva.inventory.filter(i=>i.uid!=="dagger");
+  iva.inventory.find(i=>i.uid==="arrow").qty=20;iva.spells[3].id="pass-without-trace";
+  iva.choices["favored-enemy-1-type"]=["Драконы"];iva.choices["natural-explorer-1-terrain-type"]=["Лес"];
+  await run("ranger-01","Цена и цель Метки охотника",iva,async h=>{
     await h.fight();
     const draft=async()=>{
       await cast(h,"Метка охотника");
@@ -31,6 +35,11 @@ try{
     await castButton.dblclick({delay:35});await wait(h);
     await h.snap("marked");await h.verify("mark",s=>{assert.equal(s.slotsUsed[0],1);assert.ok(s.turn.bonus);
       assert.ok(!s.turn.attacks);assert.equal(s.concentration,eye);assert.equal(s.vitals.effects.find(e=>e.id===eye).targetName,"Огр");});
+    assert.match(await h.body(),/Стрела × 20/);assert.match(await h.body(),/Бесследное передвижение/);
+    const heal=await h.l("#battle-spells .game-row").filter({hasText:"Лечение ран"}).first().boundingBox();
+    assert.ok(heal&&heal.y+heal.height<=(await h.l(".bottomnav").boundingBox()).y);
+    await h.page.setViewportSize({width:320,height:692});await h.snap("target-narrow");
+    assert.ok((await h.l(".ranger-target").boundingBox()).height>=44);
   });
   await run("ranger-03","Перенос отметки без повторной оплаты",ranger("hunter",5,[],{...mark(),slotsUsed:slots(4)}),async h=>{
     await h.fight();const open=async()=>h.tap(h.match(/Цель · Огр/),"Открыть метку");
@@ -49,7 +58,10 @@ try{
       await h.startLevel();await h.tap("Далее");await wait(h);
       if((await h.dialog()).includes("Умения и навыки"))await h.tap("Далее");
       assert.match(await h.dialog(),/Известно 3\/4/);assert.ok(!await h.btn("III").count());
-      await h.chooseSpell("Бесследное передвижение");await h.snap("known");await h.tap("К итогам");
+      await h.chooseSpell("Бесследное передвижение");await h.snap("known");
+      await h.tap(h.exact("Град шипов",h.active()),"Попытаться выбрать второе");
+      assert.match(await h.dialog(),/Достигнут лимит известных/);assert.ok(await h.btn("Выбрать").isDisabled());
+      await h.snap("limit");await h.close();await h.tap("К итогам");
     };
     await plan();await h.close();await wait(h);assert.equal((await h.state()).classes[0].level,4);
     await plan();await h.snap("fifth");await h.tap("Повысить уровень");
@@ -76,10 +88,14 @@ try{
     await h.tap(h.exact("Следопыт · МДР",h.active()),"Источник следопыта");
     await h.snap("slot");await spell(h,speak);await h.verify("two",s=>assert.equal(s.slotsUsed[0],1));
   });
-  await run("ranger-15","Проверка Выживания в лесу и за его пределами",ranger(),async h=>{
+  await run("ranger-15","Проверка Выживания в лесу и за его пределами",iva,async h=>{
     for(const [key,terrain,favored] of [["forest",true,true],["mountain",false,true],["replaced",true,false]]){
-      if(!favored)await h.enter(ranger("hunter",5,[preferred]));
+      if(!favored){
+        const alternate=ranger("hunter",5,[preferred]);alternate.choices["natural-explorer-1-terrain-type"]=["Лес"];
+        await h.enter(alternate);
+      }
       await h.tab("Лист");await h.tap(h.exact("Выживание"),"Выживание");
+      assert.match(await h.dialog(),/Лес/);if(favored)assert.match(await h.dialog(),/Драконы/);
       if(terrain)await h.active().getByLabel("В избранной местности").check();
       if(favored)await h.active().getByLabel("Выслеживаю").check();
       else assert.ok(!await h.active().getByLabel("Выслеживаю").count());
@@ -93,7 +109,8 @@ try{
   await run("artificer-04","Усилитель разума при провале и на рассвете",web,async h=>{
     await h.fight();await hit(h,12,3);await h.roll("failed");
     assert.equal((await h.state()).log[0].total,8);
-    await h.tap(h.match(/Сохранить · Усилитель разума/),"Сохранить концентрацию");
+    h.log.steps.push("Двойное нажатие · Сохранить концентрацию");
+    await h.match(/Сохранить · Усилитель разума/).dblclick({delay:36});
     await h.snap("saved");assert.equal((await h.state()).concentration,"web");
     assert.ok(!await h.match(/Сохранить · Усилитель разума/).count());await closeRoll(h);
     const s=await h.state();assert.equal(res(s).charges,3);assert.ok(s.turn.reaction);
@@ -110,6 +127,9 @@ try{
     await h.tap(h.match(/Проблеск гениальности \+4/),"Проблеск");await h.snap("flash");
     assert.equal((await h.state()).log[0].total,18);await closeRoll(h);
     assert.equal((await h.state()).used["flash-of-genius"],1);await h.fight();await h.snap("reaction");
+    await h.tap(h.exact("Щит"),"Проверить Щит");await h.snap("shield-blocked");
+    assert.equal(await h.active().getByRole("button",{name:/Наложить/}).count(),0);
+    assert.equal((await h.state()).slotsUsed[0],0);await h.close();
     await h.rest(true);await h.finish("long");await h.verify("genius",s=>assert.ok(!s.used["flash-of-genius"]));
   });
   await run("artificer-06","Повышение до 8 уровня, одна замена инфузии",tinker(),async h=>{

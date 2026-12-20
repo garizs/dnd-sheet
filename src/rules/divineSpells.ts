@@ -52,6 +52,7 @@ export function applyDivineSpell(c: Character, sheet: Sheet, d: SpellDraft) {
   }
   const { selfHealing, healing } = divineOptions(c, sheet, d);
   const state = c.profiles?.divine;
+  if (state?.spirit) delete state.spirit.enhanced;
   if (state && healing && d.slot && !d.ready) {
     if (state.stars?.type === "chalice") state.healing = "chalice";
     else if (state.totem?.type === "Единорог") state.healing = "unicorn";

@@ -73,9 +73,10 @@ export function SpellBook({ c, sheet, onChange, onRead }: Hero & { onChange?: (s
       const expanded = !!name || chosenOnly || rituals || !!open[lv];
       const count = subset.filter(g => g.some(a => a.prepares && a.prepared && !a.always)).length;
       const known = subset.some(g => g.some(a => a.prepares));
+      const onlyBook = wizard && subset.every(g => g.every(a => a.classId === "wizard"));
       return <section key={lv} data-spell-level={lv}>
         <button type="button" aria-expanded={expanded} className={styles.level} onClick={() => show({ ...open, [lv]: !expanded })}>
-          <b>{levelLabel(lv)}</b><span>{subset.length} {!lv ? "изучено" : known ? wizard ? "в книге" : "в списке" : "известно"}</span>
+          <b>{levelLabel(lv)}</b><span>{subset.length} {!lv ? "изучено" : known ? onlyBook ? "в книге" : "в списке" : "известно"}</span>
           {lv > 0 && known && <span>{preparedMark} {count}</span>}{expanded ? <IconChevronUp size={16} /> : <IconChevronDown size={16} />}
         </button>
         {expanded && <div className="game-group">{subset.map(cell)}</div>}

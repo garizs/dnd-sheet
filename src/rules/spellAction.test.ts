@@ -46,6 +46,18 @@ describe("the same spell transaction for the book and combat", () => {
     expect(c.turn).toEqual({});
   });
 
+  it("stops a stale level II missile with a level III slot still available", () => {
+    const c = mage();
+    c.slotsUsed[1] = 2;
+    const request = draft(c, "magic-missile", { source: "spellcasting:2", slot: 2 });
+    c.slotsUsed[1] = 3;
+    const before = structuredClone(c);
+    expect(castLocalSpell(c, request)).toContain("Нет доступной ячейки выбранного источника");
+    expect(c).toEqual(before);
+    expect(castLocalSpell(c, { ...request, source:"spellcasting:3", slot:3 })).toBeNull();
+    expect(c.slotsUsed.slice(0, 3)).toEqual([0, 3, 2]);
+  });
+
   it.each(["other", "self"] as const)("places fly on %s only after payment", target => {
     const c = mage();
     expect(castLocalSpell(c, draft(c, "fly", { target }))).toBeNull();

@@ -8,7 +8,7 @@ import { economyReason, turnOf } from "../../rules/turn";
 import { absorbSorcererSlot, availableResourceSlots, CREATE_COST, createSorcererSlot, spendResources } from "../../rules/resources";
 import { arcana, blast, knowsFeature, spendBastion } from "../../rules/profiles/caster";
 import { tempest, wild } from "../../rules/profiles/arcaneSpells";
-import { absorb, balance, checkWild, create, favored, grantBastion, restoreBalance, sorcererReason } from "../../rules/profiles/sorcerer";
+import { absorb, balance, checkWild, create, favored, grantBastion, restoreBalance, sorcererReason, wildSurgeRule } from "../../rules/profiles/sorcerer";
 import { useStore } from "../../state/store";
 import { AbilityInfo } from "../AbilityInfo";
 import { PowerReroll } from "../tabs/SpellPower";
@@ -70,6 +70,8 @@ function Convert({ c, sheet, action, close }: Hero & { action: string; close: ()
   </Modal>;
 }
 
+export const sorceryFirst = (c: Character) => c.classes[0]?.classId === "sorcerer" && !turnOf(c).outsideTurn;
+
 export function SorceryBar({ c, sheet }: Hero) {
   const [open, show] = useState<string>();
   const points = sheet.resources.find(r => r.id === sorcery);
@@ -77,8 +79,9 @@ export function SorceryBar({ c, sheet }: Hero) {
   return <div className={styles.sorcery}>
     <ResourceBar c={c} sheet={sheet} id={sorcery} />
     <div>{[create, absorb].map((key, i) => <button key={key} className="secondary"
+      aria-label={i ? conversion : creation}
       data-muted={!!sorcererReason(c, sheet, key) || undefined} title={sorcererReason(c, sheet, key) ?? undefined} onClick={() => show(key)}>
-      <Art art={"feature:" + key} size={27} />{i ? conversion : creation}</button>)}</div>
+      <Art art={"feature:" + key} size={27} /><span>{i ? conversion : creation}<small style={{display:"block", color:"var(--text-2)"}}>▲ {i ? "Ячейка" : "2–7 ед."}</small></span></button>)}</div>
     {open && <Convert c={c} sheet={sheet} action={open} close={() => show(undefined)}/>}
   </div>;
 }
@@ -156,7 +159,7 @@ function WildEvent({ c, sheet }: Hero) {
   const [open, show] = useState(false);
   const [text, setText] = useState("");
   const key = c.profiles?.arcana?.wildSpell;
-  const surge = c.profiles?.arcana?.wildSurge;
+  const surge = turnOf(c).once?.[wild] ? c.profiles?.arcana?.wildSurge : undefined;
   if (!key || !knowsFeature(sheet, wild)) return null;
   const name = catalogFor(c).spells[key]?.name;
   const why = sorcererReason(c,sheet,wild);
@@ -173,18 +176,19 @@ function WildEvent({ c, sheet }: Hero) {
     });
   };
   const surgeRoll = () => rollDamage("Волна дикой магии · эффект", dice(1, 100), {
-    art: "feature:" + wild, note: "Сверьте грань с таблицей и запишите эффект",
-    onResult: r => useStore.getState().update(c.id, x => { arcana(x).wildSurge = { face: r.total, effect: "Запишите эффект" }; }),
+    art: "feature:" + wild, verdict: n => wildSurgeRule(c,n) ?? "Сверьте грань с таблицей и запишите эффект",
+    onResult: r => useStore.getState().update(c.id, x => { arcana(x).wildSurge = { face: r.total, effect: wildSurgeRule(x,r.total) ?? "Запишите эффект" }; }),
   });
   return <>
     <GameRow art={"feature:" + wild} title="Волна дикой магии"
       detail={surge ? (surge.face ? "к100 · " + surge.face + " · " : "") + surge.effect : why || name + " · по просьбе Мастера"}
-      onTap={() => show(true)}/>
+      onTap={() => { setText(surge?.face && surge.effect !== "Запишите эффект" ? surge.effect : ""); show(true); }}/>
     {open && <Modal open title="Волна дикой магии" art={"feature:" + wild} onClose={() => show(false)}>
       <div className="aa-form">
-        <p>После «{name}» по просьбе Мастера. Заклинание Волны без метамагии и без концентрации, действует полный срок.</p>
+        <p>После заклинания «{name}» бросайте к20 только по просьбе Мастера. Заклинание Волны действует полный срок без метамагии и без концентрации.</p>
         {!surge ? <button className="primary" disabled={!!why} onClick={roll}>{why || "По просьбе Мастера · к20"}</button>
           : !surge.face ? <button className="primary" onClick={() => {show(false); surgeRoll();}}>Определить эффект · к100</button> : <>
+          <p>{wildSurgeRule(c,surge.face)}</p>
           <label>к100 · {surge.face}<input aria-label="Эффект Волны" value={text} maxLength={250} onChange={e => setText(e.target.value)}/></label>
           <button className="primary" disabled={!text.trim()} onClick={() => {
             useStore.getState().update(c.id,x => { arcana(x).wildSurge = { face: surge.face, effect: text.trim() }; }, "Волна · " + text.trim());

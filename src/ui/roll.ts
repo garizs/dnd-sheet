@@ -42,6 +42,7 @@ export function rollCheck(
     initiative?: boolean;
     purpose?: RollResult["purpose"];
     dc?: number;
+    exchangeAdvantage?: boolean;
     disadvantage?: string;
     advantage?: string;
     context?: RollContext;
@@ -69,8 +70,14 @@ export function rollCheck(
     automatic.push(...gearAdvantages(hero, !!opts.initiative, opts.context?.skillId));
   const advantages = [...new Set([...automatic, opts.advantage, fromGM && "Вдохновение мастера"].filter(Boolean))];
   const disadvantages = [...(opts.context ? automaticDisadvantages(opts.context) : []), opts.disadvantage].filter(Boolean);
-  const mode = portent ? "normal" : combineRollMode(state.rollMode, advantages.length > 0, disadvantages.length > 0);
-  const note = portent ? "Знамение №" + portent.index + " · к20 = " + portent.portent
+  const available = portent ? "normal" : combineRollMode(state.rollMode, advantages.length > 0, disadvantages.length > 0);
+  if (opts.exchangeAdvantage && available !== "advantage") {
+    state.notify({ text: disadvantages.length ? "Помеха отменяет преимущество. Стремительный удар недоступен." : "Для Стремительного удара нужно преимущество." });
+    return;
+  }
+  const mode = opts.exchangeAdvantage ? "normal" : available;
+  const note = opts.exchangeAdvantage ? [...advantages, "Стремительный удар · преимущество обменено на ещё одну атаку."].join(". ")
+    : portent ? "Знамение №" + portent.index + " · к20 = " + portent.portent
     : [...advantages, ...disadvantages, advantages.length || disadvantages.length ?
       mode === "normal" ? "Преимущество и помеха отменяют друг друга." :
         mode === "advantage" ? "Бросок с преимуществом." : "Бросок с помехой." : ""].filter(Boolean).join(". ");

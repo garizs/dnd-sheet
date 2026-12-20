@@ -14,6 +14,7 @@ import { GameRow } from "../GameRow";
 import { Sheet as Modal } from "../common";
 import { rollDamage } from "../roll";
 import { CompanionDialog } from "./Companion";
+import { EquipmentMeasure } from "./EquipmentMeasure";
 
 const sense="monster-slayer-hunters-sense";
 const nemesis="monster-slayer-magic-users-nemesis";
@@ -56,6 +57,9 @@ function Multiattack({c,sheet,card,onClose}:ProfileActionProps) {
         {weapons.map(a=><option key={a.uid} value={a.uid}>{a.name}</option>)}
       </select></label>
       <label>Имена целей через запятую<textarea value={names} onChange={e=>write(e.target.value)}/></label>
+      <EquipmentMeasure type="circle" title={ranged?"Радиус 10 фт":"Радиус 5 фт"}>
+        {ranged?"От выбранной точки":"Вокруг вас"}
+      </EquipmentMeasure>
       <label><input type="checkbox" checked={visible} onChange={e=>see(e.target.checked)}/>
         {ranged?"Вижу точку в пределах дистанции оружия. Все цели в 10 фт от неё.":"Все цели в пределах 5 фт от меня."}</label>
       <p>По одному броску выбранным оружием на каждую цель. Первый бросок займёт действие.</p>

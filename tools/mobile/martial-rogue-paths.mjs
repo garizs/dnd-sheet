@@ -174,6 +174,37 @@ await suite({
     await t.shot("other");await hit(t);await d6(t,10);await t.shot("damage");
     await t.close();
     await verify(t,"внезапный",x=>{assert(x.turn.once["sneak-target:А"]);assert(x.turn.once["scout-target:Б"]);assert(x.turn.bonus)});
+    for (const scout of [true,false]) {
+      await start(t,nika("scout",17));
+      await attack(t);await addSneak(t,"А");await hit(t);await d6(t,10);await t.close();
+      if(scout){
+        await action(t,"scout-sudden-strike");
+        await addSneak(t,"А");
+        await hit(t);
+        assert((await t.hero()).pendingAttack);
+        await sneak(t).tap();
+        assert.equal(await t.dialog.locator(".aa-inline input").count(),0);
+      } else {
+        await t.page.locator(".play-hand .game-row-main",{hasText:"Кинжал"}).tap();
+        if (await sneak(t).count()) assert.match(await sneak(t).innerText(),/применено|использован/i);
+        assert.equal(await t.dialog.locator(".aa-inline input").count(),0);
+      }
+      await t.shot(scout?"same-without-bonus":"ordinary-offhand");
+      await hit(t);
+      const rows=await history(t.page);
+      assert.equal(rows.length,4);
+      assert.equal(rows[0].faces.length,1);
+      assert.equal(rows[0].faces[0].d,scout?6:4);
+      assert.equal(rows[0].total,rows[0].faces[0].v+(scout?4:0));
+      await t.shot(scout?"same-normal-hit":"ordinary-hit");
+      await t.close();
+      await verify(t,scout?"та-же-цель":"вторая-рука",x=>{
+        assert(x.turn.bonus);
+        assert.equal(x.turn.once["sneak-attack"],1);
+        assert(!x.turn.once["scout-sudden-strike"]);
+        assert(x.turn.once["sneak-target:А"]);
+      });
+    }
   },
   "rogue-18":async t=>{
     const key="inquisitive-insightful-fighting";

@@ -5,6 +5,10 @@ import type { Character } from "../../rules/character";
 import { add, dice, flat, formatDice, formatMod, parseDice } from "../../rules/dice";
 import { rangerLevel, rangerState } from "../../rules/profiles/ranger";
 import { artEvent, artLevel } from "../../rules/profiles/artificer";
+import { smithTools } from "../../rules/profiles/equipmentRest";
+import { availableResourceSlots, spendResourceSlot } from "../../rules/resources";
+import { economyReason, spendEconomy, turnMut } from "../../rules/turn";
+import { advanceTime } from "../../rules/vitals";
 import { useStore } from "../../state/store";
 import { GameRow } from "../GameRow";
 import { Sheet as Modal } from "../common";
@@ -29,11 +33,52 @@ export function CompanionRow({c,sheet,id}:Props) {
   const [open,show]=useState(false);
   const who=companion(c,sheet,id);
   if(!who) return null;
-  const action=who.phase==="acting"?who.order:who.phase==="done"?who.action:"Приказ";
+  const action=!who.hp?(who.repairAt?"Восстановление":"0 хитов"):who.phase==="acting"?who.order:who.phase==="done"?who.action:"Приказ";
   return <>
-    <GameRow title={who.name+" · "+action} detail={`КД ${who.ac} · ${who.hp}/${who.max} хитов${who.phase==="waiting"&&who.order?" · "+who.order:""}`}
+    <GameRow title={who.name+" · "+action} detail={`КД ${who.ac} · ${who.hp}/${who.max} хитов${who.phase==="waiting"&&who.order?" · "+who.order:who.hp&&!who.order?" · Уклонение":""}`}
       art={"feature:"+id} price={who.reaction?"Реакция занята":undefined} onTap={()=>show(true)} onInfo={()=>show(true)}/>
     {open&&<CompanionDialog c={c} sheet={sheet} id={id} onClose={()=>show(false)}/>}
+  </>;
+}
+function Restore({c,sheet}:Pick<Props,"c"|"sheet">) {
+  const [near,confirm]=useState(false);
+  const [idx,select]=useState(0);
+  const update=useStore(s=>s.update);
+  const unit=c.companions?.[STEEL];
+  if(!unit||unit.hp)return null;
+  const elapsed=c.vitals?.elapsed??0;
+  if(unit.repairAt) {
+    const seconds=unit.repairAt-elapsed;
+    return <>
+      <p>До восстановления осталось {seconds} сек.</p>
+      <button disabled={seconds<=0} onClick={()=>update(c.id,x=>{
+        const u=x.companions?.[STEEL];
+        if(!u?.repairAt||u.hp||u.repairAt!==(x.vitals?.elapsed??0)+seconds)return;
+        advanceTime(x,seconds);
+        const revived=companion(x,sheet,STEEL);
+        if(revived&&x.companions)x.companions[STEEL]=revived;
+      },"Восстановление защитника")}>Прошло {seconds} сек.</button>
+    </>;
+  }
+  const slots=availableResourceSlots(c,sheet);
+  const slot=slots[idx];
+  const why=economyReason(c,"action")||(!smithTools(c)?"Нужны инструменты кузнеца.":!slot?"Нужна ячейка I или выше.":
+    unit.destroyedAt!==undefined&&elapsed-unit.destroyedAt>3600?"Прошло больше часа.":!near?"Подтвердите близость и срок.":null);
+  return <>
+    <p>Вернуть защитника в течение часа после гибели. Через минуту он восстановит все хиты.</p>
+    <label><input type="checkbox" checked={near} onChange={e=>confirm(e.target.checked)}/>
+      Защитник в пределах 5 фт, погиб не больше часа назад</label>
+    {!!slots.length&&<label>Ячейка<select value={idx} onChange={e=>select(+e.target.value)}>
+      {slots.map((s,n)=><option key={n} value={n}>{s.level} ур. · {s.source==="pact"?"Договор":s.created?"Создана":"Заклинания"} · {s.left}</option>)}
+    </select></label>}
+    <button className="primary" disabled={!!why} onClick={()=>update(c.id,x=>{
+      const u=x.companions?.[STEEL];
+      if(why||!u||u.hp||u.repairAt||economyReason(x,"action")||!spendResourceSlot(x,sheet,slot))return;
+      spendEconomy(turnMut(x),"action","Возвращение защитника");
+      u.repairAt=elapsed+60;
+      artEvent(x,"Возвращение защитника · "+slot.level+" ур. · через минуту");
+    },"Возвращение защитника")}>Вернуть · действие и ячейка</button>
+    {why&&<p>{why}</p>}
   </>;
 }
 
@@ -118,7 +163,8 @@ export function CompanionDialog({c,sheet,id,onClose,accelerated=false}:Props&{on
       {ready&&attacks>1&&<p>Атаки зверя · {count}/{attacks} по одному приказу</p>}
       {ready&&<button className="primary" onClick={hit}>{label} · к20 {formatMod(bonus.value)}</button>}
       {metal&&who.phase==="acting"&&who.order==="Ремонт"&&<button className="primary" onClick={repair}>Починить себя · 2к8 + {sheet.prof.value}</button>}
-      {!who.order&&<>
+      {!who.hp&&id===STEEL&&<Restore c={c} sheet={sheet}/>}
+      {!who.order&&!!who.hp&&<>
         {!metal&&rangerLevel(c)>=7&&<label><input type="checkbox" checked={quick} onChange={e=>accelerate(e.target.checked)}/>
           Ускоренный приказ · бонусное действие, без атаки зверя</label>}
         <p>Приказ · {metal||quick?"бонусное действие":"действие"}{!metal&&!quick&&sheet.attacksPerAction>1?" · при Атаке остаётся один удар хозяина":""}</p>
@@ -128,7 +174,12 @@ export function CompanionDialog({c,sheet,id,onClose,accelerated=false}:Props&{on
       </>}
       <label>Текущие хиты спутника<input type="number" inputMode="numeric" min={0} max={who.max} value={who.hp}
         onChange={e=>{const value=Math.floor(+e.target.value);if(value>=0&&value<=who.max)
-          update(c.id,x=>{(x.companions??={})[id]={...who,hp:value};},"Хиты спутника");}}/></label>
+          update(c.id,x=>{
+            const unit={...who,hp:value};
+            if(value===0&&who.hp&&id===STEEL) unit.destroyedAt=x.vitals?.elapsed??0;
+            if(value>0) {delete unit.repairAt;delete unit.destroyedAt;}
+            (x.companions??={})[id]=unit;
+          },"Хиты спутника");}}/></label>
       {id===SERVANT&&<>
         <p>Силовой удар · дальность 30 фт. При гибели гомункула остаётся сердце.</p>
         <label><input type="checkbox" checked={contact} onChange={e=>confirm(e.target.checked)}/>

@@ -124,8 +124,14 @@ export const combat = {
       await expect(dialog).toContainText("Атака 2 из 2");
       await damage(ui, "1к8 + 3", 8);
       await expect(button("Атаки · 0 из 2")).toBeVisible();
-      await expect(button(axe)).toContainText(/все атаки.*уже сделаны/i);
+      await expect(button(axe)).toHaveAccessibleName(/Атаки закончились/);
       await capture("series-" + (i + 1));
+      const completed = await saved();
+      await tap(axe);
+      await expect(dialog).toContainText("Атаки закончились");
+      await capture("refused-" + (i + 1));
+      await ui.close();
+      expect((await saved()).turn).toEqual(completed.turn);
     }
     const c = await saved();
     expect(c.turn.attacks).toBe(2);

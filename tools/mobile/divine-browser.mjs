@@ -22,7 +22,7 @@ async function check(id, initial, scenario, width=430, height=932) {
   const dir = resolve(output, id);
   await mkdir(dir, {recursive:true});
   const context = await browser.newContext({ baseURL, viewport:{width,height}, hasTouch:true, isMobile:true, locale:"ru-RU", serviceWorkers:"block",
-    reducedMotion:"reduce", ...(process.env.RECORD_VIDEO ? {recordVideo:{dir,size:{width,height}}} : {}) });
+    reducedMotion:"reduce", ...(process.env.RECORD_VIDEO || ["rest-02","rest-06","druid-04"].includes(id) ? {recordVideo:{dir,size:{width,height}}} : {}) });
   // Freeze the document while other mobile profiles are being edited on the shared Vite server.
   await context.routeWebSocket(/127\.0\.0\.1/, () => {});
   const p = await context.newPage();
@@ -38,6 +38,15 @@ async function check(id, initial, scenario, width=430, height=932) {
     const obj = typeof target === "string" || target instanceof RegExp ? btn(target) : target;
     log.steps.push((await obj.getAttribute("aria-label")) || (await obj.innerText()));
     await obj.tap();
+  };
+  const doubleTap = async target => {
+    await target.scrollIntoViewIfNeeded();
+    const box = await target.boundingBox();
+    if (!box) throw Error("Кнопка не видна");
+    const x=Math.round(box.x+box.width/2), y=Math.round(box.y+box.height/2);
+    log.steps.push((await target.innerText())+" · два касания в одной точке ("+x+", "+y+")");
+    await p.touchscreen.tap(x,y);
+    await p.touchscreen.tap(x,y);
   };
   const close = () => tap(dialog().locator(".sheet-close"));
   const state = () => p.evaluate(() => {
@@ -94,7 +103,7 @@ async function check(id, initial, scenario, width=430, height=932) {
   try {
     await seedCharacter(p,initial);
     await enter();
-    await scenario({p,$,btn,text,tap,close,state,snap,face,reload,dialog,editor,input,rest,finish,hold,doneRoll});
+    await scenario({p,$,btn,text,tap,doubleTap,close,state,snap,face,reload,dialog,editor,input,rest,finish,hold,doneRoll});
     expect(errors).toEqual([]);
     log.status = "passed";
     console.log(id, "OK", log.observations.map(o=>o.name).join(" "));

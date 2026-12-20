@@ -72,6 +72,36 @@ export function takeBody(c: Character, b: Beast, modes: Record<string, Equipment
     remaining: duration(c), con: Math.floor((b.scores.con - 10) / 2), merged };
 }
 
+/** Reuse the equipment bonuses from the normal sheet. Only the base AC and
+ * the physical modifiers change when an item is explicitly worn in beast form. */
+export function formArmor(c: Character, sheet: Sheet): Calc {
+  const form = c.vitals?.form;
+  if (!form) return sheet.ac;
+  const armor = sheet.items.find(x => x.item.equipped && x.base?.armor && x.base.armor.cat !== "shield")?.base?.armor;
+  const { dex, con, wis } = sheet.mods;
+  if (armor) {
+    if (!armor.dex || !form.id) return sheet.ac;
+    const value = armor.max == null ? dex : Math.min(armor.max, dex);
+    return calc(sheet.ac.parts.map((part, i) => i === 1 ? { ...part, value } : part));
+  }
+  // Unarmored options use a base, then ability modifiers, then additive
+  // bonuses. Retain the actual shield and its magic, not a second flat +2.
+  const extras = sheet.ac.parts.slice(1);
+  while (extras[0]?.label.startsWith("Модификатор ")) extras.shift();
+  let base = [{ label: form.name, value: form.ac }];
+  if (form.id) {
+    const shield = sheet.items.some(x => x.item.equipped && x.base?.armor?.cat === "shield");
+    const defense = c.classes.find(k => k.classId === "monk" || k.classId === "barbarian");
+    if (defense && (defense.classId === "barbarian" || !shield)) {
+      const second = defense.classId === "monk" ? { label: "Модификатор МДР", value: wis } : { label: "Модификатор ТЕЛ", value: con };
+      if (10 + dex + second.value > form.ac) base = [
+        { label: "Защита без доспехов", value: 10 }, { label: "Модификатор ЛОВ", value: dex }, second,
+      ];
+    }
+  }
+  return calc([...base, ...extras]);
+}
+
 function abilityPart(previous: Calc, value: number) {
   return calc([{ ...previous.parts[0], value }, ...previous.parts.slice(1)]);
 }

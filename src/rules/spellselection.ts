@@ -3,7 +3,8 @@ import { catalogFor } from "../data/personal";
 import type { Character } from "./character";
 import type { SpellcastingInfo } from "./derive";
 import type { Spell } from "./types";
-import { divineLevel, divineMagic, grantedChoices, pickedGrants, subclassSpells, wizardSpellFeature } from "./featureOptions";
+import { divineLevel, divineMagic, grantedChoices, pickedGrants, wizardSpellFeature } from "./featureOptions";
+import { classSpellsWithOrigin, originExchange } from "./spellOrigins";
 
 export const preparesFromList = (classId: string) => ["cleric", "druid", "paladin", "artificer"].includes(classId);
 
@@ -28,7 +29,7 @@ export function subclassSpellAccess(c: Character, classId: string) {
   const catalog = catalogFor(c);
   const entry = c.classes.find((e) => e.classId === classId);
   const sub = entry?.subclassId ? catalog.subclasses[entry.subclassId] : undefined;
-  const ids = new Set((entry ? subclassSpells(c, entry) : []).map((s) => s.spell));
+  const ids = new Set((entry ? classSpellsWithOrigin(c, entry) : []).map((s) => s.spell));
   if (classId === "wizard" && entry?.subclassId === "illusion" && entry.level >= 2) ids.add("minor-illusion");
   return { always: sub?.spellMode === "expanded" ? new Set<string>() : ids, expanded: sub?.spellMode === "expanded" ? ids : new Set<string>(), name: sub?.name };
 }
@@ -92,6 +93,8 @@ export function spellSelectionStatus(c: Character, caster: SpellcastingInfo, bef
   if (book?.limit != null && book.count !== book.limit) issues.push(`Книга заклинаний: выберите ${book.limit}, сейчас ${book.count}.`);
   if (mine.some((s) => !selectableSpell(catalog.spells[s.id], c, caster))) issues.push("Есть заклинания вне доступного списка или уровня класса.");
   if (before) {
+    const exchange = caster.classId === "sorcerer" && originExchange(c,before);
+    if (exchange && exchange.problem) issues.push(exchange.problem);
     const granted = classGrantedSpellIds(c, caster.classId);
     const removed = old.filter((s) => !granted.has(s.id) && !mine.some((x) => x.id === s.id));
     const removedCantrips = removed.filter((s) => catalog.spells[s.id].level === 0);

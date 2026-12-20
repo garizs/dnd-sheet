@@ -7,6 +7,7 @@
 .stats svg { grid-column:3; grid-row:1/3 }
 .stats b { font-size:.94rem; color:var(--text); text-align:right }
 .bank { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; border:0; padding:0; background:none; font-size:.81rem; color:var(--text-2); width:100% }
+.bank { min-height:var(--mobile-target); min-width:var(--mobile-target) }
 .bank[data-compact=true] { width:auto; justify-content:flex-end }
 .squares, .pact { display:inline-flex; align-items:center; gap:3px }
 .pact { gap:6px; flex-wrap:wrap; flex-basis:100%; justify-content:flex-end }
@@ -17,13 +18,14 @@
 .square[data-pact][data-empty] { background:transparent }
 .rowFacts span { display:inline-flex; align-items:center; gap:4px }
 .filters { gap:5px; margin:7px 0 }
-.filters button { flex:auto; padding-inline:9px; min-height:44px; font-size:.88rem; background:transparent }
+.filters button { flex:auto; padding-inline:9px; min-height:44px; min-width:44px; font-size:.88rem; background:transparent }
 .spellPower button[aria-pressed=true], .reroll button[aria-pressed=true], .filters button[aria-pressed=true], .choices button[aria-pressed=true], .cost button[aria-pressed=true] { background:var(--mobile-gold-selection); color:var(--mobile-gold); border-color:var(--mobile-gold) }
 .battle h3, .book h3 { font:700 1.1rem/1.25 var(--mobile-font-title); color:var(--mobile-title-ink); margin:16px 0 9px }
 .battle .line { align-items:baseline }
 .magic { display:grid; gap:10px; min-width:0; color:var(--text); margin:4px 0 26px }
 .magic > .line { min-height:30px }
 .magic > .line > button { color:var(--mobile-gold); padding-inline:5px }
+.magic .line > button { min-height:var(--mobile-target); min-width:var(--mobile-target) }
 .total { font-size:1rem; color:var(--text-2) }
 .total b { font-size:1.4rem; color:var(--mobile-positive) }
 .edit { font-size:.78rem; color:var(--accent-text) }

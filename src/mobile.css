@@ -115,6 +115,9 @@ button:focus-visible,summary:focus-visible,[role=button]:focus-visible,input:foc
 button.primary { background:var(--mobile-cta); color:var(--mobile-on-cta); border-color:var(--mobile-cta); font-weight:670 }
 button.secondary { background:var(--surface-2); border:1px solid color-mix(in srgb,var(--border),var(--text-2) 24%) }
 button:is(.primary,.secondary):not(.small):not(.chip) { min-height:46px }
+.info-box button.small, .aa-line button.small, .row.counter > button.small { min-height:var(--mobile-target); min-width:var(--mobile-target) }
+.row.counter { display:grid; grid-template-columns:auto minmax(28px,auto) auto; gap:4px; max-width:100%; width:fit-content }
+.row.counter > span { font-weight:600; text-align:center }
 button[disabled] { cursor:default }
 input:not([type="checkbox"],[type="radio"],[type="range"],[type="color"]),select { min-height:44px }
 input:focus,select:focus,textarea:focus { font-size:max(16px,1rem) }

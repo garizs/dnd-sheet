@@ -30,6 +30,7 @@ try {
     const search=page.getByLabel("Найти в вещах");
     await search.fill("кинжал");
     assert.equal(await l(".item-line").count(),2);
+    await snap("matching");
     await open("psy"); await snap("item"); await close();
     await equip("psy");
     assert.equal(await search.inputValue(),"кинжал");
@@ -103,25 +104,33 @@ try {
     ...leo,inventory:leo.inventory.map(i=>({...i,attuned:false})),
   },async h=>{
     const {bond,tap,snap,equip,close,tab,l,open,state,reload}=h;
-    const ac=async n=>{
-      await tab("Бой"); assert.match(await l(".vital-ac").innerText(),new RegExp(String(n)));
-      await snap("ac"+n); await tab("Вещи");
+    const ac=async (stage,n,save,links)=>{
+      const summary=l(".gear-summary button").filter({hasText:"Настройка"});
+      assert.match(await summary.innerText(),new RegExp(links+"/3"));
+      await snap(stage+"-links","Настройка "+links+"/3");
+      await tab("Бой");assert.match(await l(".vital-ac").innerText(),new RegExp(String(n)));
+      await snap(stage+"-ac","КД "+n);await tab("Лист");
+      const dex=l("button.main-check").filter({hasText:/^Ловкость\+/});
+      assert.equal(await dex.count(),1);
+      assert.match(await dex.innerText(),new RegExp("Ловкость\\s*\\+"+save+"\\s*Владение"));
+      await dex.scrollIntoViewIfNeeded();await snap(stage+"-dex","Спасбросок ЛОВ +"+save);await tab("Вещи");
     };
-    await ac(16); await bond("cloak"); await tap("Короткий отдых"); await close();
+    await ac("01-worn",16,6,0);await bond("cloak");await tap("Короткий отдых");await close();
     assert.equal((await state()).inventory[1].attuned,false);
+    await ac("02-interrupted",16,6,0);
     await bond("cloak"); await rest(h);
-    await ac(17);
+    await ac("03-attuned",17,7,1);
     await open("cloak"); await tap("Показать расчёт");
     assert.match(await h.active().innerText(),/\+7/);
     await snap("save7"); await close(); await close();
-    await equip("cloak"); await ac(16); await snap("still-linked");
+    await equip("cloak");await ac("04-removed",16,6,1);await snap("still-linked");
     await bond("cloak"); await tap("Короткий отдых"); await close();
     assert.equal((await state()).inventory[1].attuned,true);
-    await snap("cancelled");
+    await ac("05-cancelled",16,6,1);await snap("cancelled");
     await bond("cloak"); await rest(h);
     await reload(); await snap("not-linked");
     assert.equal((await state()).inventory[1].attuned,false);
-    await equip("cloak"); await ac(16);
+    await ac("06-ended",16,6,0);await equip("cloak");await ac("07-again",16,6,0);
   });
 
   const links = [
@@ -145,7 +154,7 @@ try {
   },async ({equip,open,close,tab,l,page,snap,active})=>{
     await equip("scale-mail"); await open("scale-mail"); assert.match(await active().innerText(),/Помеха/);
     await snap("armor"); await close();
-    await tab("Бой"); assert.match(await l(".vital-ac").innerText(),/16/); await tab("Вещи");
+    await tab("Бой");assert.match(await l(".vital-ac").innerText(),/16/);await snap("unshielded");await tab("Вещи");
     await open("quarterstaff"); const grip=page.getByLabel(/Держать двумя руками/);
     await grip.check(); assert.match(await active().innerText(),/1к8/); await snap("both"); await close();
     await equip("shield"); await tab("Бой"); assert.match(await l(".vital-ac").innerText(),/18/); await snap("shield");
@@ -172,6 +181,8 @@ try {
   });
 
   await run("Дротики, перегруз и отмена удаления",["gear-08"],leo,async ({open,snap,tap,close,state,l})=>{
+    await tap(l(".gear-summary button").first());
+    assert.match(await l(".gear-component").filter({hasText:"Дротик"}).innerText(),/2 фнт/);await snap("eight");await close();
     await open("dart"); for(let i=0;i<4;i++) await tap("Меньше");
     assert.equal((await state()).inventory[3].qty,4);
     await close(); await tap(l(".gear-summary button").first()); await snap("four");

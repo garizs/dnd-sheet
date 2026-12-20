@@ -221,6 +221,9 @@ async function run(row) {
     const target = await row.locator(".game-row-main").count() ? row.locator(".game-row-main") : row;
     const title = after.abilities.find(a => a.key === key).title;
     steps.push("Открыть · " + title);
+    // The first ability can overlap the previous filter confirmation.
+    // Let the guard for an accidental second tap on that point expire.
+    await page.waitForTimeout(300);
     await target.tap();
     await expect(modal).toBeVisible();
     const detail = await capture("right");

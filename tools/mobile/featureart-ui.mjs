@@ -113,8 +113,11 @@ async function inventory({ p, tap, loc, report, check, close, dialog, decode, sn
         expect(error, id).toBe("unmapped");
         expect(src, id).toBeUndefined();
       }
-      const { status, reason, review, origin } = bindings[key];
-      observed[id] = { catalog, ...actualRow, file, status, origin, reason: reason || review || row.rationale };
+      const { status, reason, review, origin, motif, previous, previousStatus } = bindings[key];
+      observed[id] = {
+        catalog, ...actualRow, file, status, origin, previous, previousStatus,
+        reason: reason || review || motif || row.rationale,
+      };
     }
     await expectNoOverflow(p, catalog);
     await expectNoGarbage(p, catalog);

@@ -2,6 +2,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import { IconChevronDown, IconHeart, IconShield } from "@tabler/icons-react";
 import type { Character } from "../rules/character";
 import type { Sheet } from "../rules/derive";
+import { extraTurn } from "../rules/profiles/fighter";
 import { deathRoll, isStable, setDeathMark, stabilize, resolveDeathSave } from "../rules/combat";
 import { dead, effectTime, getSpellEffect, healCharacter, rageBeyondDeath } from "../rules/vitals";
 import { formatMod, rollDie } from "../rules/dice";
@@ -96,7 +97,7 @@ function DeathPanel({ c, sheet }: Base) {
       },
     });
   };
-  const state = fallen ? "Погиб" : stable ? "Стабилен" : raging ?
+  const state = fallen ? "Погиб" : extraTurn(c) ? "В сознании · Стойкость перед смертью" : stable ? "Стабилен" : raging ?
     c.deathSaves.fail >= 3 ? "Смерть отложена до конца ярости" : "В сознании · Ярость" : "Без сознания";
   const seconds = c.vitals?.stableSeconds;
   return <div className="vital-death">
@@ -187,7 +188,7 @@ export function Vitals({ c, sheet, side, onSpell, onAct }: Props) {
         {c.hp.temp > 0 && <><span>+{c.hp.temp} врем.{c.vitals?.tempSeconds ? " · " + effectTime(c.vitals.tempSeconds) : ""}</span><ClearTemp c={c} /></>}
       </div>}
       {!hp && <DeathPanel c={c} sheet={sheet} />}
-      {editor && <VitalsEditor c={c} sheet={sheet} incoming={incoming} onSpell={onSpell} onAct={onAct} />}
+      {editor && <VitalsEditor c={c} sheet={sheet} incoming={incoming} onSpell={onSpell} onAct={onAct} explainSave={setExplain} />}
     </div>
     {open === "armor" && <ArmorInfo c={c} sheet={sheet} onClose={close} />}
     {open === "conditions" && <ConditionsDialog c={c} sheet={sheet} onClose={close} />}

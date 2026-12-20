@@ -1,10 +1,12 @@
 import { expect, it } from "vitest";
 import { blankCharacter } from "../character";
+import { damagePreview, recordHit } from "../combat";
+import { blockedTurn, dead } from "../vitals";
 import { derive } from "../derive";
 import { aimed, finishTurn, quoteAttempt } from "../attempt";
 import { addAction, economyReason, newTurn, turnMut } from "../turn";
 import { barbarianEnd, barbarianStart, endRage, needsRageEvent, startRage, tookDamage, warriorRest } from "./barbarian";
-import { ARCHERY, RETALIATE, WAR_MAGIC, die, fighterBonus, fighterEnd, fighterStart, maneuverDC, ordinaryThisTurn, otherCreature, useShot } from "./fighter";
+import { ARCHERY, RETALIATE, STRENGTH, WAR_MAGIC, die, extraTurn, resumeTurn, fighterBonus, fighterEnd, fighterStart, maneuverDC, ordinaryThisTurn, otherCreature, useShot } from "./fighter";
 import { validWarriorState, warrior, warriorAdvantages } from "./warrior";
 
 function create(classId: string, subclassId: string, level = 5) {
@@ -137,6 +139,65 @@ it("fighter-16: an extra action cannot remove the per-turn arcane shot flag or d
   newTurn(c);
   expect(c.turn?.once?.[ARCHERY]).toBeUndefined();
   expect(c.used[ARCHERY]).toBe(1);
+});
+
+it("fighter-17: declaring a trade is inert, the paid turn grants one extra shot before the next action", () => {
+  const c = create("fighter", "samurai", 15);
+  const sheet = derive(c);
+  const attack = sheet.attacks[0];
+  const t = turnMut(c);
+  expect(quoteAttempt(t, sheet, attack, "rapid")).toHaveProperty("error");
+  const exchange = quoteAttempt(t, sheet, attack, "exchange");
+  if ("error" in exchange) throw Error(exchange.error);
+  expect(t).toEqual({});
+  expect(exchange.next.attacks).toBe(1);
+  expect(quoteAttempt(exchange.next, sheet, attack, "exchange")).toHaveProperty("error");
+  const again = quoteAttempt(exchange.next, sheet, attack, "rapid");
+  if ("error" in again) throw Error(again.error);
+  expect(again.next.attacks).toBe(1);
+  expect(again.next.bonus).toBeUndefined();
+  expect(quoteAttempt(again.next, sheet, attack, "rapid")).toHaveProperty("error");
+});
+
+it("fighter-17: a samurai can interrupt one turn and must resume it with the new reaction cost", () => {
+  const c = create("fighter", "samurai", 18);
+  const s = derive(c);
+  c.turn = { action:"Атака", attacks:2, once:{"attack:weapon":2}, bonus:"Рывок" };
+  expect(damagePreview(c,s,20+s.hpMax.value).samurai).toBe(false);
+  expect(damagePreview(c,s,20).samurai).toBe(true);
+  recordHit(c,s,20,false,{samurai:true});
+  expect(extraTurn(c)).toBe(true);
+  expect(blockedTurn(c)).toBeNull();
+  expect(validWarriorState(JSON.parse(JSON.stringify(warrior(c))))).toBe(true);
+  expect(validWarriorState({interrupted:{turn:{once:{a:"b"}}}})).toBe(false);
+  expect(c.turn.action).toBeUndefined();
+  c.turn.reaction = "Провоцированная атака";
+  resumeTurn(c);
+  expect(c.turn).toMatchObject({action:"Атака",attacks:2,bonus:"Рывок",reaction:"Провоцированная атака"});
+  expect(c.used[STRENGTH]).toBe(1);
+  expect(blockedTurn(c)).toMatch(/сознания/);
+});
+
+it("fighter-17: lasting for an extra turn does not defer death from critical hits", () => {
+  const c = create("fighter","samurai",18);
+  const s = derive(c);
+  recordHit(c,s,20,false,{samurai:true});
+  recordHit(c,s,2,true);
+  expect(c.deathSaves.fail).toBe(2);
+  expect(dead(c)).toBe(false);
+  recordHit(c,s,2);
+  expect(dead(c)).toBe(true);
+  expect(blockedTurn(c)).toMatch(/погиб/);
+});
+
+it("barbarian-12: the recipient's long rest owns the limit for bolstering magic", () => {
+  const c = create("barbarian", "path-of-wild-magic", 6);
+  Object.assign(warrior(c),{restoredSelf:true,restoredOthers:["Мира"]});
+  warriorRest(c,false);
+  expect(warrior(c).restoredSelf).toBe(true);
+  warriorRest(c,true);
+  expect(warrior(c).restoredSelf).toBeUndefined();
+  expect(warrior(c).restoredOthers).toEqual(["Мира"]);
 });
 
 it("keeps permanent profile choices on rest, without carrying combat triggers or unrecognised state", () => {

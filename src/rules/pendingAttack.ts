@@ -1,3 +1,4 @@
+import { z } from "zod";
 import type { Payment } from "./attempt";
 import type { DiceExpr, RollMode } from "./dice";
 import { savedRoll, type SavedSpellRoll } from "./pendingSpell";
@@ -16,6 +17,31 @@ export interface PaidDamage {
   note: string;
 }
 
+/** The inputs are drafts. A partial physical die may be invalid until edited.
+ * Recheck the faces and class permissions on a confirmed hit, not on load. */
+const attackInputs = z.object({
+  sneakTarget: z.string().max(48).optional(),
+  palmTarget: z.string().max(48).optional(),
+  ancestor: z.string().max(80).optional(),
+  mark: z.string().max(80).optional(),
+  curse: z.string().max(80).optional(),
+  huge: z.boolean().optional(),
+  foe: z.string().max(90).optional(),
+  replaceConcentration: z.string().max(4096).optional(),
+  firstFey: z.boolean().optional(),
+  swarmSave: z.enum(["", "failed", "passed"]).optional(),
+  flourish: z.object({
+    type: z.number().int().min(0).max(2),
+    master: z.boolean(),
+    other: z.string().max(100),
+    manual: z.string().max(5),
+    follow: z.boolean(),
+  }).strict().optional(),
+  valor: z.string().max(5).optional(),
+}).strict();
+
+export type AttackInputs = z.infer<typeof attackInputs>;
+
 export interface PendingAttack {
   uid: string;
   thrown?: boolean;
@@ -25,7 +51,8 @@ export interface PendingAttack {
   last: SavedSpellRoll & { applied?: string[] };
   /** Keep the bonus of the arrow used, even if it was the last of its kind. */
   arrow?: { bonus: number; name: string };
-  smite?: { source: string; level: number; undead: boolean; created?: boolean };
+  smite?: { source: "spell" | "pact"; level: number; undead: boolean; created?: boolean };
+  inputs?: AttackInputs;
   damage?: PaidDamage;
 }
 
@@ -42,14 +69,16 @@ const validDamage = (d: PaidDamage) => !!d && bounded(d.name) && formula(d.expr)
 
 export function validPendingAttack(v: unknown): v is PendingAttack {
   if (!v || typeof v !== "object") return false;
-  const { uid, last, payment, mode, smite, damage, thrown, long, arrow } = v as PendingAttack;
+  const { uid, last, payment, mode, smite, damage, thrown, long, arrow, inputs } = v as PendingAttack;
   return bounded(uid) && !!last && savedRoll(last) && ["normal", "advantage", "disadvantage"].includes(mode) &&
     (last.applied === undefined || Array.isArray(last.applied) && last.applied.length < 100 && last.applied.every(bounded)) &&
     (arrow === undefined || !!arrow && count(arrow.bonus, 3) && bounded(arrow.name)) &&
     [thrown, long].every(x => x === undefined || typeof x === "boolean") &&
-    !!payment && ["action", "pool", "reaction", "offhand", "bonus", "claws", "vigilance"].includes(payment.from) && bounded(payment.label) &&
+    !!payment && ["action", "pool", "reaction", "offhand", "bonus", "claws", "vigilance", "rapid"].includes(payment.from) && bounded(payment.label) &&
     count(payment.of, 100) && count(payment.n, payment.of) && payment.n > 0 &&
-    (smite === undefined || !!smite && bounded(smite.source) && count(smite.level, 9) && typeof smite.undead === "boolean" &&
-      (smite.created === undefined || typeof smite.created === "boolean")) &&
+    (inputs === undefined || attackInputs.safeParse(inputs).success) &&
+    (smite === undefined || !!smite && ["spell", "pact"].includes(smite.source) && smite.level > 0 &&
+      count(smite.level, 9) && typeof smite.undead === "boolean" &&
+      (smite.created === undefined || typeof smite.created === "boolean" && (!smite.created || smite.source === "spell"))) &&
     (damage === undefined || validDamage(damage));
 }

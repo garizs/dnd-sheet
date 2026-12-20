@@ -1,3 +1,4 @@
+import { catalogFor } from "../../data/personal";
 import type { Character } from "../character";
 import type { Sheet } from "../derive";
 import { economyReason, markOnce, spendEconomy, turnMut, turnOf } from "../turn";
@@ -54,4 +55,13 @@ export function checkWild(c: Character, sheet: Sheet) {
   markOnce(turnMut(c), wild);
   delete arcana(c).wildSurge;
   return true;
+}
+
+/** The localized PHB table is part of the feature data, including 99–00. */
+export function wildSurgeRule(c: Character, face: number) {
+  if (!Number.isInteger(face) || face < 1 || face > 100) return;
+  const source = catalogFor(c).features[wild]?.desc.join(" ") ?? "";
+  for (const m of source.matchAll(/(\d\d)–(\d\d): (.*?)(?= \d\d–\d\d:|$)/g)) {
+    if (+m[1] <= face && face <= (+m[2] || 100)) return m[3];
+  }
 }

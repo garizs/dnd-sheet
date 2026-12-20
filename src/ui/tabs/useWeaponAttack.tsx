@@ -11,6 +11,7 @@ import { derive, type AttackInfo, type Sheet } from "../../rules/derive";
 import { add, criticalDice, flat, formatDice, formatMod } from "../../rules/dice";
 import { ammoFor, spendAmmo } from "../../rules/itemGear";
 import type { PendingAttack } from "../../rules/pendingAttack";
+import { warrior } from "../../rules/profiles/warrior";
 import { planHit, turnOf, usedThisTurn } from "../../rules/turn";
 import { undoChanges } from "../../rules/undo";
 import { blockedTurn, getSpellEffect } from "../../rules/vitals";
@@ -170,7 +171,8 @@ export function personalAttack(c: Character, sheet: Sheet, info?: (a: AttackInfo
   function decision(actor: Character, s: Sheet, a: AttackInfo, payment: Payment, saved?: PendingAttack) {
     const art = payment.from === "pool" && payment.label === "Шквал ударов" ? "feature:flurry-of-blows" : weaponArt(actor, a);
     const profiles = attackProfiles(actor);
-    const ctx: HitContext = { c: actor, sheet: s, payment, a, saved, showInfo };
+    const ctx: HitContext = { c: actor, sheet: s, payment, a, saved, showInfo, inputs: structuredClone(saved?.inputs ?? {}) };
+    const snapshotInputs = () => Object.keys(ctx.inputs).length ? structuredClone(ctx.inputs) : undefined;
     const cards = hitCards(actCards(actor, s, actsFor(actor)), a, s, payment)
       .filter(k => profiles.every(p => p.allow?.(k, ctx) !== false));
     const custom = profiles.flatMap(p => p.riders?.(ctx) ?? []);
@@ -223,6 +225,7 @@ export function personalAttack(c: Character, sheet: Sheet, info?: (a: AttackInfo
         update(x => {
           x.pendingAttack!.last = snapshot(r, picked);
           x.pendingAttack!.smite = smite;
+          x.pendingAttack!.inputs = snapshotInputs();
         });
       },
       onMiss: () => miss(acceptedId),
@@ -237,6 +240,7 @@ export function personalAttack(c: Character, sheet: Sheet, info?: (a: AttackInfo
           if (payment.from === "vigilance" ? !turn.outsideTurn || !now.profiles?.warrior?.special :
               payment.from === "reaction" ? turn.reaction !== (payment.label === "После притяжения" ? "Притяжение Стража" : payment.label) :
               turn.outsideTurn || (payment.from === "action" ? turn.attacks !== payment.n :
+                payment.from === "rapid" ? !turn.once?.["rapid-paid"] :
                 payment.from === "claws" ? !turn.once?.["extra-claws"] : !turn.bonus))
             return fail("Отметки хода изменились. Восстановите оплаченную попытку или отметьте промах.");
           const derived = derive(now);
@@ -286,7 +290,7 @@ export function personalAttack(c: Character, sheet: Sheet, info?: (a: AttackInfo
             if (error) return fail(error);
           }
           const label = [...chosen.map(k => k.name), ...selected.map(k => k.label)].join(", ") || a.name;
-          draft.pendingAttack = { ...pending, last: { ...pending.last, picked }, smite, damage };
+          draft.pendingAttack = { ...pending, last: { ...pending.last, picked }, smite, inputs: snapshotInputs(), damage };
           update(x => Object.assign(x, draft), label);
           if (spent.length || selected.length) withUndo(now, label + (spent.length ? " · −" + spent.join(", ") : ""));
           showDamage(draft.pendingAttack, art);
@@ -319,6 +323,8 @@ export function personalAttack(c: Character, sheet: Sheet, info?: (a: AttackInfo
     if (!actor) return;
     if (actor.pendingAttack) return resume();
     const s = actor === c ? sheet : derive(actor);
+    const rapid = type === "exchange" ? label?.trim() : type === "rapid" ? actor.profiles?.warrior?.rapidTarget : undefined;
+    if ((type === "exchange" || type === "rapid") && !rapid) return fail("Укажите цель Стремительного удара.");
     const original = chosenAttack(actor, s, attack.uid, type === "offhand");
     if (!original) return fail("Оружие больше не в руках.");
     const a = profileWeapon(actor, s, aimed(original, s, thrown));
@@ -330,7 +336,7 @@ export function personalAttack(c: Character, sheet: Sheet, info?: (a: AttackInfo
     const plan = quoteAttempt(turnOf(actor), s, a, type, type === "opportunity" ? label : bonus || undefined);
     if ("error" in plan) return fail(plan.error);
     const { payment } = plan;
-    const ctx: HitContext = { c: actor, sheet: s, a, payment };
+    const ctx: HitContext = { c: actor, sheet: s, a, payment, inputs: {} };
     const denied = profiles.map(p => p.attemptReason?.(ctx)).find(Boolean);
     if (denied) return fail(denied);
     const { remember, followUp, ...options } = decision(actor, s, a, payment);
@@ -342,7 +348,8 @@ export function personalAttack(c: Character, sheet: Sheet, info?: (a: AttackInfo
     rollCheck(`Атака: ${name}`, a.toHit, {
       ...options, onHit: followUp, critFrom: a.critFrom, attackId: a.uid,
       context: { character: actor, sheet: s, kind: "attack", ability: a.ability },
-      note: [payment.from !== "pool" ? payment.label : undefined,
+      exchangeAdvantage: type === "exchange",
+      note: [payment.from !== "pool" ? payment.label : undefined, rapid && "Цель · " + rapid,
         a.critFrom < 20 ? critical +
           " · грань " + a.critFrom + "–20" : undefined].filter(Boolean).join("\n") || undefined,
       advantage: sources(profiles.map(p => p.advantage?.(ctx))),
@@ -353,6 +360,8 @@ export function personalAttack(c: Character, sheet: Sheet, info?: (a: AttackInfo
         update(x => {
           spendAmmo(x, a.uid);
           x.turn = plan.next;
+          if (type === "exchange") warrior(x).rapidTarget = rapid;
+          if (type === "rapid") delete warrior(x).rapidTarget;
           for (const p of profiles) p.attempt?.(x, ctx);
           if (type === "ready") delete x.ready;
         });

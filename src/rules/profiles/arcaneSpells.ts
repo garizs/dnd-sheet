@@ -28,7 +28,10 @@ export function effectiveComponents(sp: Spell, d: SpellDraft): Spell {
   const subtle = d.meta === "subtle";
   if (!subtle && d.special !== "psionic") return sp;
   const material = d.special !== "psionic" || /поглощ|расходу/i.test(sp.mat ?? "");
-  return { ...sp, comp: sp.comp.filter(v => material && ["М", "M"].includes(v)), mat: material ? sp.mat : null };
+  // Legend Lore consumes only the incense. Its ivory strips are reusable.
+  const mat = d.special === "psionic" && sp.id === "legend-lore" && sp.mat
+    ? sp.mat.replace(/, и четыре полоски слоновой кости.+$/, ".") : sp.mat;
+  return { ...sp, comp: sp.comp.filter(v => material && ["М", "M"].includes(v)), mat: material ? mat : null };
 }
 
 export function draconicType(c: Character, sheet: Sheet, d: SpellDraft) {

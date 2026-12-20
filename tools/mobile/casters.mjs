@@ -483,8 +483,16 @@ try {
     expect(last.turn.action).toBe("Мистический заряд");
     expect(last.turn.bonus).toBe("Сглаз");
   });
-  await check("quick",["sorcerer-01","sorcerer-02"], nara, async({page,loc,row,tap,snap,faces,close,reload,hold})=>{
-    await snap("start");
+  const combatNara = { ...nara, hp:{...nara.hp, current:31}, slotsUsed:slots(0,1),
+    inventory:[{uid:"dagger",baseId:"dagger",magicId:null,custom:null,qty:1,equipped:true,attuned:false}] };
+  await check("quick",["sorcerer-01","sorcerer-02"], combatNara, async({page,loc,row,tap,snap,faces,close,reload,hold})=>{
+    await tap("III");const start=await snap("start");
+    expect(start.hp.current).toBe(31);expect(start.slotsUsed).toEqual(slots(0,1));
+    const bottom=await loc(".bottomnav").boundingBox();
+    for(const target of [row("fireball"),row("fly"),row("shield"),page.getByRole("button",{name:"Создать ячейку",exact:true}),page.getByRole("button",{name:"Получить единицы",exact:true})]){
+      const rect=await target.boundingBox();expect(rect.y).toBeGreaterThan(0);expect(rect.y+rect.height).toBeLessThanOrEqual(bottom.y);
+    }
+    await expect(loc("#combat-reactions")).toContainText("Кинжал");
     await tap(row("fireball"));
     await tap(loc('button:has([data-art="feature:metamagic-quickened-spell"])').first());
     await snap("selected");
@@ -709,12 +717,15 @@ try {
     expect(result.classes[0].level).toBe(6);expect(result.spells).toHaveLength(20);expect(result.spells.filter(s=>s.prepared)).toHaveLength(13);
     expect(result.spells.map(s=>s.id)).toEqual(expect.arrayContaining(["lightning-bolt","counterspell"]));
   });
-  await check("wizard-bard",["wizard-12"],{...wizard("evocation",3),classes:[career("wizard","evocation",3),career("bard","lore",2)],
-    spells:[...spellsOf("magic-missile"),...ready("bard","healing-word")]},async({page,tap,row,snap,reload,faces,btn,close})=>{
+  await check("wizard-bard",["wizard-12"],{...wizard("evocation",3),base:{...mira.base,dex:13,cha:13},classes:[career("wizard","evocation",3),career("bard",null,2)],
+    spells:[...spellsOf("fire-bolt","light","mage-hand","magic-missile","shield","mage-armor","sleep","detect-magic","web","misty-step"),
+      ...spellsOf("alarm","identify","find-familiar").map(s=>({...s,prepared:false})),
+      ...ready("bard","vicious-mockery","minor-illusion","healing-word","faerie-fire","dissonant-whispers","thunderwave","heroism")]},async({page,tap,row,snap,reload,faces,btn,close})=>{
     await tap(row("magic-missile"));await tap("Обычная III 2/2");await snap("five");await faces([[4,3]]);
     await tap(primary(page));const shot=await snap("total");expect(shot.history[0].verdict).toContain("5 × 4 = 20");await close();
     await tap(row("healing-word"));await expect(btn("Обычная III 1/2")).toBeVisible();await snap("bard");await close();
     await reload("Магия");const end=await snap("reopen");expect(end.slotsUsed[2]).toBe(1);
+    await expect(page.getByText("Подготовлено 7/7",{exact:true})).toBeVisible();await expect(page.getByText("Известно 5/5",{exact:true})).toBeVisible();
     await tap(btn(/Добавить заклинания · Волшебник/));await page.getByLabel("Поиск заклинаний").fill("Огненный шар");await expect(dialog(page)).toContainText("Ничего не найдено"); await snap("no-study");
   });
   await check("blink",["wizard-15"],wizard("conjuration",6),async({page,tap,row,snap,reload,close,btn})=>{
@@ -846,7 +857,7 @@ try {
     await tap(primary(page));await reload();const end=await snap("reopen");expect(end.hp.current).toBe(9);
     expect(end.turn.once["necromancy-grim-harvest"]).toBe(1);
   });
-  await check("portent",["wizard-16"],wizard("divination",2),async({page,tap,snap,loc,tab,row,btn,reload,close,rest})=>{
+  await check("portent",["wizard-16"],wizard("divination",2),async({page,faces,tap,snap,loc,tab,row,btn,reload,close,rest})=>{
     await rest("long");await reload("Умения");
     const bar=loc('.res-bar[data-resource="divination-portent"]').first();
     await tap(bar);const modal=dialog(page);
@@ -854,7 +865,10 @@ try {
     await tab("Бой");await tap(row("fire-bolt"));await tap(primary(page));
     const roll=await snap("attack");expect(roll.history[0].total).toBe(22);expect(roll.used["divination-portent"]).toBe(1);await tap("Промах");await reload("Умения");
     await tap(bar);await expect(btn("№2 · 5")).toBeDisabled();expect((await snap("blocked")).resourceEffects.portents[1].spent).toBe(false);await close();
-    await tab("Бой");await nextTurn(tap);await tab("Умения");await tap(bar);await expect(btn("№2 · 5")).toBeEnabled();await snap("next");
+    await tab("Бой");await nextTurn(tap);await tab("Умения");await tap(bar);await expect(btn("№2 · 5")).toBeEnabled();await snap("next");await close();
+    await tab("Бой");await tap(row("fire-bolt"));await faces([[20,11]]);await tap(primary(page));
+    const ordinary=await snap("after-roll");expect(ordinary.history[0].total).toBe(17);await expect(dialog(page).getByRole("button",{name:/Знамение|№2 · 5/})).toHaveCount(0);
+    expect(ordinary.resourceEffects.portents[1].spent).toBe(false);expect(ordinary.used["divination-portent"]).toBe(1);
   });
   const save = page=>page.locator(".main-panel").filter({hasText:"Спасброски от смерти"}).locator(".main-check").nth(2);
   await check("deflect",["wizard-23"],wizard("war-magic",2),async({page,btn,tap,snap,loc,tab,row,faces,reload,close})=>{
@@ -952,9 +966,20 @@ try {
     await snap("none");await nextTurn(tap);await tap(row("magic-missile"));await tap(primary(page));await close();
     expect((await snap("ask")).history).toHaveLength(2);await tap(btn(/^Волна дикой магии/).first());await faces([[20,1],[100,43]]);
     await tap("По просьбе Мастера · к20");expect((await snap("check")).history[0].total).toBe(1);await close();
-    await tap(btn(/^Волна дикой магии/).first());await tap("Определить эффект · к100");expect((await snap("surge")).history[0].total).toBe(43);await close();
-    await tap(btn(/^Волна дикой магии/).first());await page.getByLabel("Эффект Волны").fill("Телепортация в видимое место");await tap("Записать эффект");
+    await tap(btn(/^Волна дикой магии/).first());await tap("Определить эффект · к100");const event=await snap("surge");expect(event.history[0].total).toBe(43);expect(event.history[0].verdict).toContain("20 футов");await close();
+    await tap(btn(/^Волна дикой магии/).first());await page.getByLabel("Эффект Волны").fill("1 минуту могу телепортироваться на 20 футов за бонусное действие");await tap("Записать эффект");
     await reload();const end=await snap("reopen");expect(end.profiles.arcana.wildSurge.face).toBe(43);expect(end.history).toHaveLength(4);expect(end.turn.once["wild-magic-wild-magic-surge"]).toBe(1);
+    await tap(btn(/^Волна дикой магии/).first());await expect(dialog(page)).toContainText("без метамагии и без концентрации");
+    await expect(btn("По просьбе Мастера · к20")).toHaveCount(0);await expect(btn("Определить эффект · к100")).toHaveCount(0);
+    await expect(dialog(page).locator('[data-art*="metamagic-"]')).toHaveCount(0);await snap("blocked");await close();
+    await nextTurn(tap);await tap(row("magic-missile"));await tap(primary(page));await close();
+    await tap(btn(/^Волна дикой магии/).first());await expect(btn("По просьбе Мастера · к20")).toBeEnabled();
+    await faces([[20,1],[100,7]]);await tap("По просьбе Мастера · к20");await close();
+    await tap(btn(/^Волна дикой магии/).first());await tap("Определить эффект · к100");await expect(dialog(page)).toContainText("огненный шар");
+    await expect(dialog(page).locator('[data-art*="metamagic-"]')).toHaveCount(0);
+    const spell=await snap("next");expect(spell.history[0].total).toBe(7);expect(spell.slotsUsed).toEqual(slots(2));await close();
+    await tap(btn(/^Волна дикой магии/).first());await expect(dialog(page)).toContainText("огненный шар");
+    await expect(dialog(page)).toContainText("без метамагии");await snap("wild-spell");
   });
   await check("psychic",["sorcerer-13"],sorc("aberrant-mind",6),async({page,tap,row,loc,snap,btn,close,reload})=>{
     await tap(row("detect-thoughts"));await tap(loc("summary").filter({hasText:"Правила и компоненты"}));await expect(dialog(page)).toContainText("Медная монета");await snap("regular");
@@ -1179,11 +1204,108 @@ try {
     for(const [n,from,to] of [[1,1,4],[2,2,6]]){
       await tap("Добавить к6");await page.getByLabel("Исходная грань "+n).fill(String(from));await page.getByLabel("Новая грань "+n).fill(String(to));
     }
-    await expect(dialog(page)).toContainText("Новый итог 34");await snap("preview");await tap(apply);
+    await expect(dialog(page)).toContainText("Новый итог 34");await apply.scrollIntoViewIfNeeded();await snap("preview");await tap(apply);
     const result=await snap("changed");expect(result.history[0].total).toBe(34);expect(result.history[0].verdict).toContain("17");
     expect(result.history[0].note).toContain("к6 · 1 → 4, к6 · 2 → 6");expect(result.history[0].faces).toBeUndefined();
     expect(result.used[sorcery]).toBe(3);await expect(empower).toHaveCount(0);await reload();
     const r=await snap("reopen");expect(r.history).toHaveLength(1);expect(r.used[sorcery]).toBe(3);expect(r.slotsUsed[2]).toBe(1);
+  },{width:320,height:740});
+  await check("psychic-slot",["sorcerer-13"],sorc("aberrant-mind",6),async({page,tap,row,loc,snap,reload})=>{
+    await tap(row("detect-thoughts"));await tap(loc("summary").filter({hasText:"Правила и компоненты"}));
+    await expect(dialog(page)).toContainText("Медная монета");await snap("regular");await tap(primary(page));
+    await reload();const after=await snap("reopen");expect(after.used[sorcery]??0).toBe(0);expect(after.slotsUsed).toEqual(slots(0,1));
+    expect(after.concentration).toBe("detect-thoughts");expect(after.turn.action).toBe("Обнаружение мыслей");
+  });
+  // Deliberately change the active save between selection and confirmation on the local Vite server.
+  await check("stale-slot",["magic-05"],{...mira, slotsUsed:slots(1,2,1)},async({page,row,tap,btn,snap,reload,close})=>{
+    await tap(row("magic-missile"));await tap("Обычная II 1/3");await expect(primary(page)).toBeEnabled();
+    await snap("ready");
+    await page.evaluate(async()=>{
+      const entry=performance.getEntriesByType("resource").find(r=>new URL(r.name).pathname==="/src/state/store.ts");
+      if(!entry)throw new Error("Для проверки смены остатка нужен локальный Vite");
+      const {useStore}=await import(entry.name);
+      const current=useStore.getState();
+      current.update(current.currentId,x=>{x.slotsUsed[1]++;},"Расход последней II до подтверждения");
+    });
+    await expect(btn("Обычная II 0/3")).toHaveAttribute("aria-pressed","true");
+    await expect(btn("Обычная III 1/2")).toHaveAttribute("aria-pressed","false");
+    await expect(primary(page)).toBeDisabled();await expect(dialog(page)).toContainText("Нет доступной ячейки выбранного источника");
+    const closed=await snap("blocked","В открытой карточке изменён остаток последней II в хранилище приложения. III доступна и не выбрана.");
+    expect(closed.history).toHaveLength(0);expect(closed.slotsUsed).toEqual(slots(1,3,1));expect(closed.turn?.action).toBeFalsy();
+    await close();await reload();const fresh=await snap("reopen");expect(fresh.slotsUsed).toEqual(slots(1,3,1));
+    expect(fresh.history).toHaveLength(0);expect(fresh.concentration).toBe("web");
+  });
+  await check("guidance",["sorcerer-15"],sorc("draconic",5,{choices:{...nara.choices,"optional:sorcerer":["magical-guidance"]}}),async({page,loc,tap,tab,snap,reload,faces,close})=>{
+    await tab("Лист");await faces([[20,4],[20,13]]);await tap(loc(".main-skill-group .main-check").first());
+    const first=await snap("check");expect(first.history[0].face).toBe(4);
+    const guidance=loc('.roll button:has([data-art="feature:magical-guidance"])');
+    await tap(guidance);await tap("Провал · перебросить к20");const result=await snap("reroll");
+    expect(result.history[0].face).toBe(13);expect(result.history[0].total).toBe(first.history[0].total+9);
+    expect(result.history).toHaveLength(1);expect(result.used[sorcery]).toBe(1);await expect(guidance).toHaveCount(0);
+    await close();await tap(save(page));await expect(guidance).toHaveCount(0);await snap("save");await reload();
+    const r=await snap("reopen");expect(r.used[sorcery]).toBe(1);expect(r.history).toHaveLength(2);
+  });
+  for(const psionic of [true,false]) {
+    const subclass=psionic?"aberrant-mind":"clockwork-soul";
+    const heading=psionic?"Псионические заклинания":"Заводная магия";
+    const key=psionic?"aberrant-mind-psionic-spells#7":"clockwork-soul-clockwork-magic#6";
+    const next=psionic?"Предсказание":"Превращение";
+    const id=psionic?"divination":"polymorph";
+    await check("gift-"+subclass,[psionic?"sorcerer-13":"sorcerer-14"],learn(sorc(subclass,6),"sorcerer","sleep"),async({page,tap,btn,row,loc,snap,reload,close})=>{
+      const modal=dialog(page);
+      await tap("Меню");await tap(modal.getByRole("button",{name:/Повысить уровень/}));
+      for(let i=0;i<3&&!await page.getByLabel("Поиск заклинаний").count();i++)await tap("Далее");
+      await page.getByLabel("Поиск заклинаний").fill("Усыхание");
+      await tap("Выбрать: Усыхание");
+      await tap(loc("summary").filter({hasText:heading}));
+      const select=modal.getByLabel("Заменить дар происхождения");
+      await select.selectOption(key);
+      const offer=btn("Выбрать дар · "+next);
+      await expect(btn("Выбрать дар · Огненный шар")).toHaveCount(0);
+      await expect(btn("Выбрать дар · Щит")).toHaveCount(0);
+      await expect(btn("Выбрать дар · "+(psionic?"Превращение":"Предсказание"))).toHaveCount(0);
+      await offer.scrollIntoViewIfNeeded();await snap("eligible");await tap(offer);
+      await expect(select).toHaveCount(0);await tap("Отменить замену дара");
+      await select.selectOption(key);await tap(offer);await snap("chosen");
+      await tap("К итогам");await expect(modal).toContainText("Сверх лимита известных");await snap("review");await tap("Повысить уровень");await reload();
+      const r=await snap("known");expect(r.classes[0].level).toBe(7);expect(r.choices[key]).toEqual([id]);
+      expect(r.spells.filter(s=>s.classId==="sorcerer")).toHaveLength(13);
+      await expect(row(psionic?"summon-aberration":"summon-construct")).toHaveCount(0);
+      await tap(row(id));
+      if(psionic){
+        await tap(modal.getByRole("button",{name:/^Псионическое чародейство/}).first());
+        await expect(modal).toContainText("25 зм");await expect(primary(page)).toBeDisabled();await snap("offering");
+        await tap(modal.getByRole("checkbox",{name:/Подтверждаю/}));
+      }
+      await snap("cost");await tap(primary(page));await reload();
+      const end=await snap("reopen");expect(end.used[sorcery]??0).toBe(psionic?4:0);
+      expect(end.slotsUsed[3]).toBe(psionic?0:1);
+      if(!psionic)expect(end.concentration).toBe(id);
+      expect(end.turn.action).toBe(next);
+      const giftRow=loc('.game-row-main:has([data-art="spell:'+id+'"])');
+      const original=row(psionic?"summon-aberration":"summon-construct");
+      await expect(giftRow).toHaveCount(1);await expect(original).toHaveCount(0);
+      await tap("Меню");await tap(modal.getByRole("button",{name:/Повысить уровень/}));
+      for(let i=0;i<4&&!await page.getByLabel("Поиск заклинаний").count();i++){
+        const cha=modal.locator(".chip").filter({hasText:/^ХАР/});
+        if(await cha.count()){await tap(cha);await tap(cha);}
+        await tap("Далее");
+      }
+      await page.getByLabel("Поиск заклинаний").fill("Град");await tap("Выбрать: Град");await tap("К итогам");
+      await expect(modal).not.toContainText(psionic?"Призыв духа аберрации":"Призыв духа конструкта");
+      await snap("later-review");await tap("Повысить уровень");await reload();
+      const later=await snap("later");expect(later.classes[0].level).toBe(8);expect(later.choices[key]).toEqual([id]);
+      await expect(giftRow).toHaveCount(1);await expect(original).toHaveCount(0);
+      await tap("IV");await snap("later-gift");await expect(giftRow).toHaveCount(1);await expect(original).toHaveCount(0);
+    });
+  }
+  await check("storm-damage",["magic-07"],wizard("evocation",7,{spells:spellsOf("ice-storm")}),async({page,row,tap,snap,reload,faces})=>{
+    const storm=row("ice-storm");await expect(storm).toContainText("2к8");await expect(storm).toContainText("4к6");
+    await snap("combat");await tap(storm);await expect(primary(page)).toContainText("2к8 + 4к6");await snap("area");
+    await faces([[8,5],[8,4],[6,6],[6,3],[6,2],[6,1]]);await tap(primary(page));const result=await snap("damage");
+    expect(result.history[0].total).toBe(21);expect(result.history[0].verdict).toContain("10");
+    expect(result.history[0].groups.map(g=>[g.type,g.total])).toEqual([["bludgeoning",9],["cold",12]]);
+    await reload();const end=await snap("reopen");expect(end.history).toHaveLength(1);expect(end.slotsUsed[3]).toBe(1);
   },{width:320,height:740});
 } finally {
   await browser.close();

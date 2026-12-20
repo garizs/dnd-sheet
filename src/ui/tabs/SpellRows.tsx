@@ -3,7 +3,7 @@ import { IconArrowsHorizontal, IconCheck, IconHandStop, IconInfoCircle, IconMoon
 import { catalogFor } from "../../data/personal";
 import { abilityShort } from "../../rules/derive";
 import { computeSpell } from "../../rules/spellcalc";
-import { areaShape, formula, labelEffect, numeral, rangeLabel } from "../../rules/spellPlan";
+import { areaShape, castOutcome, damageForms, formula, labelEffect, numeral, rangeLabel } from "../../rules/spellPlan";
 import type { ListedSpell } from "../../rules/listedSpells";
 import { listedSpells } from "../../rules/listedSpells";
 import { formatMod } from "../../rules/dice";
@@ -26,11 +26,13 @@ export function SpellRow({ c, sheet, l, onTap, onInfo, control, price, combat, s
   const r = computeSpell(s, c, sheet, { classId: l.classId, slot: l.fixedSlot });
   const shape = areaShape(s, r.slot);
   const e = r.effects[0];
-  const effect = e ? <b style={{ color: e.kind === "heal" ? "var(--mobile-positive)" : e.type ? damageColor(e.type) : undefined }}>
-    {!combat && e.type && <Art art={"damage:" + e.type} size={16} />} {formula(e)}{!combat && " " + (e.kind === "damage" ? labelEffect(e).slice(5) : labelEffect(e))}
-  </b> : s.id === "fly" ? <b>Скорость 60 фт</b> : s.id === "shield" ? <b>+5 КД</b> : s.id === "mage-armor" ? <b>КД 13 + ЛОВ</b> : undefined;
+  const direct = r.effects.length > 1 && castOutcome(r) === "roll" ? r.effects : r.effects.slice(0,1);
+  const effect = e ? direct.map((part, i) => <b key={i} style={{ color: part.kind === "heal" ? "var(--mobile-positive)" : part.type ? damageColor(part.type) : undefined }}>
+    {i > 0 && " + "}{!combat && part.type && <Art art={"damage:" + part.type} size={16} />} {formula(part)}{!combat && " " + (part.kind === "damage" && part.type ? damageForms[part.type] ?? "" : labelEffect(part))}
+  </b>) : s.id === "fly" ? <b>Скорость 60 фт</b> : s.id === "shield" ? <b>+5 КД</b> : s.id === "mage-armor" ? <b>КД 13 + ЛОВ</b> : undefined;
   const details = <span className={styles.rowFacts}>
     <span>{s.range === "Касание" ? <IconHandStop size={15} aria-hidden /> : <IconArrowsHorizontal size={15} aria-hidden />}{rangeLabel(s)}</span>
+    {combat && r.save && e?.kind === "damage" && <span>{abilityShort(r.save.ability)} {r.save.dc.value}</span>}
     {!combat && shape && <span>{shape.dimensions[0]}</span>}
     {!combat && s.conc && <span><Art art="condition:concentration" size={15} />{s.dur.replace("вплоть ", "").replace(/минут[уы]?/, "мин")}</span>}
     {!combat && s.ritual && <span>Ритуал</span>}

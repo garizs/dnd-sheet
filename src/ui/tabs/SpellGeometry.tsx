@@ -7,7 +7,7 @@ import { Art } from "../Art";
 import styles from "./Spells.module.css";
 
 /** Dimensions are drawn in local coordinates. No global ids collide with a nested read-only card. */
-function Measure({ type, origin }: { type: string; origin: boolean }) {
+export function Measure({ type, origin }: { type: string; origin: boolean }) {
   const key = useId().replace(/[^a-z0-9]/gi, "");
   const arrow = (x: number, y: number, endX: number, endY: number) => <g stroke="var(--mobile-ink)" strokeWidth="1.6">
     <line x1={x} y1={y} x2={endX} y2={endY} markerEnd={`url(#arrow${key})`} />

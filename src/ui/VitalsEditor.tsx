@@ -25,10 +25,11 @@ import { rollCheck } from "./roll";
 type Props = {
   c: Character; sheet: Sheet;
   onSpell?: (id: string) => void; onAct?: (id: string) => void;
+  explainSave?: ReturnType<typeof useExplain>["setExplain"];
 };
 export const damageEvent = "sheet:after-reaction";
 
-export function concentrationCheck(c: Character, dc: number) {
+export function concentrationCheck(c: Character, dc: number, explainSave?: Props["explainSave"]) {
   const id = c.concentration;
   if (!id) return;
   const sheet = derive(c);
@@ -71,6 +72,10 @@ export function concentrationCheck(c: Character, dc: number) {
     art: effect?.featureName ? id : "spell:" + id,
     verdict: total => total >= dc ? "Успех · концентрация сохранена" : "Провал · концентрация прервана",
     note: `Сл ${dc} · При провале закончится «${name}»`,
+    onInfo: explainSave && (() => explainSave({
+      title: "Спасбросок ТЕЛ · Сл " + dc, calc: sheet.saves.con.calc, signed: true,
+      note: `Концентрация · ${name}. Для каждого источника урона отдельно сравните итог с 10 или половиной урона с округлением вниз, если она больше. При равенстве концентрация сохраняется.`,
+    })),
     onResult: check => resolve(check.total),
     onAdjust: resolve,
     onDismiss: () => {
@@ -154,7 +159,7 @@ function ByType({ c, sheet, onDone, onClose, onDampen, dampen }: Pick<Props, "c"
   </Modal>;
 }
 
-export function VitalsEditor({ c, sheet, onSpell, onAct, incoming }: Props & { incoming?: { amount: number; dodge?: boolean } }) {
+export function VitalsEditor({ c, sheet, onSpell, onAct, incoming, explainSave }: Props & { incoming?: { amount: number; dodge?: boolean } }) {
   const [amount, setAmount] = useState("");
   const [critical, crit] = useState(false);
   const [error, invalid] = useState("");
@@ -228,7 +233,7 @@ export function VitalsEditor({ c, sheet, onSpell, onAct, incoming }: Props & { i
     }
     const hit = damagePreview(c, sheet, value);
     const save = hit.base.current && !hit.result.current && !hit.instant && (canUseGrave(sheet, critical) || !dodge && !dampen && canRescue(c, sheet));
-    if ((hit.orc || hit.sentinel || hit.dc || hit.rekindle || save) && !rescue && !onTable) {
+    if ((hit.orc || hit.sentinel || hit.dc || hit.rekindle || (hit.samurai && !dodge && !dampen) || save) && !rescue && !onTable) {
       decide({ n: value, summary, absorbed });
       return;
     }
@@ -250,7 +255,7 @@ export function VitalsEditor({ c, sheet, onSpell, onAct, incoming }: Props & { i
         run: () => update(c.id, x => undoChanges(x, source, after), "Отмена · " + reaction),
       } });
     }
-    if (dc && !onTable) concentrationCheck(after, dc);
+    if (dc && !onTable) concentrationCheck(after, dc, explainSave);
   }
 
   function submit(action: "damage" | "heal" | "temp") {
@@ -352,10 +357,17 @@ export function VitalsEditor({ c, sheet, onSpell, onAct, incoming }: Props & { i
           <EquipmentRescue c={c} sheet={sheet} onChoose={sacrifice => damage(decision.n, decision.summary, { sacrifice }, decision.absorbed)} />}
         {!trial.instant && trial.base.current > 0 && canUseGrave(sheet, critical) &&
           <GraveChoice amount={decision.n} onResolve={graveRoll => damage(decision.n, decision.summary, { graveRoll }, decision.absorbed)} />}
+        {trial.samurai && !dodge && !dampen && <>
+          <p>Потратьте реакцию и одно применение до продолжительного отдыха. Начнётся целый дополнительный ход.
+            Если к его концу останется 0 хитов, вы потеряете сознание. При трёх провалах смерть наступает сразу.</p>
+          <button className="primary" onClick={() => damage(decision.n, "Стойкость перед смертью", { samurai:true }, decision.absorbed)}>
+            <Art art="feature:samurai-strength-before-death" size={27} /> ◆ Стойкость перед смертью
+          </button>
+        </>}
         {trial.rekindle && <>
           <p>Если дух в пределах 120 фт, после потери сознания вы встаёте с половиной хитов. Дух исчезает, концентрация прерывается.</p>
           <button className="primary" onClick={() => damage(decision.n, "Огненное возрождение", { rekindle: true }, decision.absorbed)}>
-            <Art art="feature:wildfire-blazing-revival" size={27}/> Огненное возрождение · {Math.floor(max / 2)} хитов
+            <Art art="feature:wildfire-blazing-revival" size={27}/> Огненное возрождение · {Math.floor(max / 2)}/{max}
           </button>
         </>}
         {trial.sentinel && <button className="primary" onClick={() => damage(decision.n, "Бессмертный страж", { sentinel: true }, decision.absorbed)}>

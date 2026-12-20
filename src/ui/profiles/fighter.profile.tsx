@@ -5,11 +5,11 @@ import { usePoints } from "../../rules/abilityUse";
 import { add, dice, flat, formatDice, formatMod, rollExpr } from "../../rules/dice";
 import { fighter, warrior } from "../../rules/profiles/warrior";
 import {
-  DEFENDER, GIANT, MARK, PRECISION, PSI, RIPOSTE, SECOND_WIND, SPIRIT, STRIKE, SUPERIORITY, WARD,
+  DEFENDER, GIANT, GUARDED, MARK, PRECISION, PSI, RAPID, RIPOSTE, SECOND_WIND, SPIRIT, STRENGTH, STRIKE, SUPERIORITY, WARD,
   die, maneuver, ordinaryThisTurn, otherCreature, remaining, runeActive, surge,
 } from "../../rules/profiles/fighter";
 import { economyReason, markOnce, turnMut } from "../../rules/turn";
-import { healCharacter, markFeatureEffect, replaceTemp } from "../../rules/vitals";
+import { blockedTurn, healCharacter, markFeatureEffect, replaceTemp } from "../../rules/vitals";
 import { repeatPayments, repeatUse } from "../../rules/resources";
 import { spendEconomy } from "../../rules/turn";
 import { useStore } from "../../state/store";
@@ -62,12 +62,14 @@ function Surge({ c, sheet, card, onClose }: ProfileActionProps) {
   const [name, setName] = useState("");
   const why = surgeReason(card, { c, sheet });
   const inspiration = cl.subclassId === "purple-dragon-knight" && cl.level >= 10;
-  const pass = senses && ready && name.trim() && name.trim() !== c.name;
+  const allies = [...new Set(name.split(",").map(n => n.trim()).filter(Boolean))];
+  const valid = allies.length > 0 && allies.length <= (cl.level >= 18 ? 2 : 1) && !allies.includes(c.name);
+  const pass = senses && ready && valid;
   return <Modal open title="Всплеск действий" art={"feature:" + card.key}
     subtitle={charges(card) + " · до короткого отдыха"} onClose={onClose}
     footer={<button className="primary" disabled={!!why || invite && !pass} onClick={() => {
       if (applyCard(c, sheet, card, undefined, { effect(x) {
-        if (invite && inspiration && pass) warrior(x).allies = name.trim() + " · одна атака оружием за свою ◆";
+        if (invite && inspiration && pass) warrior(x).allies = allies.map(ally => ally + " · одна атака оружием за свою ◆").join(". ");
       } })) onClose();
     }}>Получить +1 действие</button>}>
     <div className="aa-form">
@@ -76,6 +78,7 @@ function Surge({ c, sheet, card, onClose }: ProfileActionProps) {
       {inspiration && <Confirmation label="Вдохновляющий всплеск" checked={invite} set={setInvite} />}
       {invite && <>
         <Target label={cl.level >= 18 ? "До двух союзников" : "Союзник"} value={name} set={setName} />
+        {!valid && <p>{cl.level >= 18 ? "Укажите одного или двух союзников через запятую." : "Выберите одного союзника."}</p>}
         <Confirmation label="В 30 фт, видит и слышит вас" checked={senses} set={setSenses} />
         <Confirmation label="Свободна реакция союзника" checked={ready} set={setReady} />
         <p>Союзник может сразу атаковать оружием один раз за свою реакцию. Ваша реакция сохраняется.</p>
@@ -90,10 +93,11 @@ function SecondWind({ c, sheet, card, onClose }: ProfileActionProps) {
   const cl = fighter(c)!;
   const formula = add(dice(1, 10), flat(cl.level));
   const reason = blocked(card, c, sheet);
-  const allies = names.split(",").map(s => s.trim()).filter(s => s && s !== c.name);
+  const allies = [...new Set(names.split(",").map(s => s.trim()).filter(Boolean))];
+  const invalid = allies.length > 3 || allies.includes(c.name);
   const hp = c.hp.current;
   const fire = () => {
-    if (reason || allies.length > 3) return;
+    if (reason || invalid) return;
     onClose();
     rollDamage("Второе дыхание", formula, {
       art: "feature:second-wind", subtitle: "Лечение", damageType: "healing",
@@ -107,13 +111,14 @@ function SecondWind({ c, sheet, card, onClose }: ProfileActionProps) {
     });
   };
   return <Modal open title="Второе дыхание" art="feature:second-wind" subtitle={charges(card) + " · бонусное действие"} onClose={onClose}
-    footer={<button className="primary" disabled={!!reason || allies.length > 3} onClick={fire}>Лечиться на {formatDice(formula)}</button>}>
+    footer={<button className="primary" disabled={!!reason || invalid} onClick={fire}>Лечиться на {formatDice(formula)}</button>}>
     <div className="aa-form">
       <b>Хиты {hp}/{sheet.hpMax.value}</b>
       <p>Кость лечения к10 и уровень воина +{cl.level}. Кости Хитов не расходуются.</p>
       {cl.subclassId === "purple-dragon-knight" && <>
         <Target label="До трёх союзников в 60 фт, видящих или слышащих вас" value={names} set={setNames} />
         <p>Имена через запятую. Каждому из них по {cl.level} хитов.</p>
+        {invalid && <p>Выберите до трёх других существ.</p>}
       </>}
       {reason && <div className="aa-reason">{reason}</div>}
     </div>
@@ -248,6 +253,20 @@ export function AfterRoll({ c, sheet, roll }: AfterRollProps) {
   const [ok, setOk] = useState(false);
   const info = useActInfo(c, sheet);
   const state = c.profiles?.warrior;
+  if (roll.id === state?.fireRoll) {
+    const dc = 8 + sheet.prof.value + sheet.mods.con;
+    return <div className="aa-form">
+      <b>Огненная руна · СИЛ цели против {dc}</b>
+      <p>Огонь уже учтён в уроне. Укажите исход спасброска цели.</p>
+      <div className="aa-line">{[false, true].map(failed => <button className="secondary" key={String(failed)}
+        aria-pressed={state.restrained === failed} onClick={() => change(c, failed ? "Оковы" : "Цель свободна", x => {
+          warrior(x).restrained = failed;
+        })}>{failed ? "Провал" : "Успех"}</button>)}</div>
+      {state.restrained !== undefined && <p>{state.restrained ?
+        "Оковы на 1 минуту. В начале каждого хода цель получает 2к6 огня, в конце повторяет спасбросок." :
+        "Оков нет. Урон огнём остаётся."}</p>}
+    </div>;
+  }
   if (roll.id !== state?.psionic || c.turn?.outsideTurn || !roll.attackId || roll.total <= 0) return null;
   const card = skills({ c, sheet }).find(k => k.id === STRIKE + "#1");
   if (!card?.dice) return null;
@@ -314,13 +333,13 @@ function PsiAction({ c, sheet, card, onClose }: ProfileActionProps) {
 
 export default {
   classId: "fighter",
-  handles: k => psiAct(k) || [RIPOSTE, SECOND_WIND, PRECISION, MARK, DEFENDER, SPIRIT, WARD, GIANT].includes(k.key) ||
+  handles: k => psiAct(k) || [GUARDED, RAPID, STRENGTH, RIPOSTE, SECOND_WIND, PRECISION, MARK, DEFENDER, SPIRIT, WARD, GIANT].includes(k.key) ||
     surge(k.key) || k.key.startsWith("indomitable-") || k.key.startsWith("rune-") && !k.key.startsWith("rune-knight-"),
   row(entry, c, sheet) {
     const k = entry.cards[0];
     if (psiAct(k)) return { detail: psiReason(k, { c, sheet }) || (remaining(c, sheet, "act:" + k.key) ?
       "Первое применение без кости" : "Повтор за 1 псионическую кость") };
-    if (surge(k.key) || k.key === PRECISION || k.key === MARK || k.key.startsWith("indomitable-")) return { hideInCombat: true };
+    if (surge(k.key) || k.key === GUARDED || k.key === RAPID || k.key === STRENGTH || k.key === PRECISION || k.key === MARK || k.key.startsWith("indomitable-")) return { hideInCombat: true };
     if (k.key === DEFENDER) return { title: "Особая реакция", detail: "Провоцированная атака · на каждом чужом ходу" };
     if (k.key === RIPOSTE) return { detail: economyReason(c, "reaction") ?? "После рукопашного промаха" };
     if (k.key === SECOND_WIND) return { detail: blocked(k, c, sheet) || k.dice?.text || "Лечение" };
@@ -358,7 +377,11 @@ export default {
     if (kind === "save") {
       const k = cards.find(k => k.key.startsWith("indomitable-"));
       if (!k || !remaining(c, sheet, "indomitable")) return null;
-      return <SaveAgain {...props} label="Упорный" art={"feature:" + k.key} detail={charges(k)}
+      const cl = fighter(c)!;
+      const bulwark = cl.subclassId === "purple-dragon-knight" && cl.level >= 15 && !blockedTurn(c) &&
+        ["int", "wis", "cha"].includes(props.ability ?? "");
+      const detail = charges(k) + (bulwark ? " · Оплот. Союзник в 60 фт, который видит или слышит вас, может повторить проваленный спасбросок от того же эффекта. Новый итог обязателен." : "");
+      return <SaveAgain {...props} label="Упорный" art={"feature:" + k.key} detail={detail}
         pay={x => usePoints(x, sheet, "indomitable", 1)} />;
     }
     const id = kind === "attack" && attackId && c.pendingAttack && !c.pendingAttack.last.fumble && c.pendingAttack.payment.label !== "Ответный удар"

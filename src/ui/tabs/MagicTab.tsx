@@ -16,6 +16,7 @@ import { endSpellEffect } from "../../rules/vitals";
 import { bardSecrets } from "../../rules/profiles/bard";
 import { listedSpells, type ListedSpell } from "../../rules/listedSpells";
 import { PendingAction, SpellCard, SpellRead } from "./SpellCard";
+import { OriginSpellExchange } from "./SpellOrigins";
 import { SpellBook } from "./SpellBook";
 import { MagicStats, SlotBank, SpellRow } from "./SpellRows";
 import { useTable } from "../../table/bridge";
@@ -33,6 +34,7 @@ export function MagicTab({ c, sheet }: Hero) {
   const bridge = useTable();
   const prep = getPreparation(c, sheet, c.spells);
   const casters = sheet.casting.filter(k => !k.classId.startsWith("owner:") && k.classId !== "race");
+  const mixedPrep = !!prep.limit && casters.length > 1;
   const known = listedSpells(c, sheet);
   const concentration = c.concentration && catalogFor(c).spells[c.concentration];
   const wizard = casters.some(k => k.classId === "wizard");
@@ -41,16 +43,17 @@ export function MagicTab({ c, sheet }: Hero) {
   if (!known.length && !sheet.casting.length) return <div className="empty">Нет доступных заклинаний.</div>;
   return <section className={styles.magic}>
     <div className={styles.caption}>
-      <h2 className="game-heading">{wizard ? "Книга заклинаний" : prep.limit ? "Подготовка заклинаний" : "Известные заклинания"}</h2>
-      {!!prep.limit && <span className={styles.total}><b>{prep.count}</b> / {prep.limit}</span>}
+      <h2 className="game-heading">{mixedPrep ? "Заклинания" : wizard ? "Книга заклинаний" : prep.limit ? "Подготовка заклинаний" : "Известные заклинания"}</h2>
+      {!!prep.limit && !mixedPrep && <span className={styles.total}><b>{prep.count}</b> / {prep.limit}</span>}
     </div>
     {!!prep.limit && <div className={styles.line}><small>Подготовлено без заговоров</small>
       <button className="ghost" onClick={() => setRest("long")}><IconMoon size={16} aria-hidden /> Подготовка</button></div>}
-    {!prep.limit && casters.map(k => {
+    {(!prep.limit || mixedPrep) && casters.map(k => {
       const status = spellSelectionStatus(c, k);
       const secrets = k.classId === "bard" ? bardSecrets(c,sheet) : undefined;
       return <div className={styles.line} key={k.classId}><b>{k.className}</b>
-        <span>Заговоры {status.cantrips.count}/{status.cantrips.limit}</span>
+        {!!status.cantrips.limit && <span>Заговоры {status.cantrips.count}/{status.cantrips.limit}</span>}
+        {status.prepared && <span>Подготовлено {status.prepared.count}/{status.prepared.limit}</span>}
         {status.known && <span>Известно {status.known.count + (secrets?.known ?? 0)}/{status.known.limit + (secrets?.places ?? 0)}</span>}
         {!!secrets?.bonus && <span>+ {secrets.bonus} {secrets.bonus === 1 ? "дополнительная тайна" : "дополнительные тайны"}</span>}</div>;
     })}
@@ -189,7 +192,8 @@ export function SpellBrowser({ caster, c, onClose, onEdit, before, onDone }: {
       {before && status.known && " При повышении можно заменить одно известное заклинание."}
       {divine && " Для заклинаний жреца здесь используется Харизма."}
       {access.expanded.size > 0 && " Расширенный список даёт варианты для изучения."}</p>
-            {bonus && <label className={styles.extra}>Божественная магия · сверх лимита
+    {before && classId === "sorcerer" && <OriginSpellExchange c={c} before={before} edit={edit} />}
+    {bonus && <label className={styles.extra}>Божественная магия · сверх лимита
           <select aria-label="Божественная магия" value={c.choices[divineMagic]?.[0] ?? ""}
             onChange={event => {
               const id = event.target.value;

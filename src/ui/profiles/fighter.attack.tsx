@@ -3,31 +3,48 @@ import { actsFor } from "../../data/personal";
 import { damageTypeById } from "../../data/catalog";
 import { actCards, type ActCard } from "../../rules/acts";
 import { usePoints } from "../../rules/abilityUse";
-import { hitCards } from "../../rules/attempt";
+import { hitCards, quoteAttempt } from "../../rules/attempt";
 import { abilityShort, derive } from "../../rules/derive";
 import { criticalDice, dice, flat, formatDice, formatMod } from "../../rules/dice";
 import type { PaidDamage } from "../../rules/pendingAttack";
 import {
-  ARCHERY, GIANT, MARK, PRECISION, RETALIATE, RIPOSTE, SHOT, STRIKE, SUPERIORITY,
+  ARCHERY, GIANT, GUARDED, MARK, PRECISION, PSI, RAPID, RETALIATE, RIPOSTE, SHOT, STRIKE, SUPERIORITY,
   bow, die, fighterBonus, fighterEnd, fighterStart, maneuver, maneuverDC, ordinaryThisTurn, remaining,
   runeActive, shot, useShot,
 } from "../../rules/profiles/fighter";
 import { fighter, warrior } from "../../rules/profiles/warrior";
 import { economyReason, markOnce, spendEconomy, turnMut } from "../../rules/turn";
-import { healCharacter } from "../../rules/vitals";
+import { activeEffects, endSpellEffect, healCharacter, setManualCondition } from "../../rules/vitals";
 import { GameRow } from "../GameRow";
 import { useActInfo } from "../AbilityInfo";
 import type { AttackProfile, AttackRider, HitContext, Shoot } from "../attackProfiles";
 import { damageId } from "../DamageType";
 import { ResourcePrice } from "../Resources";
-import { weaponArt } from "../tabs/useWeaponAttack";
+import { weaponArt, weaponBlock } from "../tabs/useWeaponAttack";
 import { SurgeButton } from "./fighter.profile";
 import { change, Confirmation, Target, type Hero } from "./WarriorControls";
 
 function Status({ c, sheet }: Hero) {
-  const state = c.profiles?.warrior;
-  if (!state) return null;
+  const state = c.profiles?.warrior ?? {};
+  const t = c.turn;
+  const mental = ["charmed","frightened"];
+  const cl = fighter(c)!;
+  const opening = cl.subclassId === "psi-warrior" && cl.level >= 10 && (!t || t.once?.[GUARDED] === 1) &&
+    !t?.action && !t?.bonus && !t?.reaction && !t?.outsideTurn && c.conditions.some(id => mental.includes(id));
+  const guard = opening && remaining(c, sheet, PSI) > 0;
   return <>
+    {opening && <div className="game-group">
+      <GameRow title="Защищённый разум" art={"feature:" + GUARDED}
+        detail={guard ? "Начало хода · снять испуг и очарование" : "Псионические кости закончились"}
+        price={<ResourcePrice id={PSI} n={1} />} muted={!guard}
+        onTap={guard ? () => change(c, "Защищённый разум", x => {
+          if (!usePoints(x, sheet, PSI, 1)) return;
+          for (const e of activeEffects(x)) if (e.target === "self" && mental.includes(e.condition ?? "")) endSpellEffect(x, e.id);
+          for (const id of mental) setManualCondition(x, id, false);
+          if (x.turn?.once) delete x.turn.once[GUARDED];
+          markOnce(turnMut(x), "guarded-mind-paid");
+        }) : undefined} />
+    </div>}
     {state.allies && <div className="play-state">{state.allies}
       <button className="ghost" onClick={() => change(c, "Вдохновляющий всплеск", x => { delete warrior(x).allies; })}>Готово</button></div>}
     {state.spirit && <div className="play-state">Боевой дух · преимущество на атаки оружием до конца хода</div>}
@@ -42,6 +59,33 @@ function Status({ c, sheet }: Hero) {
         set={value => change(c, "Цель метки", x => { warrior(x).wounded = value; })} />}
     </div>}
   </>;
+}
+
+function Before({ c, sheet, shoot }: Hero & { shoot: Shoot }) {
+  const [target, set] = useState("");
+  const t = c.turn ?? {};
+  const cl = fighter(c);
+  if (cl?.subclassId !== "samurai" || cl.level < 15 || t.outsideTurn || c.pendingAttack) return null;
+  const again = t.once?.["attack:rapid"] && c.profiles?.warrior?.rapidTarget;
+  if (!again && t.once?.[RAPID]) return null;
+  const type = again ? "rapid" : "exchange";
+  const attacks = sheet.attacks.filter(a => a.uid !== "unarmed");
+  if (!attacks.length) return null;
+  const options = <div className="game-group">{attacks.map(a => {
+    const offer = quoteAttempt(t, sheet, a, type);
+    const why = weaponBlock(c, a) || ("error" in offer && offer.error);
+    return <GameRow key={a.uid} title={a.name} art={weaponArt(c, a)} detail={why || formatDice(a.damage)}
+      price={"к20 " + formatMod(a.toHit.value)} muted={!!why || !again && !target.trim()}
+      onTap={why || !again && !target.trim() ? undefined : () => shoot(a, type, false, false, target)} />;
+  })}</div>;
+  return again ? <div className="aa-form" data-rapid="extra">
+    <b>Стремительный удар · {again}</b><span>Ещё одна атака по той же цели</span>{options}
+  </div> : <details className="aa-base" data-rapid="exchange">
+    <summary>Стремительный удар · обменять преимущество</summary>
+    <div className="aa-form"><Target label="Общая цель двух атак" value={target} set={set} />
+      <span>Раз за ход. Первый к20 без преимущества. При помехе обмен невозможен.</span>{options}
+    </div>
+  </details>;
 }
 
 function After({ c, sheet, shoot }: Hero & { shoot: Shoot }) {
@@ -87,13 +131,13 @@ function After({ c, sheet, shoot }: Hero & { shoot: Shoot }) {
   </>;
 }
 
-function Named({ onChange }: { onChange: (name: string) => void }) {
-  const [value, set] = useState("");
-  return <Target value={value} set={v => { set(v); onChange(v.trim()); }} />;
+function Named({ inputs, field }: Pick<HitContext, "inputs"> & { field: "curse" | "mark" }) {
+  const [value, set] = useState(inputs[field] ?? "");
+  return <Target value={value} set={v => { set(v); inputs[field] = v; }} />;
 }
-function Size({ onChange }: { onChange: (v: boolean) => void }) {
-  const [value, set] = useState(false);
-  return <Confirmation label="Цель крупнее Большой" checked={value} set={v => { set(v); onChange(v); }} />;
+function Size({ inputs }: Pick<HitContext, "inputs">) {
+  const [value, set] = useState(inputs.huge ?? false);
+  return <Confirmation label="Цель крупнее Большой" checked={value} set={v => { set(v); inputs.huge = v; }} />;
 }
 
 function extraWeaponDie(d: PaidDamage, n: number, name: string) {
@@ -104,7 +148,7 @@ function extraWeaponDie(d: PaidDamage, n: number, name: string) {
 
 function move(ctx: HitContext, card: ActCard): AttackRider {
   const { c, sheet, payment } = ctx;
-  let huge = false;
+  const { inputs } = ctx;
   const trip = card.key === "maneuver-trip-attack";
   const used = payment.label === "Ответный удар" || c.profiles?.warrior?.precisionUsed;
   const reason = used ? "Приём уже применён" : !remaining(c, sheet, SUPERIORITY) ? "Кости закончились" :
@@ -113,12 +157,13 @@ function move(ctx: HitContext, card: ActCard): AttackRider {
     id: card.id, label: card.name, art: "feature:" + card.key,
     sub: "+1к" + die(c) + " к урону" + (card.save ? " · " + abilityShort(card.save.ability) + " против " + maneuverDC(c, sheet) : ""),
     price: <ResourcePrice id={SUPERIORITY} n={1} />, choice: "При попадании", fullRow: true,
-    onInfo: () => ctx.showInfo?.(card), control: trip ? <Size onChange={v => { huge = v; }} /> : undefined,
+    onInfo: () => ctx.showInfo?.(card), control: trip ? <Size inputs={inputs} /> : undefined,
     reason, disabled: !!reason,
     apply(x, d) {
       if (x.profiles?.warrior?.precisionUsed || used) return "На эту атаку уже потрачена кость превосходства.";
       if (economyReason(x, card.economy) || !usePoints(x, sheet, SUPERIORITY, 1)) return "Приём уже недоступен.";
       spendEconomy(turnMut(x), card.economy, card.name);
+      const huge = trip && inputs.huge;
       if (card.dice?.kind === "damage") extraWeaponDie(d, die(c), card.name);
       if (card.save && !huge) d.note += "\nЦель · " + abilityShort(card.save.ability) + " против " + maneuverDC(c, sheet) +
         " · " + (trip ? "при провале сбита с ног" : card.save.effect ?? card.summary);
@@ -156,11 +201,11 @@ function riders(ctx: HitContext): AttackRider[] {
     if (maneuver(card.key)) result.push(move(ctx, card));
     if (shot(card.key) && payment.from === "action" && bow(sheet, a)) result.push(magicShot(ctx, card));
     if (card.key === MARK && a.melee) {
-      let name = "";
       result.push({
         id: card.id, label: "Непоколебимая метка", art: "feature:" + MARK, sub: "Без расхода · до конца следующего хода",
-        onInfo: () => ctx.showInfo?.(card), control: <Named onChange={v => { name = v; }} />,
+        onInfo: () => ctx.showInfo?.(card), control: <Named inputs={ctx.inputs} field="mark" />,
         apply(x, d) {
+          const name = ctx.inputs.mark?.trim();
           if (!name) return "Укажите цель метки.";
           const state = warrior(x);
           state.marked = name;
@@ -172,12 +217,12 @@ function riders(ctx: HitContext): AttackRider[] {
     }
   }
   if (cl.subclassId === "eldritch-knight" && cl.level >= 10 && a.uid !== "unarmed") {
-    let name = "";
     const key = "eldritch-knight-eldritch-strike";
     result.push({
       id: key, art: "feature:" + key, label: "Мистический удар", sub: "Помеха на следующий спасбросок",
-      control: <Named onChange={v => { name = v; }} />,
+      control: <Named inputs={ctx.inputs} field="curse" />,
       apply(x, d) {
+        const name = ctx.inputs.curse?.trim();
         if (!name) return "Укажите цель Мистического удара.";
         const state = warrior(x);
         state.curse = name;
@@ -201,7 +246,7 @@ function riders(ctx: HitContext): AttackRider[] {
 
 export default {
   classId: "fighter",
-  After, Status, riders,
+  Before, After, Status, riders,
   start(x) {
     fighterStart(x);
     const cl = fighter(x)!;
@@ -248,6 +293,10 @@ export default {
     }
   },
   damage(x, pending, result) {
+    if (pending.last.picked?.includes("rune-fire#1")) {
+      warrior(x).fireRoll = result.id;
+      delete warrior(x).restrained;
+    }
     if (fighter(x)?.subclassId === "psi-warrior" && !x.turn?.outsideTurn && !x.turn?.once?.["psionic-strike"] &&
       result.total > 0 && pending.uid !== "unarmed" && pending.payment.from !== "reaction") warrior(x).psionic = result.id;
   },

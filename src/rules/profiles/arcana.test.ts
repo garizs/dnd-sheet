@@ -8,7 +8,8 @@ import { castLocalSpell, emptyBodyProjection, metaAvailable, type SpellDraft } f
 import { spellPayments } from "../spellPlan";
 import { validArcanaState } from "./arcana";
 import { arcana, bastionDice, onCasterRest, spendBastion, stone } from "./caster";
-import { balance, grantBastion, restoreBalance } from "./sorcerer";
+import { effectiveComponents } from "./arcaneSpells";
+import { balance, grantBastion, restoreBalance, wildSurgeRule } from "./sorcerer";
 import { useWizardFeature, gaze } from "./wizard";
 
 function hero(classId: string, subclassId: string | null, level: number) {
@@ -27,6 +28,33 @@ function spell(c: Character, spellId: string, patch: Partial<SpellDraft> = {}): 
 }
 
 describe("effects and decisions survive reopening", () => {
+  it("keeps consumed materials, while ordinary coins are waived only for Psionic Sorcery", () => {
+    const c = hero("sorcerer","aberrant-mind",9);
+    const d = spell(c,"detect-thoughts",{ special:"psionic" });
+    const detect = catalog.spells["detect-thoughts"];
+    expect(effectiveComponents(detect,d)).toMatchObject({comp:[], mat:null});
+    expect(effectiveComponents(detect,{...d, special:undefined})).toMatchObject({comp:["В","С","М"], mat:detect.mat});
+    for (const id of ["divination","legend-lore"]) {
+      const sp = catalog.spells[id];
+      const components = effectiveComponents(sp, {...d, spellId:id, slot:sp.level});
+      expect(components.comp).toEqual(["М"]);
+      expect(components.mat).toContain(id === "divination" ? "25 зм" : "250 зм");
+      expect(components.mat).not.toContain("слоновой кости");
+    }
+  });
+
+  it("matches all fifty wild magic table entries to both faces, including 00", () => {
+    const c = hero("sorcerer","wild-magic",1);
+    const rules = Array.from({length:100}, (_,i) => wildSurgeRule(c,i+1));
+    expect(rules.every(Boolean)).toBe(true);
+    expect(new Set(rules).size).toBe(50);
+    for(let i=0;i<100;i+=2) expect(rules[i]).toBe(rules[i+1]);
+    expect(rules[6]).toContain("огненный шар");
+    expect(rules[99]).toContain("единицы чародейства");
+    expect(wildSurgeRule(c,0)).toBeUndefined();
+    expect(wildSurgeRule(c,101)).toBeUndefined();
+  });
+
   it("validates only bounded state and preserves roll modifiers without callbacks", () => {
     expect(validArcanaState({bastion:{target:"self",dice:3}, stone:"con", wildSurge:{face:100,effect:"Свет"}})).toBe(true);
     for (const invalid of [null, [], { stone: "flight" }, { gazeUsed: [""] }, { overloads: -1 },

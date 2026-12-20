@@ -23,18 +23,26 @@ test(1,async({enter,strike,tap,smite,select,hold,modal,close,snap,loc,again})=>{
   await strike(11,"unarmed");await expect(smite).toHaveCount(0);await snap("unarmed");
   await tap(loc(".roll .miss"));await again();expect((await snap("reload")).slotsUsed[1]).toBe(0);
 });
-test(2,async({enter,strike,select,modal,snap,loc,roll,again,faces,done})=>{
-  await enter(ada());await strike(20);await select("II");await modal.getByLabel("Нежить или исчадие").check();
-  await expect(modal).toContainText("8к8");await snap("critical");
-  await faces(Array(10).fill([8,4]));
-  await loc(".roll .hit").evaluate(b=>{b.click();b.click();});
-  await expect(loc(".roll .hit")).toHaveCount(0);await roll();
-  const result=await snap("damage");
-  expect(result.history).toHaveLength(2);expect(result.history[0].total).toBe(43);
-  expect(count(result,"slashing")).toBe(2);expect(count(result,"radiant")).toBe(8);
-  expect(result.slotsUsed[1]).toBe(1);
-  await done();await again();const saved=await snap("reload");
-  expect(saved.slotsUsed[1]).toBe(1);expect(saved.history).toHaveLength(2);
+test(2,async({page,enter,strike,select,modal,snap,loc,roll,again,faces,done,record})=>{
+  for (const physical of [false,true]) {
+    const name=physical?"touch-":"";
+    await enter(ada());await strike(20);await select("II");await modal.getByLabel("Нежить или исчадие").check();
+    await expect(modal).toContainText("8к8");await snap(name+"critical");
+    await faces(Array(10).fill([8,4]));
+    if (physical) {
+      const box=await loc(".roll .hit").boundingBox();
+      const point={x:Math.round(box.x+box.width/2),y:Math.round(box.y+box.height/2)};
+      for(let i=0;i<2;i++)await page.touchscreen.tap(point.x,point.y);
+      record("Два касания по одной точке",point);
+    } else await loc(".roll .hit").evaluate(b=>{b.click();b.click();});
+    await expect(loc(".roll .hit")).toHaveCount(0);await roll();
+    const result=await snap(name+"damage");
+    expect(result.history).toHaveLength(2);expect(result.history[0].total).toBe(43);
+    expect(count(result,"slashing")).toBe(2);expect(count(result,"radiant")).toBe(8);
+    expect(result.slotsUsed[1]).toBe(1);
+    await done();await again();const saved=await snap(name+"reload");
+    expect(saved.slotsUsed[1]).toBe(1);expect(saved.history).toHaveLength(2);
+  }
 });
 test(3,async({enter,spell,tap,snap,strike,loc,modal,select,land,next,again,done,hide})=>{
   await enter(ada());await tap(spell("wrathful-smite"));await snap("cast");
