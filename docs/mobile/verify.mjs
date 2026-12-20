@@ -76,6 +76,9 @@ for (const flow of ["sheet", "combat", "magic", "gear", "growth", "rest", "data"
   check(docs.has("flows/" + flow + ".md") && counted(flow) >= 5, "Проверить подсистему " + flow);
 }
 check(counted("REF") >= 14 && counted("MX") >= 12, "Проверить сквозные сценарии");
+for (const id of ["ART-01", "ART-02", "ART-03", "ART-04"]) {
+  check(scenarios.get(id)?.name === "acceptance.md", "Отсутствует проверка оформления " + id);
+}
 const html = read("reference/tonight.html");
 const icons = json("reference/icons.json");
 check(icons.length === new Set(icons.map(i => i.sampleKey)).size, "Повтор ключа изображения");

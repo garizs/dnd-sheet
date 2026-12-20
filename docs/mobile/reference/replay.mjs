@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { chromium } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
+import { assertBG3 } from "./assert-bg3.mjs";
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 const destination = process.argv[2] && resolve(process.argv[2]);
@@ -49,6 +50,9 @@ try {
     }
   }
   await start();
+  await assertBG3(el(".lhead .la-palm"), "palm");
+  await assertBG3(el(".lcard .la-blade"), "blade");
+  await assertBG3(el(".lcard .la-blows"), "blows");
   await show("battle");
   await hold(".lcard .lbody");
   assert.match(await dialog().innerText(), /7–27/);
@@ -73,8 +77,31 @@ try {
   await show("move");
 
   await start(true);
+  await assertBG3(el(".lhead .la-evoke"), "evoke");
   await show("mage");
+  await assertBG3(el(".lrow .la-fire-bolt"), "Fire_Bolt");
+  await assertBG3(el(".lrow .la-fly"), "fly");
+  const fire = el(".lrow .la-fireball");
+  await assertBG3(fire, "fire");
+  // Негативные примеры в изолированной копии строки. Не менять ID и подписи.
+  const probe = await browser.newPage();
+  try {
+    await probe.setContent(await fire.evaluate(el => el.outerHTML));
+    const icon = probe.locator(".la-fireball");
+    const bolt = await el(".lrow .la-fire-bolt img").getAttribute("src");
+    await icon.locator("img").evaluate((img, src) => { img.src = src; }, bolt);
+    await assert.rejects(assertBG3(icon, "fire"), /рисунок отличается/);
+    await icon.evaluate(el => el.replaceChildren(document.createElementNS("http://www.w3.org/2000/svg", "svg")));
+    await assert.rejects(assertBG3(icon, "fire"), /ожидалось одно изображение/);
+    await icon.evaluate(el => el.replaceChildren());
+    await assert.rejects(assertBG3(icon, "fire"), /ожидалось одно изображение/);
+    console.log("reference BG3: 7 matches, 3 substitutions rejected");
+  } finally {
+    await probe.close();
+  }
+  await assertBG3(fire, "fire");
   await tap(".lrow .la-fireball");
+  await assertBG3(dialog().locator(".la-fireball").first(), "fire");
   await show("fire");
   await ok();
   assert.equal(await dialog().locator(".die").count(), 8);
