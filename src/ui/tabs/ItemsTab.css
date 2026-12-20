@@ -75,7 +75,7 @@
 .catalog-results button.preset-add { min-width: 44px; min-height: 44px; color: var(--accent-text); padding: 0; }
 .item-card .sheet-body { display: flex; flex-flow: column; gap: 14px; }
 .item-card .sheet-body > * { flex-shrink: 0; min-width: 0; }
-.item-card .sheet-title.with-art { min-height: 112px; background:linear-gradient(110deg,#342836,var(--mobile-bar)); }
+.item-card .sheet-title.with-art { min-height: 112px; background:linear-gradient(110deg,var(--mobile-item-header),var(--mobile-bar)); }
 .item-card .sheet-title.with-art > .game-art { margin-right: 7px; }
 .item-card label { margin: 0; }
 .item-card textarea { margin-top: 6px; min-height: 70px; }

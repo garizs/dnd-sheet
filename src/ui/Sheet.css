@@ -37,6 +37,9 @@ dialog.sheet-dialog .sheet {
   transform: translateX(-50%) rotate(45deg);
   width:8px; height:8px; background:var(--mobile-gold); outline:3px solid var(--mobile-dialog);
 }
+:root[data-theme="light"] .sheet-title.with-art > .game-art:not([data-art-error]) {
+  background:var(--mobile-item-bed); border-radius:11px;
+}
 .sheet-caption { flex:1 1 auto; min-width:0 }
 .sheet-title.with-art .sheet-caption { flex-basis:9.5em }
 .sheet-title h2 { margin:0; font: 700 1.27rem/1.22 var(--mobile-font-title); color:var(--mobile-title-ink) }
@@ -69,7 +72,7 @@ dialog.sheet-dialog[data-short] .sheet-body { overflow:visible }
   .sheet-body { padding-inline:11px }
   .sheet-footer { padding-inline:11px }
   .sheet-title { padding-left:11px; gap:8px }
-  .sheet-title > .game-art { max-width:54px; max-height:54px }
+  .sheet-title > .game-art { max-width:64px; max-height:64px }
 }
 @media (max-height:33rem) {
   dialog.sheet-dialog .sheet { display:block; overflow-y:auto }

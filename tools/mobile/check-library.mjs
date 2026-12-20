@@ -319,6 +319,36 @@ for(const [engine,width,height,scale] of engines) {
       const initial=await snapshot();
       if(id==="comparison")await compareSources();
       if(id==="equipment")await equipment();
+      if(id==="offhand"){
+        const rows=stage.locator(".game-row-main"),part=dialog.locator("[data-effect]").first();
+        const mark=dialog.getByRole("checkbox",{name:"Закрепить во второй руке",exact:true});
+        const hand=dialog.locator("[data-fact=grip]");
+        await expect(rows).toHaveCount(2);
+        await rows.first().tap();
+        await expect(hand).toHaveText("В руке");await expect(part).toHaveAttribute("data-formula","1к4 + 3");
+        await snapshot("ready");await close();
+        await rows.last().tap();await expect(hand).toHaveText("Вторая рука в этой атаке");
+        await expect(mark).not.toBeChecked();await expect(part).toHaveAttribute("data-formula","1к4");
+        await snapshot("automatic");await mark.tap();await expect(hand).toHaveText("Во второй руке");
+        await expect(mark).toBeChecked();await snapshot("fixed");await close();
+        await rows.first().tap();await expect(hand).toHaveText("Во второй руке");
+        await expect(part).toHaveAttribute("data-formula","1к4");await snapshot("saved");
+        await mark.tap();await expect(hand).toHaveText("В руке");
+        await expect(part).toHaveAttribute("data-formula","1к4 + 3");await snapshot("cleared");await close();
+      }
+      if(id==="slots"){
+        const cell=name=>stage.getByRole("button",{name,exact:true});
+        const ordinary=cell("II · ячейка 3"),pact=cell("Договор II · ячейка 2");
+        const checked=stage.locator('.slot-recovery[aria-pressed=true]');
+        await expect(stage.locator(".slot-recovery:disabled")).toHaveCount(3);
+        await expect(stage.locator(".slot-recovery .slot-square[data-empty]")).toHaveCount(2);
+        await ordinary.tap();await expect(checked).toHaveCount(1);await expect(ordinary.locator("svg")).toBeVisible();
+        await snapshot("ordinary");await pact.tap();await expect(checked).toHaveCount(1);
+        await expect(ordinary).toHaveAttribute("aria-pressed","false");await expect(pact.locator("svg")).toBeVisible();
+        await expect(pact.locator(".slot-square")).toHaveAttribute("data-pact","true");
+        await snapshot("pact");await pact.tap();await expect(checked).toHaveCount(0);
+        await snapshot("cancel");
+      }
       if(id==="types")assert.equal(new Set(initial.parts.map(e=>e[2])).size,13);
       if(section==="Классы"){
         identities.push(...await stage.locator("[data-art]").evaluateAll(xs=>xs.map(x=>x.dataset.art)));
@@ -368,7 +398,14 @@ for(const [engine,width,height,scale] of engines) {
         const names=["pact","created","ordinary"];
         for(const source of names){
           await stage.locator("button.game-row-main").tap();await expect(dialog).toBeVisible();
-          await dialog.locator("button:has(.slot-price[data-source="+source+"])").tap();
+          const choices=dialog.locator("button[data-mechanic=slot-choice]");
+          await expect(choices).toHaveCount(3);
+          for(const exhausted of names.slice(0,names.indexOf(source))) {
+            const button=choices.filter({has:page.locator(".slot-price[data-source="+exhausted+"]")});
+            await expect(button).toBeDisabled();await expect(button).toContainText("0/");
+          }
+          const chosen=choices.filter({has:page.locator(".slot-price[data-source="+source+"]")});
+          await chosen.tap();await expect(chosen).toHaveAttribute("aria-pressed","true");
           await expect(dialog.locator("[data-mode=preview]")).toHaveAttribute("data-source",source);
           await snapshot(source);
           await dialog.locator(".sheet-footer button.primary").tap();

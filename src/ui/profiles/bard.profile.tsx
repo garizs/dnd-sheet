@@ -12,7 +12,7 @@ import { useStore, type RollResult } from "../../state/store";
 import { personalAttack } from "../tabs/useWeaponAttack";
 import { WeaponShoot } from "../attackProfiles";
 import { ApplyButton, Facts, MechanicRow, MechanicSummary } from "../library/Mechanics";
-import { Balance, SlotPrice } from "../Cost";
+import { Balance, SlotChoice } from "../Cost";
 import { Activity, distanceOK, NumberField, PowerForm, TargetField, usePowerChange, validDie } from "./powers";
 
 const emptyTarget = () => ({name:"",range:"",see:false,move:false});
@@ -101,9 +101,7 @@ function Action(props:ProfileActionProps) {
       {exists && <span>Предыдущий предмет «{current.name}» исчезнет.</span>}
       {paid && <>
         <b>Повтор · выберите ячейку II или выше</b>
-        {slots.map(s=><ApplyButton key={s.source+s.level+!!s.created} intent="secondary" aria-pressed={s===price} onClick={()=>setPayment(s)}>
-          <SlotPrice slot={s} mode="choice"/>
-        </ApplyButton>)}
+        {slots.map(s=><SlotChoice key={s.source+s.level+!!s.created} slot={s} selected={s===price} onSelect={()=>setPayment(s)}/>)}
       </>}
     </> : <>
       <ApplyButton intent="secondary" disabled={group.length>=max} onClick={()=>setTargets([...targets,emptyTarget()])}>

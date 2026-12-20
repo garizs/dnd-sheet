@@ -11,7 +11,7 @@ import { activeEffects, endSpellEffect, healCharacter, markFeatureConcentration,
 import type { AbilityProfile, ProfileActionProps } from "../abilityProfiles";
 import { abilityReason, abilityPrice, useActInfo } from "../AbilityInfo";
 import { ApplyButton, Facts, MechanicCard, MechanicRow, MechanicSummary, SaveDC, weaponEffects, type FactList } from "../library/Mechanics";
-import { SlotPrice } from "../Cost";
+import { SlotChoice } from "../Cost";
 import { itemArt } from "../Art";
 import { applyCard } from "../Acts";
 import { concentrationCheck } from "../VitalsEditor";
@@ -269,10 +269,8 @@ function Action(props: Props) {
     <MechanicSummary detail={outcome} effects={
       id===RETALIATE && amount>0 && result ? [{formula:String(result==="fail" ? amount : Math.floor(amount/2)),type:"radiant"}]
       : id===NIMBUS ? [{formula:"10",type:"radiant"}] : id==="ancients-elder-champion" ? [{formula:"10",kind:"heal"}] : []}/>
-    {repeats.map(p=>p.slot && <button type="button" key={p.id} aria-pressed={p.id===payment}
-      className={p.id===payment?"primary":"secondary"} onClick={()=>setPayment(p.id)}>
-      <SlotPrice slot={p.slot} mode={p.id===payment?"preview":"choice"}/>
-    </button>)}
+    {repeats.map(p=>p.slot && <SlotChoice key={p.id} slot={p.slot}
+      selected={p.id===payment} preview={p.id===payment} onSelect={()=>setPayment(p.id)}/>)}
     {!!pool && !repeats.length && <Facts items={{kind:"uses",text:"Останется "+Math.max(0,pool.left-pool.n)+" из "+pool.max}}/>}
     {why && <p role="status"><Facts items={{kind:"reason",text:why}}/></p>}
   </MechanicCard>;

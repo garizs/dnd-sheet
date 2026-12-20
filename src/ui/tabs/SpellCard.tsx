@@ -23,7 +23,7 @@ import { UntranslatedBadge } from "../common";
 import { AbilityInfo } from "../AbilityInfo";
 import { ApplyButton, AttackBonus, EconomyMark, EffectsPreview, MechanicCard, MechanicRow } from "../library/Mechanics";
 import { rollCheck } from "../roll";
-import { Balance, slotName, SlotPrice } from "../Cost";
+import { Balance, SlotChoice } from "../Cost";
 import { spellMechanics } from "./spellMechanics";
 import { SpellPower } from "./SpellPower";
 import { SpellView, subheading, sourceName, type Hero, type ReadRequest } from "./SpellView";
@@ -77,10 +77,8 @@ function SpellCost({ sources, selected, choose }: { sources: SpellPayment[]; sel
   const compact = sources.every(s => s.kind === "spellcasting" && !s.created);
   return <div className={styles.cost} data-mixed={!compact || undefined}>
     <small>{compact ? "Ячейка" : "Оплата"}</small>
-    {sources.map(s => <button key={s.id} type="button" aria-label={slotName(s) + (s.max ? " " + s.left + "/" + s.max : "")}
-      aria-pressed={selected === s.id} disabled={!s.left} onClick={() => choose(s.id)}>
-      <SlotPrice slot={s} mode="choice" compact={compact} />
-    </button>)}
+    {sources.map(s => <SlotChoice key={s.id} slot={s} announce="capacity" compact={compact}
+      selected={selected === s.id} onSelect={()=>choose(s.id)}/>)}
   </div>;
 }
 

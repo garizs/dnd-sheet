@@ -21,7 +21,7 @@ import { holder, linked } from "../../rules/profiles/artificer";
 import { Breakdown, Counter, RulesText, srcLabel, UntranslatedBadge } from "../common";
 import { RestDialog } from "../Rest";
 import { ItemEditor } from "./ItemEditor";
-import { EquipmentButton, EquipmentCondition } from "./ItemControls";
+import { EquipmentButton, EquipmentCondition, SecondHandChoice, WeaponGrip } from "./ItemControls";
 import { ItemUse } from "./ItemUse";
 import { armorText, baseCost, DamagePreview, equipGear, itemEquipment, weaponBonus, previewGear, variantView } from "./ItemVisual";
 
@@ -44,10 +44,7 @@ function WeaponInfo({ c, item, base, attack, battle, offhand }: WeaponProps) {
   const damage = item.stats?.damageBonus ?? bonus;
   const properties = weapon.props.filter(p => !["thrown", "ammunition", "monk"].includes(p));
   return <>
-    <Facts items={[
-      {kind:"proficiency", text: attack.proficient ? "Есть владение" : "Нет владения"},
-      {kind:"grip", text: !item.equipped ? "В рюкзаке" : item.twoHanded ? "В двух руках" : item.offHand || offhand ? "Во второй руке" : "В руке"},
-    ]} />
+    <WeaponGrip item={item} secondAttack={offhand} proficient={attack.proficient}/>
     {!attack.proficient && <p className="faint">Бонус мастерства к атаке не добавляется.</p>}
     {weapon.dice ? <DamagePreview attack={attack} name={c.name} /> :
       <p>При попадании сеть опутывает существо Большого размера или меньше. Прямого урона нет.</p>}
@@ -67,14 +64,9 @@ function WeaponInfo({ c, item, base, attack, battle, offhand }: WeaponProps) {
         <EffectsPreview parts={[{formula:formatDice(parseDice(weapon.twoHanded)),type:attack.damageType}]} /></label>
       {twoHandIssue && <p className="faint">{twoHandIssue}</p>}
     </>}
-    {weapon.range === "melee" && weapon.props.includes("light") && (!battle || item.offHand || !offHandIssue) && <>
-      <label className="gear-check"><input type="checkbox" disabled={table?.fighting || (!!offHandIssue && !item.offHand)}
-        checked={!!item.offHand} onChange={e => {
-          const v = e.target.checked;
-          update(c.id, x => { setOffHand(x, item.uid, v); });
-        }} />Во второй руке</label>
-      <Facts items={offHandIssue ?? ["После атаки первым оружием", {kind:"price", price:{kind:"bonus",text:"Атака вторым оружием"}}]} />
-    </>}
+    {weapon.range === "melee" && weapon.props.includes("light") && (!battle || item.offHand || !offHandIssue) &&
+      <SecondHandChoice selected={!!item.offHand} disabled={table?.fighting} reason={offHandIssue}
+        onSelect={v=>update(c.id, x=>{setOffHand(x,item.uid,v);})}/>}
     {ammo && <MechanicRow kind="item" className="gear-ammo"
       art={ammo.selected ? itemArt(ammo.selected) : `item:${ammo.id}`} size={32}
       title={ammo.options.length > 1 ? "Боеприпас" : `${ammo.name} ×${ammo.qty}`}

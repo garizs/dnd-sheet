@@ -65,8 +65,10 @@
   --mobile-caption: 0.8125rem;
   --mobile-title-ink: #fff0d4;
   --mobile-positive: #91dfbe;
+  --mobile-on-positive: #1b312c;
   --mobile-focus: #9ccbff;
   --mobile-item-bed: #101721;
+  --mobile-item-header: #342836;
   --mobile-item-outline: #47536a;
   --mobile-effects: #182333;
   --mobile-gold-selection: #342f26;
@@ -93,6 +95,7 @@
   --mobile-ki:#006c64; --mobile-slot:#255693; --mobile-cta:#774805; --mobile-on-cta:#fff;
   --mobile-gold:var(--accent); --mobile-title-ink:#422b0d; --mobile-gold-selection:var(--accent-bg);
   --mobile-positive:var(--good); --mobile-focus:#155592; --mobile-effects:#eee8dd;
+  --mobile-on-positive:#fff; --mobile-item-header:var(--mobile-dialog);
   --mobile-slot-filled:#3361a5; --mobile-slot-empty:#fff; --mobile-damage-fire:#903506; --mobile-damage-psychic:#9b3077; --mobile-damage-cold:#06669b;
 }
 :root[data-tinted] {

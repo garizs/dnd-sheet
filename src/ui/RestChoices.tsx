@@ -1,12 +1,12 @@
 import { useState } from "react";
-import { IconCheck, IconHeart, IconInfoCircle } from "@tabler/icons-react";
+import { IconHeart, IconInfoCircle } from "@tabler/icons-react";
 import type { Character } from "../rules/character";
 import type { Sheet } from "../rules/derive";
 import { formatMod } from "../rules/dice";
 import { ARCANE, diceCount, diceLimit, recoveries, slotsCost, type RestPlan } from "../rules/rest";
 import { Art } from "./Art";
 import { Counter } from "./common";
-import { Balance, SlotPrice, SlotSquare, resourceArt } from "./Cost";
+import { Balance, RecoveryCell, SlotPrice, resourceArt } from "./Cost";
 import { MechanicRow, EffectsPreview, Die } from "./library/Mechanics";
 
 export const levels = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"];
@@ -54,12 +54,8 @@ export function ChooseSlots({ c, sheet, d, set }: Props) {
               const full = j >= spent;
               const paid = selected.includes(j);
               const over = !paid && i + 1 > left;
-              return <button key={j} aria-label={`${levels[i]} · ячейка ${j + 1}`}
-                title={full ? "Эта ячейка полна" : over ? "Не хватает уровней" : undefined}
-                aria-pressed={paid} disabled={full || over} data-full={full}
-                onClick={() => toggle(i, j, selected)}>
-                <SlotSquare empty={!full && !paid}/>{paid && <IconCheck size={17} stroke={2.5} aria-hidden />}
-              </button>;
+              return <RecoveryCell key={j} slot={{source:"spell",level:i+1}} index={j} full={full}
+                selected={paid} reason={over ? "Не хватает уровней" : undefined} onSelect={()=>toggle(i,j,selected)}/>;
             })}
           </div>
         </div>;

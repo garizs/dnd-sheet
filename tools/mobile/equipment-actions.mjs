@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { expect } from "@playwright/test";
 import { launch, collect, results, career, item } from "./equipment-guide.mjs";
 import { leo } from "./profiles.mjs";
 
@@ -137,7 +138,9 @@ try {
     ...base,classes:career("rogue",1),inventory:[item("dagger",null,1,worn),item("dagger",null,1,{...worn,uid:"second"})],
   },async h=>{
     const {page,tap,l,open,close,snap,faces,tab,state}=h;
-    await open("second"); await page.getByLabel("Во второй руке").check(); await close();
+    await open("second"); await page.getByRole("checkbox",{name:"Закрепить во второй руке",exact:true}).check();
+    await expect(page.locator(".item-card [data-fact=grip]")).toHaveText("Во второй руке");
+    await close();
     await tab("Бой");
     const other=l(".play-hand .game-row-main");
     assert.equal(await other.count(),0); await snap("first");

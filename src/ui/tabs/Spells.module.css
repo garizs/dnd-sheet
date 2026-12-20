@@ -17,7 +17,7 @@
 .pact { display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap; flex-basis:100%; justify-content:flex-end }
 .filters { gap:5px; margin:7px 0 }
 .filters button { flex:auto; padding-inline:9px; min-height:44px; min-width:44px; font-size:.88rem; background:transparent }
-.reroll button[aria-pressed=true], .filters button[aria-pressed=true], .choices button[aria-pressed=true], .cost button[aria-pressed=true] {
+.reroll button[aria-pressed=true], .filters button[aria-pressed=true], .choices button[aria-pressed=true] {
   background:var(--mobile-gold-selection); color:var(--mobile-gold); border-color:var(--mobile-gold);
 }
 .battle h3, .book h3 { font:700 1.1rem/1.25 var(--mobile-font-title); color:var(--mobile-title-ink); margin:16px 0 9px }
@@ -43,7 +43,7 @@
 .check:has(input) { min-inline-size:44px; min-block-size:44px; }
 .check input { width:20px; height:20px; accent-color:var(--mobile-positive); }
 .check i { display:grid; place-items:center; width:23px; height:23px; border:1px solid var(--mobile-item-outline); color:var(--text-2); border-radius:6px }
-.check[aria-checked=true] i, .check[aria-pressed=true] i { background:var(--mobile-positive); color:#10231f; border-color:transparent }
+.check[aria-checked=true] i, .check[aria-pressed=true] i { background:var(--mobile-positive); color:var(--mobile-on-positive); border-color:transparent }
 .check[aria-disabled=true] i { opacity:.65 }
 .view { font-size:.94rem; line-height:1.43; color:var(--text) }
 .warn { display:flex; align-items:center; gap:7px; min-width:0 }
@@ -75,7 +75,7 @@
 .rules .ac { max-width:5rem }
 .footer button { min-height:44px; font-size:.94rem; white-space:normal; overflow-wrap:anywhere }
 .footer .cost { gap:6px; color:var(--text-2); max-height:22dvh; overflow:auto }
-.footer .cost > button { flex:1 0 66px; color:var(--text); font-size:.87rem; padding:5px; font-weight:600; line-height:1.35 }
+.footer .cost > button { flex:1 0 66px; padding:5px; font-size:.87rem }
 .cost small { color:var(--text-2); font-size:.8rem }
 .footer .reason { max-height:13dvh; overflow:auto }
 .choices, .meta, .pending { margin-block:11px }
@@ -101,7 +101,6 @@
   .choices { flex-wrap:wrap }
 }
 .battle > .caption { margin-top:13px }
-.battle :global(.game-row[data-muted] .game-row-price) { opacity:.65 }
 .cost[data-mixed] { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)); gap:6px }
 .cost[data-mixed] > small { grid-column:1/-1; display:none }
 .footer .cost[data-mixed] > button { font-size:.83rem; text-wrap:balance; padding:5px 3px }

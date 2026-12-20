@@ -5,7 +5,7 @@
   background: transparent; color: var(--accent-text); border: none; padding-inline: 6px;
   font-size: .75rem; font-weight: 640;
 }
-.gear-bond-button[aria-pressed=true] { background: color-mix(in srgb, var(--mobile-positive) 11%, transparent); color: var(--mobile-positive); }
+.gear-bond-button[aria-pressed=true] { background: color-mix(in srgb, var(--mobile-positive) 11%, transparent); color: var(--mobile-action); }
 
 @media (max-width: 380px) {
   .gear-entry .game-row-control:has(.gear-bond-button) { display: contents; }

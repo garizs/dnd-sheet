@@ -16,7 +16,7 @@ import { ApplyButton, EffectsPreview, Facts, MechanicCard, MechanicPrice, Mechan
 import { Art } from "../Art";
 import type { AfterRollProps } from "../AfterRollAbilities";
 import type { AbilityProfile, ProfileActionProps } from "../abilityProfiles";
-import { Balance, SlotPrice } from "../Cost";
+import { Balance, SlotPrice, SlotChoice } from "../Cost";
 import { rollDamage } from "../roll";
 import { ResourceBar } from "../Resources";
 import type { Hero } from "../tabs/SpellView";
@@ -60,9 +60,8 @@ function Convert({ c, sheet, action, close }: Hero & { action: string; close: ()
     <div className="aa-form">
       <ResourceBar c={c} sheet={sheet} id={sorcery}/>
       <div className={styles.choices}>
-        {gain ? choices.map((s,i) => <button key={i} aria-pressed={i === selected} onClick={() => select(i)}>
-          <SlotPrice slot={s} mode="preview" />
-        </button>) : CREATE_COST.map((cost, n) => n > 0 && <button key={n} aria-pressed={level === n} disabled={cost > available}
+        {gain ? choices.map((s,i) => <SlotChoice key={i} slot={s} preview selected={i === selected} onSelect={()=>select(i)}/>)
+          : CREATE_COST.map((cost, n) => n > 0 && <button key={n} aria-pressed={level === n} disabled={cost > available}
           aria-label={numeral(n) + " · " + cost + " ед."} onClick={() => pick(n)}><SlotPrice slot={{source:"spell",level:n}} mode="cost" compact /> <MechanicPrice value={{kind:"resource",id:sorcery,n:cost,c,sheet}} /></button>)}
       </div>
       {!reason && <b>Чародейство · <Balance left={available} delta={amount} /> из {points.max}</b>}

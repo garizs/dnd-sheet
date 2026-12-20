@@ -51,11 +51,26 @@ for (const id of ["gear-10","gear-14","gear-18"]) ledger.push({id,status:"неп
     "Пользователь исключил подключение к VTT и обмен с мастером. Эта строка целиком проверяет сетевой обмен.",checks:[],evidence:[]});
 const coins=await read("gear-10/result.json").catch(()=>null);
 if(coins) await writeFile(resolve(dest,"money-personal.json"),JSON.stringify({
-  title:"Личные деньги и опыт",status:coins.status,hero:monk,
+  title:"Личные деньги и опыт",status:coins.status,batch:coins.batch,hero:monk,
   result:coins.status==="passed"?"Золото 48 → 42, электрум ограничен миллиардом, опыт 8500. Остальные номиналы прежние.":"См. журнал.",
   evidence:["equipment/gear-10/result.json",...coins.shots.map(s=>"equipment/gear-10/"+s.file)],
   scope:"Только личный ввод. Сетевой конфликт gear-10 исключён.",
 },null,2));
+// Supplemental interaction checks are separate from acceptance IDs (in
+// particular gear-10, which is a network scenario).
+const commands=await read("commands/result.json").catch(()=>null);
+if(commands&&commands.batch===process.env.EQUIPMENT_BATCH){
+  const shots=commands.shots.map(s=>"equipment/commands/"+s.file);
+  const evidence=["equipment/commands/result.json","equipment/formulas.json",
+    "tools/mobile/equipment-commands.mjs","tools/mobile/equipment-guide.mjs","src/rules/itemEquipment.test.ts",
+    ...shots,...shots.map(path=>"geometry/samples/"+path+".json")];
+  if(coins?.batch===commands.batch) evidence.push("equipment/money-personal.json","equipment/gear-10/result.json",
+    ...coins.shots.flatMap(s=>["equipment/gear-10/"+s.file,"geometry/samples/equipment/gear-10/"+s.file+".json"]));
+  await writeFile(resolve(dest,"commands.json"),JSON.stringify({
+    title:commands.title,batch:commands.batch,status:commands.status,
+    checks:commands.commands,shots,evidence,
+  },null,2));
+}
 for(const id of ["artificer","ranger"]) {
   const other=await read(id+"-ledger.json").catch(()=>[]);
   ledger.push(...other);

@@ -4,7 +4,7 @@ import { blankCharacter } from "../rules/character";
 import { derive, type Resource } from "../rules/derive";
 import { BARD, WARD } from "../rules/resources";
 import { REVELATION } from "../rules/aasimar";
-import { Balance, ResourcePrice, ResourceScale, SlotPrice, SlotSquare, resourceArt, slotName, type PriceSlot } from "./Cost";
+import { Balance, RecoveryCell, ResourcePrice, ResourceScale, SlotChoice, SlotPrice, SlotSquare, resourceArt, slotName, type PriceSlot } from "./Cost";
 import { MechanicPrice } from "./library/Mechanics";
 
 function hero(classId:string, level:number) {
@@ -118,6 +118,42 @@ describe("Ячейки и особые источники одного уров�
   const spell:PriceSlot={source:"spell",level:2,left:2,max:3};
   const pact:PriceSlot={source:"pact",level:2,left:1,max:2};
   const created:PriceSlot={...spell,created:true,left:1,max:1};
+  it("показывает источник и точный остаток даже при недоступной оплате", () => {
+    for(const slot of [spell,created,pact]){
+      const empty={...slot,left:0};
+      const html=render(<SlotChoice slot={empty} selected={false} announce="capacity" onSelect={()=>{}}/>);
+      expect(html).toContain('aria-label="'+slotName(slot)+' 0/'+slot.max+'"');
+      expect(html).toContain('aria-pressed="false"');
+      expect(html).toContain("disabled");
+      expect(html.replace(/<\/?button\b[^>]*>/g,"")).toBe(render(<SlotPrice slot={empty} mode="choice"/>));
+    }
+  });
+  it("при выборе не списывает ячейку и отличает прогноз обмена от текущего остатка", () => {
+    const selected=render(<SlotChoice slot={created} selected preview onSelect={()=>{}}/>);
+    expect(selected).toContain('aria-pressed="true"');
+    expect(selected.replace(/<\/?button\b[^>]*>/g,"")).toBe(render(<SlotPrice slot={created} mode="preview"/>));
+    expect(visible(selected)).toContain("1/1 → 0/1");
+    expect(created.left).toBe(1);
+  });
+  it("не назначает остаток или ограничение безлимитному мастерству", () => {
+    const html=render(<SlotChoice slot={{kind:"mastery",id:"mastery",level:2,left:Infinity}}
+      selected announce="capacity" onSelect={()=>{}}/>);
+    expect(html).toContain('aria-label="Мастерство II"');
+    expect(html).not.toMatch(/Infinity|disabled|NaN/);
+  });
+  it("у полной ячейки нет галочки, у выбранной остаются тип и номер", () => {
+    for(const slot of [spell,pact]){
+      const cell=(full:boolean,selected:boolean)=>render(<RecoveryCell slot={slot} index={1}
+        full={full} selected={selected} onSelect={()=>{}}/>);
+      const all=cell(true,true),empty=cell(false,false),active=cell(false,true);
+      expect(all).toContain("disabled");expect(all).not.toContain("<svg");
+      expect(all).toContain('aria-pressed="false"');
+      expect(empty).toContain('data-empty="true"');expect(empty).not.toContain("<svg");
+      expect(active).toContain("<svg");expect(active).toContain('aria-pressed="true"');
+      expect(active).toContain('aria-label="'+slotName(slot,true)+' · ячейка 2"');
+      expect(active.includes('data-pact="true"')).toBe(slot===pact);
+    }
+  });
   it("для общей, созданной и договора однозначно показывает источник, название и остаток", () => {
     for (const [slot,source,name,id] of [
       [spell,"ordinary","Обычная II","slot:2"],

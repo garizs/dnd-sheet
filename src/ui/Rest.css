@@ -22,15 +22,6 @@
 .rest-slots {border-bottom:1px solid var(--mobile-line);min-height:56px;flex-wrap:wrap;gap:0}
 .rest-slots b {font:700 1rem/1.2 var(--mobile-font-title)}
 .rest-slots > div {margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end}
-.rest-slots button {
-  width:44px;height:44px;padding:0;display:grid;place-items:center;
-  background:var(--mobile-effects);border:1px solid var(--mobile-line);border-radius:10px;
-}
-.rest-slots button .slot-square {grid-area:1/1;width:22px;height:22px;border-radius:5px;border-color:var(--mobile-slot)}
-.rest-slots button > svg {grid-area:1/1;color:#1b312c;z-index:1}
-.rest-slots button[data-full=true] {background:none;border-color:transparent;opacity:.55}
-.rest-slots button[aria-pressed=true] {border-color:var(--mobile-positive);background:#91dfbe12}
-.rest-slots button[aria-pressed=true] .slot-square {background:var(--mobile-positive);color:#1b312c;border-color:transparent}
 .rest-modal details {border-top:1px solid var(--mobile-line)}
 .rest-modal details > summary {
   display:flex;align-items:center;gap:8px;min-height:48px;list-style:none;

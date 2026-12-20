@@ -6,7 +6,7 @@ import { resolve } from "node:path";
 import { captureLibrary } from "./equipment-library.mjs";
 import { seedCharacter } from "../../e2e/helpers.ts";
 
-export const dest = resolve("test-results/mobile/equipment");
+export const dest = resolve(process.env.EQUIPMENT_OUTPUT || "test-results/mobile/equipment");
 export const baseURL = process.env.SHEET_URL || "http://127.0.0.1:5374";
 export const launch = () => chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 export const viewport = { width:430,height:932 };

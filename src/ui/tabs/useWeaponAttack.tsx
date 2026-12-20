@@ -5,7 +5,7 @@ import { actArt } from "../../rules/abilityList";
 import { aimed, hitCards, offHandAttack, quoteAttempt, sunAttack, sunBolt, type AttemptType, type Payment } from "../../rules/attempt";
 import type { Character } from "../../rules/character";
 import { divineSmiteDice } from "../../rules/combat";
-import { availableResourceSlots, spendResourceSlot, type ResourceSlot as SlotChoice } from "../../rules/resources";
+import { availableResourceSlots, spendResourceSlot, type ResourceSlot } from "../../rules/resources";
 import { slotKey } from "../../rules/resourcesSlot";
 import { abilityShort, derive, type AttackInfo, type Sheet } from "../../rules/derive";
 import { add, criticalDice, flat, formatDice, formatMod, parseDice } from "../../rules/dice";
@@ -20,7 +20,7 @@ import { tableActs } from "../../table/bridge";
 import { palmName, useActInfo } from "../AbilityInfo";
 import { blocked, canPayResources, spendCost } from "../Acts";
 import { itemArt } from "../Art";
-import { SlotPrice, slotName } from "../Cost";
+import { SlotChoice, slotName } from "../Cost";
 import { damageId } from "../library/damage";
 import { EffectsPreview } from "../library/Mechanics";
 import { attackProfiles, profileWeapon, type HitContext } from "../attackProfiles";
@@ -29,7 +29,7 @@ import { damagePlan, guaranteed, hitEffects } from "./attackDamage";
 
 type Rider = NonNullable<RollResult["riders"]>[number];
 type Smite = NonNullable<PendingAttack["smite"]>;
-const sameSlot = (candidate:SlotChoice, selected?:Pick<SlotChoice,"level"|"source"|"created">) =>
+const sameSlot = (candidate:ResourceSlot, selected?:Pick<ResourceSlot,"level"|"source"|"created">) =>
   candidate.level === selected?.level && slotKey(candidate) === slotKey(selected);
 
 export function weaponArt(c: Character, a: AttackInfo) {
@@ -42,28 +42,26 @@ export function weaponArt(c: Character, a: AttackInfo) {
   return it ? itemArt(it) : "feature:unarmed-strike";
 }
 
-function smiteDice(k: ActCard, slot: SlotChoice, undead: boolean) {
+function smiteDice(k: ActCard, slot: ResourceSlot, undead: boolean) {
   if (k.key !== "divine-smite" || !k.dice) return k;
   const expr = divineSmiteDice(slot.level, undead);
   return { ...k, name: `${k.name} · ${slotName(slot)}${undead ? " · нежить или исчадие" : ""}`,
     dice: { ...k.dice, expr, text: formatDice(expr) } };
 }
 
-function SmitePrice({ slots, selected, change }: { slots: SlotChoice[]; selected: () => Smite | undefined; change: (value: Smite) => void }) {
+function SmitePrice({ slots, selected, change }: { slots: ResourceSlot[]; selected: () => Smite | undefined; change: (value: Smite) => void }) {
   const [pick, setPick] = useState(selected);
   const critical = useStore(s => s.lastRoll?.crit);
   const slot = slots.find(s => sameSlot(s,pick));
-  const choose = (s: SlotChoice, undead: boolean) => {
+  const choose = (s: ResourceSlot, undead: boolean) => {
     const value = { source: s.source, level: s.level, created: s.created, undead };
     setPick(value);
     change(value);
   };
   return <div className="smite-picker">
     <div className="smite-choices">
-      {slots.map(s => <button key={slotKey(s)} type="button" aria-label={slotName(s) + " · " + s.left} aria-pressed={s === slot}
-        onClick={() => choose(s, !!pick?.undead)}>
-        <SlotPrice slot={s} mode="choice" />
-      </button>)}
+      {slots.map(s => <SlotChoice key={slotKey(s)} slot={s} announce="count" selected={s===slot}
+        onSelect={()=>choose(s,!!pick?.undead)}/>)}
     </div>
     {slot && <>
       <label className="row"><input type="checkbox" checked={!!pick?.undead}

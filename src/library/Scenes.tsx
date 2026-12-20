@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Resource } from "../rules/derive";
-import { Balance, ResourceScale, SlotPrice, SlotSquare, resourceArt } from "../ui/Cost";
+import { Balance, RecoveryCell, ResourceScale, SlotPrice, resourceArt } from "../ui/Cost";
 import { CheckRow, PassiveScore, StatScore } from "../ui/library/StatScore";
 import { StatusGroup } from "../ui/library/StatusGroup";
 import { ChoiceTile } from "../ui/library/ChoiceTile";
@@ -14,7 +14,7 @@ import { RollHistoryEntry, RollOutcome } from "../ui/library/Outcomes";
 import { CardExample, dagger, fireball, flurry, OutcomeExample, Payment, ReadingCard, stun, type Inspect, type Reading } from "./Cards";
 import { damageKinds, family, fire, item, point, rolls, weapons, type Example } from "./cases";
 import { DamageComparison } from "./DamageComparison";
-import { EquipmentExample, DaggerControl } from "./Equipment";
+import { EquipmentExample, DaggerControl, SecondHandExample } from "./Equipment";
 
 const classes: Resource[] = [
   {id:"channel-divinity",name:"Канал божественности",max:2,used:1,reset:"short"},
@@ -31,6 +31,7 @@ function gauge(r:Resource) {
 
 function Stocks({id}:{id:string}) {
   const [picked,toggle]=useState(false);
+  const [restore,mark]=useState<string>();
   if(id==="classes") return <div className="game-group">{classes.map(gauge)}</div>;
   if(id==="economy") return <div className="game-group">
     {(["action","bonus","reaction"] as const).map((kind,i)=><div key={kind} className="demo-stock">
@@ -70,10 +71,14 @@ function Stocks({id}:{id:string}) {
       <SlotPrice mode="stock" slot={{source:"pact",level:2,left:1,max:2}}/>
       <SlotPrice mode="stock" slot={{source:"pact",level:3,left:0,max:2}}/>
     </div>
-    <div className="demo-stock">Восстановить I
-      <button type="button" className="secondary" aria-label="I · ячейка 1" aria-pressed={picked}
-        onClick={()=>toggle(!picked)}><SlotSquare empty={!picked}/>{picked?"Выбрано":"Пусто"}</button>
-    </div>
+    <h3>Восстановить одну ячейку</h3>
+    {(["spell","pact"] as const).map(source=><div className="demo-stock" key={source}>
+      <SlotPrice slot={{source,level:2}} mode="cost"/>
+      <span className="demo-cells">{(source==="spell"?[0,1,2]:[0,1]).map((index,_,cells)=>
+        <RecoveryCell key={index} slot={{source,level:2}} index={index} full={index<cells.length-1}
+          selected={restore===source} onSelect={()=>mark(restore===source?undefined:source)}/>)}</span>
+    </div>)}
+    <p>{restore?"Выбрана "+(restore==="pact"?"ячейка Договора":"обычная ячейка")+" II. Повторное касание снимает выбор.":"Коснитесь пустого квадрата. Заполненные ячейки уже доступны."}</p>
   </>;
   if(id==="gifts")return <div className="demo-stack">
     <SlotPrice slot={{kind:"mastery",id:"spell-mastery",level:1,left:Infinity}} mode="choice"/>
@@ -226,6 +231,7 @@ function Paths({id,read,outcome}:SectionProps) {
   const [paid,pay]=useState(false);
   if(id==="payment")return <Payment/>;
   if(id==="equipment")return <EquipmentExample/>;
+  if(id==="offhand")return <SecondHandExample/>;
   if(id==="blade")return <>
     <h3>Рюкзак</h3>
     <div className="game-group">

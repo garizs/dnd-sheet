@@ -25,9 +25,10 @@
 .demo .demo-stock {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;min-height:54px;padding:10px 12px}
 .demo-stock+*,.demo-explain {border-top:1px solid var(--border)}
 .demo-stock>* {min-width:0;max-width:100%}
+.demo-cells {display:flex;flex-wrap:wrap;gap:4px}
 .demo-stack {display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
 .demo-stack > button {display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;max-width:100%}
-.demo-stack > button[aria-pressed=true],.demo-stock > button[aria-pressed=true] {background:var(--accent-bg);color:var(--accent);border-color:var(--accent)}
+.demo-stack > button:not(.slot-choice)[aria-pressed=true],.demo-stock > button:not(.slot-recovery)[aria-pressed=true] {background:var(--accent-bg);color:var(--accent);border-color:var(--accent)}
 .demo-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,5.8rem),1fr));gap:6px}
 .demo .demo-explain {color:var(--text);padding-top:12px;margin:0;line-height:1.5;font-size:.95rem}
 .demo footer {color:var(--mobile-secondary);font-size:var(--mobile-caption);padding-top:10px}

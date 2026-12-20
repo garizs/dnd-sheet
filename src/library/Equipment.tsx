@@ -2,12 +2,15 @@ import { useState } from "react";
 import { catalog } from "../data/catalog";
 import { blankCharacter, type Character, type InvItem } from "../rules/character";
 import { attuneLimit, attuneReason, linkedItems, applyAttune, type AttuneChoice } from "../rules/attune";
-import { gearItem, setEquipped } from "../rules/itemGear";
+import { gearItem, setEquipped, setOffHand, offHandReason } from "../rules/itemGear";
+import { derive } from "../rules/derive";
+import { offHandAttack } from "../rules/attempt";
 import { equipmentAction } from "../rules/itemEquipment";
 import { Balance } from "../ui/Cost";
-import { ApplyButton, Facts, MechanicCard, MechanicRow } from "../ui/library/Mechanics";
+import { ApplyButton, Facts, MechanicCard, MechanicRow, weaponEffects } from "../ui/library/Mechanics";
 import { RulesText } from "../ui/library/RulesText";
-import { EquipmentButton, EquipmentCondition, hasItemControls, ItemControls } from "../ui/tabs/ItemControls";
+import { EquipmentButton, EquipmentCondition, hasItemControls, ItemControls, SecondHandChoice, WeaponGrip } from "../ui/tabs/ItemControls";
+import { DamagePreview } from "../ui/tabs/ItemVisual";
 import "../ui/tabs/ItemsTab.css";
 
 // A private fixture. Use the actual inventory and attunement rules so that
@@ -37,6 +40,44 @@ function description(item: InvItem) {
 export function DaggerControl({equipped,onToggle}:{equipped:boolean;onToggle:()=>void}){
   const action=equipmentAction({base:catalog.equipment.dagger,equipped});
   return <ItemControls name="Психический кинжал" action={action} equipped={equipped} onToggle={onToggle} onBond={()=>{}}/>;
+}
+
+export function SecondHandExample() {
+  const [c,set]=useState(()=>{
+    const h=blankCharacter();
+    h.name="Рада";
+    h.classes=[{classId:"rogue",subclassId:"thief",level:5,hpRolls:[]}];
+    h.raceId="human";
+    h.base.dex=15;
+    h.inventory=["shortsword","dagger"].map(id=>({...gearItem(id),equipped:true}));
+    return h;
+  });
+  const [panel,choose]=useState<"inventory"|"attack">();
+  const item=c.inventory[1],sheet=derive(c);
+  const main=sheet.attacks.find(a=>a.uid===item.uid)!;
+  const second=offHandAttack(c,sheet,item.uid)!;
+  const shown=panel==="attack"?second:main;
+  const close=()=>choose(undefined);
+  return <>
+    <div className="game-group">
+      <MechanicRow kind="weapon" art="item:dagger" title="Кинжал" source="Вещи" effects={weaponEffects(main)}
+        onTap={()=>choose("inventory")}/>
+      <MechanicRow kind="weapon" art="item:dagger" title="Вторая рука · Кинжал" source="Бой"
+        effects={weaponEffects(second)} price={{kind:"bonus",text:""}} onTap={()=>choose("attack")}/>
+    </div>
+    <p>Рада уже атаковала коротким мечом. У второго клинка к урону не добавляется +3 от Ловкости.</p>
+    <MechanicCard open={!!panel} onClose={close} kind="weapon" mode="read" className="item-card" title="Кинжал"
+      art="item:dagger" subtitle={panel==="attack"?"Вторая атака":"Оружие"}
+      footer={<ApplyButton intent="secondary" onClick={close}>Вернуться</ApplyButton>}>
+      <WeaponGrip item={item} proficient={shown.proficient} secondAttack={panel==="attack"}/>
+      <DamagePreview attack={shown} name={c.name}/>
+      <SecondHandChoice selected={!!item.offHand} reason={offHandReason(c,item.uid)} onSelect={selected=>{
+        const next=structuredClone(c);
+        setOffHand(next,item.uid,selected);
+        set(next);
+      }}/>
+    </MechanicCard>
+  </>;
 }
 
 export function EquipmentExample(){

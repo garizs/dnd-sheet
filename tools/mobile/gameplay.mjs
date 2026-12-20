@@ -811,7 +811,17 @@ try {
     expect((await snap("weapon")).turn).toEqual(first.turn);await close();
     await tap(".play-hand .game-row-main");await tap(".roll button[aria-label='Описание броска']");
     await expect(card).toHaveCount(1);
-    await snap("roll-info");await close();await tap(".roll .hit");
+    const weaponInfo=loc('dialog[open][data-kind="weapon"]');
+    const grip=weaponInfo.locator('[data-fact="grip"]');
+    await expect(grip).toBeVisible();
+    await expect(grip).toHaveText("Вторая рука в этой атаке");
+    const lockHand=weaponInfo.getByRole("checkbox",{name:"Закрепить во второй руке",exact:true});
+    await expect(lockHand).toBeVisible();
+    await expect(lockHand).not.toBeChecked();
+    await expect(weaponInfo.locator('[data-effect="damage"][data-damage-type="piercing"]')).toHaveAttribute("data-formula","1к4");
+    const details=await snap("roll-info","Кинжал во второй руке для этой атаки. Рука не закреплена. Урон 1к4 без прибавки ЛОВ.");
+    expect(details.inventory.find(i=>i.uid==="knife").offHand).toBeFalsy();
+    await close();await tap(".roll .hit");
     const paid=await snap("paid");
     expect(paid.history[0]).toMatchObject({attackId:"knife",formula:"1к4",damageType:"piercing",total:3,
       parts:[{label:"1к4",value:3}],faces:[{d:4,v:3}]});

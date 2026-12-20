@@ -50,7 +50,7 @@
 .game-row button:active { transform:none; background:color-mix(in srgb,var(--mobile-gold) 9%,transparent) }
 @media(max-width:360px) {
   .game-row-main, button.game-row-main { gap:7px; padding:9px 7px }
-  .game-row-main > .game-art { max-height:38px; max-width:38px }
+  .game-row-main > .game-art { max-height:40px; max-width:40px }
   .game-row-price { max-width:5.75rem }
 }
 @media(max-width:23rem) {

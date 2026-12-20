@@ -1,5 +1,6 @@
+import type { InvItem } from "../../rules/character";
 import type { EquipmentAction } from "../../rules/itemEquipment";
-import { ApplyButton, MechanicPrice } from "../library/Mechanics";
+import { ApplyButton, Facts, MechanicPrice } from "../library/Mechanics";
 import "./ItemControls.css";
 
 export function hasItemControls(action: EquipmentAction, requiresAttunement?: boolean): boolean {
@@ -7,6 +8,28 @@ export function hasItemControls(action: EquipmentAction, requiresAttunement?: bo
 }
 
 const manual = { kind: "action", text: "Действие · Вручную" } as const;
+
+// An automatic second attack with a light weapon does not change the saved grip.
+export function WeaponGrip({ item, secondAttack, proficient }: {
+  item: Pick<InvItem,"equipped"|"twoHanded"|"offHand">; secondAttack?: boolean; proficient: boolean;
+}) {
+  const grip = !item.equipped ? "В рюкзаке" : item.twoHanded ? "В двух руках" :
+    item.offHand ? "Во второй руке" : secondAttack ? "Вторая рука в этой атаке" : "В руке";
+  return <Facts items={[
+    {kind:"proficiency",text:proficient ? "Есть владение" : "Нет владения"},
+    {kind:"grip",text:grip},
+  ]}/>;
+}
+
+export function SecondHandChoice({ selected, disabled, reason, onSelect }: {
+  selected: boolean; disabled?: boolean; reason?: string; onSelect: (selected:boolean) => void;
+}) {
+  return <>
+    <label className="gear-check"><input type="checkbox" disabled={disabled || (!!reason && !selected)}
+      checked={selected} onChange={e=>onSelect(e.target.checked)}/>Закрепить во второй руке</label>
+    <Facts items={reason ?? ["После атаки первым оружием", {kind:"price", price:{kind:"bonus",text:"Атака вторым оружием"}}]}/>
+  </>;
+}
 
 export function EquipmentCondition({action, readOnly}: {action: EquipmentAction; readOnly?: boolean}) {
   return <>

@@ -86,7 +86,8 @@ for(const pact of [false,true])await check(pact?"cleric-06-pact":"cleric-06-cell
   await tap(mark);
   await expect(mark).toHaveAttribute("aria-pressed","true");
   await expect(btn("II · ячейка 3")).toHaveAttribute("aria-pressed","false");
-  await expect($(".divine-cell[aria-pressed=true]")).toHaveCount(1);
+  await expect($(".slot-recovery[aria-pressed=true]")).toHaveCount(1);
+  await expect(mark.locator("svg")).toHaveCount(1);
   await snap("selected");await tap("Подтвердить восстановление · ▲");
   const result=await reload();
   expect(result.slotsUsed).toEqual(slots(0,pact?2:1));

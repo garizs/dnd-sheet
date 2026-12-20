@@ -6,7 +6,7 @@ import { allocation, channelCards, clericLevel, duplicate, emptyPatient, flare, 
 import { divineState, gameTime } from "../../rules/profiles/divineState";
 import { healCharacter, markFeatureConcentration, markFeatureEffect } from "../../rules/vitals";
 import { ResourceBar } from "../Resources";
-import { SlotSquare, SlotPrice, slotName } from "../Cost";
+import { RecoveryCell, SlotPrice, slotName } from "../Cost";
 import { resourceSlotPools, slotKey } from "../../rules/resourcesSlot";
 import { Confirm, Target } from "./divineAction";
 import { crText } from "../../rules/profiles/beast";
@@ -109,9 +109,10 @@ function Harness(props: ProfileActionProps) {
       <SlotPrice mode="cost" slot={pool} compact/>
       {Array.from({length:pool.max},(_,n) => {
         const used = n >= pool.left;
-        return <button key={n} className="divine-cell" aria-label={slotName(pool,true) + " · ячейка " + (n+1)}
-          disabled={!used || !recoverSlot(c,sheet,pool.level,pool.source)} aria-pressed={cell?.key === slotKey(pool) && n === cell.index}
-          onClick={() => select({key:slotKey(pool),index:n})}><SlotSquare pact={pool.source==="pact"} empty={used}/></button>;
+        return <RecoveryCell key={n} slot={pool} index={n} full={!used}
+          reason={recoverSlot(c,sheet,pool.level,pool.source)?undefined:"Эту ячейку нельзя восстановить"}
+          selected={cell?.key === slotKey(pool) && n === cell.index}
+          onSelect={()=>select({key:slotKey(pool),index:n})}/>;
       })}
     </div>)}
   </ActionModal>;

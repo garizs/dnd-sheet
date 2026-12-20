@@ -15,6 +15,8 @@ const runs=[];
 await mkdir(folder,{recursive:true});
 const server=await createServer({
   logLevel:"error",
+  // Avoid replacing a running sheet's optimized modules during this check.
+  cacheDir:"node_modules/.vite-mobile-library",
   server:{host:"127.0.0.1",port:0,strictPort:true,open:false,hmr:false},
 });
 try {

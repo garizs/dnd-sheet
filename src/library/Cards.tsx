@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ApplyButton, MechanicCard, MechanicRow, type MechanicCardProps } from "../ui/library/Mechanics";
 import { RollHistoryEntry, RollOutcome } from "../ui/library/Outcomes";
-import { Balance, SlotPrice } from "../ui/Cost";
+import { Balance, SlotChoice, SlotPrice } from "../ui/Cost";
 import { Geometry } from "../ui/library/Geometry";
 import { fire, point, rolls, third, weapons } from "./cases";
 
@@ -74,9 +74,7 @@ export function Payment() {
       </ApplyButton>}>
       <h3>Чем оплатить</h3>
       <div className="demo-stack">{slots.map((s,i)=>
-        <button type="button" key={i} aria-pressed={source===i} disabled={!balances[i]} onClick={()=>select(i)}>
-          <SlotPrice slot={s} mode="choice"/>
-        </button>)}</div>
+        <SlotChoice key={i} slot={s} selected={source===i} announce="capacity" onSelect={()=>select(i)}/>)}</div>
       <p><SlotPrice slot={snapshot} mode="preview"/></p>
     </MechanicCard>
   </>;
@@ -123,9 +121,8 @@ export function CardExample({id,read,outcome,onUse}:{id:string;read:Inspect;outc
         </ApplyButton></>}>
       {data.children}
       {select && <div className="demo-stack">{[1,2].map(level=>
-        <button type="button" key={level} aria-pressed={level===tier} onClick={()=>choose(level)}>
-          <SlotPrice slot={{source:"spell",level,left:level===1?3:2,max:level===1?4:3}} mode="choice"/>
-        </button>)}</div>}
+        <SlotChoice key={level} selected={level===tier} onSelect={()=>choose(level)}
+          slot={{source:"spell",level,left:level===1?3:2,max:level===1?4:3}}/>)}</div>}
       {stale && <div role="alert" className="bad-box">Выбранная ячейка III уже занята. Закройте карточку и проверьте запас.</div>}
       {physical && <label>Итог с модификаторами · 7–27
         <input type="text" value={value} inputMode="numeric" aria-invalid={invalid}

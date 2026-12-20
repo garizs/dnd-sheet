@@ -1,3 +1,4 @@
+import { IconCheck } from "@tabler/icons-react";
 import { dieArt, fileForArt } from "../data/art";
 import { REVELATION } from "../rules/aasimar";
 import type { Character } from "../rules/character";
@@ -121,6 +122,36 @@ type SlotProps = {
 /** A single cell inside a labelled level control, for per-slot recovery. */
 export function SlotSquare({ empty, pact = false }: { empty: boolean; pact?: boolean }) {
   return <i aria-hidden="true" className="slot-square" data-empty={empty || undefined} data-pact={pact || undefined}/>;
+}
+
+/** Pick a point in the original bank. Selection never restores it by itself. */
+export function RecoveryCell({ slot, index, full, selected, reason, onSelect }: {
+  slot: PriceSlot; index: number; full: boolean; selected: boolean; reason?: string; onSelect: () => void;
+}) {
+  const checked = !full && selected;
+  return <button type="button" className="slot-recovery" data-mechanic="slot-recovery"
+    aria-label={slotName(slot,true) + " · ячейка " + (index + 1)}
+    title={full ? "Эта ячейка полна" : reason}
+    data-full={full} aria-pressed={checked} disabled={full || !!reason} onClick={onSelect}>
+    <SlotSquare pact={slotSource(slot)==="pact"} empty={!full && !checked}/>
+    {checked && <IconCheck size={17} stroke={2.5} aria-hidden/>}
+  </button>;
+}
+
+/** One payment selector for spells, class abilities, expenditure and exchange.
+ * A depleted choice stays legible. A resource and its label always come from
+ * the same object, including for created slots and individual spell gifts. */
+export function SlotChoice({ slot, selected, onSelect, compact, preview, disabled, announce }: {
+  slot: PriceSlot; selected: boolean; onSelect: () => void; compact?: boolean; preview?: boolean;
+  disabled?: boolean; announce?: "capacity" | "count";
+}) {
+  const amount = slot.left !== undefined && Number.isFinite(slot.left);
+  const label = announce === "capacity" ? slotName(slot) + (amount && slot.max ? " " + slot.left + "/" + slot.max : "")
+    : announce === "count" && amount ? slotName(slot) + " · " + slot.left : undefined;
+  return <button type="button" className="slot-choice" data-mechanic="slot-choice"
+    aria-label={label} aria-pressed={selected} disabled={disabled || (slot.left ?? 1) <= 0} onClick={onSelect}>
+    <SlotPrice slot={slot} mode={preview ? "preview" : "choice"} compact={compact}/>
+  </button>;
 }
 
 /** A selected payment and its source travel together. Never infer one pool from a shared level. */

@@ -195,8 +195,6 @@
 .play-special button.primary { width: 100%; }
 .smite-picker { display: grid; gap: 6px; }
 .smite-choices { display: flex; flex-wrap: wrap; gap: 6px; }
-.smite-choices button { min-height: var(--mobile-target); }
-.smite-choices button[aria-pressed=true] { color: var(--mobile-gold); border-color: currentColor; }
 #combat-reactions .game-group + .game-group { margin-top: var(--mobile-gap); }
 .play-opportunity { margin-block: var(--mobile-gap); }
 .play-hand { margin-block: var(--mobile-gap); }

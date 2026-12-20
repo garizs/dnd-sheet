@@ -24,7 +24,7 @@
   font-size:.875rem;
 }
 .vital-editor > p,.vital-death > p {margin:6px 0;font-size:.8125rem}
-.vital-editor [role=alert] {display:block;margin:5px 0;color:#ffb491}
+.vital-editor [role=alert] {display:block;margin:5px 0;color:var(--bad)}
 .vital-editor details > summary,.vital-attack summary {
   cursor:pointer;
   padding:12px 0;
@@ -56,7 +56,7 @@
 .vital-type {border-top:1px solid var(--mobile-line);padding:4px 0 10px}
 .vital-type .ghost {min-width:44px;margin-left:auto;padding:0}
 .vital-type b + .ghost {margin-left:0}
-.vital-type [aria-invalid=true] {border-color:#f58c74}
+.vital-type [aria-invalid=true] {border-color:var(--bad)}
 .vital-type small {color:var(--mobile-secondary)}
 .vital-resists {flex-wrap:wrap;gap:0 12px}
 .vital-resists label,.vital-check {display:flex;align-items:center;min-height:44px;gap:6px;font-size:.875rem}
@@ -65,7 +65,7 @@
 .vital-marks {gap:0}
 .vital-marks > span {flex:1}
 .vital-marks button {width:44px;padding:0;display:grid;place-items:center;background:none;border:none;color:var(--mobile-action)}
-.vital-marks.fail button {color:#f6a399}
+.vital-marks.fail button {color:var(--bad)}
 .vital-marks button span {display:block;width:18px;height:18px;border-radius:50%;border:2px solid currentColor}
 .vital-marks button[aria-pressed=true] span {background:currentColor}
 .vital-stack {flex-direction:column;align-items:stretch;width:100%}

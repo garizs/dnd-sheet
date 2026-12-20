@@ -3,10 +3,21 @@ import { useEffect, useRef, type PointerEvent as ReactPointerEvent, type MouseEv
 const holdMs = 460;
 const slop = 10;
 
+// A scroll event can arrive one frame after the element has stopped moving.
+// Compare offsets at pointerdown, including scrollable bodies of nested cards.
+function observeOffsets(node: HTMLElement) {
+  const origins: { el: HTMLElement; left: number; top: number }[] = [];
+  for (let el: HTMLElement | null = node; el; el = el.parentElement) {
+    origins.push({ el, left: el.scrollLeft, top: el.scrollTop });
+  }
+  return () => origins.some(({ el, left, top }) => el.scrollLeft !== left || el.scrollTop !== top);
+}
+
 /** Use on the primary button only. Keyboard and assistive technology synthesize clicks without a pointer. */
 export function usePress(onTap: () => void, onLong: () => void) {
   const pending = useRef<{
     node: HTMLElement; id: number; x: number; y: number; timer: number; cleanup: () => void;
+    scrolled: () => boolean;
   } | null>(null);
   const suppress = useRef(false);
   const latest = useRef(onLong);
@@ -30,19 +41,22 @@ export function usePress(onTap: () => void, onLong: () => void) {
     stop();
     suppress.current = false;
     const node = e.currentTarget;
+    const scrolled = observeOffsets(node);
+    const onScroll = () => { if (scrolled()) cancel(); };
     node.dataset.holding = "";
     const timer = window.setTimeout(() => {
       if (!pending.current || !node.isConnected) return;
+      if (scrolled()) return cancel();
       cancel();
       node.focus({preventScroll:true});
       latest.current();
       navigator.vibrate?.(12);
     }, holdMs);
-    pending.current = { node, timer, id: e.pointerId, x: e.clientX, y: e.clientY, cleanup: () => {
-      window.removeEventListener("scroll", cancel, true);
+    pending.current = { node, timer, scrolled, id: e.pointerId, x: e.clientX, y: e.clientY, cleanup: () => {
+      window.removeEventListener("scroll", onScroll, true);
       window.removeEventListener("blur", cancel);
     } };
-    window.addEventListener("scroll", cancel, true);
+    window.addEventListener("scroll", onScroll, true);
     window.addEventListener("blur", cancel);
   }
   function move(e: ReactPointerEvent<HTMLElement>) {
@@ -56,6 +70,7 @@ export function usePress(onTap: () => void, onLong: () => void) {
     onPointerUp(e: ReactPointerEvent<HTMLElement>) {
       move(e);
       if (pending.current?.id === e.pointerId) {
+        if (pending.current.scrolled()) return cancel();
         const r = e.currentTarget.getBoundingClientRect();
         if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) cancel();
         stop();

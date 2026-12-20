@@ -14,7 +14,7 @@ const parts=new Set([
   "CheckRow","StatScore","PassiveScore","FeatureTile","ProficiencyMark","StatusGroup","RowChoice","ChoiceTile","RowHelp",
   "Geometry","EffectsPreview","RollOutcome","RollHistoryEntry","DamageBreakdown","DamageType","AttackBonus","Die","SaveDC",
   "ResourcePrice","SlotPrice","ResourceScale","Balance","SlotSquare",
-  "ItemControls","EquipmentCondition","EquipmentButton",
+  "ItemControls","EquipmentCondition","EquipmentButton","WeaponGrip","SecondHandChoice","RecoveryCell","SlotChoice",
 ]);
 const knownClass=/^(?:game-row(?:-(?:main|info|control|copy|title|meta|detail|price))?|mechanic-(?:part|price|effects|summary|attack|die|save|line|economy)|slot-price|slot-square|res-price|res-scale|res-balance|result-board|play-type|damage-group|item-dice-line|history-type|aa-tile|main-(?:stat|passive|check)|roll-technique)$/;
 const library=p=>p.startsWith("src/ui/library/")||["src/ui/Cost.tsx","src/ui/DamageType.tsx","src/ui/Sheet.tsx","src/ui/tabs/ItemControls.tsx"].includes(p);
@@ -41,16 +41,27 @@ for(const path of files) {
   }
   const isShared=library(path);
   visit(program,n=>{
+    if(!isShared&&n.type==="JSXElement"){
+      const tag=n.openingElement.name.name;
+      if(["button","ApplyButton"].includes(symbols.get(tag)??tag))for(const c of n.children) {
+        if(c.type!=="JSXElement")continue;
+        const inner=c.openingElement.name.name;
+        if((symbols.get(inner)??inner)!=="SlotPrice")continue;
+        const mode=c.openingElement.attributes.find(a=>a.name?.name==="mode")?.value?.value;
+        if(mode==="choice"||mode==="preview"&&n.openingElement.attributes.some(a=>a.name?.name==="aria-pressed"))
+          warn(n.openingElement,"Для выбора источника нужен SlotChoice");
+      }
+    }
     if(n.type!=="JSXOpeningElement")return;
     const tag=symbols.get(n.name.name)??n.name.name;
     const attrs=n.attributes.filter(a=>a.type==="JSXAttribute");
-    if(tag==="GameRow"||(!isShared&&["Sheet","dialog"].includes(tag)))warn(n,"Обход общей карточки или строки");
+    if(tag==="GameRow"||(!isShared&&["Sheet","dialog","SlotSquare"].includes(tag)))warn(n,"Обход общей карточки, ячейки или строки");
     if(!isShared)for(const a of attrs) {
       const key=a.name.name;
       if(["data-mechanic","data-damage-type","data-formula","data-effect","data-price","data-economy"].includes(key))warn(a,"Своя разметка "+key);
       if(key==="className")visit(a.value,v=>{
         const part=v.type==="Literal"?v.value:v.type==="TemplateElement"?v.value.raw:null;
-        if(typeof part==="string"&&part.split(/\s+/).some(k=>knownClass.test(k)||k==="gear-equipped"||k==="gear-bond-button"))warn(a,"Скопирована разметка "+part);
+        if(typeof part==="string"&&part.split(/\s+/).some(k=>knownClass.test(k)||["gear-equipped","gear-bond-button","slot-choice","slot-recovery"].includes(k)))warn(a,"Скопирована разметка "+part);
       });
       if(tag==="MechanicRow"&&["price","detail","effects","meta","source","reason","title"].includes(key))visit(a.value,v=>{
         if(v.type==="JSXOpeningElement"||v.type==="JSXOpeningFragment")warn(v,"JSX вместо структурного поля "+key);

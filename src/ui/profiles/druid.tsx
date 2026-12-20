@@ -37,7 +37,7 @@ import { formatDice, formatMod, parseDice, rollDie } from "../../rules/dice";
 import { effectTime, healCharacter } from "../../rules/vitals";
 import { useStore } from "../../state/store";
 import { ResourceBar } from "../Resources";
-import { Balance, SlotPrice, slotName } from "../Cost";
+import { Balance, SlotChoice, SlotPrice, slotName } from "../Cost";
 import { resourceSlotPools, slotKey } from "../../rules/resourcesSlot";
 import { ApplyButton, MechanicCard, MechanicRow, Facts, type Price, type EffectPart, type FactList } from "../library/Mechanics";
 import { useActInfo } from "../AbilityInfo";
@@ -83,8 +83,8 @@ export function MoonHeal({ c, sheet, card, onClose, onInfo }: ProfileActionProps
     <ApplyButton intent="secondary" disabled={!form || form.current === form.max || !slot?.left || !!reason(c, sheet, "bonus")} aria-label="Отметить только бонусное действие" price={bonus ? {kind:"selected"} : {kind:"bonus",text:""}} onClick={() => {
       if (commit(c, sheet, name, "bonus", {})) mark(true);
     }}>{bonus ? "Отмечено" : "Отметить только бонусное действие"}</ApplyButton>
-    <div className="divine-slots">{pools.map(s => <button key={slotKey(s)} aria-pressed={!!slot && slotKey(slot) === slotKey(s)}
-      onClick={() => choose(slotKey(s))} disabled={!!paid || !s.left}><SlotPrice mode="choice" compact slot={s}/></button>)}</div>
+    <div className="divine-slots">{pools.map(s => <SlotChoice key={slotKey(s)} slot={s} compact
+      selected={!!slot && slotKey(slot) === slotKey(s)} disabled={!!paid} onSelect={()=>choose(slotKey(s))}/>)}</div>
     {slot && <ApplyButton intent="secondary" disabled={!form || !bonus || !!paid || !slot.left}
       aria-label={(paid ? "Ячейка отмечена " : "Отметить ячейку ") + slotName(slot,true)} onClick={() => {
         if (commit(c, sheet, name + " · " + slotName(slot), "none", {}, undefined, undefined, slot)) confirm(slot);
