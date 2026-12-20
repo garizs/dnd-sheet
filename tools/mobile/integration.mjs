@@ -225,11 +225,16 @@ export function corroborate({all,idMap,verifyFile,assets,metadata,strict}) {
     assert.ok(library.passed && !library.errors.length);
     assert.equal(library.profiles.length,6);
     assert.equal(library.sha256,digest(readFileSync(base+html)));
+    const owners=[...route.map(c=>c.classId),...prof.records.map(r=>r.sid)];
+    assert.deepEqual(library.classes.slice().sort(),owners.map(id=>"badge:"+id).sort());
+    const descriptions=sources.all.map(item=>item.id).sort();
     const visits=library.profiles[0].visits.map(s=>s.name);
     for(const run of library.profiles) {
       assert.deepEqual(run.visits.map(s=>s.name),visits);
       assert.ok(run.visits.every(s=>!s.issues.length));
-      assert.equal(new Set(run.chapters.flatMap(c=>c.ids)).size,sources.all.length);
+      assert.deepEqual(run.chapters.flatMap(c=>c.ids).sort(),descriptions);
+      assert.deepEqual(run.chapters.flatMap(c=>c.opened).sort(),descriptions);
+      for(const chapter of run.chapters)assert.deepEqual(chapter.opened,chapter.ids);
       assert.deepEqual(run.comparison.map(x=>x.kind),["item","weapon","spell","ability"]);
       for(const kind of run.comparison)for(const state of ["row","card","result","history"]){
         assert.deepEqual(kind[state],run.comparison[0][state]);
@@ -239,8 +244,16 @@ export function corroborate({all,idMap,verifyFile,assets,metadata,strict}) {
       }
     }
     requireFiles([html,...library.screenshots.map(f=>"library/"+f)]);
+    const dev=check("library/dev.json");
+    assert.deepEqual(dev.runs.map(r=>r.name),["chromium","webkit"]);
+    requireFiles(["tools/mobile/check-library-dev.mjs","library.html","src/library/preview/store.ts"]);
+    for(const r of dev.runs){
+      assert.ok(r.before && r.before===r.after && !r.access.length && !r.errors.length);
+      requireFiles(r.files);
+    }
     audit.library={examples:library.examples.length,sections:distinct(library.examples.map(e=>e.section)).length,
-      states:visits.length,profiles:library.profiles.length,classes:library.classes.length,
+      states:visits.length,profiles:library.profiles.length,classes:route.length,subclasses:prof.passed,badges:library.classes.length,
+      opened:library.profiles.reduce((sum,r)=>sum+r.chapters.flatMap(c=>c.opened).length,0),dev:"library/dev.json",
       chapters:library.profiles[0].chapters.length,features:sources.all.length,sha256:library.sha256,
       crossCheck:{example:"comparison",kinds:library.profiles[0].comparison.map(c=>c.kind),
         states:["row","card","result","history"],profiles:library.profiles.length}};

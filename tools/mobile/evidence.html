@@ -255,10 +255,11 @@ function mechanics(id){
     text("Проверено "+n(lib.comparisons)+" значений на "+lib.snapshots+" снимках. Сверялись типы и слагаемые урона, цена, источник, расход, состояние и запись в истории."),
     picker,head(a.hero+" · "+a.subject),h("p","ok",n(a.checks)+" проверок · расхождений "+a.differences.length),
     gallery(list),refs([a.observations,...a.frames],"Протокол и кадры"),head("Библиотека"),
-    text(n(D.examples.length)+" примеров, "+n(D.visits)+" состояний в каждом из "+D.profiles+" профилей. Внутри есть "+n(classInfo.features.all)+" особенностей с разбивкой по уровням."),
+    text(n(D.examples.length)+" примеров, "+n(D.visits)+" состояний в каждом из "+D.profiles+" профилей. На каждом профиле открыты описания всех "+n(classInfo.features.all)+" особенностей по уровням."),
     toc(),row(link("Библиотека-компонентов.html#payment","Оплата"),link("Библиотека-компонентов.html#mixed","Урон"),link("Библиотека-компонентов.html#inspiration","Вдохновение")),
     info("Проверено "+lib.files+" файлов интерфейса. Общие компоненты используются в "+lib.consumers+" из них. В коде найдено "+n(lib.placements)+" мест использования, включая вложенные элементы."),
-    refs(["components/consumers.json","library/summary.json","consistency/report.json"],"Проверки компонентов"));
+    info("В режиме разработки после учебной оплаты договорной ячейкой сохранение Миры не изменилось. Обращений к хранилищу из библиотеки не было."),
+    refs(["components/consumers.json","library/summary.json","library/dev.json","consistency/report.json"],"Проверки компонентов"));
   let k=D.states.find(s=>s.key==="card/spell/read")||D.states[0];const sample=stack();
   function show(){
     sample.replaceChildren(head(translate(k.key)),h("code","",k.key),info("На "+n(k.count)+" кадрах в открытом слое. Элемент может находиться ниже видимой части списка."),shot(k.file,k.width+" × "+k.height+" · "+k.font+" px"),refs([k.file,"geometry/summary.json"]));

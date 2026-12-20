@@ -39,7 +39,7 @@
 |---|---|
 | `observations.json`, `audit.json` | Точное условие, статус, наблюдения, итог сверки и ссылки. Поле `integration.sha` указывает версию до записи журнала, `integration.audit.runtime` — проверенную сборку. |
 | `pairs/index.json`, `before/`, `pairs/` | Исходные вкладки, эталонные пары, записи маршрутов и дополнительные ходы барда и колдуна. |
-| `library/summary.json`, `components/consumers.json`, `consistency/report.json` | Состояния каталога, точки использования библиотеки, сравнение механик на героях. В каждом профиле перечислены открытые описания и отдельно проверенные строки. |
+| `library/summary.json`, `library/dev.json`, `components/consumers.json`, `consistency/report.json` | Состояния каталога, точки использования библиотеки, сравнение механик на героях. В каждом из шести профилей перечислены все 1 130 открытых описаний. Отдельно проверены учебный расход договорной ячейки и возврат к сохранению Миры в режиме разработки. |
 | `classRoutes/index.json`, `spellart/subclasses.json`, `review/classes.json` | 13 героев и 87 вкладок, выбор и открытие 108 подклассов. Для 1-го уровня указан выбор на том же уровне. Карточки и проверка реального применения разделены. |
 | `spellart/summary.json`, `spellart/tce.json`, `casters/catalog/summary.json` | 2 160 состояний уровней, 2 052 перехода, 1 180 состояний опций TCE. Прогоны модели заклинаний охватывают 477 ID и 1 300 источников. |
 | `geometry/summary.json`, `targets/metrics.json`, `journey/keys.json`, `speech/` | 6 040 кадров с размерами и контрольными суммами, проверки касаний, видимой области и доступных имён. Повторный показ элемента учитывается на каждом кадре. |
@@ -63,6 +63,7 @@ npx vitest run --exclude "src/table/**" --maxWorkers=2
 npx playwright test --project=phone
 npm run library
 npm run verify:library
+node tools/mobile/check-library-dev.mjs
 ```
 
 Для игровых сценариев запустите `npm run preview` и укажите его локальный адрес в `MOBILE_URL` во втором терминале. Например, в PowerShell выполните `$env:MOBILE_URL='http://localhost:4173'`, если сервер использует этот адрес. Для повторной проверки механик и размеров выполните

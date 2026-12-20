@@ -166,7 +166,6 @@ for(const [engine,width,height,scale] of engines) {
       const levels=dialog.locator(".demo-chapter select");
       const chapters=await levels.locator("option").allTextContents();
       assert.ok(chapters.length>0);
-      const extensive=width===430 && engine===chromium || width===320 && engine===webkit;
       for(const [index,level] of chapters.entries()) {
         if(index)await levels.selectOption({value:String(index)});
         await expect(levels).toHaveValue(String(index));
@@ -189,7 +188,6 @@ for(const [engine,width,height,scale] of engines) {
           assert.deepEqual(grants.get(item.id)??[f.subclass??f.class,f.level],[owner,Number(level)],item.id);
           assert.equal(item.section,grants.has(item.id)?"По таблице уровня":f.optional?"Дополнительные правила":"Варианты и справка");
           chapter.ids.push(item.id);
-          if(!extensive && (i!==0||index!==0))continue;
           const target=cards.nth(i);
           const button=target.locator("button");
           await button.tap();
@@ -198,7 +196,9 @@ for(const [engine,width,height,scale] of engines) {
           await expect(detail).toBeVisible();
           const issue=await detail.evaluate(el=>{
             const body=el.closest(".sheet-body");
-            return !el.innerText.trim() || el.scrollWidth>el.clientWidth+2 || (body && body.scrollWidth>body.clientWidth+2);
+            const open=body?.querySelectorAll("[data-award] button[aria-expanded=true]");
+            return !el.innerText.trim() || open?.length!==1 ||
+              el.scrollWidth>el.clientWidth+2 || (body && body.scrollWidth>body.clientWidth+2);
           });
           if(issue) fail("Ширина или пустой текст "+item.id);
           if(!i && !index && !k)await snapshot("opened-feature");
@@ -303,10 +303,11 @@ for(const [engine,width,height,scale] of engines) {
     const listed=record.chapters.flatMap(c=>c.ids);
     assert.equal(listed.length,features.size);
     assert.deepEqual(new Set(listed),new Set(features.keys()));
+    assert.deepEqual(record.chapters.flatMap(c=>c.opened),listed);
     assert.deepEqual(await page.evaluate(()=>window.touched),[]);
   }catch(e){fail(e.stack);await page.screenshot({path:resolve(folder,"error.png")}).catch(()=>{});}
   finally{await browser.close();await save();}
-  console.log(profile,record.visits.length,"states",summary.errors.length,"issues");
+  console.log(profile,record.visits.length,"states",record.chapters.flatMap(c=>c.opened).length,"features",summary.errors.length,"issues");
 }
 summary.passed=!summary.errors.length&&summary.profiles.length===engines.length;
 await save();
