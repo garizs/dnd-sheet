@@ -13,6 +13,7 @@ import { ApplyButton, EconomyMark, EffectsPreview, MechanicPrice, MechanicRow, M
 import { RollHistoryEntry, RollOutcome } from "../ui/library/Outcomes";
 import { CardExample, dagger, fireball, flurry, OutcomeExample, Payment, ReadingCard, stun, type Inspect, type Reading } from "./Cards";
 import { damageKinds, family, fire, item, point, rolls, weapons, type Example } from "./cases";
+import { DamageComparison } from "./DamageComparison";
 
 const classes: Resource[] = [
   {id:"channel-divinity",name:"Канал божественности",max:2,used:1,reset:"short"},
@@ -143,6 +144,7 @@ function EffectExamples({id,read}:{id:string;read:Inspect}) {
       <span>{size}</span></Geometry>)}
   </>;
   if(id==="types")return <EffectsPreview mode="card" parts={damageKinds.map(type=>({formula:"1к6",type}))}/>;
+  if(id==="comparison")return <DamageComparison/>;
   if(id==="auras")return <>
     <StatusGroup title="Ауры" label="Ауры · паладин" states={["protection","devotion"].map((key,i)=>({
       art:"feature:aura-of-"+key,title:i?"Аура преданности":"Аура защиты",reason:active?null:"Нет сознания"}))}
