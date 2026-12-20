@@ -1,3 +1,5 @@
+import { Disclosure, DisclosureSummary } from "./library/Disclosure";
+import { Button } from "./library/Button";
 import { useMemo, useState, type ReactNode } from "react";
 import { abilityList, timing, type AbilityEntry } from "../rules/abilityList";
 import type { Character } from "../rules/character";
@@ -14,7 +16,9 @@ import { useStore } from "../state/store";
 import { abilityProfiles, displayedPrice, presentEntries, profileFor } from "./abilityProfiles";
 import { applyCard, ActRow, inert } from "./Acts";
 import { AbilityInfo, abilityReason, useActInfo } from "./AbilityInfo";
-import { ApplyButton, EconomyMark, Facts, MechanicCard, MechanicRow, weaponEffects, type Price } from "./library/Mechanics";
+import { abilityOffer } from "./abilityOffer";
+import { AbilityRow } from "./library/AbilityRow";
+import { ApplyButton, EconomyMark, Facts, MechanicCard, weaponEffects } from "./library/Mechanics";
 import { DeflectAction } from "./DeflectAction";
 import { ChoosePayment, DefenderReaction, HealingLight, Intervention, payments } from "./SpecificActions";
 import { BardAction } from "./BardActions";
@@ -40,8 +44,8 @@ function StepOfWind({c,sheet,row,close}: { c:Character; sheet:Sheet; row:Ability
       if (applyCard(c,sheet,card,undefined,{effect:x=>markFeatureEffect(x,card.key,choice,0,effect + " · прыжки ×2")})) close();
     }}>{choice}</ApplyButton>}>
     <div className="aa-form">
-      <div className="aa-line">{(["Рывок","Отход"] as const).map(v => <button className="secondary" key={v}
-        aria-pressed={v === choice} onClick={() => setChoice(v)}>{v}</button>)}</div>
+      <div className="aa-line">{(["Рывок","Отход"] as const).map(v => <Button variant="secondary" key={v}
+        pressed={v === choice} onClick={() => setChoice(v)}>{v}</Button>)}</div>
       <Facts items={[{kind:choice==="Рывок" ? "speed":"note",text:effect},"Дальность прыжков удваивается до конца хода."]}/>
     </div>
   </MechanicCard>;
@@ -85,13 +89,14 @@ export function CombatActions({c,sheet,group,onAttack,openKey,onClose,baseAction
     if (openKey) onClose?.();
   };
 
-  function useRow(entry: AbilityEntry) {
-    const card = entry.cards[0];
+  function renderRow(entry: AbilityEntry) {
+    const offer = abilityOffer(entry,c,sheet);
+    const {card} = offer;
     const id = card.id;
     const mode = series[card.key];
     const alternate = payments(c,sheet,card);
     const continuation = !!mode && turn.pool?.label === card.name && turn.pool.left > 0;
-    const why = continuation ? null : entry.reason ?? abilityReason(card,c,sheet);
+    const why = continuation ? null : offer.reason;
     const wait = pending && card.economy !== "reaction";
     const strike = mode==="sun" ? sunAttack(sheet) : mode && sheet.attacks.find(a => a.uid === "unarmed");
     const read = () => info.showInfo(card);
@@ -123,16 +128,10 @@ export function CombatActions({c,sheet,group,onAttack,openKey,onClose,baseAction
     if (tableActs()) return <ActRow card={card} c={c} sheet={sheet} key={id}/>;
     const number = (turn.once?.["flurry-total"] ?? 2) - (turn.pool?.left ?? 0) + 1;
     const next = mode === "sun" ? "Второй луч" : number === 2 ? "Второй удар" : "Удар № " + number;
-    const cost = displayedPrice(card,c,sheet) ?? (mode==="martial" ? {kind:"next"} as const : undefined);
-    const price: Price|undefined = continuation && strike ? {kind:"attack",bonus:strike.toHit.value} :
-      inspiration(card.key) && (card.economy==="reaction" || card.economy==="bonus") ?
-        {kind:"all",prices:[{kind:card.economy,text:""},...(cost===undefined ? [] : [cost])]} : cost;
-    return <div data-act={card.key} data-variant={id} key={id}>
-      <MechanicRow kind={entry.source==="base"?"action":"ability"} title={continuation ? next : entry.title}
-        effects={continuation && strike ? weaponEffects(strike) : entry.effects}
-        detail={continuation ? entry.title + " · уже оплачено" : entry.detail} art={entry.art} price={price}
-        reason={entry.reason} muted={!!why || wait} onTap={play} onInfo={read} hideInfo={!card.cost}/>
-    </div>;
+    return <AbilityRow key={id} view="combat" offer={offer} pending={wait}
+      mixedTiming={inspiration(card.key)} opensAttack={mode==="martial"}
+      followUp={continuation ? {title:next,strike:strike ? {bonus:strike.toHit.value,effects:weaponEffects(strike)} : undefined} : undefined}
+      onUse={play} onInfo={read}/>;
   }
 
   function renderDialog(row: AbilityEntry) {
@@ -161,21 +160,21 @@ export function CombatActions({c,sheet,group,onAttack,openKey,onClose,baseAction
   const groups = [...new Set(rows.map(r=>r.when))];
   const flurry = rows.find(r => r.key === "flurry-of-blows");
   return <>
-    {pair.length > 0 && <div className="game-group aa-group" data-act-group="inspiration">{pair.map(useRow)}</div>}
+    {pair.length > 0 && <div className="game-group aa-group" data-act-group="inspiration">{pair.map(renderRow)}</div>}
     {groups.map(when => <section key={when} data-act-group={when}>
       {when !== "reaction" && <h2 className="game-heading">
         {(when === "action" || when === "bonus") && <EconomyMark kind={when}/>}
         {when === "bonus" ? "Бонусное действие" : timing[when]}
       </h2>}
-      {flurry && when === "bonus" && <div className="game-group aa-group aa-flurry">{useRow(flurry)}</div>}
+      {flurry && when === "bonus" && <div className="game-group aa-group aa-flurry">{renderRow(flurry)}</div>}
       {rows.some(r=>r.when === when && r !== flurry) &&
-        <div className="game-group aa-group">{rows.filter(r=>r.when === when && r !== flurry).map(useRow)}</div>}
+        <div className="game-group aa-group">{rows.filter(r=>r.when === when && r !== flurry).map(renderRow)}</div>}
     </section>)}
     {show !== "base" && abilityProfiles().map(({Section,classId},index)=>Section && classId && c.classes.some(e=>e.classId===classId) ?
       <Section key={index} {...{c,sheet,group}}/> : null)}
-    {bases && <details className="aa-base"><summary>Базовые действия</summary>
-      <div className="game-group aa-group">{bases.map(useRow)}{baseActions}</div>
-    </details>}
+    {bases && <Disclosure className="aa-base"><DisclosureSummary>Базовые действия</DisclosureSummary>
+      <div className="game-group aa-group">{bases.map(renderRow)}{baseActions}</div>
+    </Disclosure>}
     {opened && renderDialog(opened)}
     {info.dialog}
   </>;

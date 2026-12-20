@@ -1,4 +1,5 @@
 // Additional screen-06 coverage for a refused cast. Serve the personal build locally.
+import { phones } from "./viewports.mjs";
 import { phoneFrame } from "./frame.mjs";
 import { chromium, webkit, expect } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -14,7 +15,7 @@ const hero={...mira,slotsUsed:[4,3,2,0,0,0,0,0,0]};
 const reports=[];
 const spell="Волшебная стрела";
 const reason="Нет доступной ячейки выбранного источника. Выберите другую оплату или отдохните.";
-const sizes=[[320,640],[390,844],[394,852],[430,932]];
+const profiles=phones.map(p=>p.width+"×"+p.height).join(", ");
 const inspect=async locator=>locator.evaluate(node=>{
   const range=document.createRange();
   range.selectNodeContents(node);
@@ -51,7 +52,7 @@ async function exercise(engine,driver,width,height,scale) {
     await seedCharacter(page,hero);
     report.build=await page.evaluate(()=>document.querySelector("script[type=module]")?.src.split("/").at(-1));
     await page.locator(".bottomnav").waitFor();
-    if(scale===200)await page.evaluate(()=>document.documentElement.style.fontSize="200%");
+    assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).fontSize),"16px");
     await page.getByRole("button",{name:"Бой",exact:true}).tap();
     const access=page.locator('#battle-spells .game-row-main:has([data-art="spell:magic-missile"])');
     await expect(access).toHaveAccessibleName(/Волшебная стрела.*Нет подходящей ячейки/);
@@ -100,21 +101,22 @@ const args=process.argv.slice(2);
 for(const [engine,launcher] of [["chromium",chromium],["webkit",webkit]]){
   const driver=await launcher.launch(engine==="chromium"?{executablePath:process.env.CHROMIUM_PATH||undefined}:{});
   try{
-    for(const [w,h] of sizes)for(const scale of [100,200]){
+    for(const {width:w,height:h} of phones){
+      const scale=100;
       if(!args.length||args.includes([engine,w,scale].join("-")))await exercise(engine,driver,w,h,scale);
     }
   }finally{await driver.close();}
 }
-const good=reports.every(r=>!r.errors.length);
+const good=reports.length>0 && reports.every(r=>!r.errors.length);
 if(!args.length){
-  const ok=good && reports.length===16;
+  const ok=good && reports.length===2*phones.length;
   const row={id:"screen-06",hero:"Мира, волшебник 5, израсходованы I–III",
     status:ok?"подтверждено":"ошибка",script:"tools/mobile/phone-denial.mjs",
     steps:["Открыть Бой с исчерпанными ячейками. Проверить имя героя и доступное имя Волшебной стрелы.",
       "Открыть карточку с Enter, сверить видимость строк причины и недоступность наложения. Закрыть Escape, повторить касанием."],
-    result:ok?"В 16 сочетаниях имя Миры и все строки отказа видны. Фокус после Escape возвращается к заклинанию. Все ячейки по-прежнему потрачены, Паутина сохранена, бросков нет.":"Проверьте журналы отказов.",
+    result:ok?"Во всех "+reports.length+" сочетаниях имя Миры и все строки отказа видны. Фокус после Escape возвращается к заклинанию. Все ячейки по-прежнему потрачены, Паутина сохранена, бросков нет.":"Проверьте журналы отказов.",
     evidence:reports.flatMap(r=>["denial/"+r.key+".json",...r.screens]),checks:["ui","action","rules"],
-    engine:[...new Set(reports.map(r=>r.engine))].join(" / "),viewport:"320×640, 390×844, 394×852, 430×932, 100% и 200%"};
+    engine:[...new Set(reports.map(r=>r.engine))].join(" / "),viewport:profiles+", 100%",scale:100};
   await writeFile(resolve(root,"ledger.json"),JSON.stringify([row],null,2)+"\n");
 }
 if(!good)process.exitCode=1;

@@ -9,8 +9,8 @@ import { equipmentAction } from "../rules/itemEquipment";
 import { Balance } from "../ui/Cost";
 import { ApplyButton, Facts, MechanicCard, MechanicRow, weaponEffects } from "../ui/library/Mechanics";
 import { RulesText } from "../ui/library/RulesText";
-import { EquipmentButton, EquipmentCondition, hasItemControls, ItemControls, SecondHandChoice, WeaponGrip } from "../ui/tabs/ItemControls";
-import { DamagePreview } from "../ui/tabs/ItemVisual";
+import { EquipmentButton, EquipmentCondition, hasItemControls, ItemControls, SecondHandChoice, WeaponGrip } from "../ui/library/ItemControls";
+import { DamagePreview } from "../ui/library/DamagePreview";
 import "../ui/tabs/ItemsTab.css";
 
 // A private fixture. Use the actual inventory and attunement rules so that

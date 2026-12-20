@@ -1,16 +1,21 @@
+import { SystemSymbol } from "./library/SystemSymbol";
+import { Disclosure, DisclosureSummary } from "./library/Disclosure";
+import { SystemMessage } from "./library/Notice";
+import { CheckboxField, NumericField } from "./library/Fields";
+import { Button } from "./library/Button";
 import { type ReactNode, useEffect, useState } from "react";
-import { IconChevronDown, IconHeart, IconShield } from "@tabler/icons-react";
 import type { Character } from "../rules/character";
 import type { Sheet } from "../rules/derive";
 import { extraTurn } from "../rules/profiles/fighter";
 import { deathRoll, isStable, setDeathMark, stabilize, resolveDeathSave } from "../rules/combat";
 import { dead, effectTime, getSpellEffect, healCharacter, rageBeyondDeath } from "../rules/vitals";
 import { formatMod, rollDie } from "../rules/dice";
+import { CalcParts } from "./library/Dice";
 import { useStore } from "../state/store";
 import { useTable } from "../table/bridge";
 import { fileForArt } from "../data/art";
 import { Art } from "./Art";
-import { usePress, useExplain } from "./common";
+import { useExplain } from "./common";
 import { ApplyButton, Facts, MechanicCard, MechanicPrice } from "./library/Mechanics";
 import { Balance } from "./Cost";
 import { formBlocksMagic } from "../rules/spellAction";
@@ -45,19 +50,19 @@ export function ArmorInfo({ c, sheet, onClose }: Base & { onClose: () => void })
   return <MechanicCard kind="stat" mode="read" open onClose={onClose} art={art}
     title={shield ? "Щит" : mage ? "Доспехи мага" : "Защита"}
     subtitle={shield ? "До начала вашего следующего хода" : mage ? effectTime(armor.remaining) : "Расчёт защиты"}
-    footer={<button className="secondary" onClick={onClose}>Вернуться</button>}>
+    footer={<Button variant="secondary" onClick={onClose}>Вернуться</Button>}>
     <div className="vital-calc">
       <h3>Класс доспеха <strong>{sheet.ac.value}</strong></h3>
-      {sheet.ac.parts.map((p, i) => <div key={i}><span>{p.label}</span><b>{i ? formatMod(p.value) : p.value}</b></div>)}
+      <CalcParts calc={sheet.ac}/>
     </div>
     {sheet.acNote && <p>{sheet.acNote}</p>}
     {shield && <p>Сравните с новым КД даже ту атаку, на которую ответили «Щитом». «Волшебная стрела» не наносит вам урона.</p>}
-    <details className="vital-attack"><summary>Проверить попадание</summary>
-      <label className="vital-hit-row">Итог атаки<input value={attack} inputMode="numeric" onChange={e => setAttack(e.target.value)} /></label>
-      <label className="vital-check"><input type="checkbox" checked={critical} onChange={e => setCritical(e.target.checked)} />Натуральная 20</label>
+    <Disclosure className="vital-attack"><DisclosureSummary>Проверить попадание</DisclosureSummary>
+      <label className="vital-hit-row">Итог атаки<NumericField value={attack} inputMode="numeric" onValueChange={setAttack} /></label>
+      <label className="vital-check"><CheckboxField checked={critical} onCheckedChange={setCritical} />Натуральная 20</label>
       {(/^\d+$/.test(attack) || critical) && <b>{critical ? "Критическое попадание" : +attack < sheet.ac.value ? "Промах" : "Попадание"}</b>}
       <p>Натуральная 1 всегда означает промах.</p>
-    </details>
+    </Disclosure>
   </MechanicCard>;
 }
 
@@ -104,16 +109,16 @@ function DeathPanel({ c, sheet }: Base) {
     c.deathSaves.fail >= 3 ? "Смерть отложена до конца ярости" : "В сознании · Ярость" : "Без сознания";
   const seconds = c.vitals?.stableSeconds;
   return <div className="vital-death">
-    <b role="status">{state}</b>
+    <SystemMessage as="b" role="status">{state}</SystemMessage>
     {(["ok", "fail"] as const).map(key => {
       const label = key === "ok" ? "Успехи" : "Провалы";
       const value = c.deathSaves[key];
       return <div key={key} className={"vital-marks " + key}>
         <span>{label}</span>
-        {[1, 2, 3].map(i => <button key={i} aria-label={label + " · " + i} aria-pressed={value >= i} disabled={c.exhaustion === 6}
+        {[1, 2, 3].map(i => <Button key={i} aria-label={label + " · " + i} pressed={value >= i} disabled={c.exhaustion === 6}
           onClick={() => update(c.id, x => setDeathMark(x, key, value === i ? i - 1 : i), "Исправление · " + label)}>
           <span />
-        </button>)}
+        </Button>)}
       </div>;
     })}
     {!fallen && <div className="vital-stack">
@@ -142,10 +147,11 @@ export function Vitals({ c, sheet, side, onSpell, onAct }: Props) {
   const [incoming, setIncoming] = useState<{ amount: number; dodge?: boolean }>();
   const { setExplain, node } = useExplain();
   const table = useTable();
-  const initiative = usePress(() => {
+  const initiative = () => {
     if (table?.focusInitiative) table.focusInitiative();
     else rollCheck("Инициатива", sheet.initiative, { initiative: true, context: { character: c, sheet, kind: "check", ability: "dex" } });
-  }, () => setExplain({ title: "Инициатива", calc: sheet.initiative, signed: true }));
+  };
+  const explainInitiative = () => setExplain({ title: "Инициатива", calc: sheet.initiative, signed: true });
   useEffect(() => {
     const listener = (evt: Event) => {
       const detail = (evt as CustomEvent<{ id: string; amount: number }>).detail;
@@ -163,22 +169,22 @@ export function Vitals({ c, sheet, side, onSpell, onAct }: Props) {
   const close = () => view(undefined);
   return <>
     <div className="vital-actions">
-      <button className="vital-initiative" {...initiative}>
+      <Button className="vital-initiative" onClick={initiative} onLongPress={explainInitiative}>
         {table?.focusInitiative ? "К инициативе" : "Инициатива"}<b><MechanicPrice value={{kind:"die",die:20,text:"к20 "+formatMod(sheet.initiative.value)}}/></b>
-      </button>
-      <button onClick={() => view("conditions")}>Состояния</button>
-      <button onClick={() => view("rest")}>Отдых</button>
+      </Button>
+      <Button onClick={() => view("conditions")}>Состояния</Button>
+      <Button onClick={() => view("rest")}>Отдых</Button>
     </div>
     <div className="vital-panel" id="combat-hp" tabIndex={-1}>
       <div className="vital-overview">
         <div className="vital-health">
-          <button className="vital-hp" aria-label={`Хиты ${hp} из ${max}`} aria-expanded={editor}
+          <Button className="vital-hp" aria-label={`Хиты ${hp} из ${max}`} expanded={editor}
             onClick={() => { setIncoming(undefined); setEditor(!editor); }}>
-            <IconHeart size={17} aria-hidden /><Balance left={hp} max={max}/>
-          </button>
-          <button className="vital-ac" data-magic={affected} aria-label={"КД " + sheet.ac.value} onClick={() => view("armor")}>
-            <IconShield size={16} aria-hidden />КД {sheet.ac.value} <IconChevronDown size={14} aria-hidden />
-          </button>
+            <SystemSymbol id="system:heart" size={17}/><Balance left={hp} max={max}/>
+          </Button>
+          <Button className="vital-ac" data-magic={affected} aria-label={"КД " + sheet.ac.value} onClick={() => view("armor")}>
+            <SystemSymbol id="system:shield" size={16}/>КД {sheet.ac.value} <SystemSymbol id="system:chevron-down" size={14}/>
+          </Button>
           <span className="vital-bar" aria-hidden><i style={{ width: Math.max(0, Math.min(100, max ? 100 * hp / max : 0)) + "%" }} /></span>
         </div>
         {form ? <div className="vital-side vital-beast">

@@ -1,9 +1,13 @@
+import { SystemSymbol } from "../library/SystemSymbol";
+import { SystemMessage } from "../library/Notice";
+import { NumericField, SearchField, SelectField, TextAreaField, TextField } from "../library/Fields";
+import { Button, Segmented } from "../library/Button";
 import { useState } from "react";
 import { catalogFor } from "../../data/personal";
 import type { Character, InvItem } from "../../rules/character";
 import { inventoryName, itemBase } from "../../rules/derive";
 import { magicBase, magicOptions, searchRank } from "../../rules/itemCatalog";
-import { formatWeight, gearItem, packageSize, unitWeight } from "../../rules/itemGear";
+import { gearItem, packageSize, unitWeight } from "../../rules/itemGear";
 import { ITEM_BASE_WEAPON } from "../../rules/itemEffects";
 import type { Equipment, MagicItem } from "../../rules/types";
 import { useStore } from "../../state/store";
@@ -11,7 +15,7 @@ import { useTable } from "../../table/bridge";
 import { itemArt } from "../Art";
 import { ApplyButton, MechanicCard, MechanicRow } from "../library/Mechanics";
 import { ItemEditor } from "./ItemEditor";
-import { baseCost, itemView } from "./ItemVisual";
+import { baseCost, itemView, itemWeight } from "./ItemVisual";
 
 const rarityOrder = ["Common", "Uncommon", "Rare", "Very Rare", "Legendary", "Artifact", "Varies"];
 const rarityRU: Record<string, string> = { Common: "Обычные", Uncommon: "Необычные", Rare: "Редкие", "Very Rare": "Очень редкие", Legendary: "Легендарные", Artifact: "Артефакты", Varies: "Разные" };
@@ -33,11 +37,11 @@ function PlainItem({ c, onClose }: { c: Character; onClose: () => void }) {
     update(c.id, x => x.inventory.push(item));
     onClose();
   }}>
-    <label>Название<input value={custom.name} maxLength={128} onChange={e => setCustom({ ...custom, name: e.target.value })} placeholder="Медальон бабушки" /></label>
-    <label>Описание<textarea value={custom.desc} maxLength={2048} onChange={e => setCustom({ ...custom, desc: e.target.value })} /></label>
-    <label>Вес, фнт<input inputMode="decimal" value={custom.weight} onChange={e => setCustom({ ...custom, weight: e.target.value })} /></label>
+    <label>Название<TextField value={custom.name} maxLength={128} onChange={e => setCustom({ ...custom, name: e.target.value })} placeholder="Медальон бабушки" /></label>
+    <label>Описание<TextAreaField value={custom.desc} maxLength={2048} onChange={e => setCustom({ ...custom, desc: e.target.value })} /></label>
+    <label>Вес, фнт<NumericField inputMode="decimal" value={custom.weight} onChange={e => setCustom({ ...custom, weight: e.target.value })} /></label>
     <div className="faint">За столом можно добавить простую вещь. Личные характеристики доступны после отключения.</div>
-    {error && <p role="alert">{error}</p>}
+    {error && <SystemMessage as="p" role="alert">{error}</SystemMessage>}
     <ApplyButton type="submit">Добавить</ApplyButton>
   </form>;
 }
@@ -91,41 +95,38 @@ export function ItemCatalog({ c, onClose, onSaved }: { c: Character; onClose: ()
       {...view}
       detail={[...(view.detail ?? []),
         cost && { kind: "price", price: cost },
-        cost && mass != null && { kind: "weight", text: `${formatWeight(mass * qty)} фнт` },
+        cost && mass != null && itemWeight(mass, qty),
         m && !eq && { kind: "rarity", rarity: m.rarity, text: m.rarityName },
         m && !eq && m.attune && "настройка",
         m && !eq && m.minLevel > level && `обычно с ${m.minLevel} ур.`,
       ]}
       meta={edit ? "Изменить" : options ? "Выбрать основу" : undefined}
       control={<ApplyButton intent="secondary" type="button" className="preset-add" onClick={add}
-        aria-label={options ? `Основа для «${title}»` : `Сразу добавить «${title}»`}>{options ? "›" : "+"}</ApplyButton>} />;
+        aria-label={options ? `Основа для «${title}»` : `Сразу добавить «${title}»`}><SystemSymbol id={options ? "system:more" : "system:increase"}/></ApplyButton>} />;
   }
 
   return <MechanicCard kind="item" mode={tab === "custom" ? "edit" : "choose"} open onClose={onClose} className="item-catalog" title="Добавить вещь">
     <div className="item-catalog-filters">
-      <div className="seg">
-        {([["gear", "Снаряжение"], ["magic", "Магические"], ["custom", "Своё"]] as const).map(([key, label]) =>
-          <button key={key} className={tab === key ? "on" : ""} aria-pressed={tab === key}
-            onClick={() => { setTab(key); setAdded(undefined); }}>{label}</button>)}
-      </div>
-      {tab !== "custom" && <input type="search" placeholder="Поиск" aria-label="Поиск в каталоге" value={query}
+      <Segmented label="Каталог предметов" value={tab} onChange={key => { setTab(key); setAdded(undefined); }}
+        options={[{value:"gear", label:"Снаряжение"}, {value:"magic", label:"Магические"}, {value:"custom", label:"Своё"}]}/>
+      {tab !== "custom" && <SearchField placeholder="Поиск" aria-label="Поиск в каталоге" value={query}
         onChange={e => { setQuery(e.target.value); setAdded(undefined); }} />}
-      {tab === "gear" && <select aria-label="Категория" value={category} onChange={e => setCategory(e.target.value)}>
+      {tab === "gear" && <SelectField aria-label="Категория" value={category} onValueChange={setCategory}>
         {categories.map(k => <option value={k} key={k}>{k === "all" ? "Все категории" : cat.ref.categories[k] ?? k}</option>)}
-      </select>}
-      {tab === "magic" && <select aria-label="Редкость" value={rarity} onChange={e => setRarity(e.target.value)}>
+      </SelectField>}
+      {tab === "magic" && <SelectField aria-label="Редкость" value={rarity} onValueChange={setRarity}>
         <option value="fit">Для {level} уровня</option>
         <option value="all">Все редкости</option>
         {rarityOrder.map(r => <option key={r} value={r}>{rarityRU[r]}</option>)}
-      </select>}
-      {added && <div className="gear-positive" role="status">Добавлено · {added.name}{added.count > 1 && ` ×${added.count}`}</div>}
+      </SelectField>}
+      {added && <SystemMessage className="gear-positive" role="status">Добавлено · {added.name}{added.count > 1 && ` ×${added.count}`}</SystemMessage>}
     </div>
     {tab === "custom" ? connected ? <PlainItem c={c} onClose={onClose} /> :
       <ItemEditor c={c} onClose={onClose} onSaved={onSaved} /> :
       <div className="catalog-results">
-        {!gear.length && !magic.length && <p>Ничего не найдено. <button onClick={() => {
+        {!gear.length && !magic.length && <p>Ничего не найдено. <Button onClick={() => {
           setCategory("all"); setRarity("all"); setQuery("");
-        }}>Сбросить</button></p>}
+        }}>Сбросить</Button></p>}
         {gear.map(e => row(e))}{magic.map(m => row(undefined, m))}
       </div>}
     {pick && <MechanicCard kind="item" mode="choose" open title={`${pick.name} · основа`} art={`item:${pick.id}`} className="item-catalog"

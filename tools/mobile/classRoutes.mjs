@@ -1,6 +1,7 @@
 // Run after a personal build: node tools/mobile/classRoutes.mjs
 // CLASS_ROUTES_BUILD may point to an isolated build. Every route is single-class,
 // uses its own mobile browser context, and installs its fixture only once.
+import { referencePhone } from "./viewports.mjs";
 import { phoneFrame } from "./frame.mjs";
 import assert from "node:assert/strict";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -8,8 +9,7 @@ import { resolve } from "node:path";
 import { chromium, expect } from "@playwright/test";
 import { preview } from "vite";
 import { seedCharacter, expectNoGarbage } from "../../e2e/helpers.ts";
-import { leo, bard, warlock, mira } from "./profiles.mjs";
-import { hero } from "./multiclassProfiles.mjs";
+import { routes } from "./classRouteFixtures.mjs";
 
 const catalogue = async file => JSON.parse(await readFile(new URL("../../src/data/gen/"+file+".json", import.meta.url),"utf8"));
 const classes = await catalogue("classes");
@@ -18,35 +18,6 @@ const out = resolve("test-results/mobile/classRoutes");
 const outDir = resolve(process.env.CLASS_ROUTES_BUILD || "dist");
 const build = (await readFile(resolve(outDir,"index.html"),"utf8")).match(/assets\/index-[\w-]+\.js/)?.[0];
 assert.ok(build,"Build the personal app first");
-const single = (name,base,id,oath,asi,items,level=5) => hero("route",name,base,[[id,level,oath,asi]],items);
-const equipment = baseId => ({baseId,uid:baseId,magicId:null,custom:null,qty:1,equipped:true,attuned:false});
-const druid = {name:"Тай",created:true,raceId:"human",classes:[{classId:"druid",subclassId:"moon",level:5,hpRolls:[]}],
-  base:{str:9,dex:13,con:13,int:11,wis:15,cha:9},asi:{"druid:4":{kind:"asi",abilities:{wis:2}}},
-  skills:["nature","perception"],inventory:[equipment("quarterstaff"),equipment("leather-armor")],
-  spells:["guidance","produce-flame","druidcraft","entangle","cure-wounds","moonbeam","call-lightning"]
-    .map(id=>({id,classId:"druid",prepared:true}))};
-const rogue = {name:"Мэй",created:true,raceId:"human",classes:[{classId:"rogue",subclassId:"soulknife",level:5,hpRolls:[]}],
-  base:{str:9,dex:15,con:13,int:11,wis:13,cha:9},asi:{"rogue:4":{kind:"asi",abilities:{dex:2}}},
-  skills:["stealth","acrobatics","sleight-of-hand","perception"],expertise:["stealth","acrobatics"],
-  choices:{"rogue-expertise-1":["stealth","acrobatics"]},inventory:[equipment("dagger"),equipment("leather-armor")]};
-
-// The spent amount, maximum and reset below are expectations from the class
-// rules. They are independent of the counters rendered by the application.
-const routes = [
-  [single("Дан",[15,13,13,8,12,9],"barbarian","berserker","str",["greataxe"]),"rage",3,1,"long"],
-  [bard,"bardic-inspiration",4,3,"short"],
-  [single("Света",[13,8,13,9,15,13],"cleric","life","wis",["chain-mail","mace"]),"channel-divinity",1,1,"short"],
-  [druid,"wild-shape",2,1,"short"],
-  [single("Борис",[15,13,13,8,12,9],"fighter","champion","str",["longsword","chain-mail"]),"second-wind",1,1,"short"],
-  [leo,"ki",5,2,"short"],
-  [single("Ада",[15,9,13,7,11,15],"paladin","devotion","str",["longsword","shield","chain-mail"]),"lay-on-hands",25,7,"long"],
-  [single("Ива",[10,15,13,9,13,11],"ranger","hunter","dex",["longbow","+arrow","leather-armor"]),"slot-I",4,1,"long"],
-  [rogue,"soulknife-psionic-dice",6,2,"long"],
-  [single("Соль",[8,13,13,11,11,15],"sorcerer","draconic","cha",["dagger"]),"sorcery-points",5,2,"long"],
-  [warlock,"pact-magic",2,1,"short"],
-  [{...mira,inventory:[equipment("quarterstaff")],concentration:null,concentrationSlot:undefined},"slot-II",3,1,"choose"],
-  [single("Искра",[8,13,13,15,13,9],"artificer","alchemist","int",["light-hammer","+alchemists-supplies"],7),"flash-of-genius",4,1,"long"],
-];
 assert.deepEqual(routes.map(([c])=>c.classes[0].classId).sort(),classes.map(c=>c.id).sort());
 const marker = {
   "Лист":".main-stat", "Бой":"[data-attack]", "Магия":'button:has-text("Добавить заклинания")',
@@ -57,7 +28,7 @@ const read = page => page.evaluate(()=>{
   const s=JSON.parse(localStorage.getItem("dnd-sheet-v1")).state;
   return s.chars[s.currentId];
 });
-const view={width:390,height:844};
+const view=referencePhone;
 const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || undefined});
 const server = await preview({build:{outDir},preview:{host:"127.0.0.1",port:0,open:false}});
 const baseURL = "http://127.0.0.1:"+server.httpServer.address().port;
@@ -80,7 +51,7 @@ async function exercise([fixture,key,max,spent,reset]) {
   const page=await context.newPage();
   page.setDefaultTimeout(6500);
   const row={classId,hero:start.name,className:cls.name,subclass:subclass.name,level,build,
-    engine:"Chromium "+browser.version(),viewport:"390×844",tabs:[],hpMax,die,
+    engine:"Chromium "+browser.version(),viewport:view.width+"×"+view.height,scale:100,tabs:[],hpMax,die,
     resource:{key,max,reset},states:{},screens:[],errors:[]};
   reports.push(row);
   page.on("pageerror",e=>row.errors.push(e.message));

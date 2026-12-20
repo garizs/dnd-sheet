@@ -17,7 +17,7 @@
 .pact { display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap; flex-basis:100%; justify-content:flex-end }
 .filters { gap:5px; margin:7px 0 }
 .filters button { flex:auto; padding-inline:9px; min-height:44px; min-width:44px; font-size:.88rem; background:transparent }
-.reroll button[aria-pressed=true], .filters button[aria-pressed=true], .choices button[aria-pressed=true] {
+.filters button[aria-pressed=true], .choices button[aria-pressed=true] {
   background:var(--mobile-gold-selection); color:var(--mobile-gold); border-color:var(--mobile-gold);
 }
 .battle h3, .book h3 { font:700 1.1rem/1.25 var(--mobile-font-title); color:var(--mobile-title-ink); margin:16px 0 9px }
@@ -48,24 +48,12 @@
 .view { font-size:.94rem; line-height:1.43; color:var(--text) }
 .warn { display:flex; align-items:center; gap:7px; min-width:0 }
 .battle :global(.game-row-control) > button { color:var(--text-2); display:grid; place-items:center; padding:0 }
-.geometry { border:1px solid var(--border); background:var(--mobile-canvas); display:flex; gap:14px; flex-wrap:wrap; align-items:center; min-height:128px; margin:10px 0 16px; border-radius:14px; padding:12px 14px; color:var(--spell-ink) }
-.drawing { flex:0 1 122px; display:grid; place-items:center; min-width:0 }
-.drawing svg { max-width:100%; display:block }
-.target { width:100px; height:100px; border-radius:50%; display:grid; place-items:center; position:relative; border:1px solid color-mix(in srgb, currentColor 48%, transparent); background:color-mix(in srgb, currentColor 9%, transparent) }
-.target::before { content:""; position:absolute; inset:5px; border-radius:50%; border:1px dashed color-mix(in srgb, currentColor 63%, transparent) }
-.dimensions { color:var(--text); font-size:.84rem; font-weight:500; display:grid; min-width:0; gap:4px; flex:1 1 136px }
-.dimensions h3 { font:700 1.18rem/1.22 var(--mobile-font-title); margin:0 0 2px; color:var(--mobile-title-ink) }
-.dimensions > span { display:flex; align-items:center; gap:6px }
-.dimensions svg { flex:none; color:var(--text-2) }
 .condition { color:var(--text-2); font-size:.88rem; margin:6px 0 11px; line-height:1.48 }
 .warn, .reason { padding:10px 12px; border-radius:10px; background:var(--mobile-gold-selection); color:var(--mobile-gold); font-size:.86rem; font-weight:550; line-height:1.42 }
 .warn { margin:10px 0; align-items:flex-start; gap:9px }
 .warn > svg, .warn > input { flex:none }
 .expand { border-top:1px solid var(--border); margin:0; font-size:.9rem; line-height:1.5; min-width:0 }
 .expand summary { list-style:none; display:flex; align-items:center; gap:8px; min-height:48px; font-weight:550; cursor:pointer; color:var(--mobile-gold) }
-.expand summary::-webkit-details-marker { display:none }
-.expand summary::after { content:""; height:6px; width:6px; display:block; margin-left:auto; margin-right:6px; transform:rotate(45deg); border-bottom:1px solid; border-right:1px solid }
-.expand[open] summary::after { transform:rotate(-135deg) }
 .expand > *:last-child:not(summary) { margin-bottom:10px }
 .expand input:not([type=checkbox]), .search, .extra select, .book input[type=search] { min-height:44px; max-width:100%; width:100% }
 .expand label { margin-block:8px; display:flex; align-items:center; flex-wrap:wrap; gap:6px }
@@ -93,9 +81,6 @@
 
 .card:has([data-type=fire]) :global(.sheet-title.with-art) { background:linear-gradient(100deg,color-mix(in srgb,var(--mobile-damage-fire) 11%,var(--mobile-dialog)),var(--mobile-dialog)) }
 @media (max-width:360px) {
-  .geometry { padding:9px; gap:9px }
-  .drawing { flex-basis:87px }
-  .target { width:80px; height:80px }
   .level { gap:5px }
   .filters button { padding-inline:7px }
   .choices { flex-wrap:wrap }
@@ -110,8 +95,6 @@
 .sorcery > div:last-of-type { display: flex; flex-wrap: wrap; gap: 5px; }
 .sorcery > div:last-of-type > button { flex: 1 1 150px; display: flex; align-items: center; justify-content: center; gap: 4px; min-block-size: 44px; padding:5px; }
 .sorcery button[data-muted] { opacity: .68; }
-.reroll button { min-height:44px; }
-.reroll { display:grid; grid-template-columns:repeat(auto-fit,minmax(44px,1fr)); gap:4px; }
 .physicalPair { display:grid; grid-template-columns:max-content repeat(2, minmax(0,1fr)) 44px; align-items:end; gap:6px }
 .physicalPair b { align-self:center }
 .physicalPair input { width:100%; min-width:0 }

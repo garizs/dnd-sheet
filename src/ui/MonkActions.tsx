@@ -1,3 +1,5 @@
+import { SystemMessage } from "./library/Notice";
+import { CheckboxField, NumericField, SelectField, TextField } from "./library/Fields";
 import { useState } from "react";
 import { actArt,actEffects } from "../rules/abilityList";
 import { actCards, type ActCard } from "../rules/acts";
@@ -15,7 +17,7 @@ import { useStore } from "../state/store";
 import { tableActs } from "../table/bridge";
 import { abilityPrice } from "./AbilityInfo";
 import { applyCard } from "./Acts";
-import { ApplyButton, Facts, MechanicCard, MechanicRow, weaponEffects } from "./library/Mechanics";
+import { ApplyButton, EffectsPreview, Facts, MechanicCard, MechanicRow, weaponEffects } from "./library/Mechanics";
 import { rollDamage } from "./roll";
 
 interface Props { c:Character; sheet:Sheet; card:ActCard; onClose:()=>void }
@@ -66,7 +68,7 @@ export function FlurryChoice({c,sheet,card,onClose,strike}:Props & {strike:()=>v
         {healing ? "Исцелить" : "Бросить к20"}
       </ApplyButton>}>
     <div className="aa-form">
-      {message ? <b role="status">{message}</b> : <>
+      {message ? <SystemMessage as="b" role="status">{message}</SystemMessage> : <>
         {mercy && <>
           <div className="aa-line">
             <ApplyButton intent="secondary" aria-pressed={!healing} onClick={()=>setHealing(false)}>Ударить</ApplyButton>
@@ -79,18 +81,18 @@ export function FlurryChoice({c,sheet,card,onClose,strike}:Props & {strike:()=>v
               <ApplyButton intent="secondary" aria-pressed={!self} onClick={()=>setSelf(false)}>Союзника</ApplyButton>
             </div>
             {monkLevel(c) >= 6 && <label>Также снять
-              <select value={end} onChange={e=>setEnd(e.target.value)}>
+              <SelectField value={end} onValueChange={setEnd}>
                 <option value="">Без снятия состояния</option>
                 {Object.entries({blinded:"Ослепление",deafened:"Глухота",paralyzed:"Паралич",poisoned:"Отравление",stunned:"Ошеломление"})
                   .filter(([key])=>!self || c.conditions.includes(key)).map(([key,label])=><option key={key} value={key}>{label}</option>)}
-              </select>
+              </SelectField>
             </label>}
           </> : <span>{healingLeft(c) ? "Вместо удара можно восстановить хиты." : "Лечение в этой серии уже использовано."}</span>}
         </>}
         {frenzy && <>
           <b>Опьяняющая ярость · до пяти разных целей</b>
           <label>Цель удара № {targets.length+1}
-            <input value={to} maxLength={40} onChange={e=>setTo(e.target.value)}/>
+            <TextField value={to} maxLength={40} onValueChange={setTo}/>
           </label>
           {targets.length>0 && <span>Предыдущие цели · {targets.join(", ")}</span>}
           {repeat && <span className="aa-reason">{targets.length===1 ? "Повтор цели завершит серию после второго удара." : "Выберите новую цель."}</span>}
@@ -119,8 +121,8 @@ export function TouchOfDeath({c,sheet,card,onClose}:Props) {
       }}>Заменить на {value}</ApplyButton>
     </>}>
     <div className="aa-form">
-      <label><input type="checkbox" checked={zero} onChange={e=>setZero(e.target.checked)}/>Я довёл хиты цели до 0</label>
-      <label>Расстояние до цели, фт<input value={distance} inputMode="numeric" onChange={e=>setDistance(e.target.value)}/></label>
+      <label><CheckboxField checked={zero} onCheckedChange={setZero}/>Я довёл хиты цели до 0</label>
+      <label>Расстояние до цели, фт<NumericField value={distance} inputMode="numeric" onValueChange={setDistance}/></label>
       {Number(distance)>5 ? <span className="aa-reason">Цель должна быть в пределах 5 фт.</span>
         : <span>Было {c.hp.temp} временных хитов. Новые {value} заменят их.</span>}
     </div>
@@ -144,7 +146,7 @@ export function AstralArms({c,sheet,card,onClose}:Props) {
       })) onClose();
     }}>Призвать руки</ApplyButton>}>
     <div className="aa-form">
-      <label>Видимые цели в 10 фт<input value={targets} placeholder="Можно без целей" onChange={e=>setTargets(e.target.value)}/></label>
+      <label>Видимые цели в 10 фт<TextField value={targets} placeholder="Можно без целей" onValueChange={setTargets}/></label>
       <span>При успешном спасброске цель не получает урона.</span>
       <span>Руки исчезнут через 10 минут или при недееспособности.</span>
     </div>
@@ -207,16 +209,17 @@ export function ClosePalm({c,card,onClose}:Props) {
     } else rollDamage("Дрожащая ладонь · "+palm.detail,card.dice.expr,{art,damageType:"necrotic",
       note:"Успешный спасбросок Телосложения",beforeRoll:()=>clear(false),onResult:onClose});
   };
+  const damage = palm && success!==false ? actEffects(card) : [];
   return <MechanicCard kind="ability" mode={palm?"apply":"blocked"} open onClose={onClose} art={art}
-    effects={palm && success!==false ? actEffects(card).map(part=>({...part,conditional:true,note:"При успехе спасброска"})) : undefined}
+    effects={success===undefined ? damage.map(part=>({...part,conditional:true,note:"При успехе спасброска"})) : damage}
     detail={palm && card.save ? {kind:"save",ability:"ТЕЛ",dc:card.save.dc,brief:true} : undefined} title={card.name}
-    footer={palm ? <ApplyButton  disabled={!!blocked} onClick={end}>
-      {success===undefined ? "Оборвать вибрации" : success ? "Нанести 10к10" : "Снизить хиты цели до 0"}</ApplyButton> : null}>
+    footer={palm ? <ApplyButton disabled={!!blocked} onClick={end}>
+      {success===undefined ? "Оборвать вибрации" : success ? <>Нанести <EffectsPreview parts={damage}/></> : "Снизить хиты цели до 0"}</ApplyButton> : null}>
     {!palm ? <p>Поставьте метку за 3 ци при попадании безоружным ударом.</p> :
       <div className="aa-form">
         <Facts items={[palm.detail,{kind:"duration",text:"до "+rest+" дн."}]}/>
         <ApplyButton intent="secondary" onClick={()=>{if(clear(true))onClose()}}>Снять без вреда · бесплатно</ApplyButton>
-        <label><input type="checkbox" checked={same} onChange={()=>setSame(!same)}/>Цель на одном плане со мной</label>
+        <label><CheckboxField checked={same} onChange={()=>setSame(!same)}/>Цель на одном плане со мной</label>
         <div className="aa-line">{[false,true].map(ok=><ApplyButton key={String(ok)} intent="secondary" disabled={!same || !!why}
           aria-pressed={success===ok} onClick={()=>setSuccess(ok)}>{ok?"Успех":"Провал"}</ApplyButton>)}</div>
         <small>Провал уменьшает хиты до 0. При успехе цель получает некротический урон.</small>

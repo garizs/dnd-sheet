@@ -184,7 +184,31 @@ for (const name of captures) {
 for(const id of ["UI-01","UI-10","DMG-05","RES-18","MX-18","screen-06","GEARART-06"]) {
   check(scenarios.has(id),"Пропуск общего критерия "+id);
 }
-const summary = { classes: classes.length, subclasses: subclasses.length, documents: docs.size, links, captures: captures.length, icons: icons.length, badges: files.length, spells: mapped.length, scenarios: scenarios.size, registries, pendingArt: problems.length };
+// Preserve the original registry questions. For delivery, a heading can
+// omit its own file only if every selectable child resolves to a locked file.
+const originalPendingArt=problems.slice();
+const artwork=json("../../src/data/art-index.json"), locked=json("../../src/data/bg3-lock.json");
+const additions=json("../../src/data/mobile-art.json");
+const magic=idMap("magicItems");
+const inDelivery=key=>typeof artwork[key]==="string" && /^[a-f0-9]{64}$/.test(locked[artwork[key]]);
+const groupsWithoutImage=[],pendingArt=[];
+for(const entry of gear) {
+  const key="item:"+entry.id;
+  if(inDelivery(key))continue;
+  const children=magic.get(entry.id)?.variants;
+  if(entry.groupOnly && children?.length && children.every(child=>inDelivery("item:"+child))) {
+    groupsWithoutImage.push(key);
+    continue;
+  }
+  pendingArt.push(entry.catalog+":"+entry.id);
+}
+for(const id of originalPendingArt)if(!gear.some(item=>item.catalog+":"+item.id===id))pendingArt.push(id);
+for(const [key,addition] of Object.entries(additions)) {
+  check(inDelivery(key) && artwork[key]===addition.file && addition.source && addition.reason,"Несогласованная привязка → "+key);
+}
+check(Object.keys(additions).filter(k=>k.startsWith("item:")).length===60,"Неполная проверка 60 предметов");
+check(Object.keys(additions).filter(k=>k.startsWith("beast:")).length===21,"Неполная проверка 21 облика");
+const summary = { classes: classes.length, subclasses: subclasses.length, documents: docs.size, links, captures: captures.length, icons: icons.length, badges: files.length, spells: mapped.length, scenarios: scenarios.size, registries, originalPendingArt:originalPendingArt.length, headingsWithoutArt:groupsWithoutImage.length, pendingArt:pendingArt.length };
 const matrix = process.argv.includes("--matrix");
 if (!matrix) console.log(summary);
 if (issues.length) console.error(issues.join("\n"));
@@ -194,7 +218,7 @@ if (matrix) {
     id,source:name+"#L"+n,requirement:line.slice(1,-1).split("|").slice(1).map(t=>t.trim()),
     status:"открыто", observations:[]
   }));
-  console.log(JSON.stringify({summary, unresolved:problems, rows}, null, 2));
+  console.log(JSON.stringify({summary, originalPendingArt, groupsWithoutImage, unresolved:pendingArt, rows}, null, 2));
 } else if (process.argv.includes("--list")) {
   for (const [id, {name, n}] of scenarios) console.log(id, name + "#L" + n);
 }

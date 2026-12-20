@@ -9,7 +9,7 @@ import { actCards, type ActCard } from "./acts";
 import { blockedTurn } from "./vitals";
 import { rangerInitiative } from "./profiles/ranger";
 import { trained } from "./profiles/powers";
-import { resourceSlotPools, slotArt, slotKey, slotName } from "./resourcesSlot";
+import { resourceSlotPools, sameSlot, slotArt, slotKey, slotName } from "./resourcesSlot";
 
 export { primaryResource, normalizeChannelUses, resourceReset, applyRestResources, INTERVENTION,
   interventionRemaining, SURGE, WARD } from "./resourcesBase";
@@ -54,9 +54,7 @@ export function availableResourceSlots(c: Character, sheet: Sheet, minimum = 1):
 export function spendResourceSlot(c: Character, sheet: Sheet, choice: ResourceSlot) {
   if (!sheetMatchesHero(sheet, c)) return false;
   const current = derive(c);
-  const matches = (s: ResourceSlot) => s.source === choice.source && s.level === choice.level &&
-    !!s.created === !!choice.created && s.left === choice.left;
-  if (!availableResourceSlots(c, current).some(matches)) return false;
+  if (!availableResourceSlots(c, current).some(s => sameSlot(s,choice))) return false;
   if (choice.source === "pact" ? sheet.pact?.level !== current.pact?.level || sheet.pact?.count !== current.pact?.count
     : sheet.slots[choice.level - 1] !== current.slots[choice.level - 1]) return false;
   if (!choice.created) return spendSlot(c, current, choice);

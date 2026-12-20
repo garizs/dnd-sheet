@@ -1,3 +1,6 @@
+import { SelectField, TextAreaField, TextField } from "./library/Fields";
+import { Button } from "./library/Button";
+import { symbolText } from "./library/SystemSymbol";
 import { useState } from "react";
 import { catalog as baseCatalog, skillById } from "../data/catalog";
 import { catalogFor } from "../data/personal";
@@ -35,13 +38,13 @@ export function BackgroundActions({ c, upd, showSummary = true }: Props & { show
           {active.description && <div className="bg-snippet">{active.description}</div>}
         </div>
       )}
-      <button className={active ? "primary" : ""} onClick={() => setDraft(c.customBackground ?? copyBackground(c))}>
-        {active ? "Изменить свою предысторию" : c.customBackground ? "Вернуться к своей предыстории" : "+ Своя предыстория"}
-      </button>
-      {book && <button onClick={() => setDraft(copyBackground(c, book))}>Изменить «{book.name}»</button>}
+      <Button className={active ? "primary" : ""} onClick={() => setDraft(c.customBackground ?? copyBackground(c))}>
+        {active ? "Изменить свою предысторию" : c.customBackground ? "Вернуться к своей предыстории" : `${symbolText("system:increase")} Своя предыстория`}
+      </Button>
+      {book && <Button onClick={() => setDraft(copyBackground(c, book))}>Изменить «{book.name}»</Button>}
       {draft && (
         <MechanicCard kind="character" mode="edit" open onClose={() => setDraft(null)} title="Своя предыстория" footer={<>
-            <button onClick={() => setDraft(null)}>Отмена</button>
+            <Button onClick={() => setDraft(null)}>Отмена</Button>
             <ApplyButton className="grow" disabled={!draft.name.trim()} onClick={save}>Сохранить</ApplyButton>
         </>}>
           <BackgroundForm c={c} draft={draft} change={(patch) => setDraft({ ...draft, ...patch })} />
@@ -60,35 +63,36 @@ function BackgroundForm({ c, draft: d, change }: {
   const known = new Set([...(catalog.races[c.raceId]?.languages ?? []), ...c.languages]);
   const kit = d.equipmentId ? catalog.backgrounds[d.equipmentId] : null;
   const remove = (field: "skills" | "languages" | "tools", id: string, name: string) => (
-    <button key={field + id} className="chip on" aria-label={`Убрать: ${name}`}
-      onClick={() => change({ [field]: d[field].filter((x) => x !== id) })}>{name} ×</button>
+    <Button key={field + id} className="chip on" aria-label={`Убрать: ${name}`}
+      onClick={() => change({ [field]: d[field].filter((x) => x !== id) })}>{name} {symbolText("system:remove")}</Button>
   );
   return (
     <div className="bg-form">
       <div className="tip">Согласуйте предысторию с Мастером. Можно взять умение из книги или описать своё.</div>
-      <label>Название предыстории<input value={d.name} placeholder="Например, Картограф" onChange={(e) => change({ name: e.target.value })} /></label>
-      <label>Описание<textarea value={d.description} placeholder="Чем вы занимались до приключений?" onChange={(e) => change({ description: e.target.value })} /></label>
+      <label>Название предыстории<TextField value={d.name} placeholder="Например, Картограф" onChange={(e) => change({ name: e.target.value })} /></label>
+      <label>Описание<TextAreaField value={d.description} placeholder="Чем вы занимались до приключений?" onChange={(e) => change({ description: e.target.value })} /></label>
       <label>Взять особенность из книги
-        <select value="" onChange={(e) => {
+        <SelectField value="" onChange={(e) => {
           const f = catalog.backgrounds[e.target.value].feature;
           change({ feature: [f.name, ...f.desc].join("\n") });
         }}>
           <option disabled value="">Выбрать или написать ниже</option>
           {books.map((b) => <option key={b.id} value={b.id}>{b.name} · {b.feature.name}</option>)}
-        </select>
+        </SelectField>
       </label>
-      <label>Особенность предыстории<textarea value={d.feature} placeholder="Какие связи или возможности это даёт?" onChange={(e) => change({ feature: e.target.value })} /></label>
-      <label>Навыки · {d.skills.length}/2
-        <select aria-label="Добавить навык" disabled={d.skills.length >= 2} value="" onChange={(e) => change({ skills: [...d.skills, e.target.value] })}>
+      <label>Особенность предыстории<TextAreaField value={d.feature} placeholder="Какие связи или возможности это даёт?" onChange={(e) => change({ feature: e.target.value })} /></label>
+      <SelectField label={"Навыки · " + d.skills.length + "/2"} aria-label="Добавить навык" value=""
+        reason={d.skills.length >= 2 ? "Чтобы выбрать другой навык, уберите один из двух." : null}
+        onValueChange={skill => change({ skills: [...d.skills, skill] })}>
           <option disabled value="">Выберите навык</option>
           {[...catalog.ref.skills].sort(byName).filter((s) => !d.skills.includes(s.id)).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-        </select>
-      </label>
+      </SelectField>
       {d.skills.length > 0 && <div className="chips">{d.skills.map((s) => remove("skills", s, skillById[s]?.name ?? s))}</div>}
       {d.skills.some((s) => c.skills.includes(s)) && <div className="warn-box">Совпадающий навык перейдёт в предысторию. В навыках класса освободится место для замены.</div>}
-      <label>Языки и инструменты · {count}/2
-        <select aria-label="Добавить язык или инструмент" disabled={count >= 2} value="" onChange={(e) => {
-          const [field, id] = e.target.value.split(":");
+      <SelectField label={"Языки и инструменты · " + count + "/2"} aria-label="Добавить язык или инструмент" value=""
+        reason={count >= 2 ? "Чтобы выбрать другое владение, уберите одно из двух." : null}
+        onValueChange={value => {
+          const [field, id] = value.split(":");
           if (field === "tools") change({ tools: [...d.tools, id] });
           else change({ languages: [...d.languages, id] });
         }}>
@@ -97,17 +101,16 @@ function BackgroundForm({ c, draft: d, change }: {
             <option key={l.id} value={`languages:${l.id}`}>{l.name}</option>)}</optgroup>
           <optgroup label="Инструменты и транспорт">{tools.filter((t) => !d.tools.includes(t.id)).map((t) =>
             <option key={t.id} value={`tools:${t.id}`}>{t.name}</option>)}</optgroup>
-        </select>
-      </label>
+      </SelectField>
       {count > 0 && <div className="chips">
         {d.languages.map((l) => remove("languages", l, catalog.ref.languages.find((v) => v.id === l)?.name ?? l))}
         {d.tools.map((t) => remove("tools", t, catalog.ref.proficiencies[t]?.name ?? t))}
       </div>}
       <label>Снаряжение предыстории
-        <select value={d.equipmentId ?? ""} onChange={(e) => change({ equipmentId: e.target.value || null })}>
+        <SelectField value={d.equipmentId ?? ""} onChange={(e) => change({ equipmentId: e.target.value || null })}>
           <option value="">Без набора</option>
           {books.map((b) => <option key={b.id} value={b.id}>{b.name} · {b.gold} зм</option>)}
-        </select>
+        </SelectField>
       </label>
       {kit && <div className="tip row">
         <Art art={"background:" + kit.id} size={38} />

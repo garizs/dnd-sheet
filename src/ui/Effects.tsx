@@ -1,7 +1,10 @@
+import { SystemSymbol } from "./library/SystemSymbol";
+import { SystemMessage } from "./library/Notice";
+import { Counter, TextField } from "./library/Fields";
+import { IconButton } from "./library/Button";
 import { paladinImmunity } from "../rules/profiles/paladin";
 import { LightningAgain } from "./profiles/LightningAgain";
 import { useState } from "react";
-import { IconX } from "@tabler/icons-react";
 import { conditionById } from "../data/catalog";
 import { catalogFor } from "../data/personal";
 import type { Character } from "../rules/character";
@@ -13,8 +16,8 @@ import {
 } from "../rules/vitals";
 import { useStore } from "../state/store";
 import { useTable } from "../table/bridge";
-import { Counter, RulesText } from "./common";
-import { ApplyButton, MechanicCard, MechanicRow, type Fact } from "./library/Mechanics";
+import { RulesText } from "./common";
+import { ApplyButton, ConfirmButtons, MechanicCard, MechanicRow, type Fact } from "./library/Mechanics";
 import { StatusGroup } from "./library/StatusGroup";
 import { MoveMark, SpellRead } from "./tabs/SpellCard";
 import "./Effects.css";
@@ -97,17 +100,17 @@ export function ConditionsDialog({ c, sheet, onClose }: Props & { onClose: () =>
   return <MechanicCard kind="effect" mode="edit" open title="Состояния" onClose={onClose}
     detail={[form?.name,{kind:"speed",text:"Скорость "+sheet.speed.value+" фт"},"Хиты",
       {kind:"price",price:{kind:"stock",left:form?.current ?? c.hp.current,max}}]}>
-    {table?.project && <p role="status">Состояния отмечает мастер. Положение лёжа меняется на панели хода.</p>}
+    {table?.project && <SystemMessage as="p" role="status">Состояния отмечает мастер. Положение лёжа меняется на панели хода.</SystemMessage>}
     {group(true)}
     <div className="game-group effect-fatigue">
       <MechanicRow kind="effect" art="condition:exhaustion" title="Истощение" detail={exhaustion[c.exhaustion]} onTap={() => openInfo("exhaustion")}
         onInfo={() => openInfo("exhaustion")} control={table?.project ? <b>{c.exhaustion}/6</b> :
-          <Counter value={c.exhaustion} max={6} onChange={n => n === 6 ? setConfirmDeath(true) : changeLevel(n)} />} />
+          <Counter label="Уровень истощения" value={c.exhaustion} max={6} onChange={n => n === 6 ? setConfirmDeath(true) : changeLevel(n)} />} />
     </div>
     {confirmDeath && <div className="effect-confirm">
       <b>Шестой уровень истощения приводит к смерти.</b>
-      <ApplyButton intent="danger" onClick={() => changeLevel(6)}>Подтвердить 6-й уровень</ApplyButton>
-      <ApplyButton intent="secondary" onClick={() => setConfirmDeath(false)}>Отмена</ApplyButton>
+      <ConfirmButtons confirmFirst intent="danger" onConfirm={() => changeLevel(6)}
+        onCancel={() => setConfirmDeath(false)}>Подтвердить 6-й уровень</ConfirmButtons>
     </div>}
     <h2 className="game-heading">Остальные состояния</h2>
     {group(false)}
@@ -119,7 +122,7 @@ export function ConditionsDialog({ c, sheet, onClose }: Props & { onClose: () =>
       {reading !== "exhaustion" && !table?.project && <>
         {conditionImmunity(c, sheet, reading) && <p>{conditionImmunity(c, sheet, reading)} · иммунитет</p>}
         <label className="effect-origin">Источник
-          <input value={source} placeholder="Имя существа или эффекта" maxLength={96} onChange={e => setSource(e.target.value)} />
+          <TextField value={source} placeholder="Имя существа или эффекта" maxLength={96} onValueChange={setSource} />
         </label>
         <div className="effect-choices">
           {manual && <ApplyButton intent="secondary" onClick={() => { change(reading, false); read(undefined); }}>Снять ручную отметку</ApplyButton>}
@@ -206,8 +209,8 @@ export function Effects({ c, sheet, concentration = false, onSpell }: Props & {
         const kind = e.target === "other" ? "target" : e.id === "fly" ? "speed" : ["mage-armor","shield","shield-of-faith","haste"].includes(e.id) ? "armor" : "note";
         facts.push({kind,text:target});
       }
-      const stop = concentration ? <button className="effect-stop" aria-label={"Прервать концентрацию · " + name}
-        onClick={() => end(e)}><IconX size={18} aria-hidden /></button> :
+      const stop = concentration ? <IconButton className="effect-stop" aria-label={"Прервать концентрацию · " + name}
+        onClick={() => end(e)}><SystemSymbol id="system:x" size={18}/></IconButton> :
         e.id === "mage-armor" && !table?.project ? <ApplyButton className="effect-dismiss" intent="secondary" disabled={!!economyReason(c, "action")}
           price={{kind:"action",text:""}} title={economyReason(c, "action") ?? "Действие"} onClick={() => end(e)}>Снять</ApplyButton> : null;
       return <MechanicRow key={e.id} kind="effect" placement="status" className="effect-row" mainClassName="effect-read"

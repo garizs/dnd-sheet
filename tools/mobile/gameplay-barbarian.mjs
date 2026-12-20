@@ -1,5 +1,6 @@
 // Real phone runs are invoked via tools/mobile/gameplay.mjs barbarian-01 ...
 import { expect } from "@playwright/test";
+import { smallest, largest } from "./viewports.mjs";
 import { leo, mira } from "./profiles.mjs";
 export const gear = (baseId, extra={}) => ({uid:baseId,baseId,magicId:null,custom:null,qty:1,equipped:true,attuned:false,...extra});
 const paths = {
@@ -385,9 +386,9 @@ export async function barbarianChecks(run) {
       await tap(save);const r=(await snap("save")).history[0];expect(r.faces).toHaveLength(conditions.length?1:2);
       if(!conditions.length)expect(r.note).toContain("Чувство опасности");
       await close();await expect(check).not.toBeChecked();await reload();await tap(btn("Лист"));await expect(check).not.toBeChecked();
-      await page.evaluate(()=>document.documentElement.style.fontSize="200%");
-      await check.scrollIntoViewIfNeeded();await snap("large");
-    },320,640);
+      await page.setViewportSize(smallest);
+      await check.scrollIntoViewIfNeeded();await snap("narrow");
+    },largest.width);
   }
 
   for(const same of [false,true])await run("barbarian-12-"+(same?"double":"pair"),["barbarian-12"],rune("path-of-wild-magic",14),

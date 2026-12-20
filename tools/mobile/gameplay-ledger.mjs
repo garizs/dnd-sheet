@@ -3,11 +3,13 @@
 import { stat, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import assert from "node:assert/strict";
+import { phone, smallest } from "./viewports.mjs";
+import { verifyGameplay } from "./gameplay-build.mjs";
 
 const root=resolve("test-results/mobile"), folder="gameplay";
 const entries=[];
 const combat=[
-  ["opening narrow","Раскрыть хиты, свернуть, перезапустить. При ширине 320 перейти по ◆ к последней реакции.","Лев, КД 17 и 3/5 ци. Обе атаки и четыре бонусных действия выше навигации при 430×932. Исходная высота возвращается. На узком телефоне открывается провоцированная атака."],
+  ["opening narrow","Раскрыть хиты, свернуть, перезапустить. При ширине "+smallest.width+" перейти по ◆ к последней реакции.","Лев, КД 17 и 3/5 ци. Обе атаки и четыре бонусных действия выше навигации при 430×932. Исходная высота возвращается. На узком телефоне открывается провоцированная атака."],
   ["initiative","При истощении 1 удержать инициативу, закрыть, бросить. Повторить с преимуществом.","Чтение без броска. При 20 и 8 взята 8, итог 11. Действие свободно. Взаимная отмена даёт один к20."],
   ["dagger draft-palm draft-flourish draft-valor draft-foe draft-fey draft-swarm","Прервать удержание кинжала прокруткой, открыть удержанием, бросить. Выбрать оглушение, зажать его, вернуться и восстановить после перезапуска.","До броска в карточке диапазон 7–27. После возврата тот же к20, 11 + 6 = 17, фокус на оглушении. Остались 3/5 ци и одна атака. Отдельное ⓘ также не перебрасывает кость."],
   ["miss dagger","После 17 и выбора оглушения отдельно промахнуться и дважды нажать попадание.","Промах оставил 3 ци и одну запись. Двойное подтверждение дало одно списание до 2 ци, 7 + 12 = 19 и ТЕЛ против 14. Одна попытка осталась в обоих случаях."],
@@ -49,7 +51,7 @@ const barbarian=[
   ["На 20-м уровне войти в ярость и сравнить проверку и спасбросок СИЛ.","Вход без лимита занял бонус, снятие в тот же ход закрыто. Проверка 9 → 24, спасбросок 15 заменить нельзя."],
 ];
 const fighter=[
-  ["Бросить меч, удержать приём, закрыть справку, отметить промах. Повторить на 320.","10 + 7 = 17. Остались 1/2 атаки и 4/4 кости превосходства. Один к20 после перезапуска.","small"],
+  ["Бросить меч, удержать приём, закрыть справку, отметить промах. Повторить на "+smallest.width+".","10 + 7 = 17. Остались 1/2 атаки и 4/4 кости превосходства. Один к20 после перезапуска.","small"],
   ["При одном оставшемся ударе подтвердить Всплеск, ударить ещё трижды. Сравнить с тратой дополнительного действия на Рывок.","Вторая попытка старой Атаки и две новых. Пятый удар закрыт. Рывок также исчерпал дополнительное действие.","dash"],
   ["При занятом бонусе потратить Всплеск, попытаться повторить, перейти в следующий ход и применить второй.","Всплеск 2 → 1. В тот же ход отказ, бонус сохранил отметку. В новом ходу 1 → 0."],
   ["Открыть и закрыть Второе дыхание. Повторить при 31 и при 41 хите, к10 = 6.","Без броска запас сохранился. После 6 + 5 получено 42/44 или 44/44. Потрачено по одному применению.","cap"],
@@ -89,6 +91,7 @@ async function log(name) {
   assert(data.status==="passed"&&data.errors.length===0&&data.observations.length>0,"Нужен повтор "+name);
   assert(!/Users[\\/]/.test(raw),"Проверьте локальный путь в "+name);
   assert.equal(data.name,name);
+  verifyGameplay(data);
   return data;
 }
 async function entry(id,names,action,result,scope){
@@ -190,7 +193,8 @@ if(process.argv.includes("--library")){
   const runs=await Promise.all(cases.map(log));
   const states=runs.flatMap(r=>r.observations.map(o=>{
     const m=o.mechanics;
-    assert(m?.viewport?.length===2 && m.missingArt?.length===0 && m.nested===0 && (!m.targets||m.minSize>=43.99),
+    assert(m?.viewport?.length===2 && phone(m.viewport[0]).height===m.viewport[1] && m.scale===1 &&
+      m.missingArt?.length===0 && m.nested===0 && (!m.targets||m.minSize>=43.99),
       "Повторите проверку библиотеки "+r.name+"/"+o.tag);
     return {frame:folder+"/"+r.name+"/"+o.file,...m};
   }));
@@ -200,7 +204,9 @@ if(process.argv.includes("--library")){
     cards:distinct(records.flatMap(m=>m.card?[m.card.join("/")]:[])).sort(),
     ...Object.fromEntries(["components","rows","facts","prices","payments","effects","types","statuses"].map(k=>[k,distinct(records.flatMap(m=>m[k])).sort()])),
   });
-  const book={cases:cases.length, baseURLs:distinct(runs.map(r=>r.baseURL)), modules:distinct(runs.flatMap(r=>r.modules??[])),
+  const book={cases:cases.length, revision:runs[0].revision, scale:100,
+    viewports:distinct(states.map(m=>m.viewport.join("×"))).sort(),
+    baseURLs:distinct(runs.map(r=>r.baseURL)), modules:distinct(runs.flatMap(r=>r.modules??[])),
     ...summary(states), sections:Object.fromEntries(["combat","fighter","barbarian"].map(k=>[k,
     summary(states.filter(s=>s.frame.split("/")[1].startsWith(k+"-")||k==="combat"&&!/^(fighter|barbarian|path)-/.test(s.frame.split("/")[1])))])),
     samples:states.map(m=>m.frame)};

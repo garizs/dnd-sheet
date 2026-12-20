@@ -13,6 +13,10 @@ export const twilight = "twilight-channel-divinity-twilight-sanctuary";
 export const peace = "peace-channel-divinity-balm-of-peace";
 export const voice = "order-voice-of-authority";
 export const war = "war-war-priest";
+export function warPriestAttacks(sheet: Sheet) {
+  const weapons = sheet.attacks.filter(a => a.uid !== "unarmed");
+  return weapons.length ? weapons : sheet.attacks;
+}
 export const guided = "war-channel-divinity-guided-strike";
 export const breaker = "arcana-spell-breaker";
 export const channelCards = [life, turn, recovery, knowledge, duplicate, path, twilight, peace];

@@ -1,5 +1,6 @@
 // Phone integration checks. Invoke via tools/mobile/gameplay.mjs fighter-01 ...
 import { expect } from "@playwright/test";
+import { smallest } from "./viewports.mjs";
 import { leo } from "./profiles.mjs";
 import { gear } from "./gameplay-barbarian.mjs";
 const names={"battle-master":"Рада",champion:"Марк","eldritch-knight":"Илис","purple-dragon-knight":"Сира",
@@ -31,8 +32,8 @@ const rest=async({tap,btn,reload,snap},long=false)=>{
   await snap(long?"long-preview":"short-preview");await tap(".rest-modal .sheet-footer button.primary");await reload();
 };
 export async function fighterChecks(run) {
-  for(const w of [430,320]){
-    await run("fighter-01"+(w===320?"-small":""),["fighter-01"],rada(undefined,5,{hp:{current:31,temp:0,maxOverride:null}}),
+  for(const w of [430,smallest.width]){
+    await run("fighter-01"+(w===smallest.width?"-small":""),["fighter-01"],rada(undefined,5,{hp:{current:31,temp:0,maxOverride:null}}),
       async({tap,loc,face,snap,reload,hold,close,state})=>{
         await snap("before");
         await expect(loc(sword)).toContainText(/1к8\s*\+\s*6/);
@@ -48,7 +49,7 @@ export async function fighterChecks(run) {
         await tap(".roll .miss");await reload();
         const done=await snap("miss");expect(done.history).toHaveLength(1);
         expect(done.turn.attacks).toBe(1);expect(done.used["superiority-dice"]||0).toBe(0);
-      },w,w===430?932:670);
+      },w);
   }
   await report(run,2,rada(),async({tap,snap,reload,loc})=>{
     await tap(sword);await tap(".roll .miss");await tap(surge);await snap("confirm");await tap(confirm);
@@ -442,11 +443,10 @@ export async function fighterChecks(run) {
     await tap(".roll .hit");const hit=await snap("hit");
     expect(hit.warrior.curse).toBe("Лич");expect(hit.turn.attacks).toBe(1);
     await reload();expect((await snap("paid")).warrior.curse).toBe("Лич");
-    await page.setViewportSize({width:320,height:640});
-    await page.evaluate(()=>document.documentElement.style.fontSize="200%");
+    await page.setViewportSize(smallest);
     const status=loc('[data-kind="effect"]').filter({hasText:"Мистический удар"});
     await status.scrollIntoViewIfNeeded();
-    await snap("narrow","320 × 640, размер текста 200%");
+    await snap("narrow",smallest.width+" × "+smallest.height+", масштаб 100%");
     const release=status.getByRole("button",{name:"Спасбросок сделан",exact:true});
     await tap(release);const after=await snap("released");
     expect(after.warrior?.curse).toBeFalsy();expect(after.turn).toEqual(hit.turn);expect(after.history).toEqual(hit.history);

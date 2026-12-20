@@ -1,7 +1,86 @@
 import assert from "node:assert/strict";
+import { phones } from "./viewports.mjs";
+import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import { expect } from "@playwright/test";
+import { packedName } from "../../src/data/art-url.ts";
 import { assertBG3 } from "../../docs/mobile/reference/assert-bg3.mjs";
-import { launch, collect, results, item } from "./equipment-guide.mjs";
+import { assetRoot, assetName, prepareImage } from "./art-source.mjs";
+import { launch, collect, results, item, data } from "./equipment-guide.mjs";
 import { leo } from "./profiles.mjs";
+
+const sha = bytes=>createHash("sha256").update(bytes).digest("hex");
+const discarded = "Black_Hole_Icon.webp";
+
+// Validate the source file independently from the asset actually returned by the browser.
+async function approvedItem(uid) {
+  const key="item:"+uid;
+  const file=data("art-index")[key];
+  assert.ok(file,"Нет утверждённого рисунка для "+key);
+  const record=data("mobile-art")[key];
+  assert.equal(record?.file,file,key);
+  assert.ok(["generated","analogue","original"].includes(record.kind),key);
+  assert.ok(record.reason?.trim(),key);
+  assert.notEqual(file,uid==="abacus"?"Lanceboard_Faded.png":discarded);
+  const hash=data("bg3-lock")[file];
+  assert.match(hash,/^[0-9a-f]{64}$/);
+  const generated=record.kind==="generated";
+  if(generated)assert.equal(record.source,"src/assets/mobile-art/"+file);
+  else assert.match(record.source,/^https:\/\/bg3\.wiki\/wiki\/File:/);
+  const path=generated?resolve(record.source):resolve(assetRoot,assetName(file,hash));
+  assert.equal(sha(await readFile(path)),hash,key);
+  const prepared=await prepareImage({file,path});
+  return {uid,key,file,kind:record.kind,source:record.source,hash,expected:sha(prepared),
+    path:"/assets/"+packedName(file,hash),prepared};
+}
+
+async function inspectItem(node,asset,responses,missing=false) {
+  await expect(node).toHaveCount(1);
+  await expect(node).toHaveAttribute("data-art",asset.key);
+  const image=node.locator("img");
+  if(missing){
+    await expect(node).toHaveAttribute("data-art-error","failed");
+    await expect(image).toHaveCount(0);
+  } else {
+    await expect(image).toHaveCount(1);
+    await image.scrollIntoViewIfNeeded();
+    await expect(image).toBeInViewport();
+    assert.equal(await node.getAttribute("data-art-error"),null);
+  }
+  const delivered=responses.get(asset.path);
+  assert.ok(delivered,"Нет запроса за "+asset.key);
+  const receipt={status:delivered.status(),path:new URL(delivered.url()).pathname};
+  if(missing)return {...receipt,visible:false};
+  const rendered=await image.evaluate(async (img,expected)=>{
+    await img.decode();
+    const ref=new Image();
+    ref.src=expected;
+    await ref.decode();
+    const {width,height}=img.getBoundingClientRect();
+    const canvas=document.createElement("canvas");
+    canvas.width=Math.round(width);canvas.height=Math.round(height);
+    const ctx=canvas.getContext("2d",{willReadFrequently:true});
+    const pixels=source=>{
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      ctx.drawImage(source,0,0,canvas.width,canvas.height);
+      return ctx.getImageData(0,0,canvas.width,canvas.height).data;
+    };
+    const actual=pixels(img),wanted=pixels(ref);
+    return {src:new URL(img.currentSrc).pathname,width,height,visible:img.checkVisibility({opacityProperty:true,visibilityProperty:true}),
+      pixels:actual.every((v,i)=>v===wanted[i]),nonblank:actual.some((v,i)=>i%4===3&&v>0)};
+  },"data:image/"+(asset.file.endsWith(".webp")?"webp":"png")+";base64,"+asset.prepared.toString("base64"));
+  assert.equal(rendered.src,asset.path);
+  assert.ok(rendered.width>0&&rendered.height>0&&rendered.visible&&rendered.nonblank);
+  return {...receipt,sha256:sha(await delivered.body()),...rendered};
+}
+
+function requireApproved(probe,asset) {
+  assert.equal(probe.status,200,"HTTP · "+asset.key);
+  assert.equal(probe.path,asset.path);
+  assert.equal(probe.sha256,asset.expected,"SHA-256 · "+asset.key);
+  assert.equal(probe.pixels,true,"Отличаются пиксели · "+asset.key);
+}
 
 const browser=await launch();
 const run=(...a)=>collect(browser,...a);
@@ -50,8 +129,10 @@ try {
   const rings=["fire","cold"].map(k=>item(null,"ring-of-resistance-"+k));
   await run("Четыре зелья и два кольца в рабочем размере",["GEARART-03"],{...leo,inventory:[...potions,...rings]},async h=>{
     const {page,row,snap,open,close}=h;
-    for(const width of [430,320]){
-      await page.setViewportSize({width,height:932});
+    for(const size of phones){
+      const {width}=size;
+      await page.setViewportSize(size);
+      await row(potions[0].uid).scrollIntoViewIfNeeded();
       const files=[];
       for(const [i,p] of potions.entries()) {
         const text=await row(p.uid).innerText();
@@ -68,27 +149,104 @@ try {
     }
   });
 
-  await run("Личная вещь без основы и два разных отказа рисунка",["GEARART-05"],{
-    ...leo,inventory:[item(null,null,1,{uid:"free",custom:{name:"Кинжал",desc:"Никакой основы"}}),item("abacus"),item(null,"portable-hole")],
-  },async h=>{
-    const {row,open,snap,close,reload,state,log}=h;
-    const cases=[["free","","Личная вещь без привязки по ID"],["abacus","item:abacus","Иллюстрация счётов отсутствует"],
-      ["portable-hole","item:portable-hole","Вихрь без расстилаемой ткани отклонён"]];
-    for(const [uid,key,why] of cases){
-      const art=row(uid).locator(".game-row-main > .game-art");
-      if (key) {
-        assert.equal(await art.getAttribute("data-art"),key);
-        assert.equal(await art.getAttribute("data-art-error"),"unmapped");
-      } else {
-        assert.equal(await row(uid).locator('[data-mechanic="row"][data-without-art=true]').count(),1);
-        assert.equal(await row(uid).locator("[data-art]").count(),0);
+  const free=item(null,null,1,{uid:"free",custom:{name:"Кинжал",desc:"Никакой основы"}});
+  const inventory=[free,item("abacus"),item(null,"portable-hole")];
+  await run("Личная вещь, недоступный рисунок и подмена по правильному адресу",["GEARART-05"],
+    {...leo,inventory:[free]},async h=>{
+    const {row,open,snap,close,reload,state,log,page,active,enter}=h;
+    const inList=uid=>row(uid).locator(".game-row-main > .game-art");
+    const inCard=()=>active().locator(".sheet-title > .game-art");
+    const checkFree=async()=>{
+      await expect(row("free").locator('[data-mechanic="row"][data-without-art=true]')).toHaveCount(1);
+      await expect(row("free").locator("[data-art],img")).toHaveCount(0);
+      await expect(row("free")).toContainText("Кинжал");
+    };
+    await checkFree();
+    await open("free");
+    await expect(active().locator("[data-art],img")).toHaveCount(0);
+    await expect(active().getByRole("textbox",{name:/^Описание/})).toHaveValue(free.custom.desc);
+    await snap("free","Личное название не присваивает основу или рисунок.");
+    await close();
+
+    const abacus=await approvedItem("abacus"),hole=await approvedItem("portable-hole");
+    assert.notEqual(abacus.expected,hole.expected);
+    const rejectedHash=data("bg3-lock")[discarded];
+    const rejected=await readFile(resolve(assetRoot,assetName(discarded,rejectedHash)));
+    assert.equal(sha(rejected),rejectedHash);
+    assert.notEqual(rejectedHash,hole.expected);
+    log.art={custom:{uid:free.uid,matched:false},controls:{},approved:{}};
+    const responses=new Map();
+    page.on("response",r=>{
+      if(r.request().resourceType()==="image")responses.set(new URL(r.url()).pathname,r);
+    });
+
+    // Only this isolated, service-worker-free page receives bad responses.
+    // The rejected asset is deliberately served under the approved URL.
+    const bad=new Map([[abacus.path,{status:404,body:""}],[hole.path,{status:200,contentType:"image/webp",body:rejected}]]);
+    const match=url=>bad.has(url.pathname);
+    const corrupt=route=>route.fulfill(bad.get(new URL(route.request().url()).pathname));
+    await page.route(match,corrupt);
+    try {
+      await enter({...leo,inventory});
+      for(const asset of [abacus,hole]){
+        const absent=asset===abacus;
+        const probe=async node=>{
+          const actual=await inspectItem(node,asset,responses,absent);
+          assert.equal(actual.path,asset.path);
+          assert.equal(actual.status,absent?404:200);
+          if(!absent){
+            assert.equal(actual.sha256,rejectedHash);
+            assert.equal(actual.pixels,false);
+          }
+          assert.throws(()=>requireApproved(actual,asset),absent?/HTTP/:/SHA-256/);
+          return actual;
+        };
+        const list=await probe(inList(asset.uid));
+        await open(asset.uid);
+        const card=await probe(inCard());
+        await close();
+        log.art.controls[asset.key]={previous:absent?"pending":"rejected",accepted:false,
+          candidate:absent?null:discarded,expected:asset.expected,list,card};
       }
-      assert.equal(await row(uid).locator("img").count(),0);
-      await open(uid); await snap(uid,why); await close();
+      assert.deepEqual((await state()).inventory,inventory);
+    } finally {
+      await page.unroute(match,corrupt);
+      responses.clear();
     }
-    await reload(); assert.equal((await state()).inventory.length,3);
-    log.blockers=cases.slice(1).map(([,key,why])=>key+" · "+why);
-  });
+
+    // Pass the requests through unchanged. Keeping interception enabled disables
+    // the browser cache, so each reload provides actual response bytes, not a 304.
+    await page.route(match,route=>route.continue());
+    await reload();
+    await checkFree();
+    await snap("rows","Ответы без подмены. Обе каталожные вещи имеют собственные рисунки.");
+    for(const asset of [abacus,hole]){
+      const verify=async node=>{
+        const actual=await inspectItem(node,asset,responses);
+        requireApproved(actual,asset);
+        return actual;
+      };
+      const list=await verify(inList(asset.uid));
+      await open(asset.uid);
+      const card=await verify(inCard());
+      await expect(active().locator(".sheet-title h2")).toHaveText(asset===abacus?"Абак":"Переносная дыра");
+      if(asset===abacus)await expect(active().locator(".gear-basis")).toContainText("2 фнт");
+      else await expect(active()).toContainText("круглое полотно диаметром 6 футов");
+      await snap(asset.uid,asset.file);
+      await close();
+      log.art.approved[asset.key]={file:asset.file,kind:asset.kind,source:asset.source,hash:asset.hash,expected:asset.expected,list,card};
+    }
+    responses.clear();
+    await reload();
+    await checkFree();
+    for(const asset of [abacus,hole]){
+      const after=await inspectItem(inList(asset.uid),asset,responses);
+      requireApproved(after,asset);
+      log.art.approved[asset.key].reopened=after;
+    }
+    assert.deepEqual((await state()).inventory,inventory);
+    await snap("reopened","Те же три записи и два утверждённых рисунка после перезапуска.");
+  },{context:{serviceWorkers:"block"}});
 
   await run("Сохранение связи и действующего плаща в автономном запуске",["GEARART-04"],leo,async h=>{
     const {page,tap,equip,snap,tab,row,l,reload,open}=h;

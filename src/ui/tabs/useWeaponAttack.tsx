@@ -1,3 +1,4 @@
+import { CheckboxField } from "../library/Fields";
 import { useState } from "react";
 import { actsFor } from "../../data/personal";
 import { actCards, type ActCard } from "../../rules/acts";
@@ -64,7 +65,7 @@ function SmitePrice({ slots, selected, change }: { slots: ResourceSlot[]; select
         onSelect={()=>choose(s,!!pick?.undead)}/>)}
     </div>
     {slot && <>
-      <label className="row"><input type="checkbox" checked={!!pick?.undead}
+      <label className="row"><CheckboxField checked={!!pick?.undead}
         onChange={e => choose(slot, e.target.checked)} />Нежить или исчадие</label>
       <EffectsPreview parts={[{ kind:"damage", type:"radiant",
         formula:formatDice(criticalDice(divineSmiteDice(slot.level, pick?.undead), critical)),

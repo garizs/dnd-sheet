@@ -1,4 +1,5 @@
 import type { Equipment, MagicItem } from "./types";
+import type { InvItem } from "./character";
 
 type Use = "wear" | "hold" | "carry" | "orbit";
 export type EquipmentAction = {
@@ -16,7 +17,7 @@ export type EquipmentContext = {
   attuned?: boolean;
   ground?: boolean;
   infused?: boolean;
-  modified?: boolean;
+  stats?: InvItem["stats"];
 };
 
 // These entries have a distinct ongoing state in the catalogue rule.
@@ -48,7 +49,7 @@ const held = new Set(["decanter-of-endless-water", "gem-of-brightness", "rope-of
 const carried = new Set(["pearl-of-power", "scarab-of-protection", "stone-of-good-luck-luckstone"]);
 const wornGear = new Set(["amulet", "clothes-common", "clothes-costume", "clothes-fine", "clothes-travelers", "robes", "signet-ring", "vestments"]);
 
-function useOf({ base, magic, infused, modified }: EquipmentContext): Use | undefined {
+function useOf({ base, magic, infused, stats }: EquipmentContext): Use | undefined {
   if (base?.sub === "ammunition") return;
   switch (magic?.cat) {
     case "ammunition": case "potion": case "scroll": return;
@@ -64,7 +65,15 @@ function useOf({ base, magic, infused, modified }: EquipmentContext): Use | unde
     if (carried.has(magic.id)) return "carry";
   }
   if (infused) return base?.cat === "tools" ? "hold" : "wear";
-  if (modified) return magic ? "carry" : "wear";
+  if (stats?.acBonus || Object.values(stats?.abilityBonuses ?? {}).some(n => n > 0) ||
+      stats?.effect?.trim() || stats?.effectDice?.trim()) return magic ? "carry" : "wear";
+}
+
+/** Saved items and live editor drafts use the same conditions for the check mark. */
+export function itemEquipment(item: Pick<InvItem, "equipped" | "attuned" | "stats">, base: Equipment | null,
+  magic: MagicItem | null, infused: boolean, ground?: boolean) {
+  const { equipped, attuned, stats } = item;
+  return equipmentAction({ base, magic, infused, stats, ground, equipped, attuned });
 }
 
 const common = "Надето или в руках";

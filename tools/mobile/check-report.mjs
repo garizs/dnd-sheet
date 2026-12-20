@@ -64,7 +64,7 @@ for (const [engine,width,height] of [[chromium,390,844],[webkit,320,640]]) {
     }
     await nav("mechanics");
     const example=locate("main > details").first();
-    await example.locator("summary").tap();
+    await example.locator(":scope > summary").tap();
     await expect(example.locator("figcaption")).toHaveText("Строки четырёх источников");
     for(const kind of ["Вещь","Оружие","Заклинание","Умение"]) {
       for(const state of ["описание","результат","история"]) {
@@ -75,7 +75,38 @@ for (const [engine,width,height] of [[chromium,390,844],[webkit,320,640]]) {
     }
     await expect(example.locator(".pager button").last()).toBeDisabled();
     await snap("comparison");
+    const gear=locate("main > details").nth(1);
+    await gear.locator(":scope > summary").tap();
+    await expect(gear.locator("figcaption")).toHaveText("Жезл до настройки");
+    for(let i=0;i<8;i++) {
+      if(i)await gear.locator(".pager button").last().tap();
+      await gear.locator("img").evaluate(img=>img.decode());
+    }
+    await expect(gear.locator("figcaption")).toHaveText("Переносная дыра · ручное действие");
+    await expect(gear.locator(".pager button").last()).toBeDisabled();
+    await snap("equipment");
+    const recovery=locate("main > details").nth(2);
+    await recovery.locator(":scope > summary").tap();
+    for(const caption of ["До выбора","Обычная ячейка","Ячейка Договора","Выбор отменён"]){
+      if(caption!=="До выбора")await recovery.locator(".pager button").last().tap();
+      await expect(recovery.locator("figcaption")).toHaveText(caption);
+      await recovery.locator("img").evaluate(img=>img.decode());
+    }
+    await snap("recovery");
     if(process.argv.includes("--library")) {
+      for(const [which,id,title] of [[gear,"offhand","Оружие второй руки"],[recovery,"slots",""]]){
+        await which.locator('a[href$="#'+id+'"]').tap();
+        await expect(locate(".demo [data-example]")).toHaveAttribute("data-example",id);
+        if(title)await expect(locate(".demo h2")).toHaveText(title);
+        await page.goBack();
+        await expect(locate("h1")).toHaveText("Одна механика на разных экранах");
+        if(!await gear.evaluate(e=>e.open))await gear.locator(":scope > summary").tap();
+        if(!await recovery.evaluate(e=>e.open))await recovery.locator(":scope > summary").tap();
+      }
+      await gear.locator('a[href$="#equipment"]').tap();
+      await expect(locate(".demo h2")).toHaveText("Снаряжение и настройка");
+      await page.goBack();
+      await expect(locate("h1")).toHaveText("Одна механика на разных экранах");
       await locate('a[href$="#comparison"]').tap();
       await expect(locate(".demo h2")).toHaveText("Один урон в четырёх источниках");
       await page.goBack();
@@ -118,7 +149,7 @@ for (const [engine,width,height] of [[chromium,390,844],[webkit,320,640]]) {
       return {name,seconds,sha256:createHash("sha256").update(buf).digest("hex")};
     });
     await snap("speech");
-    await nav("fixes");await snap("changes");
+    await nav("fixes");await expect(locate("main .pair img")).toHaveCount(14);await snap("changes");
     await nav("home");
     if(process.argv.includes("--library")){
       await locate("main a.gold").tap();

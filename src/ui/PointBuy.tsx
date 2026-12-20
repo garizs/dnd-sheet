@@ -1,3 +1,7 @@
+import { SystemSymbol } from "./library/SystemSymbol";
+import { SystemMessage } from "./library/Notice";
+import { Disclosure, DisclosureSummary } from "./library/Disclosure";
+import { IconButton } from "./library/Button";
 import { useId, useRef, useState } from "react";
 import { POINT_BUY_COST, type Character } from "../rules/character";
 import { changePointBuy, isStandardArray, pointBuyState, switchAbilityDraft, type AbilityMethod, type AbilityScores } from "../rules/pointbuy";
@@ -26,13 +30,13 @@ export function PointBuy({ c, upd, sheet, hints }: { c: Character; upd: (f: (x: 
   const state = pointBuyState(c.base);
   const id = useId();
   return <div className="pointbuy" aria-label="Покупка характеристик">
-    <div className={`pb-budget${state.valid ? "" : " pb-invalid"}`} role="status" aria-live="polite" aria-atomic="true">
+    <SystemMessage className={`pb-budget${state.valid ? "" : " pb-invalid"}`} role="status" aria-live="polite" aria-atomic="true">
       <strong>{state.remaining === null ? "Значения вне диапазона" : state.remaining < 0 ? `Перерасход: ${-state.remaining}` : `Осталось: ${state.remaining} из 27`}</strong>
       <span>{state.spent === null ? "Для покупки нужны целые значения от 8 до 15." : `Потрачено: ${state.spent} из 27`}</span>
       <div className="pb-meter" aria-hidden="true"><div style={{ width: `${Math.min(100, (state.spent ?? 0) / 27 * 100)}%` }} /></div>
-    </div>
+    </SystemMessage>
     <p className="tip">Вариант по Книге игрока 2014, стр. 13, с разрешения Мастера. Покупаются базовые значения 8–15; расовые бонусы и улучшения прибавляются отдельно. Неиспользованные очки можно распределить позже.</p>
-    <details className="pb-costs"><summary>Цена каждого значения</summary><div>{Object.entries(POINT_BUY_COST).map(([value, cost]) => <span key={value}>{value} → <MechanicPrice value={cost}/></span>)}</div></details>
+    <Disclosure className="pb-costs"><DisclosureSummary>Цена каждого значения</DisclosureSummary><div>{Object.entries(POINT_BUY_COST).map(([value, cost]) => <span key={value}>{value} → <MechanicPrice value={cost}/></span>)}</div></Disclosure>
     {!state.valid && <div className="info-box">Текущие числа сохранены. Вернитесь к прежнему способу, уменьшите значения или начните покупку заново.</div>}
     <ApplyButton intent="secondary" className="small" onClick={() => upd((x) => { x.base = Object.fromEntries(ABILITIES.map((a) => [a, 8])) as AbilityScores; })}>Сбросить к 8 · вернуть все 27 очков</ApplyButton>
     <div className="pb-rows">
@@ -53,9 +57,9 @@ export function PointBuy({ c, upd, sheet, hints }: { c: Character; upd: (f: (x: 
         return <div className="pb-row" key={a} data-ability={a}>
           <div className="pb-name"><b>{FULL[a]}</b>{hints?.[a] && <span className="tip">{hints[a]}</span>}</div>
           <div className="pb-control">
-            <button disabled={!lower} aria-describedby={description} onClick={() => change(-1)} aria-label={`Уменьшить: ${FULL[a]}`} title={lower ? `Вернуть ${refund} очк.` : "Минимум 8"}>−</button>
+            <IconButton disabled={!lower} aria-describedby={description} onClick={() => change(-1)} aria-label={`Уменьшить: ${FULL[a]}`} title={lower ? `Вернуть ${refund} очк.` : "Минимум 8"}><SystemSymbol id="system:decrease"/></IconButton>
             <span className="pb-base"><b>{value}</b><span className="tip">база</span></span>
-            <button disabled={!higher} aria-describedby={description} onClick={() => change(1)} aria-label={`Увеличить: ${FULL[a]}`} title={higher ? `Потратить ${price} очк.` : value >= 15 ? "Максимум 15 до бонусов" : `Недостаточно очков: нужно ${price ?? "—"}`}>+</button>
+            <IconButton disabled={!higher} aria-describedby={description} onClick={() => change(1)} aria-label={`Увеличить: ${FULL[a]}`} title={higher ? `Потратить ${price} очк.` : value >= 15 ? "Максимум 15 до бонусов" : `Недостаточно очков: нужно ${price ?? "—"}`}><SystemSymbol id="system:increase"/></IconButton>
           </div>
           <div className="pb-price" id={description}>Цена: <MechanicPrice value={cost ?? "—"}/>
             <div className="tip">

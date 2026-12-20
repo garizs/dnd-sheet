@@ -1,3 +1,7 @@
+import { TextField } from "../library/Fields";
+import { SystemMessage } from "../library/Notice";
+import { Disclosure, DisclosureSummary } from "../library/Disclosure";
+import { Button } from "../library/Button";
 import { useState } from "react";
 import { catalogFor } from "../../data/personal";
 import { turnMut, markOnce } from "../../rules/turn";
@@ -6,7 +10,7 @@ import { channel } from "../../rules/divineSpells";
 import { divineState } from "../../rules/profiles/divineState";
 import { useStore } from "../../state/store";
 import { ApplyButton, MechanicRow } from "../library/Mechanics";
-import { commit, reason, Target } from "./divineAction";
+import { commit, reason } from "./divineAction";
 import type { AfterRollProps } from "./index";
 
 import { breaker, channelCards, clericLevel, duplicate, guided, life, recovery, turn } from "../../rules/profiles/cleric";
@@ -41,12 +45,12 @@ export function AfterRoll({ c, sheet, roll, onBonus }: AfterRollProps) {
       if (useStore.getState().lastRoll?.id !== roll.id) return;
       if (commit(c, sheet, bonus, "none", { [channel]: 1 })) onBonus(10, bonus);
     }}/>}
-    {canBreak && d && (attempt?.roll === roll.id ? <p role="status">{attempt.message}</p> : <details>
-      <summary>Разрушитель заклинаний · до {levels[d.slot]}</summary>
+    {canBreak && d && (attempt?.roll === roll.id ? <SystemMessage as="p" role="status">{attempt.message}</SystemMessage> : <Disclosure>
+      <DisclosureSummary>Разрушитель заклинаний · до {levels[d.slot]}</DisclosureSummary>
       <div className="divine-stack">
-        <Target text="Заклинание на союзнике" change={set} value={name}/>
-        <div className="divine-levels">{levels.map((l, n) => <button key={l} aria-pressed={selected === n}
-          disabled={n > d.slot} onClick={() => select(n)}>{n ? l : "0"}</button>)}</div>
+        <TextField labelClassName="divine-target" maxLength={60} label="Заклинание на союзнике" onValueChange={set} value={name}/>
+        <div className="divine-levels">{levels.map((l, n) => <Button key={l} pressed={selected === n}
+          disabled={n > d.slot} onClick={() => select(n)}>{n ? l : "0"}</Button>)}</div>
         <ApplyButton intent="secondary" disabled={selected == null || !name.trim()} onClick={() => {
           if (selected == null || selected > d.slot || !name.trim() || useStore.getState().lastRoll?.id !== roll.id) return;
           const message = "На союзнике прекращено «" + name.trim() + "» · " + (levels[selected] || 0);
@@ -55,7 +59,7 @@ export function AfterRoll({ c, sheet, roll, onBonus }: AfterRollProps) {
           }, [message]);
         }}>Прекратить одно заклинание</ApplyButton>
       </div>
-    </details>)}
+    </Disclosure>)}
   </div>;
 }
 
@@ -63,7 +67,7 @@ import { actsFor } from "../../data/personal";
 import { actCards, type ActCard } from "../../rules/acts";
 import { ResourceBar } from "../Resources";
 import { useActInfo } from "../AbilityInfo";
-import { AbilityRow, channelCost, type Owner } from "./divineAction";
+import { DivineAction, channelCost, type Owner } from "./divineAction";
 import { CircleStatus } from "./circles";
 import { DruidGroup } from "./druid";
 import { ClericStatus } from "./clericStatus";
@@ -80,7 +84,7 @@ function ClericGroup({ c, sheet }: Owner) {
   if (!cards.length) return null;
   return <section className="divine-group">
     <div className="divine-head"><h2>Божественный канал</h2><ResourceBar c={c} sheet={sheet} id={channel} compact hideName/></div>
-    {cards.map(card => <AbilityRow c={c} sheet={sheet} card={card} key={card.id}
+    {cards.map(card => <DivineAction c={c} sheet={sheet} card={card} key={card.id}
       disabled={reason(c, sheet, card.economy, channelCost(card.key))}
       detail={card.key === turn ? [{kind:"range",text:"30 фт"},card.save && {kind:"save",ability:"МДР",dc:card.save.dc}] :
         card.key === life ? ["До " + (5 * level) + " хитов",{kind:"range",text:"30 фт"}] :
@@ -97,10 +101,10 @@ export function DivineGroups({ c, sheet }: Owner) {
     <ClericGroup c={c} sheet={sheet}/>
     <ClericStatus c={c} sheet={sheet}/>
     <CircleStatus c={c} sheet={sheet}/>
-    {d?.last && <div className="divine-report" role="status">
+    {d?.last && <SystemMessage className="divine-report" role="status">
       <b>{d.last.name}</b>
       {d.last.lines.map((line, i) => <p key={i}>{line}</p>)}
-      <button className="ghost" onClick={() => useStore.getState().update(c.id, x => { delete divineState(x).last; })}>Скрыть результат</button>
-    </div>}
+      <Button variant="ghost" onClick={() => useStore.getState().update(c.id, x => { delete divineState(x).last; })}>Скрыть результат</Button>
+    </SystemMessage>}
   </>;
 }

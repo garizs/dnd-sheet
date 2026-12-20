@@ -1,3 +1,5 @@
+import { Disclosure, DisclosureSummary } from "../library/Disclosure";
+import { CheckboxField, SelectField, TextField } from "../library/Fields";
 import { useState } from "react";
 import { catalogFor } from "../../data/personal";
 import { type Character } from "../../rules/character";
@@ -9,7 +11,7 @@ import { economyReason } from "../../rules/turn";
 import { useStore } from "../../state/store";
 import type { AfterRollProps } from "./index";
 import type { ProfileActionProps } from "../abilityProfiles";
-import { NumberField, PowerForm, TargetField, usePowerChange, validDie } from "./powers";
+import { NumberField, PowerForm, usePowerChange, validDie } from "./powers";
 import { Balance } from "../Cost";
 import { ApplyButton, MechanicRow } from "../library/Mechanics";
 
@@ -27,12 +29,12 @@ export function CreateBlade(props:ProfileActionProps) {
       const name=createPactBlade(x,weapon,free);
       if (name) return name+" · оружие договора. Атака доступна после восстановления действия.";
     })}>
-    <label>Оружие договора<select value={weapon} onChange={e=>pick(e.target.value)}>
+    <label>Оружие договора<SelectField value={weapon} onValueChange={pick}>
       <option value="">Выберите оружие</option>
       {options.map(o=><option key={o.id} value={o.id}>{o.name}{o.weapon?.dice && " · "+formatDice(parseDice(o.weapon.dice))}</option>)}
-    </select></label>
+    </SelectField></label>
     {current && <span>Прежнее оружие договора исчезнет · {current.base?.name}.</span>}
-    <label><input type="checkbox" checked={free} onChange={e=>setFree(e.target.checked)}/>Рука свободна</label>
+    <label><CheckboxField checked={free} onCheckedChange={setFree}/>Рука свободна</label>
     <small>Вы владеете этим оружием. Оно считается магическим для преодоления сопротивления и иммунитета.</small>
   </PowerForm>;
 }
@@ -46,10 +48,10 @@ export function PactGear({c,sheet}:Hero) {
   return <div className="power-list">
     {blade && <MechanicRow kind="item" art={"feature:"+BLADE} title={blade.base?.name ?? "Оружие договора"}
       detail={"Оружие договора · "+(blade.item.equipped?"в руках":"в снаряжении")}/>}
-    {talisman && <details className="power-events"><summary>Талисман · {p.talismanHolder ?? "на мне"}</summary>
+    {talisman && <Disclosure className="power-events"><DisclosureSummary>Талисман · {p.talismanHolder ?? "на мне"}</DisclosureSummary>
       <div className="power-form">
         <span>Носитель может прибавить к4 к проваленной проверке характеристики.</span>
-        {!p.talismanHolder && <TargetField label="Кому передать" value={name} set={setName}/>}
+        {!p.talismanHolder && <TextField maxLength={100} autoComplete="off" label="Кому передать" value={name} onValueChange={setName}/>}
         <ApplyButton intent="secondary" disabled={!p.talismanHolder && (!name.trim() || name.trim()===c.name.trim())}
           onClick={()=>useStore.getState().update(c.id,x=>{
             const next=ownPowers(x);
@@ -59,7 +61,7 @@ export function PactGear({c,sheet}:Hero) {
             profileEvent(x,TALISMAN,"Носитель талисмана",next.talismanHolder??c.name);
           })}>{p.talismanHolder?"Надеть на себя":"Передать"}</ApplyButton>
       </div>
-    </details>}
+    </Disclosure>}
   </div>;
 }
 
@@ -71,10 +73,10 @@ export function TalismanGift({c,sheet,roll,onBonus}:AfterRollProps) {
   const pool=sheet.resources.find(r=>r.id===id);
   const label=save?"Защита талисмана":"Договор талисмана";
   if (!pool || profile(c).talismanHolder || roll.applied?.includes(label)) return null;
-  return <details className="power-events">
-    <summary>{label} · <Balance die={4} left={pool.max-pool.used} max={pool.max}/></summary>
+  return <Disclosure className="power-events">
+    <DisclosureSummary>{label} · <Balance compact id={pool.id} c={c} sheet={sheet} die={4} left={pool.max-pool.used} max={pool.max}/></DisclosureSummary>
     <div className="power-form">
-      <label><input type="checkbox" checked={failed} onChange={e=>fail(e.target.checked)}/>
+      <label><CheckboxField checked={failed} onCheckedChange={fail}/>
         {save?"Спасбросок провален":"Проверка провалена"}</label>
       <NumberField label="Грань к4, если бросили сами" max={4} value={face} set={change}/>
       <ApplyButton intent="secondary" price={{kind:"resource",id,c,sheet}} disabled={!failed || pool.max<=pool.used || !validDie(face,4)} onClick={()=>{
@@ -87,7 +89,7 @@ export function TalismanGift({c,sheet,roll,onBonus}:AfterRollProps) {
       }}>
         {face?"Добавить "+face:"Бросить и добавить к4"}</ApplyButton>
     </div>
-  </details>;
+  </Disclosure>;
 }
 
 const forms=["Бес","Псевдодракон","Квазит","Спрайт","Ворон","Кот","Краб","Крыса","Ласка","Летучая мышь","Лягушка",
@@ -100,9 +102,9 @@ export function ChainFamiliar({c,sheet}:Hero) {
   return <div className="power-form">
     <MechanicRow kind="companion" art={"feature:"+CHAIN} size={26} title={"Фамильяр · "+pet.form}/>
     {pet.choosing ? <>
-      <label>Форма фамильяра<select value={form} onChange={e=>set(e.target.value)}>
+      <label>Форма фамильяра<SelectField value={form} onValueChange={set}>
         <option value="">Выберите форму</option>{forms.map(s=><option key={s}>{s}</option>)}
-      </select></label>
+      </SelectField></label>
       <small>При накладывании израсходованы материалы на 10 зм. Монеты повторно не списываются.</small>
       <ApplyButton intent="secondary" disabled={!form} onClick={()=>useStore.getState().update(c.id,x=>{
         const live=profile(x).familiar;

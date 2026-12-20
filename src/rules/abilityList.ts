@@ -1,7 +1,7 @@
 import { abilityShort, type Sheet } from "./derive";
 import type { EffectPart, Fact, FactList } from "../ui/library/model";
 import type { Character } from "./character";
-import type { ActCard, Economy } from "./acts";
+import type { ActCard } from "./acts";
 import { actCards } from "./acts";
 import { actsFor, catalogFor } from "../data/personal";
 import { grantedChoices } from "./featureOptions";
@@ -224,8 +224,4 @@ export function abilityMatches(row: AbilityEntry, filter: AbilityFilter, source 
   if (filter === "none") return row.when !== "passive" &&
     row.cards.some(k => k.economy === "none" || k.economy === "free");
   return filter === "all" || filter === row.when;
-}
-
-export function economySymbol(e: Economy) {
-  return ({action: "●", bonus: "▲", reaction: "◆", none: "", passive: "", free: ""})[e];
 }

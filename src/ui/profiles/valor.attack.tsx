@@ -21,11 +21,11 @@ export default {
     const gift=c.resourceEffects?.ally;
     return !!gift?.valor && gift.expires>(c.vitals?.elapsed??0);
   },
-  riders({c,a,inputs}) {
+  riders({c,sheet,a,inputs}) {
     const gift=c.resourceEffects?.ally;
     if (!gift?.valor || a.uid==="unarmed") return [];
     return [{
-      id:VALOR,label:"Боевое вдохновение",art:"feature:"+VALOR,sub:gift.source,price:{kind:"resource",id:"ally",c},
+      id:VALOR,label:"Боевое вдохновение",art:"feature:"+VALOR,sub:gift.source,price:{kind:"resource",id:"ally",c,sheet},
       effects:[{kind:"damage",formula:"1к"+gift.die,type:a.damageType}],
       control:<CombatDie inputs={inputs} sides={gift.die}/>,
       apply(draft,damage) {

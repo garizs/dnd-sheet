@@ -1,22 +1,24 @@
 // QA only. Real touch targets in the outer page. The inner document is the
 // unchanged personal sheet. Only a trusted touch of a visible key admits input.
-// MOBILE_URL=http://127.0.0.1:5394 node tools/mobile/touch-keys.mjs
+// MOBILE_URL=http://127.0.0.1:5174 node tools/mobile/touch-keys.mjs
 import { chromium, webkit, expect } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import assert from "node:assert/strict";
 import { seedCharacter } from "../../e2e/helpers.ts";
 import { leo, mira } from "./profiles.mjs";
+import { insets } from "./keyboard-frame.mjs";
+import { smallest, largest, phones } from "./viewports.mjs";
 import { phoneFrame } from "./frame.mjs";
 
-const baseURL=process.env.MOBILE_URL ?? "http://127.0.0.1:5394";
+const baseURL=process.env.MOBILE_URL ?? "http://127.0.0.1:5174";
 assert.ok(["localhost","127.0.0.1"].includes(new URL(baseURL).hostname));
 const pathname="/__qa_touch_keys__";
-const root=resolve("test-results/mobile");
+const root=resolve(process.env.MOBILE_TEST_ROOT||"test-results/mobile");
 const out=resolve(root,"journey");
 const selected=process.argv.slice(2);
-const keyHeight=302;
-const sizes=[[320,670],[390,844],[394,852],[430,932]];
+const {keys:keyHeight,top:browserTop,bottom:browserBottom}=insets;
+const bars=browserTop+browserBottom;
 const itemName="Именной кинжал из обители Красного Лотоса с очень длинным названием";
 const dagger={...leo.inventory[6],stats:{name:itemName,extraDamage:
   ["fire","force","thunder","acid","psychic"].map(type=>({type,dice:"1d6"}))}};
@@ -24,7 +26,8 @@ const report={
   ids:["magic-12","UI-05","gear-22","screen-06"],baseURL,started:new Date().toISOString(),
   scope:"Мобильная симуляция. Отдельная тестовая клавиатура в Playwright. Нативная клавиатура ОС не проверялась.",
   method:"Лист в iframe локальной сборки. Касание видимой клавиши оставляет фокус внутри листа. Каждое событие pointerdown с pointerType touch и isTrusted проверяется до ввода одного символа через keyboard.insertText или удаления через Backspace. Выбор букв и цифр отдельными кнопками.",
-  frame:"Высота тестовой клавиатуры 302 px. Снимок содержит обе части стенда. Геометрия кнопок приложения и bundle измерены в iframe. Координаты отсчитываются от левого верхнего угла. Удвоение текста через Page.setFontSizes в Chromium. Заменяемый текст выделяется через selectText, затем клавиша ⌫.",
+  frame:"Полный портретный экран 100%. Зарезервированы верхняя и нижняя панели браузера по 60 и 48 px и 302 px на клавиатуру. Кнопки приложения и сборка измерены в iframe. Координаты кнопок отсчитываются от левого верхнего угла листа. Заменяемый текст выделяется через selectText, затем клавиша ⌫.",
+  insets:{top:browserTop,bottom:browserBottom,keyboard:keyHeight},
   script:"tools/mobile/touch-keys.mjs",runs:[],
 };
 const file=resolve(out,selected.length?"keys-preview.json":"keys.json");
@@ -80,15 +83,16 @@ function installKeyboard() {
 const html='<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
   '<title>Мобильная симуляция · Тестовая клавиатура</title><style>'+
   '*{box-sizing:border-box}body{margin:0;height:100dvh;display:flex;flex-direction:column;background:#252439;overflow:hidden}'+
+  'div.bar{flex:none;display:grid;place-items:center;color:#d4cbff;background:#18192a;font:12px/1.3 system-ui}'+
   'iframe{display:block;border:none;width:100%;flex:auto;min-height:0}aside{height:'+keyHeight+'px;flex:none;padding:0 5px 8px;font:13px/1.2 system-ui;color:white;background:#282742;border-top:2px solid #b7a9fc;touch-action:none}'+
   'header{display:flex;justify-content:space-between;align-items:center;height:37px;padding-inline:4px;letter-spacing:-.1px}header span{color:#cec5ff;font-size:11px}'+
   '#pad{height:203px;display:grid;grid-template-rows:repeat(4,1fr);gap:4px}#pad>div,footer{display:flex;gap:2px}footer{margin-top:5px;height:47px;gap:3px}'+
   'button{min-width:0;flex:1 1 0;padding:0;border:0;border-radius:5px;background:#494766;box-shadow:0 1px 0 #151427;color:white;font:550 18px/1 system-ui;touch-action:none;user-select:none}'+
   'footer button{font-size:13px;background:#383754}button[aria-pressed=true]{background:#c8bcff;color:#22203f}button[data-key=space],button[data-key=hide]{flex:1.6}button[data-key=hide]{background:#7563bb}button[data-key=erase],button[data-key=shift]{font-size:19px}'+
-  '</style><body><iframe title="Личный лист" src="/"></iframe><aside hidden><header><b>Тестовая клавиатура</b><span>Мобильная симуляция</span></header>'+
+  '</style><body><div class="bar" style="height:'+browserTop+'px">Мобильная симуляция · панель браузера 60 px</div><iframe title="Личный лист" src="/"></iframe><aside hidden><header><b>Тестовая клавиатура</b><span>Мобильная симуляция</span></header>'+
   '<div id="pad"></div><footer><button data-key="shift">⇧</button><button data-key="RU" data-lang="RU">RU</button><button data-key="EN" data-lang="EN">EN</button>'+
   '<button data-key="123" data-lang="123">123</button><button data-key="space">Пробел</button><button data-key="erase">⌫</button><button data-key="hide">Скрыть</button></footer>'+
-  '</aside><script>('+installKeyboard.toString()+')()</script></body></html>';
+  '</aside><div class="bar" style="height:'+browserBottom+'px">Панель браузера 48 px</div><script>('+installKeyboard.toString()+')()</script></body></html>';
 
 async function run(browser,scenario,hero,w,h,font,ids) {
   const engine=browser.browserType().name();
@@ -98,6 +102,7 @@ async function run(browser,scenario,hero,w,h,font,ids) {
   report.runs.push(log);
   const context=await browser.newContext({baseURL,isMobile:true,hasTouch:true,serviceWorkers:"block",
     locale:"ru-RU",reducedMotion:"reduce",viewport:{width:w,height:h},deviceScaleFactor:1});
+  await context.routeWebSocket(/^ws:\/\/(?:127\.0\.0\.1|localhost):\d+\/\?token=/,()=>{});
   const page=await context.newPage();
   page.setDefaultTimeout(5600);
   page.on("pageerror",e=>log.errors.push(e.message));
@@ -149,10 +154,11 @@ async function run(browser,scenario,hero,w,h,font,ids) {
     const mode=panel?await shell.getAttribute("data-mode"):null;
     log.frames.push({step,note,file:shot,mode,panel,...data});
     const size=page.viewportSize();
-    assert.deepEqual(data.layout,[size.width,size.height-(panel?keyHeight:0)]);
-    assert.equal(data.rootFont,font===200?"32px":"16px");
+    assert.deepEqual(data.layout,[size.width,size.height-bars-(panel?keyHeight:0)]);
+    assert.ok(phones.some(profile=>profile.width===size.width&&profile.height===size.height));
+    assert.equal(data.rootFont,"16px");
     assert.ok(data.extent<=size.width+1,"Горизонтальное переполнение");
-    if(panel)assert.deepEqual(panel,{x:0,y:data.layout[1],width:size.width,height:keyHeight});
+    if(panel)assert.deepEqual(panel,{x:0,y:browserTop+data.layout[1],width:size.width,height:keyHeight});
     return data;
   }
   async function key(name) {
@@ -180,14 +186,14 @@ async function run(browser,scenario,hero,w,h,font,ids) {
     await page.evaluate(mode=>window.showKeys(mode),mode);
     await settle();
     await active();
-    assert.equal(await field.evaluate(el=>el.ownerDocument.defaultView.innerHeight),h-keyHeight);
+    assert.equal(await field.evaluate(el=>el.ownerDocument.defaultView.innerHeight),h-bars-keyHeight);
   }
   async function hide(){
     await key("hide");
     // Keep the hide button in place until its pointerup has been delivered.
     await shell.evaluate(panel=>panel.hidden=true);
     await settle();
-    assert.equal(await field.evaluate(el=>el.ownerDocument.defaultView.innerHeight),h);
+    assert.equal(await field.evaluate(el=>el.ownerDocument.defaultView.innerHeight),h-bars);
   }
   async function type(text,lang) {
     if(lang&&await shell.getAttribute("data-mode")!==lang)await key(lang);
@@ -223,10 +229,6 @@ async function run(browser,scenario,hero,w,h,font,ids) {
   };
   const tap=async name=>await btn(name,modal()).tap();
   try{
-    if(font===200) {
-      const cdp=await context.newCDPSession(page);
-      await cdp.send("Page.setFontSizes",{fontSizes:{standard:32,fixed:26}});
-    }
     await seedCharacter(page,hero);
     await page.locator(".bottomnav").waitFor();
     await page.route("**"+pathname,r=>r.fulfill({contentType:"text/html; charset=utf-8",body:html}));
@@ -247,7 +249,7 @@ async function run(browser,scenario,hero,w,h,font,ids) {
   }
 }
 
-async function weapon({log,frame,loc,modal,btn,tab,tap,show,replace,snap,state,reload,settle}) {
+async function weapon({log,frame,loc,modal,btn,tab,tap,show,hide,replace,snap,state,reload,settle}) {
   const row=loc('[data-gear-uid="dagger"] .game-row-main');
   await tab("Вещи");
   await row.tap();
@@ -257,6 +259,13 @@ async function weapon({log,frame,loc,modal,btn,tab,tap,show,replace,snap,state,r
   await expect(cost).toHaveText(/2\s*зм/);
   const price=await snap("price","Видна цена основы 2 зм.");
   assert.ok(price.price?.within&&price.price?.touch);
+  const note=modal().getByLabel("Личная заметка");
+  await show(note);
+  await cost.evaluate(n=>n.scrollIntoView({block:"center",behavior:"instant"}));
+  const livePrice=await snap("price-open","С открытой клавиатурой над панелью видна цена 2 зм. У заметки сохранён фокус.");
+  assert.ok(livePrice.price?.within&&livePrice.price.touch);
+  await expect(note).toBeFocused();
+  await hide();
   await tap("Изменить предмет");
   const field=loc('input[name="extra-2"]');
   await expect(loc('input[name^="extra-"]')).toHaveCount(5);
@@ -396,8 +405,8 @@ async function notes({page,log,loc,tab,btn,modal,show,hide,type,key,snap,state,r
   assert.ok(d.line[0]>=top-1&&d.line[1]<=bottom+1,"Текст заметки скрыт панелью");
   await hide();
   await editor.blur();
-  await page.setViewportSize({width:h,height:w});
-  await snap("wide","После закрытия клавиатуры и поворота текст не пропал.");
+  await page.setViewportSize(w===largest.width?smallest:largest);
+  await snap("wide","При смене портретной ширины после закрытия клавиатуры текст не пропал.");
   await expect(editor).toHaveValue("Ёлка ABC");
   await page.setViewportSize({width:w,height:h});
   await reload(); await tab("Заметки");
@@ -413,11 +422,10 @@ async function notes({page,log,loc,tab,btn,modal,show,hide,type,key,snap,state,r
 for(const launcher of [chromium,webkit]) {
   const browser=await launcher.launch();
   try {
-    await run(browser,book,mira,390,844,100,["magic-12"]);
-    await run(browser,weapon,{...leo,inventory:[dagger]},320,670,launcher===chromium?200:100,["UI-05","gear-22"]);
-    for(const [w,h] of sizes){
-      await run(browser,notes,{...mira,inventory:leo.inventory,notes:""},w,h,100,["screen-06"]);
-      if(launcher===chromium)await run(browser,notes,{...mira,inventory:leo.inventory,notes:""},w,h,200,["screen-06"]);
+    await run(browser,book,mira,smallest.width,smallest.height,100,["magic-12"]);
+    await run(browser,weapon,{...leo,inventory:[dagger]},smallest.width,smallest.height,100,["UI-05","gear-22"]);
+    for(const {width,height} of phones){
+      await run(browser,notes,{...mira,inventory:leo.inventory,notes:""},width,height,100,["screen-06"]);
     }
   }finally{await browser.close();}
 }

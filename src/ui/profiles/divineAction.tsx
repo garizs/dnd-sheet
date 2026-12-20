@@ -1,7 +1,8 @@
+import { Button } from "../library/Button";
 import { useState, type ReactNode } from "react";
 import type { Character } from "../../rules/character";
 import type { ActCard, Economy } from "../../rules/acts";
-import { actArt } from "../../rules/abilityList";
+import { actArt, cardEntry } from "../../rules/abilityList";
 import type { Sheet } from "../../rules/derive";
 import { economyReason, spendEconomy, turnMut } from "../../rules/turn";
 import { undoChanges } from "../../rules/undo";
@@ -10,9 +11,10 @@ import { divineState } from "../../rules/profiles/divineState";
 import { useStore } from "../../state/store";
 import { channelCards, recovery } from "../../rules/profiles/cleric";
 import { channel } from "../../rules/divineSpells";
-import { ApplyButton, MechanicCard, MechanicRow, type EffectPart, type FactList, type Price } from "../library/Mechanics";
+import { ApplyButton, MechanicCard, type EffectPart, type FactList, type Price } from "../library/Mechanics";
+import { AbilityRow } from "../library/AbilityRow";
 import { useActInfo } from "../AbilityInfo";
-import type { ProfileActionProps } from "../abilityProfiles";
+import { displayedPrice, presentEntry, type ProfileActionProps } from "../abilityProfiles";
 import "./divine.css";
 
 export type Owner = { c: Character; sheet: Sheet };
@@ -59,45 +61,40 @@ export function commit(c: Character, sheet: Sheet, label: string, economy: Econo
 export function report(c: Character, name: string, ...lines: string[]) {
   useStore.getState().update(c.id, x => { divineState(x).last = { name, lines }; }, name);
 }
-export function ActionModal({ c, sheet, card, onClose, onInfo, children, blocked, onAccept, button, name, bare, status, price, effects, detail, actionLabel }: ProfileActionProps & {
+export function ActionModal({ c, sheet, card, onClose, onInfo, children, blocked, onAccept, button, name, bare, status, price, effects, detail, actionLabel, art }: ProfileActionProps & {
   blocked?: string | null; children: ReactNode; onAccept: () => void; button: string; name?: string; bare?: boolean; status?: ReactNode;
-  price?:Price|null; effects?:EffectPart[]; detail?:FactList; actionLabel?:string;
+  price?:Price|null; effects?:EffectPart[]; detail?:FactList; actionLabel?:string; art?:string;
 }) {
   const cost = price === undefined ? cardPrice(c, sheet, card) : price;
-  return <MechanicCard kind="ability" mode={blocked ? "blocked" : "apply"} open title={name || title(card)} art={bare ? undefined : actArt(card,c,sheet)}
+  return <MechanicCard kind="ability" mode={blocked ? "blocked" : "apply"} open title={name || title(card)} art={bare ? undefined : art ?? actArt(card,c,sheet)}
     effects={effects} detail={detail} onClose={onClose} className="divine-modal"
     footer={<div className="vital-stack">
       {status && <strong>{status}</strong>}
       <ApplyButton reason={blocked} disabled={!!blocked} onClick={onAccept} price={cost ?? undefined} aria-label={actionLabel ?? button}>{button}</ApplyButton>
     </div>}>
-    <div className="divine-stack"><button className="ghost divine-info" onClick={() => onInfo(card)}>Описание умения</button>
+    <div className="divine-stack"><Button variant="ghost" className="divine-info" onClick={() => onInfo(card)}>Описание умения</Button>
       {children}
     </div>
   </MechanicCard>;
 }
-export function AbilityRow({ card, c, sheet, detail, disabled, onOpen, name, price, effects, compact }: Owner & {
+export function DivineAction({ card, c, sheet, detail, disabled, onOpen, name, price, effects, compact }: Owner & {
   card: ActCard; detail?: FactList; disabled?: string | null; onOpen: () => void; name?: string; price?: Price | null; effects?:EffectPart[];
   compact?:boolean;
 }) {
   const { showInfo, dialog } = useActInfo(c, sheet);
   const [showBlocked, set] = useState(false);
   const info = () => disabled ? set(true) : showInfo(card);
-  const cost = price === undefined ? cardPrice(c,sheet,card) : price;
-  return <div data-act={card.key} className={compact ? undefined : "game-group"}>
-    <MechanicRow kind="ability" placement={compact ? "status" : undefined} size={compact?34:undefined}
-      title={name || title(card)} detail={detail}
-      reason={disabled} effects={effects} art={actArt(card,c,sheet)} price={cost} onTap={onOpen} onInfo={info}/>
-    {showBlocked && <MechanicCard kind="ability" mode="blocked" open title={name || title(card)} art={actArt(card,c,sheet)}
-      reason={disabled} price={cost} effects={effects} detail={detail} onClose={() => set(false)}>
+  const cost = price === undefined ? displayedPrice(card,c,sheet) ?? cardPrice(c,sheet,card) : price;
+  const entry = presentEntry(cardEntry(c,sheet,[card],card.source),c,sheet);
+  const row = {...entry,title:name || title(card),detail:detail ?? entry.detail,effects:effects ?? entry.effects,reason:disabled};
+  return <>
+    <AbilityRow view="combat" placement={compact ? "status" : "group"}
+      offer={{card,row,reason:disabled,price:cost ?? undefined}} onUse={onOpen} onInfo={info}/>
+    {showBlocked && <MechanicCard kind="ability" mode="blocked" open title={row.title} art={row.art}
+      reason={disabled} price={cost} effects={row.effects} detail={row.detail} onClose={() => set(false)}>
       <p>{card.summary}</p>
-      <button className="secondary" onClick={() => showInfo(card)}>Полное описание</button>
+      <Button variant="secondary" onClick={() => showInfo(card)}>Полное описание</Button>
     </MechanicCard>}
     {dialog}
-  </div>;
-}
-export function Target({ text, value, change }: { text: string; value: string; change: (v: string) => void }) {
-  return <label className="divine-target">{text}<input value={value} maxLength={60} onChange={e => change(e.target.value)}/></label>;
-}
-export function Confirm({ checked, toggle, children }: { checked: boolean; toggle: (v: boolean) => void; children: ReactNode }) {
-  return <label className="vital-check"><input type="checkbox" checked={checked} onChange={e => toggle(e.target.checked)} />{children}</label>;
+  </>;
 }

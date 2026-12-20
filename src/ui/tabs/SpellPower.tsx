@@ -1,3 +1,4 @@
+import { SelectField } from "../library/Fields";
 import { useState } from "react";
 import { actsFor, catalogFor } from "../../data/personal";
 import { useStore, type RollResult } from "../../state/store";
@@ -64,9 +65,9 @@ export function PowerReroll({c, sheet, roll, seeking}: Hero & {roll: RollResult;
     {open && <div className={styles.pending}>
       <p>{seeking ? "При промахе" : "При провале проверки"} замените к20. Новый результат обязателен.</p>
       {points > 0 && bonus > 0 && <label>Источник единиц
-        <select value={fromBonus} onChange={e => setExtra(+e.target.value)}>
+        <SelectField value={fromBonus} onChange={e => setExtra(+e.target.value)}>
           {[0,1,2].map(i => <option key={i} value={i} disabled={i > bonus || price - i > points}>Класс {price - i} · Адепт {i}</option>)}
-        </select>
+        </SelectField>
       </label>}
       <ApplyButton disabled={!eligible} onClick={confirm}>
         {seeking ? "Промах" : "Провал"} · перебросить к20

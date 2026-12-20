@@ -27,10 +27,7 @@
   display:flex;align-items:center;gap:8px;min-height:48px;list-style:none;
   color:var(--mobile-gold);cursor:pointer;font-size:.875rem;font-weight:550;
 }
-.rest-modal details > summary::after {content:"";width:6px;height:6px;transform:rotate(45deg);border-right:1px solid;border-bottom:1px solid;margin-left:auto;margin-right:5px}
-.rest-modal details[open] > summary::after {transform:rotate(225deg)}
 .rest-modal details p {font-size:.875rem;line-height:1.4;color:var(--mobile-secondary)}
-.rest-modal details > summary::-webkit-details-marker {display:none}
 .rest-modal details[open] {padding-bottom:10px}
 .rest-modal .rest-between {font-size:.875rem;flex-wrap:wrap}
 .rest-modal label.rest-between {margin:6px 0}

@@ -1,4 +1,5 @@
 // MOBILE_URL=http://localhost:5174 node tools/mobile/progressionTceSheet.mjs
+import { phone } from "./viewports.mjs";
 import { chromium, expect } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -6,12 +7,13 @@ import { expectNoGarbage, seedCharacter, watchErrors } from "../../e2e/helpers.t
 import { ranger } from "./equipment-cases.mjs";
 import { writeLedger } from "./multiclassLedger.mjs";
 import { phoneFrame } from "./frame.mjs";
+import { sheetEntry } from "./multiclassEntry.mjs";
 
 const baseURL = process.env.MOBILE_URL || "http://localhost:5174";
 const root = resolve("test-results/mobile/spellart"), dir = resolve(root, "ranger-14");
 await mkdir(dir, { recursive: true });
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
-const viewport = { width:430, height:932 };
+const viewport = phone(430);
 const page = await browser.newPage({ baseURL, viewport, locale:"ru-RU", hasTouch:true, isMobile:true, reducedMotion:"reduce" });
 page.setDefaultTimeout(4200);
 page.setDefaultNavigationTimeout(24000);
@@ -98,6 +100,7 @@ const checkSpells = async on => {
 };
 try {
   await seedCharacter(page,profile);
+  report.entry = await sheetEntry(page);
   await tab("Умения");
   const prior = await state();
   await openTrait(false);

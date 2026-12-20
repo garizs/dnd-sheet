@@ -1,3 +1,5 @@
+import { CheckboxField, NumericField } from "./library/Fields";
+import { Button } from "./library/Button";
 import { useState } from "react";
 import { repeatPayments, repeatUse, applyDivineIntervention, type RepeatPayment } from "../rules/resources";
 import { isCompanionState, defender, deflectAttack } from "../rules/companion";
@@ -72,19 +74,19 @@ export function HealingLight({c,sheet,card,onClose,onInfo}:Props) {
     <div className="aa-form">
       <div className="aa-line">
         <span>До {max} костей за одно лечение</span>
-        <button className="ghost small" onClick={()=>onInfo(card)}>Правило</button>
+        <Button variant="ghost" className="small" onClick={()=>onInfo(card)}>Правило</Button>
       </div>
       {done ? <>
-        <div>Осталось <Balance left={left} max={card.cost.max} die={6}/></div>
+        <div>Осталось <Balance compact id={res} c={c} sheet={sheet} left={left} max={card.cost.max} die={6}/></div>
         <p>Бросьте {n}к6 за столом. Союзник восстанавливает столько же хитов.</p>
       </> : <>
-        <label>Расстояние до цели, фт<input inputMode="numeric" value={range} onChange={e=>setRange(e.target.value)}/></label>
-        <label><input type="checkbox" checked={seen} onChange={e=>setSeen(e.target.checked)}/>Я вижу цель</label>
+        <label>Расстояние до цели, фт<NumericField inputMode="numeric" value={range} onValueChange={setRange}/></label>
+        <label><CheckboxField checked={seen} onCheckedChange={setSeen}/>Я вижу цель</label>
         <div className="aa-line" role="group" aria-label="Число костей">
           {Array.from({length:Math.min(left,max)},(_,i)=><ApplyButton key={i} intent="secondary"
             aria-pressed={n === i+1} onClick={()=>setN(i+1)} aria-label={i+1+"к6"}><EffectsPreview parts={[{kind:"heal",formula:i+1+"к6"}]}/></ApplyButton>)}
         </div>
-        <div>Останется <Balance left={left} delta={-n} max={card.cost.max} die={6}/></div>
+        <div>Останется <Balance compact id={res} c={c} sheet={sheet} left={left} delta={-n} max={card.cost.max} die={6}/></div>
         <div className="aa-note">Отметьте бонусное действие и кости одним нажатием. Бросок проводится за столом.</div>
       </>}
     </div>
@@ -108,7 +110,7 @@ export function Intervention({c,sheet,card,onClose,onInfo}:Props) {
         Подтвердить просьбу
       </ApplyButton>}>
     <div className="aa-form">
-      <button className="ghost" onClick={()=>onInfo(card)}>Правило</button>
+      <Button variant="ghost" onClick={()=>onInfo(card)}>Правило</Button>
       {level >= 20 ? "Успех без броска" : "Успех при результате к100 не выше " + level}
       {result ? <>
         {level < 20 && <Facts items={{kind:"die",die:100,text:"к100 · "+result.face}}/>}
@@ -148,12 +150,12 @@ export function DefenderReaction({c,sheet,card,onClose,onInfo}:Props) {
         <span><EconomyMark kind="reaction" spent={!!who.reaction}/> защитника · {who.reaction || "свободна"}</span>
       </div>
       {who.reaction ? <p>Защитник создаёт помеху на одну атаку. Его реакция вернётся в начале следующего хода защитника.</p> : <>
-        <label>От защитника до атакующего, фт<input value={range} inputMode="numeric" onChange={e=>setRange(e.target.value)}/></label>
-        <label><input type="checkbox" checked={visible} onChange={e=>setVisible(e.target.checked)}/>Защитник видит атакующего</label>
-        <label><input type="checkbox" checked={self} onChange={e=>setSelf(e.target.checked)}/>Цель атаки — сам защитник</label>
+        <label>От защитника до атакующего, фт<NumericField value={range} inputMode="numeric" onValueChange={setRange}/></label>
+        <label><CheckboxField checked={visible} onCheckedChange={setVisible}/>Защитник видит атакующего</label>
+        <label><CheckboxField checked={self} onCheckedChange={setSelf}/>Цель атаки — сам защитник</label>
         {self && <div className="aa-reason">Защитник может прикрыть только другую цель.</div>}
       </>}
-      <button className="ghost" onClick={()=>onInfo(card)}>Правило</button>
+      <Button variant="ghost" onClick={()=>onInfo(card)}>Правило</Button>
     </div>
   </MechanicCard>;
 }

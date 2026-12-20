@@ -1,3 +1,5 @@
+import { Disclosure, DisclosureSummary } from "./library/Disclosure";
+import { SystemMessage } from "./library/Notice";
 import { useState } from "react";
 import { catalogFor } from "../data/personal";
 import { infused, holder, needsLink, ownLinks } from "../rules/profiles/artificer";
@@ -7,7 +9,7 @@ import { inventoryName, type Sheet } from "../rules/derive";
 import { useStore } from "../state/store";
 import { useTable } from "../table/bridge";
 import { itemArt } from "./Art";
-import { ApplyButton, MechanicCard, MechanicPrice, MechanicRow } from "./library/Mechanics";
+import { ApplyButton, ConfirmButtons, MechanicCard, MechanicPrice, MechanicRow } from "./library/Mechanics";
 import "./Attune.css";
 
 const choiceFor = (i: InvItem): AttuneChoice => ({ uid: i.uid, mode: i.attuned ? "end-attunement" : "attune" });
@@ -23,8 +25,8 @@ export function RestAttune({ c, sheet, choice, onChange }: RestProps) {
   if (!options.length && !choice && !infusions.length) return null;
   const cat = catalogFor(c);
   const reason = choice && attuneReason(c, choice);
-  return <details className="gear-attune" open={choice ? true : undefined}>
-    <summary>Настройка · <MechanicPrice value={{kind:"stock", left:sheet.attuned, max:attuneLimit(c)}} /></summary>
+  return <Disclosure className="gear-attune" open={choice ? true : undefined}>
+    <DisclosureSummary>Настройка · <MechanicPrice value={{kind:"stock", left:sheet.attuned, max:attuneLimit(c)}} /></DisclosureSummary>
     <p>Выберите один предмет. Сохраняйте контакт с ним до конца отдыха. Изучение свойств требует отдельного отдыха.</p>
     {infusions.map(i=>{
       const item=c.inventory.find(x=>x.uid===i.uid);
@@ -45,9 +47,9 @@ export function RestAttune({ c, sheet, choice, onChange }: RestProps) {
         detail={[item.attuned ? "Прекратить связь" : "Настроить один предмет", selected && magic && magic.desc[0]]}
         reason={blocked} disabled={!!blocked && !selected} price={selected && {kind:"selected"}} onTap={()=>onChange(selected ? null : choiceFor(item))} />;
     })}
-    {reason && <p role="alert">{reason}</p>}
+    {reason && <SystemMessage as="p" role="alert">{reason}</SystemMessage>}
     {choice && <ApplyButton intent="secondary" onClick={() => onChange(null)}>Отдых без настройки</ApplyButton>}
-  </details>;
+  </Disclosure>;
 }
 
 export function AttuneDialog({ c, item, onClose, onItem, onRest }: {
@@ -76,10 +78,9 @@ export function AttuneDialog({ c, item, onClose, onItem, onRest }: {
     reason={reason} open title={item ? end ? "Прекратить связь" : "Настроить предмет" : "Настройка"}
     onClose={onClose} className="gear-attune"
     footer={choice && !reason ? <div className="bond-actions">
-      {manual ? <>
-        <ApplyButton intent="secondary" onClick={() => setManual(false)}>Отмена</ApplyButton>
-        <ApplyButton onClick={confirm}>{end ? "Подтвердить прекращение" : "Подтвердить настройку"}</ApplyButton>
-      </> : <>
+      {manual ? <ConfirmButtons onCancel={() => setManual(false)} onConfirm={confirm}>
+        {end ? "Подтвердить прекращение" : "Подтвердить настройку"}
+      </ConfirmButtons> : <>
         {!table?.project && <ApplyButton onClick={() => onRest(choice)}>Короткий отдых</ApplyButton>}
         <ApplyButton intent="secondary" onClick={() => setManual(true)}>Уже сделано за столом</ApplyButton>
       </>}
@@ -93,11 +94,11 @@ export function AttuneDialog({ c, item, onClose, onItem, onRest }: {
     <p>Занято мест <MechanicPrice value={{kind:"stock",left:linked.length+ownLinks(c).length,max:limit}} />. Экипировка и настройка независимы. Если убрать вещь в рюкзак, связь обычно сохраняется.</p>
     {ownLinks(c).map(i=><MechanicRow kind="item" key={i.id} className="bond-choice"
       art={"feature:"+i.id} title={cat.features[i.id]?.name} onTap={()=>onItem(i.uid)} />)}
-    {error && <p role="alert">{error}</p>}
+    {error && <SystemMessage as="p" role="alert">{error}</SystemMessage>}
     {linked.filter(i => i.uid !== item?.uid).map(i => <MechanicRow kind="item" key={i.uid} className="bond-choice"
       art={itemArt(i)} title={inventoryName(i,cat)} onTap={() => onItem(i.uid)} />)}
-    {item && <details><summary>Смена владельца и потеря связи</summary>
+    {item && <Disclosure><DisclosureSummary>Смена владельца и потеря связи</DisclosureSummary>
       <p>Передача вещи не переносит настройку. Связь прекращается при потере требования, смерти, настройке другим существом или удалении вещи более чем на 100 фт хотя бы на 24 часа.</p>
-    </details>}
+    </Disclosure>}
   </MechanicCard>;
 }

@@ -1,3 +1,6 @@
+import { SystemSymbol } from "../library/SystemSymbol";
+import { SelectField } from "../library/Fields";
+import { Button } from "../library/Button";
 import { useState, type ReactNode } from "react";
 import type { Character } from "../../rules/character";
 import type { Sheet } from "../../rules/derive";
@@ -6,9 +9,9 @@ import { backgroundOf } from "../../rules/background";
 import { abilityMatches, timing, type AbilityEntry, type AbilityFilter, type Timing } from "../../rules/abilityList";
 import { abilityCalculation } from "../../rules/abilityUse";
 import { FeatureTile } from "../library/FeatureTile";
-import { EconomyMark, MechanicRow, MechanicCard } from "../library/Mechanics";
-import { displayedPrice } from "../abilityProfiles";
-import { abilityReason } from "../AbilityInfo";
+import { EconomyMark, MechanicCard } from "../library/Mechanics";
+import { abilityOffer } from "../abilityOffer";
+import { AbilityRow } from "../library/AbilityRow";
 import { ResourceHeader } from "../Resources";
 
 const filters: Record<AbilityFilter,string> = {
@@ -61,20 +64,20 @@ export function FeaturesTabRows({ c, sheet, rows, pending, onRest, onOpen, showS
   })).filter(group => group.list.length > 0);
   const topRecovery = groups[0]?.when === "short" && !source && filter === "all";
   const sourceLabel = sources.find(([id]) => id === source)?.[1];
-  const filterButton = <button className="ghost aa-filter-btn" aria-label="Фильтр умений" aria-haspopup="dialog" onClick={() => setPanel(true)}>
-    {filters[filter]} <span aria-hidden>⌄</span>
-  </button>;
+  const filterButton = <Button variant="ghost" className="aa-filter-btn" aria-label="Фильтр умений" aria-haspopup="dialog" onClick={() => setPanel(true)}>
+    {filters[filter]} <SystemSymbol id="system:fold"/>
+  </Button>;
   return <>
     {!topRecovery && <ResourceHeader c={c} sheet={sheet} onRest={onRest}/>}
     {sourceLabel && <div className="aa-line">
       <b className="grow">{sourceLabel}</b>
-      <button className="ghost small" onClick={() => select("all")}>Сбросить</button>
+      <Button variant="ghost" className="small" onClick={() => select("all")}>Сбросить</Button>
     </div>}
     {groups.length === 0 && <>
       <div className="aa-head"><h2 className="game-heading">Умения</h2>{filterButton}</div>
       {!hasOther && <div className="aa-empty">
         Нет таких умений
-        <button className="secondary" onClick={() => select("all")}>Показать все</button>
+        <Button variant="secondary" onClick={() => select("all")}>Показать все</Button>
       </div>}
     </>}
     {groups.map(({when,list},index) => <section key={when} data-group={when} data-filter={filter}>
@@ -85,40 +88,31 @@ export function FeaturesTabRows({ c, sheet, rows, pending, onRest, onOpen, showS
           const id = card?.id || row.key;
           const open = () => onOpen(row);
           const need = pending(row.key);
-          const feature = catalog.features[row.key];
-          const owner = feature && feature.name !== row.title && row.key !== "open-hand-technique" && !row.key.startsWith("bardic-inspiration-") ? feature.name : undefined;
           if (when === "passive") return <Passive key={id} {...{row, open, sheet, need}}/>;
-          const unavailable = row.reason ?? abilityReason(card,c,sheet);
-          return <div key={id} data-ability={row.key} data-variant={card.id}>
-            <MechanicRow kind={row.source==="base"?"action":"ability"} title={row.title} art={row.art}
-              effects={row.effects} detail={row.detail} reason={row.reason}
-              meta={need ? {kind:"warning",text:"Выбрать ещё "+need} : owner}
-              muted={!!unavailable} onTap={open} onInfo={open}
-              price={displayedPrice(card,c,sheet) ?? {kind:"next"}} hideInfo/>
-          </div>;
+          return <AbilityRow key={id} view="features" offer={abilityOffer(row,c,sheet)} remaining={need} onInfo={open}/>;
         })}
       </div>
       {topRecovery && index === 0 && <ResourceHeader c={c} sheet={sheet} onRest={onRest}/>}
     </section>)}
     {filter === "all" && showSupporting(source)}
     {panel && <MechanicCard kind="choice" mode="choose" open title="Фильтр умений" onClose={() => setPanel(false)}
-      footer={<button className="secondary" onClick={() => setPanel(false)}>Готово</button>}>
+      footer={<Button variant="secondary" onClick={() => setPanel(false)}>Готово</Button>}>
       <div className="aa-filter">
         <label>Источник
-          <select value={source} onChange={e => {
+          <SelectField value={source} onChange={e => {
             setSource(e.target.value);
             if (filter === "base") setFilter("all");
           }}>
             <option value="">Все источники</option>
             {sources.map(([id,label]) => <option key={id} value={id}>{label}</option>)}
-          </select>
+          </SelectField>
         </label>
         {(Object.keys(filters) as AbilityFilter[]).map(key => {
           const count = rows.filter(row => abilityMatches(row,key,["base","all"].includes(key) ? "" : source))
             .reduce((sum,r) => sum + (r.key === "deflect-missiles" ? 1 : r.cards.length || 1), 0);
-          return <button key={key} className="secondary" aria-pressed={key === filter && (key !== "all" || !source)} onClick={() => select(key)}>
+          return <Button key={key} variant="secondary" pressed={key === filter && (key !== "all" || !source)} onClick={() => select(key)}>
             {filters[key]} <small>{count}</small>
-          </button>;
+          </Button>;
         })}
       </div>
     </MechanicCard>}

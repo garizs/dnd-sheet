@@ -1,48 +1,26 @@
-import type { ButtonHTMLAttributes, ComponentProps, ReactNode } from "react";
+import { SystemSymbol } from "./SystemSymbol";
+import { Button, type ButtonProps } from "./Button";
+import type { ComponentProps, ReactElement, ReactNode } from "react";
 import { useId } from "react";
-import { IconArrowRight, IconArrowsHorizontal, IconCheck, IconChevronRight, IconClock, IconFocus2, IconHandStop, IconScale, IconShieldCheck, IconWind } from "@tabler/icons-react";
-import { dieArt } from "../../data/art";
-import { formatMod } from "../../rules/dice";
+import { AttackBonus, SaveDC, Die } from "./Dice";
 import { Art } from "../Art";
-import { usePress } from "../press";
-import { IconInfoCircle } from "@tabler/icons-react";
+import { RowHelp } from "./Help";
 import "./rows.css";
 import { Sheet } from "../Sheet";
 import { DamageType } from "../DamageType";
 import { Balance, ResourcePrice, SlotPrice } from "../Cost";
 import { EffectsPreview } from "./EffectsPreview";
 import { markedText, titleText } from "./TitleText";
-import { visibleFacts, type CardMode, type Economy, type EffectPart, type Fact, type FactList, type MechanicKind, type Price, type TextRanges } from "./model";
+import { visibleFacts, type CardMode, type EffectPart, type Fact, type FactList, type MechanicKind, type Price, type TextRanges } from "./model";
 import "./mechanics.css";
 
 export type * from "./model";
 export { EffectsPreview, weaponEffects } from "./EffectsPreview";
 
-const marks = {action:"●", bonus:"▲", reaction:"◆"};
-const names = {action:"Действие", bonus:"Бонусное действие", reaction:"Реакция"};
-export function EconomyMark({kind,spent=false}: {kind:Economy; spent?:boolean}) {
-  return <span className="mechanic-economy" data-economy={kind} data-spent={spent || undefined}
-    role="img" aria-label={names[kind] + (spent ? kind==="reaction" ? " потрачена" : " потрачено" : "")}>{marks[kind]}</span>;
-}
+import { EconomyMark } from "./Economy";
+export { EconomyMark } from "./Economy";
 
-export function AttackBonus({bonus}: {bonus:number}) {
-  return <span className="mechanic-attack" data-fact="attack">
-    <Art art="die:D20" size={20}/><span className="mechanic-voice">к20 </span><b>{formatMod(bonus)}</b>
-  </span>;
-}
-export function SaveDC({ability,dc,full,brief}: {ability:string; dc:number; full?:boolean; brief?:boolean}) {
-  const label = (ability ? "Спасбросок " + ability + " " : "") + "Сложность " + dc;
-  return <span data-fact="save" className="mechanic-save" data-save-ability={ability} data-dc={dc}>
-    {full ? label : <>
-      <span aria-hidden="true">{ability}{!ability ? "Сл " : brief ? " · Сл " : " "}{dc}</span>
-      <span className="mechanic-voice">{label}</span>
-    </>}
-  </span>;
-}
-export function Die({die,text,size=18}: {die:number; text?:string; size?:number}) {
-  const art = dieArt(die);
-  return <span data-fact="die" className="mechanic-die">{art && <Art art={art} size={size}/>}{text ?? "к" + die}</span>;
-}
+export { AttackBonus, SaveDC, Die };
 
 function PriceContent({v}: {v:Price}) {
   if (typeof v !== "object") return <>{v}</>;
@@ -57,12 +35,11 @@ function PriceContent({v}: {v:Price}) {
     case "bonus": case "action": case "reaction": return <>
       <span aria-hidden={v.text ? true : undefined}><EconomyMark kind={v.kind}/></span>{v.text}
     </>;
-    case "time": return <><IconClock size={16} aria-hidden/>{v.text}</>;
-    case "next": return <>{v.text}<IconChevronRight size={18} aria-hidden/></>;
-    case "choose": return <>{v.text ?? "Выбрать"}<IconArrowRight size={16} aria-hidden/></>;
-    case "selected": return <><IconCheck size={19} aria-hidden/>{v.text || <span className="mechanic-voice">Выбрано</span>}</>;
+    case "time": return <><SystemSymbol id="system:clock" size={16}/>{v.text}</>;
+    case "next": return <>{v.text}<SystemSymbol id="system:chevron-right" size={18}/></>;
+    case "choose": return <>{v.text ?? "Выбрать"}<SystemSymbol id="system:arrow-right" size={16}/></>;
+    case "selected": return <><SystemSymbol id="system:check" size={19}/>{v.text || <span className="mechanic-voice">Выбрано</span>}</>;
     case "free": return <>{v.text ?? "Без затрат"}</>;
-    case "unlimited": return <>{v.text ?? "Без ограничений"}</>;
     default: return <>{v.text}</>;
   }
 }
@@ -92,13 +69,13 @@ function FactContent({value}: {value:Fact}) {
     case "price": return <MechanicPrice value={value.price}/>;
     case "rarity": return <span className="item-rarity" data-fact="rarity" data-rarity={value.rarity}>{value.text}</span>;
     default: {
-      const Icon = value.kind === "range" ? (value.text === "Касание" ? IconHandStop : IconArrowsHorizontal)
-        : value.kind === "duration" || value.kind === "time" ? IconClock
-        : value.kind === "weight" ? IconScale : value.kind === "grip" ? IconHandStop
-        : value.kind === "proficiency" || value.kind === "armor" ? IconShieldCheck
-        : value.kind === "speed" ? IconWind : value.kind === "target" ? IconFocus2 : null;
+      const iconId = value.kind === "range" ? (value.text === "Касание" ? "system:hand-stop" : "system:arrows-horizontal")
+        : value.kind === "duration" || value.kind === "time" ? "system:clock"
+        : value.kind === "weight" ? "system:scale" : value.kind === "grip" ? "system:hand-stop"
+        : value.kind === "proficiency" || value.kind === "armor" ? "system:shield-check"
+        : value.kind === "speed" ? "system:wind" : value.kind === "target" ? "system:focus-2" : null;
       return value.text ? <span data-fact={value.kind} className="mechanic-fact">
-        {Icon && <Icon size={15} aria-hidden/>}
+        {iconId && <SystemSymbol id={iconId} size={15}/>}
         {value.kind === "concentration" && <Art art="condition:concentration" size={16}/>}
         {value.text}
       </span> : null;
@@ -133,7 +110,7 @@ export interface MechanicRowProps extends Summary {
   label?: string;
   infoLabel?: string;
   /** A separate native control, never a replacement for the price. */
-  control?: ReactNode;
+  control?: ReactElement | false | null;
   hideInfo?: boolean;
   className?: string;
   mainClassName?: string;
@@ -141,11 +118,7 @@ export interface MechanicRowProps extends Summary {
   expanded?: boolean;
   size?: number;
 }
-export function RowHelp({label,onInfo}:{label:string;onInfo:()=>void}) {
-  return <button type="button" className="game-row-info" aria-haspopup="dialog" aria-label={label} onClick={onInfo}>
-    <IconInfoCircle size={19} stroke={1.7} aria-hidden/>
-  </button>;
-}
+export { RowHelp };
 
 /** One tap target, plus an independent control or help button. Rows accept
  * gameplay data only. Their visual slots cannot be replaced by arbitrary JSX. */
@@ -158,7 +131,6 @@ export function MechanicRow({
   ]);
   const dim = muted || !!reason || disabled;
   const run = (dim && onInfo ? onInfo : onTap) ?? onInfo;
-  const press = usePress(() => run?.(), () => onInfo?.());
   const uid = useId();
   const hasDetail = Boolean(effects?.length || visibleFacts(detail).length);
   // A concise action label replaces the native name. Keep the facts and
@@ -181,10 +153,10 @@ export function MechanicRow({
   </>;
   return <div className={["game-row",className].filter(Boolean).join(" ")} data-muted={dim || undefined}
     data-mechanic="row" data-kind={kind} data-placement={placement} data-without-art={!art || undefined}>
-    {run ? <button type="button" className={mainClass} aria-label={label} aria-describedby={describe} aria-pressed={selected}
-      aria-expanded={expanded} disabled={disabled} {...(onInfo ? press : {onClick:run})}>{content}</button>
+    {run ? <Button type="button" className={mainClass} aria-label={label} aria-describedby={describe} pressed={selected}
+      expanded={expanded} disabled={disabled} onClick={run} onLongPress={onInfo}>{content}</Button>
       : <div className={mainClass}>{content}</div>}
-    {control != null ? <div className="game-row-control">{control}</div> :
+    {control ? <div className="game-row-control">{control}</div> :
       !hideInfo && onInfo && <RowHelp label={infoLabel ?? ("Описание. " + title)} onInfo={onInfo}/>}
   </div>;
 }
@@ -207,23 +179,33 @@ export function MechanicCard({kind,mode,effects,detail,price,source,reason,child
     {children}
   </Sheet>;
 }
-export type ApplyButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-  price?: MaybePrice; reason?:string|null; pending?:boolean; intent?:"primary"|"secondary"|"danger";
+export type ApplyButtonProps = Omit<ButtonProps, "variant"> & {
+  price?: MaybePrice; intent?:"primary"|"secondary"|"danger";
 };
 /** Busy is controlled by the same intent that authorises payment. A reason is
  * visible even when the action itself cannot take focus. */
-export function ApplyButton({children,disabled,price,reason,pending,intent="primary",className,...props}:ApplyButtonProps) {
-  const cls = [intent,className].filter(Boolean).join(" ");
+export function ApplyButton({children,price,intent="primary",...props}:ApplyButtonProps) {
   const uid = useId();
   const priceId = priced(price) && (props["aria-label"] || props["aria-labelledby"]) ? uid+"-price" : undefined;
-  const reasonId = reason ? uid+"-reason" : undefined;
-  const context = [props["aria-describedby"],priceId,reasonId].filter(Boolean).join(" ");
-  return <>
-    <button type="button" {...props} className={cls} data-mechanic="apply"
-      aria-describedby={context || undefined}
-      aria-busy={pending || undefined} disabled={disabled || pending || !!reason}>
-      {children}{priced(price) && <MechanicPrice value={price} id={priceId}/>}
-    </button>
-    {reason && <span id={reasonId} className="mechanic-blocked" data-fact="reason">{reason}</span>}
-  </>;
+  const context = [props["aria-describedby"],priceId].filter(Boolean).join(" ");
+  return <Button {...props} variant={intent} data-mechanic="apply" aria-describedby={context || undefined}>
+    {children}{priced(price) && <MechanicPrice value={price} id={priceId}/>}
+  </Button>;
+}
+
+export type ConfirmButtonsProps = Omit<ApplyButtonProps, "children" | "onCancel" | "type" | "onClick"> & {
+  children: ReactNode;
+  onCancel: () => void;
+  confirmFirst?: boolean;
+  cancelClassName?: string;
+} & ({ type?: "button"; onConfirm: () => void } | { type: "submit"; onConfirm?: never });
+
+/** The form is the sole submit handler. Cancelling never submits or pays. */
+export function ConfirmButtons({
+  onCancel, onConfirm, type = "button", cancelClassName, confirmFirst, ...action
+}: ConfirmButtonsProps) {
+  const cancel = <Button type="button" variant="secondary" className={cancelClassName}
+    data-decision="cancel" onClick={onCancel}>Отмена</Button>;
+  const confirm = <ApplyButton {...action} type={type} data-decision="confirm" onClick={onConfirm}/>;
+  return confirmFirst ? <>{confirm}{cancel}</> : <>{cancel}{confirm}</>;
 }

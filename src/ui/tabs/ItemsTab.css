@@ -80,16 +80,11 @@
 .item-card label { margin: 0; }
 .item-card textarea { margin-top: 6px; min-height: 70px; }
 .item-card summary { padding: 10px 0; color: var(--accent-text); cursor: pointer; min-height: 44px; }
-.gear-check { display: flex; align-items: center; gap: 7px; min-height:44px; font-size:.93rem; }
-.gear-ammo .game-row-control { min-width: 0; max-width: 55%; }
 .gear-traits { display:flex; flex-wrap:wrap; gap:4px; margin-block:-12px; }
 .gear-traits button.ghost { padding:0 4px; background:transparent; color:var(--text-2); min-height:44px; font-size:.85rem; }
 .gear-basis { border-top:1px solid var(--border); padding-top:13px; color:var(--text-2); font-size:.85rem; }
 .gear-effect, .gear-use, .gear-bond, .gear-armor { display: grid; grid-template-columns: minmax(0,1fr); gap: 8px; }
 .gear-effect, .gear-bond { padding: 10px 12px; background: var(--surface-2); border-radius: 10px; }
-.item-range { display:flex; gap: 10px; align-items:center; flex-wrap:wrap; margin: 6px 0 16px; }
-.item-range strong { font: 730 1.8rem/1.15 var(--mobile-font-title); }
-.item-range small { display:block; color:var(--text-2); font-weight:450; font-size:.84rem; }
 @media (max-width: 380px) {
   .gear-entry { margin-inline: 8px 2px; }
   .gear-entry .game-row-main { gap:7px; }

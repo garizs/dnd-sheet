@@ -1,9 +1,13 @@
 import { useState } from "react";
-import { IconDownload, IconFileCheck } from "@tabler/icons-react";
+import { Button } from "./library/Button";
+import { ConfirmButtons, MechanicCard } from "./library/Mechanics";
+import { SystemMessage } from "./library/Notice";
+import { SystemSymbol } from "./library/SystemSymbol";
+import { RadioField } from "./library/Fields";
 import { totalLevel, type Character } from "../rules/character";
 import { useStore } from "../state/store";
-import { departure, type Selection } from "./gameResult";
-import { exportGameFile, type previewReturn } from "./transfer";
+import { departure, type Selection } from "../table/gameResult";
+import { exportGameFile, type previewReturn } from "../table/transfer";
 import "./gameFiles.css";
 
 export function TakeToGame({ c }: { c: Character }) {
@@ -35,28 +39,29 @@ export function TakeToGame({ c }: { c: Character }) {
       <b>Заменить файл для игры?</b>
       <p>После замены личный лист примет итоги только от нового файла. Сначала верните итоги предыдущей игры, если они у вас есть.</p>
       <div className="row wrap">
-        <button className="grow" onClick={() => setReplace(false)}>Отмена</button>
-        <button className="primary" onClick={save}>Заменить файл</button>
+        <ConfirmButtons cancelClassName="grow" onCancel={() => setReplace(false)} onConfirm={save}>Заменить файл</ConfirmButtons>
       </div>
-    </div> : <button className="li tap ghost game-file-action" onClick={save} data-testid="game-export">
-      <IconDownload size={21} aria-hidden />
+    </div> : <Button variant="ghost" className="li tap game-file-action" onClick={save} data-testid="game-export">
+      <SystemSymbol id="system:file-download" size={21}/>
       <span><b>Взять на игру</b><span className="faint">Личный файл одного героя с умениями, заклинаниями, снаряжением и портретом. Заметки и история останутся здесь.</span></span>
-    </button>}
-    {error && <div role="alert" className="bad-box">{error}</div>}
+    </Button>}
+    {error && <SystemMessage role="alert" className="bad-box">{error}</SystemMessage>}
   </>;
 }
 
 export function ReturnButton({ menu, disabled, pick }: { menu: boolean; disabled: boolean; pick: () => void }) {
-  return <button disabled={disabled} onClick={pick} data-testid="game-return"
+  return <Button pending={disabled} onClick={pick} data-testid="game-return"
     className={menu ? "li tap ghost game-file-action" : "game-file-action"}>
-    <IconFileCheck size={21} aria-hidden />
+    <SystemSymbol id="system:file-check" size={21}/>
     <span><b>Вернуть итоги</b>
       <span className="faint">{menu ? "Сверить изменения с личным листом" : "Файл итогов или новый герой, созданный за столом"}</span>
     </span>
-  </button>;
+  </Button>;
 }
 
-export function ResultPanel({ preview, close }: { preview: ReturnType<typeof previewReturn>; close: () => void }) {
+export function ResultCard({ preview, onClose, onApply }: {
+  preview: ReturnType<typeof previewReturn>; onClose: () => void; onApply?: () => void;
+}) {
   const { hero, exportedAt, changes, created } = preview;
   const [selection, setSelection] = useState<Selection>({});
   const [error, setError] = useState("");
@@ -64,14 +69,22 @@ export function ResultPanel({ preview, close }: { preview: ReturnType<typeof pre
   function apply() {
     try {
       preview.apply(selection);
-      close();
+      onClose();
+      onApply?.();
       useStore.getState().notify({ text: created ? "Герой добавлен в личный лист." : "Итоги сохранены в личном листе." });
     } catch (e) {
       setError((e as Error).message);
     }
   }
-  return <div className="transfer-result" data-testid="result-preview">
-    <div className="transfer-result-details">
+  return <MechanicCard open kind="character" mode="choose" title={created ? "Герой со стола" : "Итоги игры"}
+    onClose={onClose} footer={<>
+      {error && <SystemMessage role="alert" className="bad-box">{error}</SystemMessage>}
+      {!!unresolved && <SystemMessage className="muted">Осталось выбрать · {unresolved}</SystemMessage>}
+      <ConfirmButtons data-testid="result-apply" disabled={!!unresolved || !!error} onCancel={onClose} onConfirm={apply}>
+        {created ? "Добавить героя" : changes.length ? "Сохранить итоги" : "Завершить"}
+      </ConfirmButtons>
+    </>}>
+    <div className="transfer-result" data-testid="result-preview">
       <div className="game-subject">
         <h2>{hero.name || "Без имени"} · {totalLevel(hero)} ур.</h2>
         <div className="muted">{created ? "За столом" : "Экспорт"} · {new Date(exportedAt).toLocaleString("ru-RU", { dateStyle: "short", timeStyle: "short" })}</div>
@@ -89,7 +102,7 @@ export function ResultPanel({ preview, close }: { preview: ReturnType<typeof pre
               const title = source === "home" ? "В листе" : "За столом";
               return change.conflict
                 ? <label className="game-choice" key={source}>
-                  <input type="radio" name={"decision-" + i} value={source} checked={selection[i] === source}
+                  <RadioField name={"decision-" + i} value={source} checked={selection[i] === source}
                     onChange={() => setSelection({ ...selection, [i]: source })} />
                   <span><span className="faint">{title}</span>{change[source]}</span>
                 </label>
@@ -99,15 +112,5 @@ export function ResultPanel({ preview, close }: { preview: ReturnType<typeof pre
         </div>
       ))}
     </div>
-    <div className="game-footer">
-      {error && <div role="alert" className="bad-box">{error}</div>}
-      {!!unresolved && <div className="muted" role="status">Осталось выбрать · {unresolved}</div>}
-      <div className="row wrap">
-        <button onClick={close}>Отмена</button>
-        <button className="primary grow" data-testid="result-apply" disabled={!!unresolved || !!error} onClick={apply}>
-          {created ? "Добавить героя" : changes.length ? "Сохранить итоги" : "Завершить"}
-        </button>
-      </div>
-    </div>
-  </div>;
+  </MechanicCard>;
 }

@@ -1,4 +1,5 @@
 import { phoneFrame } from "./frame.mjs";
+import { phone } from "./viewports.mjs";
 import { strict as assert } from "node:assert";
 import { chromium } from "@playwright/test";
 import { seedCharacter } from "../../e2e/helpers.ts";
@@ -7,7 +8,7 @@ import { resolve } from "node:path";
 
 const baseURL = process.env.MOBILE_URL || process.env.BASE_URL || "http://127.0.0.1:5374";
 const root = resolve(process.env.MARTIAL_PROBE ? "test-results/mobile/martial-probe" : "test-results/mobile/martial");
-export async function suite(cases) {
+export async function suite(cases, viewport=phone(430)) {
   await mkdir(root, {recursive:true});
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
   const requested = process.argv.slice(2);
@@ -18,8 +19,8 @@ export async function suite(cases) {
     const dest = resolve(root,name);
     await mkdir(dest,{recursive:true});
     const page = await browser.newPage({
-      baseURL, viewport:{width:430,height:932}, isMobile:true,hasTouch:true,locale:"ru-RU",
-      reducedMotion:"reduce",recordVideo:{dir:dest,size:{width:430,height:932}},
+      baseURL, viewport, isMobile:true,hasTouch:true,locale:"ru-RU",deviceScaleFactor:1,
+      reducedMotion:"reduce",recordVideo:{dir:dest,size:viewport},
     });
     page.setDefaultTimeout(6800);
     page.setDefaultNavigationTimeout(35000);
@@ -55,6 +56,8 @@ export async function suite(cases) {
         await Promise.allSettled([...document.images].filter(x=>x.loading!=="lazy").map(x=>x.decode()));
       });
       await page.waitForTimeout(190);
+      assert.deepEqual(await page.evaluate(()=>[innerWidth,innerHeight,getComputedStyle(document.documentElement).fontSize]),
+        [viewport.width,viewport.height,"16px"],title+" viewport");
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth),false, title+" overflow");
       const filename = title + ".png";
       const missingArt = await page.locator("[data-art-error]:visible").evaluateAll(els=>els.map(x=>x.dataset.art));
@@ -102,7 +105,7 @@ export async function suite(cases) {
       await video.saveAs(resolve(dest,"run.webm"));
       await video.delete();
       const {width,height}=page.viewportSize();
-      await writeFile(resolve(dest,"evidence.json"),JSON.stringify({name,assets:[...assets],viewport:width+" × "+height,screenshots,checks,errors},null,2));
+      await writeFile(resolve(dest,"evidence.json"),JSON.stringify({name,assets:[...assets],viewport:width+" × "+height,font:100,screenshots,checks,errors},null,2));
     }
   }
   await browser.close();

@@ -1,3 +1,4 @@
+import { Button } from "./library/Button";
 import { useState } from "react";
 import { spellFormula, spellRule } from "@garizs/dnd-core/combatSpells";
 import { formatDice, parseDice } from "../rules/dice";
@@ -13,17 +14,21 @@ import { resourceArt, SlotPrice } from "./Cost";
 import { catalogChoiceName } from "./FeatureChoices";
 
 interface Props {
+  original: Character;
   c: Character;
   before: Sheet;
   sheet: Sheet;
 }
 
-function changedValue(r:GrowthRow,which:"before"|"after"):Fact {
+function changedValue(r:GrowthRow,which:"before"|"after",context:Props):Fact {
   const value = which === "before" ? r.from : r.to;
   if (r.die) return {kind:"die",die:r.die[which]};
   if (r.stock) {
     const resource = r.stock[which];
-    return resource ? {kind:"price",price:{kind:"stock",left:resource.max-resource.used,max:resource.max,unlimited:resource.unlimited}} : value;
+    const c = which === "before" ? context.original : context.c;
+    const sheet = which === "before" ? context.before : context.sheet;
+    return resource ? {kind:"price",price:{kind:"stock",compact:true,id:resource.id,c,sheet,
+      left:resource.max-resource.used,max:resource.max,unlimited:resource.unlimited}} : value;
   }
   const bonus = r.attack?.[which];
   if (bonus!=null) return {kind:"attack",bonus};
@@ -31,13 +36,14 @@ function changedValue(r:GrowthRow,which:"before"|"after"):Fact {
   return value;
 }
 
-export function growthFacts(r:GrowthRow):FactList {
-  return [changedValue(r,"before")," → ",changedValue(r,"after")];
+export function growthFacts(r:GrowthRow,context:Props):FactList {
+  return [changedValue(r,"before",context)," → ",changedValue(r,"after",context)];
 }
 
-export function GrowthRows({ c, before, sheet, group, onEdit }: Props & {
+export function GrowthRows(context: Props & {
   group: "numbers" | "resources" | "preview"; onEdit?: () => void;
 }) {
+  const { c, before, sheet, group, onEdit } = context;
   const [detail, setDetail] = useState<GrowthRow>();
   const values = growthNumbers(c, before, sheet);
   const magic = growthMagic(c, before, sheet);
@@ -59,13 +65,13 @@ export function GrowthRows({ c, before, sheet, group, onEdit }: Props & {
   return <div className="growth-numbers">
     {rows.map((r,i)=><MechanicRow key={i} kind={kind(r)} title={r.label} className="growth-change"
       onTap={()=>setDetail(r)} label={[r.label,r.from+" → "+r.to,r.caster && r.detail].filter(Boolean).join(" · ")} art={art(r)} size={r.slot ? 24 : 36}
-      detail={growthFacts(r)} meta={(group!=="preview" || !!r.caster) && r.detail}/>)}
+      detail={growthFacts(r,context)} meta={(group!=="preview" || !!r.caster) && r.detail}/>)}
     {detail && <MechanicCard kind={kind(detail)} mode="read" open title={detail.label} art={art(detail)} onClose={() => setDetail(undefined)}
-      footer={onEdit && <button className="secondary" onClick={onEdit}>Изменить выбор</button>}>
+      footer={onEdit && <Button variant="secondary" onClick={onEdit}>Изменить выбор</Button>}>
       {(["before","after"] as const).map(which=><div key={which} className="growth-amount">
         <span>{which==="before" ? "Сейчас" : "После повышения"}</span>
         {detail.slot?.[which] ? <SlotPrice slot={detail.slot[which]} mode="stock"/>
-          : <Facts items={changedValue(detail,which)}/>}
+          : <Facts items={changedValue(detail,which,context)}/>}
       </div>)}
       {detail.detail && <p>{detail.detail}</p>}
       {!!detail.slot?.created && <p>Временный запас отдельно · <SlotPrice mode="stock"
@@ -102,7 +108,7 @@ export function GrowthFeature({ c, f, onEdit, lost, embedded }: { c: Character; 
     <MechanicRow kind="feature" art={art} title={f.name} detail={lost ? "Заменено выбранным вариантом. При отмене вернётся." : summary}
       meta={missing ? "Среди ваших заговоров пока нет подходящего." : undefined}
       onTap={() => setOpen(true)} onInfo={() => setOpen(true)}
-      control={onEdit && <button className="ghost small" onClick={onEdit}>Изменить</button>} />
+      control={onEdit && <Button variant="ghost" className="small" onClick={onEdit}>Изменить</Button>} />
     {open && <MechanicCard kind="feature" mode="read" open onClose={() => setOpen(false)} art={art} title={f.name}
       source={catalog.classes[f.class]?.name + " · " + f.level + " ур."}>
       {f.id === "potent-cantrip" && <PotentExample level={f.level}/>}

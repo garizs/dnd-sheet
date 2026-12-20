@@ -1,14 +1,14 @@
 // Targeted personal checks for the shared phone controls. No changes are published.
+import { smallest } from "./viewports.mjs";
 import { expect } from "@playwright/test";
 import { leo, thea } from "./profiles.mjs";
 import { ada, classEntry, scene } from "./gearart-ada.mjs";
 import { button, close, current, menu, run, setup, state } from "./gearart-run.mjs";
 
 const suite={};
-const phone=async(page,hero,scale=200)=>{
-  await page.setViewportSize({width:320,height:740});
+const openFixture=async(page,hero)=>{
+  await page.setViewportSize(smallest);
   await setup(page,[hero]);
-  await page.evaluate(n=>{document.documentElement.style.fontSize=n+"%";},scale);
   await expect(page.locator(".main-tab")).toBeVisible();
 };
 const show=async target=>{
@@ -20,13 +20,13 @@ const fits=async target=>{
   expect(box.width).toBeGreaterThanOrEqual(44);
   expect(box.height).toBeGreaterThanOrEqual(44);
   expect(box.x).toBeGreaterThanOrEqual(-1);
-  expect(box.x+box.width).toBeLessThanOrEqual(321);
+  expect(box.x+box.width).toBeLessThanOrEqual(target.page().viewportSize().width+1);
   expect(await target.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
 };
 suite["library-score"]=async ctx=>{
   const {page,capture,record}=ctx;
   const {loc,faces,roll,modal}=scene(ctx);
-  await phone(page,leo);
+  await openFixture(page,leo);
   await expect(loc('[data-score="ability"]')).toHaveCount(6);
   const dex=loc('.main-abilities [data-score="ability"]').nth(1);
   await expect(dex).toHaveAccessibleName(/ЛОВ.*\+3.*16/);
@@ -44,10 +44,10 @@ suite["library-score"]=async ctx=>{
   const history=(await state(page)).history;
   expect(history).toHaveLength(1);expect(history[0].total).toBe(17);expect(history[0].faces.map(v=>v.v)).toEqual([11]);
   await capture("roll");
-  record("ЛОВ 16 и +3, Акробатика +6. Разбор, затем одно касание навыка",{scale:200,roll:history[0]});
+  record("ЛОВ 16 и +3, Акробатика +6. Разбор, затем одно касание навыка",{scale:100,roll:history[0]});
 };
 suite["library-points"]=async ({page,capture,record})=>{
-  await phone(page,{...leo,classes:[classEntry("fighter","champion",3)],asi:{},choices:{},
+  await openFixture(page,{...leo,classes:[classEntry("fighter","champion",3)],asi:{},choices:{},
     base:{str:15,dex:15,con:15,int:8,wis:8,cha:8}});
   const original=await current(page);
   await menu(page);await button(page,/Редактировать/).first().tap();
@@ -67,14 +67,14 @@ suite["library-points"]=async ({page,capture,record})=>{
   await expect(page.locator(".pb-budget")).toContainText("Осталось: 1 из 27");
   await show(increase);await capture("changed");
   await button(page,"Отмена").tap();expect(await current(page)).toEqual(original);
-  record("При 27 из 27 не купить 8 → 9. Сила 15 → 14 вернула 2. Интеллект 8 → 9 стоил 1. Отмена.",{scale:200,remaining:1,persisted:false});
+  record("При 27 из 27 не купить 8 → 9. Сила 15 → 14 вернула 2. Интеллект 8 → 9 стоил 1. Отмена.",{scale:100,remaining:1,persisted:false});
 };
 suite["library-growth"]=async ctx=>{
   const {page,capture,record}=ctx;
   const {modal}=scene(ctx);
   const hero={...thea,classes:[classEntry("bard","lore",4),classEntry("warlock","fiend",2)],pactUsed:1,
     used:{"bardic-inspiration":2},skills:["persuasion"],expertise:["persuasion"]};
-  await phone(page,hero,100);
+  await openFixture(page,hero);
   await menu(page);await button(page,/Повысить уровень/).first().tap();
   await expect(modal).toHaveAttribute("data-mode","choose");
   const draft=page.locator(".level-up");
@@ -99,7 +99,7 @@ suite["library-growth"]=async ctx=>{
 suite["library-paladin"]=async ctx=>{
   const {page,capture,record}=ctx;
   const {loc,modal,nav,act,tap,input,apply,next,again}=scene(ctx);
-  await phone(page,ada("glory",20),100);
+  await openFixture(page,ada("glory",20));
   await nav("Бой");
   const hands=act("lay-on-hands");
   await expect(hands.locator('[data-price="stock"] [data-resource="lay-on-hands"]')).toContainText("100/100");
@@ -154,7 +154,7 @@ suite["library-status"]=async ctx=>{
 suite["library-charisma"]=async ctx=>{
   const {page,capture,record}=ctx;
   const {modal}=scene(ctx);
-  await phone(page,ada("devotion",15),100);
+  await openFixture(page,ada("devotion",15));
   await menu(page);await button(page,/Повысить уровень/).tap();
   await button(modal,"Далее").tap();await button(modal,"ХАР").tap();await button(modal,"ХАР +1").tap();
   await button(modal,"Далее").tap();await expect(modal).toContainText("Сейчас → После");

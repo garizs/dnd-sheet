@@ -1,3 +1,4 @@
+import { smallest } from "../tools/mobile/viewports.mjs";
 import { expect, test, type Page } from "@playwright/test";
 import { closeSheet, expectNoOverflow, seedCharacter, tab, waitRoll } from "./helpers";
 
@@ -11,7 +12,7 @@ const character = {
 
 async function openBattle(page: Page) {
   await tab(page, "Бой");
-  await page.setViewportSize({ width: 740, height: 360 });
+  await page.setViewportSize(smallest);
   await expect(page.locator(".personal-combat")).toBeVisible();
 }
 
@@ -41,7 +42,7 @@ test("stabilization clears failures and damage starts with a single new failure"
   await damage(page, 1);
   await expect(page.locator(".vital-marks.fail [aria-pressed=true]")).toHaveCount(1);
   await expect(save).toBeEnabled();
-  await expectNoOverflow(page, "stabilization in landscape");
+  await expectNoOverflow(page, "stabilization on a 360px phone");
 });
 
 test("Flurry requires Attack and weapon rolls cannot spend its two unarmed strikes; undo keeps damage", async ({ page }) => {
@@ -84,7 +85,7 @@ test("Flurry requires Attack and weapon rolls cannot spend its two unarmed strik
   expect((await saved(page)).turn.pool.left).toBe(1);
   await page.getByRole("button", { name:/Все запасы/ }).click();
   await expect(page.locator("dialog[open]").last()).toContainText("4/5");
-  await expectNoOverflow(page, "combat resources in landscape");
+  await expectNoOverflow(page, "combat resources on a 360px phone");
   await closeSheet(page);
 });
 
@@ -104,7 +105,7 @@ test("Divine Smite uses the chosen actual slot level and undead bonus", async ({
   await expect(roll.locator(".smite-choices button[aria-pressed=true]")).toContainText("Обычная II");
   await roll.getByRole("checkbox", { name: "Нежить или исчадие" }).check();
   await expect(roll.locator(".smite-picker")).toContainText("4к8");
-  await expectNoOverflow(page, "smite selection in landscape");
+  await expectNoOverflow(page, "smite selection on a 360px phone");
   await roll.locator(".hit").click();
   const result = await waitRoll(page);
   await expect(result).toContainText("4к8");

@@ -1,3 +1,8 @@
+import { SystemSymbol, symbolText } from "./library/SystemSymbol";
+import { Disclosure, DisclosureSummary } from "./library/Disclosure";
+import { SystemMessage } from "./library/Notice";
+import { CheckboxField, Counter, NumericField, SelectField, TextField } from "./library/Fields";
+import { Button, Segmented } from "./library/Button";
 import { growthNumbers } from "../rules/levelUpPreview";
 import { useSubclassAccess } from "./SubclassAccess";
 import { abilityImprovements, cannotAddClass } from "../rules/levelUp";
@@ -18,11 +23,12 @@ import { defaultSubrace } from "../rules/choices";
 import { ABILITIES, type Ability } from "../rules/types";
 import { catalog } from "../data/catalog";
 import { rollDie } from "../rules/dice";
+import { SectionNav, focusSection } from "./library/Navigation";
 import { useStore } from "../state/store";
-import { Counter, RulesText } from "./common";
+import { RulesText } from "./common";
 import { bookLabel } from "./tabs/FeaturesTab";
 import { PointBuy, useAbilityMethod } from "./PointBuy";
-import { pointBuyState, type AbilityMethod as Method } from "../rules/pointbuy";
+import { pointBuyState } from "../rules/pointbuy";
 
 const FULL: Record<Ability, string> = { str: "Сила", dex: "Ловкость", con: "Телосложение", int: "Интеллект", wis: "Мудрость", cha: "Харизма" };
 const SHORT: Record<Ability, string> = { str: "СИЛ", dex: "ЛОВ", con: "ТЕЛ", int: "ИНТ", wis: "МДР", cha: "ХАР" };
@@ -112,11 +118,7 @@ export function Editor({ c: source, fresh = false, onDone }: { c: Character; fre
     race: "Раса", classes: "Классы", abilities: "Характеристики", improvements: "Улучшения",
     background: "Предыстория", skills: "Навыки", languages: "Языки", hp: "Хиты",
   };
-  const jump = (id: string) => {
-    const section = document.getElementById("edit-" + id);
-    section?.focus({ preventScroll: true });
-    section?.scrollIntoView({ block: "start" });
-  };
+  const jump = (id:string) => focusSection("edit-" + id);
   const lost = before.features.filter(f => !sheet.features.some(g => g.feature.id === f.feature.id));
   const changes = growthNumbers(c, before, sheet);
   const firstChange = changes.find(v => v.from !== v.to);
@@ -131,47 +133,47 @@ export function Editor({ c: source, fresh = false, onDone }: { c: Character; fre
   return (
     <div className="hero-editor">
       <div className="topbar">
-        <button type="button" className="ghost small" onClick={onDone}>Отмена</button>
+        <Button type="button" variant="ghost" className="small" onClick={onDone}>Отмена</Button>
         <div className="title"><b>Редактор</b><span>{c.name} · ур. {level}</span></div>
         <ApplyButton className="small" onClick={finish} disabled={invalid}>Готово</ApplyButton>
       </div>
       <div className="content">
-        <details className="editor-jump">
-          <summary>Разделы редактора</summary>
-          <nav aria-label="Разделы редактора">{Object.entries(sectionNames)
+        <Disclosure className="editor-jump">
+          <DisclosureSummary>Разделы редактора</DisclosureSummary>
+          <SectionNav label="Разделы редактора" items={Object.entries(sectionNames)
             .filter(([id]) => id !== "improvements" || asiSlots.length)
-            .map(([id, name]) => <button type="button" key={id} onClick={() => jump(id)}>{name}</button>)}</nav>
-        </details>
-        {firstChange && <div className="editor-summary" role="status">
-          {firstChange.label} <Facts items={growthFacts(firstChange)}/>
-        </div>}
-        {blocked && <button className="secondary" onClick={() => jump("abilities")}>
+            .map(([id,label])=>({id:"edit-"+id,label}))}/>
+        </Disclosure>
+        {firstChange && <SystemMessage className="editor-summary" role="status">
+          {firstChange.label} <Facts items={growthFacts(firstChange,{original,c,before,sheet})}/>
+        </SystemMessage>}
+        {blocked && <Button variant="secondary" onClick={() => jump("abilities")}>
           {pointBuyInvalid ? "Проверьте покупку характеристик" : "Введите значения от 1 до 30"}
-        </button>}
-        {stale && <div className="warn-box" role="alert">Пока вы редактировали героя, лист изменился. Закройте редактор и откройте его на обновлённых данных.</div>}
-        {(removed.summary || lost.length > 0) && <div className="warn-box editor-loss" role="status">
+        </Button>}
+        {stale && <SystemMessage className="warn-box" role="alert">Пока вы редактировали героя, лист изменился. Закройте редактор и откройте его на обновлённых данных.</SystemMessage>}
+        {(removed.summary || lost.length > 0) && <SystemMessage className="warn-box editor-loss" role="status">
           {removed.summary && <div>При сохранении будут убраны выборы · {removed.summary}.</div>}
-          {lost.length > 0 && <details><summary>Умения, которые станут недоступны · {lost.length}</summary>
+          {lost.length > 0 && <Disclosure><DisclosureSummary>Умения, которые станут недоступны · {lost.length}</DisclosureSummary>
             {lost.map(({ feature }) => <div key={feature.id}>{feature.name}</div>)}
-          </details>}
+          </Disclosure>}
           <div>«Отмена» вернёт исходный лист.</div>
-          <button className="small" onClick={() => jump("classes")}>Проверить классы</button>
-          <button className="small" onClick={() => jump("race")}>Проверить расу</button>
-        </div>}
+          <Button className="small" onClick={() => jump("classes")}>Проверить классы</Button>
+          <Button className="small" onClick={() => jump("race")}>Проверить расу</Button>
+        </SystemMessage>}
         <div className="card" id="edit-identity" tabIndex={-1}>
           <label>Имя персонажа</label>
-          <input aria-label="Имя персонажа" value={c.name} onChange={(e) => upd((x) => (x.name = e.target.value))} />
+          <TextField aria-label="Имя персонажа" value={c.name} onChange={(e) => upd((x) => (x.name = e.target.value))} />
           <div className="grid2" style={{ marginTop: 8 }}>
             <div>
               <label>Игрок</label>
-              <input aria-label="Игрок" value={c.player} onChange={(e) => upd((x) => (x.player = e.target.value))} />
+              <TextField aria-label="Игрок" value={c.player} onChange={(e) => upd((x) => (x.player = e.target.value))} />
             </div>
             <div>
               <label>Мировоззрение</label>
-              <select aria-label="Мировоззрение" value={c.alignment ?? ""} onChange={(e) => upd((x) => (x.alignment = e.target.value || null))}>
+              <SelectField aria-label="Мировоззрение" value={c.alignment ?? ""} onChange={(e) => upd((x) => (x.alignment = e.target.value || null))}>
                 <option value="">—</option>
                 {catalog.ref.alignments.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
-              </select>
+              </SelectField>
             </div>
           </div>
         </div>
@@ -183,7 +185,7 @@ export function Editor({ c: source, fresh = false, onDone }: { c: Character; fre
           </div>
           {comparison(raceLabel(original), raceLabel(c))}
           <div className={race?.subraces.length ? "grid2" : undefined}>
-            <select aria-label="Раса"
+            <SelectField aria-label="Раса"
               value={c.raceId}
               onChange={(e) => upd((x) => {
                 x.raceId = e.target.value;
@@ -195,14 +197,14 @@ export function Editor({ c: source, fresh = false, onDone }: { c: Character; fre
               {[...catalog.raceList].sort((a, b) => a.name.localeCompare(b.name, "ru")).map((r) => (
                 <option key={r.id} value={r.id}>{r.name}{r.source && r.source !== "srd" ? ` (${bookLabel(r.source)})` : ""}</option>
               ))}
-            </select>
+            </SelectField>
             {race?.subraces.length ? (
-              <select aria-label="Разновидность" value={c.subraceId ?? ""} onChange={(e) => upd((x) => { x.subraceId = e.target.value || null; })}>
+              <SelectField aria-label="Разновидность" value={c.subraceId ?? ""} onChange={(e) => upd((x) => { x.subraceId = e.target.value || null; })}>
                 {!race.subraces.some((s) => catalog.subraces[s]?.source === "srd") && <option value="">Обычный</option>}
                 {race.subraces.map((s) => (
                   <option key={s} value={s}>{catalog.subraces[s]?.name}{catalog.subraces[s]?.source !== "srd" ? ` (${bookLabel(catalog.subraces[s]?.source)})` : ""}</option>
                 ))}
-              </select>
+              </SelectField>
             ) : null}
           </div>
           <div className="faint" style={{ marginTop: 6 }}>
@@ -217,25 +219,25 @@ export function Editor({ c: source, fresh = false, onDone }: { c: Character; fre
               <label>Ещё +{race.bonusChoice.bonus} к {race.bonusChoice.n} характеристикам на выбор</label>
               <div className="chips">
                 {race.bonusChoice.from.map((a) => (
-                  <button key={a} aria-pressed={c.raceBonusChoice.includes(a)} className={`chip${c.raceBonusChoice.includes(a) ? " on" : ""}`} onClick={() => upd((x) => {
+                  <Button key={a} pressed={c.raceBonusChoice.includes(a)} className={`chip${c.raceBonusChoice.includes(a) ? " on" : ""}`} onClick={() => upd((x) => {
                     x.raceBonusChoice = x.raceBonusChoice.includes(a) ? x.raceBonusChoice.filter((y) => y !== a) : [...x.raceBonusChoice, a].slice(-race.bonusChoice!.n);
-                  })}>{SHORT[a]}</button>
+                  })}>{SHORT[a]}</Button>
                 ))}
               </div>
             </div>
           )}
-          <details style={{ marginTop: 8 }}>
-            <summary className="faint">О расе</summary>
+          <Disclosure style={{ marginTop: 8 }}>
+            <DisclosureSummary className="faint">О расе</DisclosureSummary>
             <RulesText paras={[...(race?.desc ?? []), race?.age, race?.alignment, race?.sizeDesc, race?.languageDesc].filter(Boolean) as string[]} />
-          </details>
+          </Disclosure>
         </div>
 
         <div className="card" id="edit-classes" tabIndex={-1}>
           <div className="head"><h2>Классы</h2><span className="faint">Уровень {before.level === level ? level : before.level + " → " + level}</span></div>
-          <div className="editor-summary" role="status">
+          <SystemMessage className="editor-summary" role="status">
             Хиты {before.hpMax.value}{before.hpMax.value !== sheet.hpMax.value && " → " + sheet.hpMax.value}
             {" · "}КД {before.ac.value}{before.ac.value !== sheet.ac.value && " → " + sheet.ac.value}
-          </div>
+          </SystemMessage>
           {c.classes.map((e, i) => {
             const cls = catalog.classes[e.classId];
             const subLv = subclassLevel(e.classId);
@@ -244,22 +246,22 @@ export function Editor({ c: source, fresh = false, onDone }: { c: Character; fre
                 <MechanicRow kind="class" title={cls.name+" · "+e.level} art={"badge:"+(e.subclassId || e.classId)} size={38}
                   detail={i ? "Спасброски даёт первый класс" : "Первый класс · спасброски " + cls.saves.map(s => SHORT[s]).join(", ")}
                   price={{kind:"die",die:cls.hitDie,text:"Кость Хитов к"+cls.hitDie}}/>
-                <select aria-label={"Класс " + (i + 1)} className="editor-career" value={e.classId} onChange={(ev) => upd((x) => { x.classes[i] = { classId: ev.target.value, subclassId: null, level: x.classes[i].level, hpRolls: [] }; })}>
+                <SelectField aria-label={"Класс " + (i + 1)} className="editor-career" value={e.classId} onChange={(ev) => upd((x) => { x.classes[i] = { classId: ev.target.value, subclassId: null, level: x.classes[i].level, hpRolls: [] }; })}>
                   {catalog.classList.map((k) => <option key={k.id} value={k.id} disabled={k.id !== e.classId && c.classes.some((y) => y.classId === k.id)}>{k.name}</option>)}
-                </select>
-                <Counter value={e.level} min={1} max={20 - (level - e.level)} onChange={(v) => upd((x) => {
+                </SelectField>
+                <Counter label={"Уровень · " + cls.name} value={e.level} min={1} max={20 - (level - e.level)} onChange={(v) => upd((x) => {
                   x.classes[i].level = v;
                   if (v < subLv) x.classes[i].subclassId = null;
                 })} />
-                {i > 0 && <ApplyButton intent="danger" className="small" aria-label={"Убрать класс " + cls.name} onClick={() => upd((x) => x.classes.splice(i, 1))}>✕</ApplyButton>}
+                {i > 0 && <ApplyButton intent="danger" className="small" aria-label={"Убрать класс " + cls.name} onClick={() => upd((x) => x.classes.splice(i, 1))}><SystemSymbol id="system:close"/></ApplyButton>}
                 {e.level >= subLv && accessTo.approval(cls.subclasses, e.subclassId)}
                 {e.level >= subLv ? (
-                  <select aria-label={"Подкласс · " + cls.name} value={e.subclassId ?? ""} onChange={(ev) => upd((x) => (x.classes[i].subclassId = ev.target.value || null))}>
+                  <SelectField aria-label={"Подкласс · " + cls.name} value={e.subclassId ?? ""} onChange={(ev) => upd((x) => (x.classes[i].subclassId = ev.target.value || null))}>
                     <option value="">— подкласс не выбран —</option>
                     {accessTo.visible(cls.subclasses, e.subclassId).map((s) => (
                       <option key={s} value={s}>{catalog.subclasses[s]?.name} ({bookLabel(catalog.subclasses[s]?.source)})</option>
                     ))}
-                  </select>
+                  </SelectField>
                 ) : (
                   <span className="faint">Подкласс выбирается на {subLv} уровне.</span>
                 )}
@@ -267,8 +269,8 @@ export function Editor({ c: source, fresh = false, onDone }: { c: Character; fre
             );
           })}
           {level < 20 && (
-            <details style={{ marginTop: 8 }}>
-              <summary className="faint">+ Мультикласс</summary>
+            <Disclosure style={{ marginTop: 8 }}>
+              <DisclosureSummary className="faint">{symbolText("system:increase")} Мультикласс</DisclosureSummary>
               <div className="faint" style={{ margin: "6px 0" }}>Нужно значение 13 в основных характеристиках и старого, и нового класса (Книга игрока, «Мультиклассирование»).</div>
               <div className="game-group">
                 {catalog.classList.filter((k) => !c.classes.some((e) => e.classId === k.id)).map((k) => {
@@ -280,7 +282,7 @@ export function Editor({ c: source, fresh = false, onDone }: { c: Character; fre
                   );
                 })}
               </div>
-            </details>
+            </Disclosure>
           )}
           <div className="faint" style={{ marginTop: 6 }}>В скобках — книга: SRD, КИ (Книга игрока), Занатар, Таша и другие.</div>
         </div>
@@ -288,17 +290,15 @@ export function Editor({ c: source, fresh = false, onDone }: { c: Character; fre
         <div className="card" id="edit-abilities" tabIndex={-1}>
           <div className="head"><h2>Характеристики</h2></div>
           {scoreSummary && <div className="editor-summary">{scoreSummary}</div>}
-          <div className="ability-methods" aria-label="Способ определения характеристик">
-            {(["standard", "pointbuy", "roll", "manual"] as Method[]).map((m) => (
-              <button key={m} className={method === m ? "on" : ""} aria-pressed={method === m} onClick={() => setMethod(m)}>
-                {{ standard: "Стандарт", pointbuy: "Покупка", roll: "Бросок", manual: "Вручную" }[m]}
-              </button>
-            ))}
-          </div>
+          <Segmented label="Способ определения характеристик" className="ability-methods" layout="separate"
+            value={method} onChange={setMethod} options={[
+              { value:"standard", label:"Стандарт" }, { value:"pointbuy", label:"Покупка" },
+              { value:"roll", label:"Бросок" }, { value:"manual", label:"Вручную" },
+            ]}/>
           {method === "standard" && (
             <div className={stdOk ? "faint" : "info-box"} style={{ marginBottom: 6 }}>
-              Распределите 15, 14, 13, 12, 10, 8. Если значение уже занято (⇄), характеристики поменяются местами.
-              {!stdOk && <button className="small" style={{ marginLeft: 8 }} onClick={() => upd((x) => ABILITIES.forEach((b, i) => (x.base[b] = STANDARD_ARRAY[i])))}>Заполнить по порядку</button>}
+              Распределите 15, 14, 13, 12, 10, 8. Если значение уже занято ({symbolText("system:swap")}), характеристики поменяются местами.
+              {!stdOk && <Button className="small" style={{ marginLeft: 8 }} onClick={() => upd((x) => ABILITIES.forEach((b, i) => (x.base[b] = STANDARD_ARRAY[i])))}>Заполнить по порядку</Button>}
             </div>
           )}
           {method === "pointbuy" && <PointBuy c={c} upd={upd} sheet={sheet} />}
@@ -322,7 +322,7 @@ export function Editor({ c: source, fresh = false, onDone }: { c: Character; fre
               )}
             </div>
           )}
-          {manualInvalid && <p role="alert" className="warn-box">Введите целое число от 1 до 30 в выделенных полях.</p>}
+          {manualInvalid && <SystemMessage as="p" role="alert" className="warn-box">Введите целое число от 1 до 30 в выделенных полях.</SystemMessage>}
           {method !== "pointbuy" && <div className="list">
             {ABILITIES.map((a) => {
               const final = sheet.scores[a].value;
@@ -330,7 +330,7 @@ export function Editor({ c: source, fresh = false, onDone }: { c: Character; fre
                 <div className="li editor-score" key={a}>
                   <span className="editor-score-name">{FULL[a]}</span>
                   {method === "standard" ? (
-                    <select
+                    <SelectField
                       value={c.base[a]}
                       aria-label={FULL[a]}
                       onChange={(e) => upd((x) => {
@@ -343,20 +343,20 @@ export function Editor({ c: source, fresh = false, onDone }: { c: Character; fre
                       style={{ width: 80 }}
                     >
                       {[...new Set([c.base[a], ...STANDARD_ARRAY])].map((v) => (
-                        <option key={v} value={v}>{v}{usedStd(a).includes(v) && v !== c.base[a] ? " ⇄" : ""}</option>
+                        <option key={v} value={v}>{v}{usedStd(a).includes(v) && v !== c.base[a] ? ` ${symbolText("system:swap")}` : ""}</option>
                       ))}
-                    </select>
+                    </SelectField>
                   ) : method === "roll" && rolled ? (
-                    <select aria-label={"Бросок · " + FULL[a]} value={assigned[a] ?? ""} onChange={(e) => {
+                    <SelectField aria-label={"Бросок · " + FULL[a]} value={assigned[a] ?? ""} onChange={(e) => {
                       const next = assignGroup(assigned, a, Number(e.target.value));
                       setAssigned(next);
                       upd(x => { for (const b of ABILITIES) if (next[b] != null) x.base[b] = rolled[next[b]].value; });
                     }} style={{ maxWidth: "8rem" }}>
                       <option value="" disabled>Выбрать</option>
                       {rolled.map(({ value }, i) => <option key={i} value={i}>{value} · №{i + 1}</option>)}
-                    </select>
+                    </SelectField>
                   ) : method === "manual" ? (
-                    <input className="editor-number" inputMode="numeric" aria-label={"База · " + FULL[a]}
+                    <NumericField className="editor-number" inputMode="numeric" aria-label={"База · " + FULL[a]}
                       aria-invalid={!validScore(manual[a] ?? String(c.base[a]))} value={manual[a] ?? c.base[a]}
                       onChange={e => {
                         const value = e.target.value;
@@ -364,7 +364,7 @@ export function Editor({ c: source, fresh = false, onDone }: { c: Character; fre
                         if (validScore(value)) upd(x => { x.base[a] = Number(value); });
                       }} />
                   ) : (
-                    <Counter value={c.base[a]} min={1} max={30} onChange={(v) => upd((x) => (x.base[a] = v))} />
+                    <Counter label={FULL[a]} value={c.base[a]} min={1} max={30} onChange={(v) => upd((x) => (x.base[a] = v))} />
                   )}
                   <div className="editor-score-result">
                     <StatScore label="Итог" value={sheet.mods[a]} signed base={final}
@@ -389,12 +389,12 @@ export function Editor({ c: source, fresh = false, onDone }: { c: Character; fre
         <div className="card" id="edit-background" tabIndex={-1}>
           <div className="head"><h2>Предыстория</h2>{c.backgroundId && <Art art={"background:" + c.backgroundId} size={36} />}</div>
           {comparison(backgroundOf(original)?.name ?? "Без предыстории", bg?.name ?? "Без предыстории")}
-          <select aria-label="Предыстория" value={c.backgroundId ?? ""} onChange={(e) => upd((x) => (x.backgroundId = e.target.value || null))}>
+          <SelectField aria-label="Предыстория" value={c.backgroundId ?? ""} onChange={(e) => upd((x) => (x.backgroundId = e.target.value || null))}>
             {Object.values(catalog.backgrounds).sort((a, b) => a.name.localeCompare(b.name, "ru")).map((b) => (
               <option key={b.id} value={b.id}>{b.name} ({bookLabel(b.source)})</option>
             ))}
             <option value="">{c.customBackground?.name ?? "Своя предыстория"}</option>
-          </select>
+          </SelectField>
           <BackgroundActions c={c} upd={upd} />
           {!customOf(c) && <div className="faint" style={{ marginTop: 6 }}>
             {bg
@@ -421,13 +421,13 @@ export function Editor({ c: source, fresh = false, onDone }: { c: Character; fre
               const on = fixed || c.skills.includes(s.id);
               const fromClass = first?.skillChoice?.from.includes(s.id);
               return (
-                <button aria-pressed={on} disabled={fixed} key={s.id} className={`chip${on ? " on" : ""}`} style={{ opacity: fixed ? 0.7 : 1, fontWeight: fromClass ? 600 : 400 }} onClick={() => !fixed && toggleSkill(s.id)}>
-                  <ProficiencyMark prof={sheet.skills[s.id].prof}/> {s.name}{fixed ? " ✓" : ""}
-                </button>
+                <Button pressed={on} disabled={fixed} key={s.id} className={`chip${on ? " on" : ""}`} style={{ opacity: fixed ? 0.7 : 1, fontWeight: fromClass ? 600 : 400 }} onClick={() => !fixed && toggleSkill(s.id)}>
+                  <ProficiencyMark prof={sheet.skills[s.id].prof}/> {s.name}{fixed ? ` ${symbolText("system:fixed")}` : ""}
+                </Button>
               );
             })}
           </div>
-          <div className="faint" style={{ marginTop: 6 }}>✓ — от расы или предыстории. Жирным — навыки из списка класса.</div>
+          <div className="faint" style={{ marginTop: 6 }}>{symbolText("system:fixed")} — от расы или предыстории. Жирным — навыки из списка класса.</div>
         </div>
 
         <div className="card" id="edit-languages" tabIndex={-1}>
@@ -438,9 +438,9 @@ export function Editor({ c: source, fresh = false, onDone }: { c: Character; fre
               const fixed = raceLangs.has(l.id);
               const on = fixed || c.languages.includes(l.id);
               return (
-                <button aria-pressed={on} disabled={fixed} key={l.id} className={`chip${on ? " on" : ""}`} style={{ opacity: fixed ? 0.7 : 1 }} onClick={() => !fixed && upd((x) => (x.languages = x.languages.includes(l.id) ? x.languages.filter((y) => y !== l.id) : [...x.languages, l.id]))}>
-                  {l.name}{fixed ? " ✓" : ""}
-                </button>
+                <Button pressed={on} disabled={fixed} key={l.id} className={`chip${on ? " on" : ""}`} style={{ opacity: fixed ? 0.7 : 1 }} onClick={() => !fixed && upd((x) => (x.languages = x.languages.includes(l.id) ? x.languages.filter((y) => y !== l.id) : [...x.languages, l.id]))}>
+                  {l.name}{fixed ? ` ${symbolText("system:fixed")}` : ""}
+                </Button>
               );
             })}
           </div>
@@ -449,10 +449,9 @@ export function Editor({ c: source, fresh = false, onDone }: { c: Character; fre
         <div className="card" id="edit-hp" tabIndex={-1}>
           <h2>Хиты</h2>
           {comparison(before.hpMax.value, sheet.hpMax.value)}
-          <div className="seg" style={{ marginBottom: 8 }}>
-            <button className={c.hpMethod === "average" ? "on" : ""} onClick={() => upd((x) => (x.hpMethod = "average"))}>Среднее</button>
-            <button className={c.hpMethod === "rolled" ? "on" : ""} onClick={() => upd((x) => (x.hpMethod = "rolled"))}>Бросок</button>
-          </div>
+          <Segmented label="Расчёт хитов" style={{ marginBottom: 8 }} value={c.hpMethod}
+            options={[{value:"average", label:"Среднее"}, {value:"rolled", label:"Бросок"}]}
+            onChange={hpMethod => upd(x => { x.hpMethod = hpMethod; })}/>
           <div className="faint">1 уровень — максимум Кости Хитов. Дальше {c.hpMethod === "average" ? "среднее значение (половина кости + 1)" : "результат броска за каждый уровень"} + модификатор ТЕЛ.</div>
           {c.hpMethod === "rolled" && c.classes.map((e, ci) => {
             const d = catalog.classes[e.classId].hitDie;
@@ -466,7 +465,7 @@ export function Editor({ c: source, fresh = false, onDone }: { c: Character; fre
                   {levels.map((lvl) => (
                     <div key={lvl} style={{ width: 64 }}>
                       <label>ур. {lvl}</label>
-                      <input
+                      <NumericField aria-label={catalog.classes[e.classId].name+" · хиты за уровень "+lvl}
                         inputMode="numeric"
                         value={e.hpRolls[lvl - 1] ?? ""}
                         placeholder={String(d / 2 + 1)}
@@ -484,10 +483,10 @@ export function Editor({ c: source, fresh = false, onDone }: { c: Character; fre
           })}
           <div style={{ marginTop: 8 }}>Максимум хитов: <b>{sheet.hpMax.value}</b></div>
           <label style={{ marginTop: 8 }}>
-            <input type="checkbox" checked={c.hp.maxOverride != null} onChange={(e) => upd((x) => (x.hp.maxOverride = e.target.checked ? sheet.hpMax.value : null))} /> Задать максимум вручную
+            <CheckboxField checked={c.hp.maxOverride != null} onChange={(e) => upd((x) => (x.hp.maxOverride = e.target.checked ? sheet.hpMax.value : null))} /> Задать максимум вручную
           </label>
           {c.hp.maxOverride != null && (
-            <input inputMode="numeric" value={c.hp.maxOverride} onChange={(e) => upd((x) => (x.hp.maxOverride = Math.max(1, Number(e.target.value.replace(/\D/g, "")) || 1)))} />
+            <NumericField aria-label="Максимум хитов" inputMode="numeric" value={c.hp.maxOverride} onChange={(e) => upd((x) => (x.hp.maxOverride = Math.max(1, Number(e.target.value.replace(/\D/g, "")) || 1)))} />
           )}
         </div>
 
@@ -506,15 +505,15 @@ export function AsiEditor({ label, value, scores, onChange }: { label: string; v
   return (
     <div className="li" style={{ flexWrap: "wrap" }}>
       <b className="grow" style={{ flexBasis: 116 }}>{label}</b>
-      <div className="seg">
-        <button className={kind === "asi" ? "on" : ""} onClick={() => onChange({ kind: "asi", abilities: {} })}>Характеристики</button>
-        <button className={kind === "feat" ? "on" : ""} onClick={() => onChange({ kind: "feat", featId: value?.kind === "feat" ? value.featId : "" })}>Черта</button>
-      </div>
+      <Segmented label={label} value={kind}
+        options={[{value:"asi", label:"Характеристики"}, {value:"feat", label:"Черта"}]}
+        onChange={next => onChange(next === "asi" ? {kind:"asi", abilities:{}}
+          : {kind:"feat", featId:value?.kind === "feat" ? value.featId : ""})}/>
       <div style={{ flexBasis: "100%" }} />
       {kind === "asi" ? (
         <div className="chips">
           {ABILITIES.map((a) => (
-            <button key={a} aria-pressed={!!abilities[a]} className={`chip${abilities[a] ? " on" : ""}`} disabled={!abilities[a] && (spent >= 2 || scores[a].value >= 20)} onClick={() => {
+            <Button key={a} pressed={!!abilities[a]} className={`chip${abilities[a] ? " on" : ""}`} disabled={!abilities[a] && (spent >= 2 || scores[a].value >= 20)} onClick={() => {
               const cur = abilities[a] ?? 0;
               const next = { ...abilities };
               if (cur && (cur === 2 || spent >= 2 || scores[a].value >= 20)) delete next[a];
@@ -522,7 +521,7 @@ export function AsiEditor({ label, value, scores, onChange }: { label: string; v
               onChange({ kind: "asi", abilities: next });
             }}>
               {SHORT[a]}{abilities[a] ? ` +${abilities[a]}` : ""}
-            </button>
+            </Button>
           ))}
           <Facts items={[{kind:"uses",text:"Распределено "+spent+" из 2"},
             spent===2 && {kind:"reason",text:"Чтобы изменить выбор, снимите одно из улучшений."},
@@ -530,7 +529,7 @@ export function AsiEditor({ label, value, scores, onChange }: { label: string; v
         </div>
       ) : (
         <>
-          <select aria-label="Выберите черту" value={value?.kind === "feat" ? value.featId : ""} onChange={(e) => onChange({ kind: "feat", featId: e.target.value })}>
+          <SelectField aria-label="Выберите черту" value={value?.kind === "feat" ? value.featId : ""} onChange={(e) => onChange({ kind: "feat", featId: e.target.value })}>
             <option disabled value="">Выберите черту</option>
             {Object.values(catalog.feats).sort((a, b) => a.name.localeCompare(b.name, "ru")).map((f) => {
               const unmet = f.prereq.some((p) => scores[p.ability].value < p.min);
@@ -540,7 +539,7 @@ export function AsiEditor({ label, value, scores, onChange }: { label: string; v
                 </option>
               );
             })}
-          </select>
+          </SelectField>
           {value?.kind === "feat" && catalog.feats[value.featId] && <div className="feat-description"><MechanicRow kind="feature" title={catalog.feats[value.featId].name} art={"feature:feat:" + value.featId} price={{kind:"selected"}}/><RulesText paras={catalog.feats[value.featId].desc} /></div>}
           {value?.kind === "feat" && catalog.feats[value.featId]?.prereqText && <div className="faint">Требование: {catalog.feats[value.featId].prereqText}</div>}
         </>

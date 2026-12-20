@@ -1,3 +1,5 @@
+import { NumericField } from "../ui/library/Fields";
+import { Button } from "../ui/library/Button";
 import { useState } from "react";
 import { ApplyButton, MechanicCard, MechanicRow, type MechanicCardProps } from "../ui/library/Mechanics";
 import { RollHistoryEntry, RollOutcome } from "../ui/library/Outcomes";
@@ -24,7 +26,7 @@ export const flurry:Reading={kind:"ability",title:"Шквал ударов",art:
 export function ReadingCard({info,close}:{info?:Reading;close:()=>void}) {
   if(!info) return null;
   return <MechanicCard {...info} open mode={info.reason?"blocked":"read"} onClose={close}
-    footer={<button className="secondary" onClick={close}>Вернуться</button>}/>;
+    footer={<Button variant="secondary" onClick={close}>Вернуться</Button>}/>;
 }
 
 export function OutcomeExample({id,close,read,whenHit}:{
@@ -42,7 +44,7 @@ export function OutcomeExample({id,close,read,whenHit}:{
       {!r.fumble && <ApplyButton onClick={()=>{whenHit?.(selected);set(r.crit?"doubled":"mixed");}}>
         {r.crit?"Крит":"Попал"} → Урон
       </ApplyButton>}
-    </>:<button className="secondary" onClick={close}>Готово</button>}>
+    </>:<Button variant="secondary" onClick={close}>Готово</Button>}>
     <RollOutcome roll={r} animate={false} landed land={()=>{}}/>
     {attack && !r.fumble && <div className="riders"><MechanicRow kind="ability" art="feature:stunning-strike"
       title="Ошеломляющий удар" selected={selected} onTap={()=>pick(!selected)} onInfo={()=>read(stun)} price={point}/></div>}
@@ -112,10 +114,10 @@ export function CardExample({id,read,outcome,onUse}:{id:string;read:Inspect;outc
         id==="apply" ? <><SlotPrice slot={{level:3,source:"spell",left:1,max:2}} mode="stock"/><RollHistoryEntry roll={rolls.area}/></> :
         select ? <><SlotPrice slot={{level:tier,source:"spell"}} mode="cost"/> · {tier+2} стрелы</> :
         <><b>Два удара</b><Balance left={3} max={5} id="ki" delta={-1}/></>}
-    </div> : <button type="button" className="secondary" data-open-card onClick={()=>show(true)}>Открыть карточку</button>}
+    </div> : <Button type="button" variant="secondary" data-open-card onClick={()=>show(true)}>Открыть карточку</Button>}
     <MechanicCard {...data} open={open} onClose={close} mode={mode}
-      footer={canRead || blocked ? <button type="button" className="secondary" onClick={close}>Вернуться</button> :
-        <><button type="button" className="secondary" onClick={close}>Отмена</button>
+      footer={canRead || blocked ? <Button type="button" variant="secondary" onClick={close}>Вернуться</Button> :
+        <><Button type="button" variant="secondary" onClick={close}>Отмена</Button>
         <ApplyButton disabled={stale||paid} onClick={submit}>
           {physical ? "Подтвердить" : select ? "Наложить и бросить 1к4" : id==="confirm" ? "Начать Шквал" : "Наложить и бросить 8к6"}
         </ApplyButton></>}>
@@ -125,7 +127,7 @@ export function CardExample({id,read,outcome,onUse}:{id:string;read:Inspect;outc
           slot={{source:"spell",level,left:level===1?3:2,max:level===1?4:3}}/>)}</div>}
       {stale && <div role="alert" className="bad-box">Выбранная ячейка III уже занята. Закройте карточку и проверьте запас.</div>}
       {physical && <label>Итог с модификаторами · 7–27
-        <input type="text" value={value} inputMode="numeric" aria-invalid={invalid}
+        <NumericField type="text" value={value} inputMode="numeric" aria-invalid={invalid}
           onChange={e=>{enter(e.target.value);error(false);}}/>
         {invalid && <span role="alert" className="bad-box">Введите целое число от 7 до 27.</span>}
       </label>}

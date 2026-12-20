@@ -1,6 +1,8 @@
 // Static contact sheets for human review. These do not replace check-app-art.mjs.
+import { phone } from "./viewports.mjs";
 import { chromium } from "@playwright/test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { join, resolve } from "node:path";
@@ -8,16 +10,23 @@ import { assertBG3 } from "../../docs/mobile/reference/assert-bg3.mjs";
 import { packedName } from "../../src/data/art-url.ts";
 import { assetName, assetRoot, fetchSet, prepareImage } from "./art-source.mjs";
 import { catalogArt } from "./catalog-art.mjs";
-import { failedMatches } from "./featureart-review.mjs";
+import { failedMatches, historicalMatches, verifyDuplicates, verifyFills } from "./featureart-review.mjs";
 
 const root = resolve(import.meta.dirname, "../..");
 const output = join(root, "test-results/mobile/featureart");
-mkdirSync(output, { recursive: true });
+mkdirSync(join(output, "history"), { recursive: true });
 const json = path => JSON.parse(readFileSync(join(root, path), "utf8"));
 const save = (name, data) => writeFileSync(join(output, name), JSON.stringify(data, null, 2) + "\n");
-const { files, bindings } = catalogArt();
+const catalog = catalogArt();
+const { files, bindings } = catalog;
 const lock = json("src/data/bg3-lock.json");
-// Evidence only. These files failed human review. Keep them out of the shipped set.
+const fills = verifyFills(catalog, json("src/data/mobile-art.json"), lock);
+const sha = data => createHash("sha256").update(data).digest("hex");
+const history = { version: "fa3a303405dff2d805c2973be76b4bf74fff1ddd", matches: historicalMatches(), views: {} };
+const oldFiles = [...new Set(Object.values(history.matches).map(r => r.file))].sort();
+assert.equal(sha(JSON.stringify(history.matches)), "aa46780ecc6e4cefb1f4e4086f1bbdbaa00629fc2cb16800b8bb0468c26cb5d7");
+// Additional files required by the historical negative controls only.
+// A file used elsewhere or reconsidered must independently occur in the lock.
 const rejected = {
   "Bound_Condition_Icon.webp": "27bc9943f6ca30a0202828080159001c0a3498ab266993035beb6ef881cd863a",
   "Find_Familiar_Crab_Icon.webp": "4749d13f3424ce19ce5554634f60c1ce8476af866ed982aa97d715593bffb9d2",
@@ -38,21 +47,39 @@ const rejected = {
   "Wild_Shape_Dilophosaurus_Icon.webp": "0f82e704788e4a5ff9cece8d8d75268866532e24ed1de14b00c76ca9f447ea67",
 };
 assert.deepEqual(files, Object.keys(lock).sort());
-const inputs = { ...lock, ...rejected };
+const inputs = { ...rejected, ...lock };
+for (const name of Object.keys(rejected)) assert.equal(inputs[name], rejected[name], name);
+assert.equal(sha(JSON.stringify(oldFiles.map(f => [f, inputs[f]]))),
+  "de9b62a79d2f3ae7180d52a8fa7955058de8fe665eed40eaebde5c4d9932da85");
+const localFiles = new Set(Object.values(fills)
+  .filter(b => ["generated", "external"].includes(b.status)).map(b => b.file));
+const localRoot = join(root, "src/assets/mobile-art");
+const deployed = {};
 const samples = json("docs/mobile/reference/icons.json");
 const assets = new Map();
 const originalFiles = [];
 const byHash = {};
 for (const [file, hash] of Object.entries(lock)) (byHash[hash] ??= []).push(file);
 await fetchSet(Object.entries(inputs), async entry => {
+  const { file, hash, path } = entry;
+  const source = localFiles.has(file) ? join(localRoot, file) : join(assetRoot, assetName(file, hash));
+  assert.equal(path, source, file);
+  const original = readFileSync(path);
+  assert.equal(sha(original), inputs[file], file);
   const data = await prepareImage(entry);
-  if (data.equals(readFileSync(entry.path))) originalFiles.push(entry.file);
-  assets.set("/" + packedName(entry.file, entry.hash), data);
+  if (data.equals(original)) originalFiles.push(file);
+  const packed = packedName(file, hash);
+  const url = "/" + packed;
+  if (assets.has(url)) assert(data.equals(assets.get(url)), "Packed name collision " + url);
+  assets.set(url, data);
+  if (lock[file]) deployed[file] = { path: "assets/" + packed, hash, sha256: sha(data), bytes: data.length };
 });
 // A case-insensitive filesystem can resolve an incorrectly cased path. Compare
 // the actual directory entries, including extensions, before browser testing.
 const names = new Set(readdirSync(assetRoot));
+assert.deepEqual(readdirSync(localRoot).filter(name => /\.(?:png|webp)$/i.test(name)).sort(), [...localFiles].sort());
 for (const file of files) {
+  if (localFiles.has(file)) continue;
   const name = assetName(file, lock[file]);
   assert.equal(name, name.toLowerCase());
   assert(names.has(name), name);
@@ -70,12 +97,15 @@ const server = createServer(({ url }, res) => {
     res.writeHead(404).end();
   }
 });
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
-const checks = { references: [], rejected: [], views: {}, duplicates: Object.values(byHash).filter(f => f.length > 1) };
+const checks = { batch: process.env.MOBILE_BATCH, references: [], rejected: [], views: {}, duplicates: Object.values(byHash).filter(f => f.length > 1) };
+verifyDuplicates(checks.duplicates);
+checks.history = "history/matches.json";
 const pathFor = file => file ? "/" + packedName(file, inputs[file]) : null;
 const uniquePaths = [...new Set(files.map(pathFor))];
 if (process.env.MOBILE_BUILD) {
   const build = resolve(process.env.MOBILE_BUILD);
+  const names = readdirSync(join(build, "assets")).filter(name => name.startsWith("bg3-p"));
+  assert.deepEqual(names.sort(), uniquePaths.map(path => path.slice(1)).sort(), "Delivery set or filename case");
   for (const path of uniquePaths) {
     assert(assets.get(path).equals(readFileSync(join(build, "assets", path.slice(1)))), path);
   }
@@ -85,6 +115,11 @@ if (process.env.MOBILE_BUILD) {
 checks.delivery = {
   sources: files.length,
   verifiedCachePaths: uniquePaths.length,
+  localSources: localFiles.size,
+  bg3Sources: files.length - localFiles.size,
+  filled: Object.keys(fills).length,
+  kinds: Object.fromEntries(Object.entries(Object.groupBy(Object.values(fills), b => b.status))
+    .map(([kind, rows]) => [kind, rows.length])),
   originals: files.filter(file => originalFiles.includes(file)).length,
   png: uniquePaths.filter(path => path.endsWith(".png")).length,
   webp: uniquePaths.filter(path => path.endsWith(".webp")).length,
@@ -109,7 +144,11 @@ function cards(owner) {
     label[k] = v.name;
     keys.push(k);
   }
-  for (const context of Object.keys(owner.contexts ?? {})) keys.push(key + "/" + context);
+  for (const context of Object.keys(owner.contexts ?? {})) {
+    const id = key + "/" + context;
+    if (context === "unicorn") label[id] = "Дух единорога";
+    keys.push(id);
+  }
   return keys;
 }
 const all = Object.keys(bindings);
@@ -117,6 +156,10 @@ const gear = json("docs/mobile/registry/gear.json");
 const feats = json("docs/mobile/registry/features.json");
 const actions = json("docs/mobile/registry/other-actions.json");
 for (const item of gear) label["item:" + item.id] = item.name;
+for (const beast of json("src/data/beasts.json")) {
+  label["beast:" + beast.id] = beast.name;
+  for (const attack of beast.attacks) label["beastact:" + attack.id] = attack.name;
+}
 for (const group of ["races", "subraces", "backgrounds"]) {
   for (const row of json("src/data/gen/" + group + ".json")) {
     label[(group === "backgrounds" ? "background:" : "race:") + row.id] = row.name;
@@ -126,25 +169,20 @@ for (const s of json("src/data/gen/spells.json")) label["spell:" + s.id] = s.nam
 for (const prefix of ["classes", "subclasses"]) {
   for (const entry of json("src/data/gen/" + prefix + ".json")) label["badge:" + entry.id] = entry.name;
 }
-group("motif", "Предметы · Исходные образы до проверки", gear.filter(t => t.kind === "motif").map(t => {
-  const key = "item:" + t.id;
-  return bindings[key].previous ? "review:" + key : key;
-}));
-group("pending", "Предметы · Нет файла", all.filter(k => k.startsWith("item:") && bindings[k].status === "pending"));
-group("rejected", "Предметы · Отклонённые кандидаты", all.filter(k => bindings[k].status === "rejected"));
-const failed = failedMatches(bindings, gear);
+group("motif", "Предметы · Проверенные образы", gear.filter(t => t.kind === "motif").map(t => "item:" + t.id));
+const failed = failedMatches(bindings);
 const gaps = all.filter(key => key.startsWith("beast:") && !bindings[key].file);
 for (const item of gear) {
   const key = "item:" + item.id;
-  if (!item.groupOnly && ["pending", "rejected"].includes(bindings[key].status)) gaps.push(key);
+  if (!item.groupOnly && (!bindings[key].file || ["pending", "rejected"].includes(bindings[key].status))) gaps.push(key);
 }
 assert.deepEqual(Object.keys(failed).sort(), gaps.sort());
+assert.deepEqual(gaps, []);
 checks.failedMatches = failed;
-group("trials", "Отказ · Эти рисунки не подходят для перечисленных объектов", gaps.map((key, i) => {
+group("filled", "Утверждённые предметы и облики · 81 позиция", Object.keys(fills));
+group("history/trials", "Архив fa3a303 · Прежние отрицательные пробы", Object.entries(history.matches).map(([key, record]) => {
   const trial = "trial:" + key;
-  const record = failed[key];
   assert(record.reason && inputs[record.file], key);
-  record.number = i + 1;
   bindings[trial] = { file: record.file };
   label[trial] = label[key] ?? key.slice(key.indexOf(":") + 1);
   return trial;
@@ -163,14 +201,16 @@ group("pairs", "Тринадцать пар умений · Без подпис�
   label[key] = "";
   return key;
 }));
-const revisions = all.filter(k => bindings[k].previousStatus).flatMap(k => {
+const revised = all.filter(k => bindings[k].previousStatus && !fills[k]);
+const revisions = revised.flatMap(k => {
   const old = "review:" + k;
   if (!bindings[k].previous) return [k];
   bindings[old] = { file: bindings[k].previous };
   label[old] = label[k] + " · исходное";
   return [old, k];
 });
-group("replacements", "Предметы · Повторная сверка", revisions);
+group("history/replacements", "Архив fa3a303 · Прежние сравнения", revisions);
+group("replacements", "Предметы · Утверждённые замены", revised);
 group("shapes", "Дикий облик · Формы и действия", all.filter(k => /^beast(act)?:/.test(k)));
 group("origins", "Происхождение · Расы, подрасы и предыстории", all.filter(k => /^(race:|background:)/.test(k)));
 group("badges", "Классы и подклассы", all.filter(k => k.startsWith("badge:")));
@@ -182,14 +222,15 @@ for (const c of json("src/data/gen/classes.json")) {
   group("class-" + c.id, c.name + " · Особенности, пассивные эффекты и варианты", [...badges, ...rows.flatMap(cards)]);
 }
 group("other", "Общие действия, расы и черты", actions.flatMap(cards));
-group("items", "Предметы", gear.map(t => "item:" + t.id).filter(k => bindings[k].file && bindings[k].status !== "rejected"));
+group("items", "Предметы", gear.map(t => "item:" + t.id).filter(k => bindings[k].file));
 group("spells", "Заклинания", all.filter(k => k.startsWith("spell:")));
-const shown = new Set(Object.values(groups).flatMap(g => g.keys.map(k => bindings[k].file)));
-group("also", "Другие изображения", all.filter(k => !shown.has(bindings[k].file) && shown.add(bindings[k].file)));
-
+const shown = new Set(Object.entries(groups).filter(([id]) => !id.startsWith("history/"))
+  .flatMap(([, g]) => g.keys.map(k => bindings[k].file)));
+group("also", "Другие изображения", all.filter(k => bindings[k].file && !shown.has(bindings[k].file) && shown.add(bindings[k].file)));
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 try {
   await new Promise(done => server.listen(0, "127.0.0.1", done));
-  const page = await browser.newPage({ viewport: { width: 430, height: 932 }, deviceScaleFactor: 1, isMobile:true, hasTouch:true });
+  const page = await browser.newPage({ viewport: phone(430), deviceScaleFactor: 1, isMobile:true, hasTouch:true });
   await page.goto("http://127.0.0.1:" + server.address().port);
   await page.setContent(`<meta name="viewport" content="width=device-width, initial-scale=1"><style>
     *{box-sizing:border-box}
@@ -205,8 +246,9 @@ try {
   for (const [id, { title, keys }] of Object.entries(groups)) {
     const records = keys.map((key, index) => ({
       key, index: index + 1, name: label[key] ?? key.slice(key.indexOf(":") + 1), file: bindings[key].file,
-      path: pathFor(bindings[key].file),
+      path: pathFor(bindings[key].file), scales: id === "filled",
     }));
+    assert(records.every(r => r.file && r.path && assets.has(r.path)), id);
     const metrics = await page.evaluate(async ([title, rows]) => {
       document.querySelector("h1").textContent = title + "   ·   42 px";
       const section = document.querySelector("section");
@@ -240,12 +282,33 @@ try {
           if (Math.max(pixels[i], pixels[i + 1], pixels[i + 2]) > 95) light++;
         }
         const digest = await crypto.subtle.digest("SHA-256", pixels);
-        return { width, height, visible, light, hash42: new Uint8Array(digest).toHex() };
+        const metric = { width, height, visible, light, hash42: new Uint8Array(digest).toHex() };
+        if (row.scales) {
+          for (const size of [40, 44, 90]) {
+            // Separate canvases keep asynchronous image decodes independent.
+            const c = document.createElement("canvas");
+            c.width = c.height = size;
+            const g = c.getContext("2d", { willReadFrequently:true });
+            const factor = size / Math.max(width, height);
+            g.drawImage(img, (size - factor * width) / 2, (size - factor * height) / 2, factor * width, factor * height);
+            const rgba = g.getImageData(0, 0, size, size).data;
+            let lit = 0;
+            for (let i = 0; i < rgba.length; i += 4) {
+              if (rgba[i+3] > 40 && Math.max(rgba[i], rgba[i+1], rgba[i+2]) > 95) lit++;
+            }
+            if (lit < 30) throw Error(row.key + " too dark at " + size);
+            metric["hash" + size] = new Uint8Array(await crypto.subtle.digest("SHA-256", rgba)).toHex();
+          }
+        }
+        return metric;
       }));
     }, [title, records]);
-    checks.views[id] = records.map(({path, ...row}) => row);
+    const report = id.startsWith("history/") ? history : checks;
+    report.views[id] = records.map(({path, scales, ...row}) => row);
     for (const [idx, metric] of metrics.entries()) {
-      if (metric) images[records[idx].file] = { ...metric, original: originalFiles.includes(records[idx].file) };
+      const file = records[idx].file;
+      if (images[file]) assert.equal(metric.hash42, images[file].hash42, file);
+      images[file] = { ...images[file], ...metric, original: originalFiles.includes(file) };
     }
     await page.locator("main").screenshot({ path: join(output, id + ".png"), animations: "disabled" });
   }
@@ -312,6 +375,26 @@ try {
   checks.lowContrast = files.filter(file => images[file].light < 30);
   checks.small = files.filter(file => Math.max(images[file].width, images[file].height) < 42);
   checks.samePixels = Object.values(Object.groupBy(files, file => images[file].hash42)).filter(group => group.length > 1);
+  verifyDuplicates(checks.samePixels);
+  const referenced = new Set(Object.values(checks.views).flat().map(row => row.file));
+  assert.deepEqual([...referenced].sort(), files, "Historical candidates must not enter active sheets");
+  for (const [key, record] of Object.entries(fills)) {
+    const { file, reconsidered } = record;
+    const metrics = images[file];
+    assert(Math.max(metrics.width, metrics.height) >= 42 && metrics.visible >= 30 && metrics.light >= 30, key);
+    assert.equal(metrics.hash42 === images[history.matches[key].file].hash42, !!reconsidered, key);
+    Object.assign(record, deployed[file], metrics);
+  }
+  for (const size of [40, 42, 44, 90]) {
+    const seen = new Map();
+    for (const [key, record] of Object.entries(fills)) {
+      const digest = record["hash" + size];
+      assert.match(digest, /^[0-9a-f]{64}$/, key);
+      if (seen.has(digest)) assert.equal(seen.get(digest), record.file, key + " at " + size);
+      seen.set(digest, record.file);
+    }
+  }
+  checks.filledMatches = fills;
   checks.itemReview = Object.fromEntries(gear.flatMap(item => {
     const key = "item:" + item.id;
     const b = bindings[key];
@@ -320,9 +403,12 @@ try {
       evidence: Object.keys(checks.views).filter(name => checks.views[name].some(row => row.key === key || row.key === "review:" + key)) }]];
   }));
   checks.shapes = Object.fromEntries(all.filter(k => /^beast(act)?:/.test(k)).map(k => [k, bindings[k]]));
-  save("images.json", images);
+  const controls = new Set(Object.values(history.views).flat().map(row => row.file));
+  history.images = Object.fromEntries([...controls].sort().map(file => [file, { ...images[file], hash: inputs[file] }]));
+  save("history/matches.json", history);
+  save("images.json", Object.fromEntries(files.map(file => [file, { ...images[file], ...deployed[file] }])));
   save("checks.json", checks);
-  console.log({ ...checks.delivery, views: Object.keys(groups).length, reference: checks.references.length,
+  console.log({ ...checks.delivery, views: Object.keys(checks.views).length, reference: checks.references.length,
     rejected: checks.rejected.length, blank: checks.blank.length, lowContrast: checks.lowContrast.length,
     small: checks.small.length, duplicatePixels: checks.samePixels.length });
   assert(!checks.blank.length);

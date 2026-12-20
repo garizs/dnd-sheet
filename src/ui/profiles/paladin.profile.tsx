@@ -1,3 +1,7 @@
+import { Disclosure, DisclosureSummary } from "../library/Disclosure";
+import { SystemMessage } from "../library/Notice";
+import { CheckboxField, NumericField, SelectField, TextField } from "../library/Fields";
+import { Button } from "../library/Button";
 import { useState } from "react";
 import { actsFor, catalogFor } from "../../data/personal";
 import { actCards } from "../../rules/acts";
@@ -76,39 +80,39 @@ function Hands({c,sheet,card,onClose,onInfo,onDone}: Props) {
       {heal ? "Восстановить "+quote.n+" хитов" : "Устранить за "+quote.n}
     </ApplyButton>}>
     <label>Цель касания
-      <select value={target} onChange={e=>{setTarget(e.target.value); reset();}}>
+      <SelectField value={target} onChange={e=>{setTarget(e.target.value); reset();}}>
         <option value="self">Себя</option><option value="other">Другое существо</option>
         <option value="invalid">Нежить или конструкт</option>
-      </select>
+      </SelectField>
     </label>
-    {!self && <label>Имя цели<input value={name} maxLength={80} onChange={e=>setName(e.target.value)}/></label>}
+    {!self && <label>Имя цели<TextField value={name} maxLength={80} onValueChange={setName}/></label>}
     <div className="row">
-      <button aria-pressed={heal} className={heal?"primary":""} onClick={()=>{setMode("heal");reset();}}>Лечение</button>
-      <button aria-pressed={!heal} disabled={left<5} className={!heal?"primary":""} onClick={()=>{setMode("cure");reset();}}>Болезни и яды</button>
+      <Button pressed={heal} className={heal?"primary":""} onClick={()=>{setMode("heal");reset();}}>Лечение</Button>
+      <Button pressed={!heal} disabled={left<5} className={!heal?"primary":""} onClick={()=>{setMode("cure");reset();}}>Болезни и яды</Button>
     </div>
     {heal ? <>
-      <label>Сколько хитов восстановить<input inputMode="numeric" value={text} onChange={e=>setText(e.target.value)}/></label>
+      <label>Сколько хитов восстановить<NumericField inputMode="numeric" value={text} onValueChange={setText}/></label>
       {self && <Facts items={{kind:"uses",text:"Хиты "+hp+(!reason ? " → "+(hp+quote.n) : "")+" из "+max}}/>}
       {left<5 && <p>Для устранения болезни или яда нужно 5 хитов из запаса.</p>}
     </> : <>
       <p>Каждая болезнь и каждый яд стоят 5 хитов из запаса.</p>
       {options.map(v=><label key={v} className="row">
-        <input type="checkbox" checked={chosen.includes(v)} disabled={!chosen.includes(v) && left<quote.n+5}
+        <CheckboxField checked={chosen.includes(v)} disabled={!chosen.includes(v) && left<quote.n+5}
           onChange={e=>setChosen(e.target.checked ? [...chosen,v] : chosen.filter(k=>k!==v))}/>{v}
       </label>)}
-      <details><summary>Указать ещё один случай</summary>
-        <input aria-label="Название болезни или яда" value={other} maxLength={80} onChange={e=>setOther(e.target.value)}/>
-        <button type="button" disabled={left<quote.n+5 || !other.trim() || options.includes(other.trim())}
-          onClick={()=>{setChosen([...chosen,other.trim()]);setOther("");}}>Добавить за 5</button>
-      </details>
+      <Disclosure><DisclosureSummary>Указать ещё один случай</DisclosureSummary>
+        <TextField aria-label="Название болезни или яда" value={other} maxLength={80} onValueChange={setOther}/>
+        <Button type="button" disabled={left<quote.n+5 || !other.trim() || options.includes(other.trim())}
+          onClick={()=>{setChosen([...chosen,other.trim()]);setOther("");}}>Добавить за 5</Button>
+      </Disclosure>
     </>}
     {!self && <p>Примените результат к союзнику вручную. Ваши хиты не изменятся.</p>}
-    <div role="status">
+    <SystemMessage role="status">
       {reason ? <Facts items={{kind:"reason",text:reason}}/> : <MechanicSummary
         effects={heal ? [{kind:"heal",formula:String(quote.n)}] : []}
         price={{kind:"resource",id:HANDS,n:quote.n,c,sheet}}
         detail={{kind:"uses",text:"Останется "+quote.after+" из "+cost(card)?.max}}/>}
-    </div>
+    </SystemMessage>
   </MechanicCard>;
 }
 
@@ -241,29 +245,29 @@ function Action(props: Props) {
         onTap={()=>setWeapon(a.uid)}/>;
     })}
     {key==="cleansing-touch" && <>
-      <label className="row"><input type="checkbox" checked={ally} onChange={e=>setAlly(e.target.checked)}/>Согласная цель касанием</label>
-      {!ally && <label>Заклинание на вас<select value={spell} onChange={e=>setSpell(e.target.value)}>
+      <label className="row"><CheckboxField checked={ally} onCheckedChange={setAlly}/>Согласная цель касанием</label>
+      {!ally && <label>Заклинание на вас<SelectField value={spell} onValueChange={setSpell}>
         <option value="">Выберите</option>
         {selected.map(e=><option key={e.id} value={e.id}>{catalogFor(c).spells[e.id]?.name}</option>)}
-      </select></label>}
+      </SelectField></label>}
     </>}
-    {(targets || ally) && <label>{ally?"Цель и заклинание":"Цель"}<input value={target} maxLength={80} onChange={e=>setTarget(e.target.value)}/></label>}
-    {range[id] && <label>Расстояние, фт<input value={distance} inputMode="numeric" onChange={e=>setDistance(e.target.value)}/></label>}
-    {needsVisible && <label className="row"><input type="checkbox" checked={visible} onChange={e=>setVisible(e.target.checked)}/>
+    {(targets || ally) && <label>{ally?"Цель и заклинание":"Цель"}<TextField value={target} maxLength={80} onValueChange={setTarget}/></label>}
+    {range[id] && <label>Расстояние, фт<NumericField value={distance} inputMode="numeric" onValueChange={setDistance}/></label>}
+    {needsVisible && <label className="row"><CheckboxField checked={visible} onCheckedChange={setVisible}/>
       {id===DUPLICATE?"Место видно и свободно":id===GUARD?"Вижу атакующего до броска":"Вижу цель"}
     </label>}
-    {id===RETALIATE && <label className="row"><input type="checkbox" checked={own} onChange={e=>setOwn(e.target.checked)}/>Удар пришёлся по мне</label>}
-    {needsDamage && <label>Урон от атаки<input value={damage} inputMode="numeric" onChange={e=>setDamage(e.target.value)}/></label>}
-    {id===ROOTS && <label>Спасбросок по выбору цели<select value={save} onChange={e=>setSave(e.target.value)}>
+    {id===RETALIATE && <label className="row"><CheckboxField checked={own} onCheckedChange={setOwn}/>Удар пришёлся по мне</label>}
+    {needsDamage && <label>Урон от атаки<NumericField value={damage} inputMode="numeric" onValueChange={setDamage}/></label>}
+    {id===ROOTS && <label>Спасбросок по выбору цели<SelectField value={save} onValueChange={setSave}>
       <option value="str">СИЛ</option><option value="dex">ЛОВ</option>
-    </select></label>}
+    </SelectField></label>}
     {needsSave && <>
       <p><SaveDC brief ability={id===RETALIATE?"МДР":save==="str"?"СИЛ":"ЛОВ"} dc={dc}/> · исход указывает игрок</p>
-      <div className="row">{["fail","success"].map(k=><button type="button" key={k} aria-pressed={result===k}
-        className={result===k?"primary":""} onClick={()=>setResult(k)}>{k==="fail"?"Провал":"Успех"}</button>)}</div>
+      <div className="row">{["fail","success"].map(k=><Button type="button" key={k} pressed={result===k}
+        className={result===k?"primary":""} onClick={()=>setResult(k)}>{k==="fail"?"Провал":"Успех"}</Button>)}</div>
     </>}
     {key===DUPLICATE && c.concentration && <label className="row">
-      <input type="checkbox" checked={replace} onChange={e=>setReplace(e.target.checked)}/>
+      <CheckboxField checked={replace} onCheckedChange={setReplace}/>
       Заменить концентрацию · {old || "Текущий эффект"}
     </label>}
     <MechanicSummary detail={outcome} effects={
@@ -272,7 +276,7 @@ function Action(props: Props) {
     {repeats.map(p=>p.slot && <SlotChoice key={p.id} slot={p.slot}
       selected={p.id===payment} preview={p.id===payment} onSelect={()=>setPayment(p.id)}/>)}
     {!!pool && !repeats.length && <Facts items={{kind:"uses",text:"Останется "+Math.max(0,pool.left-pool.n)+" из "+pool.max}}/>}
-    {why && <p role="status"><Facts items={{kind:"reason",text:why}}/></p>}
+    {why && <SystemMessage as="p" role="status"><Facts items={{kind:"reason",text:why}}/></SystemMessage>}
   </MechanicCard>;
 }
 

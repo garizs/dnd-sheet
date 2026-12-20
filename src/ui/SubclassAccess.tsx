@@ -1,3 +1,4 @@
+import { CheckboxField } from "./library/Fields";
 import { useState } from "react";
 import { catalog } from "../data/catalog";
 
@@ -12,8 +13,8 @@ export function useSubclassAccess() {
     if (!ids.some(playtest)) return null;
     const active = playtest(selected);
     return <label className="pick-line">
-      <input type="checkbox" aria-label="UA согласовано" checked={active || approved}
-        disabled={active} onChange={event => setApproved(event.target.checked)} />
+      <CheckboxField aria-label="UA согласовано" checked={active || approved}
+        disabled={active} onCheckedChange={setApproved} />
       <span>UA согласовано<span className="tip">
         {active ? "Выбран тестовый подкласс. Чтобы скрыть UA, сначала выберите другой."
           : "Показывать тестовые материалы Unearthed Arcana с согласия Мастера."}

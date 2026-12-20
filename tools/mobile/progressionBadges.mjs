@@ -1,7 +1,9 @@
 // MOBILE_URL=http://127.0.0.1:5374 node tools/mobile/progressionBadges.mjs [fighter ...]
 // This pass isolates the editor and the source filter. It does not claim to
 // complete spell/feature choices, use every power or substitute for LevelUp.
+import { phone } from "./viewports.mjs";
 import { phoneFrame } from "./frame.mjs";
+import { sheetEntry, commonEntry } from "./multiclassEntry.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -81,7 +83,7 @@ assert.equal(new Set(all.map(r => lock[index["badge:" + r.sid]])).size, 108, "П
 const sel = process.argv.slice(2);
 for (const term of sel) assert(all.some(r => term === r.classId || term === r.sid), term);
 const jobs = all.filter(r => !sel.length || sel.includes(r.classId) || sel.includes(r.sid));
-const viewport = { width: 430, height: 932 };
+const viewport = phone(430);
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 
 // Match the actual bytes in the browser cache to the pinned original after the
@@ -214,6 +216,7 @@ async function run(row) {
 
   try {
     await seedCharacter(page, hero);
+    result.entry = await sheetEntry(page);
     await tap("Умения", nav);
     await filter(false);
     const prior = await capture("before", classId);
@@ -314,7 +317,7 @@ async function summary(reports) {
           await image("before") + await image("after") + "</div></article>");
         evidence.push(sheet);
       }
-      records.push({ sid, classId: id, name, hero: hero.name, before, level, first, status,
+      records.push({ sid, classId: id, name, hero: hero.name, before, level, first, status, entry:r.entry,
         rows: frames.after?.abilities?.map(({key, variant, mechanic, kind}) => ({key, variant, mechanic, kind})),
         presentation: frames.right?.presentation,
         file: frames.after?.badge?.file, title: frames.right?.title, proof: evidence, problem });
@@ -332,6 +335,7 @@ async function summary(reports) {
   if (!sel.length) {
     const entries = records.flatMap(r => r.rows ?? []);
     const report = { manifest, script: "tools/mobile/progressionBadges.mjs", viewport,
+      entry: commonEntry(records),
       rows: entries.filter(r => r.mechanic === "row").length, passiveTiles: entries.filter(r => r.mechanic === "passive").length,
       openedCards: records.filter(r => r.presentation?.mechanic === "card").length,
       engine: "Chromium " + browser.version(), count: records.length, passed: records.filter(r => r.status === "подтверждено").length,

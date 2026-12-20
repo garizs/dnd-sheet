@@ -1,3 +1,7 @@
+import { CheckboxField } from "../library/Fields";
+import { ECO_ICON } from "../library/Economy";
+import { Disclosure, DisclosureSummary } from "../library/Disclosure";
+import { Button } from "../library/Button";
 import { DruidChoice, faces } from "./druidChoices";
 import { replaceD20 } from "../roll";
 import { itemArt } from "../Art";
@@ -42,7 +46,7 @@ import { resourceSlotPools, slotKey } from "../../rules/resourcesSlot";
 import { ApplyButton, MechanicCard, MechanicRow, Facts, type Price, type EffectPart, type FactList } from "../library/Mechanics";
 import { useActInfo } from "../AbilityInfo";
 import { rollCheck, rollDamage } from "../roll";
-import { AbilityRow, ActionModal, commit, Confirm, reason, type Owner } from "./divineAction";
+import { DivineAction, ActionModal, commit, reason, type Owner } from "./divineAction";
 import { combatShape, regular, ShapePicker } from "./ShapePicker";
 import type { ProfileActionProps } from "../abilityProfiles";
 
@@ -177,32 +181,32 @@ export function BeastActions({ c, sheet, reaction }: Owner & { reaction?: boolea
 
     {!reaction && !b && <p>Действия облика и перемещение согласуйте с мастером.</p>}
     {!reaction && shape && <>
-      <AbilityRow compact c={c} sheet={sheet} card={shape} name="Вернуться" detail={[c.name,{kind:"price",price:{kind:"stock",left:c.hp.current,max:sheet.hpMax.value}}]}
+      <DivineAction compact c={c} sheet={sheet} card={shape} name="Вернуться" detail={[c.name,{kind:"price",price:{kind:"stock",left:c.hp.current,max:sheet.hpMax.value}}]}
         price={{kind:"bonus",text:""}} disabled={reason(c, sheet, "bonus")} onOpen={() => edit("return")}/>
-      {heal && <AbilityRow compact c={c} sheet={sheet} card={heal} name="Лечение ячейкой" effects={[{kind:"heal",formula:"1к8"}]} detail="за уровень"
+      {heal && <DivineAction compact c={c} sheet={sheet} card={heal} name="Лечение ячейкой" effects={[{kind:"heal",formula:"1к8"}]} detail="за уровень"
         price={healing.price} disabled={healing.blocked} onOpen={() => edit("heal")}/>}
     </>}
     </div>
     {!reaction && shape && <>
       {open === "heal" && heal && <MoonHeal c={c} sheet={sheet} card={heal} onClose={close} onInfo={showInfo}/>}
       {open === "return" && <ActionModal c={c} sheet={sheet} card={shape} onClose={close} onInfo={showInfo} name="Вернуться" blocked={reason(c, sheet, "bonus")}
-        button="Вернуться" actionLabel="Вернуться · ▲" price={{kind:"bonus",text:""}} onAccept={() => {
+        button="Вернуться" actionLabel={`Вернуться · ${ECO_ICON.bonus}`} price={{kind:"bonus",text:""}} onAccept={() => {
           if (commit(c, sheet, "Вернуться", "bonus", {}, x => { if (x.vitals) delete x.vitals.form; })) close();
         }}><p>{form.name} → {c.name} · <Balance left={c.hp.current} max={sheet.hpMax.value}/></p>
         {cast && <p>Концентрация сохраняется · {cast}</p>}
       </ActionModal>}
-      <div className="divine-subline">{b?.pack && <Confirm checked={pack} toggle={tactic}>Тактика стаи</Confirm>}
-      <details className="divine-small"><summary>Подробнее · {effectTime(form.remaining)}</summary>
+      <div className="divine-subline">{b?.pack && <CheckboxField labelClassName="vital-check" label="Тактика стаи" checked={pack} onCheckedChange={tactic}/>}
+      <Disclosure className="divine-small"><DisclosureSummary>Подробнее · {effectTime(form.remaining)}</DisclosureSummary>
         {b?.pack && <small>Тактика стаи действует, если дееспособный союзник в пределах 5 фт от цели.</small>}
         <div className="divine-stack">
           <Facts items={[{kind:"armor",text:"КД "+sheet.ac.value},{kind:"speed",text:"Скорость "+sheet.speed.value+" фт"},"ТЕЛ "+formatMod(sheet.saves.con.calc.value)]}/>
           {c.inventory.filter(it => it.equipped && it.baseId && catalogFor(c).equipment[it.baseId]?.weapon).map(it =>
             <span key={it.uid}>{inventoryName(it, catalogFor(c))} · Нужны руки</span>)}
-          <button className="secondary" disabled={!!reason(c, sheet, "bonus") && !!reason(c, sheet, "action")} onClick={() => edit("shape")}>Сменить облик</button>
+          <Button variant="secondary" disabled={!!reason(c, sheet, "bonus") && !!reason(c, sheet, "action")} onClick={() => edit("shape")}>Сменить облик</Button>
           <ApplyButton intent="secondary" disabled={!left?.unlimited && (!left || left.used >= left.max)}
             onClick={() => edit("extend")} aria-label={extendLabel} price={{kind:"resource",id:wild,c,sheet}}>Продлить</ApplyButton>
         </div>
-      </details></div>
+      </Disclosure></div>
       {open === "extend" && <ActionModal c={c} sheet={sheet} card={shape} onClose={close} onInfo={showInfo} name="Продлить облик"
         blocked={reason(c, sheet, "none", { [wild]: 1 })} button="Продлить" actionLabel={extendLabel} price={{kind:"resource",id:wild,c,sheet}} onAccept={() => {
           if (commit(c, sheet, "Продлить · " + form.name, "none", { [wild]: 1 }, x => {
@@ -233,12 +237,12 @@ export function DruidGroup({ c, sheet }: Owner) {
   const unavailable = reason(c, sheet, secondary ? "action" : card.economy, { [wild]: 1 });
   return <section className="divine-group">
     <div className="divine-head"><h2>Дикий облик</h2><ResourceBar c={c} sheet={sheet} id={wild} compact hideName/></div>
-    <AbilityRow c={c} sheet={sheet} card={card} name={secondary ? "Дикий облик" : moon(c) ? "Боевой дикий облик" : "Дикий облик"}
+    <DivineAction c={c} sheet={sheet} card={card} name={secondary ? "Дикий облик" : moon(c) ? "Боевой дикий облик" : "Дикий облик"}
       detail={"До " + effectTime(duration(c))} disabled={unavailable}
       price={{kind:"all",prices:[{kind:secondary || !moon(c) ? "action" : "bonus",text:""},{kind:"resource",id:wild,c,sheet}]}}
       onOpen={() => edit(true)} />
-    {thousand && <AbilityRow c={c} sheet={sheet} card={thousand}
-      detail="Смена обличья · без ячейки" price={{kind:"action",text:""}} disabled={reason(c,sheet,"action")} onOpen={() => alter(true)}/>}
+    {thousand && <DivineAction c={c} sheet={sheet} card={thousand}
+      disabled={reason(c,sheet,"action")} onOpen={() => alter(true)}/>}
     {self && thousand && <DruidChoice c={c} sheet={sheet} card={thousand} onClose={() => alter(false)} onInfo={showInfo}/>}
     {c.inventory.filter(item => c.profiles?.divine?.ground?.includes(item.uid)).map(item => {
       const label = "Подобрать · " + inventoryName(item, catalogFor(c));

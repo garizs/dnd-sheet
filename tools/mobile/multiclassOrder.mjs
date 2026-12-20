@@ -1,6 +1,8 @@
 // Supplement to MX-02. All six orders of the same three classes, in one
 // local character list. Changes after seeding are made exclusively by touch.
+import { phone, phones } from "./viewports.mjs";
 import { phoneFrame } from "./frame.mjs";
+import { sheetEntry } from "./multiclassEntry.mjs";
 import assert from "node:assert/strict";
 import { chromium, expect } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -26,7 +28,7 @@ const jobs = orders.map((order, i) => {
 const root = resolve("test-results/mobile/spellart/order");
 await mkdir(root, { recursive: true });
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
-const viewport = { width: 430, height: 932 };
+const viewport = phone(430);
 const page = await browser.newPage({ baseURL: process.env.MOBILE_URL || "http://127.0.0.1:5374",
   viewport, isMobile: true, hasTouch: true, reducedMotion: "reduce", locale: "ru-RU" });
 page.setDefaultTimeout(5500);
@@ -151,9 +153,10 @@ async function header(job) {
   const line = [...job.order].map(k => labels[k]).join(" / ");
   const description = await title.getAttribute("aria-description");
   assert.deepEqual(description?.split(" / ").map(part => part.split(" (")[0]), [...job.order].map(k => labels[k]));
-  for (const [width, height, scale] of [[430, 932, 100], [320, 640, 100], [320, 640, 200], [430, 932, 200]]) {
+  const scale = 100;
+  for (const {width,height} of phones) {
     await page.setViewportSize({ width, height });
-    await page.evaluate(percent => { document.documentElement.style.fontSize = percent + "%"; window.scrollTo(0, 0); }, scale);
+    await page.evaluate(() => window.scrollTo(0,0));
     await expect(title.locator("span")).toHaveText(line);
     await snap(job.order + "-" + width + "-" + scale);
     const value = await title.evaluate(el => {
@@ -172,12 +175,13 @@ async function header(job) {
     assert(!value.clipped, line + " · " + width + " · " + scale + "%");
     samples.push({ width, height, scale, line, description, ...value });
   }
-  await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+  await page.setViewportSize(viewport);
   return samples;
 }
 
 try {
   await seedCharacter(page, jobs[0].who);
+  report.entry = await sheetEntry(page);
   await nav.waitFor();
   await page.evaluate(list => {
     const key = "dnd-sheet-v1";

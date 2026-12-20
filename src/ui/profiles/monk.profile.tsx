@@ -1,3 +1,4 @@
+import { SelectField } from "../library/Fields";
 import { useState } from "react";
 import { catalogFor } from "../../data/personal";
 import { ASTRAL, CINDERS, SHADOW, TOUCH, monkLevel } from "../../rules/monkActs";
@@ -73,9 +74,9 @@ function InnerDiscipline({c,sheet,card,onClose}:ProfileActionProps) {
       {body?"Стать невидимым · 1 минута":"Снять эффект"}</ApplyButton>}>
     <div className="aa-form"><span>{card.summary}</span>
       {!body && (!selected ? <span>Сейчас нет испуга или очарования.</span> :
-        <label>Снять один эффект<select value={selected.spell || selected.id} onChange={e=>setPicked(e.currentTarget.value)}>
+        <label>Снять один эффект<SelectField value={selected.spell || selected.id} onChange={e=>setPicked(e.currentTarget.value)}>
           {choices.map(({id,spell,title})=><option key={spell || id} value={spell || id}>{title}</option>)}
-        </select></label>)}
+        </SelectField></label>)}
     </div>
   </MechanicCard>;
 }

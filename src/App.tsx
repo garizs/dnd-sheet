@@ -1,9 +1,13 @@
+import { SystemSymbol, symbolText } from "./ui/library/SystemSymbol";
+import { Disclosure, DisclosureSummary } from "./ui/library/Disclosure";
+import { CheckboxField } from "./ui/library/Fields";
+import { Button, IconButton } from "./ui/library/Button";
 import { RollDialog } from "./ui/RollDialog";
 import { OfflineStatus, Credits } from "./ui/OfflineStatus";
 import { RollResourceControls } from "./ui/Resources";
-import { IconChevronDown, IconDice5, IconDotsVertical } from "@tabler/icons-react";
 import { RollHistoryEntry } from "./ui/library/Outcomes";
-import { ApplyButton, MechanicCard } from "./ui/library/Mechanics";
+import { MechanicCard } from "./ui/library/Mechanics";
+import { DiePicker, FormulaRoll, RollModeButton, RollModePicker } from "./ui/library/DiceControls";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useCurrent, useStore } from "./state/store";
 import { derive } from "./rules/derive";
@@ -25,23 +29,15 @@ import { LoreTab } from "./ui/tabs/LoreTab";
 import { NotesTab } from "./ui/tabs/NotesTab";
 import { Editor } from "./ui/Editor";
 import { LevelUp } from "./ui/LevelUp";
-import { IconUser, IconSwords, IconSparkles, IconBackpack, IconMedal, IconBook, IconNotes, type Icon } from "@tabler/icons-react";
+import { SystemMessage, Notice } from "./ui/library/Notice";
+import { SectionNav, SheetTabs, SHEET_TABS, type SheetTabId as Tab } from "./ui/library/Navigation";
 import { backupJson } from "./state/saves";
 import { exportFile } from "./state/download";
 import { useTable } from "./table/bridge";
-import { LoadHero, SaveHero } from "./table/PortableHero";
-import { TakeToGame } from "./table/GameFiles";
+import { LoadHero, SaveHero } from "./ui/PortableHero";
+import { TakeToGame } from "./ui/GameFiles";
 
-type Tab = "main" | "combat" | "magic" | "items" | "features" | "lore" | "notes";
-const TABS: { id: Tab; label: string; ic: Icon }[] = [
-  { id: "main", label: "Лист", ic: IconUser },
-  { id: "combat", label: "Бой", ic: IconSwords },
-  { id: "magic", label: "Магия", ic: IconSparkles },
-  { id: "items", label: "Вещи", ic: IconBackpack },
-  { id: "features", label: "Умения", ic: IconMedal },
-  { id: "lore", label: "Лор", ic: IconBook },
-  { id: "notes", label: "Заметки", ic: IconNotes },
-];
+const NONMAGIC_TABS = SHEET_TABS.filter(t => t.id !== "magic");
 
 const connectionTitles = {
   connected: "За столом",
@@ -92,54 +88,20 @@ function StorageWarning() {
   const retry = useStore((s) => s.retrySave);
   if (!error) return null;
   return (
-    <div className="bad-box" role="alert" style={{ margin: 8 }}>
+    <SystemMessage className="bad-box" role="alert" style={{ margin: 8 }}>
       <p>{error}</p>
-      <button onClick={exportBackup}>Скачать резервную копию</button>
-      {!blocked && <button onClick={retry}>Повторить сохранение</button>}
-    </div>
+      <Button onClick={exportBackup}>Скачать резервную копию</Button>
+      {!blocked && <Button onClick={retry}>Повторить сохранение</Button>}
+    </SystemMessage>
   );
 }
 
-/** "Choices reset · Отменить", "New version · Обновить": one line at the top, hides by itself unless sticky */
+const noticeCurrent = (id:string)=>useStore.getState().notice?.id===id;
+
 function NoticeToast() {
-  const n = useStore((s) => s.notice);
+  const notice = useStore((s) => s.notice);
   const dismiss = useStore((s) => s.dismissNotice);
-  const bar = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const node = bar.current;
-    if (!node) return;
-    // Reserve the actual height, including when the prompt wraps or type is enlarged.
-    const fit = () => document.documentElement.style.setProperty("--notice-offset", node.offsetHeight + "px");
-    fit();
-    const resize = typeof ResizeObserver === "function" ? new ResizeObserver(fit) : undefined;
-    resize?.observe(node);
-    return () => { resize?.disconnect(); document.documentElement.style.removeProperty("--notice-offset"); };
-  }, [n]);
-  useEffect(() => {
-    if (!n || n.sticky) return;
-    const t = window.setTimeout(() => {
-      if (useStore.getState().notice?.id === n.id) dismiss();
-    }, 10000);
-    return () => window.clearTimeout(t);
-  }, [n, dismiss]);
-  if (!n) return null;
-  return (
-    <div className="notice" role="status" ref={bar}>
-      <div className="notice-box">
-        <span className="grow">{n.text}</span>
-        {n.action && (
-          <button className="small primary" onClick={() => {
-            if (useStore.getState().notice?.id !== n.id) return;
-            dismiss();
-            n.action!.run();
-          }}>
-            {n.action.label}
-          </button>
-        )}
-        <button className="ghost small" aria-label="Скрыть" onClick={dismiss}>✕</button>
-      </div>
-    </div>
-  );
+  return <Notice notice={notice} onDismiss={dismiss} isCurrent={noticeCurrent}/>;
 }
 
 function CharacterList({ onPick }: { onPick: (sessionId: string | null) => void }) {
@@ -170,7 +132,7 @@ function CharacterList({ onPick }: { onPick: (sessionId: string | null) => void 
             select(ch.id);
           };
           const card = (
-            <button key={ch.id} className="card row" style={{ textAlign: "left", gap: 12, minWidth: 0, width: "100%" }} onClick={() => pick()}>
+            <Button key={ch.id} className="card row" style={{ textAlign: "left", gap: 12, minWidth: 0, width: "100%" }} onClick={() => pick()}>
               <Avatar c={ch} size={48} />
               <span className="grow" style={{ minWidth: 0 }}>
                 <b>{ch.name || "Без имени"}</b>
@@ -178,36 +140,36 @@ function CharacterList({ onPick }: { onPick: (sessionId: string | null) => void 
                   {ch.created === false && !ch.supplement ? "Создание не закончено — продолжить" : [catalogFor(ch).races[ch.raceId]?.name, classLine(ch), `ур. ${totalLevel(ch)}`].filter(Boolean).join(" · ")}
                 </div>
               </span>
-            </button>
+            </Button>
           );
           if (!table || ch.created === false) return card;
           return (
             <div key={ch.id} className="row">
               {card}
-              <button style={{ minHeight: 50, flex: "none" }} aria-label={`За стол · ${ch.name || "Без имени"}`} onClick={() => pick(true)}>За стол</button>
+              <Button style={{ minHeight: 50, flex: "none" }} aria-label={`За стол · ${ch.name || "Без имени"}`} onClick={() => pick(true)}>За стол</Button>
             </div>
           );
         })}
-        <button className="primary" onClick={() => create()}>+ Новый персонаж</button>
+        <Button variant="primary" onClick={() => create()}>{symbolText("system:increase")} Новый персонаж</Button>
         <LoadHero />
-        <button onClick={exportBackup}>⇩ Резервная копия всех героев</button>
+        <Button onClick={exportBackup}><SystemSymbol id="system:download"/> Резервная копия всех героев</Button>
         {quarantined.length > 0 && (
           <div className="bad-box" style={{ overflowWrap: "anywhere" }}>
             <b>Нужна проверка: {quarantined.length}</b>
             <p>Эти записи не открываются, остальные герои доступны. Исходные данные сохранены и включены в резервную копию.</p>
             {quarantined.map((q) => (
-              <details key={q.id} style={{ marginTop: 10 }}>
-                <summary>{q.name}</summary>
+              <Disclosure key={q.id} style={{ marginTop: 10 }}>
+                <DisclosureSummary>{q.name}</DisclosureSummary>
                 <p>{q.reason}</p>
-                <button onClick={() => exportFromList(typeof q.raw === "string" ? q.raw : JSON.stringify(q.raw, null, 2), `${q.name}-исходник.json`)}>Скачать исходник</button>
-              </details>
+                <Button onClick={() => exportFromList(typeof q.raw === "string" ? q.raw : JSON.stringify(q.raw, null, 2), `${q.name}-исходник.json`)}>Скачать исходник</Button>
+              </Disclosure>
             ))}
           </div>
         )}
         <div className="faint" style={{ textAlign: "center" }}>
           {table?.GameImport
             ? "Вернитесь к герою по нику из приглашения мастера. Итоги можно забрать в личный лист после игры."
-            : "Чтобы взять героя на игру, откройте его меню ⋮ и выберите «Взять на игру». Резервная копия хранит всех героев вместе с заметками."}
+            : `Чтобы взять героя на игру, откройте его меню ${symbolText("system:menu-text")} и выберите «Взять на игру». Резервная копия хранит всех героев вместе с заметками.`}
         </div>
         <OfflineStatus />
         <div className="faint sheet-credits">
@@ -241,22 +203,13 @@ function CharacterView({ local, openTable }: { local: Character; openTable: bool
   const physical = useStore(s => s.physicalDice);
   const mode = useStore((s) => s.rollMode);
   const special = c.resourceEffects?.pending;
-  const modeLabel = special === "inspiration" ? "к20 · От мастера" :
-    special ? "Знамение · " + special.face :
-    mode === "normal" ? "к20 обычно" : mode === "advantage" ? "▲ Преимущество" : "▼ Помеха";
   const setMode = useStore((s) => s.setRollMode);
   const sheet = useMemo(() => derive(c), [c]);
   const hasMagic = sheet.casting.length > 0 || sheet.racialSpells.length > 0;
-  const tabs = hasMagic ? TABS : TABS.filter(t => t.id !== "magic");
+  const tabs = hasMagic ? SHEET_TABS : NONMAGIC_TABS;
   const combatTarget = useRef<string | undefined>(undefined);
   useLayoutEffect(() => {
     if (!hasMagic && tab === "magic") setTab("main");
-    const active = document.querySelector<HTMLElement>('.bottomnav [aria-current="page"]');
-    if (active && active.parentElement) {
-      const nav = active.parentElement;
-      const offset = active.offsetLeft - nav.scrollLeft;
-      if (offset < 0 || offset + active.offsetWidth > nav.clientWidth) nav.scrollLeft += offset - (nav.clientWidth - active.offsetWidth) / 2;
-    }
   }, [hasMagic, tab]);
   useEffect(() => {
     if (tab !== "combat" || !combatTarget.current) return;
@@ -326,30 +279,22 @@ function CharacterView({ local, openTable }: { local: Character; openTable: bool
       />
     );
   if (edit && !local.supplement) return <Editor c={local} fresh={edit === "new"} onDone={() => setEdit(false)} />;
-  const rollMode = (
-    <button
-      className={`small mode-btn ${mode}`}
-      aria-label={physical && !linked ? "к20 вручную · " + modeLabel : modeLabel}
-      aria-haspopup="dialog" onClick={() => showMode(true)}
-    >
-      {physical && !linked ? "к20 вручную" : modeLabel}
-    </button>
-  );
+  const rollMode = <RollModeButton mode={mode} special={special} physical={physical && !linked} onOpen={()=>showMode(true)}/>;
 
   return (
     <>
       <div className="topbar player-bar">
-        <button className="ghost player-badge" onClick={() => select(null)} aria-label="К списку">
+        <IconButton variant="ghost" className="player-badge" onClick={() => select(null)} aria-label="К списку">
           <Avatar c={c} size={44} />
-        </button>
-        <button className="ghost title" title={classLine(c)} onClick={() => select(null)} aria-label={"Сменить героя · " + c.name}
+        </IconButton>
+        <Button variant="ghost" className="title" title={classLine(c)} onClick={() => select(null)} aria-label={"Сменить героя · " + c.name}
           aria-description={classLine(c)} data-multiclass={c.classes.length > 1 || undefined}>
-          <b><em>{c.name || "Без имени"}</em><IconChevronDown size={14} aria-hidden /></b>
+          <b><em>{c.name || "Без имени"}</em><SystemSymbol id="system:chevron-down" size={14}/></b>
           <span>{c.classes.map(e => (catalogFor(c).classes[e.classId]?.name ?? e.classId) + " " + e.level).join(" / ")}</span>
-        </button>
+        </Button>
         {rollMode}
-        <button className="ghost player-tool" onClick={() => setDiceOpen(true)} aria-label="Кубы"><IconDice5 size={23} aria-hidden/></button>
-        <button className="ghost player-tool" onClick={() => setMenu(true)} aria-label="Меню"><IconDotsVertical size={21} aria-hidden/></button>
+        <IconButton variant="ghost" className="player-tool" onClick={() => setDiceOpen(true)} aria-label="Кубы"><SystemSymbol id="system:dice-5" size={23}/></IconButton>
+        <IconButton variant="ghost" className="player-tool" onClick={() => setMenu(true)} aria-label="Меню"><SystemSymbol id="system:dots-vertical" size={21}/></IconButton>
       </div>
       <div className="content">
         {table?.Invitation && <table.Invitation c={c} sheet={sheet} inCombat={tab === "combat"} enter={enter} />}
@@ -364,31 +309,17 @@ function CharacterView({ local, openTable }: { local: Character; openTable: bool
         {tab === "lore" && <LoreTab c={c} />}
         {tab === "notes" && <NotesTab c={local} />}
       </div>
-      <nav className="bottomnav">
-        <div className="inner">
-          {tabs.map((t) => (
-            <button key={t.id} className={tab === t.id ? "on" : ""} aria-current={tab === t.id ? "page" : undefined} onClick={() => tab === t.id ? window.scrollTo(0, 0) : setTab(t.id)}>
-              <t.ic size={21} stroke={tab === t.id ? 2.3 : 1.75} aria-hidden />
-              {t.label}
-            </button>
-          ))}
-        </div>
-      </nav>
+      <SheetTabs items={tabs} value={tab} onChange={setTab} onReselect={()=>window.scrollTo(0,0)}/>
       {sessionOpen && table?.Session && <table.Session c={c} sheet={sheet} close={() => setSessionOpen(false)} showMap={enter} />}
       {levelUp && !local.supplement && <LevelUp c={local} onEdit={()=>setEdit(true)} onFeatures={()=>setTab("features")} before={c === local ? sheet : derive(local)} onClose={() => setLevelUp(false)} />}
       <MechanicCard kind="roll" mode="choose" open={modeOpen} title="Следующий к20" onClose={()=>showMode(false)}
-        footer={<button className="primary" onClick={()=>showMode(false)}>Готово</button>}>
-        <div className="mode-selection">
-          {(["normal","advantage","disadvantage"] as const).map((key,i)=>
-            <button key={key} type="button" aria-pressed={!special && mode===key} onClick={()=>{
-              if (special) useStore.getState().update(c.id, hero => { if (hero.resourceEffects) delete hero.resourceEffects.pending; });
-              setMode(key);
-              showMode(false);
-            }}>
-              {["Обычно","С преимуществом","С помехой"][i]}
-            </button>)}
-        </div>
-        {!linked && <label className="row dice-setting"><input type="checkbox" checked={physical}
+        footer={<Button variant="primary" onClick={()=>showMode(false)}>Готово</Button>}>
+        <RollModePicker mode={mode} special={special} onSelect={key=>{
+          if (special) useStore.getState().update(c.id, hero => { if (hero.resourceEffects) delete hero.resourceEffects.pending; });
+          setMode(key);
+          showMode(false);
+        }}/>
+        {!linked && <label className="row dice-setting"><CheckboxField checked={physical}
           onChange={e=>useStore.setState({physicalDice:e.target.checked})}/>Физические кости</label>}
         <div className="faint">Преимущество или помеха действуют до следующего броска к20.</div>
         <RollResourceControls c={c}/>
@@ -409,22 +340,15 @@ function CharacterMenu({ c, open, combat, onTable, onClose, onEdit, onLevel }: {
     <MechanicCard kind="character" mode="choose" open={open} onClose={() => { setConfirm(false); onClose(); }} title="Персонаж">
       <div className="list">
         <div className="row menu-character"><Avatar c={c}/><div className="grow"><b>{c.name}</b><div className="faint">{classLine(c)}</div></div></div>
-        {combat && !table?.project && <nav className="combat-links" aria-label="К разделу боя">
-          {Object.entries({"combat-stats":"Хиты", "combat-attacks":"Атаки","combat-bonus":"Бонус","combat-reactions":"Реакции",
-            "battle-spells":"Заклинания","combat-abilities":"Умения"}).map(([id,text])=>
-            typeof document!=="undefined" && document.getElementById(id) ?
-              <button key={id} onClick={()=>{onClose(); requestAnimationFrame(()=>{
-                const el=document.getElementById(id);
-                if (!el) return;
-                if (!el.hasAttribute("tabindex")) el.tabIndex = -1;
-                el.scrollIntoView({block:"start"});
-                el.focus({preventScroll:true});
-              })}}>{text}</button>:null)}
-        </nav>}
-        {table && <button type="button" className="li tap ghost open-table" data-testid="sheet-open-session"
+        {combat && !table?.project && <SectionNav className="combat-links" label="К разделу боя" onLeave={onClose}
+          items={Object.entries({"combat-stats":"Хиты", "combat-attacks":"Атаки","combat-bonus":"Бонус","combat-reactions":"Реакции",
+            "battle-spells":"Заклинания","combat-abilities":"Умения"})
+            .filter(([id])=>typeof document!=="undefined" && document.getElementById(id))
+            .map(([id,label])=>({id,label}))}/>}
+        {table && <Button type="button" className="li tap ghost open-table" data-testid="sheet-open-session"
           aria-label="Открыть стол" aria-haspopup="dialog" data-status={table.status} onClick={onTable}>
           Стол {table.status && <span className="faint">{connectionTitles[table.status]}</span>}
-        </button>}
+        </Button>}
         {!table?.GameImport && !table?.project && !c.transferId && <>
           <TakeToGame c={c} />
           <LoadHero targetId={c.id} done={onClose} />
@@ -432,19 +356,19 @@ function CharacterMenu({ c, open, combat, onTable, onClose, onEdit, onLevel }: {
         {c.supplement || table?.project ? (
           <div className="info-box">Изменяйте расу, классы, характеристики и уровень героя в личном листе. Затем снова возьмите его на игру.</div>
         ) : <>
-          {totalLevel(c) < 20 && <button className="li tap ghost" onClick={onLevel}>↑ Повысить уровень</button>}
-          <button className="li tap ghost" onClick={onEdit}>✎ Редактировать: раса, классы, характеристики, уровень</button>
+          {totalLevel(c) < 20 && <Button className="li tap ghost" onClick={onLevel}><SystemSymbol id="system:level-up"/> Повысить уровень</Button>}
+          <Button className="li tap ghost" onClick={onEdit}><SystemSymbol id="system:edit"/> Редактировать: раса, классы, характеристики, уровень</Button>
         </>}
         <SaveHero c={c} />
         <AppearanceButton closeMenu={onClose} />
-        <button className="li tap ghost" onClick={exportBackup}>⇩ Резервная копия всех героев</button>
-        <button className="li tap ghost" onClick={() => { select(duplicate(c.id)); onClose(); }}>⧉ Создать копию</button>
+        <Button className="li tap ghost" onClick={exportBackup}><SystemSymbol id="system:download"/> Резервная копия всех героев</Button>
+        <Button className="li tap ghost" onClick={() => { select(duplicate(c.id)); onClose(); }}><SystemSymbol id="system:duplicate"/> Создать копию</Button>
         {!confirm ? (
-          <button className="li tap ghost danger" onClick={() => setConfirm(true)}>✕ Удалить персонажа</button>
+          <Button className="li tap ghost danger" onClick={() => setConfirm(true)}><SystemSymbol id="system:close"/> Удалить персонажа</Button>
         ) : (
           <div className="bad-box row">
             <span className="grow">Удалить «{c.name}», уровень {totalLevel(c)}, без возможности восстановления? Связанные файлы больше не смогут вернуть результаты этому герою.</span>
-            <button className="small danger" onClick={() => { remove(c.id); onClose(); }}>Удалить</button>
+            <Button className="small danger" onClick={() => { remove(c.id); onClose(); }}>Удалить</Button>
           </div>
         )}
       </div>
@@ -482,26 +406,10 @@ function DiceTray({ open, onClose }: { open: boolean; onClose: () => void }) {
   };
   return (
     <MechanicCard mode="apply" kind="roll" open={open} onClose={onClose} title="Кубы" className="dice-tray">
-      <div className="grid4" style={{ marginBottom: 10 }}>
-        {[4, 6, 8, 10, 12, 20, 100].map((d) => (
-          <button key={d} onClick={() => roll(`1d${d}`)}>к{d}</button>
-        ))}
-        <button onClick={() => roll("4d6")}>4к6</button>
-      </div>
-      <div className="row dice-formula">
-        <input value={expr} aria-label="Формула броска" aria-invalid={!!err} placeholder="2к6 + 3"
-          onChange={e => { setExpr(e.target.value); setErr(null); }}
-          onKeyDown={e => {
-            if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
-            // Enter must not also activate the newly focused dialog close button.
-            e.preventDefault();
-            if (!e.repeat) roll(expr);
-          }} />
-        <ApplyButton onClick={() => roll(expr)}>Бросить</ApplyButton>
-      </div>
-      {err && <div className="bad-box" role="alert" style={{ marginTop: 8 }}>{err}</div>}
+      <DiePicker onRoll={roll}/>
+      <FormulaRoll value={expr} error={err} onChange={next=>{setExpr(next);setErr(null)}} onRoll={roll}/>
       <label className="row dice-animate" style={{ marginTop: 10 }}>
-        <input type="checkbox" checked={animateDice} onChange={(e) => setAnimateDice(e.target.checked)} /> Анимация бросков
+        <CheckboxField checked={animateDice} onCheckedChange={setAnimateDice} /> Анимация бросков
       </label>
       <h3 style={{ margin: "14px 0 6px" }}>История</h3>
       <div className="list dice-history">

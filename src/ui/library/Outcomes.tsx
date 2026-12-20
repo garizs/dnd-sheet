@@ -1,10 +1,13 @@
+import { SystemMessage } from "./Notice";
+import { Disclosure, DisclosureSummary } from "./Disclosure";
 import type { RollResult } from "../../state/store";
-import { formatMod } from "../../rules/dice";
+import { Modifier } from "./Dice";
 import { Art } from "../Art";
 import { DiceRow } from "../Dice";
-import { DamageBreakdown, damageId, damageLabel } from "../DamageType";
+import { damageId } from "./damage";
+import { DamageBreakdown, effectName, EffectsPreview, rollEffects } from "./EffectsPreview";
 import { Facts } from "./Mechanics";
-import "../RollDialog.css";
+import "./Outcomes.css";
 
 export function RollOutcome({roll, animate, landed, land}: {
   roll:RollResult; animate:boolean; landed:boolean; land:()=>void;
@@ -19,32 +22,37 @@ export function RollOutcome({roll, animate, landed, land}: {
     faces?.length && faceTotal!==undefined && faceTotal!==total ? total-faceTotal : null;
   const tones=groups?.flatMap(group=>Array<string | undefined>(group.count).fill(group.type ?? damageId(group.label)));
   // The dialog already announces the name. The live region only announces the final values.
-  const effect = roll.effectKind === "temp" ? "Временные хиты" : roll.effectKind === "heal" ? "Лечение" :
-    damageType ? damageLabel(damageType) : undefined;
+  const effects = !isCheck && landed ? rollEffects(roll) : [];
+  const effect = effects.length === 1 ? effectName(effects[0]) : undefined;
+  const breakdown = effects.length > 1 ? effects.map(part =>
+    [effectName(part),part.total].filter(value=>value!==undefined && value!=="").join(" ")) : [];
+  const pair = faces?.filter(f=>f.d===20);
+  const dropped = pair?.find(f=>f.dropped);
+  const choice = dropped && pair?.length===2 ? "Выпало " + pair[0].v + " и " + pair[1].v + ", отброшено " + dropped.v : undefined;
   const resultText=["Итог " + total + (effect ? " · " + effect : ""),
-    ...groups?.map(g=>(g.type ? damageLabel(g.type) : g.label) + " " + g.total) ?? [], roll.verdict].filter(Boolean).join(". ");
+    choice, ...breakdown, roll.verdict].filter(Boolean).join(". ");
   return <div className="box" data-mechanic="outcome" data-total={landed ? total : undefined} data-state={!landed ? "rolling" : roll.crit ? "critical" : roll.fumble ? "fumble" : physical ? "physical" : "complete"}>
     <div className={"result-board"+(hasMany?" many":"")} aria-hidden="true">
       {!!faces?.length && <DiceRow faces={faces} animate={animate} tones={tones} defaultType={roll.effectKind === "heal" || roll.effectKind === "temp" ? "healing" : damageType}
         crit={attack && roll.crit} fumble={attack && roll.fumble} onLanded={land} />}
       {!faces?.length && <span className="result-formula">{physical && isCheck ? parts[0]?.value : roll.dice}</span>}
-      {bonus!==null && <b className="result-bonus">{formatMod(bonus)}</b>}
+      {bonus!==null && <Modifier className="result-bonus" value={bonus}/>}
       <div className="result-sum"><span>=</span><b className={"total" + (landed ? "" : " counting")}>{landed ? total : "…"}</b></div>
     </div>
-    <div role="status" aria-atomic="true" className="sr-only">{landed && resultText}</div>
+    <SystemMessage role="status" aria-atomic="true" className="sr-only">{landed && resultText}</SystemMessage>
     {landed && <>
       {attack && roll.crit && <div className="roll-critical">Критическое попадание</div>}
       {attack && roll.fumble && <div className="roll-fumble">Естественная 1 · промах</div>}
       {physical && isCheck && <div className="faint">{roll.dice}</div>}
       {isCheck ? <div className="roll-components">
-        {parts.slice(1).map((p,i)=><span key={i}>{p.label} <b>{typeof p.value==="number"?formatMod(p.value):p.value}</b></span>)}
-      </div> : <DamageBreakdown roll={roll} />}
+        {parts.slice(1).map((p,i)=><span key={i}>{p.label} {typeof p.value==="number" ? <Modifier value={p.value}/> : <b>{p.value}</b>}</span>)}
+      </div> : <EffectsPreview parts={effects} mode="result" hasOverall/>}
       {roll.verdict && <div className="roll-verdict">{roll.verdict}</div>}
       {roll.note && <div className="roll-note">{roll.note}</div>}
-      {(!isCheck || (faces?.length ?? 0)>1) && !physical && <details className="result-details">
-        <summary>Разбор броска</summary><div>{roll.dice}</div>
+      {(!isCheck || (faces?.length ?? 0)>1) && !physical && <Disclosure className="result-details">
+        <DisclosureSummary>Разбор броска</DisclosureSummary><div>{roll.dice}</div>
         {!groups && parts.map((p,i)=><div className="result-detail" key={i}><span>{p.label}</span><b>{p.value}</b></div>)}
-      </details>}
+      </Disclosure>}
     </>}
   </div>;
 }

@@ -1,5 +1,6 @@
 // A gradient is not a solid panel. Measure the pixels behind rendered text at
 // multiple positions on each visible line, including system settings and tints.
+import { smallest, referencePhone } from "./viewports.mjs";
 import { chromium, webkit, expect } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
@@ -108,8 +109,7 @@ async function capture(page,id) {
 }
 
 async function run(browser,engine,kind,theme,colorScheme="light",tint=null) {
-  const width=colorScheme==="light"?320:430;
-  const viewport={width,height:width===320?640:932};
+  const viewport=colorScheme==="light" ? smallest : referencePhone;
   const page=await browser.newPage({baseURL,viewport,screen:viewport,colorScheme,deviceScaleFactor:1,
     isMobile:true,hasTouch:true,locale:"ru-RU",reducedMotion:"reduce"});
   page.setDefaultTimeout(9000);

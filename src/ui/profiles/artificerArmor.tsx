@@ -1,3 +1,4 @@
+import { CheckboxField, NumericField, SelectField } from "../library/Fields";
 import { useState } from "react";
 import type { Character } from "../../rules/character";
 import type { Sheet } from "../../rules/derive";
@@ -12,7 +13,7 @@ type Props={c:Character; sheet:Sheet};
 type Power=typeof field|typeof pull;
 const name=(power:Power)=>power===field?"Защитное поле":"Притяжение Стража";
 const icon=(power:Power)=>"feature:"+(power===field?model:perfected);
-const meter=(c:Character,sheet:Sheet,power:Power):Price=>({kind:"stock",left:sheet.prof.value-(c.used[power]??0),max:sheet.prof.value});
+const meter=(c:Character,sheet:Sheet,power:Power):Price=>({kind:"stock",compact:true,id:power,c,sheet,left:sheet.prof.value-(c.used[power]??0),max:sheet.prof.value});
 const payment=(power:Power):Price=>power===field?{kind:"bonus",text:"Бонусное действие"}:{kind:"reaction",text:"Реакция"};
 
 export function Guardian({c,sheet,power,onClose}:Props&{power:Power;onClose:()=>void}){
@@ -35,18 +36,18 @@ export function Guardian({c,sheet,power,onClose}:Props&{power:Power;onClose:()=>
     }}>{power===field?"Получить хиты":"Потратить реакцию"}</ApplyButton>}>
     <div className="aa-form">
       {power===field?<><p>Хиты исчезнут при снятии особого доспеха.</p>
-        {!!c.hp.temp&&<label><input type="checkbox" checked={confirm} onChange={e=>check(e.target.checked)}/>
+        {!!c.hp.temp&&<label><CheckboxField checked={confirm} onCheckedChange={check}/>
           Заменить нынешние {c.hp.temp} временных хитов</label>}</>:<>
-        <label>Расстояние до цели, фт<input value={distance} type="number" inputMode="numeric" onChange={e=>{
+        <label>Расстояние до цели, фт<NumericField value={distance} type="number" inputMode="numeric" onChange={e=>{
           range(e.target.value);set(String(Math.min(25,Math.max(0,+e.target.value-5))));
         }}/></label>
-        <label><input type="checkbox" checked={confirm} onChange={e=>check(e.target.checked)}/>
+        <label><CheckboxField checked={confirm} onCheckedChange={check}/>
           Вижу существо не больше Огромного. Оно заканчивает ход.</label>
-        <label><SaveDC ability="СИЛ" dc={8+sheet.prof.value+sheet.mods.int} /><select aria-label={"СИЛ против "+(8+sheet.prof.value+sheet.mods.int)} value={result} onChange={e=>answer(e.target.value)}>
+        <label><SaveDC ability="СИЛ" dc={8+sheet.prof.value+sheet.mods.int} /><SelectField aria-label={"СИЛ против "+(8+sheet.prof.value+sheet.mods.int)} value={result} onValueChange={answer}>
           <option value="">Выберите исход</option><option value="failed">Провал</option><option value="passed">Успех</option>
-        </select></label>
+        </SelectField></label>
         {result==="failed"&&<><label>Притянуть по прямой в свободное место, до {limit} фт
-          <input type="number" inputMode="numeric" value={move} onChange={e=>set(e.target.value)}/></label>
+          <NumericField type="number" inputMode="numeric" value={move} onValueChange={set}/></label>
           <p>{+distance-Number(move)<=5?"В пределах 5 фт · одна рукопашная атака той же реакцией.":"Цель дальше 5 фт."}</p></>}
       </>}
     </div>
@@ -63,7 +64,7 @@ export function ArmorActions({c,sheet,shoot}:Props&{shoot:Shoot}) {
       effects={[{formula:"1к6",type:"lightning",conditional:true,note:"Следующая атака с преимуществом"}]}
       detail="До начала вашего хода цель атакует вас с помехой." />
     {s.shine!=="rolling"&&<>
-      <label><input type="checkbox" checked={s.shine==="selected"} onChange={e=>{
+      <label><CheckboxField checked={s.shine==="selected"} onChange={e=>{
         const selected=e.target.checked;
         update(c.id,x=>{artisan(x).shine=selected?"selected":"pending";},"Цель Мерцания");
       }}/>Атакую подсвеченную цель</label>

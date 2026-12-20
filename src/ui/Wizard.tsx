@@ -1,3 +1,8 @@
+import { symbolText, SystemSymbol } from "./library/SystemSymbol";
+import { Disclosure, DisclosureSummary } from "./library/Disclosure";
+import { SystemMessage } from "./library/Notice";
+import { CheckboxField, Counter, FileField, SearchField, SelectField, TextAreaField, TextField } from "./library/Fields";
+import { Button, IconButton, Segmented } from "./library/Button";
 import { useSubclassAccess } from "./SubclassAccess";
 import { FeatureChoices, spellChoice } from "./FeatureChoices";
 import { AASIMAR, REVELATION } from "../rules/aasimar";
@@ -21,7 +26,7 @@ import { formatMod, parseDice, rollExpr } from "../rules/dice";
 import { CHOICE_KINDS, choiceKey } from "../rules/effects";
 import { defaultSubrace, staleChoices } from "../rules/choices";
 import { useStore } from "../state/store";
-import { Counter, RulesText, srcLabel } from "./common";
+import { RulesText, srcLabel } from "./common";
 import { Avatar, imageToPortrait } from "./Avatar";
 import { ApplyButton, Facts, MechanicCard, MechanicRow, weaponEffects, type Fact } from "./library/Mechanics";
 import { ProficiencyMark, StatScore } from "./library/StatScore";
@@ -104,7 +109,7 @@ export function Wizard({ c, onDone, onAdvanced, onExit }: { c: Character; onDone
     ...(sheet.casting.some((caster) => caster.classId === cls.id) ? [{ id: "spells" as StepId, title: "Заклинания", lead: "Можно взять рекомендованные — потом их легко поменять." }] : []),
     { id: "gear", title: "Снаряжение", lead: "Стартовый набор класса и предыстории. Его можно дополнить позже." },
     { id: "look", title: "Внешность и имя", lead: "Всё на этом шаге необязательно, но помогает вжиться в роль." },
-    { id: "done", title: unfinished ? "Осталось выбрать" : "Готово!", lead: "Проверьте итог. Всё можно поменять потом в меню ⋮ → Редактировать." },
+    { id: "done", title: unfinished ? "Осталось выбрать" : "Готово!", lead: `Проверьте итог. Всё можно поменять потом в меню ${symbolText("system:menu-text")} → Редактировать.` },
   ];
   const idx = Math.min(stepIdx, steps.length - 1);
   const step = steps[idx];
@@ -140,12 +145,12 @@ export function Wizard({ c, onDone, onAdvanced, onExit }: { c: Character; onDone
     <div className="wiz" ref={top}>
       <div className="topbar" style={{ flexDirection: "column", alignItems: "stretch" }}>
         <div className="row">
-          <button className="ghost small" onClick={onExit} aria-label="Выйти из мастера">✕</button>
+          <IconButton variant="ghost" className="small" onClick={onExit} aria-label="Выйти из мастера"><SystemSymbol id="system:close"/></IconButton>
           <div className="title">
             <b>Новый персонаж</b>
             <span>Шаг {idx + 1} из {steps.length}</span>
           </div>
-          <button className="ghost small" onClick={() => setGlossary(true)}>Словарь</button>
+          <Button variant="ghost" className="small" onClick={() => setGlossary(true)}>Словарь</Button>
         </div>
         <div className="wiz-progress"><div style={{ width: `${((idx + 1) / steps.length) * 100}%` }} /></div>
       </div>
@@ -175,7 +180,7 @@ export function Wizard({ c, onDone, onAdvanced, onExit }: { c: Character; onDone
             Можно вернуться к выбору сейчас или дополнить лист позже.
             <div className="chips" style={{ marginTop: 8 }}>
               {steps.map((s, i) => ["background", "skills", "choices", "spells", "abilities"].includes(s.id) &&
-                <button key={s.id} className="small" onClick={() => go(i - idx)}>{s.title}</button>)}
+                <Button key={s.id} className="small" onClick={() => go(i - idx)}>{s.title}</Button>)}
             </div>
           </div>}
           {suggestions.some(id => c.spells.some(s => s.id === id)) &&
@@ -183,14 +188,14 @@ export function Wizard({ c, onDone, onAdvanced, onExit }: { c: Character; onDone
           <SummaryStep c={c} sheet={sheet} />
         </>}
         {idx === 0 && (
-          <button className="ghost small" style={{ alignSelf: "center" }} onClick={onAdvanced}>
+          <Button variant="ghost" className="small" style={{ alignSelf: "center" }} onClick={onAdvanced}>
             Я знаю правила — открыть обычный редактор
-          </button>
+          </Button>
         )}
       </div>
       <div className="wiz-footer">
         <div className="inner">
-          {idx > 0 && <button onClick={() => go(-1)}>Назад</button>}
+          {idx > 0 && <Button onClick={() => go(-1)}>Назад</Button>}
           <div className="preview">
             <span>{cls.name} {level}</span> · {race?.name} · <span>хиты {sheet.hpMax.value}</span> · <span>КД {sheet.ac.value}</span>
           </div>
@@ -198,7 +203,7 @@ export function Wizard({ c, onDone, onAdvanced, onExit }: { c: Character; onDone
             <ApplyButton onClick={finish}>Начать играть</ApplyButton>
           ) : step.id === "gear" && !legacyGear && !c.startingGear ? (
             <>
-              <button className="ghost small" onClick={() => go(1)}>Без вещей</button>
+              <Button variant="ghost" className="small" onClick={() => go(1)}>Без вещей</Button>
               <ApplyButton disabled={!gearReady} onClick={() => {
                 if (!gearTake.current) return;
                 gearTake.current();
@@ -208,7 +213,7 @@ export function Wizard({ c, onDone, onAdvanced, onExit }: { c: Character; onDone
             </>
 
           ) : (
-            <button className="primary" onClick={next} disabled={step.id === "abilities" && abilityMethod.method === "pointbuy" && !pointBuyState(c.base).valid}>Далее</button>
+            <Button variant="primary" onClick={next} disabled={step.id === "abilities" && abilityMethod.method === "pointbuy" && !pointBuyState(c.base).valid}>Далее</Button>
           )}
         </div>
       </div>
@@ -336,7 +341,7 @@ function ClassStep({ c, upd }: StepProps) {
           Уровень персонажа
           <div className="faint">Первая игра — оставьте 1. Мастер скажет, если нужно выше.</div>
         </span>
-        <Counter value={e0.level} min={1} max={20} onChange={(v) => upd((x) => (x.classes[0].level = v))} />
+        <Counter label="Уровень героя" value={e0.level} min={1} max={20} onChange={(v) => upd((x) => (x.classes[0].level = v))} />
       </div>
       {list.map((k) => {
         const g = guide.classes[k.id];
@@ -440,10 +445,10 @@ function TraitList({ ids }: { ids: string[] }) {
   return (
     <div className="list">
       {ids.map((id) => catalog.traits[id]).filter(Boolean).map((t) => (
-        <details key={t.id} className="li" style={{ display: "block" }}>
-          <summary><b>{t.name}</b>{t.effects?.length ? <Facts items={{kind:"positive",text:"Учтено в листе"}}/> : null}</summary>
+        <Disclosure key={t.id} className="li" style={{ display: "block" }}>
+          <DisclosureSummary><b>{t.name}</b>{t.effects?.length ? <Facts items={{kind:"positive",text:"Учтено в листе"}}/> : null}</DisclosureSummary>
           <RulesText paras={t.desc} />
-        </details>
+        </Disclosure>
       ))}
     </div>
   );
@@ -578,14 +583,13 @@ function AbilityStep({ c, upd, sheet, method, changeMethod }: StepProps & { shee
   const note = guide.classes[classId]?.quickBuild?.note;
   return (
     <>
-      <div className="ability-methods" aria-label="Способ определения характеристик">
-        <button className={method !== "pointbuy" ? "on" : ""} aria-pressed={method !== "pointbuy"} onClick={() => changeMethod("standard")}>Стандартный набор</button>
-        <button className={method === "pointbuy" ? "on" : ""} aria-pressed={method === "pointbuy"} onClick={() => changeMethod("pointbuy")}>Покупка за 27 очков</button>
-      </div>
+      <Segmented label="Способ определения характеристик" className="ability-methods" layout="separate"
+        value={method === "pointbuy" ? "pointbuy" : "standard"} onChange={changeMethod}
+        options={[{value:"standard", label:"Стандартный набор"}, {value:"pointbuy", label:"Покупка за 27 очков"}]}/>
       {method === "pointbuy" ? <div className="card"><PointBuy c={c} upd={upd} sheet={sheet} hints={ABILITY_WHAT} /></div> : <>
-      <button className={isStd ? "" : "primary"} onClick={applyRecommended}>
+      <Button className={isStd ? "" : "primary"} onClick={applyRecommended}>
         {isStd ? "Расставить заново по совету" : "Расставить по совету для класса"}
-      </button>
+      </Button>
       <div className="faint">
         {isStd ? "Стандартный набор: 15, 14, 13, 12, 10, 8. Выбор занятого значения меняет две характеристики местами." : "Текущие значения сохранены. Чтобы применить стандартный набор 15, 14, 13, 12, 10, 8, нажмите «Расставить по совету для класса»."}
         {note ? ` Совет книги: ${note}` : ""}
@@ -600,9 +604,9 @@ function AbilityStep({ c, upd, sheet, method, changeMethod }: StepProps & { shee
                 <b>{FULL[a]}</b> {order.indexOf(a) < 2 && <Facts items={{kind:"positive",text:"важно"}}/>}
                 <div className="tip">{ABILITY_WHAT[a]}{bonus ? " · бонус "+formatMod(bonus) : ""}</div>
               </span>
-              <select value={c.base[a]} aria-label={FULL[a]} onChange={(e) => swap(a, Number(e.target.value))}>
+              <SelectField value={c.base[a]} aria-label={FULL[a]} onChange={(e) => swap(a, Number(e.target.value))}>
                 {[...new Set([c.base[a], ...STANDARD_ARRAY])].map((v) => <option key={v} value={v}>{v}</option>)}
-              </select>
+              </SelectField>
               <StatScore label="Итог" value={sheet.mods[a]} base={final} signed
                 source={sheet.casting.filter(v=>v.ability===a).map(v=>v.className).join(", ")}/>
             </div>
@@ -616,9 +620,9 @@ function AbilityStep({ c, upd, sheet, method, changeMethod }: StepProps & { shee
           <b>{race.name}: ещё +{race.bonusChoice.bonus} к {race.bonusChoice.n} характеристикам</b>
           <div className="chips" style={{ marginTop: 6 }}>
             {race.bonusChoice.from.map((a) => (
-              <button key={a} aria-pressed={c.raceBonusChoice.includes(a)} className={`chip${c.raceBonusChoice.includes(a) ? " on" : ""}`} onClick={() => upd((x) => {
+              <Button key={a} pressed={c.raceBonusChoice.includes(a)} className={`chip${c.raceBonusChoice.includes(a) ? " on" : ""}`} onClick={() => upd((x) => {
                 x.raceBonusChoice = x.raceBonusChoice.includes(a) ? x.raceBonusChoice.filter((y) => y !== a) : [...x.raceBonusChoice, a].slice(-race.bonusChoice!.n);
-              })}>{SHORT[a]}</button>
+              })}>{SHORT[a]}</Button>
             ))}
           </div>
           <div className="tip" style={{ marginTop: 4 }}>Совет: возьмите {order.filter((a) => race.bonusChoice!.from.includes(a)).slice(0, race.bonusChoice.n).map((a) => SHORT[a]).join(" и ")}.</div>
@@ -639,7 +643,7 @@ function BackgroundStep({ c, upd }: StepProps) {
   return (
     <>
       <BackgroundActions c={c} upd={upd} />
-      <input type="search" aria-label="Поиск предыстории" placeholder="Название, навык или книга" value={query} onChange={(e) => setQuery(e.target.value)} />
+      <SearchField aria-label="Поиск предыстории" placeholder="Название, навык или книга" value={query} onValueChange={setQuery} />
       {list.filter((b) => [b.name, b.en, bookLabel(b.source), ...b.profs.map(skillName)].join(" ").toLowerCase().includes(query.trim().toLowerCase())).map((b) => (
         <Choice
           key={b.id}
@@ -701,7 +705,7 @@ function SkillStep({ c, upd, sheet, autoRef }: StepProps & { sheet: Sheet; autoR
       <div className="row">
         <span className={`pill ${mine.length === n ? "good" : "warn"}`}>Выбрано {mine.length} из {n}</span>
         <span className="grow" />
-        <button className="small" onClick={auto}>Выбрать за меня</button>
+        <Button className="small" onClick={auto}>Выбрать за меня</Button>
       </div>
       {fixed.size > 0 && <div className="faint">Уже есть от предыстории и расы: {[...fixed].map((s) => catalog.ref.skills.find((x) => x.id === s)?.name).join(", ")}.</div>}
       <div className="list card">
@@ -709,7 +713,7 @@ function SkillStep({ c, upd, sheet, autoRef }: StepProps & { sheet: Sheet; autoR
           const has = fixed.has(s.id) || c.skills.includes(s.id);
           return (
             <label key={s.id} className="li" style={{ margin: 0, color: "var(--text)", fontSize: 15 }}>
-              <input type="checkbox" checked={has} disabled={fixed.has(s.id) || (!has && mine.length >= n)} onChange={() => toggle(s.id)} />
+              <CheckboxField checked={has} disabled={fixed.has(s.id) || (!has && mine.length >= n)} onChange={() => toggle(s.id)} />
               <ProficiencyMark prof={sheet.skills[s.id].prof}/>
               <span className="grow">
                 {s.name} <Facts items={{kind:"check",text:SHORT[s.ability]+" "+formatMod(sheet.skills[s.id].calc.value)}}/>
@@ -741,7 +745,7 @@ function ChoicesStep({ c, upd, sheet }: StepProps & { sheet: Sheet }) {
     if (!f.choice && !f.invocations && !grantedChoices(f).some((g) => !g.book)) continue;
     blocks.push(<div className="card" key={f.id}>
       <h2>{f.name}</h2>
-      <details className="pick-detail"><summary>Как это работает</summary><RulesText paras={f.desc} /></details>
+      <Disclosure className="pick-detail"><DisclosureSummary>Как это работает</DisclosureSummary><RulesText paras={f.desc} /></Disclosure>
       <FeatureChoices f={f} c={c} sheet={sheet} edit={upd} />
     </div>);
   }
@@ -754,9 +758,9 @@ function ChoicesStep({ c, upd, sheet }: StepProps & { sheet: Sheet }) {
     if (t.profChoice) {
       const picked = c.choices[t.id] ?? [];
       blocks.push(<div className="card" key={t.id}><h2>{t.name}</h2><div className="chips">
-        {t.profChoice.from.map((id) => <button key={id} aria-pressed={picked.includes(id)} className={`chip${picked.includes(id) ? " on" : ""}`}
+        {t.profChoice.from.map((id) => <Button key={id} pressed={picked.includes(id)} className={`chip${picked.includes(id) ? " on" : ""}`}
           onClick={() => upd((x) => { x.choices[t.id] = picked.includes(id) ? picked.filter((v) => v !== id) : [...picked, id].slice(-t.profChoice!.n); })}>
-          {catalog.ref.proficiencies[id]?.name ?? id}</button>)}
+          {catalog.ref.proficiencies[id]?.name ?? id}</Button>)}
       </div></div>);
     }
     if (!opts) continue;
@@ -784,9 +788,9 @@ function ChoicesStep({ c, upd, sheet }: StepProps & { sheet: Sheet }) {
           {catalog.ref.languages.filter((l) => !known.has(l.id)).map((l) => {
             const on = c.languages.includes(l.id);
             return (
-              <button aria-pressed={on} key={l.id} className={`chip${on ? " on" : ""}`} onClick={() => upd((x) => {
+              <Button pressed={on} key={l.id} className={`chip${on ? " on" : ""}`} onClick={() => upd((x) => {
                 x.languages = on ? x.languages.filter((y) => y !== l.id) : [...x.languages, l.id].slice(-langN);
-              })}>{l.name}</button>
+              })}>{l.name}</Button>
             );
           })}
         </div>
@@ -841,7 +845,7 @@ function SpellStep({ c, upd, sheet, onRecommend }: StepProps & { sheet: Sheet; o
         </ApplyButton>
       )}
       {!mine.length && recommended.length > 0 && <div className="tip">Если нажать «Далее» без выбора, добавим этот набор.</div>}
-      <button onClick={() => setBrowse(true)}>Выбрать заклинания самому</button>
+      <Button onClick={() => setBrowse(true)}>Выбрать заклинания самому</Button>
       {mine.length > 0 && (
         <div className="card list">
           {mine.map((s) => {
@@ -850,9 +854,9 @@ function SpellStep({ c, upd, sheet, onRecommend }: StepProps & { sheet: Sheet; o
               <MechanicRow kind="spell" key={s.id} {...spellChoice(c,sheet,s.id,classId,
                 !sp?.level ? undefined : caster.prepared ? s.prepared ? "Подготовлено" : "В книге" : "Изучено")}
                 onTap={()=>setRead(s.id)} onInfo={()=>setRead(s.id)}
-                control={<button className="small ghost" aria-label="Убрать" onClick={()=>upd(x=>{
+                control={<IconButton className="small ghost" aria-label="Убрать" onClick={()=>upd(x=>{
                   x.spells = x.spells.filter(y=>y.classId!==classId || y.id!==s.id);
-                })}>✕</button>}/>
+                })}><SystemSymbol id="system:close"/></IconButton>}/>
             );
           })}
         </div>
@@ -897,16 +901,16 @@ export function LookStep({ c, upd, storyOpen }: StepProps & { storyOpen?: boolea
       <div className="card row" style={{ gap: 14 }}>
         <Avatar c={c} size={72} />
         <div className="grow">
-          <button className="small" onClick={() => fileRef.current?.click()}>{c.portrait ? "Другой портрет" : "Загрузить портрет"}</button>
-          {c.portrait && <button className="small ghost" onClick={() => {
+          <Button className="small" onClick={() => fileRef.current?.click()}>{c.portrait ? "Другой портрет" : "Загрузить портрет"}</Button>
+          {c.portrait && <Button className="small ghost" onClick={() => {
             ++request.current;
             setErr(null);
             upd(x => { x.portrait = null; });
-          }}>Убрать</button>}
+          }}>Убрать</Button>}
           <div className="tip" style={{ marginTop: 4 }}>Без картинки — герб класса и расы.</div>
-          {err && <div role="alert" className="bad-box" style={{ marginTop: 4 }}>{err}</div>}
+          {err && <SystemMessage role="alert" className="bad-box" style={{ marginTop: 4 }}>{err}</SystemMessage>}
         </div>
-        <input ref={fileRef} type="file" accept="image/*" hidden onChange={async (e) => {
+        <FileField aria-label="Портрет героя" ref={fileRef} accept="image/*" hidden onChange={async (e) => {
           const f = e.target.files?.[0];
           if (!f) return;
           e.currentTarget.value = "";
@@ -924,47 +928,47 @@ export function LookStep({ c, upd, storyOpen }: StepProps & { storyOpen?: boolea
       </div>
       <div className="card">
         <label>Имя</label>
-        <input aria-label="Имя" value={c.name === "Новый персонаж" ? "" : c.name} placeholder="Как зовут героя?" onChange={(e) => upd((x) => (x.name = e.target.value))} />
+        <TextField aria-label="Имя" value={c.name === "Новый персонаж" ? "" : c.name} placeholder="Как зовут героя?" onChange={(e) => upd((x) => (x.name = e.target.value))} />
         <label style={{ marginTop: 10 }}>Мировоззрение</label>
-        <select aria-label="Мировоззрение" value={c.alignment ?? ""} onChange={(e) => upd((x) => (x.alignment = e.target.value || null))}>
+        <SelectField aria-label="Мировоззрение" value={c.alignment ?? ""} onChange={(e) => upd((x) => (x.alignment = e.target.value || null))}>
           <option value="">— не важно —</option>
           {catalog.ref.alignments.map((a) => <option key={a.id} value={a.id}>{a.name}: {ALIGN_WHAT[a.id]}</option>)}
-        </select>
+        </SelectField>
       </div>
       <div className="card">
         <div className="head">
           <h2>Внешность</h2>
           {body && (
-            <button className="small" onClick={() => { const r = rollBody(c.raceId, c.subraceId); if (r) upd((x) => (x.appearance = { ...(x.appearance ?? {}), ...r })); }}>
+            <Button className="small" onClick={() => { const r = rollBody(c.raceId, c.subraceId); if (r) upd((x) => (x.appearance = { ...(x.appearance ?? {}), ...r })); }}>
               Рост и вес
-            </button>
+            </Button>
           )}
         </div>
         <div className="grid2">
-          <div><label>Возраст</label><input aria-label="Возраст" value={ap.age ?? ""} placeholder={age ? `взрослеет к ${age.adult}, живёт до ${age.max}` : "лет"} onChange={(e) => setAp("age", e.target.value)} /></div>
-          <div><label>Рост</label><input aria-label="Рост" value={ap.height ?? ""} onChange={(e) => setAp("height", e.target.value)} /></div>
-          <div><label>Вес</label><input aria-label="Вес" value={ap.weight ?? ""} onChange={(e) => setAp("weight", e.target.value)} /></div>
-          <div><label>Глаза</label><input aria-label="Глаза" value={ap.eyes ?? ""} onChange={(e) => setAp("eyes", e.target.value)} /></div>
-          <div><label>Волосы</label><input aria-label="Волосы" value={ap.hair ?? ""} onChange={(e) => setAp("hair", e.target.value)} /></div>
-          <div><label>Кожа</label><input aria-label="Кожа" value={ap.skin ?? ""} onChange={(e) => setAp("skin", e.target.value)} /></div>
+          <div><label>Возраст</label><TextField aria-label="Возраст" value={ap.age ?? ""} placeholder={age ? `взрослеет к ${age.adult}, живёт до ${age.max}` : "лет"} onChange={(e) => setAp("age", e.target.value)} /></div>
+          <div><label>Рост</label><TextField aria-label="Рост" value={ap.height ?? ""} onChange={(e) => setAp("height", e.target.value)} /></div>
+          <div><label>Вес</label><TextField aria-label="Вес" value={ap.weight ?? ""} onChange={(e) => setAp("weight", e.target.value)} /></div>
+          <div><label>Глаза</label><TextField aria-label="Глаза" value={ap.eyes ?? ""} onChange={(e) => setAp("eyes", e.target.value)} /></div>
+          <div><label>Волосы</label><TextField aria-label="Волосы" value={ap.hair ?? ""} onChange={(e) => setAp("hair", e.target.value)} /></div>
+          <div><label>Кожа</label><TextField aria-label="Кожа" value={ap.skin ?? ""} onChange={(e) => setAp("skin", e.target.value)} /></div>
         </div>
         {body && <div className="tip" style={{ marginTop: 4 }}>Рост и вес бросаются по таблице из книги для вашей расы.</div>}
       </div>
-      <details className="card" open={storyOpen}>
-        <summary><b>Характер и история</b> <span className="faint">— необязательно</span></summary>
+      <Disclosure className="card" open={storyOpen}>
+        <DisclosureSummary><b>Характер и история</b> <span className="faint">— необязательно</span></DisclosureSummary>
         <label style={{ marginTop: 8 }}>Черты характера</label>
-        <textarea style={{ minHeight: 60 }} value={st.personality ?? ""} placeholder="Как герой ведёт себя? Что в нём сразу замечают?" onChange={(e) => setSt("personality", e.target.value)} />
+        <TextAreaField aria-label="Черты характера" style={{ minHeight: 60 }} value={st.personality ?? ""} placeholder="Как герой ведёт себя? Что в нём сразу замечают?" onChange={(e) => setSt("personality", e.target.value)} />
         <label>Идеалы</label>
-        <textarea aria-label="Идеалы" style={{ minHeight: 60 }} value={st.ideals ?? ""} placeholder="Во что он верит? Ради чего готов рискнуть?" onChange={(e) => setSt("ideals", e.target.value)} />
+        <TextAreaField aria-label="Идеалы" style={{ minHeight: 60 }} value={st.ideals ?? ""} placeholder="Во что он верит? Ради чего готов рискнуть?" onChange={(e) => setSt("ideals", e.target.value)} />
         <label>Привязанности</label>
-        <textarea aria-label="Привязанности" style={{ minHeight: 60 }} value={st.bonds ?? ""} placeholder="Кто или что ему дорого? Кому он должен?" onChange={(e) => setSt("bonds", e.target.value)} />
+        <TextAreaField aria-label="Привязанности" style={{ minHeight: 60 }} value={st.bonds ?? ""} placeholder="Кто или что ему дорого? Кому он должен?" onChange={(e) => setSt("bonds", e.target.value)} />
         <label>Слабости</label>
-        <textarea aria-label="Слабости" style={{ minHeight: 60 }} value={st.flaws ?? ""} placeholder="Чего он боится? Какая привычка мешает жить?" onChange={(e) => setSt("flaws", e.target.value)} />
+        <TextAreaField aria-label="Слабости" style={{ minHeight: 60 }} value={st.flaws ?? ""} placeholder="Чего он боится? Какая привычка мешает жить?" onChange={(e) => setSt("flaws", e.target.value)} />
         <label>Союзники и организации</label>
-        <textarea aria-label="Союзники и организации" style={{ minHeight: 60 }} value={st.allies ?? ""} placeholder="Учителя, друзья, орден или гильдия, враги" onChange={(e) => setSt("allies", e.target.value)} />
+        <TextAreaField aria-label="Союзники и организации" style={{ minHeight: 60 }} value={st.allies ?? ""} placeholder="Учителя, друзья, орден или гильдия, враги" onChange={(e) => setSt("allies", e.target.value)} />
         <label>История</label>
-        <textarea aria-label="История" value={st.history ?? ""} placeholder="Откуда он и почему отправился в путь?" onChange={(e) => setSt("history", e.target.value)} />
-      </details>
+        <TextAreaField aria-label="История" value={st.history ?? ""} placeholder="Откуда он и почему отправился в путь?" onChange={(e) => setSt("history", e.target.value)} />
+      </Disclosure>
     </>
   );
 }

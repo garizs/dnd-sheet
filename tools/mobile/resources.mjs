@@ -3,6 +3,7 @@ import { leo, mira, bard, thea, warlock } from "./profiles.mjs";
 import { resolve } from "node:path";
 import { readFile } from "node:fs/promises";
 import { assetName, assetRoot } from "./art-source.mjs";
+import { phones, smallest } from "./viewports.mjs";
 
 const referenceBard={...bard,name:"Тея",hp:{...bard.hp,current:29},
   slotsUsed:[0,0,1,0,0,0,0,0,0],concentration:"hypnotic-pattern",concentrationSlot:3,inspiration:true,
@@ -59,7 +60,7 @@ try {
     return { chargesChanged: false };
   });
 
-  for (const width of [430, 320]) await scenario("RES-08-" + width, {
+  for (const {width} of phones) await scenario("RES-08-" + width, {
     ...leo, classes: [career("monk", 20, "open-hand")], used: {ki: 9},
   }, async ({ page, bar, tab, dialog, close, shot, saved, read }) => {
     await tab("Умения");
@@ -82,7 +83,7 @@ try {
     await bar("ki").scrollIntoViewIfNeeded();
     expect((await saved()).used.ki).toBe(9);
     return { groups: 4, ticks: 20, left: 11, paid: 0 };
-  }, width, 200);
+  }, width);
 
   for (const profile of [bard, thea]) await scenario("RES-12-" + profile.id, profile, async ({ page, bar, tab, dialog, close, saved, shot }) => {
     await tab("Умения");
@@ -256,7 +257,7 @@ try {
     await logged.evaluate(el=>el.scrollIntoView({block:"center"}));
     await shot("history");
     return {sources,history:end.resourceHistory,slots:end.slotsUsed,pact:end.pactUsed};
-  },320,200);
+  },smallest.width);
 
   for (const pact of [false, true]) await scenario(pact ? "RES-03-pact" : "RES-03-ordinary", {
     ...thea, slotsUsed:[0,1,0,0,0,0,0,0,0], pactUsed:1,

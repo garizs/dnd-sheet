@@ -1,10 +1,12 @@
+import { symbolText } from "../library/SystemSymbol";
+import { Button } from "../library/Button";
 import { useState } from "react";
 import type { Character } from "../../rules/character";
 import { attemptsLeft, sunAttack } from "../../rules/attempt";
 import { DivineGroups } from "../profiles/cleric";
 import { BeastActions } from "../profiles/druid";
 import type { Sheet } from "../../rules/derive";
-import { formatMod } from "../../rules/dice";
+import { CalcParts } from "../library/Dice";
 import { ApplyButton, EconomyMark, MechanicCard, MechanicRow, weaponEffects } from "../library/Mechanics";
 import { PassiveScore } from "../library/StatScore";
 import { primaryResource } from "../../rules/resources";
@@ -45,7 +47,7 @@ function CombatStats({ c, sheet }: Hero) {
       <MechanicRow kind="choice" art="resource:inspiration" title="Вдохновение игрока" selected={c.inspiration}
         price={{ kind:"label", text:c.inspiration ? "Есть" : "Нет" }}
         onTap={() => st(c.id, x => { x.inspiration = !x.inspiration; })} />
-      {!!sheet.resources.length && <button type="button" className="play-stocks" onClick={() => setPanel(true)}>Все запасы <b>›</b></button>}
+      {!!sheet.resources.length && <Button type="button" className="play-stocks" onClick={() => setPanel(true)}>Все запасы <b>{symbolText("system:more")}</b></Button>}
     </div>
     {node}
     {panel && <MechanicCard kind="resource" mode="edit" open title="Запасы" onClose={() => setPanel(false)}><ResourcePanel c={c} sheet={sheet} /></MechanicCard>}
@@ -82,9 +84,9 @@ export function PersonalCombat({ c, sheet, onItems }: Hero & { onItems?: () => v
   const unarmed = !beast && (first === "rogue" || first === "fighter") && sheet.attacks.some(a => a.uid !== "unarmed") &&
     !c.classes.some(cl => cl.classId === "monk") && sheet.attacks.find(a => a.uid === "unarmed");
   const side = beast ? null : divine ? <MagicStats {...hero} /> :
-    simpleFighter ? <button className="ghost" onClick={() => document.getElementById("combat-attacks")?.focus()}>
+    simpleFighter ? <Button variant="ghost" onClick={() => document.getElementById("combat-attacks")?.focus()}>
       Атаки · {attemptsLeft(t, sheet.attacksPerAction)} из {sheet.attacksPerAction}
-    </button> : main ? <ResourceBar {...hero} id={main} compact /> :
+    </Button> : main ? <ResourceBar {...hero} id={main} compact /> :
     first === "rogue" ? <RogueStatus {...hero} /> : <MagicStats {...hero} />;
   const pending = c.pendingAttack;
   const form = t.revelation && sheet.traits.find(tr => tr.id === t.revelation?.form);
@@ -159,7 +161,7 @@ export function PersonalCombat({ c, sheet, onItems }: Hero & { onItems?: () => v
       <MechanicCard open kind="weapon" mode={weaponInfo.reason ? "blocked" : "read"} title={weaponInfo.name}
         art={weaponArt(c, weaponInfo)} reason={weaponInfo.reason} onClose={() => setWeaponInfo(undefined)}
         effects={weaponEffects(weaponInfo)} detail={{ kind:"attack", bonus:weaponInfo.toHit.value }}>
-        {weaponInfo.toHit.parts.map((p, i) => <p key={i}>{p.label} <b>{formatMod(p.value)}</b></p>)}
+        <CalcParts calc={weaponInfo.toHit} signed layout="paragraphs"/>
         <p>{weaponInfo.damageParts.join(" ")}</p>
         {weaponInfo.notes.map((n, i) => <p key={i}>{n}</p>)}
       </MechanicCard>

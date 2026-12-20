@@ -1,11 +1,15 @@
 import { readFile, writeFile } from "node:fs/promises";
+import assert from "node:assert/strict";
 import { resolve } from "node:path";
 import { indexLibrary } from "./equipment-library.mjs";
-import { dest, results } from "./equipment-guide.mjs";
+import { data, dest, results } from "./equipment-guide.mjs";
+import { packedName } from "../../src/data/art-url.ts";
 
 await results();
 const read = async name => JSON.parse(await readFile(resolve(dest,name),"utf8"));
 const files=await read("results.json");
+const commands=await read("commands/result.json").catch(()=>null);
+const formulas=await read("formulas.json").catch(()=>null);
 const monk="Лев, монах Открытой ладони 5";
 const fighter="Дан, воин Чемпион 5";
 const rows={
@@ -20,7 +24,7 @@ const rows={
   "gear-09":[monk+" · Прислужник","Взять короткий меч и набор путешественника, перезапустить, добавить ещё набор и распаковать","Выданы 10 дротиков, одежда, кошель и 15 зм. Повторной выдачи нет. У набора восемь позиций, 10 факелов, ещё один набор остался."],
   "gear-11":["Герой с 17/20 хитов","Дважды нажать подтверждение зелья. Перейти к следующему ходу и отменить второе","При результате 7 получены 3 хита, 20/20. Потрачено одно действие, одно зелье осталось."],
   "gear-12":["Волшебник 5","Выпустить снаряды уровня II из двух оставшихся зарядов. Проверить два исхода и рассвет","При к20 = 11 израсходовано 2 → 0, личные ячейки целы. Повтор закрыт до рассвета, затем +5. При к20 = 1 палочка уничтожена."],
-  "gear-13":["Следопыт 5","Промахнуться, прочитать справку, отменить физический бросок, попасть и снова нажать","Стрелы 2 → 1 → 1 → 0. При отмене сохранились одна стрела, одна попытка и один бросок в журнале. Нового броска при нуле нет, указан недостающий боеприпас."],
+  "gear-13":["Следопыт 5","Промахнуться, прочитать справку, отменить физический бросок, попасть и снова нажать. Отдельно выбрать запас +1 в вещах и выстрелить после перезапуска","Стрелы 2 → 1 → 1 → 0. При отмене сохранились одна стрела, одна попытка и один бросок в журнале. При нуле есть причина отказа. У двух запасов выбранная стрела +1 дала 5–12 урона. После промаха осталось 3 обычные стрелы и 1 из 2 с бонусом."],
   "gear-15":["Плут 1","Отметить второй кинжал, атаковать первым и вторым, повторить за тот же бонус","До первой атаки бонусная не предложена. Затем к20 + 5 и 1к4 без бонуса урона. Повторное нажатие не даёт новой атаки."],
   "gear-16":[fighter,"Надеть амулет ×3 с +2 СИЛ и снять, перезапустить","При СИЛ 16 предел 240 → 270 → 240. Неизменная основа СИЛ 15 плюс 1 за человека."],
   "gear-17":[monk,"В каталоге нажать на имя и отменить, изменить и сохранить, затем нажать плюс","Запрос при отмене сохранён, новых предметов нет. Запись создала один изменённый кинжал, плюс добавил обычный."],
@@ -29,7 +33,7 @@ const rows={
   "gear-21":[monk,"Снять плащ, прервать прекращение связи, повторить и завершить","При КД 16 отмена оставляет 1/3. Завершение меняет на 0/3, после повторного надевания КД остаётся 16."],
   "gear-22":[monk,"Ввести 21к6 в третьей паре из пяти, исправить и удалить вторую","Поле в фокусе, ошибка у третьей пары. Шестая строка не предлагается. После исправления 20к6 сохранились четыре пары в том же порядке."],
   "REF-12":[monk,"Проверить оригиналы на экране, снять и надеть плащ","Четыре рисунка совпадают с образцом пиксельно. КД 17 → 16 → 17 и отдельное управление связью."],
-  "UI-05":[monk,"Длинное имя, числовой ввод, 200% текста, сокращение высоты до 368 px","При 320 px видны подпись, ввод, ошибка, фокус и подтверждение без поперечного скролла.","Высота видимой области уменьшена под клавиатуру. Нативная клавиатура физического устройства не проверялась."],
+  "UI-05":[monk,"Открыть предмет с длинным названием, ввести 21к6, исправить ошибку. Ввести заметку к Камню Йоун, проверить цену и выполнить действие.","При 360×800 и 100% видны подпись, ввод, ошибка, фокус и подтверждение без поперечной прокрутки. При заметке видны ручная цена действия и вся кнопка. Пять полей проверены при открытии клавиатуры и повторно.","Проверка в браузере. Из 800 пикселей высоты зарезервированы 60 и 48 под панели браузера и 302 под клавиатуру. Видимая высота 390 пикселей. Физическая клавиатура телефона не проверялась."],
 };
 const ledger=[];
 for(const [id,[hero,step,result,scope]] of Object.entries(rows)){
@@ -38,11 +42,20 @@ for(const [id,[hero,step,result,scope]] of Object.entries(rows)){
   const log=await read(file.path);
   const dir=file.path.split("/")[0];
   const evidence=["equipment/"+file.path,...log.shots.map(s=>`equipment/${dir}/${s.file}`)];
+  let verified=log.status==="passed";
+  if(id==="UI-05"){
+    const frames=["orbit","orbit-note","orbit-return","orbiting","orbit-reload"];
+    evidence.push("equipment/commands/result.json","equipment/formulas.json","tools/mobile/equipment-commands.mjs",
+      "tools/mobile/equipment-formulas.mjs",...frames.map(n=>"equipment/commands/"+n+".png"));
+    verified=verified&&commands?.status==="passed"&&commands.batch===log.batch&&!!commands.keyboard?.price
+      &&frames.every(n=>commands.shots.some(s=>s.file===n+".png"))
+      &&formulas?.passed&&formulas.batch===log.batch&&formulas.results.length===5;
+  }
   if(id==="gear-02") evidence.push("equipment/GEARART-01/result.json");
   const checks=["ui","action","rules"];
   const script=[7,11,12,13,15,19].includes(+id.split("-")[1])?"equipment-actions":"equipment";
-  ledger.push({id,hero,steps:[step],status:log.status==="passed"?"подтверждено":"ошибка",
-    result:log.status==="passed"?result:"Проверка остановилась. См. журнал.",scope,
+  ledger.push({id,hero,steps:[step],status:verified?"подтверждено":"ошибка",
+    result:verified?result:"Проверка остановилась. См. журнал.",scope,
     evidence,checks,script:"tools/mobile/"+script+".mjs",
     viewport:[...new Set(log.shots.map(s=>s.size.width+"×"+s.size.height))].join(", "),engine:"Chromium"});
 }
@@ -58,9 +71,20 @@ if(coins) await writeFile(resolve(dest,"money-personal.json"),JSON.stringify({
 },null,2));
 // Supplemental interaction checks are separate from acceptance IDs (in
 // particular gear-10, which is a network scenario).
-const commands=await read("commands/result.json").catch(()=>null);
 if(commands&&commands.batch===process.env.EQUIPMENT_BATCH){
   const shots=commands.shots.map(s=>"equipment/commands/"+s.file);
+  const art=commands.art;
+  if(commands.status==="passed"){
+    assert.equal(art?.key,"item:portable-hole");
+    assert.equal(art.file,data("mobile-art")[art.key].file);
+    assert.equal(art.file,data("art-index")[art.key]);
+    assert.notEqual(art.file,"Black_Hole_Icon.webp");
+    assert.equal(art.hash,data("bg3-lock")[art.file]);
+    assert.equal(art.path,"/assets/"+packedName(art.file,art.hash));
+    assert.deepEqual(art.views.map(v=>v.phase),["inventory","card","dropped","picked-up"]);
+    assert.ok(art.views.every(v=>v.src===art.path&&v.width>0&&v.height>0&&v.visible===true));
+    assert.ok(commands.commands.some(c=>c.uid==="portable-hole"&&!c.command&&!c.checked&&!c.link));
+  }
   const evidence=["equipment/commands/result.json","equipment/formulas.json",
     "tools/mobile/equipment-commands.mjs","tools/mobile/equipment-guide.mjs","src/rules/itemEquipment.test.ts",
     ...shots,...shots.map(path=>"geometry/samples/"+path+".json")];
@@ -68,7 +92,7 @@ if(commands&&commands.batch===process.env.EQUIPMENT_BATCH){
     ...coins.shots.flatMap(s=>["equipment/gear-10/"+s.file,"geometry/samples/equipment/gear-10/"+s.file+".json"]));
   await writeFile(resolve(dest,"commands.json"),JSON.stringify({
     title:commands.title,batch:commands.batch,status:commands.status,
-    checks:commands.commands,shots,evidence,
+    checks:commands.commands,art,shots,evidence,keyboard:commands.keyboard,
   },null,2));
 }
 for(const id of ["artificer","ranger"]) {

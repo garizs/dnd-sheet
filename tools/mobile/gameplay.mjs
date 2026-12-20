@@ -2,10 +2,11 @@
 // One isolated phone for every scenario. Only the RNG is controlled: all
 // actions, storage, calculations and dialogs are the application's own.
 import { phoneFrame } from "./frame.mjs";
+import { phone, smallest, referencePhone } from "./viewports.mjs";
+import { browserBuild, buildVersion } from "./gameplay-build.mjs";
 import { chromium, expect } from "@playwright/test";
 import { mkdir, writeFile, rm } from "node:fs/promises";
 import { resolve } from "node:path";
-import { execFileSync } from "node:child_process";
 import { seedCharacter, expectNoOverflow, expectNoGarbage } from "../../e2e/helpers.ts";
 import { leo, mira, bard, thea, warlock } from "./profiles.mjs";
 import { barbarianChecks } from "./gameplay-barbarian.mjs";
@@ -27,20 +28,20 @@ const combatant = (classId,subclassId,weapon="rapier") => ({
   inventory:[{...thea.inventory[0],baseId:weapon,uid:"blade"}],spells:[],used:{},
   classes:[{classId,subclassId,level:5,hpRolls:[]}],
 });
-const version = execFileSync("git", ["rev-parse", "--short", "HEAD"], { encoding: "utf8" }).trim();
 const browser = await chromium.launch({executablePath: process.env.CHROMIUM_PATH || undefined});
 const errors = [];
 await mkdir(out, {recursive:true});
 let failures = 0;
 
-async function run(name, ids, initial, procedure, width = 430, height = 932, motion = "reduce") {
+async function run(name, ids, initial, procedure, width = referencePhone.width, height = phone(width).height, motion = "reduce") {
   if (selection.length && !selection.includes(name) && !selection.some(x=>x.endsWith("*")&&name.startsWith(x.slice(0,-1)))) return;
+  expect({width,height}).toEqual(phone(width));
   const path = resolve(out, name);
   await mkdir(path, {recursive:true});
-  const context = await browser.newContext({ baseURL, viewport: { width, height }, hasTouch: true, isMobile: true,
+  const context = await browser.newContext({ baseURL, viewport: phone(width), screen: phone(width), hasTouch: true, isMobile: true,
     locale: "ru-RU", reducedMotion: motion, ...(process.env.RECORD_VIDEO ? { recordVideo: { dir:path, size:{width,height} } } : {}) });
   const page = await context.newPage();
-  const log = { name, ids, baseURL, startedAt:new Date().toISOString(), hero: initial.name, class: initial.classes, version, browser: browser.version(), width, height, motion, observations: [], taps: [], errors: [] };
+  const log = { name, ids, baseURL, startedAt:new Date().toISOString(), hero: initial.name, class: initial.classes, ...buildVersion, browser: browser.version(), width, height, motion, observations: [], taps: [], errors: [] };
   page.setDefaultTimeout(10000);
   page.setDefaultNavigationTimeout(60000);
   page.on("pageerror", e => log.errors.push(e.message));
@@ -95,6 +96,7 @@ async function run(name, ids, initial, procedure, width = 430, height = 932, mot
       const dimensions=targets.map(b=>b.getBoundingClientRect());
       return {
         viewport:[innerWidth,innerHeight],fontSize:getComputedStyle(document.documentElement).fontSize,
+        scale:window.visualViewport?.scale ?? 1,
         card:root.dataset.mode && [root.dataset.kind,root.dataset.mode],
         components:take("[data-mechanic]","mechanic"),
         rows:take("[data-mechanic=row]","kind"),
@@ -112,6 +114,8 @@ async function run(name, ids, initial, procedure, width = 430, height = 932, mot
       };
     });
     log.observations.push({tag,note,state:now,mechanics,file:tag+".png",taps:log.taps.length});
+    expect(mechanics.viewport[1],tag+" phone height").toBe(phone(mechanics.viewport[0]).height);
+    expect(mechanics.scale,tag+" zoom").toBe(1);
     if(mechanics)expect(mechanics.nested,tag+" nested buttons").toBe(0);
     if(mechanics?.targets)expect(mechanics.minSize,tag+" touch target").toBeGreaterThanOrEqual(43.99);
     expect(mechanics.missingArt,tag+" BG3").toEqual([]);
@@ -154,7 +158,7 @@ async function run(name, ids, initial, procedure, width = 430, height = 932, mot
   try {
     await seedCharacter(page, initial);
     await enter();
-    log.modules=await page.locator('script[type="module"][src]').evaluateAll(scripts => scripts.map(s=>s.getAttribute("src")));
+    Object.assign(log,await browserBuild(page));
     await procedure({ page, loc, btn, tap, hold, state, snap, face, reload, close, resume, dagger, log });
     expect(log.errors).toEqual([]);
     await rm(resolve(path, "failure.png"), {force:true});
@@ -211,8 +215,8 @@ try {
     await tap(".play-mark[data-kind=reaction]");
     await expect(loc("#combat-reactions")).toBeInViewport();
     await tap('[data-act="base:opportunity-attack"] .game-row-main');
-    await snap("last-reaction","Провоцированная атака на экране 320 px");
-  },320,670);
+    await snap("last-reaction","Провоцированная атака на экране "+smallest.width+" px");
+  },smallest.width);
   await run("mage",["combat-08"],mira,async({loc,snap})=>{
     await snap("start");
     await expect(loc(".vital-ac")).toContainText("КД 13");
@@ -429,7 +433,7 @@ try {
       await close();
       await reload();
       expect((await snap("returned")).history[0].total).toBe(35);
-    },430,932,motion);
+    },referencePhone.width,referencePhone.height,motion);
   }
   await run("bonus",["combat-06","REF-05"],leo,async({loc,tap,hold,close,dagger,snap,reload})=>{
     const series=loc('[data-act="flurry-of-blows"] .game-row-main');

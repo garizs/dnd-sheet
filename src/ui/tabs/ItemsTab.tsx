@@ -1,6 +1,10 @@
+import { SystemMessage } from "../library/Notice";
+import { NumericField, SearchField } from "../library/Fields";
+import { Button } from "../library/Button";
 import { useRef, useState } from "react";
 import { holder, linked } from "../../rules/profiles/artificer";
-import { IconInfoCircle, IconSearch } from "@tabler/icons-react";
+import { HelpTrigger } from "../library/Help";
+import { SystemSymbol, symbolText } from "../library/SystemSymbol";
 import { catalogFor } from "../../data/personal";
 import { attuneLimit } from "../../rules/attune";
 import type { Character, InvItem } from "../../rules/character";
@@ -10,13 +14,14 @@ import { formatWeight, recoverArrows, replacing, unitWeight } from "../../rules/
 import { useStore } from "../../state/store";
 import { useTable } from "../../table/bridge";
 import { itemArt } from "../Art";
-import { ApplyButton, MechanicCard, MechanicPrice, MechanicRow } from "../library/Mechanics";
+import { ApplyButton, ConfirmButtons, MechanicCard, MechanicPrice, MechanicRow } from "../library/Mechanics";
 import { gearProfiles } from "../gearProfiles";
 import { GearStep } from "../StartingGear";
 import { ItemCatalog } from "./ItemCatalog";
 import { ItemBond, ItemInfo, SwapGear } from "./ItemInfo";
-import { equipGear, itemEquipment, itemView } from "./ItemVisual";
-import { hasItemControls, ItemControls } from "./ItemControls";
+import { itemEquipment } from "../../rules/itemEquipment";
+import { equipGear, itemView, itemWeight } from "./ItemVisual";
+import { hasItemControls, ItemControls } from "../library/ItemControls";
 import "./ItemsTab.css";
 
 export { ItemInfo } from "./ItemInfo";
@@ -45,16 +50,16 @@ function CoinInput({ c, coin, connected }: { c: Character; coin: typeof COIN[num
     });
   }
   return <div className={stale ? "gear-stale" : ""}>
-    <label>{coin.name}<input aria-label={coin.name} data-testid={"hero-money-" + coin.id} inputMode="numeric" enterKeyHint="done"
+    <label>{coin.name}<NumericField aria-label={coin.name} data-testid={"hero-money-" + coin.id} inputMode="numeric" enterKeyHint="done"
       value={draft?.text ?? value} onChange={e => edit(e.target.value.replace(/\D/g, ""))}
       onBlur={save} onKeyDown={e => {
         if (e.key === "Enter") e.currentTarget.blur();
         else if (e.key === "Escape") { e.stopPropagation(); setDraft(undefined); }
       }} /></label>
     {stale && <>
-      <p role="alert">Баланс изменился. За столом {value} {coin.name}. Сверьте введённую сумму.</p>
-      <div className="gear-buttons"><button onClick={() => setDraft(undefined)}>Принять {value}</button>
-        <button onClick={() => setDraft({ ...draft, start: value })}>Продолжить правку</button></div>
+      <SystemMessage as="p" role="alert">Баланс изменился. За столом {value} {coin.name}. Сверьте введённую сумму.</SystemMessage>
+      <div className="gear-buttons"><Button onClick={() => setDraft(undefined)}>Принять {value}</Button>
+        <Button onClick={() => setDraft({ ...draft, start: value })}>Продолжить правку</Button></div>
     </>}
   </div>;
 }
@@ -133,7 +138,7 @@ export function ItemsTab({ c, sheet, battle }: Props) {
           wearer && `У союзника · ${wearer}`,
           ...links.map(i => `${cat.features[i.id]?.name}${i.charges !== undefined ? " · " + i.charges + " зар." : ""}`),
           featured && base.name,
-          featured && mass != null && {kind: "weight", text: `${formatWeight(mass)} фнт`},
+          featured && mass != null && itemWeight(mass),
           magic && {kind: "rarity", rarity: magic.rarity, text: magic.rarityName},
         ]}
         hideInfo onTap={onOpen} onInfo={onOpen} control={!battle && !wearer && hasItemControls(action, magic?.attune) ?
@@ -146,42 +151,42 @@ export function ItemsTab({ c, sheet, battle }: Props) {
   return <div className="inventory" ref={root}>
     {!battle && <>
       <div className="gear-summary">
-        <button className="stat" data-over={overflow || undefined} onClick={() => open("weight")}>
+        <Button className="stat" data-over={overflow || undefined} onClick={() => open("weight")}>
           <span>Вес</span><b>{formatWeight(total)}</b><small>из {capacity} фнт</small>
-        </button>
-        <button className="stat" onClick={() => open("bond")}>
-          <span>Настройка <IconInfoCircle size={14} aria-hidden /></span>
+        </Button>
+        <HelpTrigger className="stat" onInfo={() => open("bond")}>
+          <span>Настройка <SystemSymbol id="system:info-circle" size={14} /></span>
           <b><MechanicPrice value={{kind:"stock", left:sheet.attuned, max:attuneLimit(c)}} /></b><small>предметы</small>
-        </button>
-        <button className="stat" onClick={toMoney}><span>Золото</span><b>{c.money.gp}</b><small>зм</small></button>
+        </HelpTrigger>
+        <Button className="stat" onClick={toMoney}><span>Золото</span><b>{c.money.gp}</b><small>зм</small></Button>
       </div>
-      {overflow && <p className="gear-warning" role="status">Перегруз на {formatWeight(total - capacity)} фнт</p>}
+      {overflow && <SystemMessage as="p" className="gear-warning" role="status">Перегруз на {formatWeight(total - capacity)} фнт</SystemMessage>}
       <div className="gear-search">
-        <label><IconSearch size={18} aria-hidden /><input type="search" aria-label="Найти в вещах" placeholder="Найти в вещах"
-          value={query} onChange={e => setQuery(e.target.value)} /></label>
-        <button className="secondary" onClick={toMoney}>Опыт и деньги</button>
+        <label><SystemSymbol id="system:search" size={18}/><SearchField aria-label="Найти в вещах" placeholder="Найти в вещах"
+          value={query} onValueChange={setQuery} /></label>
+        <Button variant="secondary" onClick={toMoney}>Опыт и деньги</Button>
       </div>
       {locked && <p className="faint">Экипировка, хват и настройка доступны после боя за столом. Монеты можно тратить сейчас.</p>}
-      {empty && !!query && <div className="gear-buttons">Нет совпадений <button onClick={() => setQuery("")}>Сбросить поиск</button></div>}
+      {empty && !!query && <div className="gear-buttons">Нет совпадений <Button onClick={() => setQuery("")}>Сбросить поиск</Button></div>}
     </>}
     {groups.map((group, i) => <section key={i} className="game-group gear-group">
       <div className="gear-heading">
         <h2 className="game-heading">{i ? "Снаряжение" : "Надето и в руках"} <span>{group.length}</span></h2>
-        {!!i && !battle && <button className="primary" onClick={() => open("catalog")}>+ Добавить</button>}
+        {!!i && !battle && <Button variant="primary" onClick={() => open("catalog")}>{symbolText("system:increase")} Добавить</Button>}
       </div>
       {group.map(row)}
       {!group.length && !query && <div className="gear-empty faint">{i ? "В рюкзаке ничего нет." : "Ничего не надето."}</div>}
       {!!i && !battle && !c.inventory.length && !c.startingGear && !connected &&
-        <button className="secondary gear-start-button" onClick={() => open("start")}>Стартовое снаряжение</button>}
+        <Button variant="secondary" className="gear-start-button" onClick={() => open("start")}>Стартовое снаряжение</Button>}
     </section>)}
     {!battle && <>
       {arrows > 0 && !connected && <MechanicRow kind="action" art="item:arrow" title="Поиск стрел"
         detail={`потрачено ${arrows}`} price={{kind:"time",text:"1 мин"}} onTap={() => open("arrows")} />}
-      {arrowResult && <p role="status">{arrowResult}</p>}
+      {arrowResult && <SystemMessage as="p" role="status">{arrowResult}</SystemMessage>}
       {!query && gearProfiles(c).map(({ classId, Section }) => Section && <Section key={classId} c={c} sheet={sheet} />)}
       <section className="game-group gear-money" ref={money}>
         <h2 className="game-heading">Опыт и деньги</h2>
-        <label>Опыт<input aria-label="Опыт" inputMode="numeric" readOnly={connected}
+        <label>Опыт<NumericField aria-label="Опыт" inputMode="numeric" readOnly={connected}
           value={c.xp ?? 0} onChange={e => {
             const xp = Math.min(1_000_000_000, Number(e.target.value.replace(/\D/g, "")) || 0);
             update(c.id, x => { x.xp = xp; });
@@ -202,7 +207,7 @@ export function ItemsTab({ c, sheet, battle }: Props) {
         const elsewhere = holder(c,i.uid) ?? (c.profiles?.divine?.ground?.includes(i.uid) ? "На земле" : undefined);
         return <MechanicRow kind="item" className="gear-component" key={i.uid} art={itemArt(i)} size={32}
           title={`${inventoryName(i, cat)} ×${i.qty}`}
-          detail={elsewhere ?? (mass == null ? "Не учтён" : {kind:"weight", text: `${formatWeight(mass * i.qty)} фнт`})} />;
+          detail={elsewhere ?? (mass == null ? "Не учтён" : itemWeight(mass, i.qty))} />;
       })}
     </MechanicCard>}
     {layer === "start" && <MechanicCard kind="item" mode="choose" open title="Стартовое снаряжение" onClose={close}
@@ -210,12 +215,11 @@ export function ItemsTab({ c, sheet, battle }: Props) {
       <GearStep c={c} sheet={sheet} upd={fn => update(c.id, fn)} initialGold={c.money.gp} takeRef={take} onReady={setReady} packed />
     </MechanicCard>}
     {layer === "arrows" && <MechanicCard kind="action" mode="apply" price={{kind:"time",text:"1 мин"}} open title="Поиск стрел" onClose={close} art="item:arrow"
-      footer={<><ApplyButton intent="secondary" onClick={close}>Отмена</ApplyButton>
-        <ApplyButton onClick={() => {
+      footer={<ConfirmButtons onCancel={close} onConfirm={() => {
           update(c.id, x => { recoverArrows(x); }, "Поиск стрел");
           setArrowResult(`Возвращено стрел · ${Math.floor(arrows / 2)}`);
           close();
-        }}>Минута прошла</ApplyButton></>}>
+        }}>Минута прошла</ConfirmButtons>}>
       После боя потратьте минуту на поиски. Из {arrows} потраченных обычных стрел можно вернуть {Math.floor(arrows / 2)}.
     </MechanicCard>}
   </div>;

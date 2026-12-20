@@ -15,7 +15,7 @@ export async function phoneFrame(page,options) {
     const scope=dialogs.at(-1)??document;
     const selectors='button,[role="button"],[role="switch"],[role="checkbox"],summary,textarea,input:not([type="hidden"]),select,a[href]';
     const min={width:null,height:null,primary:null};
-    const issues=[], marks=new Set(), counters={controls:0,disabled:0,primary:0,labels:0};
+    const issues=[], marks=new Set(), counters={controls:0,disabled:0,primary:0,labels:0,images:0};
     const title=scope.querySelector(".sheet-title");
     const info=title?.querySelector(".roll-info")?.getBoundingClientRect();
     const close=title?.querySelector(".sheet-close")?.getBoundingClientRect();
@@ -26,6 +26,15 @@ export async function phoneFrame(page,options) {
     const describe=el=>({tag:el.tagName.toLowerCase(),cls:String(el.className).slice(0,100),parent:String(el.parentElement?.className).slice(0,80),
       name:(el.getAttribute("aria-label")||el.innerText||el.getAttribute("placeholder")||el.labels?.[0]?.innerText||el.title||"")
         .trim().replace(/\s+/g," ").slice(0,80)});
+    for(const el of scope.querySelectorAll(".game-art > img")){
+      if(!shown(el))continue;
+      const parent=el.parentElement, box=parent.getBoundingClientRect(), rect=el.getBoundingClientRect();
+      if(box.width<1||box.height<1)continue;
+      counters.images++;
+      const overflow=Math.max(box.left-rect.left,box.top-rect.top,rect.right-box.right,rect.bottom-box.bottom);
+      if(overflow>.5 || rect.width<1 || rect.height<1)issues.push({type:"art",tag:"img",name:parent.dataset.art,
+        w:rect.width,h:rect.height,expected:[box.width,box.height],overflow});
+    }
     for(const el of scope.querySelectorAll(selectors)){
       if(!shown(el))continue;
       const b=el.getBoundingClientRect();

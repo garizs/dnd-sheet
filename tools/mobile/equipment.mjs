@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { assertBG3 } from "../../docs/mobile/reference/assert-bg3.mjs";
 import { leo } from "./profiles.mjs";
-import { launch, collect, results, career, item } from "./equipment-guide.mjs";
+import { launch, collect, results, career, item, keyboard, usable, reserved } from "./equipment-guide.mjs";
+import { phone, phones, smallest } from "./viewports.mjs";
 
 const browser = await launch();
 const run = (...args)=>collect(browser,...args);
@@ -51,7 +52,7 @@ try {
 
   await run("Отмена черновика, два способа добавить и расчёт у монаха",["gear-17","gear-02"],simple,async h=>{
     const {page,l,snap,close,tap,state,tab,hold,faces}=h;
-    await page.setViewportSize({width:390,height:844});
+    await page.setViewportSize(phone(390));
     const physical=["piercing","1к4"];
     const psychic=["psychic","3к6"];
     const calculated=[["piercing","1к6 + 3"],psychic];
@@ -96,6 +97,7 @@ try {
     await snap("added");
     await h.open(blade.uid);
     await expectParts("Карточка из вещей",h.active(),"card",calculated);
+    assert.equal(await h.active().locator(".item-range strong").innerText(),"7–27");
     await snap("from-bag");
     await close();
     await tap("+ Добавить"); await query.fill("dagger"); await tap("Сразу добавить «Кинжал»");
@@ -107,6 +109,8 @@ try {
     await expectParts("Бой",attack,"row",calculated);
     await hold(attack);
     await expectParts("Карточка из боя",h.active(),"card",calculated);
+    assert.deepEqual(proof.filter(s=>s.mode==="card").map(s=>s.parts),Array(3).fill(proof[1].parts),
+      "Редактор, карточка вещи и карточка атаки показывают одни группы, знаки и кубы");
     assert.match(await l(".item-card").innerText(),/7–27/);
     await snap("held");
     assert.equal((await state()).turn?.attacks??0,0);
@@ -180,10 +184,13 @@ try {
     await snap("armor"); await close();
     await tab("Бой");assert.match(await l(".vital-ac").innerText(),/16/);await snap("unshielded");await tab("Вещи");
     await open("quarterstaff"); const grip=page.getByLabel(/Держать двумя руками/);
+    assert.equal(await grip.getAttribute("data-field"),"checkbox");
     await grip.check(); assert.match(await active().innerText(),/1к8/); await snap("both"); await close();
     await equip("shield"); await tab("Бой"); assert.match(await l(".vital-ac").innerText(),/18/); await snap("shield");
     await tab("Вещи"); await open("quarterstaff");
     assert.equal(await grip.isDisabled(),true);
+    assert.equal(await grip.isChecked(),false);
+    assert.match(await grip.evaluate(el=>document.getElementById(el.getAttribute("aria-describedby"))?.textContent),/занята щитом/);
     assert.match(await l(".item-dice-list").innerText(),/1к6/); await snap("one");
   });
 
@@ -280,45 +287,56 @@ try {
     await snap("reload");
   });
 
-  await run("Пять пар урона, клавиатура и крупный текст",["gear-22","UI-05"],{
+  await run("Длинное название, пять пар урона, клавиатура и панели браузера",["gear-22","UI-05"],{
     ...leo,inventory:[item("dagger",null,1,{stats:{name:"Именной кинжал из обители Красного Лотоса с очень длинным названием", extraDamage:
       ["fire","force","thunder","acid","psychic"].map(type=>({type,dice:"1d6"}))}})],
   },async ({page,open,tap,snap,l,reload,state,log})=>{
-    await page.setViewportSize({width:320,height:670});
-    await open("dagger"); await snap("320");
-    await tap("Изменить предмет"); await page.evaluate(()=>document.documentElement.style.fontSize="200%");
+    await page.setViewportSize(smallest);
+    await open("dagger"); await snap("long-name");
+    assert.ok((await l("dialog[open] .sheet-title").last().innerText()).includes("с очень длинным названием"));
+    await tap("Изменить предмет");
     const field=l("[name=extra-2]");
     await field.fill("21к6"); await tap("Сохранить");
     await field.page().waitForSelector("[name=extra-2][aria-invalid=true]:focus");
     assert.equal(await l(".item-editor button").filter({hasText:"+ Дополнительный урон"}).count(),0);
     assert.equal(await field.evaluate(el=>el===document.activeElement),true);
-    await snap("large-error");
-    await page.setViewportSize({width:320,height:368});
+    await snap("input-error");
+    await keyboard(page,true);
     await snap("keyboard");
     // Let the sheet respond to the viewport change without forced scrolling
     // or refocusing from Playwright.
     const layout=await field.evaluate(input=>{
       const rect=el=>{const {left,top,right,bottom,width,height}=el.getBoundingClientRect();return {left,top,right,bottom,width,height};};
       const root=input.closest("dialog");
-      return {focus:document.activeElement===input,keyboardViewport:{width:innerWidth,height:innerHeight},
+      return {focus:document.activeElement===input,keyboardViewport:{width:visualViewport.width,height:visualViewport.height,top:visualViewport.offsetTop},
+        label:rect(input.closest("label")),
         frame:rect(root.querySelector(".sheet")),field:rect(input),error:rect(input.closest(".item-damage").querySelector(".bad-box")),
         buttons:[...root.querySelectorAll(".item-save button")].map(rect)};
     });
-    log.keyboard=layout;
+    log.keyboard={...layout,reserved};
     assert.ok(layout.focus);
     assert.equal(layout.buttons.length,2);
     assert.ok(layout.error.top>=layout.field.bottom);
     assert.ok(layout.error.bottom<=Math.min(...layout.buttons.map(b=>b.top)));
-    for(const box of [layout.field,layout.error,...layout.buttons]){
+    for(const box of [layout.label,layout.field,layout.error,...layout.buttons]){
       assert.ok(box.left>=layout.frame.left&&box.right<=layout.frame.right);
       assert.ok(box.top>=layout.frame.top&&box.bottom<=layout.frame.bottom);
     }
-    assert.ok(layout.frame.bottom<=layout.keyboardViewport.height);
+    assert.deepEqual(layout.keyboardViewport,{width:smallest.width,height:usable.bottom-usable.top,top:usable.top});
+    assert.ok(layout.frame.top>=usable.top&&layout.frame.bottom<=usable.bottom);
     assert.ok(layout.buttons.every(b=>b.height>=44&&b.width>=44));
     await field.fill("20к6"); await tap("Удалить дополнительный урон 2"); await tap("Сохранить");
-    await page.setViewportSize({width:320,height:670}); await reload(); await open("dagger"); await snap("saved");
+    await keyboard(page,false); await reload(); await open("dagger"); await snap("saved");
     const parts=(await state()).inventory[0].stats.extraDamage;
     assert.deepEqual(parts.map(p=>p.type),["fire","thunder","acid","psychic"]);
     assert.match(parts[1].dice,/20[dк]6/);
+    for(const size of phones){
+      if(size===smallest)continue;
+      await page.setViewportSize(size);
+      await snap("saved-"+size.width);
+      const title=l("dialog[open] .sheet-title").last();
+      assert.match(await title.innerText(),/с очень длинным названием/);
+      assert.ok(await title.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+    }
   });
 } finally { await browser.close(); await results(); }

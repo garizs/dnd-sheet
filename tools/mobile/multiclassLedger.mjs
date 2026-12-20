@@ -1,3 +1,4 @@
+import { phone, phones } from "./viewports.mjs";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { profiles } from "./multiclassProfiles.mjs";
@@ -66,7 +67,7 @@ export async function writeLedger(dest) {
     rows.push({
       id, status: passed ? "подтверждено" : file?.status === "failed" ? "ошибка" : "открыто",
       hero: describe(profile), steps: file?.steps ?? [], checks, evidence,
-      script: "tools/mobile/multiclass.mjs", viewport: "430×932", engine: "Chromium",
+      script: "tools/mobile/multiclass.mjs", viewport: "430×"+phone(430).height, engine: "Chromium",
       result: passed ? observations[key] : file?.error?.split("\n")[0] ?? "Проверка в интерфейсе не завершена.",
       ...(id === "MX-17" ? { scope: "Только личный лист. Для одновременной правки программно открыт редактор ячеек поверх карточки. Два расхода выполнены касаниями штатной кнопки. Затем проверены отказ и новая оплата." } : {}),
     });
@@ -104,14 +105,14 @@ export async function writeLedger(dest) {
       new Set(cases.map(c => c.order)).size === 6 && new Set(cases.map(c => c.paid.join())).size === 6 &&
       cases.every(c => c.reopened.join() === c.paid.join() && c.catalog.after.focus &&
         Math.abs(c.catalog.after.offset - c.catalog.before.offset) <= 1 &&
-        c.header.length === 4 && !c.header.some(f => f.clipped) &&
-        c.header.some(f => f.width === 320 && f.scale === 200));
+        c.header.length === phones.length && !c.header.some(f => f.clipped) &&
+        phones.every(p=>c.header.some(f=>f.width===p.width && f.height===p.height && f.scale===100)));
     const balance = c => [4, 3, 2].map((n, i) => n - c.reopened[i]).join("/");
     rows.push({
       id: "MX-02", status: pass ? "подтверждено" : "ошибка",
       hero: cases.map(c => c.who).join(", ") + ". Воин 2, жрец 2 и волшебник 3 во всех порядках",
       scope: order.scope,
-      steps: ["Сверить хиты, эмблему, владения спасбросками и порядок всех классов при 100% и 200%",
+      steps: ["Сверить хиты, эмблему, владения спасбросками и порядок всех классов на всех телефонах при 100%",
         "Потратить для каждого героя разное число общих ячеек I и II",
         "По пять раз сменить источник Света и проверить сложность до перезапуска и после",
         "Открыть Теневой клинок в фильтре урона II и Направленный снаряд через поиск, вернуться к списку",
@@ -119,7 +120,7 @@ export async function writeLedger(dest) {
       result: pass ? "Во всех шести порядках первый класс определил эмблему и спасброски. Вклад в магию 3 + 2, у Света Сл 13 от жреца и 14 от волшебника. Фокус и прокрутка после закрытия описания сохранились. Остатки I/II/III от 4/3/2 после расходов и повторного открытия совпали. " +
         cases.map(c => c.who + " " + balance(c)).join(", ") + "." : order.problem || "Неполный набор переходов.",
       checks: pass ? ["ui", "action", "rules"] : [], evidence: ["spellart/order/report.json", ...order.screens],
-      script: "tools/mobile/multiclassOrder.mjs", viewport: "430×932, 320×640", engine: order.engine,
+      script: "tools/mobile/multiclassOrder.mjs", viewport: phones.map(p=>p.width+"×"+p.height).join(", "), engine: order.engine,
     });
   }
   const dmg = await readIfPresent(join(dest, "DMG-05", "report.json"));

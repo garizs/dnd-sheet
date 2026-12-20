@@ -1,5 +1,6 @@
 // Geometry of touch controls in the actual player interface. Check the active
 // modal alone when the rest of the DOM is inert. Visual icons can be smaller.
+import { phones } from "./viewports.mjs";
 import { chromium, expect } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -18,7 +19,8 @@ const actions=[["КД",/^КД /],["Состояния",/^Состояния$/],[
   ["Показатели",/^Показатели магии$/],["Шар",/^Огненный шар\s/],["Кинжал",/^Психический кинжал\s/],
   ["Настройка",/^Настройка 1\/3/],["Деньги",/^Опыт и деньги$/],["Правка",/^Изменить$/],
   ["Эффекты",/^Мастер воплощения/],["Книга",/^Подготовка$/],["Ци",/^Отражение снарядов/]];
-for(const [name,h] of Object.entries(heroes))for(const [width,height,scale] of [[320,640,100],[430,932,100],[320,640,200]]) {
+for(const [name,h] of Object.entries(heroes))for(const {width,height} of phones) {
+  const scale=100;
   const id=[name,width,scale].join("-");
   if(subsets.length&&!subsets.some(k=>id.includes(k)))continue;
   const viewport={width,height};
@@ -61,7 +63,6 @@ for(const [name,h] of Object.entries(heroes))for(const [width,height,scale] of [
   }
   try{
     await seedCharacter(p,h);await nav.waitFor();
-    await p.evaluate(scale=>document.documentElement.style.fontSize=scale+"%",scale);
     for(const section of await nav.locator("button").all()) {
       await section.tap();await expect(section).toHaveAttribute("aria-current","page");
       const tab=(await section.innerText()).trim();

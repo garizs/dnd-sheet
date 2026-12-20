@@ -1,5 +1,6 @@
 // Execute from the project root against the normal Vite or preview server.
 // node tools/mobile/journey-sheet.mjs [scenario name ...]
+import { phone, referencePhone } from "./viewports.mjs";
 import { phoneFrame } from "./frame.mjs";
 import { chromium, expect } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -7,7 +8,7 @@ import { resolve } from "node:path";
 import { execFileSync } from "node:child_process";
 import { seedCharacter, expectNoOverflow, expectNoGarbage } from "../../e2e/helpers.ts";
 
-const root = resolve("test-results/mobile/journey");
+const root = resolve(process.env.MOBILE_TEST_ROOT || "test-results/mobile","journey");
 const baseURL = process.env.MOBILE_URL || "http://127.0.0.1:5374";
 const version = execFileSync("git", ["rev-parse", "--short", "HEAD"], {encoding:"utf8"}).trim();
 
@@ -18,8 +19,10 @@ export async function runCases(cases) {
     if (selection.length && !selection.includes(name) && !ids.some(id => selection.includes(id))) continue;
     const dest = resolve(root, name);
     await mkdir(dest, {recursive:true});
-    const record = process.env.RECORD_VIDEO ? {recordVideo:{dir:dest,size:{width:430,height:932}}} : {};
-    const context = await browser.newContext({ baseURL, viewport:{width:430,height:932},
+    const profile=name.match(/^phone-.+-(\d+)-100$/);
+    const viewport=profile ? phone(Number(profile[1])) : referencePhone;
+    const record = process.env.RECORD_VIDEO ? {recordVideo:{dir:dest,size:viewport}} : {};
+    const context = await browser.newContext({ baseURL, viewport,
       isMobile:true,hasTouch:true,locale:"ru-RU",reducedMotion:"reduce", ...record });
     // A dev hot-reload from another editor must not dismiss a modal during a recorded tap.
     await context.routeWebSocket(/^ws:\/\/(?:127\.0\.0\.1|localhost):\d+\/\?token=/, () => {});
@@ -88,7 +91,10 @@ export async function runCases(cases) {
       }));
       const sheet = await state();
       const ch = sheet?.chars[sheet?.currentId];
-      log.observations.push({tag, note, file, ...assets, size:p.viewportSize(), action:log.actions.length, missing, extra,
+      expect(p.viewportSize()).toEqual(phone(p.viewportSize().width));
+      const text=await p.evaluate(()=>getComputedStyle(document.documentElement).fontSize);
+      expect(text).toBe('16px');
+      log.observations.push({tag, note, file, ...assets, text, size:p.viewportSize(), action:log.actions.length, missing, extra,
         state:ch && {id:ch.id, created:ch.created, classes:ch.classes, base:ch.base, hp:ch.hp, slotsUsed:ch.slotsUsed,
           pactUsed:ch.pactUsed, used:ch.used, concentration:ch.concentration,
           spells:ch.spells, choices:ch.choices, notes:ch.notes, story:ch.story,

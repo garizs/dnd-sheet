@@ -1,3 +1,8 @@
+import { ECO_ICON } from "../library/Economy";
+import { SystemMessage } from "../library/Notice";
+import { Disclosure, DisclosureSummary } from "../library/Disclosure";
+import { CheckboxField, SelectField, TextField } from "../library/Fields";
+import { Button } from "../library/Button";
 import { artificerFocus } from "../../rules/profiles/artificer";
 import { ArcaneChoices } from "./ArcaneChoices";
 import { clearUnresolvedHarvest } from "../../rules/profiles/arcana";
@@ -70,8 +75,8 @@ export function SpellPreview({ c, spell, caster, arcanum = false, ritualOnly = f
   const [level, select] = useState(spell.level);
   const r = computeSpell(spell, c, sheet, { classId: caster.classId, slot: level });
   return <><SpellView c={c} sheet={sheet} l={l} r={r} />
-    {!arcanum && !ritualOnly && r.slotOptions.length > 1 && <label>Уровень ячейки для расчёта <select value={level} onChange={e => select(Number(e.target.value))}>
-      {r.slotOptions.map(n => <option key={n} value={n}>{numeral(n)}</option>)}</select></label>}</>;
+    {!arcanum && !ritualOnly && r.slotOptions.length > 1 && <label>Уровень ячейки для расчёта <SelectField value={level} onChange={e => select(Number(e.target.value))}>
+      {r.slotOptions.map(n => <option key={n} value={n}>{numeral(n)}</option>)}</SelectField></label>}</>;
 }
 
 function SpellCost({ sources, selected, choose }: { sources: SpellPayment[]; selected?: string; choose: (id: string) => void }) {
@@ -94,7 +99,7 @@ function Metamagic({ c, sheet, spell, draft, change }: Hero & { spell: Spell; dr
   const classCost = spellPointCosts(draft)[sorcery] ?? 0;
   const price = draft.meta ? metaPrice(draft.meta, draft.slot) : 0;
   return <section className={styles.meta}>
-    <div className={styles.line}><b>Метамагия</b><span>Класс <Balance left={points} delta={price > 0 ? -classCost : undefined}/>{bonus > 0 && <> · Адепт <Balance left={bonus} delta={price > 0 ? -(draft.adept ?? 0) : undefined}/></>}</span></div>
+    <div className={styles.line}><b>Метамагия</b><span>Класс <Balance compact id={sorcery} c={c} sheet={sheet} left={points} delta={price > 0 ? -classCost : undefined}/>{bonus > 0 && <> · Адепт <Balance compact id={adept} c={c} sheet={sheet} left={bonus} delta={price > 0 ? -(draft.adept ?? 0) : undefined}/></>}</span></div>
     <div>{known.map(k => {
       const n = metaPrice(k, draft.slot);
       const active = draft.meta === k;
@@ -106,13 +111,13 @@ function Metamagic({ c, sheet, spell, draft, change }: Hero & { spell: Spell; dr
         name={label ?? "Метамагия"} costs={pointsCost(n,fromFeat)}
         onClick={() => change({ meta: active ? undefined : k, adept: active ? 0 : fromFeat, element: undefined, protected: undefined, resist: undefined })} />;
     })}</div>
-    {!!price && bonus > 0 && <label>Источник единиц <select value={draft.adept ?? 0} onChange={e => change({ adept: +e.target.value })}>
+    {!!price && bonus > 0 && <label>Источник единиц <SelectField value={draft.adept ?? 0} onChange={e => change({ adept: +e.target.value })}>
       {Array.from({ length: price + 1 }, (_, i) => <option key={i} value={i} disabled={i > bonus || price - i > points}>
-        Класс {price - i} · Адепт {i}</option>)}</select></label>}
-    {draft.meta === "transmuted" && <select aria-label="Тип урона" value={draft.element ?? ""} onChange={e => change({ element: e.target.value, resist: undefined })}>
+        Класс {price - i} · Адепт {i}</option>)}</SelectField></label>}
+    {draft.meta === "transmuted" && <SelectField aria-label="Тип урона" value={draft.element ?? ""} onChange={e => change({ element: e.target.value, resist: undefined })}>
       <option value="">Выберите тип урона</option>
       {elements.filter(x => !spell.dmg?.some(e => e.type === x)).map(x => <option key={x} value={x}>{damageForms[x]}</option>)}
-    </select>}
+    </SelectField>}
     {draft.meta && <p className="faint">{catalogFor(c).features[metaId(draft.meta)]?.desc[0]}</p>}
   </section>;
 }
@@ -160,14 +165,14 @@ export function PendingAction({ c, sheet, read, reactions }: Hero & { read: Read
   return <div className={styles.pending}>
     <MechanicRow kind="spell" art={"spell:" + p.spellId} title={l?.spell.name ?? "Источник больше недоступен"}
       detail={p.ready} onTap={() => read({ id:p.spellId, classId:p.classId, slot:p.slot })} />
-    {casting && l && <label><input type="checkbox" checked={confirmed} onChange={e => confirm(e.target.checked)} />
+    {casting && l && <label><CheckboxField checked={confirmed} onCheckedChange={confirm} />
       Прошло {effectTime(castSeconds(l.spell, p.ritual && !p.book, p.extendedCast))}. Сохранялась концентрация, каждый ход потрачено действие.</label>}
     {p.outcomes.map((t, i) => <span key={i}>{t}</span>)}
-    <ApplyButton aria-label={p.stage === "ready" ? "◆ Выпустить по событию" : undefined} disabled={!l || casting && !confirmed} onClick={accept}>
+    <ApplyButton aria-label={p.stage === "ready" ? `${ECO_ICON.reaction} Выпустить по событию` : undefined} disabled={!l || casting && !confirmed} onClick={accept}>
       {casting ? p.ritual ? "Завершить ритуал" : "Завершить наложение" : p.stage === "ready" ? <><EconomyMark kind="reaction" /> Выпустить по событию</> : p.stage === "attack" && ["scorching-ray", "eldritch-blast"].includes(p.spellId) ? "Продолжить с луча " + p.number : "Продолжить · " + p.number}
     </ApplyButton>
     <ApplyButton intent="secondary" onClick={cancel}>{holding ? "Прервать" : "Завершить серию"}</ApplyButton>
-    {error && <p role="alert">{error}</p>}
+    {error && <SystemMessage as="p" role="alert">{error}</SystemMessage>}
   </div>;
 }
 
@@ -253,10 +258,10 @@ export function SpellCard({ c, sheet, l: initial, feature, initialSourceId, onCl
       {canRitual && <ApplyButton intent="secondary" onClick={() => { patchDraft({ ritual: !table }); setScreen("cast"); }}>Ритуал · без ячейки</ApplyButton>}
     </>}
     {casting && !TableSpell && <>
-      {(blocked || error) && <div role="status" className={styles.reason}>{error || blocked}</div>}
+      {(blocked || error) && <SystemMessage role="status" className={styles.reason}>{error || blocked}</SystemMessage>}
       <ApplyButton disabled={!!blocked} onClick={apply}>{castLabel}</ApplyButton>
     </>}
-    {read && (footer ?? <button className="secondary" onClick={onClose}>Закрыть</button>)}
+    {read && (footer ?? <Button variant="secondary" onClick={onClose}>Закрыть</Button>)}
   </>;
   const alternatives = feature ? [] : entries.filter(e => mode === "book" || !e.ritualOnly && (!e.spell.level || e.prepared || e.always));
   const readReason = read && live && !slot && (c.vitals?.form || !needsMaterials(sp, l.classId)) ? blocked : null;
@@ -264,9 +269,9 @@ export function SpellCard({ c, sheet, l: initial, feature, initialSourceId, onCl
     className={styles.card} onClose={onClose} footer={casting && TableSpell ? undefined : <div className={styles.footer}>{choice}</div>}>
     {alternatives.length > 1 && !repeat && <div className={styles.choices}>{alternatives.map(a => {
       const k = sheet.casting.find(k => k.classId === a.classId);
-      return <button key={spellListKey(a)} aria-pressed={spellListKey(a) === key} onClick={() => select(a)}>
+      return <Button key={spellListKey(a)} pressed={spellListKey(a) === key} onClick={() => select(a)}>
         {sourceName(sheet, a)}{k && " · " + abilityShort(k.ability)}{a.ritualOnly ? " · Только ритуал" : a.resourceId ? " · Особое" : ""}
-      </button>;
+      </Button>;
     })}</div>}
     {readReason && <div className={styles.reason}>{readReason}</div>}
     <SpellView c={c} sheet={sheet} draft={casting && !feature ? d : undefined} l={d.divine === "card" ? { ...l, resourceId: "stars-star-map-guiding-bolt", note: "Карта · без ячейки" } : l} r={r} source={source} ritual={ritual} meta={d.meta} repeat={repeat} table={table} freeRolls={freeRolls}
@@ -276,68 +281,68 @@ export function SpellCard({ c, sheet, l: initial, feature, initialSourceId, onCl
         {!feature && <ArcaneChoices c={c} sheet={sheet} draft={d} patch={patchDraft} />}
         <DivineChoices c={c} sheet={sheet} draft={d} patch={patchDraft} />
         {sp.id === "chromatic-orb" && <label>Тип урона
-          <select value={d.element ?? ""} onChange={e => patchDraft({element:e.target.value, resist:undefined})}>
+          <SelectField value={d.element ?? ""} onChange={e => patchDraft({element:e.target.value, resist:undefined})}>
             <option value="">Выберите тип урона</option>
             {elements.map(t => <option key={t} value={t}>{damageForms[t]}</option>)}
-          </select>
+          </SelectField>
         </label>}
         {sp.id === "steel-wind-strike" && <label>Видимых целей
-          <select value={d.attackCount ?? 1} onChange={e => patchDraft({attackCount:Number(e.target.value)})}>
+          <SelectField value={d.attackCount ?? 1} onChange={e => patchDraft({attackCount:Number(e.target.value)})}>
             {[1,2,3,4,5].map(n => <option key={n}>{n}</option>)}
-          </select>
+          </SelectField>
         </label>}
         {sp.id === "toll-the-dead" && <label className={styles.line}>
-          <input type="checkbox" checked={!!d.wounded} onChange={e => patchDraft({wounded:e.target.checked})} />
+          <CheckboxField checked={!!d.wounded} onChange={e => patchDraft({wounded:e.target.checked})} />
           У цели неполные хиты · к12 вместо к8
         </label>}
         {chooseRecipient(sp) && <div className={styles.choices}>
-          <button aria-pressed={d.target === "self"} onClick={() => patchDraft({ target: "self" })}>На себя</button>
-          <button aria-pressed={d.target === "other"} onClick={() => patchDraft({ target: "other" })}>На союзника</button>
+          <Button pressed={d.target === "self"} onClick={() => patchDraft({ target: "self" })}>На себя</Button>
+          <Button pressed={d.target === "other"} onClick={() => patchDraft({ target: "other" })}>На союзника</Button>
         </div>}
-        {explicitTargets && <details className={styles.expand} open={d.meta === "twinned" || sp.id === "hex" || sp.id === "hunters-mark"}>
-          <summary>Цели · {targetCount}</summary>
+        {explicitTargets && <Disclosure indicator="chevron" className={styles.expand} open={d.meta === "twinned" || sp.id === "hex" || sp.id === "hunters-mark"}>
+          <DisclosureSummary>Цели · {targetCount}</DisclosureSummary>
           {Array.from({ length: targetCount }, (_, i) => <label className={styles.line} key={i}>Цель {i + 1}
-            <input maxLength={64} value={d.targets?.[i] ?? ""} placeholder="Имя или метка" onChange={e => {
+            <TextField maxLength={64} value={d.targets?.[i] ?? ""} placeholder="Имя или метка" onChange={e => {
               const targets = [...(d.targets ?? [])]; targets[i] = e.target.value; patchDraft({ targets });
             }} /></label>)}
-        </details>}
+        </Disclosure>}
         {sp.id === "hex" && <div>
           <b>Помеха к проверкам характеристики</b>
           <div role="group" aria-label="Характеристика Сглаза" className={styles.choices}>{ABILITIES.map(a =>
-            <button type="button" key={a} aria-pressed={a === d.hexAbility} onClick={() => patchDraft({hexAbility:a})}>
+            <Button type="button" key={a} pressed={a === d.hexAbility} onClick={() => patchDraft({hexAbility:a})}>
               {abilityShort(a)}
-            </button>)}</div>
+            </Button>)}</div>
           <small>Спасброски и атаки цели не меняются.</small>
         </div>}
         {sp.id === "counterspell" && <label className={styles.line}>Уровень чужого заклинания
-          <select value={d.triggerLevel ?? ""} onChange={e => patchDraft({ triggerLevel: e.target.value === "" ? undefined : +e.target.value })}>
+          <SelectField value={d.triggerLevel ?? ""} onChange={e => patchDraft({ triggerLevel: e.target.value === "" ? undefined : +e.target.value })}>
             <option value="">Уточнить</option>{Array.from({ length: 10 }, (_, n) => <option key={n} value={n}>{numeral(n)}</option>)}
-          </select>{d.triggerLevel != null && (level >= d.triggerLevel ? "Прерывает автоматически" : "Проверка · Сл " + (10 + d.triggerLevel))}
+          </SelectField>{d.triggerLevel != null && (level >= d.triggerLevel ? "Прерывает автоматически" : "Проверка · Сл " + (10 + d.triggerLevel))}
         </label>}
         {sp.id === "plant-growth" && <div className={styles.choices}>
-          <button aria-pressed={!d.extendedCast} onClick={() => patchDraft({ extendedCast: false })}>Действие</button>
-          <button aria-pressed={!!d.extendedCast} onClick={() => patchDraft({ extendedCast: true })}>8 часов</button>
+          <Button pressed={!d.extendedCast} onClick={() => patchDraft({ extendedCast: false })}>Действие</Button>
+          <Button pressed={!!d.extendedCast} onClick={() => patchDraft({ extendedCast: true })}>8 часов</Button>
         </div>}
         {focusChoice && <label className={styles.line}>
-          <input type="checkbox" checked={!!d.artificerFocus} onChange={e => patchDraft({artificerFocus:e.target.checked})} />
+          <CheckboxField checked={!!d.artificerFocus} onChange={e => patchDraft({artificerFocus:e.target.checked})} />
           {focusChoice}
         </label>}
         {needsMaterials(s, d.artificerFocus || feature?.sourceKey === "alchemist-chemical-mastery" ? "" : l.classId) && <label className={styles.warn}>
-          <input type="checkbox" checked={!!d.confirmed} onChange={e => patchDraft({ confirmed: e.target.checked })} />
+          <CheckboxField checked={!!d.confirmed} onChange={e => patchDraft({ confirmed: e.target.checked })} />
           <span>{l.classId === "artificer" && "Фокусировка изобретателя. "}{sp.id === "revivify" ? "Алмазы на 300 зм · расходуются. Цель умерла не более минуты назад." : s.mat && <>{s.mat}<br /></>} Подтверждаю компоненты и цель за столом.</span>
         </label>}
         {duration > 0 && <p className={styles.condition}>Время {effectTime(duration)}. До завершения нужны концентрация и действие каждый ход. {feature ? "Срыв не расходует ресурс умения." : "Срыв не расходует ячейку."}</p>}
       </>}
     </SpellView>
     {casting && !table && !feature && !repeat && !duration && <>
-      {spellEconomy(s.cast).economy === "action" && <details className={styles.expand}>
-        <summary>Подготовить действие</summary>
+      {spellEconomy(s.cast).economy === "action" && <Disclosure indicator="chevron" className={styles.expand}>
+        <DisclosureSummary>Подготовить действие</DisclosureSummary>
         <label className={styles.line}>Выпустить по событию
-          <input type="checkbox" checked={d.ready !== undefined} onChange={e => patchDraft({ ready: e.target.checked ? "" : undefined })} />
+          <CheckboxField checked={d.ready !== undefined} onChange={e => patchDraft({ ready: e.target.checked ? "" : undefined })} />
         </label>
-        {d.ready !== undefined && <><input aria-label="Событие" maxLength={128} value={d.ready} placeholder="Когда появится враг" onChange={e => patchDraft({ ready: e.target.value })} />
+        {d.ready !== undefined && <><TextField aria-label="Событие" maxLength={128} value={d.ready} placeholder="Когда появится враг" onChange={e => patchDraft({ ready: e.target.value })} />
           <p>Оплата сейчас, концентрация до события. Выпуск за реакцию до начала следующего хода.</p></>}
-      </details>}
+      </Disclosure>}
       <Metamagic c={c} sheet={sheet} spell={sp} draft={d} change={patchDraft} />
     </>}
     {casting && TableSpell && <>{controls}<TableSpell c={c} sheet={sheet} access={l} source={source} result={r} blocked={blocked}
@@ -352,15 +357,15 @@ export function MoveMark({ c, id }: { c: Character; id: "hex" | "hunters-mark" }
   const [error, setError] = useState("");
   const attribute = id === "hex" && getSpellEffect(c, id)?.hexAbility;
   return <>{attribute && <p>Помеха к проверкам {abilityShort(attribute)}. При переносе характеристика сохраняется.</p>}
-  <details className={styles.expand}>
-    <summary><EconomyMark kind="bonus" /> Перенести отметку</summary>
-    <label><input type="checkbox" checked={defeated} onChange={e => setDefeated(e.target.checked)} />У прежней цели 0 хитов, наступил следующий ход</label>
-    <input aria-label="Новая цель" value={target} placeholder="Новая цель" maxLength={64} onChange={e => setTarget(e.target.value)} />
+  <Disclosure indicator="chevron" className={styles.expand}>
+    <DisclosureSummary><EconomyMark kind="bonus" /> Перенести отметку</DisclosureSummary>
+    <label><CheckboxField checked={defeated} onCheckedChange={setDefeated} />У прежней цели 0 хитов, наступил следующий ход</label>
+    <TextField aria-label="Новая цель" value={target} placeholder="Новая цель" maxLength={64} onValueChange={setTarget} />
     <ApplyButton disabled={!defeated || !target.trim()} onClick={() => useStore.getState().update(c.id, x => {
       const reason = moveMark(x, id, target, defeated);
       setError(reason ?? "");
       if (!reason) { setTarget(""); setDefeated(false); }
     }, "Перенести отметку")}>Перенести без ячейки</ApplyButton>
-    {error && <p role="alert">{error}</p>}
-  </details></>;
+    {error && <SystemMessage as="p" role="alert">{error}</SystemMessage>}
+  </Disclosure></>;
 }

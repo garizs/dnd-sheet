@@ -1,3 +1,4 @@
+import { NumericField } from "../library/Fields";
 import { useState } from "react";
 import type { Character } from "../../rules/character";
 import type { Sheet } from "../../rules/derive";
@@ -17,16 +18,10 @@ export function change(c: Character, label: string, apply: (x: Character) => voi
   return true;
 }
 
-export function Target({ label = "Цель", value, set }: { label?: string; value: string; set: (v: string) => void }) {
-  return <label>{label}<input type="text" maxLength={80} value={value} onChange={e => set(e.target.value)} /></label>;
-}
 
 export function Positive({ label, value, set }: { label: string; value: number; set: (v: number) => void }) {
-  return <label>{label}<input inputMode="numeric" type="number" min={0} max={9999} value={value || ""}
+  return <label>{label}<NumericField inputMode="numeric" type="number" min={0} max={9999} value={value || ""}
     onChange={e => set(Math.min(9999, Math.max(0, Math.floor(+e.target.value))))} /></label>;
-}
-export function Confirmation({ label, checked, set }: { label: string; checked: boolean; set: (v: boolean) => void }) {
-  return <label className="row"><input type="checkbox" checked={checked} onChange={e => set(e.target.checked)} />{label}</label>;
 }
 
 /** Failed saves are reported by the player. The new face is compulsory, even on a lower result. */

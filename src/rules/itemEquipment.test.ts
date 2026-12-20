@@ -91,12 +91,15 @@ describe("one inventory action for a real equipment state", () => {
     for (const id of ["candle","abacus","rope-hempen-50-feet","arrow"]) expect(forBase(id).command).toBeNull();
     for (const id of ["staff","wand","rod","quarterstaff","dagger"]) expect(forBase(id).command).toBe("Взять в руку");
     for (const id of ["shield","scale-mail","amulet"]) expect(forBase(id).command).toBe("Надеть");
-    expect(equipmentAction({modified:true})).toMatchObject({kind:"wear",command:"Надеть"});
+    expect(equipmentAction({stats:{effect:"   ",abilityBonuses:{str:0}}}).kind).toBe("none");
+    for (const stats of [{acBonus:1},{abilityBonuses:{str:2}},{effect:"Защита"},{effectDice:"2d6"}]) {
+      expect(equipmentAction({stats})).toMatchObject({kind:"wear",command:"Надеть"});
+    }
     expect(forBase("wand",{infused:true}).command).toBe("Взять в руку");
     expect(forBase("rope-hempen-50-feet",{infused:true}).command).toBeTruthy();
-    expect(forMagic("potion-of-healing-common",{modified:true}).command).toBeNull();
-    expect(forMagic("spell-scroll-2nd",{modified:true}).command).toBeNull();
-    expect(forBase("arrow",{modified:true}).command).toBeNull();
+    expect(forMagic("potion-of-healing-common",{stats:{acBonus:1}}).command).toBeNull();
+    expect(forMagic("spell-scroll-2nd",{stats:{effect:"Заклинание"}}).command).toBeNull();
+    expect(forBase("arrow",{stats:{effectDice:"2d6"}}).command).toBeNull();
   });
 
   it("does not migrate away legacy inventory records, and separates pickup from putting away", () => {

@@ -175,6 +175,8 @@ export function corroborate({all,idMap,verifyFile,assets,metadata,strict}) {
     "src/ui/library/model.ts","src/ui/library/Mechanics.tsx","src/ui/library/EffectsPreview.tsx",
     "src/ui/library/Outcomes.tsx","src/ui/Cost.tsx","src/ui/Sheet.tsx",
     "src/data/art-index.json","src/data/bg3-lock.json","src/library/DamageComparison.tsx",
+    "src/library/Equipment.tsx","src/ui/library/ItemControls.tsx","src/ui/library/ItemControls.css","src/rules/itemEquipment.ts",
+    "src/ui/library/DamagePreview.tsx","src/ui/library/DamagePreview.css",
     "src/library/main.tsx","src/library/Scenes.tsx","src/library/cases.ts","src/library/Cards.tsx",
     "gameplay/type/checks.json","spellart/rules.json","spellart/catalog.json","spellart/growth-12.tsv","pwa/events.json",
     "docs/implementation/comparison.md","docs/mobile/README.md","docs/mobile/cloud.md","docs/mobile/contract.md",
@@ -212,6 +214,88 @@ export function corroborate({all,idMap,verifyFile,assets,metadata,strict}) {
       assert.equal(assets.get(file.path).sha256,file.sha256,file.path);
     }
     const validation=check("equipment/formulas.json");
+    const commands=check("equipment/commands.json");
+    const interactions=check("equipment/commands/result.json");
+    assert.equal(commands.batch,build.batch);
+    assert.equal(interactions.batch,build.batch);
+    assert.equal(commands.status,"passed");
+    assert.equal(interactions.status,"passed");
+    assert.deepEqual(commands.checks,interactions.commands);
+    assert.deepEqual(commands.shots,interactions.shots.map(s=>"equipment/commands/"+s.file));
+    assert.ok(commands.checks.length>=46 && commands.shots.length>=31);
+    assert.ok(commands.checks.some(c=>c.uid==="portable-hole" && !c.command && !c.link));
+    assert.ok(commands.checks.some(c=>c.uid==="spell-scroll-1st" && c.checked && c.command==="Убрать"));
+    requireFiles(commands.evidence);
+    audit.equipment={checks:commands.checks.length,shots:commands.shots.length,formulas:validation.results.length};
+    const baseline=check("review/diagnosis.json");
+    assert.notEqual(baseline.sha,tests.sha);
+    assert.ok(baseline.contrast.issues.length && baseline.gestures.runs.some(r=>!r.passed));
+    requireFiles(["review/hand-before.png",...["psy","error","empty","recovery"].map(s=>"review/contrast-"+s+"-before.png"),
+      "gameplay/offhand/roll-info.png","src/ui/press.ts","src/ui/Cost.css","src/ui/RestChoices.tsx","src/ui/tabs/ItemInfo.tsx",
+      "tools/mobile/contrast.mjs","tools/mobile/gesture-order.mjs"]);
+    const contrast=check("contrast/summary.json");
+    assert.ok(contrast.passed&&!contrast.issues.length&&!contrast.errors.length);
+    assert.equal(new Set(contrast.screens.map(r=>r.id)).size,100);
+    for(const engine of ["chromium","webkit"]){
+      const frames=contrast.screens.filter(s=>s.id.startsWith(engine+"-"));
+      assert.equal(frames.length,50);
+      assert.equal(new Set(frames.map(s=>s.tint).filter(Boolean)).size,9);
+      for(const theme of ["light","dark"]){
+        const lines=frames.filter(s=>s.theme===theme).flatMap(s=>s.lines);
+        for(const tag of ["pact","recovery","item-rarity","gear-bond-button","H2"])
+          assert.ok(lines.some(l=>l.tag===tag),engine+" "+theme+" "+tag);
+        assert.ok(lines.some(l=>l.blocked && l.text.includes("Договор")));
+      }
+    }
+    for(const s of contrast.screens){
+      assert.equal(s.bundle,build.entry);
+      verifyFile(s.file);
+      assert.equal(assets.get(s.file).sha256,s.sha256);
+      assert.ok(s.lines.length&&s.lines.every(l=>[3,4.5].includes(l.target)&&l.ratio>=l.target),s.id);
+    }
+    const ordered=check("gesture-order/summary.json");
+    assert.ok(ordered.passed&&ordered.runs.length===8);
+    for(const engine of ["chromium","webkit"])for(const order of ["before","during"])for(const gesture of ["tap","hold"]){
+      const id=engine+"-"+order+"-"+gesture;
+      const sample=ordered.runs.find(r=>r.id===id);
+      assert.ok(sample?.passed&&!sample.errors.length,id);
+      assert.equal(sample.first.dialogs,Number(order==="before"));
+      assert.equal(sample.first.throws,Number(order==="before"&&gesture==="tap"));
+      assert.equal(sample.next.throws,sample.first.throws+1);
+      assert.equal(sample.files.length,2);
+      requireFiles(sample.files);
+    }
+    const wrapping=check("review/wrapping.json");
+    const large=check("large-text/summary.json");
+    assert.notEqual(wrapping.sha,tests.sha);
+    assert.equal(wrapping.previous.runs.length,18);
+    assert.equal(wrapping.previous.runs.filter(r=>!r.passed).length,12);
+    assert.ok(large.passed&&large.runs.length===18);
+    requireFiles(["tools/mobile/large-text.mjs","src/ui/Sheet.css"]);
+    for(const engine of ["chromium","webkit"])for(const size of ["320-640","320-740","390-844"])
+      for(const hero of ["cleric","glory","watchers"]){
+        const id=[engine,size,hero].join("-");
+        const old=wrapping.previous.runs.find(r=>r.id===id);
+        const current=large.runs.find(r=>r.id===id);
+        assert.ok(old&&current?.passed&&!old.errors.length&&!current.errors.length,id);
+        assert.equal(old.file,id+".png");
+        assert.equal(current.file,old.file);
+        assert.equal(current.bundle,build.entry);
+        assert.equal(old.word,current.word);
+        assert.equal(old.lines.join(""),old.word);
+        assert.equal(old.lines.at(-1).length===1,size.startsWith("320-"));
+        assert.deepEqual(current.lines,[current.word]);
+        assert.equal(current.scale,32);
+        assert.ok(current.size>=30&&current.size===old.size);
+        assert.deepEqual(current.paid,old.paid);
+        const original="review/wrapping/"+old.file;
+        requireFiles([original,"large-text/"+current.file]);
+        assert.equal(assets.get(original).sha256,old.sha256);
+      }
+    audit.readability={frames:contrast.screens.length,points:contrast.checked,
+      wrapping:{scenarios:large.runs.length,previous:wrapping.sha,review:"review/wrapping.json"},
+      lines:contrast.screens.flatMap(s=>s.lines).length,gestures:ordered.runs.length,
+      previous:baseline.sha,review:"review/diagnosis.json"};
     assert.equal(validation.batch,build.batch);
     assert.ok(validation.passed && validation.results.length===5);
     for(const row of validation.results){
@@ -229,6 +313,11 @@ export function corroborate({all,idMap,verifyFile,assets,metadata,strict}) {
     assert.deepEqual(library.classes.slice().sort(),owners.map(id=>"badge:"+id).sort());
     const descriptions=sources.all.map(item=>item.id).sort();
     const visits=library.profiles[0].visits.map(s=>s.name);
+    for(const state of ["offhand-ready","offhand-automatic","offhand-fixed","offhand-saved","offhand-cleared",
+      "slots-ordinary","slots-pact","slots-cancel","payment-pact","payment-created","payment-ordinary"])
+      assert.ok(visits.includes(state),state);
+    for(const check of ["kept","hold","bond","denied","waiting","orbit","active","inactive","manual","legacy","stowed-card"])
+      assert.ok(visits.includes("equipment-"+check),check);
     for(const run of library.profiles) {
       assert.deepEqual(run.visits.map(s=>s.name),visits);
       assert.ok(run.visits.every(s=>!s.issues.length));
@@ -246,9 +335,10 @@ export function corroborate({all,idMap,verifyFile,assets,metadata,strict}) {
     requireFiles([html,...library.screenshots.map(f=>"library/"+f)]);
     const dev=check("library/dev.json");
     assert.deepEqual(dev.runs.map(r=>r.name),["chromium","webkit"]);
-    requireFiles(["tools/mobile/check-library-dev.mjs","library.html","src/library/preview/store.ts"]);
+    requireFiles(["tools/mobile/check-library-dev.mjs","library.html"]);
     for(const r of dev.runs){
-      assert.ok(r.before && r.before===r.after && !r.access.length && !r.errors.length);
+      assert.ok(r.before && r.before===r.after && !r.access.length && !r.errors.length && !r.modules.length);
+      assert.equal(new Set(r.drawings).size,2);
       requireFiles(r.files);
     }
     audit.library={examples:library.examples.length,sections:distinct(library.examples.map(e=>e.section)).length,

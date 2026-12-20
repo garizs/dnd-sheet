@@ -1,39 +1,57 @@
 import { dieArt } from "../../data/art";
-import { formatDice, parseDice } from "../../rules/dice";
-import type { AttackInfo } from "../../rules/derive";
+import { formatDice } from "../../rules/dice";
+import { weaponGroups, type WeaponDamage } from "../../rules/weaponDamage";
+import type { RollResult } from "../../state/store";
 import { Art } from "../Art";
-import { guaranteed } from "../tabs/attackDamage";
-import { damageColor, damageId, damageLabel } from "./damage";
+import { damageColor, damageId } from "./damage";
+import { DamageType, typeCaption } from "./DamageType";
 import type { EffectMode, EffectPart } from "./model";
 import "./mechanics.css";
 
-/** Only the rule's guaranteed parts belong to a preview before a hit. */
-export function weaponEffects(attack:AttackInfo):EffectPart[] {
-  return [{formula:formatDice(attack.damage),type:attack.damageType,kind:"damage"},
-    ...attack.extra.filter(guaranteed).map(e=>({
-      formula:formatDice(parseDice(e.dice)), type:e.type, kind:"damage" as const,
-    }))];
+/** Read the exact stored result. Labels from earlier saves are read as a last
+ * resort. A hand-entered total has no individual faces or allocated subtotals. */
+export function rollEffects(roll:RollResult):EffectPart[] {
+  const { groups, damageType, faces, parts, effectKind } = roll;
+  if (roll.declared?.length) return roll.declared.map(g=>({...g,kind:"damage"}));
+  if (!groups?.length) {
+    const kind = effectKind ?? (damageType === "healing" ? "heal" : damageId(damageType) ? "damage" : undefined);
+    if (!kind) return [];
+    const formula = roll.formula ?? parts.filter(p => /^\d+к\d+/.test(p.label)).map(p=>p.label).join(" + ");
+    return [{kind,formula,type:kind==="damage" ? damageType : undefined,
+      dice:faces?.map(f=>f.d),total:roll.total}];
+  }
+  let start = 0;
+  return groups.map((g,i)=>{
+    const dice = faces?.slice(start,start+g.count).map(f=>f.d);
+    start += g.count;
+    const formula = g.formula ?? parts[i]?.label.slice(g.label.length).replace(/^\s*·\s*/,"") ?? "";
+    return {kind:"damage",formula,type:g.type ?? g.label,label:g.label,total:g.total,dice};
+  });
 }
-const short: Record<string,string> = {
-  piercing:"кол.", bludgeoning:"дроб.", slashing:"руб.", psychic:"псих.",
-  necrotic:"некрот.", radiant:"излуч.", lightning:"электр.", force:"сил.",
-};
-function partName(value:EffectPart,id:string|undefined) {
-  const plain = id ? damageLabel(id) : value.kind === "heal" ? "Лечение"
-    : value.kind === "temp" ? "Временные хиты" : value.type ?? "";
-  if (!value.label) return plain;
-  if (id && damageId(value.label) !== id) return value.label + " · " + plain;
-  return value.label;
+export function DamageBreakdown({ roll, history=false }: {roll:RollResult;history?:boolean}) {
+  return <EffectsPreview parts={rollEffects(roll)} mode={history ? "history" : "result"} hasOverall/>;
+}
+
+export { weaponGroups };
+
+/** Both the min/max range and the preview use exactly the same guaranteed parts. */
+export function weaponEffects(attack:WeaponDamage):EffectPart[] {
+  return weaponGroups(attack).map(({expr,type})=>({formula:formatDice(expr),type,kind:"damage"}));
+}
+export function effectName(part:EffectPart) {
+  if (part.kind === "temp") return part.label ?? "Временные хиты";
+  if (part.kind === "heal") return part.label ?? "Лечение";
+  return typeCaption(part.type ?? "",part.label);
 }
 function Part({part,mode,additional,compact,hasOverall}: {
   part:EffectPart; mode:EffectMode; additional:boolean; compact:boolean; hasOverall?:boolean;
 }) {
   const isRow = mode === "row", isCard = mode === "card";
-  const id = damageId(part.type ?? undefined);
+  const id = part.kind === "heal" || part.kind === "temp" ? undefined : damageId(part.type ?? undefined);
   const kind = part.kind ?? (part.type === "healing" ? "heal" : id ? "damage" : "other");
   const healing = kind === "heal" || kind === "temp";
   const paint = healing ? "var(--mobile-positive)" : id ? damageColor(id) : undefined;
-  const label = partName({...part,kind},id);
+  const label = effectName(part);
   // Dice supplied by a result describe actual faces. Preview text is read only
   // to pick the matching artwork, never to re-roll or change the expression.
   const sides = part.dice ?? [...part.formula.matchAll(/[кd](\d+)/gi)].map(m=>Number(m[1]));
@@ -42,12 +60,8 @@ function Part({part,mode,additional,compact,hasOverall}: {
   const times = part.times && part.times > 1 ? part.times : undefined;
   const prefix = (part.additive || additional && isRow) && !/^[+−-]/.test(part.formula) ? "+" : "";
   const expr = <>{prefix}{times ? times+" × " : ""}{times && / [+−-] /.test(part.formula) ? "("+part.formula+")" : part.formula}</>;
-  const sign = id && <Art art={"damage:"+id} size={isRow ? 16 : 18}/>;
-  const name = label && <span className="item-dice-type" aria-label={isRow ? undefined : label}>
-    {sign}{isRow ? <span className="play-type-label" aria-label={label}>
-      {compact && id && label === damageLabel(id) ? short[id] ?? label : label}
-    </span> : label}
-  </span>;
+  const name = label && <DamageType type={id ?? ""} detail={id ? part.label : label}
+    mode={isRow ? compact ? "compact" : "row" : "part"}/>;
   const className = isRow ? "play-type" : isCard ? "item-dice-line" : mode === "history" ? "history-type" : "damage-group";
   return <span className={"mechanic-part "+className} style={{color:paint}}
     data-effect={kind} data-damage-type={id} data-formula={part.formula} data-times={times}

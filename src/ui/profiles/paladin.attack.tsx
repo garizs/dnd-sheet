@@ -1,3 +1,6 @@
+import { Disclosure, DisclosureSummary } from "../library/Disclosure";
+import { CheckboxField, NumericField, TextField } from "../library/Fields";
+import { Button } from "../library/Button";
 import { useState } from "react";
 import { actsFor } from "../../data/personal";
 import { actCards } from "../../rules/acts";
@@ -58,8 +61,8 @@ function Auras({c,sheet}: Hero) {
         reason={reason} onTap={()=>info.showInfo(k)} onInfo={()=>info.showInfo(k)}/>)}
       {cards.some(k=>k.key===SENTINEL) && <div>
         <h3>Аура стража · инициатива +{capable(c)?sheet.prof.value:0}</h3>
-        <label>Выбранный союзник<input maxLength={80} value={ally} onChange={e=>setAlly(e.target.value)}/></label>
-        <label>Расстояние, фт<input inputMode="numeric" value={distance} onChange={e=>setDistance(e.target.value)}/></label>
+        <label>Выбранный союзник<TextField maxLength={80} value={ally} onValueChange={setAlly}/></label>
+        <label>Расстояние, фт<NumericField inputMode="numeric" value={distance} onValueChange={setDistance}/></label>
         <p>{allowed ? "Примените вручную +"+sheet.prof.value+" к инициативе" : "Нужна цель в пределах "+radius+" фт и дееспособный паладин"}</p>
         <ApplyButton disabled={!allowed} onClick={()=>change(c,"Аура стража · "+ally+" · инициатива +"+sheet.prof.value,()=>{})}>
           Отметить бонус союзника
@@ -77,12 +80,12 @@ function Emissary({c}: Pick<Hero,"c">) {
   const exempt=c.profiles?.paladin?.exempt?.targets ?? [];
   const lost=exempt.some(t=>t.toLowerCase()===name.toLowerCase());
   const valid=/^\d+$/.test(hit) && Number.isSafeInteger(+hit);
-  return <details className="pal-form">
-    <summary><Art art={"feature:"+EMISSARY} size={24}/> Эмиссар искупления</summary>
-    <label>Существо<input maxLength={80} value={target} onChange={e=>setTarget(e.target.value)}/></label>
+  return <Disclosure className="pal-form">
+    <DisclosureSummary><Art art={"feature:"+EMISSARY} size={24}/> Эмиссар искупления</DisclosureSummary>
+    <label>Существо<TextField maxLength={80} value={target} onValueChange={setTarget}/></label>
     {lost ? <p>Сопротивление и ответный урон против этой цели не действуют до продолжительного отдыха.</p> : <>
       <p>Сопротивление урону от существа. При попадании оно получает излучением половину нанесённого вам урона.</p>
-      <label>Урон после сопротивления<input inputMode="numeric" value={hit} onChange={e=>setHit(e.target.value)}/></label>
+      <label>Урон после сопротивления<NumericField inputMode="numeric" value={hit} onValueChange={setHit}/></label>
       {valid && <EffectsPreview caption="Отметьте у цели вручную" mode="card"
         parts={[{type:"radiant",formula:String(Math.floor(+hit/2))}]}/>}
       {!name && <Facts items={{kind:"reason",text:"Укажите существо"}}/>}
@@ -93,7 +96,7 @@ function Emissary({c}: Pick<Hero,"c">) {
       </ApplyButton>
     </>}
     {!!exempt.length && <p>Исключения до продолжительного отдыха · {exempt.join(", ")}</p>}
-  </details>;
+  </Disclosure>;
 }
 
 function Vengeance({c,sheet,shoot}: Hero & {shoot: Shoot}) {
@@ -101,12 +104,12 @@ function Vengeance({c,sheet,shoot}: Hero & {shoot: Shoot}) {
   const [distance,setDistance]=useState("5");
   const attacks=sheet.attacks.filter(a=>a.melee && a.uid!=="unarmed");
   if (!c.profiles?.paladin?.targetSelected || !attacks.length || !capable(c)) return null;
-  return <details className="pal-form">
-    <summary><Art art={"feature:"+SOUL} size={24}/> Душа мести · реакция</summary>
-    <label className="row"><input type="checkbox" checked={trigger} onChange={e=>setTrigger(e.target.checked)}/>
+  return <Disclosure className="pal-form">
+    <DisclosureSummary><Art art={"feature:"+SOUL} size={24}/> Душа мести · реакция</DisclosureSummary>
+    <label className="row"><CheckboxField checked={trigger} onCheckedChange={setTrigger}/>
       Цель Обета совершает атаку
     </label>
-    <label>Расстояние до цели, фт<input inputMode="numeric" value={distance} onChange={e=>setDistance(e.target.value)}/></label>
+    <label>Расстояние до цели, фт<NumericField inputMode="numeric" value={distance} onValueChange={setDistance}/></label>
     {attacks.map(a=>{
       const far=!distance.trim() || !(+distance>=0 && +distance<=(a.reach ?? 5));
       const why=c.turn?.reaction ? "Реакция потрачена" : far ? "Цель вне досягаемости" : !trigger ? "Подтвердите событие" : "";
@@ -120,7 +123,7 @@ function Vengeance({c,sheet,shoot}: Hero & {shoot: Shoot}) {
           setTrigger(false);shoot(a,"opportunity",false,false,"Душа мести");
         }}>{blocked || "Атаковать реакцией"}</ApplyButton>}/>;
     })}
-  </details>;
+  </Disclosure>;
 }
 
 function Status({c,sheet,shoot}: Hero & {shoot: Shoot}) {
@@ -139,43 +142,43 @@ function Status({c,sheet,shoot}: Hero & {shoot: Shoot}) {
       Передать оружие · прекратить эффект
     </ApplyButton>}
     {enemy && <div>
-      <button aria-pressed={!!state?.targetSelected} className="ghost"
+      <Button pressed={!!state?.targetSelected} variant="ghost"
         onClick={()=>change(c,"Обет вражды",x=>{profile(x).targetSelected=!state?.targetSelected;},true)}>
         {state?.targetSelected?"Атакую "+enemy+" с преимуществом":"Другая цель · без Обета"} · сменить цель
-      </button>
+      </Button>
       <ApplyButton intent="secondary"
         onClick={()=>change(c,"Обет завершён · "+enemy+" · 0 хитов",x=>finish(x,VOW))}>
         У цели 0 хитов
       </ApplyButton>
       {!!cls && cls.level>=15 && <Vengeance c={c} sheet={sheet} shoot={shoot}/>}
     </div>}
-    {active(c,ROOTS) && state?.restrained && <details>
-      <summary>{state.restrained} · опутана · повтор в конце хода</summary>
+    {active(c,ROOTS) && state?.restrained && <Disclosure>
+      <DisclosureSummary>{state.restrained} · опутана · повтор в конце хода</DisclosureSummary>
       <SaveDC brief ability="СИЛ или ЛОВ" dc={classDC(sheet)}/>
       <ApplyButton intent="secondary" onClick={()=>change(c,"Гнев природы · повтор успешен · цель свободна",x=>finish(x,ROOTS))}>
         Успех · освободить
       </ApplyButton>
       <ApplyButton intent="secondary" onClick={()=>change(c,"Гнев природы · снова провал",()=>{})}>Провал · оставить</ApplyButton>
-    </details>}
-    {nimbus && <details>
-      <summary>Святой нимб · ход врага</summary>
-      <label>Расстояние до врага, фт<input inputMode="numeric" value={distance} onChange={e=>setDistance(e.target.value)}/></label>
+    </Disclosure>}
+    {nimbus && <Disclosure>
+      <DisclosureSummary>Святой нимб · ход врага</DisclosureSummary>
+      <label>Расстояние до врага, фт<NumericField inputMode="numeric" value={distance} onValueChange={setDistance}/></label>
       <ApplyButton reason={!distance.trim() || !(+distance>=0 && +distance<=30) ? "Допустимо до 30 фт" : undefined}
         onClick={()=>change(c,"Святой нимб",x=>nimbusDamage(x,+distance),true)}>
         В ярком свете <EffectsPreview parts={[{formula:"10",type:"radiant"}]}/>
       </ApplyButton>
-    </details>}
+    </Disclosure>}
     {state?.inspiring && state.inspiring.roll!==roll && <Distribution c={c}/>}
     {state?.wrathRoll && state.wrathRoll!==roll && <WrathResult c={c} sheet={sheet}/>}
-    {state?.frightened && c.concentration===WRATH && <details>
-      <summary>{state.frightened} · испуг · <SaveDC brief ability="МДР" dc={classDC(sheet)}/></summary>
+    {state?.frightened && c.concentration===WRATH && <Disclosure>
+      <DisclosureSummary>{state.frightened} · испуг · <SaveDC brief ability="МДР" dc={classDC(sheet)}/></DisclosureSummary>
       <p>Цель тратит действие на проверку Мудрости. Дополнительный урон уже нанесён.</p>
       <ApplyButton intent="secondary" onClick={()=>change(c,"Испуг снят",x=>endSpellEffect(x,WRATH))}>Успех · прекратить испуг</ApplyButton>
-    </details>}
-    {event && <details>
-      <summary>Паладин · {event.text}</summary>
+    </Disclosure>}
+    {event && <Disclosure>
+      <DisclosureSummary>Паладин · {event.text}</DisclosureSummary>
       {state.events?.slice(1).map((row,i)=><p key={i}>{row.text}</p>)}
-    </details>}
+    </Disclosure>}
   </>;
 }
 

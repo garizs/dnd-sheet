@@ -1,12 +1,15 @@
+import { SystemSymbol } from "./library/SystemSymbol";
+import { SystemMessage } from "./library/Notice";
+import { ColorField } from "./library/Fields";
+import { Button } from "./library/Button";
 import { createContext, useContext, useLayoutEffect, useState, type ReactNode } from "react";
-import { IconCheck, IconDeviceDesktop, IconMoon, IconPalette, IconSun } from "@tabler/icons-react";
 import { MechanicCard } from "./library/Mechanics";
 import "./Appearance.css";
 
 const modes = [
-  ["system", "Система", IconDeviceDesktop],
-  ["light", "Светлая", IconSun],
-  ["dark", "Тёмная", IconMoon],
+  ["system", "Система", "system:device-desktop"],
+  ["light", "Светлая", "system:sun"],
+  ["dark", "Тёмная", "system:moon"],
 ] as const;
 const palette = [
   ["Кремовый", "#f4deb7"], ["Песочный", "#d9b685"], ["Бежевый", "#d0bca9"],
@@ -30,10 +33,10 @@ const OpenAppearance = createContext<() => void>(() => {});
 
 export function AppearanceButton({ closeMenu }: { closeMenu?: () => void }) {
   const open = useContext(OpenAppearance);
-  return <button type="button" className={closeMenu ? "li tap ghost" : "appearance-button"} aria-haspopup="dialog"
+  return <Button type="button" className={closeMenu ? "li tap ghost" : "appearance-button"} aria-haspopup="dialog"
     onClick={() => { closeMenu?.(); open(); }}>
-    <IconPalette size={19} aria-hidden /> Оформление
-  </button>;
+    <SystemSymbol id="system:palette" size={19}/> Оформление
+  </Button>;
 }
 
 export function Appearance({ children }: { children: ReactNode }) {
@@ -74,30 +77,30 @@ export function Appearance({ children }: { children: ReactNode }) {
     <MechanicCard kind="settings" mode="edit" open={open} onClose={() => setOpen(false)} title="Оформление">
       <div className="appearance">
         <div className="appearance-modes" role="group" aria-label="Тема">
-          {modes.map(([value, name, Icon]) =>
-            <button key={value} aria-pressed={mode === value} onClick={() => change({ ...prefs, mode: value })}>
-              <Icon size={18} aria-hidden />{name}
-            </button>)}
+          {modes.map(([value, name, iconId]) =>
+            <Button key={value} pressed={mode === value} onClick={() => change({ ...prefs, mode: value })}>
+              <SystemSymbol id={iconId} size={18}/>{name}
+            </Button>)}
         </div>
         <div>
           <h3>Оттенок тёмной темы</h3>
           <div className="faint">Выберите цвет, чтобы включить тёмную тему.</div>
         </div>
         <div className="appearance-colors" role="group" aria-label="Пастельные оттенки">
-          {palette.map(([name, color]) => <button key={color} aria-pressed={tint === color} onClick={() => choose(color)}>
-            <span style={{ backgroundColor: color }}>{tint === color && <IconCheck size={19} aria-hidden />}</span>
+          {palette.map(([name, color]) => <Button key={color} pressed={tint === color} onClick={() => choose(color)}>
+            <span style={{ backgroundColor: color }}>{tint === color && <SystemSymbol id="system:check" size={19}/>}</span>
             {name}
-          </button>)}
+          </Button>)}
         </div>
         <label className="appearance-custom">
-          <input type="color" aria-label="Свой цвет" value={tint ?? "#b98cf0"} onChange={e => choose(e.target.value)} />
+          <ColorField aria-label="Свой цвет" value={tint ?? "#b98cf0"} onValueChange={choose} />
           <span className="grow">Свой цвет</span>
           <code>{(tint ?? "#b98cf0").toUpperCase()}</code>
         </label>
-        {temporary && <div role="status" className="faint">Хранилище недоступно. Тема действует до перезагрузки.</div>}
+        {temporary && <SystemMessage role="status" className="faint">Хранилище недоступно. Тема действует до перезагрузки.</SystemMessage>}
         <div className="row">
-          <button className="ghost" onClick={() => choose(null)}>Классическая тёмная</button>
-          <button className="primary grow" onClick={() => setOpen(false)}>Готово</button>
+          <Button variant="ghost" onClick={() => choose(null)}>Классическая тёмная</Button>
+          <Button variant="primary" className="grow" onClick={() => setOpen(false)}>Готово</Button>
         </div>
       </div>
     </MechanicCard>

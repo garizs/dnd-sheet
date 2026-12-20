@@ -1,18 +1,13 @@
 import { useState } from "react";
-import { fileForArt, itemArtKey } from "../data/art";
+import { itemArtKey } from "../data/art";
 import type { InvItem } from "../rules/character";
-import { packedName } from "../data/art-url";
-import { packedImage } from "../data/packed-image";
-import lock from "../data/bg3-lock.json";
+import { resolveGameArt } from "./library/assets";
 import "./Art.css";
 
-const hashes: Readonly<Record<string, string>> = lock;
 export const itemArt = (item: InvItem) => itemArtKey(item.baseId, item.magicId);
 
 export function imageSource(art: string) {
-  const file = fileForArt(art);
-  if (!file || !Object.hasOwn(hashes, file)) return;
-  return packedImage(packedName(file, hashes[file]));
+  return resolveGameArt(art)?.src;
 }
 
 /** One decorative image per object. On failure keep the hit target and the adjacent text at their original positions. */

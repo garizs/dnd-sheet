@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
-import { launch,results,item } from "./equipment-guide.mjs";
+import { smallest } from "./viewports.mjs";
+import { expect } from "@playwright/test";
+import { launch,results,item,career } from "./equipment-guide.mjs";
 import { heroRun,tinker,rep,defense,enhance,shield,strength,worn } from "./equipment-cases.mjs";
 const b=await launch();
 const run=(id,title,hero,fn)=>heroRun(b,title,["artificer-"+String(id).padStart(2,"0")],hero,fn);
@@ -143,6 +145,46 @@ try{
     assert.ok(await h.match(/Активировать/,h.active()).isDisabled());
     await h.close();await h.next();await h.act(gun);await power(h,/Подорвать/);await h.roll("explosion");await h.tap("Готово");
     await h.verify("one-cannon",s=>{assert.equal(guns(s).length,1);assert.equal(guns(s)[0].mode,"protect");});
+
+    // Same level, three independent sources. Changing the selected price is free.
+    await h.enter(tinker("artillerist",5,{
+      base:{str:9,dex:13,con:13,int:17,wis:11,cha:14},
+      classes:[...career("artificer",5,"artillerist"),...career("warlock",3,"fiend"),...career("sorcerer",3,"draconic")],
+      used:{"eldritch-cannon":1,"sorcery-points":3},
+      resourceEffects:{createdSlots:[0,1,0,0,0,0,0,0,0]},
+    }));
+    await h.page.setViewportSize(smallest);
+    await h.fight();await h.act(gun);
+    const dialog=h.active();
+    await dialog.getByLabel("Свободная поверхность").check();
+    const pay=h.match(/Создать · за ячейку/,dialog);
+    const picked=dialog.locator(".slot-options [aria-pressed=true]");
+    await expect(pay).toBeDisabled();
+    await expect(picked).toHaveCount(0);
+    const balances=async()=>{
+      const s=await h.state();
+      return {ordinary:s.slotsUsed,pact:s.pactUsed,created:s.resourceEffects?.createdSlots?.[1]??0,action:s.turn?.action};
+    };
+    const before=await balances();
+    assert.equal(before.created,1);
+    await h.snap("payment-initial");
+    for (const [source,text] of [["ordinary","Обычная II"],["pact","Договор II"],["created","Создана II"]]){
+      const selected='[data-level="2"][data-source="'+source+'"]';
+      const option=dialog.locator(".slot-choice").filter({has:h.page.locator(selected)});
+      await h.tap(option,text);
+      await expect(picked).toHaveCount(1);
+      await expect(picked.locator(selected+"[data-mode=preview]")).toContainText(text);
+      await expect(pay.locator(selected+"[data-mode=cost]")).toContainText(text);
+      await expect(pay).toBeEnabled();
+      assert.deepEqual(await balances(),before);
+      await h.snap("payment-"+source);
+    }
+    await h.tap(pay,"Создать пушку за созданную ячейку II");
+    const after=await balances();
+    assert.deepEqual(after,{...before,created:0,action:"Мистическая пушка"});
+    assert.equal(guns(await h.state()).length,1);
+    h.log.slotPayment={before,after};
+    await h.snap("payment-result");
   });
   await run(11,"Отдельный ход стального защитника и реакция",tinker(),async h=>{
     await h.growth();await h.fight();await order(h);assert.equal((await h.state()).log[0].total,18);

@@ -1,15 +1,22 @@
+import { SystemSymbol, symbolText } from "../library/SystemSymbol";
+import { SystemMessage } from "../library/Notice";
+import { Disclosure, DisclosureSummary } from "../library/Disclosure";
+import { CheckboxField, FieldGroup, NumericField, SelectField, TextAreaField, TextField } from "../library/Fields";
+import { Button, IconButton, Segmented } from "../library/Button";
 import { useId, useRef, useState } from "react";
 import { catalogFor } from "../../data/personal";
 import { newId, type Character, type InvItem } from "../../rules/character";
 import { inventoryName, itemBase } from "../../rules/derive";
 import { itemArt } from "../Art";
-import { ApplyButton, EffectsPreview, MechanicRow } from "../library/Mechanics";
-import { formatDice, parseDice } from "../../rules/dice";
+import { ConfirmButtons, EffectsPreview, MechanicRow } from "../library/Mechanics";
+import { parseDice } from "../../rules/dice";
 import { replacing, unitWeight } from "../../rules/itemGear";
-import { equipmentAction } from "../../rules/itemEquipment";
+import { itemEquipment } from "../../rules/itemEquipment";
+import { EquipmentMark } from "../library/ItemControls";
+import { DamagePreview } from "../library/DamagePreview";
 import { holder, linked } from "../../rules/profiles/artificer";
 import { isolateCopy } from "../../rules/attune";
-import { DamagePreview, equipGear, previewGear, weaponBonus } from "./ItemVisual";
+import { equipGear, manualEffect, previewGear, weaponBonus } from "./ItemVisual";
 import { itemFormula, itemStats, MAX_EXTRA_DAMAGE, validItemDice } from "../../rules/itemStats";
 import { useStore } from "../../state/store";
 import "./ItemEditor.css";
@@ -66,11 +73,15 @@ export function ItemEditor({ c, item: existing, preset, onClose, onCancel = onCl
   const [rowError, setRowError] = useState<number | FormulaName>();
   const errorId = useId();
   const [split, setSplit] = useState(!!existing && existing.qty > 1 && !existing.custom);
-  const action = equipmentAction({
-    base, magic, equipped, attuned: item?.attuned,
-    infused: linked(c, draftUid).length > 0,
-    modified: !!(hasScores || Number(numberText(acBonus)) || effect.trim() || effectDice.trim()),
-  });
+  const modifiers = {
+    effect: effect.trim() || undefined,
+    effectDice: effectDice.trim() || undefined,
+    acBonus: Number(numberText(acBonus)) || undefined,
+    abilityBonuses: hasScores ? Object.fromEntries(Object.entries(scores)
+      .filter(([, n]) => Number(n) > 0).map(([id, n]) => [id, Number(n)])) : undefined,
+  };
+  const action = itemEquipment({equipped, attuned:!!item?.attuned, stats:modifiers},
+    base, magic ?? null, linked(c, draftUid).length > 0);
   const canEquip = !holder(c, draftUid) && !!action.checkbox;
 
   function fail(message: string, field: string, row?: number | FormulaName) {
@@ -96,9 +107,9 @@ export function ItemEditor({ c, item: existing, preset, onClose, onCancel = onCl
   }
 
   const alertFor = (row: number | FormulaName) => rowError === row &&
-    <div role="alert" className="bad-box" id={errorId}>{error}</div>;
+    <SystemMessage role="alert" className="bad-box" id={errorId}>{error}</SystemMessage>;
   const formulaInput = (name: FormulaName, value: string, set: (next: string) => void, placeholder?: string) =>
-    <input name={name} value={value} maxLength={48} placeholder={placeholder}
+    <TextField name={name} value={value} maxLength={48} placeholder={placeholder}
       aria-invalid={rowError === name} aria-describedby={rowError === name ? errorId : undefined}
       onChange={e => { if (rowError === name) clearError(); set(e.target.value); }} />;
 
@@ -120,11 +131,7 @@ export function ItemEditor({ c, item: existing, preset, onClose, onCancel = onCl
     const values = {
       name: !own && title !== (originalName || base?.name) ? title : undefined,
       weight: own ? undefined : optional(mass, originalWeight ?? 0),
-      effect: effect.trim() || undefined,
-      effectDice: effectDice.trim() || undefined,
-      acBonus: Number(numberText(acBonus)) || undefined,
-      abilityBonuses: hasScores ? Object.fromEntries(Object.entries(scores)
-        .filter(([, n]) => Number(n) > 0).map(([id, n]) => [id, Number(n)])) : undefined,
+      ...modifiers,
       ac: armor ? optional(Number(numberText(ac)), armor.base) : undefined,
       ...(weapon && {
         dice: itemFormula(dice) !== (weapon.dice ?? "1") ? dice : undefined,
@@ -201,33 +208,29 @@ export function ItemEditor({ c, item: existing, preset, onClose, onCancel = onCl
     .sort((a, b) => a.name.localeCompare(b.name, "ru"));
   return <form ref={form} className="item-editor" onSubmit={e => { e.preventDefault(); save(); }}>
     {!item && <>
-      <div className="seg" role="group" aria-label="Вид предмета">
-        {([["gear", "Вещь", ""], ["weapon", "Оружие", "longsword"], ["armor", "Доспех", "leather-armor"]] as const)
-          .map(([kind, label, id]) => <button key={kind} type="button" className={type === kind ? "on" : ""}
-            aria-pressed={type === kind} onClick={() => { if (type !== kind) choose(id); }}>{label}</button>)}
-      </div>
+      <Segmented label="Вид предмета" value={type}
+        options={[{value:"gear", label:"Вещь"}, {value:"weapon", label:"Оружие"}, {value:"armor", label:"Доспех"}]}
+        onChange={kind => choose(({gear:"", weapon:"longsword", armor:"leather-armor"})[kind])}/>
       {base && <label>Основа предмета
-        <select value={template} onChange={e => choose(e.target.value)}>
+        <SelectField value={template} onValueChange={choose}>
           {options.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
-        </select>
+        </SelectField>
       </label>}
       {weapon && <div className="faint">Владение, дистанция и свойства хвата берутся от основы.</div>}
     </>}
     {base && <MechanicRow kind={weapon ? "weapon" : "item"} size={42} title={title ?? base.name}
       art={item ? itemArt(item) : `item:${base.id}`} detail={{kind:"source",text:`Основа · ${base.name}`}} />}
-    <label>Название<input name="title" value={name ?? originalName} maxLength={128} placeholder={base?.name ?? "Медальон бабушки"} onChange={e => setName(e.target.value)} /></label>
-    {existing && existing.qty > 1 && <label className="row"><input type="checkbox" checked={split} onChange={e => setSplit(e.target.checked)} />Выделить один из {existing.qty} экземпляров</label>}
-    {canEquip && <label className="row"><input type="checkbox" title={action.command ?? undefined}
-      checked={equipped} onChange={e => setEquipped(e.target.checked)} />{action.checkbox}</label>}
+    <label>Название<TextField name="title" value={name ?? originalName} maxLength={128} placeholder={base?.name ?? "Медальон бабушки"} onValueChange={setName} /></label>
+    {existing && existing.qty > 1 && <label className="row"><CheckboxField checked={split} onCheckedChange={setSplit} />Выделить один из {existing.qty} экземпляров</label>}
+    {canEquip && <EquipmentMark action={action} equipped={equipped} onToggle={setEquipped}/>}
     {previous && <p className="faint">После сохранения снимется «{inventoryName(previous, catalog)}».</p>}
-    {weapon && <fieldset>
-      <legend>Атака оружием</legend>
+    {weapon && <FieldGroup legend="Атака оружием">
       <div className="item-damage-base">
         <label>Кубы урона{formulaInput("dice", dice, setDice, "1к8")}</label>
-        <label>Тип урона<select value={damageType} onChange={e => setDamageType(e.target.value)}>
+        <label>Тип урона<SelectField value={damageType} onValueChange={setDamageType}>
           {!initialType && <option value="">Не указан</option>}
           {catalog.ref.damageTypes.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
-        </select></label>
+        </SelectField></label>
         {alertFor("dice")}
       </div>
       {weapon.twoHanded && <>
@@ -235,68 +238,67 @@ export function ItemEditor({ c, item: existing, preset, onClose, onCancel = onCl
         {alertFor("both")}
       </>}
       {extra.map((part, i) => <div className="item-damage" key={i}>
-        <label>Доп. урон {i + 1}<input name={`extra-${i}`} aria-invalid={rowError === i && !validItemDice(part.dice)} aria-label={`Дополнительный урон ${i + 1}`} placeholder="3к6" maxLength={48} value={part.dice}
+        <label>Доп. урон {i + 1}<TextField name={`extra-${i}`} aria-invalid={rowError === i && !validItemDice(part.dice)} aria-label={`Дополнительный урон ${i + 1}`} placeholder="3к6" maxLength={48} value={part.dice}
           aria-describedby={rowError === i && !validItemDice(part.dice) ? errorId : undefined}
           onChange={e => changeExtra(extra.map((p, j) => j === i ? { ...p, dice: e.target.value } : p))} /></label>
-        <label>Тип<select name={`type-${i}`} aria-invalid={rowError === i && validItemDice(part.dice) && !part.type} aria-label={`Тип дополнительного урона ${i + 1}`} value={part.type}
+        <label>Тип<SelectField name={`type-${i}`} aria-invalid={rowError === i && validItemDice(part.dice) && !part.type} aria-label={`Тип дополнительного урона ${i + 1}`} value={part.type}
           aria-describedby={rowError === i && validItemDice(part.dice) && !part.type ? errorId : undefined}
           onChange={e => changeExtra(extra.map((p, j) => j === i ? { ...p, type: e.target.value } : p))}>
           <option value="">Выберите тип</option>
           {catalog.ref.damageTypes.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
-        </select></label>
-        <button type="button" className="danger" aria-label={`Удалить дополнительный урон ${i + 1}`}
-          onClick={() => changeExtra(extra.filter((_, j) => j !== i))}>✕</button>
+        </SelectField></label>
+        <IconButton type="button" variant="danger" aria-label={`Удалить дополнительный урон ${i + 1}`}
+          onClick={() => changeExtra(extra.filter((_, j) => j !== i))}><SystemSymbol id="system:close"/></IconButton>
         {alertFor(i)}
       </div>)}
-      {extra.length < MAX_EXTRA_DAMAGE && <button type="button"
-        onClick={() => changeExtra([...extra, { dice: "", type: "" }])}>+ Дополнительный урон</button>}
+      {extra.length < MAX_EXTRA_DAMAGE && <Button type="button"
+        onClick={() => changeExtra([...extra, { dice: "", type: "" }])}>{symbolText("system:increase")} Дополнительный урон</Button>}
       {!!extra.length && <div className="faint">При попадании все кубы бросаются вместе. Крит удваивает только кубы.</div>}
       {attack && <DamagePreview attack={attack} small />}
-      <label className="row"><input type="checkbox" checked={magical} onChange={e => setMagical(e.target.checked)} />Магическое оружие</label>
-      <div className="item-enchant" role="group" aria-label="Зачарование">
-        {[0, 1, 2, 3].map(n => <button type="button" key={n} aria-pressed={magical && hit === String(n) && damage === String(n)}
-          onClick={() => { setHit(String(n)); setDamage(String(n)); setMagical(true); }}>{n ? `+${n}` : "Без бонуса"}</button>)}
-      </div>
+      <label className="row"><CheckboxField checked={magical} onCheckedChange={setMagical} />Магическое оружие</label>
+      <Segmented className="item-enchant" label="Зачарование" layout="separate"
+        value={magical && hit === damage ? hit : ""}
+        options={[0, 1, 2, 3].map(n=>({value:String(n), label:n ? `+${n}` : "Без бонуса"}))}
+        onChange={n=>{setHit(n); setDamage(n); setMagical(true);}}/>
       <div className="grid2">
-        <label>Бонус к атаке<input data-mod value={hit} onChange={e => setHit(e.target.value)} /></label>
-        <label>Бонус к урону<input data-mod value={damage} onChange={e => setDamage(e.target.value)} /></label>
+        <label>Бонус к атаке<TextField data-mod value={hit} onValueChange={setHit} /></label>
+        <label>Бонус к урону<TextField data-mod value={damage} onValueChange={setDamage} /></label>
       </div>
-      <label>Характеристика<select value={ability} onChange={e => setAbility(e.target.value)}>
+      <label>Характеристика<SelectField value={ability} onValueChange={setAbility}>
         <option value="">Автоматически</option>
         {catalog.ref.abilities.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
-      </select></label>
+      </SelectField></label>
       <div className="faint">Галочка не меняет бонусы. Модификатор характеристики лист добавит сам.</div>
-    </fieldset>}
+    </FieldGroup>}
     <div className="grid2">
-      <label>Вес, фнт<input name="weight" inputMode="decimal" value={weight} onChange={e => setWeight(e.target.value)} /></label>
-      <label>Бонус к КД<input data-mod inputMode="text" value={acBonus} onChange={e => setAcBonus(e.target.value)} /></label>
+      <label>Вес, фнт<NumericField name="weight" inputMode="decimal" value={weight} onValueChange={setWeight} /></label>
+      <label>Бонус к КД<TextField data-mod inputMode="text" value={acBonus} onValueChange={setAcBonus} /></label>
     </div>
     {armor && <label>{armor.cat === "shield" ? "КД от щита" : "Базовый КД доспеха"}
-      <input inputMode="numeric" value={ac} onChange={e => setAc(e.target.value)} />
+      <NumericField inputMode="numeric" value={ac} onValueChange={setAc} />
     </label>}
-    <details open={!!stats?.abilityBonuses}>
-      <summary>Бонусы к характеристикам</summary>
+    <Disclosure open={!!stats?.abilityBonuses}>
+      <DisclosureSummary>Бонусы к характеристикам</DisclosureSummary>
       <div className="grid3">
         {catalog.ref.abilities.map(a => <label key={a.id}>{a.short}
-          <input inputMode="numeric" aria-label={"Бонус · " + a.name} placeholder="0" value={scores[a.id] ?? ""}
+          <NumericField inputMode="numeric" aria-label={"Бонус · " + a.name} placeholder="0" value={scores[a.id] ?? ""}
             onChange={e => setScores({ ...scores, [a.id]: e.target.value })} />
         </label>)}
       </div>
       <div className="faint">Пока предмет надет, он повышает выбранные характеристики до 30 максимум.</div>
-    </details>
-    {(item?.custom || (!item && !base)) && <label>Описание<textarea maxLength={2048} value={description} onChange={e => setDescription(e.target.value)} /></label>}
-    <label>Уникальный эффект<textarea maxLength={2048} placeholder="Что происходит и при каком условии" value={effect} onChange={e => setEffect(e.target.value)} /></label>
+    </Disclosure>
+    {(item?.custom || (!item && !base)) && <label>Описание<TextAreaField maxLength={2048} value={description} onValueChange={setDescription} /></label>}
+    <label>Уникальный эффект<TextAreaField maxLength={2048} placeholder="Что происходит и при каком условии" value={effect} onValueChange={setEffect} /></label>
     <label>Кубы эффекта{formulaInput("effectDice", effectDice, setEffectDice, "Например, 2к6 + 1")}</label>
     {alertFor("effectDice")}
-    {validItemDice(effectDice) && <EffectsPreview parts={[
-      {kind:"other", formula:formatDice(parseDice(itemFormula(effectDice))), label:"Вручную"},
-    ]} />}
+    {validItemDice(effectDice) && <EffectsPreview parts={[manualEffect(parseDice(itemFormula(effectDice)), "Вручную")]} />}
     <div className="faint">Эффект разыгрывается вручную. Бросайте его кубы из карточки вещи{weapon && " или рядом с атакой в «Бою»"}.</div>
     <div className="item-save">
-      {error && rowError == null && <div className="bad-box" role="alert">{error}</div>}
+      {error && rowError == null && <SystemMessage className="bad-box" role="alert">{error}</SystemMessage>}
       <div className="row">
-        <ApplyButton type="button" intent="secondary" onClick={onCancel}>Отмена</ApplyButton>
-        <ApplyButton className="grow" type="submit">{existing ? "Сохранить" : "Добавить"}</ApplyButton>
+        <ConfirmButtons className="grow" type="submit" onCancel={onCancel}>
+          {existing ? "Сохранить" : "Добавить"}
+        </ConfirmButtons>
       </div>
     </div>
   </form>;

@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
+import { phones, phone } from "./viewports.mjs";
 
 const root = resolve("test-results/mobile");
 const folder = resolve(root, "resources");
@@ -25,6 +26,8 @@ for (const file of scenarios) {
   const path = "resources/" + file;
   const run = read(path);
   assert(!run.error && run.result && run.shots.length && file === run.name+".json", path);
+  assert.equal(run.zoom,100,path);
+  assert.equal(run.height,phone(run.width).height,path);
   const ids = ledger.filter(row=>row.evidence.includes(path)).map(row=>row.id);
   const frames = [];
   for (const shot of run.shots) {
@@ -35,8 +38,8 @@ for (const file of scenarios) {
     assert.equal(sample.file, image);
     assert.equal(sample.sha256, createHash("sha256").update(bytes(image)).digest("hex"), image);
     assert.equal(sample.width, run.width, image);
-    assert.equal(sample.height, 932, image);
-    assert.equal(sample.font, 16*run.zoom/100, image);
+    assert.equal(sample.height, run.height, image);
+    assert.equal(sample.font, 16, image);
     assert(sample.bundle, image);
     builds.add(basename(sample.bundle));
     const viewport = sample.width+"×"+sample.height+" @ "+run.zoom+"%";
@@ -53,7 +56,11 @@ for (const file of scenarios) {
   }
   runs.push({path,ids,frames});
 }
-assert.equal(scenarios.length,94);
+assert.equal(scenarios.length,92+phones.length);
+for(const {width,height} of phones) {
+  assert(scenarios.includes("RES-08-"+width+".json"),"RES-08-"+width);
+  assert(viewports[width+"×"+height+" @ 100%"]>0,width+"×"+height);
+}
 assert.equal(builds.size,1);
 const [bundle] = builds;
 if (process.argv[2]) assert.equal(bundle,process.argv[2]);

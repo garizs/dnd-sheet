@@ -206,8 +206,8 @@ function home(){
     go("journal","Журнал приёмки",D.rows.length+" требований с поиском по ID и тексту"),
     go("pairs/blade","Изменения на экране","41 пара · Лев, Мира и отдельные ходы Лиры и Рея"),
     h("div","pair",shot(sample.reference,"Образец"),shot(sample.file,"В листе",true)),
-    go("audit","Касания, клавиатура и речь",n(sizes.frames)+" кадров с замерами · 4 примера озвучки"),
-    go("fixes","Что изменилось после сверки",D.findings.length+" исправлений с повторной проверкой"),
+    go("audit","Касания, контраст и речь",n(sizes.frames)+" кадров с замерами · 4 примера озвучки"),
+    go("fixes","Что изменилось после сверки",D.changes.length+" пар снимков до и после · "+D.findings.length+" разборов механик"),
     head("Границы проверки"),text(D.meta.scope),info(D.meta.limitations),
     info(D.packed?"Снимки, видео и журналы открываются после полной распаковки архива.":"Основные экраны и озвучка встроены в файл. Весь набор снимков, видео и журналов есть в архиве проверок. Для перехода к библиотеке положите оба HTML рядом."),
     detail("Версии и контрольные суммы",text("Проверки логики прошли в "+n(tests.unit)+" случаях. В мобильном проекте Playwright прошли "+n(tests.phone)+" сценариев."),
@@ -236,7 +236,7 @@ function compare(key){
   }
 }
 const factNames={apply:"Применение",blocked:"Недоступно",read:"Чтение",choose:"Выбор",edit:"Редактирование",result:"Результат",action:"Действие",ability:"Умение",spell:"Заклинание",weapon:"Оружие",resource:"Запас",companion:"Спутник",class:"Класс",character:"Герой",choice:"Вариант",item:"Вещь",roll:"Бросок",stat:"Характеристика",effect:"Эффект",feature:"Особенность",reference:"Справка",settings:"Настройки",card:"Карточка",row:"Строка",source:"Источник",pact:"Договор",created:"Созданная",ordinary:"Обычная",mastery:"Мастерство",signature:"Фирменная",damageType:"Вид урона",poison:"Яд",force:"Силовое поле",bludgeoning:"Дробящий",slashing:"Рубящий",piercing:"Колющий",psychic:"Психический",fire:"Огонь",acid:"Кислота",cold:"Холод",lightning:"Электричество",thunder:"Звук",radiant:"Излучение",necrotic:"Некротический",bonus:"Бонусное действие",reaction:"Реакция",economy:"Действия",damage:"Урон",heal:"Лечение",other:"Прочий эффект",temp:"Временные хиты",effects:"Эффекты",history:"История",facts:"Параметры",fact:"Параметр",armor:"Защита",attack:"Атака",check:"Проверка",area:"Область",concentration:"Концентрация",condition:"Состояние",die:"Кость",duration:"Длительность",grip:"Хват",match:"Совпадение",note:"Пометка",positive:"Бонус",proficiency:"Владение",range:"Дистанция",rarity:"Редкость",reason:"Причина",save:"Спасбросок",speed:"Скорость",target:"Цель",time:"Время",uses:"Использования",warning:"Предупреждение",weight:"Вес",geometry:"Форма области",outcome:"Итог",passive:"Пассивное",price:"Цена",all:"Вместе",free:"Бесплатно",label:"Подпись",money:"Деньги",next:"Следующий шаг",quantity:"Количество",selected:"Выбрано",slot:"Ячейка",stock:"Остаток","row-choice":"Строка выбора",prepare:"Подготовка","status-group":"Группа состояний",summary:"Сводка","choice-tile":"Плитка выбора"};
-const translate=k=>k.split("/").map(s=>factNames[s]||s).join(" · ");
+const translate=k=>k.split("/").map(s=>({"slot-choice":"Выбор ячейки","slot-recovery":"Восстановление ячейки"}[s]||factNames[s]||s)).join(" · ");
 function mechanics(id){
   const a=D.runs.find(r=>r.id===id)||D.runs.find(r=>r.id==="weapon-430")||D.runs[0];
   const label=r=>r.width+" px · "+r.subject+(r.id.startsWith("pact")?" · Договор":r.id.startsWith("healing")?" · обычная":"");
@@ -251,6 +251,18 @@ function mechanics(id){
       text("В библиотеке сопоставлены четыре отдельных случая. У короткого меча при попадании 1к6 + 3 колющего урона и 1к8 звуком. В истории сохранены 7 и 5, всего 12."),
       info("В каждом режиме сверены формулы, порядок, подписи, кости, рисунки, цвет и шрифт. Условный урон за движение цели исключён из попадания."),
       gallery([["Строки четырёх источников",D.equalDamage.row],...cross])),
+    detail("Как меняются команды снаряжения",
+      link("Библиотека-компонентов.html#equipment","Попробовать в библиотеке"),
+      link("Библиотека-компонентов.html#offhand","Кинжал второй руки"),
+      text("После настройки жезл ещё нужно взять в руку. Камень Йоун можно выпустить на орбиту и убрать. В обоих случаях указана цена действия."),
+      info("В старом сохранении можно убрать отметку со свитка. У обычного свитка и переносной дыры команды «Надеть» нет. Для переносной дыры по-прежнему нет подходящего рисунка BG3."),
+      gallery(D.gearCommands),
+      refs(["equipment/commands.json","equipment/commands/result.json","equipment/formulas.json"],"Команды и проверка ввода")),
+    detail("Как выбрать ячейку для восстановления",
+      link("Библиотека-компонентов.html#slots","Выбрать ячейку в библиотеке"),
+      text("Одинарный контур обозначает обычную ячейку, двойной — Договор. Заполненные ячейки выбрать нельзя. Галочка показывает план восстановления. Запас изменится после подтверждения."),
+      gallery(D.slots),
+      refs(["src/ui/Cost.tsx","src/ui/RestChoices.tsx","library/summary.json"])),
     head("Проверка на героях"),
     text("Проверено "+n(lib.comparisons)+" значений на "+lib.snapshots+" снимках. Сверялись типы и слагаемые урона, цена, источник, расход, состояние и запись в истории."),
     picker,head(a.hero+" · "+a.subject),h("p","ok",n(a.checks)+" проверок · расхождений "+a.differences.length),
@@ -346,14 +358,24 @@ function entry(id){
   if(r.status==="заблокировано")main.append(go("art","Рисунки по объектам","Файл и причина отказа"));
 }
 function audit(){
-  main.append(title("Касания и речь"),
+  const checks=D.stats.readability;
+  main.append(title("Касания, контраст и речь"),
     text("В "+n(sizes.frames)+" снимках приложения проверено "+n(sizes.controls)+" элементов управления. Если элемент попал в несколько кадров, его размеры проверены в каждом из них."),
     box(head("Область касания"),text("Минимальная ширина "+sizes.minWidth+" px, высота "+sizes.minHeight+" px. У основных кнопок высота от "+sizes.minPrimary+" px."),
       info("Замеры сделаны в CSS-пикселях. Если подпись активирует переключатель, учитывается область всей подписи. Вложенное окно блокирует родительское окно.")),
+    head("Прокрутка и первое касание"),
+    text("В "+checks.gestures+" случаях порядок событий задан с точностью до кадра в мобильных Chromium и WebKit. После остановки прокрутки касание кинжала бросает кость, удержание открывает описание. Если прокрутка началась под пальцем, оба действия отменяются."),
+    info("Для точного порядка событий использованы программные события указателя. Затем браузер выполнял отдельное касание. Проверены журнал, попытки атаки и запас ци."),
+    head("Контраст"),
+    text("На "+checks.frames+" экранах проверено "+n(checks.points)+" точек для "+n(checks.lines)+" видимых строк и знаков. Для обычного текста требовалось 4,5 к 1, для крупного и значимых контуров 3 к 1."),
+    info("Измерялся цвет фона под строкой, в том числе на градиенте. Выборка включает карточки и цену, ошибки ввода, отметку восстановления, пустую ячейку Договора, шесть штатных оттенков и три заданных вручную."),
+    go("fixes","Сравнить до и после","Кинжал, пустая ячейка и сообщение об ошибке"),
+    refs(["contrast/summary.json","gesture-order/summary.json","review/diagnosis.json","tools/mobile/contrast.mjs","tools/mobile/gesture-order.mjs"]),
     head("Текст и клавиатура"),info("Мобильные профили Playwright в Chromium и WebKit. При 200% текста проверяются расположение поля, доступность ошибки и возврат фокуса."),
+    text("Жрец восстанавливает ячейку, паладины двух клятв оплачивают повторное применение. Во всех "+checks.wrapping.scenarios+" случаях слова «восстановление» в кнопке и «продолжительного» в описании помещаются целиком. Размер текста остался 30 пикселей. После перезагрузки проверен расход."),
     text("Выполнено "+D.keyboardRuns+" сценариев с экранной клавиатурой тестового стенда. Нажатий на клавиши · "+n(D.keyPresses)+". Отдельно проверены четыре варианта уменьшения и сдвига видимой области."),
     gallery([["Поиск на русском",D.keyboard[0]],["Поиск на английском",D.keyboard[1]],["Ошибочная формула · 200%",D.keyboard[2]]]),
-    refs(["journey/keyboard.json","journey/keys.json","targets/metrics.json","geometry/summary.json"]),
+    refs(["journey/keyboard.json","journey/keys.json","targets/metrics.json","geometry/summary.json","large-text/summary.json","tools/mobile/large-text.mjs"]),
     head("Доступные подписи"),
     text("Записи сделаны по выводу виртуального диктора Guidepup. Русский голос читает подписи, роли и числа. Нативную клавиатуру, TalkBack и VoiceOver на физических телефонах не проверяли."));
   D.speech.forEach((s,i)=>{
@@ -389,7 +411,13 @@ function art(){
   show();
 }
 function fixes(){
-  main.append(title("Исправления после сверки"),text("Показаны выявленные ошибки, условия их воспроизведения и результат после исправления."));
+  main.append(title("Исправления после сверки"),
+    text("Слева вид до исправления, справа — проверенная версия. Коснитесь снимка, чтобы увеличить его."),
+    info("Проверенная сборка "+tests.sha.slice(0,7)));
+  for(const c of D.changes)main.append(head(c.title),
+    h("div","pair",shot(c.before,"До · "+(c.previous||D.stats.readability.previous).slice(0,7)),shot(c.after,"После",true)));
+  main.append(refs(["review/diagnosis.json","contrast/summary.json","gesture-order/summary.json","review/wrapping.json","large-text/summary.json"]),
+    head("Разбор механик"),text("Условия воспроизведения и результат повторной проверки."));
   for(const f of D.findings)main.append(box(meta(f.id),text(f.case),info(f.issue),head("После исправления"),text(f.result),refs(f.proof)));
 }
 function render(){

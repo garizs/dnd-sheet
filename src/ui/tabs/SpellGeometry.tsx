@@ -1,5 +1,5 @@
+import { Button } from "../library/Button";
 import { useState } from "react";
-import { IconArrowsHorizontal, IconFocus2, IconHandStop, IconUser } from "@tabler/icons-react";
 import { actualSpell, areaShape, durationLabel, rangeLabel } from "../../rules/spellPlan";
 import type { SpellResult } from "../../rules/spellcalc";
 import { AttackBonus, Facts } from "../library/Mechanics";
@@ -13,15 +13,14 @@ export function SpellGeometry({ r, meta }: { r: SpellResult; meta?: string }) {
   const area = areaShape(s, r.slot, ring);
   const self = s.range === "На себя";
   const touch = s.range === "Касание";
-  const Sign = touch ? IconHandStop : self ? IconUser : r.attack ? IconFocus2 : IconArrowsHorizontal;
+  const target = touch ? "touch" : self ? "self" : r.attack ? "attack" : "range";
   const heading = area?.name ?? (touch || self ? s.range : r.attack ? (s.attack === "melee" ? "Рукопашная атака" : "Дальняя атака") : "Дистанция");
   return <>
     {s.id === "wall-of-fire" && <div className={styles.choices}>
-      <button aria-pressed={!ring} onClick={() => setRing(false)}>Стена</button>
-      <button aria-pressed={ring} onClick={() => setRing(true)}>Кольцо</button>
+      <Button pressed={!ring} onClick={() => setRing(false)}>Стена</Button>
+      <Button pressed={ring} onClick={() => setRing(true)}>Кольцо</Button>
     </div>}
-    <Geometry type={area?.type} origin={self} title={heading}
-      target={<Sign size={42} stroke={1.75} aria-hidden />}>
+    <Geometry type={area?.type} origin={self} title={heading} target={target}>
         {area?.dimensions.map(d => <Facts key={d} items={{kind:"area",text:d}} />)}
         {touch && s.id === "fly" && <Facts items={{kind:"target",text:"Согласная цель"}} />}
         {touch && s.id === "light" && <Facts items={{kind:"target",text:"Один предмет"}} />}

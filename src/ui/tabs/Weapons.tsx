@@ -1,5 +1,8 @@
+import { SystemSymbol } from "../library/SystemSymbol";
+import { SystemMessage } from "../library/Notice";
+import { CheckboxField } from "../library/Fields";
+import { Button } from "../library/Button";
 import { useState } from "react";
-import { IconArrowUpRight, IconSword } from "@tabler/icons-react";
 import { aimed, attemptsLeft, canSkip, otherHandOptions, quoteAttempt, sunAttack } from "../../rules/attempt";
 import type { Character } from "../../rules/character";
 import type { AttackInfo, Sheet } from "../../rules/derive";
@@ -86,10 +89,10 @@ export function Weapons(props: Props & { hideUnarmed?: boolean; hideCounter?: bo
   return <section id="combat-attacks" className="play-weapons" data-act="attack" tabIndex={-1} aria-label="Атаки">
     <h2 className="game-heading"><EconomyMark kind="action" /> Атаки
       {profiles.map(({ classId, Header }) => Header && <Header key={classId} c={c} sheet={sheet} />)}
-      {!props.hideCounter && <span className="play-left" aria-live="polite">
+      {!props.hideCounter && <SystemMessage as="span" liveOnly className="play-left" aria-live="polite">
         {Array.from({ length: max }, (_, i) => <span key={i} data-paid={i >= left} aria-hidden="true" />)}
         {left} из {max}
-      </span>}
+      </SystemMessage>}
     </h2>
     {profiles.map(({ classId, Before }) => Before && <Before key={classId} c={c} sheet={sheet} shoot={weapons.shoot} />)}
     <div className="game-group">
@@ -116,20 +119,20 @@ export function Weapons(props: Props & { hideUnarmed?: boolean; hideCounter?: bo
       {throws.map(a => {
         const name = sheet.items.find(x => x.item.uid === a.uid)?.base?.name.toLowerCase() ?? a.name;
         const active = !!ranges[a.uid] && ranges[a.uid] !== "melee";
-        return <button key={a.uid} className="ghost" type="button" aria-pressed={active}
+        return <Button key={a.uid} variant="ghost" type="button" pressed={active}
           onClick={() => toggle(a.uid, active ? "melee" : "normal")}>
-          {active ? <IconSword size={17} aria-hidden /> : <IconArrowUpRight size={17} aria-hidden />}
+          {active ? <SystemSymbol id="system:sword" size={17}/> : <SystemSymbol id="system:arrow-up-right" size={17}/>}
           {active ? "Ближний бой" : "Метнуть " + name}
-        </button>;
+        </Button>;
       })}
       {canSkip(t, max) && <ApplyButton intent="secondary" onClick={skip}>
         {left === 1 ? `Пропустить ${max}-ю атаку` : "Завершить Атаку"}
       </ApplyButton>}
       {sheet.attacks.every(a => a.uid === "unarmed") && props.onItems &&
-        <button type="button" className="ghost" onClick={props.onItems}>Экипировать оружие ›</button>}
+        <Button type="button" variant="ghost" onClick={props.onItems}>Экипировать оружие <SystemSymbol id="system:more"/></Button>}
     </div>
     {sheet.attacks.filter(a => a.ranged?.long && (!a.melee || ranges[a.uid] === "normal" || ranges[a.uid] === "long")).map(a =>
-      <label key={a.uid} className="play-long"><input type="checkbox" checked={ranges[a.uid] === "long"}
+      <label key={a.uid} className="play-long"><CheckboxField checked={ranges[a.uid] === "long"}
         onChange={e => toggle(a.uid, e.target.checked ? "long" : "normal")} />
         {a.name} · {a.ranged!.normal + 1}–{a.ranged!.long} фт, помеха
       </label>)}

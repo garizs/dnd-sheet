@@ -5,15 +5,19 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import assert from "node:assert/strict";
 import { seedCharacter } from "../../e2e/helpers.ts";
+import { keyboardFrame,showKeyboard,framedPage,insets } from "./keyboard-frame.mjs";
+import { smallest } from "./viewports.mjs";
 import { phoneFrame } from "./frame.mjs";
 import { leo } from "./profiles.mjs";
 
 const baseURL = process.env.MOBILE_URL || "http://localhost:5174";
 assert.ok(["localhost","127.0.0.1"].includes(new URL(baseURL).hostname));
-const base = resolve("test-results/mobile");
+const base = resolve(process.env.MOBILE_TEST_ROOT || "test-results/mobile");
 const out = resolve(base,"journey");
 await mkdir(resolve(out,"keyboard"), {recursive:true});
-const width=320, height=670, available=368;
+const {width,height}=smallest;
+const {top:browserTop,bottom:browserBottom,keys}=insets;
+const available=height-browserTop-browserBottom-keys;
 const name="Именной кинжал из обители Красного Лотоса с очень длинным названием";
 const types=["fire","force","thunder","acid","psychic"];
 const stats={name,extraDamage:types.map(type=>({type,dice:"1d6"}))};
@@ -21,13 +25,13 @@ const hero={...leo,inventory:[{...leo.inventory[6],stats}]};
 const report={
   ids:["UI-05","gear-22"], baseURL, captured:new Date().toISOString(),
   scope:"Мобильные браузеры Playwright с сенсорным вводом. Высота клавиатуры смоделирована. Нативная клавиатура не запускалась.",
-  viewport:{width,height,available,text:"200%"},
+  viewport:{width,height,available,text:"100%",browserTop,browserBottom,keys},
   methods:{
     input:"Касание поля и по одному insertText на символ. Валидация выполняется касанием центра «Сохранить».",
     scroll:"Ручная прокрутка в обе стороны смоделирована через scrollBy с событием прокрутки видимой области.",
     rectangles:"visualRect, visibleDialogRect, visibleFormRect — [левая, верхняя, правая, нижняя] в px относительно окна. box — [x,y,ширина,высота]. Для поля и ошибок из доступной высоты исключены панель сохранения и скрытая область редактора.",
-    resize:"Меняется размер окна страницы, высота 670 → 368 → 670 → 368 → 670.",
-    overlay:"Размер окна остаётся 320×670. У visualViewport меняются height и offsetTop, приложению передаются события resize и scroll. На снимках обрезана закрытая область.",
+    resize:"Внутри полного портретного окна на высоту панелей и клавиатуры уменьшается доступная область iframe. Лист получает штатное событие resize.",
+    overlay:"Исходная высота остаётся. У visualViewport меняются height и offsetTop с учётом обеих панелей, приложению передаются события resize и scroll. На снимках обрезана закрытая область.",
   },
   runs:[],
 };
@@ -36,18 +40,15 @@ const saveReport=()=>writeFile(resolve(out,"keyboard.json"),JSON.stringify(repor
 async function verify(browser,engine,mode) {
   const id=engine+"-"+mode, log={id,engine,version:browser.version(),mode,frames:[],issues:[],errors:[]};
   report.runs.push(log);
-  const ctx=await browser.newContext({baseURL,viewport:{width,height},isMobile:true,hasTouch:true,
+  const ctx=await browser.newContext({baseURL,serviceWorkers:"block",viewport:{width,height},isMobile:true,hasTouch:true,
     locale:"ru-RU",reducedMotion:"reduce",deviceScaleFactor:1});
   await ctx.routeWebSocket(/^ws:\/\/(?:127\.0\.0\.1|localhost):\d+\/\?token=/,()=>{});
-  const page=await ctx.newPage();
+  const surface=await ctx.newPage();
+  let page=surface;
   page.setDefaultTimeout(8000);
   page.on("pageerror",e=>log.errors.push(e.message));
   const issue=problem=>{if(!log.issues.includes(problem))log.issues.push(problem)};
-  const row=page.locator('[data-gear-uid="dagger"] .game-row-main');
-  const field=page.locator('input[name="extra-2"]');
-  const editor=page.locator(".item-editor");
-  const submit=editor.getByRole("button",{name:"Сохранить",exact:true});
-  const alert=editor.locator('.item-damage [role="alert"]');
+  let row,field,editor,alert;
   const tab=()=>page.locator(".bottomnav").getByRole("button",{name:"Вещи",exact:true}).tap();
   const tabs=()=>page.locator(".bottomnav button").evaluateAll(buttons=>({
     names:buttons.map(b=>b.textContent.trim()),
@@ -60,7 +61,7 @@ async function verify(browser,engine,mode) {
   // Only visual-viewport metrics and events are overridden. No positioning,
   // styles of the modal, scroll or focus are altered when the keyboard opens.
   async function viewport(h,offset=0) {
-    if(mode==="resize") await page.setViewportSize({width,height:h});
+    if(mode==="resize") await showKeyboard(surface,h!==height);
     else await page.evaluate(({h,offset,full})=>{
       const vv=window.visualViewport;
       const oldHeight=vv.height;
@@ -71,11 +72,11 @@ async function verify(browser,engine,mode) {
       });
       if(vv.height!==oldHeight)vv.dispatchEvent(new Event("resize"));
       vv.dispatchEvent(new Event("scroll"));
-    },{h,offset,full:height});
-    await page.waitForTimeout(260);
+    },{h,offset:offset+browserTop,full:height});
+    await surface.waitForTimeout(260);
   }
   async function frame(step,note) {
-    await page.waitForTimeout(100);
+    await surface.waitForTimeout(100);
     const data=await page.evaluate(()=>{
       const doc=document.documentElement, vv=visualViewport;
       const dialog=[...document.querySelectorAll("dialog[open]")].at(-1);
@@ -125,9 +126,13 @@ async function verify(browser,engine,mode) {
     });
     const [vw,vh,top]=data.visual;
     const file="journey/keyboard/"+id+"-"+step+".png";
-    await phoneFrame(page,{path:resolve(base,file),
+    if (mode==="resize") await phoneFrame(framedPage(surface,page),{path:resolve(base,file)});
+    else await phoneFrame(surface,{path:resolve(base,file),
       clip:{x:0,y:top,width:Math.min(width,vw),height:Math.min(vh,data.layout[1]-top)}});
-    log.frames.push({step,note,file,...data});
+    const outer=surface.viewportSize();
+    assert.deepEqual(outer,smallest);
+    assert.equal(data.text,"16px");
+    log.frames.push({step,note,file,outer,...data});
     if(data.documentWidth>width||data.dialog?.overflow>1)issue(step+" · выход по горизонтали");
     if(data.save && !(data.save.within && data.save.touch))issue(step+" · кнопка подтверждения видна не полностью");
     return data;
@@ -135,12 +140,12 @@ async function verify(browser,engine,mode) {
   async function enter(text) {
     await expect(field).toBeFocused();
     await field.selectText();
-    for(const letter of text)await page.keyboard.insertText(letter);
+    for(const letter of text)await surface.keyboard.insertText(letter);
     await expect(field).toHaveValue(text);
   }
   async function scrollToField() {
     await field.evaluate(e=>e.scrollIntoView({block:"center",behavior:"instant"}));
-    await page.waitForTimeout(180);
+    await surface.waitForTimeout(180);
   }
   const inside=data=>data.input?.within&&data.input?.touch&&data.label?.within;
   async function save(frameData) {
@@ -148,13 +153,19 @@ async function verify(browser,engine,mode) {
     const d=frameData.save.box;
     assert.ok(d[1]+d[3]/2<frameData.visual[1]+frameData.visual[2]);
     const [x,y,w,h]=frameData.save.box;
-    await page.touchscreen.tap(x+w/2,y+h/2);
+    const offset=mode==="resize"&&frameData.layout[1]===available?browserTop:0;
+    await surface.touchscreen.tap(x+w/2,y+h/2+offset);
   }
   try {
-    await seedCharacter(page,hero);
+    await seedCharacter(surface,hero);
+    if(mode==="resize")page=await keyboardFrame(surface);
+    row=page.locator('[data-gear-uid="dagger"] .game-row-main');
+    field=page.locator('input[name="extra-2"]');
+    editor=page.locator(".item-editor");
+    alert=editor.locator('.item-damage [role="alert"]');
+    await page.locator(".bottomnav").waitFor();
     log.script=await page.locator('script[type=module][src]').evaluateAll(list=>list.map(s=>new URL(s.src).pathname));
     await page.evaluate(()=>{
-      document.documentElement.style.fontSize="200%";
       window.eventsForKeyboard=[];
       for(const type of ["focusin","beforeinput","input","focusout","submit"])document.addEventListener(type,e=>{
         if(!e.target.closest(".item-editor"))return;
@@ -173,6 +184,15 @@ async function verify(browser,engine,mode) {
     const cost=await frame("price","Цена основы целиком в доступной области.");
     assert.ok(cost.price?.within && cost.price?.touch && cost.price.overflow<=1,"Цена обрезана");
     assert.match(cost.amount,/2\s*зм/);
+    const note=page.locator("dialog[open]").last().getByLabel("Личная заметка");
+    await note.tap();
+    await viewport(available);
+    await price.evaluate(e=>e.scrollIntoView({block:"center",behavior:"instant"}));
+    const priceOpen=await frame("price-open","При открытой клавиатуре и панелях сверху и снизу видно 2 зм.");
+    await expect(note).toBeFocused();
+    assert.ok(priceOpen.price?.within&&priceOpen.price?.touch&&priceOpen.price.overflow<=1,"Цена при открытой клавиатуре обрезана");
+    assert.match(priceOpen.amount,/2\s*зм/);
+    await viewport(height);
     await page.getByRole("button",{name:"Изменить предмет",exact:true}).tap();
     await expect(field).toBeAttached();
     await expect(editor.locator("input[name^=extra-]")).toHaveCount(5);
@@ -180,7 +200,7 @@ async function verify(browser,engine,mode) {
     await scrollToField();await field.tap();
     const start=await frame("start","Третье поле получило фокус касанием.");
     assert.equal(start.focus,"extra-2");
-    assert.equal(start.text,"32px");
+    assert.equal(start.text,"16px");
     await viewport(available);
     let active=await frame("open","Первая позиция после открытия клавиатуры без дополнительной прокрутки.");
     assert.equal(active.focus,"extra-2");
@@ -213,7 +233,8 @@ async function verify(browser,engine,mode) {
     if(!inside(dismissed)||!dismissed.error?.touch||!dismissed.error?.within)issue("После закрытия клавиатуры не видны поле и ошибка");
     await viewport(available);
     const again=await frame("reopen","Повторное открытие на том же поле с ошибкой.");
-    assert.deepEqual(again.visualRect,[0,0,width,available]);
+    const above=mode==="overlay"?browserTop:0;
+    assert.deepEqual(again.visualRect,[0,above,width,above+available]);
     assert.equal(again.focus,"extra-2");
     assert.equal(again.value,"21к6");
     if(!inside(again)||!again.error?.touch||!again.error?.within)issue("После повторного открытия не видны поле и ошибка");
@@ -223,7 +244,7 @@ async function verify(browser,engine,mode) {
         n.scrollBy({top,behavior:"instant"});
         window.visualViewport.dispatchEvent(new Event("scroll"));
       },distance);
-      await page.waitForTimeout(130);
+      await surface.waitForTimeout(130);
     };
     await scroll(-156);
     const scrolled=await frame("scroll","Прокрутка к предыдущей строке при активном поле. Панель сохранения остаётся видимой.");
@@ -255,8 +276,7 @@ async function verify(browser,engine,mode) {
     await viewport(height);
     log.tabs.saved=await tabs();
     assert.deepEqual(log.tabs.saved,log.tabs.before);
-    await page.reload();
-    await page.evaluate(()=>document.documentElement.style.fontSize="200%");
+    if(mode==="resize")await page.goto("/");else await surface.reload();
     await expect(page.locator(".bottomnav [aria-current=page]")).toHaveText("Лист");
     log.tabs.reload=await tabs();
     assert.deepEqual(log.tabs.reload.names,log.tabs.before.names);

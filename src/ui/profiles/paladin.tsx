@@ -1,3 +1,7 @@
+import { SystemSymbol } from "../library/SystemSymbol";
+import { SystemMessage } from "../library/Notice";
+import { NumericField, TextField } from "../library/Fields";
+import { Button, IconButton } from "../library/Button";
 import { useState } from "react";
 import { actArt } from "../../rules/abilityList";
 import { positiveAmount } from "../../rules/combat";
@@ -43,19 +47,19 @@ export function Distribution({c}: Pick<Hero,"c">) {
     {grants.map((row,i)=>{
       const edit = (patch: Partial<typeof row>)=>setGrants(grants.map((r,j)=>j===i?{...r,...patch}:r));
       return <div key={i}>
-        <label>Получатель {i+1}<input value={row.target} maxLength={64} onChange={e=>edit({target:e.target.value})}/></label>
+        <label>Получатель {i+1}<TextField value={row.target} maxLength={64} onChange={e=>edit({target:e.target.value})}/></label>
         <div className="row">
-          <label>Хиты<input inputMode="numeric" value={row.amount} onChange={e=>edit({amount:e.target.value})}/></label>
-          <label>Футы<input inputMode="numeric" value={row.distance} onChange={e=>edit({distance:e.target.value})}/></label>
-          {grants.length>1 && <button aria-label={"Удалить получателя "+(i+1)}
-            onClick={()=>setGrants(grants.filter((_,j)=>i!==j))}>×</button>}
+          <label>Хиты<NumericField inputMode="numeric" value={row.amount} onChange={e=>edit({amount:e.target.value})}/></label>
+          <label>Футы<NumericField inputMode="numeric" value={row.distance} onChange={e=>edit({distance:e.target.value})}/></label>
+          {grants.length>1 && <IconButton aria-label={"Удалить получателя "+(i+1)}
+            onClick={()=>setGrants(grants.filter((_,j)=>i!==j))}><SystemSymbol id="system:remove"/></IconButton>}
         </div>
       </div>;
     })}
-    {error && <p role="status">{error}</p>}
+    {error && <SystemMessage as="p" role="status">{error}</SystemMessage>}
     <div className="row">
-    <button type="button" disabled={left<=0 || grants.length>=pool.total}
-      onClick={()=>setGrants([...grants,{target:"",amount:"",distance:""}])}>Добавить цель</button>
+    <Button type="button" disabled={left<=0 || grants.length>=pool.total}
+      onClick={()=>setGrants([...grants,{target:"",amount:"",distance:""}])}>Добавить цель</Button>
     <ApplyButton disabled={!!error} onClick={submit}>Распределить {pool.total-left}</ApplyButton>
     </div>
   </div>;
@@ -85,8 +89,8 @@ function Inspire({c,sheet,roll}: AfterRollProps) {
   };
   return <>
     {physical && !reason && <div className="row">
-      <label>Первый к8<input inputMode="numeric" value={first} onChange={e=>setFirst(e.target.value)}/></label>
-      <label>Второй к8<input inputMode="numeric" value={second} onChange={e=>setSecond(e.target.value)}/></label>
+      <label>Первый к8<NumericField inputMode="numeric" value={first} onValueChange={setFirst}/></label>
+      <label>Второй к8<NumericField inputMode="numeric" value={second} onValueChange={setSecond}/></label>
     </div>}
     <MechanicRow kind="ability" art={actArt(card,c,sheet)} title="Впечатляющий удар"
       onTap={apply} onInfo={()=>info.showInfo(card)} price={abilityPrice(card,c,sheet)}
@@ -110,7 +114,7 @@ export function WrathResult({c,sheet}: Hero) {
   };
   return <div className="pal-form">
     <h3>Гневная кара · <SaveDC brief ability="МДР" dc={dc}/></h3>
-    <label>Имя цели, если известно<input maxLength={80} value={name} onChange={e=>setName(e.target.value)}/></label>
+    <label>Имя цели, если известно<TextField maxLength={80} value={name} onValueChange={setName}/></label>
     <div className="row">
       <ApplyButton intent="secondary" onClick={()=>save(false)}>Провал · испуг</ApplyButton>
       <ApplyButton intent="secondary" onClick={()=>save(true)}>Успех · завершить</ApplyButton>

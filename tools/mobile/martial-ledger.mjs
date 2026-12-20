@@ -1,20 +1,23 @@
 import {readFile,writeFile,access} from "node:fs/promises";
 import {resolve} from "node:path";
+import {phone,smallest,largest} from "./viewports.mjs";
+const bounds=[smallest,largest];
+const edgeRuns=kind=>bounds.map(({width})=>kind+"-"+width);
 const root=resolve("test-results/mobile");
 const ledger=[];
 const runs=new Map();
 const bundle=process.env.MARTIAL_BUNDLE;
 const css=process.env.MARTIAL_CSS;
 const otherScripts={
-  small:["small-skills","small-rogue"],
+  edges:[...edgeRuns("skills"),...edgeRuns("sneak")],
   extra:["monk-body","monk-calm","monk-mercy","monk-save","rogue-check","rogue-luck","rogue-rend"],
   bard:["bard-01","bard-08","combat-20"],
   mechanics:["library-ancestry","library-cantrip","library-flurry","library-healing","library-slots","library-sneak"],
 };
 const related={
-  "abilities-01":["small-skills"], "abilities-07":["library-healing"],
+  "abilities-01":edgeRuns("skills"), "abilities-07":["library-healing"],
   "abilities-10":["bard-01","bard-08","combat-20"], "monk-01":["library-flurry"],
-  "monk-19":["monk-mercy"], "rogue-01":["library-sneak","small-rogue"],
+  "monk-19":["monk-mercy"], "rogue-01":["library-sneak",...edgeRuns("sneak")],
 };
 const scope="Только личный мобильный лист. Выбор другой стороны подтверждает игрок, сетевой стол исключён.";
 const monk="Лев, монах Открытой ладони 5";
@@ -92,7 +95,10 @@ async function checkRun(path,script) {
     const e=JSON.parse(await readFile(resolve(root,file),"utf8"));
     result.assets=e.assets ?? [];
     result.checks=e.checks.length;
-    result.viewport=path.startsWith("small-") ? "320 × 720 · текст 200%" : e.viewport;
+    result.viewport=e.viewport;
+    result.font=e.font;
+    const expected=phone(script==="edges" ? Number(path.split("-").at(-1)) : 430);
+    if (e.viewport!==expected.width+" × "+expected.height || e.font!==100) result.errors.push("Неверный экран или масштаб "+path);
     if (e.name!==path || !e.screenshots.length || !e.checks.length) result.errors.push("Неполная запись "+path);
     if (bundle && !result.assets.includes(bundle)) result.errors.push("Нет подтверждения загрузки "+bundle);
     if (css && !result.assets.includes(css)) result.errors.push("Нет подтверждения загрузки "+css);
@@ -127,6 +133,10 @@ async function record(group,index,row){
     evidence,checks:errors.length?[]:["abilities-01","abilities-13","monk-01"].includes(id)?["ui","rules"]:["ui","action","rules"],
     script:"tools/mobile/martial-"+script+".mjs",viewport:"430×932",engine:"Chromium"};
   if (profile)entry.additionalScript="tools/mobile/martial-levels.mjs";
+  if ((related[id]??[]).some(path=>otherScripts.edges.includes(path))) {
+    entry.viewport += ", "+bounds.map(({width,height})=>width+"×"+height).join(", ");
+    entry.additionalScript="tools/mobile/martial-edges.mjs";
+  }
   if (dir!==id)entry.scriptCase=dir;
   ledger.push(entry);
 }
@@ -139,7 +149,7 @@ await writeFile(resolve(root,"martial/runs.json"),JSON.stringify([...runs.values
 const failed=[...runs.values()].filter(r=>r.errors.length);
 for (const r of failed) console.error(r.name,r.errors);
 console.log(runs.size,"mobile runs,",failed.length,"failed",bundle??"");
-if (failed.length || runs.size!==90) process.exitCode=1;
+if (failed.length || runs.size!==88+otherScripts.edges.length) process.exitCode=1;
 for(const l of ledger.filter(l=>l.status==="ошибка"))console.error(l.id,l.result);
 console.log(ledger.length,ledger.filter(l=>l.status==="подтверждено").length,"confirmed");
 if(ledger.some(l=>l.status==="ошибка"))process.exitCode=1;

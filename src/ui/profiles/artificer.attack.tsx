@@ -39,7 +39,7 @@ export default {
         onTap={()=>rollDamage("Магическая встряска · лечение",dice(n,6),{art:joltArt,effectKind:"heal",onResult:()=>update(c.id,x=>{delete artisan(x).healing;})})}/>}
       {item&&<MechanicRow kind="item" title={instanceName(c,item)} art={"spell:"+stored.spell}
         detail={catalogFor(c).spells[stored.spell]?.name+" · "+(holder(c,item.uid)??c.name)}
-        price={{kind:"stock",left:stored.left,max:stored.max}} onTap={()=>set(item.uid)} onInfo={()=>set(item.uid)}/>}
+        price={{kind:"stock",compact:true,id:"spell-storing-item",c,sheet,left:stored.left,max:stored.max}} onTap={()=>set(item.uid)} onInfo={()=>set(item.uid)}/>}
       {armor&&<MechanicRow kind="item" title="Усилитель разума" art={"feature:"+sharpener} detail={instanceName(c,armor)+" · провал концентрации"}
         price={{kind:"stock",left:linked(c,armor.uid).find(i=>i.id===sharpener)?.charges??0,max:4}} onTap={()=>set(armor.uid)} onInfo={()=>set(armor.uid)}/>}
       {selected&&<ItemInfo c={c} sheet={sheet} battle uid={selected} onClose={()=>set("")}/>}

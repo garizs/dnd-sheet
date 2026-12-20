@@ -34,6 +34,8 @@
 .appearance-custom input::-webkit-color-swatch-wrapper { padding: 0; }
 .appearance-custom input::-webkit-color-swatch { border: 1px solid var(--border); border-radius: 6px; }
 .appearance-custom code { color: var(--text-2); }
+.appearance > .row { flex-wrap:wrap }
+.appearance > .row > button { flex:1 1 8rem; min-width:var(--mobile-target) }
 @media (max-width: 390px) {
   .appearance-modes button { flex-direction: column; font-size: .8125rem; gap: 3px; }
   .appearance-colors button { font-size: .75rem; padding: 5px 2px; }

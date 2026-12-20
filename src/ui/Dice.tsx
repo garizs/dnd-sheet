@@ -1,7 +1,7 @@
 // Dice roll animation: each die tumbles in with its faces flickering, then lands on
 // the real result (already decided by the roll — the animation never changes it).
 import { useEffect, useRef, useState } from "react";
-import { damageColor } from "./DamageType";
+import { damageColor } from "./library/damage";
 import type { DieFace } from "../state/store";
 
 const ROLL_MS = 700;
@@ -26,7 +26,10 @@ export function prefersReducedMotion(): boolean {
   return typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 }
 
-function Die({ face, rolling, delay, tone, color }: { color?: string; face: DieFace; rolling: boolean; delay: number; tone?: "crit" | "fumble" }) {
+/** A recorded face, distinct from the die notation in a formula or a roll button. */
+export function RolledDie({ face, rolling=false, delay=0, tone, color }: {
+  color?:string; face:DieFace; rolling?:boolean; delay?:number; tone?:"crit" | "fumble";
+}) {
   const [shown, setShown] = useState(face.v);
   useEffect(() => {
     if (!rolling) {
@@ -38,14 +41,19 @@ function Die({ face, rolling, delay, tone, color }: { color?: string; face: DieF
   }, [rolling, face.d, face.v]);
   const shape = shapeFor(face.d);
   const cls = ["die", rolling ? "rolling" : "landed", face.dropped ? "dropped" : "", tone ?? ""].join(" ");
+  const value = rolling ? shown : face.v;
+  const digits = String(value).length + (face.negative ? 1 : 0);
+  const label = rolling ? "Бросок к" + face.d : `к${face.d}: ${face.negative ? "−" : ""}${value}`;
+  const detail = face.dropped ? "Не учитывается" : tone === "crit" ? "Критическое попадание" : tone === "fumble" ? "Промах" : undefined;
   return (
-    <div className={cls} style={{ animationDelay: `${delay}ms`, color }} aria-label={`к${face.d}: ${face.negative ? "−" : ""}${face.v}`}>
+    <div className={cls} data-mechanic="rolled-die" data-sides={face.d} data-face={rolling ? undefined : face.v}
+      role="img" style={{ animationDelay: `${delay}ms`, color }} aria-label={label} aria-description={detail}>
       <svg viewBox="0 0 100 100" aria-hidden="true">
         <path d={shape.outline} className="die-body" />
         {shape.inner && <path d={shape.inner} className="die-edge" />}
-        <text x="50" y={face.d === 4 ? 70 : 56} className="die-num" fontSize={shown >= 10 ? 30 : 36}
-          style={face.negative ? {fontSize: shown>=10 ? 23 : 29} : undefined}>
-          {face.negative ? "−" : ""}{shown}
+        <text x="50" y={face.d === 4 ? 70 : 56} className="die-num" fontSize={value >= 10 ? 30 : 36}
+          style={digits>2 ? {fontSize:Math.floor(69/digits)} : face.negative ? {fontSize:29} : undefined}>
+          {face.negative ? "−" : ""}{value}
         </text>
       </svg>
       <span className="die-label">{face.negative ? "−" : ""}к{face.d}</span>
@@ -87,9 +95,9 @@ export function DiceRow({ faces, animate, crit, fumble, tones, defaultType, onLa
   }, [faces, animate]); // eslint-disable-line react-hooks/exhaustive-deps
   const d20 = faces.length <= 2 && faces.every((f) => f.d === 20);
   return (
-    <div className="dice-row">
+    <div className="dice-row" data-mechanic="dice-row" data-state={rolling?"rolling":"landed"}>
       {shown.map((f, i) => (
-        <Die
+        <RolledDie
           key={i}
           face={f}
           color={tones?.[i] || defaultType ? damageColor(tones?.[i] ?? defaultType!) : undefined}

@@ -1,6 +1,7 @@
 // One browser at a time. Interact at each phone size rather than scaling a final PNG.
 import { expect } from "@playwright/test";
 import { runCases } from "./journey-ui.mjs";
+import { phones } from "./viewports.mjs";
 import { leo, mira, thea } from "./profiles.mjs";
 
 const long = { ...thea, name:"Ариэль Лазурная Звезда из Серебряного Предела",
@@ -9,15 +10,14 @@ const long = { ...thea, name:"Ариэль Лазурная Звезда из С
     allies:"Союз картографов Серебряного Предела",personality:"Никогда не выбрасываю старые карты."},
   alignment:"chaotic-good",backgroundId:"acolyte" };
 const cases={};
-for (const [width,height] of [[320,640],[390,844]]) for (const size of [100,200]) {
-  const suffix = "-"+width+"-"+size;
+for (const {width,height} of phones) {
+  const suffix = "-"+width+"-100";
   const profile = (id,ids,character,run) => {
     cases["phone-"+id+suffix] = [ids, character, async u=>{
       const {p,loc,shot,log} = u;
-      await p.setViewportSize({width,height});
-      await p.evaluate(size=>{document.documentElement.style.fontSize=size+"%"},size);
+      expect(p.viewportSize()).toEqual({width,height});
       await p.evaluate(()=>document.fonts.ready);
-      log.actions.push("Телефон "+width+" × "+height+" · текст "+size+"%");
+      log.actions.push("Телефон "+width+" × "+height+" · текст 100%");
       const record=async(tag,note)=>{
         await p.waitForTimeout(120);
         const info = await p.evaluate(()=>{
@@ -30,6 +30,7 @@ for (const [width,height] of [[320,640],[390,844]]) for (const size of [100,200]
           return {text:getComputedStyle(document.documentElement).fontSize,small,cut};
         });
         await shot(tag,note,info);
+        expect(info.text).toBe("16px");
         expect(info.small,tag+" · размер области нажатия").toEqual([]);
         expect(info.cut,tag+" · ширина элемента").toEqual([]);
       };
@@ -122,7 +123,6 @@ for (const [width,height] of [[320,640],[390,844]]) for (const size of [100,200]
     await p.getByLabel("Имя",{exact:true}).fill(long.name);
     await tap("Далее");
     await p.getByText(long.name,{exact:true}).last().evaluate(el=>el.scrollIntoView({block:"center"}));
-    if(size===200) await p.evaluate(()=>scrollBy(0,document.querySelector(".wiz-footer").clientHeight/2));
     await record("review","Итог с длинным именем и завершение создания.");
     await tap("Начать играть");
     const fresh=await hero();

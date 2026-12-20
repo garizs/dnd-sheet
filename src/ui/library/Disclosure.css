@@ -1,0 +1,28 @@
+/* Native list markers remain on ordinary summaries. Flex headings share the
+   same visible state indicator, including disclosures supplied by rest choices. */
+:where(details > summary) {
+  cursor:pointer;
+  min-block-size:var(--mobile-target,44px);
+  overflow-wrap:anywhere;
+}
+details > summary[aria-disabled=true] { cursor:not-allowed }
+:is(.rest-modal details,.aa-rule details,.aa-options details,.aa-base,.res-secondary,details[data-indicator="chevron"]) > summary {
+  list-style:none;
+}
+:is(.rest-modal details,.aa-rule details,.aa-options details,.aa-base,.res-secondary,details[data-indicator="chevron"]) > summary::-webkit-details-marker {
+  display:none;
+}
+:is(.rest-modal details,.aa-rule details,.aa-options details,.aa-base,.res-secondary,details[data-indicator="chevron"]) > summary::after {
+  content:"";
+  flex:none;
+  display:block;
+  inline-size:6px;
+  block-size:6px;
+  margin-inline:auto 5px;
+  border-inline-end:1px solid;
+  border-block-end:1px solid;
+  transform:rotate(45deg);
+}
+:is(.rest-modal details,.aa-rule details,.aa-options details,.aa-base,.res-secondary,details[data-indicator="chevron"])[open] > summary::after {
+  transform:rotate(225deg);
+}

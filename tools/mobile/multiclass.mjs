@@ -1,7 +1,9 @@
 // MOBILE_URL=http://127.0.0.1:5374 node tools/mobile/multiclass.mjs [MX-01 ...]
 // A fresh phone and save per scenario. In MX-17 only, open the sheet's slot
 // editor programmatically while the previously selected spell stays open.
+import { phone } from "./viewports.mjs";
 import { phoneFrame } from "./frame.mjs";
+import { sheetEntry } from "./multiclassEntry.mjs";
 import { chromium, expect } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -25,7 +27,7 @@ async function run(id) {
   const folder = resolve(dest, id);
   await mkdir(folder, { recursive: true });
   const save = (name, json) => writeFile(resolve(folder, name + ".json"), JSON.stringify(json, null, 2) + "\n");
-  const page = await browser.newPage({ baseURL, viewport: { width: 430, height: 932 },
+  const page = await browser.newPage({ baseURL, viewport: phone(430),
     isMobile: true, hasTouch: true, reducedMotion: "reduce", locale: "ru-RU" });
   page.setDefaultTimeout(4400);
   page.setDefaultNavigationTimeout(25000);
@@ -115,6 +117,7 @@ async function run(id) {
   try {
     await save("result", result);
     await seedCharacter(page, hero);
+    result.entry = await sheetEntry(page);
     await page.locator(".bottomnav").waitFor();
     await expect(page.getByText(/Нужно доделать/)).toHaveCount(0);
     await tab("Бой");

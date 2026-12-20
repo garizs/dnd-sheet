@@ -1,3 +1,5 @@
+import { FieldGroup, RadioField, SelectField } from "./library/Fields";
+import { Button } from "./library/Button";
 import { useState } from "react";
 import { MechanicCard, MechanicRow } from "./library/Mechanics";
 import { RulesText } from "./common";
@@ -30,24 +32,24 @@ export function AasimarOptions({ c, upd }: Edit) {
   return <div className="card">
     <h2>Размер и прибавки</h2>
     <label>Размер
-      <select value={raceSize(c, race) === "Маленький" ? "small" : "medium"}
+      <SelectField value={raceSize(c, race) === "Маленький" ? "small" : "medium"}
         onChange={e => upd(x => { x.choices[AASIMAR] = [e.target.value]; })}>
         <option value="medium">Средний</option><option value="small">Маленький</option>
-      </select>
+      </SelectField>
     </label>
     <div className="chips" style={{ margin: "10px 0" }}>
-      {[2, 3].map(n => <button type="button" key={n} aria-pressed={valid && picks.length === n}
+      {[2, 3].map(n => <Button type="button" key={n} pressed={valid && picks.length === n}
         className={`chip${valid && picks.length === n ? " on" : ""}`}
         onClick={() => upd(x => {
           const first = valid ? picks : defaultBonuses(c.classes[0].classId);
           x.raceBonusChoice = [...new Set([...first, ...ABILITIES])].slice(0, n);
-        })}>{n === 2 ? "+2 и +1" : "Три по +1"}</button>)}
+        })}>{n === 2 ? "+2 и +1" : "Три по +1"}</Button>)}
     </div>
     {valid ? <div style={{ display: "grid", gap: 8, gridTemplateColumns: "repeat(auto-fit, minmax(125px, 1fr))" }}>
       {picks.map((a, i) => <label key={i}>+{!triple && !i ? 2 : 1}
-        <select aria-label={`Прибавка ${i + 1}`} value={a} onChange={e => choose(i, e.target.value as Ability)}>
+        <SelectField aria-label={`Прибавка ${i + 1}`} value={a} onChange={e => choose(i, e.target.value as Ability)}>
           {ABILITIES.map(id => <option key={id} value={id}>{full[id]}</option>)}
-        </select>
+        </SelectField>
       </label>)}
     </div> : <div className="tip">Выберите, как распределить прибавки.</div>}
     <div className="tip" style={{ marginTop: 6 }}>Для полёта выберите «Сияющую душу» с 3-го уровня. Мировоззрение любое.</div>
@@ -61,8 +63,7 @@ export function RevelationPicker({ c, upd }: Edit) {
   const description = traits[read];
   if (!options) return null;
   const selected = revelationChoice(c, options);
-  return <fieldset className="feature-picks" style={{ minWidth: 0, padding: 0, border: 0, margin: "10px 0" }}>
-    <legend>Выберите одно откровение</legend>
+  return <FieldGroup className="feature-picks" style={{ minWidth: 0, padding: 0, border: 0, margin: "10px 0" }} legend="Выберите одно откровение">
     {options.map(id => {
       const t = traits[id];
       const locked = !!c.turn?.revelation;
@@ -71,12 +72,12 @@ export function RevelationPicker({ c, upd }: Edit) {
         onTap={() => setRead(id)} onInfo={() => setRead(id)} muted={locked && selected !== id}
         label={"Описание · " + t.name}
         control={<label className="pick-toggle">
-          <input type="radio" name={REVELATION} aria-label={t.name} checked={id === selected} disabled={locked} onChange={choose} />
+          <RadioField name={REVELATION} aria-label={t.name} checked={id === selected} disabled={locked} onChange={choose} />
         </label>} />;
     })}
     {description && <MechanicCard kind="feature" mode="read" open title={description.name} art={"feature:trait:" + read} onClose={() => setRead("")}>
       <RulesText paras={[...description.desc, ...traits[REVELATION].desc]} />
     </MechanicCard>}
     <div className="tip">{c.turn?.revelation ? "Сначала завершите откровение." : "Выбор сохраняется. Бонусным действием примите облик на минуту или завершите его раньше. Одно применение за продолжительный отдых."}</div>
-  </fieldset>;
+  </FieldGroup>;
 }

@@ -1,5 +1,6 @@
 import { browser, check, career, hero, hp, slots, expect, gear, action, nav, prepared, rig, swapPrepared, passMinutes } from "./divine-browser.mjs";
 
+import { smallest } from "./viewports.mjs";
 const channel="channel-divinity", recovery="cleric-harness-divine-power";
 const turn=channel+"-turn-undead", life=channel+"-preserve-life", war="war-war-priest";
 const cleric=(sub="life",level=6,opts={})=>hero("Лада",[career("cleric",level,sub)],Math.min(35,3+level*7),{
@@ -178,15 +179,14 @@ await check("cleric-16",cleric("arcana",6),async({p,tap,$,snap,dialog,btn,reload
   };
   await tap(dialog().getByRole("button",{name:"II",exact:true}));await snap("choose");await checkTargets();
   const initial=p.viewportSize();
-  await p.setViewportSize({width:320,height:740});
-  await p.evaluate(()=>{document.documentElement.style.fontSize="200%"});
+  await p.setViewportSize(smallest);
   await levels.nth(2).scrollIntoViewIfNeeded();
   await expect(levels.nth(2)).toHaveAttribute("aria-pressed","true");await checkTargets();
-  await snap("choose-320-200");
+  await snap("choose-"+smallest.width);
   await expect(levels.last()).toBeDisabled();await btn("Прекратить одно заклинание").scrollIntoViewIfNeeded();
-  await snap("limit-320-200");
+  await snap("limit-"+smallest.width);
   await tap("Прекратить одно заклинание");
-  await p.setViewportSize(initial);await p.evaluate(()=>{document.documentElement.style.removeProperty("font-size")});
+  await p.setViewportSize(initial);
   await expect(btn("Прекратить одно заклинание")).toHaveCount(0);await snap("ended");
   expect((await reload()).profiles.divine.last.lines[0]).toContain("Паутина");
 });

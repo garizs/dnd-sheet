@@ -1,17 +1,15 @@
 import { gearLabels, type GearLabel } from "../../data/gear-labels";
-import { catalog, damageTypeById } from "../../data/catalog";
+import { catalog } from "../../data/catalog";
 import { catalogFor } from "../../data/personal";
 import type { Character, InvItem } from "../../rules/character";
-import { derive, itemBase, type AttackInfo } from "../../rules/derive";
-import { add, dice, flat, formatDice, formatMod, parseDice } from "../../rules/dice";
+import { derive, itemBase } from "../../rules/derive";
+import { add, dice, flat, formatDice, formatMod, parseDice, type DiceExpr } from "../../rules/dice";
 import { ITEM_EFFECTS } from "../../rules/itemEffects";
-import { equipmentAction } from "../../rules/itemEquipment";
-import { burning, setEquipped, wandId, wandLeft } from "../../rules/itemGear";
+import { burning, formatWeight, setEquipped, wandId, wandLeft } from "../../rules/itemGear";
 import { healingPotions } from "../../rules/itemActions";
-import type { Equipment, MagicItem } from "../../rules/types";
+import type { Equipment } from "../../rules/types";
 import { endMageArmor } from "../../rules/vitals";
-import { guaranteed } from "./attackDamage";
-import { EffectsPreview, weaponEffects, type EffectPart, type Fact, type Price } from "../library/Mechanics";
+import { weaponEffects, type EffectPart, type Fact, type Price } from "../library/Mechanics";
 
 export function equipGear(c: Character, uid: string, equipped: boolean) {
   setEquipped(c, uid, equipped);
@@ -34,11 +32,8 @@ export function weaponBonus(item: InvItem) {
     ITEM_EFFECTS[item.magicId ?? ""]?.mods.reduce((sum, m) => sum + (m.k === "weapon" ? m.v : 0), 0) ?? 0;
 }
 
-export function itemEquipment(item: InvItem, base: Equipment | null, magic: MagicItem | null, infused: boolean, ground?: boolean) {
-  const { stats, equipped, attuned } = item;
-  const modified = !!(stats?.acBonus || Object.values(stats?.abilityBonuses ?? {}).some(n => n > 0)
-    || stats?.effect?.trim() || stats?.effectDice?.trim());
-  return equipmentAction({ base, magic, infused, modified, ground, equipped, attuned });
+export function itemWeight(mass: number, quantity = 1): Fact {
+  return {kind:"weight", text:`${formatWeight(mass * quantity)} фнт`};
 }
 
 export function baseCost(base: Equipment): Price | undefined {
@@ -48,30 +43,25 @@ export function baseCost(base: Equipment): Price | undefined {
   return { kind: "money", text: `${cost.q} ${units[cost.u] ?? cost.u}` };
 }
 
-export const damageName = (type: string) => damageTypeById[type]?.name ?? type;
 
 export function armorText(armor: NonNullable<Equipment["armor"]>) {
   const dex = armor.dex ? " + ЛОВ" + (armor.max != null ? ` (до +${armor.max})` : "") : "";
   return armor.cat === "shield" ? `+${armor.base} к КД` : `КД ${armor.base}${dex}`;
 }
 
-export function DamagePreview({ attack, name, small }: { attack: AttackInfo; name?: string; small?: boolean }) {
-  const parts = weaponEffects(attack);
-  const groups = [attack.damage, ...attack.extra.filter(guaranteed).map(p => parseDice(p.dice))];
-  const end = (upper: boolean) => Math.max(0, groups.reduce((sum, g) => sum + g.flat +
-    g.dice.reduce((n, t) => n + t.n * (upper === (t.n > 0) ? t.d : 1), 0), 0));
-  const low = end(false), high = end(true);
-  return <div className="item-preview">
-    <div className="item-range">
-      <strong>{low}{low !== high && `–${high}`}</strong>
-      <div><b>{small || !name ? "Урон героя" : `Урон · ${name}`}</b>
-        <small>Обычное попадание</small></div>
-    </div>
-    <div className="item-dice-list"><EffectsPreview mode="card" parts={parts} /></div>
-  </div>;
+type ItemView = { effects?: EffectPart[]; detail?: Fact[]; price?: Price };
+
+export function manualEffect(expression: DiceExpr, label?: string): EffectPart {
+  return {kind:"other", formula:formatDice(expression), label};
 }
 
-type ItemView = { effects?: EffectPart[]; detail?: Fact[]; price?: Price };
+export function potionEffects(formula: string): EffectPart[] {
+  return [{kind:"heal", formula}];
+}
+
+export function wandStock(left: number, spent?: number): Price {
+  return {kind:"stock", left, max:7, delta:spent ? -spent : undefined};
+}
 
 export function variantView(label: GearLabel): ItemView {
   if (typeof label === "string") return { detail: [label] };
@@ -99,8 +89,8 @@ export function variantView(label: GearLabel): ItemView {
   }
 }
 
-// The catalogue and bag show the object's base dice. Only an AttackInfo includes the
-// wielder's ability, martial arts and fighting style. Those go through weaponEffects.
+// The catalogue and bag use the same groups as a hit. Their input contains the
+// weapon's own dice and bonuses, before adding the wielder's ability or class.
 export function itemView(c: Character, item: InvItem, base: Equipment | null): ItemView {
   const weapon = base?.weapon;
   const id = item.magicId ?? "";
@@ -108,8 +98,8 @@ export function itemView(c: Character, item: InvItem, base: Equipment | null): I
   const potion = healingPotions[id];
   if (base?.id.startsWith("barding-")) return { detail: ["Для животного"] };
   if (Object.hasOwn(gearLabels, id)) return variantView(gearLabels[id]);
-  if (potion) return { effects: [{ kind: "heal", formula: potion }], price: { kind: "action", text: "Действие" } };
-  if (id === wandId) return { detail: ["Заряды"], price: { kind: "stock", left: wandLeft(c, item.uid), max: 7 } };
+  if (potion) return { effects: potionEffects(potion), price: { kind: "action", text: "Действие" } };
+  if (id === wandId) return { detail: ["Заряды"], price: wandStock(wandLeft(c, item.uid)) };
   if (weapon) {
     if (!weapon.dice) return { detail: ["Особая атака"] };
     const type = id === "sun-blade" && !s?.damageType ? "radiant" : weapon.type;
@@ -118,10 +108,7 @@ export function itemView(c: Character, item: InvItem, base: Equipment | null): I
     if (id === "frost-brand" && item.equipped && item.attuned) extra.push({ dice: "1d6", type: "cold" });
     const expr = parseDice(weapon.dice);
     const bonus = s?.damageBonus ?? weaponBonus(item);
-    return { effects: [
-      { type, formula: formatDice({ ...expr, flat: expr.flat + bonus }) },
-      ...extra.map(p => ({ type: p.type, formula: formatDice(parseDice(p.dice)) })),
-    ] };
+    return { effects: weaponEffects({damage:{...expr, flat:expr.flat + bonus}, damageType:type ?? null, extra}) };
   }
   if (base?.armor) {
     const protection = ITEM_EFFECTS[id]?.mods.reduce((sum, m) => sum + (m.k === "armor" ? m.v : 0), 0) ?? 0;
@@ -135,8 +122,6 @@ export function itemView(c: Character, item: InvItem, base: Equipment | null): I
   }
   const detail: Fact[] = catalog.ref.abilities.flatMap(a => s?.abilityBonuses?.[a.id] ? [`${a.short} +${s.abilityBonuses[a.id]}`] : []);
   if (s?.acBonus) detail.push({ kind: "armor", text: `КД ${formatMod(s.acBonus)}` });
-  if (s?.effectDice) detail.push({ kind: "effects", parts: [
-    { kind: "other", label: "Эффект", formula: formatDice(parseDice(s.effectDice)) },
-  ] });
+  if (s?.effectDice) detail.push({kind:"effects", parts:[manualEffect(parseDice(s.effectDice), "Эффект")]});
   return detail.length ? { detail } : {};
 }

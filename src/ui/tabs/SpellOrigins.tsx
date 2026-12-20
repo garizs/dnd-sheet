@@ -1,3 +1,5 @@
+import { Disclosure, DisclosureSummary } from "../library/Disclosure";
+import { SelectField } from "../library/Fields";
 import { useState } from "react";
 import type { Character } from "../../rules/character";
 import { catalogFor } from "../../data/personal";
@@ -33,8 +35,8 @@ export function OriginSpellExchange({c, before, edit}: {
     edit(x => { exchangeOriginSpell(x, before, key, spell); });
     choose("");
   };
-  return <details className={styles.expand}>
-    <summary>{feature.name} · {chosen ? "дар заменён" : "заменить дар"}</summary>
+  return <Disclosure indicator="chevron" className={styles.expand}>
+    <DisclosureSummary>{feature.name} · {chosen ? "дар заменён" : "заменить дар"}</DisclosureSummary>
     <p>{feature.desc[0]}</p>
     {chosen ? <>
       <MechanicRow kind="spell" {...preview(chosen.spell)} title={catalog.spells[chosen.spell].name} art={"spell:" + chosen.spell}
@@ -43,10 +45,10 @@ export function OriginSpellExchange({c, before, edit}: {
       <ApplyButton intent="secondary" onClick={() => grant(chosen.key)}>Отменить замену дара</ApplyButton>
     </> : <>
       <label className={styles.extra}>Заменить дар происхождения
-        <select value={source} aria-label="Заменить дар происхождения" onChange={e => choose(e.target.value)}>
+        <SelectField value={source} aria-label="Заменить дар происхождения" onValueChange={choose}>
           <option value="">Оставить текущие дары</option>
           {rows.map(g => <option key={g.key} value={g.key}>{catalog.spells[g.spell].name} · {levelLabel(g.level)}</option>)}
-        </select>
+        </SelectField>
       </label>
       {source && <div className="game-group">
         {list.map(sp => <MechanicRow kind="spell" {...preview(sp.id)} key={sp.id} title={sp.name} art={"spell:" + sp.id}
@@ -56,5 +58,5 @@ export function OriginSpellExchange({c, before, edit}: {
       </div>}
     </>}
     {read && <SpellRead c={c} id={read} classId="sorcerer" onClose={() => inspect("")} />}
-  </details>;
+  </Disclosure>;
 }

@@ -1,12 +1,15 @@
+import { SystemSymbol } from "./library/SystemSymbol";
+import { SystemMessage } from "./library/Notice";
+import { NumericField } from "./library/Fields";
+import { Button } from "./library/Button";
 import { applyRollBonus } from "../state/adjustRoll";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { IconArrowRight } from "@tabler/icons-react";
 import { useCurrent, useStore, type PhysicalPrompt, type RollResult, type RollRider } from "../state/store";
 import { derive } from "../rules/derive";
 import { ChoiceTile } from "./library/ChoiceTile";
 import { prefersReducedMotion } from "./Dice";
 import { RollOutcome } from "./library/Outcomes";
-import { ApplyButton, MechanicCard, MechanicRow } from "./library/Mechanics";
+import { ApplyButton, ConfirmButtons, MechanicCard, MechanicRow } from "./library/Mechanics";
 import { AfterRollAbilities } from "./AfterRollAbilities";
 import { SpellAfter } from "./tabs/SpellAfter";
 import { ProfileResponses } from "./profiles";
@@ -28,15 +31,13 @@ function PhysicalEntry({ request }: { request: PhysicalPrompt }) {
   }
   return <MechanicCard kind="roll" mode="edit" open title="Физический бросок" art={request.art} effects={request.effects}
       detail={request.face ? {kind:"die",die:20,text:request.formula} : undefined} subtitle={request.label} onClose={cancel}
-      footer={<><button type="button" className="secondary" onClick={cancel}>Отмена</button>
-        <ApplyButton onClick={apply}>Подтвердить</ApplyButton></>}>
+      footer={<ConfirmButtons onCancel={cancel} onConfirm={apply}>Подтвердить</ConfirmButtons>}>
     {!request.face && !request.effects?.length && <p>{request.formula}</p>}
-    <label>{request.face ? "Оставленная грань к20" : "Итог с модификаторами"} · {request.min}–{request.max}
-      <input ref={field} type="text" inputMode={request.min < 0 ? "text" : "numeric"} value={input}
-        aria-invalid={error} onChange={event => {setInput(event.target.value);setError(false);}}
-        onKeyDown={event => { if(event.key==="Enter") { event.preventDefault(); apply(); } }} />
-    </label>
-    {error && <div role="alert" className="bad-box">Введите целое число от {request.min} до {request.max}.</div>}
+    <NumericField ref={field} type="text" inputMode={request.min < 0 ? "text" : "numeric"} value={input}
+      label={(request.face ? "Оставленная грань к20" : "Итог с модификаторами") + " · " + request.min + "–" + request.max}
+      error={error ? "Введите целое число от " + request.min + " до " + request.max + "." : null}
+      onValueChange={value => {setInput(value);setError(false);}}
+      onKeyDown={event => { if(event.key==="Enter") { event.preventDefault(); apply(); } }} />
   </MechanicCard>;
 }
 
@@ -108,11 +109,11 @@ function Result({r}: {r:RollResult}) {
       <>
         {!r.forcedHit && <ApplyButton intent="secondary" className="miss" disabled={!landed} onClick={()=>finish(r.onMiss)}>Промах</ApplyButton>}
         {!r.fumble && <ApplyButton className="hit" disabled={!landed} onClick={()=>finish(()=>r.followUp!.run(!!r.crit,picked))}>
-          {r.crit?"Крит":"Попал"} <IconArrowRight size={17} aria-hidden /> {r.followUp.label}
+          {r.crit?"Крит":"Попал"} <SystemSymbol id="system:arrow-right" size={17}/> {r.followUp.label}
         </ApplyButton>}
       </> : r.next ?
         <ApplyButton disabled={!landed} onClick={()=>finish(r.next!.run)}>{r.next.label}</ApplyButton> :
-        <button className="secondary" disabled={!landed} onClick={dismiss}>Готово</button>}>
+        <Button variant="secondary" disabled={!landed} onClick={dismiss}>Готово</Button>}>
     <RollOutcome roll={r} animate={animate} landed={landed} land={()=>setLanded(true)}/>
     {landed && c && sheet && r.spellAfter && <SpellAfter c={c} sheet={sheet} roll={r}/>}
     {landed && c && sheet && <ProfileResponses c={c} sheet={sheet} roll={r} onBonus={bonus}/>}
@@ -120,7 +121,7 @@ function Result({r}: {r:RollResult}) {
       purpose={r.purpose} dc={r.dc} ability={r.ability} face={r.face ?? r.faces?.find(f => !f.dropped)?.v} attackId={r.attackId}
       kind={r.contextKind} skillId={r.skillId} total={r.total} applied={r.applied} onBonus={bonus}/>}
     {landed && !r.fumble && riders?.length ? <RiderChoices crit={r.crit} riders={riders} picked={picked} select={select} onEdit={()=>setMessage("")}/> : null}
-    {message && <div className="bad-box" role="alert">{message}</div>}
+    {message && <SystemMessage className="bad-box" role="alert">{message}</SystemMessage>}
   </MechanicCard>;
 }
 

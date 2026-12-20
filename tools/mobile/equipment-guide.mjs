@@ -1,4 +1,5 @@
 import { phoneFrame } from "./frame.mjs";
+import { phone, smallest } from "./viewports.mjs";
 import assert from "node:assert/strict";
 import { chromium } from "@playwright/test";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -9,8 +10,26 @@ import { seedCharacter } from "../../e2e/helpers.ts";
 export const dest = resolve(process.env.EQUIPMENT_OUTPUT || "test-results/mobile/equipment");
 export const baseURL = process.env.SHEET_URL || "http://127.0.0.1:5374";
 export const launch = () => chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
-export const viewport = { width:430,height:932 };
+export const viewport = phone(430);
 export const mobile = { baseURL, viewport, locale:"ru-RU", isMobile:true, hasTouch:true, reducedMotion:"reduce" };
+// Keep the phone's layout viewport. Only the space available above the keyboard
+// and between browser controls changes, as it does with an overlay keyboard.
+export const reserved = {top:60, bottom:48, keyboard:302};
+export const usable = {top:reserved.top, bottom:smallest.height-reserved.bottom-reserved.keyboard};
+export async function keyboard(page, open) {
+  assert.deepEqual(page.viewportSize(),smallest);
+  await page.evaluate(({open,top,bottom})=>{
+    const v=visualViewport;
+    if(open)Object.defineProperties(v,{
+      offsetTop:{configurable:true,get:()=>top},
+      height:{configurable:true,get:()=>bottom-top},
+    });
+    else {delete v.height;delete v.offsetTop;}
+    v.dispatchEvent(new Event("resize"));
+    v.dispatchEvent(new Event("scroll"));
+  },{open,...usable});
+  await page.waitForTimeout(260);
+}
 export const item = (baseId, magicId = null, qty = 1, overrides = {}) =>
   ({ uid:magicId ?? baseId, baseId, magicId, custom:null, qty, equipped:false, attuned:false, ...overrides });
 export const career = (classId, level, subclassId = null) => [{ classId, level, subclassId, hpRolls:[] }];
@@ -63,8 +82,12 @@ export async function collect(browser, title, ids, hero, run, options = {}) {
       const top=[...document.querySelectorAll("dialog[open]")].at(-1);
       const scope=top?.querySelector(".sheet-body")||document.documentElement;
       return { width:innerWidth,height:innerHeight,scroll:scope.scrollWidth,client:scope.clientWidth,
+        visual:{width:visualViewport.width,height:visualViewport.height,top:visualViewport.offsetTop,scale:visualViewport.scale},
         font:getComputedStyle(document.documentElement).fontSize };
     });
+    assert.deepEqual({width:size.width,height:size.height},phone(size.width));
+    assert.equal(size.font,"16px");
+    assert.equal(size.visual.scale,1);
     await phoneFrame(page,{path:resolve(dir,name+".png")});
     const {inventory,hp,money,used,turn,slotsUsed,startingGear,log:rolls,profiles,companions,concentration,vitals,choices,conditions,classes,spells,pendingAttack} = await state();
     log.shots.push({file:name+".png",note,size,library:await captureLibrary(page),inventory,hp,money,used,turn,slotsUsed,startingGear,rolls:rolls.slice(0,3),

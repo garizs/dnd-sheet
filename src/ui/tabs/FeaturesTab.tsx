@@ -1,3 +1,6 @@
+import { Disclosure, DisclosureSummary } from "../library/Disclosure";
+import { CheckboxField, RadioField } from "../library/Fields";
+import { Button } from "../library/Button";
 import { FeatureChoices, spellChoice, type EditCharacter } from "../FeatureChoices";
 import { InfusionList } from "../profiles/artificer.gear";
 import { artKnown, artLimit } from "../../rules/profiles/artificer";
@@ -13,7 +16,9 @@ import { SpellRead } from "./MagicTab";
 import { actCards } from "../../rules/acts";
 import { abilityList, actEffects, actFacts } from "../../rules/abilityList";
 import { actsFor, catalogFor } from "../../data/personal";
-import { abilityProfiles, displayedPrice, presentEntries } from "../abilityProfiles";
+import { abilityOffer } from "../abilityOffer";
+import { AbilityRow } from "../library/AbilityRow";
+import { abilityProfiles, presentEntries } from "../abilityProfiles";
 import { AbilityInfo } from "../AbilityInfo";
 import { FeaturesTabRows } from "./FeaturesTabRows";
 import { consumeFeature } from "../featureFocus";
@@ -119,18 +124,18 @@ export function FeaturesTab({ c, sheet, onCombat }: { c: Character; sheet: Sheet
         <Section key={index} {...{c,sheet}} group="features"/> : null)}
       {!source && additional.map(r => <MechanicRow kind="feature" key={r.key} title={r.title} art={r.art}
         onTap={() => setOpened(r.key)} hideInfo detail={{kind:"warning",text:"Выбрать ещё "+need(r.key)}} price={{kind:"choose"}}/> )}
-      {!source && sheet.toggles.some(t=>t.id!=='bladesong') && <details>
-        <summary>Состояния умений</summary>
+      {!source && sheet.toggles.some(t=>t.id!=='bladesong') && <Disclosure>
+        <DisclosureSummary>Состояния умений</DisclosureSummary>
         <p className="aa-note">Отмечайте действующие эффекты. Повторной оплаты нет.</p>
         {sheet.toggles.filter(t=>t.id!=='bladesong').map(t => <label key={t.id}>
-          <input type="checkbox" checked={!!c.toggles[t.id]} onChange={e => update(c.id,x => (x.toggles[t.id] = e.target.checked))}/>
+          <CheckboxField checked={!!c.toggles[t.id]} onChange={e => update(c.id,x => (x.toggles[t.id] = e.target.checked))}/>
           <span>{t.name} <span className="faint">{t.source}</span></span>
         </label>)}
-      </details>}
+      </Disclosure>}
       {c.classes.filter(x => !source || x.classId === source).map(e =>
         <OptionalFeatures key={e.classId} classId={e.classId} c={c} />)}
-      {(!source || source === "race" || source === "subrace") && race && <details open={!!source || race.id === AASIMAR}>
-        <summary>Раса · {race.name}{c.subraceId && ", " + catalog.subraces[c.subraceId]?.name}</summary>
+      {(!source || source === "race" || source === "subrace") && race && <Disclosure open={!!source || race.id === AASIMAR}>
+        <DisclosureSummary>Раса · {race.name}{c.subraceId && ", " + catalog.subraces[c.subraceId]?.name}</DisclosureSummary>
         <div className="chips">{raceSummary(c).map(s => <span key={s} className="pill">{s}</span>)}</div>
         {race.id === AASIMAR && sheet.level < 3 && <div className="tip">На 3-м уровне здесь появится выбор небесного откровения.</div>}
         <Facts items={[
@@ -139,14 +144,13 @@ export function FeaturesTab({ c, sheet, onCombat }: { c: Character; sheet: Sheet
           ...Object.entries(sheet.otherSpeeds).map(([mode,n])=>({kind:"speed" as const,
             text:(({fly:"Полёт",swim:"Плавание",climb:"Лазание",burrow:"Копание"} as Record<string,string>)[mode] ?? mode)+" "+n+" фт"})),
         ]}/>
-        {sheet.breath && breath && <MechanicRow kind="ability" title={breath.title} art={breath.art}
-          effects={breath.effects} detail={breath.detail} price={displayedPrice(breath.cards[0],c,sheet)}
-          onTap={()=>setOpened(breath.key)} hideInfo/>}
-      </details>}
-      {(!source || source === "background") && bg && <details open={!!source}>
-        <summary>Предыстория · {bg.name}{pendingChoices(bg,c) > 0 && " · Выбрать ещё " + pendingChoices(bg,c)}</summary>
+        {sheet.breath && breath && <AbilityRow view="reference" offer={abilityOffer(breath,c,sheet)}
+          onInfo={()=>setOpened(breath.key)}/>}
+      </Disclosure>}
+      {(!source || source === "background") && bg && <Disclosure open={!!source}>
+        <DisclosureSummary>Предыстория · {bg.name}{pendingChoices(bg,c) > 0 && " · Выбрать ещё " + pendingChoices(bg,c)}</DisclosureSummary>
         {background}
-      </details>}
+      </Disclosure>}
     </div>;
   };
 
@@ -166,12 +170,12 @@ export function FeaturesTab({ c, sheet, onCombat }: { c: Character; sheet: Sheet
     {(!infusions || artKnown(c).length<artLimit(c).known) &&
       <FeatureChoices f={feature} c={c} sheet={sheet} edit={change => update(c.id,change)}/>}
     {feature.id === "ki" && <div className="aa-options">{rows.filter(r => r.cards.some(k => k.cost && "res" in k.cost && k.cost.res === "ki"))
-      .map(r => <MechanicRow kind="ability" key={r.cards[0].id} title={r.title} art={r.art} effects={r.effects}
-        detail={r.detail} price={displayedPrice(r.cards[0],c,sheet)} onTap={() => setOpened(r.cards[0].id)} hideInfo/>)}</div>}
+      .map(r => <AbilityRow key={r.cards[0].id} view="reference" offer={abilityOffer(r,c,sheet)}
+        onInfo={() => setOpened(r.cards[0].id)}/>)}</div>}
   </>;
   const title = row && <>{row.title} {feature && <UntranslatedBadge tr={feature.tr}/>}</>;
-  const controls = row && row.when !== "passive" && <button className="secondary" onClick={destination}>
-    {row.when === "short" || row.when === "long" ? "К отдыху" : "К бою"}</button>;
+  const controls = row && row.when !== "passive" && <Button variant="secondary" onClick={destination}>
+    {row.when === "short" || row.when === "long" ? "К отдыху" : "К бою"}</Button>;
   const feat = row?.key.startsWith("feat:") ? catalog.feats[row.key.slice(5)] : undefined;
   const extras = <>
     {editable}
@@ -229,8 +233,8 @@ function OptionalFeatures({ classId, c }: { classId: string; c: Character }) {
     });
     setInfo(null);
   };
-  return <details>
-    <summary>Необязательные умения · {catalog.classes[classId]?.name} · {list.filter(f=>on.has(f.id)).length}</summary>
+  return <Disclosure>
+    <DisclosureSummary>Необязательные умения · {catalog.classes[classId]?.name} · {list.filter(f=>on.has(f.id)).length}</DisclosureSummary>
     <p className="aa-note">Из «Котла Таши». Включайте с согласия мастера.</p>
     <div className="aa-form">
       {list.map(f => <MechanicRow key={f.id} kind="feature" art={"feature:"+f.id} title={f.name}
@@ -249,7 +253,7 @@ function OptionalFeatures({ classId, c }: { classId: string; c: Character }) {
       <RulesText paras={info.desc}/>
       <div className="aa-note">{srcLabel(info.src)}</div>
     </MechanicCard>}
-  </details>;
+  </Disclosure>;
 }
 
 export function missingFeature(f: Feature, c: Character) {
@@ -325,15 +329,15 @@ export function EffectChoices({ owner, c, sheet, onEdit }: { owner: EffectOwner;
                   muted={!picked.includes(o.id) && (o.disabled || picked.length>=n && n>1)}
                   disabled={!picked.includes(o.id) && (o.disabled || picked.length>=n && n>1)}/>
               ) : (
-                <button key={o.id} className={`chip${picked.includes(o.id) ? " on" : ""}`} aria-pressed={picked.includes(o.id)}
+                <Button key={o.id} className={`chip${picked.includes(o.id) ? " on" : ""}`} pressed={picked.includes(o.id)}
                   disabled={!picked.includes(o.id) && (o.disabled || (n > 1 && picked.length >= n))} onClick={() => toggle(o.id)}>
                   {o.name}
-                </button>
+                </Button>
               ))}
             </div>
-            {e.k === "skillChoice" && <details className="pick-detail"><summary>Что дают навыки</summary>
+            {e.k === "skillChoice" && <Disclosure className="pick-detail"><DisclosureSummary>Что дают навыки</DisclosureSummary>
               {options.map((o) => <p key={o.id}><b>{o.name}.</b> {o.desc}</p>)}
-            </details>}
+            </Disclosure>}
             {e.k === "featChoice" && picked.map((id) => <RulesText key={id} paras={catalog.feats[id]?.desc ?? []} />)}
           </div>
         );
@@ -357,9 +361,9 @@ function TraitOptions({ id, c, sheet, setChoice }: { id: string; c: Character; s
           <div className="row"><b className="grow">Владение на выбор</b><span className={`pill ${picked.length === t.profChoice.n ? "good" : "warn"}`}><Balance left={picked.length} max={t.profChoice.n}/></span></div>
           <div className="chips aa-choice-text" style={{ marginTop: 4 }}>
             {t.profChoice.from.map((p) => (
-              <button type="button" aria-pressed={picked.includes(p)} key={p} className={`chip${picked.includes(p) ? " on" : ""}`} onClick={() => setChoice(id, picked.includes(p) ? picked.filter((x) => x !== p) : [...picked, p].slice(-t.profChoice!.n))}>
+              <Button type="button" pressed={picked.includes(p)} key={p} className={`chip${picked.includes(p) ? " on" : ""}`} onClick={() => setChoice(id, picked.includes(p) ? picked.filter((x) => x !== p) : [...picked, p].slice(-t.profChoice!.n))}>
                 {catalog.ref.proficiencies[p]?.name ?? p}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
@@ -372,7 +376,7 @@ function TraitOptions({ id, c, sheet, setChoice }: { id: string; c: Character; s
               const chosen=picked.includes(o.id);
               const choose=()=>setChoice(id,[o.id]);
               const control=<label className="pick-toggle">
-                <input type="radio" name={id} checked={chosen} aria-label={o.name} onChange={choose}/>
+                <RadioField name={id} checked={chosen} aria-label={o.name} onChange={choose}/>
               </label>;
               if (t.spellOptions) return <MechanicRow key={o.id} kind="spell"
                 {...spellChoice(c,sheet,o.id,"race")} selected={chosen}

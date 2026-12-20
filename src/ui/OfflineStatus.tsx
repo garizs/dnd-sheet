@@ -1,5 +1,6 @@
+import { SystemSymbol } from "./library/SystemSymbol";
+import { SystemMessage } from "./library/Notice";
 import { useEffect, useState } from "react";
-import { IconCloudCheck, IconCloudDownload } from "@tabler/icons-react";
 
 /** A cached manifest alone is not enough. An installed worker has completed precaching. */
 export function OfflineStatus() {
@@ -21,11 +22,11 @@ export function OfflineStatus() {
     return () => {cancelled=true;clearTimeout(timeout);};
   },[]);
   if (import.meta.env.DEV || typeof navigator==="undefined") return null;
-  return <div className="offline-state faint" role="status">
-    {status==="ready" ? <><IconCloudCheck size={18} aria-hidden />Лист готов к игре без сети</> :
+  return <SystemMessage className="offline-state faint" role="status">
+    {status==="ready" ? <><SystemSymbol id="system:cloud-check" size={18}/>Лист готов к игре без сети</> :
       !("serviceWorker" in navigator) || status==="failed" ? "Не удалось подтвердить офлайн-доступ. Проверьте подключение и свободную память." :
-      <><IconCloudDownload size={18} aria-hidden />Сохраняем лист и рисунки для игры без сети…</>}
-  </div>;
+      <><SystemSymbol id="system:cloud-download" size={18}/>Сохраняем лист и рисунки для игры без сети…</>}
+  </SystemMessage>;
 }
 
 export function Credits() {

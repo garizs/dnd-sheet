@@ -1,3 +1,4 @@
+import { smallest, largest } from "./viewports.mjs";
 import { expect } from "@playwright/test";
 import { button, download, list, menu, run, state, upload } from "./gearart-run.mjs";
 import { ada, channel, scene } from "./gearart-ada.mjs";
@@ -29,14 +30,17 @@ check("save",async({page,enter,tap,btn,act,apply,next,strike,select,close,modal,
 });
 
 check("hands",async({page,enter,tap,act,modal,input,again,snap,close,hide})=>{
-  await page.setViewportSize({width:320,height:640});
-  await enter(ada());await page.addStyleTag({content:"html{font-size:200%!important}"});
-  await snap("scaled");await tap(act("lay-on-hands"));await input("Сколько хитов восстановить",7);
-  await tap(modal.locator("button").filter({has:page.locator(".tabler-icon-info-circle")}).first());
+  await page.setViewportSize(smallest);
+  await enter(ada());
+  await snap("narrow");await tap(act("lay-on-hands"));await input("Сколько хитов восстановить",7);
+  await tap(modal.locator(".sheet-title .roll-info"));
   await close();await expect(modal.getByLabel("Сколько хитов восстановить")).toHaveValue("7");
-  await page.setViewportSize({width:640,height:320});
-  await button(modal,"Восстановить 7 хитов").scrollIntoViewIfNeeded();await snap("landscape");
-  await page.setViewportSize({width:320,height:640});
+  await page.setViewportSize(largest);
+  await expect(modal.getByLabel("Сколько хитов восстановить")).toHaveValue("7");
+  const submit=button(modal,"Восстановить 7 хитов");
+  await submit.scrollIntoViewIfNeeded();await expect(submit).toBeInViewport({ratio:0.95});await snap("wide");
+  await page.setViewportSize(smallest);
+  await expect(modal.getByLabel("Сколько хитов восстановить")).toHaveValue("7");
   await tap("Восстановить 7 хитов");await hide();await again();
   const paid=await snap("saved");expect(paid.hp.current).toBe(48);expect(paid.used["lay-on-hands"]).toBe(7);
 });

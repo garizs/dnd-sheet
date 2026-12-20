@@ -60,7 +60,7 @@ button.secondary[data-mechanic=apply][aria-pressed=true] {
 }
 button.primary .mechanic-economy, button.primary .mechanic-attack,
 button.primary .mechanic-part, button.primary .mechanic-price .slot-price,
-button.primary .mechanic-price .res-balance[data-resource] {
+button.primary .mechanic-price .res-balance[data-resource]:not([data-compact]) {
   background:var(--mobile-effects); padding:2px 5px; border-radius:5px;
 }
 button.primary .mechanic-economy {display:inline-grid;place-items:center;min-height:1.3em;min-width:1.3em;}

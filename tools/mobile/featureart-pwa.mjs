@@ -1,5 +1,6 @@
 // Run featureart.mjs and npx vite build --outDir test-results/mobile/featureart/build.
 // Install on a phone once. Open all catalogues and check all images offline.
+import { phone } from "./viewports.mjs";
 import { phoneFrame } from "./frame.mjs";
 import { preview } from "vite";
 import { chromium, expect } from "@playwright/test";
@@ -17,9 +18,11 @@ const dest = resolve("test-results/mobile/featureart");
 const build = process.env.MOBILE_BUILD ? resolve(process.env.MOBILE_BUILD) : resolve(dest, "build");
 const out = resolve(dest, "offline");
 await mkdir(out, { recursive: true });
-const report = { viewport: { width: 430, height: 932 }, profiles: {}, rows: {}, downloads: {} };
+const report = { batch: process.env.MOBILE_BATCH, viewport: phone(430), profiles: {}, rows: {}, downloads: {} };
 const save = async () => writeFile(resolve(out, "availability.json"), JSON.stringify(report, null, 2) + "\n");
 const contact = JSON.parse(await readFile(resolve(dest, "images.json"), "utf8"));
+const checks = JSON.parse(await readFile(resolve(dest, "checks.json"), "utf8"));
+expect(Object.keys(contact).sort()).toEqual(files);
 const references = JSON.parse(await readFile("docs/mobile/reference/icons.json", "utf8"));
 const names = await readdir(resolve(build, "assets"));
 const pathFor = file => packedName(file, lock[file]);
@@ -44,13 +47,18 @@ report.engine = "Chromium " + browser.version();
 report.errors = watchErrors(p);
 const observed = new Set();
 const signatures = new Map();
-for (const file of files) signatures.set(pathFor(file), contact[file].hash42);
+for (const file of files) {
+  expect(contact[file].hash).toBe(lock[file]);
+  expect(contact[file].path).toBe("assets/" + pathFor(file));
+  signatures.set(pathFor(file), contact[file]);
+}
 
 try {
   await p.goto("/");
   report.entry = await p.locator('script[type="module"][src]').first().getAttribute("src");
   const html = await readFile(resolve(build, "index.html"), "utf8");
   expect(report.entry).toBe(html.match(/<script[^>]+src="([^"]+)"/)?.[1]);
+  if (checks.entry) expect(report.entry).toBe(checks.entry);
   const keys = await p.evaluate(async () => {
     await Promise.race([navigator.serviceWorker.ready, new Promise((_, reject) => setTimeout(() => reject(Error("PWA timeout")), 120000))]);
     const keys = [];
@@ -112,7 +120,7 @@ try {
       const id = row.key.slice(6);
       expect(row.title, id).toBe(spells.find(s => s.id === id).name);
       expect(row.src, id).toBe(pathFor(index[row.key]));
-      expect(row.hash42, id).toBe(signatures.get(row.src));
+      expect(row.hash42, id).toBe(signatures.get(row.src).hash42);
       expect(row.width, id).toBe(42);
       expect(row.height, id).toBe(42);
       profile.ids.push(id);
@@ -160,6 +168,7 @@ try {
         const response = await fetch("/assets/" + name);
         if (!response.ok) throw Error(name + " HTTP " + response.status);
         const blob = await response.blob();
+        const sha256 = new Uint8Array(await crypto.subtle.digest("SHA-256", await blob.arrayBuffer())).toHex();
         const url = URL.createObjectURL(blob);
         try {
           const img = new Image(42, 42);
@@ -170,12 +179,15 @@ try {
           ctx.drawImage(img, (42 - w * scale) / 2, (42 - h * scale) / 2, w * scale, h * scale);
           const pixels = ctx.getImageData(0, 0, 42, 42).data;
           const hash = await crypto.subtle.digest("SHA-256", pixels);
-          return { name, size: blob.size, type: blob.type, hash42: new Uint8Array(hash).toHex() };
+          return { name, size: blob.size, type: blob.type, hash42: new Uint8Array(hash).toHex(), sha256 };
         } finally { URL.revokeObjectURL(url); }
       }));
     }, batch);
     for (const image of actual) {
-      expect(image.hash42, image.name).toBe(signatures.get(image.name));
+      const signature = signatures.get(image.name);
+      expect(image.hash42, image.name).toBe(signature.hash42);
+      expect(image.sha256, image.name).toBe(signature.sha256);
+      expect(image.size, image.name).toBe(signature.bytes);
       expect(image.type).toBe(image.name.endsWith(".png") ? "image/png" : "image/webp");
       report.downloads[image.name] = image;
     }
@@ -189,6 +201,18 @@ try {
     if (file && report.downloads[pathFor(file)]) row.decoded++;
     else row.unmapped++;
   }
+  expect(report.byCategory.item.unmapped).toBe(2); // Only non-selectable headings.
+  expect(report.byCategory.beast.unmapped).toBe(0);
+  report.filled = {};
+  for (const [key, proof] of Object.entries(checks.filledMatches)) {
+    const file = index[key];
+    const path = pathFor(file);
+    const image = report.downloads[path];
+    expect(observed.has(path), key).toBe(true);
+    expect([file, lock[file], image.sha256, image.hash42], key).toEqual([proof.file, proof.hash, proof.sha256, proof.hash42]);
+    report.filled[key] = { file, path, sha256: image.sha256, hash42: image.hash42, source: proof.source };
+  }
+  expect(Object.keys(report.filled)).toHaveLength(81);
   report.status = "passed";
   console.log("All spells", Object.keys(report.rows).length, "assets", observed.size);
 } catch (error) {

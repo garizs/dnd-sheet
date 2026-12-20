@@ -1,9 +1,12 @@
+import { SystemSymbol } from "../library/SystemSymbol";
+import { Disclosure, DisclosureSummary } from "../library/Disclosure";
+import { Button } from "../library/Button";
 import { useState } from "react";
-import { Scale, ScrollText } from "lucide-react";
 import { BackgroundActions } from "../CustomBackground";
 import { backgroundOf, customOf } from "../../rules/background";
 import type { Character } from "../../rules/character";
 import { catalogFor } from "../../data/personal";
+import { SectionNav } from "../library/Navigation";
 import { useStore } from "../../state/store";
 import { useTable } from "../../table/bridge";
 import { MechanicCard } from "../library/Mechanics";
@@ -49,15 +52,15 @@ export function LoreTab({ c }: { c: Character }) {
           <h2>{c.name.trim() || "Без имени"}</h2>
           <dl className="lore-labels">
             <div>
-              <dt><Scale size={16} aria-hidden />Мировоззрение</dt>
+              <dt><SystemSymbol id="system:lucide-scale" size={16}/>Мировоззрение</dt>
               <dd>{align || "Не указано"}</dd>
             </div>
             <div>
-              <dt><ScrollText size={16} aria-hidden />Предыстория</dt>
+              <dt><SystemSymbol id="system:lucide-scroll-text" size={16}/>Предыстория</dt>
               <dd>{bg?.name || "Не указано"}</dd>
             </div>
           </dl>
-          {!locked && <button className="small" onClick={() => setEdit(true)}>Изменить</button>}
+          {!locked && <Button className="small" onClick={() => setEdit(true)}>Изменить</Button>}
         </div>
       </div>
       {fields.length > 0 && <dl className="lore-appearance">{fields.map(k => <div key={k}>
@@ -66,16 +69,11 @@ export function LoreTab({ c }: { c: Character }) {
       {locked && <p className="tip">Измените профиль в личном листе и снова возьмите героя на игру. Личные заметки доступны и за столом.</p>}
     </section>
 
-    {showLinks && <nav className="lore-links" aria-label="Рассказ героя">{sections.map(({ label, id }) =>
-      <button key={id} className="small ghost" onClick={() => {
-        const target = document.getElementById(id);
-        target?.focus({ preventScroll: true });
-        target?.scrollIntoView({ block: "start" });
-      }}>{label}</button>)}</nav>}
+    {showLinks && <SectionNav className="lore-links" buttonClassName="small ghost" label="Рассказ героя" items={sections}/>}
     {!sections.length && !locked && <section className="card">
       <h2>Характер и история</h2>
       <p>Запишите привычки героя, его цели и союзников.</p>
-      <button className="primary" onClick={() => setEdit(true)}>Заполнить</button>
+      <Button variant="primary" onClick={() => setEdit(true)}>Заполнить</Button>
     </section>}
     {traits.length > 0 && <section className="card" id="lore-traits" tabIndex={-1}>
       {traits.map(k => <div className="lore-passage" key={k}>
@@ -97,10 +95,10 @@ export function LoreTab({ c }: { c: Character }) {
         {custom.description && <div className="lore-text">{custom.description}</div>}
         {custom.feature && <><h3>Особенность</h3><div className="lore-text">{custom.feature}</div></>}
       </>}
-      {!locked && <details open={!!custom}>
-        <summary>{bg ? "Изменить предысторию" : "Добавить предысторию"}</summary>
+      {!locked && <Disclosure open={!!custom}>
+        <DisclosureSummary>{bg ? "Изменить предысторию" : "Добавить предысторию"}</DisclosureSummary>
         <BackgroundActions c={c} upd={upd} showSummary={false} />
-      </details>}
+      </Disclosure>}
     </section>}
     {edit && !locked && <MechanicCard kind="character" mode="edit" open onClose={() => setEdit(false)} title="О персонаже">
       <div className="lore-editor"><LookStep c={c} upd={upd} storyOpen /></div>

@@ -1,0 +1,29 @@
+/* Keep native controls large enough in cards, list rows and compact groups.
+   Low specificity lets individual surfaces set their own layout and colours. */
+:where(button[data-button]) {
+  min-inline-size:var(--mobile-target,44px);
+  min-block-size:var(--mobile-target,44px);
+  touch-action:manipulation;
+}
+:where(button[data-button].primary) { min-block-size:46px }
+:where(button[data-button="icon"]) { display:inline-flex; align-items:center; justify-content:center; padding:0 }
+:where(button[data-button]):focus-visible { outline:2px solid var(--mobile-focus,currentColor); outline-offset:2px }
+button[data-pending] { cursor:progress }
+button[data-pending]:not([data-button="icon"])::after {
+  display:inline-block; box-sizing:border-box; content:""; margin-inline-start:.45em;
+  width:.8em; height:.8em; border:2px solid currentColor; border-inline-end-color:transparent;
+  border-radius:50%; vertical-align:baseline;
+}
+@media (prefers-reduced-motion:no-preference) {
+  button[data-pending]::after { animation:button-wait .85s linear infinite }
+}
+@keyframes button-wait { to { transform:rotate(1turn) } }
+[data-segmented].seg { max-inline-size:100%; flex-wrap:wrap }
+[data-segmented] button:focus-visible { outline-offset:-3px }
+/* Wrap whole options before breaking a label when the phone uses enlarged text. */
+.seg[data-segmented="connected"] > button[data-button] {
+  flex:1 1 max-content;
+  min-inline-size:min(100%,max(var(--mobile-target,44px),5.5em));
+  max-inline-size:100%;
+  overflow-wrap:anywhere;
+}

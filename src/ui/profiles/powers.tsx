@@ -1,3 +1,7 @@
+import { Disclosure, DisclosureSummary } from "../library/Disclosure";
+import { SystemMessage } from "../library/Notice";
+import { NumericField } from "../library/Fields";
+import { Button } from "../library/Button";
 import { useState, type ReactNode } from "react";
 import type { Character } from "../../rules/character";
 import { profile } from "../../rules/profiles/powers";
@@ -13,18 +17,15 @@ export const distanceOK = (v:string, max:number) => /^\d+$/.test(v) && Number(v)
 export const validDie = (v:string, die:number) => !v || (distanceOK(v, die) && Number(v) > 0);
 
 export function NumberField({label, value, set, max}: {label:string; value:string; set:(v:string)=>void; max:number}) {
-  return <label>{label}<input inputMode="numeric" maxLength={5} value={value} onChange={e => set(e.target.value)}
+  return <label>{label}<NumericField inputMode="numeric" maxLength={5} value={value} onValueChange={set}
     aria-invalid={!!value && !distanceOK(value,max)}/></label>;
-}
-export function TargetField({value, set, label = "Цель"}:{value:string;set:(s:string)=>void;label?:string}) {
-  return <label>{label}<input maxLength={100} autoComplete="off" value={value} onChange={e=>set(e.target.value)}/></label>;
 }
 
 export function Activity({c, keys}: {c: Character; keys: string[]}) {
   const events = profile(c).events?.filter(e => keys.includes(e.key)) ?? [];
   if (!events.length) return null;
-  return <details className="power-events">
-    <summary>История эффектов · {events.length}</summary>
+  return <Disclosure className="power-events">
+    <DisclosureSummary>История эффектов · {events.length}</DisclosureSummary>
     <div className="game-group">{events.map((e,i) => {
       const art = "feature:" + e.key;
       const key = e.at + "/" + i;
@@ -32,7 +33,7 @@ export function Activity({c, keys}: {c: Character; keys: string[]}) {
         ? <MechanicRow key={key} kind="effect" art={art} title={e.title} detail={e.detail} size={32}/>
         : <p key={key}>{e.title} · {e.detail}</p>;
     })}</div>
-  </details>;
+  </Disclosure>;
 }
 
 export function PowerForm({ c, sheet, card, onClose, onInfo, label, enabled, confirm, children, result, note, price }:
@@ -44,9 +45,9 @@ export function PowerForm({ c, sheet, card, onClose, onInfo, label, enabled, con
     footer={result ? <ApplyButton onClick={onClose}>Готово</ApplyButton>
       : <ApplyButton disabled={!enabled} onClick={confirm} price={price}>{label}</ApplyButton>}>
     <div className="power-form">
-      {result ? <strong role="status">{result}</strong> : children}
+      {result ? <SystemMessage as="strong" role="status">{result}</SystemMessage> : children}
       {note && !result && <span className="power-note">{note}</span>}
-      <button className="ghost" onClick={()=>onInfo(card)}>Правило</button>
+      <Button variant="ghost" onClick={()=>onInfo(card)}>Правило</Button>
     </div>
   </MechanicCard>;
 }

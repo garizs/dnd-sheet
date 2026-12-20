@@ -1,4 +1,5 @@
 import { career, scenario, finish, expect, faces, expectDamagePrompt } from "./resources-mobile.mjs";
+import { smallest } from "./viewports.mjs";
 import { warlock, bard } from "./profiles.mjs";
 import { item } from "./equipment-guide.mjs";
 
@@ -99,8 +100,8 @@ try{
       }
       if(i%2===0)await tap(/^Промах/,d);
       else {
-        // At 320 px physical-entry confirmation and the next sheet's hit
-        // button overlap. Make a separate tap outside Sheet's 270 ms guard.
+        // The physical-entry and hit buttons can overlap on a narrow phone.
+        // Make a separate tap outside Sheet's 270 ms guard.
         await page.waitForTimeout(300);
         await tap(/^Попал/,d);
         await expectDamagePrompt(d,[["fire","2к6"]],2,12);
@@ -115,7 +116,7 @@ try{
     expect(c.resourceHistory.filter(e=>e.changes.some(j=>j.id==="pact"))).toHaveLength(1);
     expect(new Set(checks.map(x=>x.total)).size).toBe(6);
     return {checks,after:capture(c)};
-  },320);
+  },smallest.width);
 
   await scenario("warlock-03",{...ren,...mark},async({page,tab,tap,btn,dialog:d,close,shot,saved,reopen,rest,physical,submit})=>{
     await tab("Бой");await tap(/^Концентрация.*Сглаз/);

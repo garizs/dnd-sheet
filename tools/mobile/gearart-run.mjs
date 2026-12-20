@@ -1,6 +1,7 @@
 // From the project root with a personal build in dist, run gearart-data.mjs,
 // gearart-paladin.mjs, gearart-late.mjs and then gearart-ledger.mjs with Node.
 // GEAR_BUILD may point to a separate personal build in a shared workspace.
+import { referencePhone, phones } from "./viewports.mjs";
 import { phoneFrame } from "./frame.mjs";
 import assert from "node:assert/strict";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -78,7 +79,7 @@ export async function run(scenarios, {root = process.env.GEAR_BUILD || "dist"} =
       assert(scenarios[id], "Нет сценария " + id);
       const report = {id, sha, build, browser:"Chromium " + browser.version(), inputs:"synthetic",
         screens:[], observations:[], started:new Date().toISOString()};
-      const context = await browser.newContext({baseURL,viewport:{width:430,height:932},isMobile:true,hasTouch:true,locale:"ru-RU",reducedMotion:"reduce"});
+      const context = await browser.newContext({baseURL,viewport:referencePhone,isMobile:true,hasTouch:true,locale:"ru-RU",reducedMotion:"reduce"});
       context.setDefaultTimeout(12000);
       const errors = [];
       context.on("page",p=>p.on("pageerror",e=>errors.push(e.message)));
@@ -92,7 +93,10 @@ export async function run(scenarios, {root = process.env.GEAR_BUILD || "dist"} =
         });
         const file = id + "-" + step + ".png";
         await phoneFrame(page,{path:resolve(destination,file), animations:"disabled"});
-        report.screens.push({file,...page.viewportSize()});
+        const viewport = page.viewportSize();
+        assert(phones.some(p=>p.width===viewport.width && p.height===viewport.height), "Неизвестный профиль телефона");
+        assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).fontSize),"16px");
+        report.screens.push({file,...viewport,scale:100});
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth+1), "Горизонтальная прокрутка " + step);
       };
       try {

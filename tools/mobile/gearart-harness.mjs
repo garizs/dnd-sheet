@@ -1,4 +1,5 @@
 // Optional TCE feature on the personal phone. The three edits remain manual.
+import { smallest } from "./viewports.mjs";
 import { expect } from "@playwright/test";
 import { ada, classEntry, scene } from "./gearart-ada.mjs";
 import { button, current, run } from "./gearart-run.mjs";
@@ -23,9 +24,8 @@ const suite={};
 for(const [key,hero] of Object.entries(cases)) suite["harness-"+key]=async ctx=>{
   const {page,snap,loc,tap,modal,enter,close,rest,again,record}=scene(ctx);
   const mixed=key==="multi", channel=mixed?shared:solo, before=mixed?1:0;
-  if(mixed)await page.setViewportSize({width:320,height:740});
+  if(mixed)await page.setViewportSize(smallest);
   await enter(hero);
-  if(mixed)await page.evaluate(()=>{document.documentElement.style.fontSize="200%";});
   const row=loc('[data-act="'+id+'"]');
   const price=owner=>owner.locator('[data-resource]').evaluateAll(els=>els.map(el=>el.dataset.resource));
   const manual=modal.getByTestId("manual-act");

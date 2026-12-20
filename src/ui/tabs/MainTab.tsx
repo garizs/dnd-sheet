@@ -1,13 +1,18 @@
+import { SystemSymbol } from "../library/SystemSymbol";
+import { Disclosure, DisclosureSummary } from "../library/Disclosure";
+import { SystemMessage } from "../library/Notice";
+import { CheckboxField, SelectField } from "../library/Fields";
+import { Button } from "../library/Button";
 import { displayProficiencies } from "../../rules/displayProficiencies";
 import { blockedTurn } from "../../rules/vitals";
 import { useId, useRef, useState, type ReactNode } from "react";
-import { Languages, Shield, Swords, Wrench } from "lucide-react";
 import type { Character } from "../../rules/character";
 import { abilityShort, type Calc, type Sheet } from "../../rules/derive";
 import { ABILITIES, type Ability } from "../../rules/types";
 import { catalogFor } from "../../data/personal";
 import { formatMod } from "../../rules/dice";
 import { Facts, MechanicCard } from "../library/Mechanics";
+import { SectionNav } from "../library/Navigation";
 import { Breakdown, Hint, RulesText } from "../common";
 import { InfoButton, CheckRow, PassiveScore, ProficiencyMark, StatScore, proficiencyNames } from "../library/StatScore";
 import { Art } from "../Art";
@@ -27,8 +32,8 @@ const SPEEDS: Record<string, string> = { fly: "Полёт", swim: "Плаван�
 const PASSIVE = { perception: "Внимательность", insight: "Проницательность", investigation: "Анализ" };
 const PASSIVE_IDS = Object.keys(PASSIVE) as PassiveId[];
 const proficiencySections = [
-  ["languages", "Языки", Languages], ["weapons", "Оружие", Swords],
-  ["armor", "Доспехи", Shield], ["tools", "Инструменты", Wrench],
+  ["languages", "Языки", "system:lucide-languages"], ["weapons", "Оружие", "system:lucide-swords"],
+  ["armor", "Доспехи", "system:lucide-shield"], ["tools", "Инструменты", "system:lucide-wrench"],
 ] as const;
 type MainProps = {
   c: Character;
@@ -42,22 +47,22 @@ function Questions({ c, sheet, onEdit, onFeatures, onMagic }: MainProps) {
   const table = useTable();
   const todo = sheet.warnings.filter(w => w.level === "info");
   if (!todo.length) return null;
-  return <details className="main-panel main-questions">
-    <summary>Нужно доделать · {todo.length}</summary>
+  return <Disclosure className="main-panel main-questions">
+    <DisclosureSummary>Нужно доделать · {todo.length}</DisclosureSummary>
     {todo.map(({ text }, i) => {
       const to = questionTarget(text, sheet);
       return <div key={i}>
         <span>{text}</span>
-        {to.type === "magic" ? <button type="button" className="small" onClick={onMagic}>Магия</button>
-          : to.type === "feature" ? <button type="button" className="small" onClick={() => {
+        {to.type === "magic" ? <Button type="button" className="small" onClick={onMagic}>Магия</Button>
+          : to.type === "feature" ? <Button type="button" className="small" onClick={() => {
             requestFeature(to.id);
             onFeatures();
-          }}>Умения</button>
+          }}>Умения</Button>
             : (c.supplement || table?.project) ? <small>Измените личный лист и снова возьмите героя на игру.</small>
-              : <button type="button" className="small" onClick={onEdit}>Редактор</button>}
+              : <Button type="button" className="small" onClick={onEdit}>Редактор</Button>}
       </div>;
     })}
-  </details>;
+  </Disclosure>;
 }
 
 function PassiveDetails({ c, sheet, id }: { c: Character; sheet: Sheet; id: PassiveId }) {
@@ -65,12 +70,12 @@ function PassiveDetails({ c, sheet, id }: { c: Character; sheet: Sheet; id: Pass
   const [dis, setDis] = useState(false);
   const { result, cancelled, reasons } = passiveCheck(c, sheet, id, adv, dis);
   return <>
-    <div aria-live="polite"><Breakdown calc={result} /></div>
+    <SystemMessage liveOnly aria-live="polite"><Breakdown calc={result} /></SystemMessage>
     {reasons.map(r => <p key={r}>{r}</p>)}
     <p className="faint">Уточните обстоятельства у Мастера. Расчёт действует только в этом окне и не меняет следующий бросок к20.</p>
     <div className="main-circumstances">
-      <label><input type="checkbox" checked={adv} onChange={e => setAdv(e.target.checked)} /> Преимущество +5</label>
-      <label><input type="checkbox" checked={dis} onChange={e => setDis(e.target.checked)} /> Помеха −5</label>
+      <label><CheckboxField checked={adv} onCheckedChange={setAdv} /> Преимущество +5</label>
+      <label><CheckboxField checked={dis} onCheckedChange={setDis} /> Помеха −5</label>
     </div>
     {cancelled && <p>Преимущество и помеха отменяют друг друга.</p>}
   </>;
@@ -128,18 +133,14 @@ export function MainTab(props: MainProps) {
     {monk >= 9 && <p>В свой ход можно двигаться по вертикальным поверхностям и жидкости, не падая во время движения.</p>}
   </>);
   const proficiencyInfo = () => explain("Бонус мастерства", sheet.prof, true);
-  const jump = (target: HTMLElement | null) => {
-    target?.focus({ preventScroll: true });
-    target?.scrollIntoView({ block: "start" });
-  };
   return (
     <div className="main-tab">
       <Questions {...props} />
-      <nav className="main-jump" aria-label="Разделы листа">
-        <button type="button" onClick={() => jump(skillsTitle.current)}>Навыки</button>
-        <button type="button" onClick={() => jump(passiveTitle.current)}>Пассивные</button>
-        <button type="button" onClick={() => jump(profTitle.current)}>Владения и языки</button>
-      </nav>
+      <SectionNav className="main-jump" label="Разделы листа" items={[
+        {id:"skills", label:"Навыки", target:skillsTitle},
+        {id:"passive", label:"Пассивные", target:passiveTitle},
+        {id:"proficiency", label:"Владения и языки", target:profTitle},
+      ]}/>
 
       <div className="main-overview">
         <StatScore label="КД" value={sheet.ac.value} onTap={armorInfo} onInfo={armorInfo} />
@@ -150,7 +151,7 @@ export function MainTab(props: MainProps) {
         <StatScore label="Скорость" value={sheet.speed.value} onTap={speedInfo} onInfo={speedInfo} />
         <StatScore label="Мастерство" value={sheet.prof.value} signed onTap={proficiencyInfo} onInfo={proficiencyInfo} />
       </div>
-      {otherSpeeds && <button className="secondary main-extra-speeds" onClick={speedInfo}><Facts items={{kind:"speed",text:otherSpeeds}}/></button>}
+      {otherSpeeds && <Button variant="secondary" className="main-extra-speeds" onClick={speedInfo}><Facts items={{kind:"speed",text:otherSpeeds}}/></Button>}
       <ConditionsSummary c={c} sheet={sheet} />
       {armor && <ArmorInfo c={c} sheet={sheet} onClose={() => setArmor(false)} />}
       {sheet.warnings.filter(w => w.level === "warn").map((w, i) => <div key={i} className="warn-box">{w.text}</div>)}
@@ -193,8 +194,8 @@ export function MainTab(props: MainProps) {
           if (!danger) return row;
           return <div key={a}>{row}
             <label className="main-danger-sense">
-              <input type="checkbox" disabled={!!dangerBlock} checked={visibleDanger && !dangerBlock}
-                onChange={e => setVisibleDanger(e.target.checked)} />
+              <CheckboxField disabled={!!dangerBlock} checked={visibleDanger && !dangerBlock}
+                onCheckedChange={setVisibleDanger} />
               <Art art="feature:danger-sense" size={24} />
               <span>Вижу угрозу<small>Чувство опасности · {dangerBlock || "преимущество на спасбросок ЛОВ"}</small></span>
             </label>
@@ -206,10 +207,10 @@ export function MainTab(props: MainProps) {
       <section className="main-panel" aria-labelledby={skillNames}>
         <div className="main-head">
           <h2 ref={skillsTitle} id={skillNames} tabIndex={-1}>Навыки</h2>
-          <select aria-label="Порядок навыков" value={strong ? "strong" : "sheet"} onChange={e => setStrong(e.target.value === "strong")}>
+          <SelectField aria-label="Порядок навыков" value={strong ? "strong" : "sheet"} onChange={e => setStrong(e.target.value === "strong")}>
             <option value="strong">Сильные первыми</option>
             <option value="sheet">Как в листе</option>
-          </select>
+          </SelectField>
         </div>
         {legend.length > 0 && <div className="main-legend">{legend.map(p => <span key={p}><ProficiencyMark prof={p} />{proficiencyNames[p]}</span>)}</div>}
         {(strong ? order : ABILITIES).map(a => {
@@ -244,10 +245,10 @@ export function MainTab(props: MainProps) {
 
       <section className="main-panel">
         <h2 ref={profTitle} tabIndex={-1}>Владения и языки</h2>
-        {proficiencySections.map(([id, name, Icon]) => {
+        {proficiencySections.map(([id, name, iconId]) => {
           const items = visible[id];
           return <section key={id} className="main-proficiencies">
-            <Icon size={18} aria-hidden />
+            <SystemSymbol id={iconId} size={18}/>
             <h3>{name}</h3>
             {items.length ? <ul>{items.map((item, i) => <li key={i}>{item}</li>)}</ul> : <span>Нет</span>}
             {id === "tools" && <ToolChecks c={c} sheet={sheet} />}

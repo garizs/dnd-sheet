@@ -1,8 +1,10 @@
-// MOBILE_URL=http://localhost:5174 node tools/mobile/consistency.mjs [weapon rogue fire healing pact rays wind temp] [320 430]
+// MOBILE_URL=http://localhost:5174 node tools/mobile/consistency.mjs [weapon rogue fire healing pact rays wind temp] [360 430 440]
 // Each route has an independent expected outcome. Missing semantics are recorded
 // during the actual interaction, so an early missing marker cannot hide a later
 // mismatch in the roll, the spent resource, the inventory or the history.
+import { phones } from "./viewports.mjs";
 import { phoneFrame } from "./frame.mjs";
+import { sheetEntry, commonEntry } from "./multiclassEntry.mjs";
 import { chromium, expect } from "@playwright/test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -18,7 +20,7 @@ import { ranger, preferred } from "./equipment-cases.mjs";
 const baseURL = process.env.MOBILE_URL || "http://localhost:5174";
 const folder = "test-results/mobile/consistency";
 const json = async (path, data) => writeFile(path, JSON.stringify(data, null, 2) + "\n");
-const modes = [320, 430];
+const modes = phones.map(p=>p.width);
 const compact = s => String(s ?? "").replaceAll(/\s/g, "").replaceAll("ё", "е").toLowerCase();
 const elemental = new Map([...readFileSync("docs/mobile/damage.md", "utf8")
   .matchAll(/^\| \x60(\w+)\x60 \| ([^|]+) \| \[([^\]]+)\].*?\x60(#[\da-f]+)\x60 \/ \x60(#[\da-f]+)\x60 \| \[(D6_\w+\.png)\]/gm)]
@@ -27,10 +29,7 @@ assert.equal(elemental.size, 13);
 const lock = JSON.parse(readFileSync("src/data/bg3-lock.json", "utf8"));
 const artIndex = JSON.parse(readFileSync("src/data/art-index.json", "utf8"));
 const asset = file => packedName(file, lock[file]);
-const screens = {
-  320: { width: 320, height: 640, theme: "light" },
-  430: { width: 430, height: 932, theme: "dark" },
-};
+const screens = Object.fromEntries(phones.map((p,i)=>[p.width,{...p,theme:i%2?"dark":"light"}]));
 const dagger = { name: "Психический кинжал", uid: "psy", attack: 6 };
 const sword = { name: "Короткий меч", uid: "blade", attack: 7 };
 const battle = hero("wind", "Рада", [15, 11, 13, 9, 13, 11], [["fighter", 5, "champion", "str"]], ["longsword", "shield", "chain-mail"]);
@@ -79,6 +78,7 @@ const readDOM = element => {
     }
     const section = e.closest('[data-mechanic="effects"]');
     return { ...line(e), mode: section?.dataset.mode, type: badge.dataset.damageType,
+      labels: list('[data-mechanic="damage-type"],[data-mechanic="effect-label"]', e).map(line),
       labelText: list("[aria-label]", e).map(l => l.getAttribute("aria-label")),
       tint: color(badge), arts: arts(e), pieces };
   });
@@ -86,6 +86,12 @@ const readDOM = element => {
     ...line(e), pressed: e.getAttribute("aria-pressed"), disabled: e.disabled || e.getAttribute("aria-disabled") === "true" }));
   return {
     root: line(element), arts: arts(element), effects, controls,
+    modifiers: list('[data-mechanic="modifier"]').map(line),
+    geometry: list('[data-mechanic="geometry"]').map(g => ({ ...line(g),
+      symbols: list("[data-system-symbol]",g).map(s => s.dataset.systemSymbol),
+      targets: list("svg[aria-hidden=true]",g).map(box),
+      areas: list("[data-fact=area]",g).map(text),
+    })),
     facts: list("[data-fact]").map(line),
     outcomes: list('[data-mechanic="outcome"]').map(line),
     prices: list('[data-mechanic="price"],[data-price]').map(e => ({ ...line(e), arts: arts(e) })),
@@ -207,6 +213,7 @@ async function run(name, width, browser) {
   const t = { page, modal, steps, state, tap, btn, close, tab, next, dice, snap, done, result, history, unchanged };
   try {
     await seedCharacter(page, spec.fixture);
+    report.entry = await sheetEntry(page);
     await tap("Меню");
     await tap("Оформление", modal);
     await tap("Система", modal);
@@ -563,6 +570,20 @@ function inspect(report) {
     if (e.save) check(facts.some(f => f.fact === "save" && f.value.includes("ЛОВ") && f.value.includes(String(e.save))), "Спасбросок ЛОВ", facts, e.save);
     if (e.hit) check(facts.some(f => f.fact === "attack" && compact(f.value).includes("+" + e.hit)) && frame.arts.some(a => a.key === "die:D20"),
       "Обозначение к20 и бонуса", facts, e.hit);
+    if (e.hit) check(frame.modifiers.some(m => m.signed === "true" && compact(m.value) === "+" + e.hit),
+      "Знак и значение модификатора атаки", frame.modifiers, e.hit);
+    if (e.confirm && ["fire","healing","pact","rays"].includes(report.name)) {
+      const [g] = frame.geometry;
+      check(frame.geometry.length === 1 && g.targets.some(([, ,w,h]) => w >= 40 && h >= 40),
+        "Область или дистанция на карточке", frame.geometry);
+      if (report.name === "fire") check(g?.shape === "sphere" && g.areas.includes("Радиус 20 фт"),
+        "Сфера огненного шара", g);
+      else {
+        const [target,symbol] = report.name === "rays" ? ["attack","system:focus-2"] : ["range","system:arrows-horizontal"];
+        check(g?.shape === "target" && g.target === target && g.symbols.includes(symbol),
+          "Режим цели и знак дистанции", g, [target,symbol]);
+      }
+    }
     if (!e.parts) continue;
     const visible = effects.filter(p => p.mode === e.mode && (e.option || p.conditional !== "true"));
     check(visible.length === e.parts.length, "Число сопоставимых частей", visible.length, e.parts.length);
@@ -572,6 +593,8 @@ function inspect(report) {
       const key = part.type ?? part.kind;
       const planned = elemental.get(part.type);
       check(a.effect === part.kind && a.type === part.type, "Тип эффекта", [a.effect, a.type], [part.kind, part.type]);
+      check(a.labels.length === 1 && a.labels[0].mechanic === (planned ? "damage-type" : "effect-label"),
+        "Единая подпись типа", a.labels, part.kind);
       check(compact(a.formula) === compact(part.formula) && compact(a.value).includes(compact(part.formula)),
         "Формула на экране", [a.formula, a.value], part.formula);
       check(+(a.times ?? 1) === part.times && (part.times === 1 || compact(a.value).includes(part.times + "×")), "Число частей", a.times, part.times);
@@ -631,10 +654,12 @@ try {
   for (const name of cases) for (const width of widths) reports.push(await run(name, width, browser));
   const failures = reports.filter(r => r.status !== "подтверждено").map(r => r.id);
   if (!args.length) {
-    const records = reports.map(({ id, hero, width, theme, subject, status, checks, differences, errors, problem, shots }) =>
-      ({ id, hero, width, theme, subject, status, checks, differences, errors, problem, observations: "consistency/" + id + "/result.json", frames: shots.map(s => s.screenshot) }));
+    const records = reports.map(({ id, hero, width, height, theme, subject, status, checks, differences, errors, problem, shots, entry }) =>
+      ({ id, hero, width, height, theme, subject, status, checks, differences, errors, problem, entry, observations: "consistency/" + id + "/result.json", frames: shots.map(s => s.screenshot) }));
     await json(resolve(folder, "report.json"), {
-      scope: "Личный мобильный лист на 320 и 430. Заданы грани для цифровых бросков. Последовательность, траты, проверки ограничений, итог и журнал вычисляет приложение.",
+      entry: commonEntry(reports),
+      scope: "Личный мобильный лист в портретной ориентации при 100%. Заданы грани для цифровых бросков. Последовательность, траты, проверки ограничений, итог и журнал вычисляет приложение.",
+      phones,
       source: "tools/mobile/consistency.mjs", cases, widths, failures, records,
     });
   }

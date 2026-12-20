@@ -1,9 +1,11 @@
+import { ECO_ICON } from "../library/Economy";
+import { CheckboxField, SelectField, TextField } from "../library/Fields";
 import { useState } from "react";
 import { useStore } from "../../state/store";
 import { markFeatureEffect, healCharacter } from "../../rules/vitals";
 import { duration, wild } from "../../rules/profiles/beast";
 import { parseDice, formatMod } from "../../rules/dice";
-import { ActionModal, actionPrice, commit, Confirm, reason, Target } from "./divineAction";
+import { ActionModal, actionPrice, commit, reason } from "./divineAction";
 import { rollDamage } from "../roll";
 import type { ProfileActionProps } from "../abilityProfiles";
 import { FeatureSpellCard } from "../tabs/SpellCard";
@@ -61,8 +63,8 @@ export function DruidChoice(props: ProfileActionProps) {
       }
     })) onClose();
   };
-  const button = familiar ? "Призвать фею · ●" : zombie ? "Поднять зомби · ◆" :
-    (burn ? "Урон огнём" : "Лечение") + " · 2к10 " + formatMod(sheet.mods.wis) + " · ◆";
+  const button = familiar ? `Призвать фею · ${ECO_ICON.action}` : zombie ? `Поднять зомби · ${ECO_ICON.reaction}` :
+    (burn ? "Урон огнём" : "Лечение") + " · 2к10 " + formatMod(sheet.mods.wis) + ` · ${ECO_ICON.reaction}`;
   return <ActionModal {...props} blocked={blocked} actionLabel={button} onAccept={accept}
     button={familiar ? "Призвать фею" : zombie ? "Поднять зомби" : burn ? "Нанести урон" : "Лечить"}
     price={actionPrice(c,sheet,card.economy,cost)}
@@ -73,18 +75,18 @@ export function DruidChoice(props: ProfileActionProps) {
         <ChoiceTile title="Лечение" selected={!burn} onTap={()=>change(false)}/>
         <ChoiceTile title="Огонь" selected={burn} onTap={()=>{ change(true); own(false); }}/>
       </div>
-      {!burn && <Confirm checked={self} toggle={own}>Лечить себя</Confirm>}
+      {!burn && <CheckboxField labelClassName="vital-check" label="Лечить себя" checked={self} onCheckedChange={own}/>}
     </>}
-    {!self && <Target text={familiar?"Вид фамильяра":"Цель"} value={target} change={set}/>}
+    {!self && <TextField labelClassName="divine-target" maxLength={60} label={familiar?"Вид фамильяра":"Цель"} value={target} onValueChange={set}/>}
     {zombie && <>
-      <label>Вид существа<select value={kind} onChange={e=>choose(e.target.value)}>
+      <label>Вид существа<SelectField value={kind} onValueChange={choose}>
         <option value="">Выберите вид</option>{["Зверь","Гуманоид","Другое"].map(k=><option key={k}>{k}</option>)}
-      </select></label>
-      <label>Размер<select value={size} onChange={e=>measure(e.target.value)}>
+      </SelectField></label>
+      <label>Размер<SelectField value={size} onValueChange={measure}>
         <option value="">Выберите размер</option>{["Крошечный","Маленький","Средний","Большой и крупнее"].map(k=><option key={k}>{k}</option>)}
-      </select></label>
+      </SelectField></label>
     </>}
     {familiar && <strong>До {duration(c)/3600} ч · без материалов</strong>}
-    <Confirm checked={near} toggle={confirm}>{familiar?"Свободное место в 10 фт":zombie?"Существо гибнет в 10 фт":"Вижу, как цель входит в оставшееся пламя"}</Confirm>
+    <CheckboxField labelClassName="vital-check" label={<>{familiar?"Свободное место в 10 фт":zombie?"Существо гибнет в 10 фт":"Вижу, как цель входит в оставшееся пламя"}</>} checked={near} onCheckedChange={confirm}/>
   </ActionModal>;
 }

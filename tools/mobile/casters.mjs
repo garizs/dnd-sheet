@@ -1,4 +1,5 @@
 // MOBILE_URL points to the personal build, including the concurrent slot editor.
+import { phones, phone, referencePhone, smallest, largest } from "./viewports.mjs";
 import { phoneFrame } from "./frame.mjs";
 import { chromium, expect } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -32,8 +33,9 @@ const dialog = page => page.locator("dialog[open]").last();
 const primary = page => dialog(page).locator(".sheet-footer .primary").last();
 const action = (page, key) => page.locator('[data-act="'+key+'"] .game-row-main').first();
 
-async function check(name, ids, hero, fn, { width = 430, height = 932, record = false } = {}) {
+async function check(name, ids, hero, fn, { width = referencePhone.width, record = false } = {}) {
   if (scenarios.length && !scenarios.includes(name) && !ids.some(id=>scenarios.includes(id))) return;
+  const {height}=phone(width);
   const dir = resolve(root, name);
   await mkdir(dir, { recursive: true });
   const baseURL = process.env.MOBILE_URL || "http://localhost:5174";
@@ -44,7 +46,7 @@ async function check(name, ids, hero, fn, { width = 430, height = 932, record = 
   page.setDefaultTimeout(4200);
   page.setDefaultNavigationTimeout(25000);
   const errors = watchErrors(page);
-  const report = { name, ids, baseURL, startedAt:new Date().toISOString(), hero:hero.name, viewport: [width, height], browser: browser.version(), classes: hero.classes, errors, observations: [], actions: [] };
+  const report = { name, ids, baseURL, startedAt:new Date().toISOString(), hero:hero.name, viewport: [width, height], font:100, browser: browser.version(), classes: hero.classes, errors, observations: [], actions: [] };
   const loc = s => page.locator(s);
   const btn = name => page.getByRole("button", { name, exact: typeof name === "string" });
   const row = id => loc('[data-kind="spell"] > .game-row-main:has([data-art="spell:' + id + '"])').first();
@@ -63,9 +65,11 @@ async function check(name, ids, hero, fn, { width = 430, height = 932, record = 
   const snap = async (tag, note = "") => {
     expect(report.observations.map(o=>o.tag)).not.toContain(tag);
     await page.evaluate(async () => { await document.fonts.ready; await Promise.allSettled([...document.images].map(i => i.decode())); });
+    const viewport=page.viewportSize();
+    expect(viewport).toEqual(phone(viewport.width));
     await phoneFrame(page,{ path: resolve(dir, tag + ".png") });
     const data = await state();
-    report.observations.push({ tag, note, data, steps: report.actions.length });
+    report.observations.push({ tag, note, data, viewport, steps: report.actions.length });
     await expectNoOverflow(page, tag);
     await expectNoGarbage(page, tag);
     return data;
@@ -637,7 +641,7 @@ try {
   };
   const geometryHero=wizard("evocation",9,{classes:[career("wizard","evocation",9),career("druid","moon",1)],
     spells:[...spellsOf(...Object.keys(geometry).filter(id=>!["thorn-whip","entangle"].includes(id))),...ready("druid","thorn-whip","entangle")]});
-  for(const width of [430,320])await check("geometry-"+width,["magic-07"],geometryHero, async({page,loc,tap,row,snap,tab,close,reload})=>{
+  for(const {width} of phones)await check("geometry-"+width,["magic-07"],geometryHero, async({page,loc,tap,row,snap,tab,close,reload})=>{
     for(const [id,labels] of Object.entries(geometry)){
       if(id==="alarm"){
         await tab("Магия");
@@ -655,7 +659,7 @@ try {
       if(id==="alarm")await tab("Бой");
     }
     await reload();const end=await snap("no-payment"); expect(end.slotsUsed).toEqual(slots());expect(end.history).toHaveLength(0);
-  },{width,height:width===320?690:932});
+  },{width});
   for (const first of ["fireball","misty-step"])await check("pair-"+first,["magic-09"],mira,async({page,row,tap,close,snap,reload})=>{
     await tap(row(first)); await tap(primary(page)); if(first==="fireball")await close();
     const before=await snap("paid");
@@ -1155,16 +1159,16 @@ try {
     await faces([[10,6],[10,6]]);await tap(loc(".roll .hit"));const r=await snap("damage");
     expect(r.history).toHaveLength(2);expect(r.history[0].total).toBe(12);expect(r.slotsUsed).toEqual(mira.slotsUsed);
   }, { record:true });
-  for (const [width,height,font] of [[320,680,100],[320,640,200],[390,844,130],[394,852,100],[430,932,200]]) {
-    await check("rotate-"+width+(width===320 && font===200?"-200":""),["rotation","sorcerer-01"],nara,async({page,loc,row,tap,close,snap,tab})=>{
-      await page.evaluate(n=>{document.documentElement.style.fontSize=n+"%"},font);await snap("combat");
+  for (const {width,height} of phones) {
+    await check("resize-"+width,["resize","sorcerer-01"],nara,async({page,loc,row,tap,close,snap,tab})=>{
+      await snap("combat");
       await tap(row("fireball"));
       const accel=loc('button:has([data-art="feature:metamagic-quickened-spell"])');
       await tap(accel);await expect(accel).toHaveAttribute("aria-pressed","true");await snap("selected");
-      await page.setViewportSize({width:height,height:width});await expect(accel).toHaveAttribute("aria-pressed","true");
-      await snap("rotated");
-      await primary(page).scrollIntoViewIfNeeded();await expect(primary(page)).toBeInViewport();await snap("rotated-submit");
-      await page.setViewportSize({width,height});await expect(accel).toHaveAttribute("aria-pressed","true");await close();
+      await page.setViewportSize(width===smallest.width?largest:smallest);await expect(accel).toHaveAttribute("aria-pressed","true");
+      await snap("resized");
+      await primary(page).scrollIntoViewIfNeeded();await expect(primary(page)).toBeInViewport();await snap("resized-submit");
+      await page.setViewportSize({width,height});await expect(accel).toHaveAttribute("aria-pressed","true");await snap("restored");await close();
       await tab("Магия");const end=await snap("book");expect(end.used[sorcery]??0).toBe(0);expect(end.slotsUsed).toEqual(slots());
     },{width,height});
   }
@@ -1262,7 +1266,7 @@ try {
     expect(result.history[0].note).toContain("к6 · 1 → 4, к6 · 2 → 6");expect(result.history[0].faces).toBeUndefined();
     expect(result.used[sorcery]).toBe(3);await expect(empower).toHaveCount(0);await reload();
     const r=await snap("reopen");expect(r.history).toHaveLength(1);expect(r.used[sorcery]).toBe(3);expect(r.slotsUsed[2]).toBe(1);
-  },{width:320,height:740});
+  },smallest);
   await check("psychic-slot",["sorcerer-13"],sorc("aberrant-mind",6),async({page,tap,row,loc,snap,reload})=>{
     await tap(row("detect-thoughts"));await tap(loc("summary").filter({hasText:"Правила и компоненты"}));
     await expect(dialog(page)).toContainText("Медная монета");await snap("regular");await tap(primary(page));
@@ -1365,7 +1369,7 @@ try {
     expect(result.history[0].total).toBe(21);expect(result.history[0].verdict).toContain("10");
     expect(result.history[0].groups.map(g=>[g.type,g.total])).toEqual([["bludgeoning",9],["cold",12]]);
     await reload();const end=await snap("reopen");expect(end.history).toHaveLength(1);expect(end.slotsUsed[3]).toBe(1);
-  },{width:320,height:740});
+  },smallest);
   await check("hex-ability",["magic-17"],leveled(warlock,5),async({page,loc,row,tap,btn,snap,reload,close})=>{
     await tap(row("hex"));const group=dialog(page).getByRole("group",{name:"Характеристика Сглаза"});
     await expect(group.getByRole("button")).toHaveCount(6);await expect(group.getByRole("button",{name:"СИЛ"})).toHaveAttribute("aria-pressed","true");

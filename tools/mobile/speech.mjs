@@ -1,6 +1,7 @@
 // Turn real Guidepup announcements into local Russian audio. Preserve the raw
 // observations and the exact phrases selected for each excerpt. No system audio,
 // microphone, cloud synthesis or live device is used by this adapter.
+import { phones } from "./viewports.mjs";
 import { readFileSync, writeFileSync, mkdirSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { execFileSync } from "node:child_process";
@@ -53,13 +54,13 @@ record("UI-09","attack",dialog.hero,"430×932",ui,[
   ["states.closed.active",active("closed")],
 ],["result","inner","returned","closed"].map(k=>"control/reader/"+k+".png"),["ui","action"]);
 
-for(const width of [320,430]){
+for(const {width,height} of phones){
   const name="RES-08-"+width,base="resources/"+name,source=base+"-speech.json",r=read(source);
   const ki=single(r.resources,/^button, Ци /);
   assert.match(ki,/Монах · 11 из 20/);
   const price=single(r.cost,/^button, Пустое тело/);
   assert.match(price,/4 · ци$/i);
-  record("RES-08","ki-"+width,"Лев, монах 20",width+"×932, 200%",source,[
+  record("RES-08","ki-"+width,"Лев, монах 20",width+"×"+height+", 100%",source,[
     ["resources",ki],["bands",single(r.bands,/^Сл /)],
     ["bands",single(r.bands,/^button, История расходов/)],["cost",price]
   ],["resources","bands","price"].map(k=>base+"-"+k+".png"));
@@ -82,7 +83,7 @@ try{
   if(!$ru){throw "Russian synthesis voice required"}
   $synth.SelectVoice($ru.VoiceInfo.Name)
   $synth.Rate=1
-  foreach($key in @('attack','ki-320','ki-430','slots')){
+  foreach($key in @(${jobs.map(j=>"'"+j.key+"'").join(',')})){
     $sample=Get-Content -Encoding utf8 -Raw -LiteralPath ($key+'.json') | ConvertFrom-Json
     $synth.SetOutputToWaveFile((Join-Path (Get-Location).Path ($key+'.wav')))
     $synth.Speak(($sample.list.spoken -join ". "))

@@ -1,3 +1,4 @@
+import { Button } from "./Button";
 import { useId } from "react";
 import { Art } from "../Art";
 import { Facts, type FactList } from "./Mechanics";
@@ -20,7 +21,7 @@ export function StatusGroup({states,label,title,detail,showNames,className,onTap
   const description = useId();
   if (!states.length) return null;
   const names = states.map(s=>s.title+" · "+(s.reason || "действует"));
-  return <button type="button" data-mechanic="status-group" aria-haspopup="dialog"
+  return <Button type="button" data-mechanic="status-group" aria-haspopup="dialog"
     className={["mechanic-status-group",className].filter(Boolean).join(" ")}
     aria-label={label} aria-describedby={description} onClick={onTap}>
     {states.map(({art,title:name,reason},i)=><span key={art+"-"+i}
@@ -32,5 +33,5 @@ export function StatusGroup({states,label,title,detail,showNames,className,onTap
     {title && <strong>{title}</strong>}
     <Facts items={detail}/>
     <span id={description} hidden>{names.join(". ")}</span>
-  </button>;
+  </Button>;
 }

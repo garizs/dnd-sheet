@@ -1,5 +1,9 @@
+import { SystemMessage } from "./library/Notice";
+import { Disclosure, DisclosureSummary } from "./library/Disclosure";
+import { CheckboxField, RadioField, SelectField } from "./library/Fields";
+import { Button } from "./library/Button";
 import { useSubclassAccess } from "./SubclassAccess";
-import { ApplyButton, Facts, MechanicCard, MechanicRow } from "./library/Mechanics";
+import { ApplyButton, ConfirmButtons, Facts, MechanicCard, MechanicRow } from "./library/Mechanics";
 import { ProficiencyMark } from "./library/StatScore";
 import { Balance } from "./Cost";
 import { useTable } from "../table/bridge";
@@ -211,7 +215,7 @@ function LevelDraft({ c: current, before: active, onClose, onEdit, onFeatures }:
   if (stage === "spells" && caster && !changed.length) return <SpellBrowser c={draft} caster={caster} before={c} onEdit={edit}
     onClose={() => go(steps[pos - 1])} onDone={() => go(steps[pos + 1])} />;
   const footer = changed.length ? <ApplyButton onClick={refresh}>Пересчитать</ApplyButton> : <>
-    <button onClick={pos ? () => go(steps[pos - 1]) : onClose}>{pos ? "Назад" : "Отмена"}</button>
+    <Button onClick={pos ? () => go(steps[pos - 1]) : onClose}>{pos ? "Назад" : "Отмена"}</Button>
     <ApplyButton className="grow" disabled={!!reason[stage]} onClick={finish}>
       {blocked ? titles[blocked] : stage === "review" ? "Повысить уровень" : "Далее"}
     </ApplyButton>
@@ -222,19 +226,19 @@ function LevelDraft({ c: current, before: active, onClose, onEdit, onFeatures }:
       footer={footer}>
       <div className="level-up" data-step={stage}>
         {confirmChange && <MechanicCard kind="choice" mode="apply" open title="Изменить выбор?" onClose={() => setConfirmChange(undefined)}
-          footer={<><button onClick={() => setConfirmChange(undefined)}>Отмена</button>
-            <ApplyButton onClick={() => { confirmChange.accept(); setConfirmChange(undefined); }}>Изменить</ApplyButton></>}>
+          footer={<ConfirmButtons onCancel={() => setConfirmChange(undefined)}
+            onConfirm={() => { confirmChange.accept(); setConfirmChange(undefined); }}>Изменить</ConfirmButtons>}>
           {confirmChange.text}
         </MechanicCard>}
-        {changed.length > 0 && <div className="warn-box" role="alert">Изменился исходный лист · {changed.join(", ")}. Повышение приостановлено.</div>}
-        {warning && <div role="status" className="info-box">{warning}</div>}
+        {changed.length > 0 && <SystemMessage className="warn-box" role="alert">Изменился исходный лист · {changed.join(", ")}. Повышение приостановлено.</SystemMessage>}
+        {warning && <SystemMessage role="status" className="info-box">{warning}</SystemMessage>}
         <div>
           <div className="up-track" aria-hidden>{steps.map((s, i) => <span key={s} className={i <= pos ? "done" : ""} />)}</div>
           <div className="head"><h2>{titles[stage]}</h2><span className="faint">{pos + 1} из {steps.length}</span></div>
         </div>
         {stage === "level" ? <>
           <label>Повысить уровень класса
-            <select aria-label="Повысить уровень класса" value={cls.id} onChange={ev => chooseClass(ev.target.value)}>
+            <SelectField aria-label="Повысить уровень класса" value={cls.id} onValueChange={chooseClass}>
               {c.classes.map((v) => <option key={v.classId} value={v.classId}>{catalog.classes[v.classId].name} · {v.level} → {v.level + 1}</option>)}
               <optgroup label="Новый класс · с согласия Мастера">
                 {catalog.classList.filter((v) => !c.classes.some((entry) => entry.classId === v.id)).map((v) => {
@@ -242,10 +246,10 @@ function LevelDraft({ c: current, before: active, onClose, onEdit, onFeatures }:
                   return <option key={v.id} value={v.id} disabled={!!why}>{v.name}{why ? " · нужно " + why : " · 1"}</option>;
                 })}
               </optgroup>
-            </select>
+            </SelectField>
           </label>
-          <details className="growth-classes">
-            <summary>Новый класс · требования</summary>
+          <Disclosure className="growth-classes">
+            <DisclosureSummary>Новый класс · требования</DisclosureSummary>
             <p className="tip">Согласуйте с Мастером. Для первого уровня нового класса нужны характеристики каждого класса героя.</p>
             <div className="game-group">{catalog.classList.filter(v => !c.classes.some(entry => entry.classId === v.id)).map(v => {
               const why = cannotAddClass(c, before, v.id);
@@ -253,13 +257,13 @@ function LevelDraft({ c: current, before: active, onClose, onEdit, onFeatures }:
                 detail={!why && (e.classId===v.id?"Новый класс · 1":"Можно добавить")} reason={why ? "Нужно "+why : undefined}
                 price={{kind:"die",die:v.hitDie}} selected={e.classId===v.id} disabled={!!why} onTap={()=>{if (!why) chooseClass(v.id);}} />;
             })}</div>
-          </details>
+          </Disclosure>
           {!old && <p className="tip">Мультиклассирование согласуйте с Мастером. Умения и доступные заклинания зависят от уровня каждого класса.</p>}
           <div className="head"><b>Максимум хитов</b><Balance left={before.hpMax.value} delta={sheet.hpMax.value-before.hpMax.value}/></div>
           {c.hp.maxOverride != null ? <div className="warn-box">Максимум хитов задан вручную в редакторе.
-            {onEdit && <button className="small" onClick={() => { onClose(); onEdit(); }}>В редактор без повышения</button>}</div> : <>
+            {onEdit && <Button className="small" onClick={() => { onClose(); onEdit(); }}>В редактор без повышения</Button>}</div> : <>
             <div className="row">
-              <button className={roll == null ? "grow primary" : "grow"} onClick={() => edit((x) => { x.classes[index].hpRolls[e.level - 1] = null; })}>Среднее · {cls.hitDie / 2 + 1}</button>
+              <Button className={roll == null ? "grow primary" : "grow"} onClick={() => edit((x) => { x.classes[index].hpRolls[e.level - 1] = null; })}>Среднее · {cls.hitDie / 2 + 1}</Button>
               <ApplyButton className="grow" intent={roll!=null?"primary":"secondary"} price={{kind:"die",die:cls.hitDie}} onClick={() => {
                 const result = rollDie(cls.hitDie);
                 edit((x) => { x.hpMethod = "rolled"; x.classes[index].hpRolls[e.level - 1] = result; });
@@ -269,31 +273,31 @@ function LevelDraft({ c: current, before: active, onClose, onEdit, onFeatures }:
           </>}
           {chooseSub && accessTo.approval(cls.subclasses, e.subclassId)}
           {chooseSub && <label>Подкласс
-            <select aria-label="Подкласс" value={e.subclassId ?? ""} onChange={ev => switchSub(ev.target.value)}>
+            <SelectField aria-label="Подкласс" value={e.subclassId ?? ""} onValueChange={switchSub}>
               <option value="">Выберите подкласс</option>
               {subclasses.map((s) => <option key={s} value={s}>{catalog.subclasses[s].name}</option>)}
-            </select>
+            </SelectField>
           </label>}
           {chooseSub && <div className="game-group">{subclasses.map(id =>
             <MechanicRow kind="class" key={id} art={"badge:" + id} title={catalog.subclasses[id].name}
               source={catalog.subclasses[id].source?.toUpperCase()} price={e.subclassId===id && {kind:"selected"}} selected={e.subclassId === id} onTap={() => switchSub(id)} />
           )}</div>}
           {chooseSub && sub && <div className="up-desc"><RulesText paras={sub.desc} /></div>}
-          <GrowthRows c={draft} before={before} sheet={sheet} group="preview" />
+          <GrowthRows original={c} c={draft} before={before} sheet={sheet} group="preview" />
           {automatic.map(f => <GrowthFeature key={f.id} f={f} c={draft} />)}
-          {optional.length > 0 && <details className="pick-detail">
-            <summary>Варианты из «Котла Таши» · {optional.length}</summary>
+          {optional.length > 0 && <Disclosure className="pick-detail">
+            <DisclosureSummary>Варианты из «Котла Таши» · {optional.length}</DisclosureSummary>
             <p className="tip">Включайте с согласия Мастера. Некоторые умения заменяют обычные.</p>
             {optional.map(f=>{
               const checked = enabled.includes(f.id);
               const toggle = () => edit(x=>{ x.choices[optKey] = checked ? enabled.filter(id=>id!==f.id) : [...enabled,f.id]; });
               return <div key={f.id}>
                 <MechanicRow kind="choice" art={"feature:"+f.id} title={f.name} selected={checked} onTap={toggle}
-                  control={<label className="pick-toggle"><input type="checkbox" aria-label={f.name} checked={checked} onChange={toggle}/></label>}/>
+                  control={<label className="pick-toggle"><CheckboxField aria-label={f.name} checked={checked} onChange={toggle}/></label>}/>
                 <RulesText paras={f.desc}/>
               </div>;
             })}
-          </details>}
+          </Disclosure>}
         </> : <div className="tip">{cls.name} · {e.level}{sub && " · " + sub.name}</div>}
         {stage === "asi" && <>
           <p className="tip">Прибавьте 2 к одной характеристике или по 1 к двум разным, максимум до 20. С согласия Мастера можно взять черту.</p>
@@ -312,7 +316,7 @@ function LevelDraft({ c: current, before: active, onClose, onEdit, onFeatures }:
           {skillCount > 0 && <section>
             <h3>Навык нового класса · <Balance left={extraSkills.length} max={skillCount}/></h3>
             {skillOptions.map((s) => <label key={s.id} className="pick-line">
-              <input type="radio" name="multiclass-skill" checked={extraSkills.includes(s.id)} onChange={() => edit((x) => { x.skills = [...c.skills, s.id]; })} />
+              <RadioField name="multiclass-skill" checked={extraSkills.includes(s.id)} onChange={() => edit((x) => { x.skills = [...c.skills, s.id]; })} />
               <ProficiencyMark prof={sheet.skills[s.id]?.prof ?? "none"}/>
               <span>{s.name}<span className="tip">{s.desc?.[0]}</span></span></label>)}
           </section>}
@@ -332,7 +336,7 @@ function LevelDraft({ c: current, before: active, onClose, onEdit, onFeatures }:
           <FeatureChoices f={f} c={draft} sheet={sheet} edit={edit} before={c} />
         </section>)}
         {stage === "review" && <>
-          <GrowthRows c={draft} before={before} sheet={sheet} group="numbers" onEdit={() => go("level")} />
+          <GrowthRows original={c} c={draft} before={before} sheet={sheet} group="numbers" onEdit={() => go("level")} />
           {revelation && form && <MechanicRow kind="feature" title={sheet.traits.find(t => t.id === form)?.name ?? revelation.name} art={"feature:trait:" + form}
             detail={revelation.name} onTap={() => go("features")} price={{kind:"next",text:"Изменить"}} />}
           {feat && <MechanicRow kind="feature" title={feat.name} art={"feature:feat:" + feat.id} onTap={() => go("asi")} price={{kind:"next",text:"Изменить"}} />}
@@ -341,13 +345,13 @@ function LevelDraft({ c: current, before: active, onClose, onEdit, onFeatures }:
               onEdit={features.includes(f) ? () => go("features") : bookPicks.includes(f) ? () => go("book") : undefined} />)}
           </div>}
           {lost.map(({ feature }) => <GrowthFeature key={feature.id} c={c} f={feature} lost />)}
-          <GrowthRows c={draft} before={before} sheet={sheet} group="resources" />
+          <GrowthRows original={c} c={draft} before={before} sheet={sheet} group="resources" />
           {oldSpells.length > 0 && <div className="warn-box">Убраны при замене · {oldSpells.map(s => choiceName(s.id)).join(", ")}. При отмене сохранятся.</div>}
           {newSpells.length > 0 && <div><h3>Выбранные заклинания</h3>
             {newSpells.map(s => <MechanicRow kind="spell" key={s.id}
               {...spellChoice(draft,sheet,s.id,cls.id,!catalog.spells[s.id]?.level ? undefined : !caster?.prepared ? "Изучено" : s.prepared ? "Подготовлено" : "В книге · не подготовлено")}
               onInfo={() => setSpellId(s.id)} onTap={() => setSpellId(s.id)}
-              control={<button className="small" onClick={() => go("spells")}>Изменить</button>} />)}
+              control={<Button className="small" onClick={() => go("spells")}>Изменить</Button>} />)}
           </div>}
           {newGranted.length > 0 && <div><h3>{access.expanded.size ? "Добавлено в список класса" :
             caster?.known != null ? "Сверх лимита известных" : "Всегда подготовлены"}</h3>
@@ -357,7 +361,7 @@ function LevelDraft({ c: current, before: active, onClose, onEdit, onFeatures }:
           {spellId && <SpellRead c={draft} id={spellId} classId={cls.id} onClose={() => setSpellId("")} />}
           <div className="tip">Потерянные хиты и потраченные ресурсы сохранятся. До подтверждения можно вернуться назад или закрыть окно без сохранения.</div>
         </>}
-        {reason[stage] && <div className="info-box" role="status"><Facts items={{kind:"reason",text:reason[stage]}}/></div>}
+        {reason[stage] && <SystemMessage className="info-box" role="status"><Facts items={{kind:"reason",text:reason[stage]}}/></SystemMessage>}
       </div>
     </MechanicCard>
   );

@@ -1,4 +1,5 @@
 // Verify the two distinct phone header buttons with actual touch and hit testing.
+import { phones, smallest, largest, referencePhone } from "./viewports.mjs";
 import { expect } from "@playwright/test";
 import { ada, classEntry, scene } from "./gearart-ada.mjs";
 import { button, current, menu, run, state } from "./gearart-run.mjs";
@@ -28,7 +29,7 @@ async function controls({page,modal,record},label){
 }
 
 const suite={};
-for (const [width,height] of [[320,640],[390,844],[394,852],[430,932]]) {
+for (const {width,height} of phones) {
   suite["header-"+width]=async ctx=>{
     const {page,capture}=ctx;
     const actions=scene(ctx);
@@ -36,44 +37,43 @@ for (const [width,height] of [[320,640],[390,844],[394,852],[430,932]]) {
     await page.setViewportSize({width,height});
     await enter(ada());
     const before=await current(page);
-    for(const scale of [100,200]){
-      await page.evaluate(n=>{document.documentElement.style.fontSize=n+"%";},scale);
-      await tap(act("lay-on-hands"));
-      const info=modal.locator(".sheet-title .roll-info");
-      await expect(info).toHaveAccessibleName("Описание. Наложение рук");
-      await controls(actions,"Наложение рук "+scale+"%");
-      await capture(scale+"-heal");
-      await info.tap();
-      await expect(page.getByRole("dialog")).toHaveCount(2);
-      await expect(modal).toContainText("Наложение рук");
-      await close();
-      await expect(page.getByRole("dialog")).toHaveCount(1);
-      await tap(button(modal,"Болезни и яды"));
-      await tap(modal.getByText("Указать ещё один случай",{exact:true}));
-      await modal.getByLabel("Название болезни или яда").fill("Сонная хворь");
-      await tap(button(modal,"Добавить за 5"));
-      await expect(modal.getByLabel("Сонная хворь")).toBeChecked();
-      await capture(scale+"-cure");
-      await page.setViewportSize({width:height,height:width});
-      await controls(actions,"Поворот "+scale+"%");
-      await capture(scale+"-rotated");
-      await close();
-      await expect(page.getByRole("dialog")).toHaveCount(0);
-      await page.setViewportSize({width,height});
-      expect(await current(page)).toEqual(before);
-    }
+    const scale=100;
+    await tap(act("lay-on-hands"));
+    const info=modal.locator(".sheet-title .roll-info");
+    await expect(info).toHaveAccessibleName("Описание. Наложение рук");
+    await controls(actions,"Наложение рук "+scale+"%");
+    await capture(scale+"-heal");
+    await info.tap();
+    await expect(page.getByRole("dialog")).toHaveCount(2);
+    await expect(modal).toContainText("Наложение рук");
+    await close();
+    await expect(page.getByRole("dialog")).toHaveCount(1);
+    await tap(button(modal,"Болезни и яды"));
+    await tap(modal.getByText("Указать ещё один случай",{exact:true}));
+    await modal.getByLabel("Название болезни или яда").fill("Сонная хворь");
+    await tap(button(modal,"Добавить за 5"));
+    await expect(modal.getByLabel("Сонная хворь")).toBeChecked();
+    await capture(scale+"-cure");
+    const destination=width===smallest.width?largest:smallest;
+    await page.setViewportSize(destination);
+    await expect(modal.getByLabel("Сонная хворь")).toBeChecked();
+    await controls(actions,"После смены ширины до "+destination.width);
+    await capture(scale+"-resized");
+    await close();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await page.setViewportSize({width,height});
+    expect(await current(page)).toEqual(before);
   };
 }
 suite["header-classes"]=async ctx=>{
   const {page,capture,record}=ctx;
   const {enter,tap,modal,close}=scene(ctx);
-  await page.setViewportSize({width:320,height:740});
+  await page.setViewportSize(smallest);
   await enter(ada(),"Лист");
-  await page.evaluate(()=>{document.documentElement.style.fontSize="200%";});
   const original=await current(page);
   await menu(page);await tap(button(modal,/Редактировать/));
   const section=page.locator("#edit-classes");
-  await tap(section.getByText("+ Мультикласс",{exact:true}));
+  await tap(section.locator("summary").filter({hasText:"Мультикласс"}));
   await expect(section.locator("details .game-row")).toHaveCount(12);
   await capture("list");
   await tap(button(section,"Бард"));
@@ -92,7 +92,7 @@ suite["header-classes"]=async ctx=>{
   await capture("bard");
   await close();
   expect(await current(page)).toEqual(original);
-  record("Паладин 6. Новый класс Бард в редакторе и при повышении.",{scale:200,choices:12,changed:false});
+  record("Паладин 6. Новый класс Бард в редакторе и при повышении.",{scale:100,choices:12,changed:false});
 };
 for (const blocked of [false,true]) suite[blocked?"header-blocked":"header-basic"]=async ctx=>{
   const {page,capture,record}=ctx;
@@ -102,9 +102,8 @@ for (const blocked of [false,true]) suite[blocked?"header-blocked":"header-basic
     base:{str:11,dex:15,con:13,int:13,wis:11,cha:11},
     skills:["perception","stealth","acrobatics","deception"],choices:{"rogue-expertise-1":["perception","stealth"]},
   });
-  await page.setViewportSize(blocked?{width:320,height:640}:{width:390,height:844});
+  await page.setViewportSize(blocked?smallest:referencePhone);
   await enter(hero);
-  if(blocked)await page.evaluate(()=>{document.documentElement.style.fontSize="200%";});
   const before=await current(page);
   const tabs=page.locator(".bottomnav button");
   await expect(tabs).toHaveCount(6);

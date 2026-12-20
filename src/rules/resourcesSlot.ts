@@ -40,6 +40,11 @@ export function slotGroup(id: string) {
 
 export const slotArt = (id: string) => id === "pact" ? "resource:pact-magic" : "resource:spell-slot";
 
+/** A fresh slot at the same menu position may belong to a different bank. */
+export function sameSlot(a: ResourceSlot, b: ResourceSlot) {
+  return a.source === b.source && a.level === b.level && !!a.created === !!b.created && a.left === b.left;
+}
+
 /** Includes exhausted ordinary and pact banks. Spent temporary slots cease to exist. */
 export function resourceSlotPools(c: Character, sheet: Sheet, minimum = 1): Array<ResourceSlot & {max:number}> {
   const pools: Array<ResourceSlot & {max:number}> = [];

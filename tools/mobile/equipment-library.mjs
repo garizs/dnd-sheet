@@ -1,5 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { phones } from "./viewports.mjs";
 
 // Probe the actual game sheet after rendering. Only the top open layer and
 // controls within its viewport belong to this screenshot.
@@ -48,7 +49,8 @@ export async function indexLibrary(dest, ledger, batch) {
   if (!batch) return;
   const rows = ledger.filter(row=>row.status!=="неприменимо");
   const files = [...new Set(rows.map(row=>row.evidence[0]))];
-  const summary = {batch, engine:"Chromium", ids:[], entries:[], examples:{}, scenarios:[]};
+  const summary = {batch, engine:"Chromium", textScale:1, viewports:[], ids:[], entries:[], examples:{}, scenarios:[]};
+  const measured = new Set();
   const seen = new Set();
   for (const file of files) {
     const record = JSON.parse(await readFile(resolve(dest,"..",file),"utf8"));
@@ -68,13 +70,18 @@ export async function indexLibrary(dest, ledger, batch) {
         ...states.map(k=>"state:"+k),
       ];
       for(const key of markers) summary.examples[key] ??= path;
-      scenario.shots.push({path, viewport:[size.width,size.height], markers:[...new Set(markers)]});
+      if(!phones.some(p=>p.width===size.width&&p.height===size.height)||size.font!=="16px"||size.visual?.scale!==1)
+        throw new Error("Размер или масштаб экрана вне профиля телефона · "+path);
+      measured.add(size.width);
+      scenario.shots.push({path, viewport:[size.width,size.height], visual:size.visual, markers:[...new Set(markers)]});
     }
     summary.scenarios.push(scenario);
   }
   summary.entries = [...seen];
   summary.missing = rows.filter(row=>!summary.ids.includes(row.id)).map(row=>row.id);
-  summary.complete = !summary.missing.length && rows.length>0 && seen.size===1 && !!summary.entries[0];
+  summary.viewports=phones.filter(p=>measured.has(p.width));
+  summary.complete = !summary.missing.length && rows.length>0 && rows.every(row=>row.status==="подтверждено")
+    &&seen.size===1 && !!summary.entries[0]&&summary.viewports.length===phones.length;
   await writeFile(resolve(dest,"library.json"),JSON.stringify(summary,null,2));
   console.log("Библиотека",summary.ids.length,"из",rows.length,summary.entries);
   if (!summary.complete) process.exitCode = 1;

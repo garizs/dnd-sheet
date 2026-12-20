@@ -47,7 +47,8 @@ export function abilityPrice(card: ActCard,c:Character,sheet:Sheet): Price | und
       return {kind:"slot",level:sheet.pact?.level ?? k.slot,source:"pact",minimum:!sheet.pact};
     return {kind:"slot",level:k.slot,minimum:true};
   }
-  if (k.unlimited) return {kind:"unlimited"};
+  // The resource owns its cap and its marker even when payment is unlimited.
+  if (k.unlimited) return {kind:"resource",id:k.res,n:k.n,c,sheet};
   if (k.max === 0 || card.key === "arcane-recovery") return;
   if (!k.n) return {kind:"free"};
   if (restoresDivineSlot(card.key)) {

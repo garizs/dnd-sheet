@@ -1,4 +1,5 @@
 // Usage: node tools/mobile/control.mjs [case...], on a running local mobile build.
+import { smallest, referencePhone } from "./viewports.mjs";
 import { phoneFrame } from "./frame.mjs";
 import { chromium, expect } from "@playwright/test";
 import { writeFile, mkdir } from "node:fs/promises";
@@ -13,7 +14,7 @@ const output = resolve("test-results/mobile/control");
 const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || undefined});
 const only = process.argv.slice(2);
 const ledger = [];
-async function exercise(key, ids, hero, title, steps, test, reducedMotion = "reduce", width = 430, height = 932) {
+async function exercise(key, ids, hero, title, steps, test, reducedMotion = "reduce", width = referencePhone.width, height = referencePhone.height) {
   if (only.length && !only.includes(key)) return;
   const path = resolve(output, key);
   await mkdir(path, {recursive:true});
@@ -179,7 +180,12 @@ for(const motion of ["reduce","no-preference"]){
       await expect(stun).toBeFocused();
       await expect(stun).toHaveAttribute("aria-pressed","true");
       check17(await capture("back"));
-      await page.setViewportSize({width:430,height:310});
+      // Keep screen.width/height and change only the visible part, as when
+      // the browser raises its keyboard over a fixed portrait page.
+      await page.evaluate(()=>{
+        Object.defineProperty(visualViewport,"height",{value:390,configurable:true});
+        visualViewport.dispatchEvent(new Event("resize"));
+      });
       await expect(roll).toHaveAttribute("data-short","");
       const distance=await roll.locator(".sheet").evaluate(n=>{n.scrollTo(0,n.scrollHeight);return n.scrollTop;});
       assert.ok(distance>0);
@@ -189,7 +195,11 @@ for(const motion of ["reduce","no-preference"]){
       await expect(info).toBeFocused();
       await expect(stun).toHaveAttribute("aria-pressed","true");
       check17(await capture("scroll"));
-      await page.setViewportSize({width:430,height:932});
+      await page.evaluate(()=>{
+        delete visualViewport.height;
+        visualViewport.dispatchEvent(new Event("resize"));
+      });
+      await expect(roll).not.toHaveAttribute("data-short","");
       await roll.locator(".hit").tap();
       await expect(roll.locator(".die")).toHaveCount(4);
       await wait();
@@ -304,7 +314,7 @@ await exercise("notes",["UI-10","REF-13"],notesHero,"Лев, личный тек
     assert.deepEqual(end.inventory,before.inventory);
     assert.equal(end.notes,before.notes);
     return "Пустая выдача очищается. По запросу одна личная запись и 15 предметов. Кинжал №14 над навигацией, возврат к той же кнопке и позиции "+back.y+" px. Все тексты остались на месте.";
-  },"reduce",320,640);
+  },"reduce",smallest.width,smallest.height);
 await exercise("dice",["combat-13"],leo,monk,
   ["Выбрать преимущество. В Кубах ввести 101к6 и исправить на 13к6. Раскрыть разбор.",
     "Проверить выбранный режим, перезагрузить и открыть историю."],

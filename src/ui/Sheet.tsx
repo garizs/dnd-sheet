@@ -1,6 +1,8 @@
+import { SystemSymbol } from "./library/SystemSymbol";
+import { IconButton } from "./library/Button";
 import { useId, useLayoutEffect, useRef, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { IconInfoCircle, IconX } from "@tabler/icons-react";
+import { HelpTrigger } from "./library/Help";
 import { usePress } from "./press";
 import { Art } from "./Art";
 import { titleText } from "./library/TitleText";
@@ -98,7 +100,6 @@ if (typeof window !== "undefined") {
 }
 
 function LayerDialog({ onClose, onInfo, title, subtitle, art, footer, label, className, children, presentation }: Props) {
-  const explain = usePress(() => onInfo?.(), () => onInfo?.());
   const infoButton = useRef<HTMLButtonElement>(null);
   const captionPress = usePress(() => {}, () => {
     infoButton.current?.focus({preventScroll:true});
@@ -211,12 +212,10 @@ function LayerDialog({ onClose, onInfo, title, subtitle, art, footer, label, cla
             {title && <h2 id={titleId}>{typeof title === "string" ? titleText(title) : title}</h2>}
             {subtitle && <div className="sheet-subtitle">{subtitle}</div>}
           </div>
-          {onInfo && <button type="button" className="ghost roll-info" ref={infoButton}
-            aria-label={presentation?.kind==="roll"?"Описание броска":typeof title==="string"?"Описание. "+title:"Открыть описание"}
-            aria-haspopup="dialog" {...explain}>
-            <IconInfoCircle size={18} aria-hidden />
-          </button>}
-          <button type="button" className="sheet-close ghost" onClick={onClose} aria-label="Закрыть"><IconX size={21} stroke={1.7} /></button>
+          {onInfo && <HelpTrigger variant="ghost" className="roll-info" ref={infoButton}
+            label={presentation?.kind==="roll"?"Описание броска":typeof title==="string"?"Описание. "+title:"Открыть описание"}
+            onInfo={onInfo}/>}
+          <IconButton type="button" className="sheet-close ghost" onClick={onClose} aria-label="Закрыть"><SystemSymbol id="system:x" size={21} stroke={1.7}/></IconButton>
         </header>
         <div className="sheet-body">{children}</div>
         {footer && <footer className="sheet-footer">{footer}</footer>}

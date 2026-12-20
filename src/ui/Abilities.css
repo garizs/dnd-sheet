@@ -29,8 +29,6 @@
 .aa-calc { gap:.25rem }
 .aa-calc, .aa-source, .aa-variant + .aa-variant { border-top:1px solid var(--mobile-line); padding-top: .625rem }
 .aa-rule summary, .aa-options summary, .aa-base summary { cursor:pointer; display:flex; align-items:center; min-height:var(--mobile-target); color:var(--mobile-gold) }
-.aa-rule summary::after, .aa-options summary::after, .aa-base summary::after { content:"⌄"; margin-inline-start:auto }
-.aa-rule details[open] > summary::after, .aa-options details[open] > summary::after, details.aa-base[open] > summary::after { transform:rotate(180deg) }
 .aa-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px; margin-block: .25rem .375rem }
 .aa-head h2.game-heading, [data-act-group] h2.game-heading { display:block; overflow-wrap:anywhere }
 .aa-head h2.game-heading { margin:0 }

@@ -1,5 +1,6 @@
 // Inspect the shipped HTML with the network off. The gallery is not a second
 // implementation. Drill into the same elements and check their structured values.
+import { phones } from "./viewports.mjs";
 import { chromium, webkit, expect } from "@playwright/test";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -28,8 +29,7 @@ const summary={
   sha256:createHash("sha256").update(await readFile(file)).digest("hex"),
   profiles:[], errors:[],screenshots:[],classes:[],examples:[],
 };
-const engines=[[chromium,430,932,100],[webkit,320,640,200],[chromium,390,844,100],
-  [webkit,394,852,100],[chromium,320,640,200],[webkit,430,932,100]];
+const engines=phones.flatMap(({width,height})=>[chromium,webkit].map(engine=>[engine,width,height,100]));
 const save=async()=>writeFile(resolve(root,"summary.json"),JSON.stringify(summary,null,2)+"\n");
 const filters=process.argv.slice(2);
 for(const [engine,width,height,scale] of engines) {
@@ -68,7 +68,13 @@ for(const [engine,width,height,scale] of engines) {
       const issues=[];
       if(document.documentElement.scrollWidth>innerWidth+1)issues.push("Ширина "+document.documentElement.scrollWidth);
       for(const node of scope.querySelectorAll("[data-art]")){
-        if(!node.querySelector("img")?.naturalWidth)issues.push(node.dataset.art);
+        const img=node.querySelector("img");
+        if(!img?.naturalWidth)issues.push(node.dataset.art);
+        else if(node.getClientRects().length){
+          const b=node.getBoundingClientRect(),r=img.getBoundingClientRect();
+          if(Math.max(b.left-r.left,b.top-r.top,r.right-b.right,r.bottom-b.bottom)>.5)
+            issues.push("Границы рисунка "+node.dataset.art);
+        }
       }
       for(const node of scope.querySelectorAll("[aria-describedby],[aria-labelledby]")){
         for(const k of ["aria-describedby","aria-labelledby"])for(const id of (node.getAttribute(k)||"").split(" ")){
@@ -98,7 +104,7 @@ for(const [engine,width,height,scale] of engines) {
     if(!info.n)fail("Нет кнопок "+name);
     if(info.issues.length)fail(name+" "+JSON.stringify(info.issues));
     record.visits.push({name,...info});
-    if(width===430&&engine===chromium || width===320&&engine===webkit || info.issues.length){
+    if(width===430&&engine===chromium || width===360&&engine===webkit || info.issues.length){
       const path=profile+"/"+name+".png";
       await page.screenshot({path:resolve(root,path),fullPage:!(await dialog.count()),animations:"disabled"});
       summary.screenshots.push(path);
@@ -234,7 +240,8 @@ for(const [engine,width,height,scale] of engines) {
         const key=await row.locator("[data-art]").getAttribute("data-art");
         assert.ok(manifest[key],key);
         const name=await row.locator(".game-row-title").textContent();
-        const sha256=await provenance(row,key,group==="form"?42:40);
+        const rowSize=group==="form" && width>360 ? 42 : 40;
+        const sha256=await provenance(row,key,rowSize);
         await row.tap();
         await expect(dialog).toHaveAccessibleName(name);
         const cardSize=width<=360?64:72;
@@ -249,7 +256,7 @@ for(const [engine,width,height,scale] of engines) {
         if(key==="item:cart"||key==="item:case-crossbow-bolt"||key==="beast:camel")await snapshot("source-"+group);
         if(key==="item:cart")await expect(text).toContainText(manifest[key].attribution);
         if(key==="item:case-crossbow-bolt")await expect(text.locator("ul")).toContainText(/дипломата/i);
-        results.push({key,name,sha256,group,source:manifest[key].kind,cardSize,rowSize:group==="form"?42:40});
+        results.push({key,name,sha256,group,source:manifest[key].kind,cardSize,rowSize});
         await close();
       }
     }
@@ -320,7 +327,7 @@ for(const [engine,width,height,scale] of engines) {
       await snapshot(kind+"-history");
       const history=await parts(entry,"history");
       record.comparison.push({kind,source,price,row,card,result,history});
-      // On 390 and 394 the next row is directly under the return button.
+      // On 390 and 393 the next row is directly under the return button.
       // This is a deliberate next choice, not the second tap of a double tap.
       await page.waitForTimeout(310);
     }
@@ -383,7 +390,6 @@ for(const [engine,width,height,scale] of engines) {
   try{
     await page.goto(source+"#blade");
     await stage.waitFor();
-    if(scale===200)await page.locator(".demo-font").tap();
     const options=await page.locator('select[aria-label="Состояние"] option').evaluateAll(nodes=>nodes.map(o=>({
       id:o.value,title:o.textContent,section:o.parentElement.label})));
     if(summary.examples.length===0)summary.examples=options;

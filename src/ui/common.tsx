@@ -1,6 +1,7 @@
+import { HintBanner } from "./library/Help";
 import { useState, type ReactNode } from "react";
 import type { Calc } from "../rules/derive";
-import { formatMod } from "../rules/dice";
+import { Breakdown } from "./library/Dice";
 import { useStore } from "../state/store";
 
 import { Sheet } from "./Sheet";
@@ -8,23 +9,7 @@ import { MechanicCard } from "./library/Mechanics";
 export { Sheet };
 export { usePress } from "./press";
 
-/** Lines "label ... value" with a total line */
-export function Breakdown({ calc, totalLabel = "Итого", signed = false }: { calc: Calc; totalLabel?: string; signed?: boolean }) {
-  return (
-    <div className="breakdown">
-      {calc.parts.map((p, i) => (
-        <div className="ln" key={i}>
-          <span>{p.label}</span>
-          <b>{i === 0 && !signed ? p.value : formatMod(p.value)}</b>
-        </div>
-      ))}
-      <div className="ln sum">
-        <span>{totalLabel}</span>
-        <b>{signed ? formatMod(calc.value) : calc.value}</b>
-      </div>
-    </div>
-  );
-}
+export { Breakdown };
 
 /** Explanation sheet state shared by a screen */
 export function useExplain() {
@@ -48,27 +33,10 @@ export { RulesText } from "./library/RulesText";
 export function Hint({ id, children }: { id: string; children: ReactNode }) {
   const seen = useStore((s) => s.seenHints[id]);
   const mark = useStore((s) => s.markHint);
-  if (seen) return null;
-  return (
-    <div className="info-box row">
-      <span className="grow">{children}</span>
-      <button className="ghost small" onClick={() => mark(id)}>Понятно</button>
-    </div>
-  );
+  return seen ? null : <HintBanner onDismiss={()=>mark(id)}>{children}</HintBanner>;
 }
 
-export function Counter({ value, min = 0, max, suffix, onChange }: { value: number; min?: number; max?: number; suffix?: string; onChange: (v: number) => void }) {
-  const clamp = (v: number) => Math.max(min, max != null ? Math.min(max, v) : v);
-  return (
-    <div className="row counter">
-      <button className="small" aria-label="Меньше" disabled={value <= min} onClick={() => onChange(clamp(value - 1))}>−</button>
-      <span>
-        {value}{suffix && <span className="faint">{suffix}</span>}
-      </span>
-      <button className="small" aria-label="Больше" disabled={max != null && value >= max} onClick={() => onChange(clamp(value + 1))}>+</button>
-    </div>
-  );
-}
+export { Counter } from "./library/Fields";
 
 /** Russian plural: plural(3, ["луч", "луча", "лучей"]) */
 export function plural(n: number, forms: [string, string, string]): string {

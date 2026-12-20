@@ -1,6 +1,7 @@
 // Run against a local app URL. Test-only random draws are injected into
 // crypto in an isolated browser context. The character, persistence and UI are unmodified.
 import { phoneFrame } from "./frame.mjs";
+import { phone, phones } from "./viewports.mjs";
 import { chromium, expect } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -9,7 +10,7 @@ import { seedCharacter, expectNoOverflow, expectNoGarbage, watchErrors } from ".
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 const baseURL = process.env.MOBILE_URL || "http://127.0.0.1:5374";
-const output = resolve("test-results/mobile/divine");
+const output = resolve("test-results/mobile", process.env.DIVINE_FOCUS ? "divine-focus" : "divine");
 const requested = process.argv.slice(2);
 const results = [];
 const career = (classId, level, subclassId = null) => ({ classId, level, subclassId, hpRolls: [] });
@@ -18,8 +19,10 @@ const hero = (name, classes, current, extra = {}) => ({ created:true, raceId:"hu
 const hp = (current = 21, temp = 0, maxOverride = null) => ({ current, temp, maxOverride });
 const slots = (...used) => [...used, ...Array(9-used.length).fill(0)];
 
-async function check(id, initial, scenario, width=430, height=932) {
+async function check(id, initial, scenario, viewport=phone(430)) {
   if (requested.length && !requested.includes(id)) return;
+  const {width,height}=viewport;
+  expect(phones).toContainEqual(viewport);
   const dir = resolve(output, id);
   await mkdir(dir, {recursive:true});
   const context = await browser.newContext({ baseURL, viewport:{width,height}, hasTouch:true, isMobile:true, locale:"ru-RU", serviceWorkers:"block",
@@ -72,7 +75,10 @@ async function check(id, initial, scenario, width=430, height=932) {
     });
     await phoneFrame(p,{path:resolve(dir, name+".png")});
     const current = await state();
-    log.observations.push({name, state:current, step:log.steps.length});
+    const currentSize=p.viewportSize();
+    expect(phones).toContainEqual(currentSize);
+    expect(await p.evaluate(()=>window.visualViewport?.scale??1)).toBe(1);
+    log.observations.push({name, viewport:currentSize, state:current, step:log.steps.length});
     await expectNoGarbage(p,name);
     await expectNoOverflow(p,name);
     return current;

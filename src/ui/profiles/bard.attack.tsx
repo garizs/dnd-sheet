@@ -1,3 +1,5 @@
+import { SystemMessage } from "../library/Notice";
+import { CheckboxField, SelectField, TextField } from "../library/Fields";
 import { useState } from "react";
 import type { AttackProfile, AttackRider, HitContext } from "../attackProfiles";
 import { economyReason, markOnce, turnMut } from "../../rules/turn";
@@ -6,7 +8,7 @@ import { BATTLE_MAGIC, FLOURISH, WHISPERS, flourishHit, flourishNames,
   inspirationDie, whisperDice, whisperHit } from "../../rules/profiles/bard";
 import { getLevel, profile, profileEvent, trained } from "../../rules/profiles/powers";
 import { dice, rollDie } from "../../rules/dice";
-import { NumberField, TargetField, validDie } from "./powers";
+import { NumberField, validDie } from "./powers";
 import { ApplyButton, EffectsPreview, Facts, MechanicRow } from "../library/Mechanics";
 import { hitEffects } from "../tabs/attackDamage";
 
@@ -20,9 +22,9 @@ function FlourishControl({options, ctx}: {options:ReturnType<typeof optionsFor>;
   };
   const sides = state.master ? 6 : inspirationDie(sheet);
   return <div className="power-form">
-    <label>Цветение<select value={state.type} onChange={e=>update({type:Number(e.target.value)})}>
+    <label>Цветение<SelectField value={state.type} onChange={e=>update({type:Number(e.target.value)})}>
       {flourishNames.map((label,i)=><option key={i} value={i}>{label}</option>)}
-    </select></label>
+    </SelectField></label>
     {trained(c,"swords",14) && <div className="power-part">
       <ApplyButton intent="secondary" aria-pressed={state.master} onClick={()=>update({master:true,manual:""})}>
         Мастерское · <Facts items={{kind:"die",die:6}}/> без затрат</ApplyButton>
@@ -33,11 +35,11 @@ function FlourishControl({options, ctx}: {options:ReturnType<typeof optionsFor>;
     </div>}
     {trained(c,"swords",14) && <EffectsPreview parts={[{formula:"1к"+sides,type:ctx.a.damageType,kind:"damage"}]}/>}
     <NumberField label={"Грань к"+sides+", если бросили сами"} value={state.manual} set={manual=>update({manual})} max={sides}/>
-    {!validDie(state.manual,sides) && <span role="alert">Укажите число от 1 до {sides}</span>}
+    {!validDie(state.manual,sides) && <SystemMessage as="span" role="alert">Укажите число от 1 до {sides}</SystemMessage>}
     {state.type===0 ? <small>Одна грань к урону и КД до начала вашего следующего хода.</small> :
-      state.type===1 ? <TargetField label="Вторая цель в 5 фт от вас, если есть" value={state.other} set={other=>update({other})}/> :
+      state.type===1 ? <TextField maxLength={100} autoComplete="off" label="Вторая цель в 5 фт от вас, если есть" value={state.other} onValueChange={other=>update({other})}/> :
       <><small>Оттолкнуть цель на расстояние до 5 фт плюс выпавшая грань.</small>
-        <label><input type="checkbox" checked={state.follow} disabled={!!economyReason(c,"reaction")}
+        <label><CheckboxField checked={state.follow} disabled={!!economyReason(c,"reaction")}
           onChange={e=>update({follow:e.target.checked})}/>Пройти за реакцию в свободное место в 5 фт от цели</label></>}
   </div>;
 }

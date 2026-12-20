@@ -1,3 +1,5 @@
+import { CheckboxField, TextField } from "../library/Fields";
+import { Disclosure, DisclosureSummary } from "../library/Disclosure";
 import { useState } from "react";
 import { actsFor } from "../../data/personal";
 import { damageTypeById } from "../../data/catalog";
@@ -22,7 +24,7 @@ import type { AttackProfile, AttackRider, HitContext, Shoot } from "../attackPro
 import { damageId } from "../library/damage";
 import { weaponArt, weaponBlock } from "../tabs/useWeaponAttack";
 import { SurgeButton } from "./fighter.profile";
-import { change, Confirmation, Target, type Hero } from "./WarriorControls";
+import { change, type Hero } from "./WarriorControls";
 
 function Status({ c, sheet }: Hero) {
   const state = c.profiles?.warrior ?? {};
@@ -62,9 +64,8 @@ function Status({ c, sheet }: Hero) {
       })}>Спасбросок сделан</ApplyButton>} />}
     {state.marked && <div className="game-group">
       <MechanicRow kind="effect" art={"feature:" + MARK} title={"Непоколебимая метка · " + state.marked}
-        detail="В 5 фт броски атаки по другим с помехой" price={{kind:"stock", id:MARK, left:remaining(c, sheet, MARK), max:Math.max(1, sheet.mods.str)}} />
-      {!state.markExpires && <Confirmation label="Цель ранила другое существо" checked={!!state.wounded}
-        set={value => change(c, "Цель метки", x => { warrior(x).wounded = value; })} />}
+        detail="В 5 фт броски атаки по другим с помехой" price={{kind:"stock", id:MARK, c, sheet, left:remaining(c, sheet, MARK), max:Math.max(1, sheet.mods.str)}} />
+      {!state.markExpires && <CheckboxField labelClassName="row" label="Цель ранила другое существо" checked={!!state.wounded} onCheckedChange={value => change(c, "Цель метки", x => { warrior(x).wounded = value; })}/>}
     </div>}
   </>;
 }
@@ -88,12 +89,12 @@ function Before({ c, sheet, shoot }: Hero & { shoot: Shoot }) {
   })}</div>;
   return again ? <div className="aa-form" data-rapid="extra">
     <b>Стремительный удар · {again}</b><span>Ещё одна атака по той же цели</span>{options}
-  </div> : <details className="aa-base" data-rapid="exchange">
-    <summary>Стремительный удар · обменять преимущество</summary>
-    <div className="aa-form"><Target label="Общая цель двух атак" value={target} set={set} />
+  </div> : <Disclosure className="aa-base" data-rapid="exchange">
+    <DisclosureSummary>Стремительный удар · обменять преимущество</DisclosureSummary>
+    <div className="aa-form"><TextField maxLength={80} label="Общая цель двух атак" value={target} onValueChange={set}/>
       <span>Раз за ход. Первый к20 без преимущества. При помехе обмен невозможен.</span>{options}
     </div>
-  </details>;
+  </Disclosure>;
 }
 
 function After({ c, sheet, shoot }: Hero & { shoot: Shoot }) {
@@ -113,8 +114,8 @@ function After({ c, sheet, shoot }: Hero & { shoot: Shoot }) {
         detail={reprisal ? [{kind:"target", text:c.profiles?.warrior?.reprisal ?? ""}, "преимущество"] : "После заклинания · один удар"}
         reason={reason} price={{kind:"all", prices:[{kind:"bonus",text:""}, {kind:"attack",bonus:a.toHit.value}]}} onTap={reason ? undefined : () => shoot(a, "bonus", false, false, offer)} />)}
     </div>}
-    {precision && <details className="aa-base">
-      <summary>Варианты атаки · <SaveDC ability="" dc={maneuverDC(c, sheet)} /></summary>
+    {precision && <Disclosure className="aa-base">
+      <DisclosureSummary>Варианты атаки · <SaveDC ability="" dc={maneuverDC(c, sheet)} /></DisclosureSummary>
       <div className="game-group">
         <MechanicRow kind="ability" title="Точная атака" detail="К следующему попаданию"
           effects={[{kind:"other", formula:formatDice(dice(1,die(c)))}]}
@@ -129,15 +130,15 @@ function After({ c, sheet, shoot }: Hero & { shoot: Shoot }) {
           (sheet.mods.dex > sheet.mods.str ? "dex" : "str")) === stat} onClick={() => change(c, "Сложность приёмов", x => {
           warrior(x).maneuverAbility = stat;
         })}><SaveDC ability={abilityShort(stat)} dc={8 + sheet.prof.value + sheet.mods[stat]} /></ApplyButton>)}</div>
-    </details>}
-    {archery && <details className="aa-base">
-      <summary>Варианты · Выстрелы <MechanicPrice value={{kind:"stock",id:ARCHERY,c,sheet,left:remaining(c, sheet, ARCHERY),max:2}} /></summary>
+    </Disclosure>}
+    {archery && <Disclosure className="aa-base">
+      <DisclosureSummary>Варианты · Выстрелы <MechanicPrice value={{kind:"stock",id:ARCHERY,c,sheet,left:remaining(c, sheet, ARCHERY),max:2}} /></DisclosureSummary>
       {cards.filter(k => shot(k.key)).map(k => <MechanicRow kind="ability" key={k.id} title={k.name} art={"feature:" + k.key}
         detail={k.on ? "При попадании из лука" : "Вместо атаки"} reason={c.turn?.once?.[ARCHERY] ? "Уже в этот ход" : undefined}
         price={{kind:"resource",id:ARCHERY,c,sheet}}
         effects={k.dice?.kind === "damage" ? hitEffects(k.dice.expr, damageId(k.dice.type)).effects : undefined}
         onInfo={() => info.showInfo(k)} />)}
-    </details>}
+    </Disclosure>}
     <SurgeButton c={c} sheet={sheet} />
     {info.dialog}
   </>;
@@ -145,11 +146,11 @@ function After({ c, sheet, shoot }: Hero & { shoot: Shoot }) {
 
 function Named({ inputs, field }: Pick<HitContext, "inputs"> & { field: "curse" | "mark" }) {
   const [value, set] = useState(inputs[field] ?? "");
-  return <Target value={value} set={v => { set(v); inputs[field] = v; }} />;
+  return <TextField label="Цель" maxLength={80} value={value} onValueChange={v => { set(v); inputs[field] = v; }}/>;
 }
 function Size({ inputs }: Pick<HitContext, "inputs">) {
   const [value, set] = useState(inputs.huge ?? false);
-  return <Confirmation label="Цель крупнее Большой" checked={value} set={v => { set(v); inputs.huge = v; }} />;
+  return <CheckboxField labelClassName="row" label="Цель крупнее Большой" checked={value} onCheckedChange={v => { set(v); inputs.huge = v; }}/>;
 }
 
 function extraWeaponDie(d: PaidDamage, n: number, name: string) {

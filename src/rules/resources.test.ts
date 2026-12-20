@@ -1,6 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { afterRest } from "@garizs/dnd-core/resources";
 import { ACTS } from "../data/acts";
+import { catalog } from "../data/catalog";
+import { resourceOwner } from "./resourceOwner";
 import { actCards } from "./acts";
 import { blankCharacter, type Character } from "./character";
 import { derive } from "./derive";
@@ -37,6 +39,32 @@ function rest(c: Character, kind: "short" | "long") {
 }
 
 describe("Запас, цена и журнал", () => {
+  it("связывает каждый полученный запас с владельцем во всех классах, расах и чертах", () => {
+    const missing = new Set<string>();
+    const check = (c: Character) => {
+      const sheet = derive(c);
+      for (const r of sheet.resources) if (!resourceOwner(c,sheet,r)?.trim()) missing.add(r.id);
+    };
+    for (const cls of Object.values(catalog.classes)) {
+      for (const sub of [null,...cls.subclasses]) for (let level=1; level<=20; level++) {
+        const c = hero(career(cls.id,level,sub));
+        c.base.int=c.base.wis=c.base.cha=18;
+        check(c);
+      }
+    }
+    for (const race of Object.values(catalog.races)) for (const sub of [null,...race.subraces]) {
+      const c = hero(career("fighter",5,"champion"));
+      c.raceId=race.id;
+      c.subraceId=sub;
+      check(c);
+    }
+    for (const feat of Object.values(catalog.feats)) {
+      const c = hero(career("fighter",5,"champion"));
+      c.asi["fighter:4"]={kind:"feat",featId:feat.id};
+      check(c);
+    }
+    expect([...missing]).toEqual([]);
+  });
   it("фиксирует образ дыхания при расходе и сохраняет прежний рисунок после смены предка", () => {
     const before = hero(career("fighter", 3));
     before.raceId = "dragonborn";

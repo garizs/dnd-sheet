@@ -1,3 +1,6 @@
+import { Disclosure, DisclosureSummary } from "../library/Disclosure";
+import { CheckboxField, SelectField, TextField } from "../library/Fields";
+import { Button } from "../library/Button";
 import { useState } from "react";
 import { actCards } from "../../rules/acts";
 import { actsFor } from "../../data/personal";
@@ -39,14 +42,14 @@ export function OtherTurn({ c }: { c: import("../../rules/character").Character 
     setOpen(false);
   };
   return <>
-    <button type="button" className="ghost" disabled={!!c.pendingAttack} onClick={()=>setOpen(true)}>
+    <Button type="button" variant="ghost" disabled={!!c.pendingAttack} onClick={()=>setOpen(true)}>
       {other?"Ход · "+other+" · сменить участника":"Чей ход"}
-    </button>
+    </Button>
     {open && <MechanicCard kind="action" mode="choose" open title="Чужой ход" onClose={()=>setOpen(false)}
       footer={<ApplyButton  disabled={!name.trim() || !!c.pendingAttack} onClick={change}>
         {other?"Начать другой чужой ход":"Указать участника"}</ApplyButton>}>
       <div className="aa-form">
-        <label>{other?"Следующий участник":"Сейчас ходит"}<input maxLength={48} value={name}
+        <label>{other?"Следующий участник":"Сейчас ходит"}<TextField maxLength={48} value={name}
           onChange={e=>setName(e.currentTarget.value)}/></label>
         <small>{other && c.classes.some(cl => cl.classId === "rogue") ? "Скрытая атака снова станет доступна." : "Описание текущего хода сохранится до его конца."}
           {" "}Ваша реакция восстановится в начале вашего хода.</small>
@@ -65,7 +68,7 @@ export default {
       const options=turnMut(x).once ??= {};
       if (options[key]) delete options[key]; else options[key]=1;
     });
-    const item=(key:string,text:string) => <label className="aa-check"><input type="checkbox" checked={!!once?.[key]}
+    const item=(key:string,text:string) => <label className="aa-check"><CheckboxField checked={!!once?.[key]}
       onChange={()=>toggle(key)}/>{text}</label>;
     const initiative=c.profiles?.rogue;
     const first=initiative?.stage==="first";
@@ -76,16 +79,16 @@ export default {
         art={"feature:"+REFLEXES} title={(first ? "Первый ход" : second ? "Второй ход" : "Инициатива")+" · "+(initiative.initiative-(second ? 10 : 0))}
         detail={first && (initiative.surprised ? "Врасплох · второго хода нет":"Следующий ход при "+(initiative.initiative-10))}/>}
       {effect && <small>Призрачная походка · полёт 10 фт · атаки по вам с помехой</small>}
-      {has(sheet,ASSASSIN) && <details className="aa-base">
-        <summary>Ликвидация</summary>
+      {has(sheet,ASSASSIN) && <Disclosure className="aa-base">
+        <DisclosureSummary>Ликвидация</DisclosureSummary>
         {item("first-attack","Цель ещё не ходила")}
         {item("surprised","Цель застигнута врасплох")}
-      </details>}
-      {has(sheet,DUEL) && <details className="aa-base">
-        <summary>Лихая удаль</summary>
+      </Disclosure>}
+      {has(sheet,DUEL) && <Disclosure className="aa-base">
+        <DisclosureSummary>Лихая удаль</DisclosureSummary>
         {item("duel-near","Цель в пределах 5 фт")}
         {item("duel-alone","Других существ рядом со мной нет")}
-      </details>}
+      </Disclosure>}
     </>;
   },
   After:({c,sheet,shoot})=>{
@@ -108,7 +111,7 @@ export default {
     });
     return <>
       {blade && <div data-act={BLADE} className="game-group aa-group">
-        <label className="aa-check"><input type="checkbox" checked={thrown} onChange={toggle}/>Метнуть клинок · 60 фт</label>
+        <label className="aa-check"><CheckboxField checked={thrown} onChange={toggle}/>Метнуть клинок · 60 фт</label>
         {[BLADE,SECOND].map((key,i)=>{
           const attack=mindBlade(c,sheet,key)!;
           const why=i ? secondBladeReason(c,sheet) : freeHands(sheet) ? economyReason(c,"action") : "Нет свободной руки";
@@ -122,9 +125,9 @@ export default {
         })}
       </div>}
       {scout && <div data-act={SCOUT} className="game-group aa-group">
-        {!blocked && <select aria-label="Оружие внезапного удара" value={a.uid} onChange={e=>setUid(e.currentTarget.value)}>
+        {!blocked && <SelectField aria-label="Оружие внезапного удара" value={a.uid} onChange={e=>setUid(e.currentTarget.value)}>
           {sheet.attacks.map(a=><option key={a.uid} value={a.uid}>{a.name}</option>)}
-        </select>}
+        </SelectField>}
         <MechanicRow kind="ability" title={SUDDEN} art={"feature:"+SCOUT} muted={!!blocked}
           reason={blocked} detail={!blocked && "Повтор Скрытой атаки только по другой цели"}
           onTap={blocked ? ()=>read(SCOUT+"#0") : ()=>shoot(a,"bonus")} onInfo={()=>read(SCOUT+"#0")}
@@ -165,7 +168,7 @@ export default {
       detail:duel ? "В 5 фт от меня только цель" : sight ? "Проницательный бой · "+target+" или другой враг рядом с целью" : rider.detail,
       control:<RiderField>{()=><>
         <label className="aa-inline">Цель{scout ? "" : " · необязательно"}
-          <input placeholder="Имя или метка" maxLength={48} defaultValue={inputs.sneakTarget}
+          <TextField placeholder="Имя или метка" maxLength={48} defaultValue={inputs.sneakTarget}
             onChange={e=>{inputs.sneakTarget=e.currentTarget.value;}}/></label>
         {eligibleExtra(ctx) && <small>Первая цель · {marked(c,"sneak-target")}. Для повторной добавки выберите другую.</small>}
       </>}</RiderField>};

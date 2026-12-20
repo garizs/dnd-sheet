@@ -1,3 +1,7 @@
+import { SystemMessage } from "../library/Notice";
+import { Disclosure, DisclosureSummary } from "../library/Disclosure";
+import { CheckboxField, SelectField, TextField } from "../library/Fields";
+import { Button } from "../library/Button";
 import { useEffect, useState } from "react";
 import { actsFor, catalogFor } from "../../data/personal";
 import { actCards } from "../../rules/acts";
@@ -29,8 +33,8 @@ const inHeader=(c:Character)=>rangerSub(c)==="hunter"&&!!marks(c)&&!c.profiles?.
 
 function Header({c}:{c:Character}) {
   if(!inHeader(c))return null;
-  return <button type="button" className="ghost ranger-target" aria-haspopup="dialog"
-    onClick={()=>readMark.dispatchEvent(new Event("target"))}>Цель · {currentTarget(c)}</button>;
+  return <Button type="button" variant="ghost" className="ranger-target" aria-haspopup="dialog"
+    onClick={()=>readMark.dispatchEvent(new Event("target"))}>Цель · {currentTarget(c)}</Button>;
 }
 
 function Before({c,sheet}:{c:Character;sheet:Sheet}) {
@@ -95,16 +99,16 @@ function Before({c,sheet}:{c:Character;sheet:Sheet}) {
       set(false);
     }}>Выбрать цель</ApplyButton>}>
       <div className="aa-form">
-        <label>Имя цели<input maxLength={90} value={name} readOnly={!!series&&done<series.targets.length} placeholder="Можно подтвердить при попадании"
+        <label>Имя цели<TextField maxLength={90} value={name} readOnly={!!series&&done<series.targets.length} placeholder="Можно подтвердить при попадании"
           onChange={e=>{setName(e.target.value);setWound(false);setEnemy(false);}}/></label>
-        {hunter&&<label><input type="checkbox" checked={wound} onChange={e=>setWound(e.target.checked)}/>У цели неполные хиты</label>}
-        {rangerLevel(c)>=20&&!favored&&<label><input type="checkbox" checked={enemy} onChange={e=>setEnemy(e.target.checked)}/>Избранный враг</label>}
+        {hunter&&<label><CheckboxField checked={wound} onCheckedChange={setWound}/>У цели неполные хиты</label>}
+        {rangerLevel(c)>=20&&!favored&&<label><CheckboxField checked={enemy} onCheckedChange={setEnemy}/>Избранный враг</label>}
         {marked&&<>
           <Facts items={[title,{kind:"target",text:marked},{kind:"duration",text:Math.ceil((getSpellEffect(c,markId)?.remaining??0)/60)+" мин"}]}/>
           {canConfirm?<ApplyButton intent="secondary" onClick={()=>update(c.id,x=>{rangerState(x).transfer="wait";rangerEvent(x,marked+" · 0 хитов");},"Цель повержена")}>
             Подтвердить 0 хитов у цели метки</ApplyButton>:r?.transfer==="wait"?
             <p>Перенос доступен со следующего своего хода.</p>:<>
-            <label>Новая цель метки<input value={move} maxLength={90} onChange={e=>to(e.target.value)}/></label>
+            <label>Новая цель метки<TextField value={move} maxLength={90} onValueChange={to}/></label>
             <ApplyButton intent="secondary" price={{kind:"bonus",text:"Бонусное действие"}} aria-label="Перенести · бонусное действие" disabled={!!why||!move.trim()||sameTarget(move,marked)} onClick={()=>{
               let reason:string|null=null;
               update(c.id,x=>{
@@ -113,13 +117,13 @@ function Before({c,sheet}:{c:Character;sheet:Sheet}) {
               },"Перенос метки");
               if(reason) msg(reason);else set(false);
             }}>Перенести</ApplyButton>
-            {(why||error)&&<p role="alert">{why||error}</p>}
+            {(why||error)&&<SystemMessage as="p" role="alert">{why||error}</SystemMessage>}
           </>}
         </>}
         {foe&&<Facts items={[tce,{kind:"target",text:foe},{kind:"duration",text:getSpellEffect(c,"feature:"+preferred)?.remaining+" сек."}]}/>}
         {r?.prey&&<Facts items={["Добыча убийцы",{kind:"target",text:r.prey},{kind:"duration",text:"До отдыха"}]}/>}
         {r?.planar&&<Facts items={["Планарный воин",{kind:"target",text:r.planar},{kind:"duration",text:"До конца хода"}]}/>}
-        {(r?.events?.length??0)>0&&<details><summary>История целей</summary>{r?.events?.map((e,n)=><p key={n}>{e}</p>)}</details>}
+        {(r?.events?.length??0)>0&&<Disclosure><DisclosureSummary>История целей</DisclosureSummary>{r?.events?.map((e,n)=><p key={n}>{e}</p>)}</Disclosure>}
       </div>
     </MechanicCard>}
     {reading&&<SpellRead c={c} id={markId} classId="ranger" onClose={()=>read(false)}/>}
@@ -166,10 +170,10 @@ function riders(ctx:HitContext):AttackRider[] {
     const more=own&&!active(c,preferred)?hitEffects(dice(1,foeDie(c)),a.damageType):undefined;
     Object.assign(addFoe,more);
     addFoe.price={kind:"resource",id:preferred,c,sheet};
-    addFoe.detail=[sub,{kind:"price",price:{kind:"stock",left:n,max:sheet.prof.value}}];
+    addFoe.detail=[sub,{kind:"price",price:{kind:"stock",compact:true,id:preferred,c,sheet,left:n,max:sheet.prof.value}}];
     addFoe.control=<RiderField>{()=><div className="aa-form">
-      <label>Цель отметки<input defaultValue={inputs.foe??target??""} maxLength={90} onChange={e=>{inputs.foe=e.target.value;}}/></label>
-      {existing&&<label><input type="checkbox" defaultChecked={inputs.replaceConcentration===c.concentration}
+      <label>Цель отметки<TextField defaultValue={inputs.foe??target??""} maxLength={90} onChange={e=>{inputs.foe=e.target.value;}}/></label>
+      {existing&&<label><CheckboxField defaultChecked={inputs.replaceConcentration===c.concentration}
         onChange={e=>{inputs.replaceConcentration=e.target.checked?c.concentration??undefined:undefined;}}/>
         Завершить «{existing}» · {effect?.targetName} · {effect?.remaining??0} сек.</label>}
       <EffectsPreview caption="Урон" parts={[...weaponEffects(a),...(more?.effects ?? [])]}/>
@@ -193,7 +197,7 @@ function riders(ctx:HitContext):AttackRider[] {
       rangerEvent(x,"Ужасающие удары · "+(name.trim()||"цель подтверждена вручную"));
       d.extra.push({label:"Ужасающие удары",expr:dice(1,die),type:"psychic"});
     },r?.fey?.some(k=>sameTarget(k,target))?"Уже применено к этой цели.":undefined);
-    fey.control=target?<p>{target} · первое применение в этот ход</p>:<RiderField>{()=><label><input type="checkbox"
+    fey.control=target?<p>{target} · первое применение в этот ход</p>:<RiderField>{()=><label><CheckboxField
       defaultChecked={ctx.inputs.firstFey} onChange={e=>{ctx.inputs.firstFey=e.target.checked;}}/>Первое применение к этой цели в этот ход</label>}</RiderField>;
     list.push({...fey,...hitEffects(dice(1,die),"psychic")});
   }
@@ -219,12 +223,12 @@ function riders(ctx:HitContext):AttackRider[] {
       option.id=swarm+":"+idx;option.choice="Собранный рой";option.fullRow=true;
       if(idx===0) Object.assign(option,hitEffects(dice(1,die),"piercing"));
       if(idx===1) option.detail={kind:"save",ability:"СИЛ",dc};
-      if(idx===1) option.control=<RiderField>{()=><label>Цель · <SaveDC ability="СИЛ" dc={dc}/><select aria-label={save} defaultValue={ctx.inputs.swarmSave??""} onChange={e=>{
+      if(idx===1) option.control=<RiderField>{()=><label>Цель · <SaveDC ability="СИЛ" dc={dc}/><SelectField aria-label={save} defaultValue={ctx.inputs.swarmSave??""} onChange={e=>{
         const value=e.target.value;
         ctx.inputs.swarmSave=value==="failed"||value==="passed"?value:"";
       }}>
         <option value="">Исход спасброска</option><option value="failed">Провал · до 15 фт</option><option value="passed">Успех · 0 фт</option>
-      </select></label>}</RiderField>;
+      </SelectField></label>}</RiderField>;
       list.push(option);
     }
   }

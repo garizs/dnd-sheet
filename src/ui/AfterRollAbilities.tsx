@@ -1,3 +1,5 @@
+import { SystemMessage } from "./library/Notice";
+import { NumericField } from "./library/Fields";
 import { useState } from "react";
 import { actsFor } from "../data/personal";
 import { actCards, type ActCard } from "../rules/acts";
@@ -100,7 +102,7 @@ function AfterFailure({ c, sheet, total, applied, onBonus, card }: AfterRollProp
       <EffectsPreview mode="result" parts={[{formula:total+" + "+count*2+" = "+(total+count*2)}]}/>
       <ApplyButton  disabled={count > left} aria-label={"Отметить расход · "+count+" ци"} price={{kind:"resource",id:res,n:count,c,sheet}} onClick={() => apply(true)}>Отметить расход</ApplyButton>
     </> : face === undefined && physical ? <>
-      <label className="aa-inline">Грань к{sides}<input inputMode="numeric" value={input} onChange={e=>setInput(e.currentTarget.value)}/></label>
+      <label className="aa-inline">Грань к{sides}<NumericField inputMode="numeric" value={input} onChange={e=>setInput(e.currentTarget.value)}/></label>
       <ApplyButton  disabled={!valid || !left} onClick={()=>setFace(Number(input))}>Учесть грань</ApplyButton>
     </> : face === undefined ? <ApplyButton  disabled={!left} onClick={() => {
       if (card.dice && !tableActs()) setFace(rollExpr(card.dice.expr).total);
@@ -112,7 +114,7 @@ function AfterFailure({ c, sheet, total, applied, onBonus, card }: AfterRollProp
         <ApplyButton  aria-label="Да · −1 кость" price={{kind:"resource",id:res,c,sheet}} onClick={() => apply(true)}>Да · −1 кость</ApplyButton>
       </div>
     </>)}
-    {!spent && message && <div role="status">{message}</div>}
+    {!spent && message && <SystemMessage role="status">{message}</SystemMessage>}
     {paid && <ApplyButton intent="secondary" onClick={undo}>Отменить добавление</ApplyButton>}
     {info.dialog}
   </div>;

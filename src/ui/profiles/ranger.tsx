@@ -1,3 +1,4 @@
+import { CheckboxField } from "../library/Fields";
 import { useState } from "react";
 import type { Character } from "../../rules/character";
 import { calc, type Sheet } from "../../rules/derive";
@@ -29,12 +30,12 @@ export function TrackingCheck({c,sheet,onClose}:{c:Character;sheet:Sheet;onClose
   }
   return <MechanicCard kind="roll" mode="apply" open onClose={onClose} title="Выживание" subtitle="Проверка Мудрости"
     footer={<ApplyButton onClick={roll} price={{kind:"attack",bonus:bonus.value}} aria-label={"Бросить к20 "+formatMod(bonus.value)}>Бросить</ApplyButton>}>
-    {favored&&<label className="gear-check"><input type="checkbox" checked={enemy} onChange={e=>setEnemy(e.target.checked)}/>
-      Выслеживаю избранного врага{enemies?" · "+enemies:""}</label>}
-    {canDouble&&<label className="gear-check"><input type="checkbox" checked={terrain} onChange={e=>setTerrain(e.target.checked)}/>
-      В избранной местности{lands?" · "+lands:""}</label>}
-    {mark&&<label className="gear-check"><input type="checkbox" checked={marked} onChange={e=>setMarked(e.target.checked)}/>
-      Ищу отмеченную цель · {mark}</label>}
+    {favored&&<CheckboxField checked={enemy} onCheckedChange={setEnemy}
+      label={"Выслеживаю избранного врага"+(enemies?" · "+enemies:"")}/>}
+    {canDouble&&<CheckboxField checked={terrain} onCheckedChange={setTerrain}
+      label={"В избранной местности"+(lands?" · "+lands:"")}/>}
+    {mark&&<CheckboxField checked={marked} onCheckedChange={setMarked}
+      label={"Ищу отмеченную цель · "+mark}/>}
     {advantage&&<p className="gear-positive">Преимущество · {advantage}</p>}
     <Breakdown calc={bonus} signed/>
   </MechanicCard>;

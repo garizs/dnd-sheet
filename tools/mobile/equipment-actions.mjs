@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { smallest } from "./viewports.mjs";
 import { expect } from "@playwright/test";
 import { launch, collect, results, career, item } from "./equipment-guide.mjs";
 import { leo } from "./profiles.mjs";
@@ -132,6 +133,33 @@ try {
     await h.snap("blocked");
     assert.equal((await h.state()).log.length,3);
     assert.match(await h.l("body").innerText(),/Нужен боеприпас|пополните запас/);
+    await expect(h.active().locator(".gear-ammo")).toContainText("Пополните запас");
+
+    // A different stack selected through the actual weapon card must survive
+    // closing it and reopening the same attack without spending either stack.
+    await h.page.setViewportSize(smallest);
+    await h.enter({...ranger,inventory:[bow,item("arrow",null,3),item("arrow","ammunition-1",2)]});
+    await h.open("bow");
+    const ammo=h.active().getByRole("group",{name:"Боеприпас"});
+    const packs=ammo.locator('[data-kind=choice] .game-row-main');
+    await expect(packs).toHaveCount(2);
+    await expect(packs.first()).toHaveAttribute("aria-pressed","true");
+    await expect(packs.last()).toContainText("×2");
+    await h.tap(packs.last(),"Выбрать боеприпас +1");
+    await expect(packs.last()).toHaveAttribute("aria-pressed","true");
+    await expect(packs.first()).toHaveAttribute("aria-pressed","false");
+    await ammo.scrollIntoViewIfNeeded();
+    await h.snap("choice");
+    await h.close();await h.reload();await h.tab("Бой");
+    await h.hold(h.l('[data-attack="bow"] .game-row-main'));
+    await expect(packs.last()).toHaveAttribute("aria-pressed","true");
+    await expect(h.active().locator(".item-range strong")).toHaveText("5–12");
+    assert.equal((await h.state()).toggles["gear:ammo:bow:ammunition-1"],true);
+    assert.deepEqual((await h.state()).inventory.map(i=>i.qty),[1,3,2]);
+    await ammo.scrollIntoViewIfNeeded();await h.snap("retained");
+    await h.tap("Вернуться в бой");
+    await shoot(h,"enchanted",false);
+    assert.deepEqual((await h.state()).inventory.map(i=>i.qty),[1,3,1]);
   });
 
   await run("Два кинжала и бонусная атака второй рукой",["gear-15"],{
@@ -139,6 +167,7 @@ try {
   },async h=>{
     const {page,tap,l,open,close,snap,faces,tab,state}=h;
     await open("second"); await page.getByRole("checkbox",{name:"Закрепить во второй руке",exact:true}).check();
+    await expect(page.getByRole("checkbox",{name:"Закрепить во второй руке",exact:true})).toHaveAttribute("data-field","checkbox");
     await expect(page.locator(".item-card [data-fact=grip]")).toHaveText("Во второй руке");
     await close();
     await tab("Бой");

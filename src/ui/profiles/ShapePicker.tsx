@@ -1,3 +1,6 @@
+import { ECO_ICON } from "../library/Economy";
+import { CheckboxField, NumericField, SelectField, TextField } from "../library/Fields";
+import { Button } from "../library/Button";
 import { useId, useState } from "react";
 import { fileForArt } from "../../data/art";
 import { catalogFor } from "../../data/personal";
@@ -11,7 +14,7 @@ import { Art, itemArt } from "../Art";
 import { ResourceBar } from "../Resources";
 import type { ProfileActionProps } from "../abilityProfiles";
 import { MechanicCard, MechanicRow, Facts, EconomyMark } from "../library/Mechanics";
-import { ActionModal, actionPrice, commit, Confirm, reason, Target } from "./divineAction";
+import { ActionModal, actionPrice, commit, reason } from "./divineAction";
 
 export const combatShape = "moon-combat-wild-shape";
 export const elemental = "moon-elemental-wild-shape";
@@ -40,13 +43,13 @@ export function ShapePicker(props: ProfileActionProps) {
   const back = () => { select(undefined); mark(false); };
   return <>
     <MechanicCard kind="ability" mode="choose" open title={label} art={"feature:" + card.key} onClose={onClose} className="divine-modal"
-      footer={<button className="secondary" onClick={() => select({ ...manual })}>Вручную с мастером</button>}>
+      footer={<Button variant="secondary" onClick={() => select({ ...manual })}>Вручную с мастером</Button>}>
       <div className="divine-stack">
         <div className="divine-head">
           <Facts items={{kind:"duration",text:"До "+effectTime(duration(c))}}/>
           <ResourceBar c={c} sheet={sheet} id={wild} compact/>
         </div>
-        <input aria-label="Поиск облика" placeholder="Найти зверя" value={search} onChange={e => find(e.target.value)}/>
+        <TextField aria-label="Поиск облика" placeholder="Найти зверя" value={search} onValueChange={find}/>
         {!options.length && <p>Такого облика нет в списке. Можно ввести параметры вручную.</p>}
         {options.map(b => {
           const needs = costOfForm(b);
@@ -78,15 +81,15 @@ export function ShapePicker(props: ProfileActionProps) {
       };
       return <ActionModal {...props} bare onClose={back} name={manual ? "Вручную с мастером" : chosen.name}
         button={chosen.id === "dire-wolf" ? "Стать волком" : "Принять облик"}
-        actionLabel={(chosen.id === "dire-wolf" ? "Стать волком" : "Принять облик")+" · "+(economy==="bonus"?"▲":"●")+" · "+(unlimited?"Без ограничений":cost)}
+        actionLabel={(chosen.id === "dire-wolf" ? "Стать волком" : "Принять облик")+" · "+(economy==="bonus"?ECO_ICON.bonus:ECO_ICON.action)+" · "+(unlimited?"Без ограничений":cost)}
         price={actionPrice(c,sheet,economy,{[wild]:cost})}
         onAccept={accept} blocked={blocked}>
         {manual ? <>
-          <Target text="Название" value={chosen.name} change={name => select({ ...chosen, name })}/>
+          <TextField labelClassName="divine-target" maxLength={60} label="Название" value={chosen.name} onValueChange={name => select({ ...chosen, name })}/>
           <div className="divine-line">
-            <label>КД<input inputMode="numeric" value={chosen.ac || ""} onChange={e => select({ ...chosen, ac: positiveAmount(e.target.value) })}/></label>
-            <label>Хиты<input inputMode="numeric" value={chosen.hp || ""} onChange={e => select({ ...chosen, hp: positiveAmount(e.target.value) })}/></label>
-            <label>ТЕЛ<input type="number" value={chosen.scores.con || ""} onChange={e => select({ ...chosen, scores: { ...chosen.scores, con: positiveAmount(e.target.value) } })}/></label>
+            <label>КД<NumericField inputMode="numeric" value={chosen.ac || ""} onChange={e => select({ ...chosen, ac: positiveAmount(e.target.value) })}/></label>
+            <label>Хиты<NumericField inputMode="numeric" value={chosen.hp || ""} onChange={e => select({ ...chosen, hp: positiveAmount(e.target.value) })}/></label>
+            <label>ТЕЛ<NumericField type="number" value={chosen.scores.con || ""} onChange={e => select({ ...chosen, scores: { ...chosen.scores, con: positiveAmount(e.target.value) } })}/></label>
           </div>
           <p>Уточните вид, ПО, ограничения и действия у мастера. Вручную учитываются КД, хиты и ТЕЛ. Атаки и перемещение отмечайте отдельно.</p>
         </> : <div className="divine-center">
@@ -97,19 +100,19 @@ export function ShapePicker(props: ProfileActionProps) {
           <Facts items={["СИЛ "+chosen.scores.str,"ЛОВ "+chosen.scores.dex,"ТЕЛ "+chosen.scores.con]}/>
           <Facts items={[{kind:"die",die:Number(chosen.hd.split("d")[1]),text:chosen.hd.replace("d", "к")},{kind:"duration",text:"до "+effectTime(duration(c))}]}/>
         </div>}
-        {!chosen.elemental && <Confirm checked={seen} toggle={mark}>Видели зверя · согласовано с мастером</Confirm>}
+        {!chosen.elemental && <CheckboxField labelClassName="vital-check" label="Видели зверя · согласовано с мастером" checked={seen} onCheckedChange={mark}/>}
         <div className="divine-line">
-          <button disabled={!!economyReason(c, "action")} aria-pressed={economy === "action"} onClick={() => time("action")}><EconomyMark kind="action"/> Действие</button>
-          {moon(c) && <button disabled={!!economyReason(c, "bonus")} aria-pressed={economy === "bonus"} onClick={() => time("bonus")}><EconomyMark kind="bonus"/> Бонус</button>}
+          <Button disabled={!!economyReason(c, "action")} pressed={economy === "action"} onClick={() => time("action")}><EconomyMark kind="action"/> Действие</Button>
+          {moon(c) && <Button disabled={!!economyReason(c, "bonus")} pressed={economy === "bonus"} onClick={() => time("bonus")}><EconomyMark kind="bonus"/> Бонус</Button>}
         </div>
         {equipped.map(it => <label key={it.uid}>
           <span className="divine-line"><Art art={itemArt(it)} size={25}/>{inventoryName(it, catalogFor(c))}</span>
-          <select aria-describedby={equipmentHint} value={modes[it.uid] ?? "merged"}
+          <SelectField aria-describedby={equipmentHint} value={modes[it.uid] ?? "merged"}
             onChange={e => equip({ ...modes, [it.uid]: e.target.value as EquipmentMode })}>
             <option value="merged">Слить</option>
             <option value="ground">Оставить</option>
             <option value="worn">Носить</option>
-          </select>
+          </SelectField>
         </label>)}
         {equipped.length > 0 && <small id={equipmentHint}>
           Носить вещи в облике можно с разрешения мастера. Слитые с обликом вещи временно теряют свойства.

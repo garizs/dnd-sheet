@@ -1,3 +1,8 @@
+import { SystemSymbol } from "./library/SystemSymbol";
+import { SystemMessage } from "./library/Notice";
+import { Disclosure, DisclosureSummary } from "./library/Disclosure";
+import { CheckboxField, NumericField, SelectField } from "./library/Fields";
+import { Button } from "./library/Button";
 import { EquipmentRest } from "./profiles/equipmentRest";
 import { rollEquipmentPlan } from "../rules/profiles/equipmentRest";
 import { duration, wild } from "../rules/profiles/beast";
@@ -5,7 +10,6 @@ import { spendResources } from "../rules/resources";
 import { divineState } from "../rules/profiles/divineState";
 import { forgeItems } from "../rules/profiles/divineState";
 import { useEffect, useRef, useState } from "react";
-import { IconBook, IconClock, IconCoffee, IconHourglass, IconMoon } from "@tabler/icons-react";
 import { catalogFor } from "../data/personal";
 import type { Character } from "../rules/character";
 import { derive, type Sheet } from "../rules/derive";
@@ -142,7 +146,7 @@ function RestContent({ c, sheet, kind, attune, onClose, prepare }: Props) {
   }
 
   if (result) return <MechanicCard open kind="resource" mode="result" title={title} onClose={onClose} className="rest-modal"
-    footer={<button className="primary" onClick={onClose}>Готово</button>}>
+    footer={<Button variant="primary" onClick={onClose}>Готово</Button>}>
     <h3>Восстановлено</h3>
     <RestChanges c={result.before} sheet={derive(result.before)} next={c} after={sheet} long={long} final />
     {!long && <div className="rest-hp">
@@ -205,68 +209,67 @@ function RestContent({ c, sheet, kind, attune, onClose, prepare }: Props) {
   return <MechanicCard open kind="resource" mode="choose" title="Отдых" onClose={onClose} className="rest-modal"
     footer={<div className="vital-stack">
       {long && d.prepare && <div className="rest-between"><b>Подготовлено {prep.count}/{prep.limit}</b><span>{prep.minutes} мин</span></div>}
-      {(blocked || review) && <small role="alert">{blocked || review}</small>}
+      {(blocked || review) && <SystemMessage as="small" role="alert">{blocked || review}</SystemMessage>}
       <ApplyButton disabled={!!blocked} onClick={finish}>{review ? "Подтвердить пересмотр" : label}</ApplyButton>
     </div>}>
     <div className="rest-modes">
-      <button aria-pressed={!long} onClick={() => switchMode("short")}><IconCoffee size={17}/>Короткий</button>
-      <button aria-pressed={long} onClick={() => switchMode("long")}><IconMoon size={17}/>Продолжительный</button>
+      <Button pressed={!long} onClick={() => switchMode("short")}><SystemSymbol id="system:coffee" size={17}/>Короткий</Button>
+      <Button pressed={long} onClick={() => switchMode("long")}><SystemSymbol id="system:moon" size={17}/>Продолжительный</Button>
     </div>
     <p>{long ? sleep === 4 ? "Транс от 4 часов. Не чаще одного раза за 24 часа." : "От 8 часов. Не чаще одного раза за 24 часа."
       : "От 1 часа." + (available.some(r => !r.used) ? " Чтобы вернуть ячейки, выберите их перед завершением отдыха." : "")}</p>
-    {!!ended.length && <p className="rest-warning"><IconHourglass size={18}/>За время отдыха закончится «{ended.join("», «")}».</p>}
+    {!!ended.length && <p className="rest-warning"><SystemSymbol id="system:hourglass" size={18}/>За время отдыха закончится «{ended.join("», «")}».</p>}
     {active.map(e => <p key={e.id} className="rest-note">{e.featureName ?? catalogFor(c).spells[e.id]?.name ?? e.id} · останется {effectTime(e.remaining)}</p>)}
     {unknown && !d.sleep && <label className="rest-between">Решение мастера
-      <select value={d.unknownEnds === undefined ? "" : String(d.unknownEnds)} onChange={e => edit({ unknownEnds: e.target.value === "true" })}>
+      <SelectField value={d.unknownEnds === undefined ? "" : String(d.unknownEnds)} onChange={e => edit({ unknownEnds: e.target.value === "true" })}>
         <option value="" disabled>Срок</option><option value="true">Истечёт</option><option value="false">Сохранится</option>
-      </select></label>}
+      </SelectField></label>}
     {!long && <ChooseSlots c={c} sheet={sheet} d={d} set={set} />}
     {monk && <label className="rest-between">Медитация, мин
-      <input type="number" min={0} max={d.minutes} inputMode="numeric" value={d.meditation} onChange={e => edit({ meditation: Number(e.target.value) })} />
+      <NumericField type="number" min={0} max={d.minutes} inputMode="numeric" value={d.meditation} onChange={e => edit({ meditation: Number(e.target.value) })} />
     </label>}
     {long && <>
-      <label className="rest-check"><input type="checkbox" checked={d.fed} onChange={e => edit({ fed: e.target.checked })} />Были еда и питьё</label>
+      <label className="rest-check"><CheckboxField checked={d.fed} onChange={e => edit({ fed: e.target.checked })} />Были еда и питьё</label>
       {prep.sources.length > 0 && <div className="rest-book">
-        <button className="rest-die" aria-expanded={!!d.prepare} onClick={() => edit({ prepare: d.prepare ? undefined : c.spells })}>
-          <IconBook size={19}/>Подготовка<strong>{prep.count}/{prep.limit} · {prep.minutes} мин</strong>
-        </button>
+        <Button className="rest-die" expanded={!!d.prepare} onClick={() => edit({ prepare: d.prepare ? undefined : c.spells })}>
+          <SystemSymbol id="system:book" size={19}/>Подготовка<strong>{prep.count}/{prep.limit} · {prep.minutes} мин</strong>
+        </Button>
         {d.prepare && <RestPreparation c={c} sheet={sheet} spells={d.prepare} onChange={prepare => edit({ prepare })} />}
       </div>}
       <LongDice c={c} sheet={bodyAfter} d={d} set={set}/>
     </>}
     <EquipmentRest c={c} sheet={sheet} kind={d.kind} plan={d.equipment} setPlan={equipment => edit({ equipment })} />
     {forge && <div className="vital-stack">
-      <label htmlFor="forge-item">Благословение кузницы</label>
-      <select id="forge-item" value={d.forge ?? ""} onChange={e => edit({ forge: e.target.value })}>
+      <SelectField label="Благословение кузницы" id="forge-item" value={d.forge ?? ""} onValueChange={forge => edit({ forge })}
+        help={<>До смерти жреца или конца следующего продолжительного отдыха. КД {sheet.ac.value} → {after.ac.value}</>}>
         <option value="">Без благословения</option>
         {forgeItems(c).map(it => <option key={it.uid} value={it.uid} disabled={it.magical}>
           {it.name} · {it.magical ? "Магическая вещь" : it.bonus}
         </option>)}
-      </select>
-      <small>До смерти жреца или конца следующего продолжительного отдыха. КД {sheet.ac.value} → {after.ac.value}</small>
+      </SelectField>
     </div>}
     <RestChanges c={c} sheet={sheet} next={next} after={after} long={long}/>
     {!long && <>
       <ShortDice c={next} sheet={after} d={d} set={set} />
       <RestAttune c={c} sheet={sheet} choice={d.attune ?? null} onChange={attune => edit({ attune })} />
     </>}
-    <details className="rest-clock">
-      <summary><IconClock size={17}/>Игровое время · {effectTime(d.minutes * 60)}</summary>
-      <label className="rest-between">Отдых, мин<input type="number" min={0} value={d.minutes} onChange={e => edit({ minutes: Number(e.target.value) })} /></label>
-      <label className="rest-between">{sleep === 4 ? "Транс" : "Сон"}, мин<input type="number" min={0} value={d.sleep} onChange={e => edit({ sleep: Number(e.target.value) })} /></label>
+    <Disclosure className="rest-clock">
+      <DisclosureSummary><SystemSymbol id="system:clock" size={17}/>Игровое время · {effectTime(d.minutes * 60)}</DisclosureSummary>
+      <label className="rest-between">Отдых, мин<NumericField type="number" min={0} value={d.minutes} onChange={e => edit({ minutes: Number(e.target.value) })} /></label>
+      <label className="rest-between">{sleep === 4 ? "Транс" : "Сон"}, мин<NumericField type="number" min={0} value={d.sleep} onChange={e => edit({ sleep: Number(e.target.value) })} /></label>
       {!onTable && <div className="vital-stack">
-        <button className="secondary" onClick={() => { interrupt(false); timePanel(true); }}>Учесть время без отдыха</button>
-        <button className="secondary" onClick={() => { interrupt(true); timePanel(true); }}>Отдых прерван</button>
+        <Button variant="secondary" onClick={() => { interrupt(false); timePanel(true); }}>Учесть время без отдыха</Button>
+        <Button variant="secondary" onClick={() => { interrupt(true); timePanel(true); }}>Отдых прерван</Button>
       </div>}
-    </details>
+    </Disclosure>
     {time && <MechanicCard open kind="effect" mode="edit" title={interrupted ? "Отдых прерван" : "Игровое время"} onClose={() => timePanel(false)} className="rest-modal"
       footer={<ApplyButton disabled={!elapsedValid} onClick={advance}>Учесть время без отдыха</ApplyButton>}>
       <p>{interrupted ? "После срыва отдых нужно начать заново. " : ""}Учитывается только прошедшее время. Запасы и хиты не вернутся.</p>
-      <label className="rest-between">Прошло минут<input inputMode="numeric" value={elapsed} onChange={e => setElapsed(e.target.value)} /></label>
-      {expires && (payable ? <label className="rest-check"><input type="checkbox" checked={extend} onChange={e => renew(e.target.checked)} />
+      <label className="rest-between">Прошло минут<NumericField inputMode="numeric" value={elapsed} onValueChange={setElapsed} /></label>
+      {expires && (payable ? <label className="rest-check"><CheckboxField checked={extend} onCheckedChange={renew} />
         Продлить облик «{form.name}» <MechanicPrice value={{kind:"resource",id:wild,n:extensions,c,sheet}}/>
       </label> : <p>«{form.name}» закончится. Для продления не хватает применений.</p>)}
-      <label className="rest-check"><input type="checkbox" checked={newDay} onChange={e => changeDay(e.target.checked)} />Мастер подтвердил новый игровой день</label>
+      <label className="rest-check"><CheckboxField checked={newDay} onCheckedChange={changeDay} />Мастер подтвердил новый игровой день</label>
     </MechanicCard>}
   </MechanicCard>;
 }

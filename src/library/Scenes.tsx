@@ -1,3 +1,5 @@
+import { SelectField } from "../ui/library/Fields";
+import { Button, IconButton } from "../ui/library/Button";
 import { useState } from "react";
 import type { Resource } from "../rules/derive";
 import { Balance, RecoveryCell, ResourceScale, SlotPrice, resourceArt } from "../ui/Cost";
@@ -157,7 +159,7 @@ function EffectExamples({id,read}:{id:string;read:Inspect}) {
       art:"feature:aura-of-"+key,title:i?"Аура преданности":"Аура защиты",reason:active?null:"Нет сознания"}))}
       detail={[active?"+3 к спасброскам":{kind:"reason",text:"Нет сознания"},{kind:"area",text:"10 фт"}]}
       onTap={()=>read({kind:"effect",title:"Ауры",detail:["Аура защиты","Аура преданности",active?"Действуют в пределах 10 фт":"Нет сознания"]})}/>
-    <button type="button" onClick={()=>activate(!active)}>{active?"Потерять сознание":"Прийти в сознание"}</button>
+    <Button type="button" onClick={()=>activate(!active)}>{active?"Потерять сознание":"Прийти в сознание"}</Button>
   </>;
   if(id==="added")return <div className="game-group">
     <MechanicRow kind="ability" art="feature:sneak-attack" title="Скрытая атака" selected={active}
@@ -179,7 +181,7 @@ function EffectExamples({id,read}:{id:string;read:Inspect}) {
     {active ? <MechanicRow kind="effect" art="spell:hex" title="Сглаз"
       detail={[{kind:"concentration",text:"Концентрация · 7 ч 50 мин"},{kind:"target",text:"Огр · СИЛ"}]}
       onTap={()=>read({kind:"effect",title:"Сглаз",art:"spell:hex",detail:["Огр · СИЛ","Помеха к проверкам Силы"]})}
-      control={<button className="ghost" onClick={()=>activate(false)} aria-label="Прервать концентрацию">×</button>}/>
+      control={<IconButton variant="ghost" onClick={()=>activate(false)} aria-label="Прервать концентрацию">×</IconButton>}/>
       : <p role="status">Концентрация завершена</p>}
     <MechanicRow kind="effect" art="condition:poisoned" title="Отравлен" detail="Помеха на атаки и проверки"/>
   </div>;
@@ -191,9 +193,9 @@ function AwardList({entry}:{entry:Awards}) {
   const chapter=entry.levels[index];
   return <>
     <label className="demo-chapter">Уровень класса
-      <select value={index} onChange={e=>{show("");setIndex(Number(e.target.value));}}>
+      <SelectField value={index} onChange={e=>{show("");setIndex(Number(e.target.value));}}>
         {entry.levels.map((item,i)=><option value={i} key={item.level}>{item.level}</option>)}
-      </select>
+      </SelectField>
     </label>
     {[
       {name:"По таблице уровня",rows:chapter.features},
@@ -317,7 +319,7 @@ function Rows({id,read}:SectionProps) {
     {!ended && <MechanicRow kind="effect" art="spell:web" title="Паутина"
       detail={{kind:"concentration",text:"Концентрация · 1 ч"}}
       onTap={()=>read({kind:"spell",title:"Паутина",art:"spell:web",detail:["Концентрация","До 1 часа"]})}
-      control={<button type="button" aria-label="Прервать концентрацию" className="ghost" onClick={()=>end(true)}>×</button>}/>}
+      control={<IconButton type="button" aria-label="Прервать концентрацию" variant="ghost" onClick={()=>end(true)}>×</IconButton>}/>}
   </div>;
   if(id==="pending")return <div className="game-group">
     <MechanicRow kind="item" title="Находка из сундука" art={on?"item:dagger":""} detail={on?"Основа · кинжал":"Основа ещё не задана"}
@@ -329,7 +331,7 @@ function Rows({id,read}:SectionProps) {
         art="item:dagger" detail={{kind:"match",text:"Кинжал из сундука у реки",matches:[[0,6]]}}
         onTap={()=>read({...dagger,title:on?"Зуб дракона":dagger.title})}/>
     </div>
-    <button type="button" onClick={toggle}>{on?"Вернуть прежнее имя":"Переименовать"}</button>
+    <Button type="button" onClick={toggle}>{on?"Вернуть прежнее имя":"Переименовать"}</Button>
   </>;
   const data:Reading={...dagger,title:"Кинжал хранителя подземных библиотек Серебряной крепости",
     effects:[...weapons,...["cold","fire","lightning","radiant"].map(type=>({formula:"1к4",type,additive:true}))],
@@ -346,7 +348,7 @@ function Results({id,outcome}:SectionProps) {
     <RollOutcome key={String(busy)} roll={rolls.mixed} animate={false} landed={!busy} land={()=>{}}/>
     <div className="demo-stack">
       <ApplyButton pending={busy} price={point} onClick={()=>animate(true)}>Следующий приём</ApplyButton>
-      <button type="button" onClick={()=>animate(!busy)}>{busy?"Показать итог":"Сбросить"}</button>
+      <Button type="button" onClick={()=>animate(!busy)}>{busy?"Показать итог":"Сбросить"}</Button>
     </div>
   </>;
   if(id==="history")return <div className="list dice-history">
@@ -356,10 +358,10 @@ function Results({id,outcome}:SectionProps) {
   const key=id==="nested"?"hit":id;
   return <>
     <div className="list dice-history"><RollHistoryEntry roll={rolls[key]}/></div>
-    <button type="button" data-open-card className="secondary" onClick={()=>outcome(id)}>
+    <Button type="button" data-open-card variant="secondary" onClick={()=>outcome(id)}>
       {id==="advantage"?"С преимуществом":id==="nested"?"Открыть попадание":"Посмотреть результат"}
-    </button>
-    {id==="advantage" && <button type="button" data-open-card className="secondary" onClick={()=>outcome("disadvantage")}>С помехой</button>}
+    </Button>
+    {id==="advantage" && <Button type="button" data-open-card variant="secondary" onClick={()=>outcome("disadvantage")}>С помехой</Button>}
   </>;
 }
 

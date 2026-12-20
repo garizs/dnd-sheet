@@ -1,3 +1,4 @@
+import { CheckboxField, NumericField, SelectField, TextAreaField, TextField } from "../library/Fields";
 import { useState } from "react";
 import { catalogFor } from "../../data/personal";
 import { BEAST } from "../../rules/companion";
@@ -56,14 +57,14 @@ function Multiattack({c,sheet,card,onClose}:ProfileActionProps) {
       update(c.id,x=>{startSeries(x,sheet,kind,uid,targets);},title);onClose();
     }}>Выбрать цели · {targets.length}</ApplyButton>}>
     <div className="aa-form">
-      <label>Оружие<select value={uid} onChange={e=>select(e.target.value)}>
+      <label>Оружие<SelectField value={uid} onValueChange={select}>
         {weapons.map(a=><option key={a.uid} value={a.uid}>{a.name}</option>)}
-      </select></label>
-      <label>Имена целей через запятую<textarea value={names} onChange={e=>write(e.target.value)}/></label>
+      </SelectField></label>
+      <label>Имена целей через запятую<TextAreaField value={names} onValueChange={write}/></label>
       <EquipmentMeasure type="circle" title={ranged?"Радиус 10 фт":"Радиус 5 фт"}>
         {ranged?"От выбранной точки":"Вокруг вас"}
       </EquipmentMeasure>
-      <label><input type="checkbox" checked={visible} onChange={e=>see(e.target.checked)}/>
+      <label><CheckboxField checked={visible} onCheckedChange={see}/>
         {ranged?"Вижу точку в пределах дистанции оружия. Все цели в 10 фт от неё.":"Все цели в пределах 5 фт от меня."}</label>
       <p>По одному броску выбранным оружием на каждую цель. Первый бросок займёт действие.</p>
     </div>
@@ -125,21 +126,21 @@ function Action({c,sheet,card,onClose}:ProfileActionProps) {
     {kind:"reaction",text:"Реакция"}:{kind:"bonus",text:"Бонусное действие"};
   return <MechanicCard kind="ability" mode={blocked?"blocked":"apply"} open title={title} art={art} onClose={onClose}
     price={cost ? {kind:"all",prices:[economy,cost]} : economy} effects={effects} reason={blocked}
-    detail={[pool&&{kind:"price",price:{kind:"stock",left:pool.max-pool.used,max:pool.max}},
+    detail={[pool&&{kind:"price",price:{kind:"stock",compact:true,id:pool.id,c,sheet,left:pool.max-pool.used,max:pool.max}},
       target&&{kind:"range",text:max+" фт"},key===veil&&{kind:"duration",text:"До начала вашего следующего хода"}]}
     footer={<ApplyButton intent="primary" disabled={!!blocked} onClick={act}>{target?"Подтвердить цель":"Применить"}</ApplyButton>}>
     <div className="aa-form">
       {target&&<>
-        <label>Цель<input value={name} maxLength={90} onChange={e=>setName(e.target.value)}/></label>
-        <label>Расстояние, фт<input value={distance} inputMode="numeric" type="number" min={0} onChange={e=>set(e.target.value)}/></label>
-        <label><input type="checkbox" checked={visible} onChange={e=>see(e.target.checked)}/>Вижу цель</label>
-        {key===nemesis&&<label>Заклинание или телепортация · <SaveDC ability="МДР" dc={dc}/><select aria-label={"Заклинание или телепортация · МДР против "+dc} value={result} onChange={e=>answer(e.target.value)}>
+        <label>Цель<TextField value={name} maxLength={90} onValueChange={setName}/></label>
+        <label>Расстояние, фт<NumericField value={distance} inputMode="numeric" type="number" min={0} onValueChange={set}/></label>
+        <label><CheckboxField checked={visible} onCheckedChange={see}/>Вижу цель</label>
+        {key===nemesis&&<label>Заклинание или телепортация · <SaveDC ability="МДР" dc={dc}/><SelectField aria-label={"Заклинание или телепортация · МДР против "+dc} value={result} onValueChange={answer}>
           <option value="">Исход пока неизвестен</option><option>Провал · прервано</option><option>Успех · не прервано</option>
-        </select></label>}
-        {key===sense&&<label>Иммунитеты, сопротивления и уязвимости<input value={result} maxLength={135} onChange={e=>answer(e.target.value)}/></label>}
+        </SelectField></label>}
+        {key===sense&&<label>Иммунитеты, сопротивления и уязвимости<TextField value={result} maxLength={135} onValueChange={answer}/></label>}
       </>}
       {key===tireless&&<>
-        {!!c.hp.temp&&<label><input type="checkbox" checked={confirm} onChange={e=>ask(e.target.checked)}/>Заменить нынешние {c.hp.temp} временных хитов</label>}
+        {!!c.hp.temp&&<label><CheckboxField checked={confirm} onCheckedChange={ask}/>Заменить нынешние {c.hp.temp} временных хитов</label>}
       </>}
       {key===veil&&<p>Становитесь невидимым.</p>}
       {key===planar&&<p>Следующее попадание в этот ход нанесёт весь урон силовым полем.</p>}

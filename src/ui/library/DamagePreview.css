@@ -1,0 +1,5 @@
+.item-range { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:6px 0 16px; overflow-wrap:anywhere; }
+.item-range strong { font:730 1.8rem/1.15 var(--mobile-font-title); }
+.item-range small { display:block; color:var(--text-2); font-weight:450; font-size:.84rem; }
+.item-preview[data-compact] .item-range { margin:4px 0 8px; }
+.item-preview[data-compact] .item-range strong { font-size:1.4rem; }

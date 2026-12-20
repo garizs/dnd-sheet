@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { readFile, writeFile, stat } from "node:fs/promises";
 import { resolve } from "node:path";
+import { phones, phone, smallest } from "./viewports.mjs";
 
 const base = resolve("test-results/mobile");
 const read = async path => JSON.parse(await readFile(resolve(base, path), "utf8"));
@@ -37,7 +38,11 @@ async function add(id, hero, tests, steps, result, opts = {}) {
     const run = await read(path);
     assert(run.name===name && !run.error && run.result && run.shots.length, path);
     if (name === "RES-09-12") assert.equal(run.result.online,false,"Run RES-09-12 from the offline cache");
-    widths.add(run.width+"×932");
+    assert.equal(run.zoom,100,path);
+    assert.equal(run.height,phone(run.width).height,path);
+    if (name.startsWith("RES-08-")) assert.equal(name,"RES-08-"+run.width);
+    if (name==="warlock-02") assert.equal(run.width,smallest.width);
+    widths.add(run.width+"×"+run.height);
     scripts.add(origin(name));
     evidence.push(path, ...run.shots.map(s=>"resources/"+s));
     if (run.clip) evidence.push("resources/"+run.clip);
@@ -47,8 +52,7 @@ async function add(id, hero, tests, steps, result, opts = {}) {
       const log=await read(voice);
       for(const [key,label] of run.result.sources) assert(log[key].join(" ").includes(label+", pressed"),key);
       evidence.push(voice,...run.shots.map(s=>"resources/"+s.replace(".png",".aria.txt")));
-      assert.equal(run.zoom,200);
-      assert.equal(run.width,320);
+      assert.equal(run.width,smallest.width);
     }
     return run;
   };
@@ -71,11 +75,18 @@ async function add(id, hero, tests, steps, result, opts = {}) {
     result += " При повторном входе сохранены подкласс и его эмблема.";
   }
   if(opts.unit) evidence.push("src/rules/"+opts.unit+".test.ts");
+  for (const image of evidence.filter(path=>path.endsWith(".png")&&!path.startsWith("resources/"))) {
+    const sample = await read("geometry/samples/"+image+".json");
+    assert.equal(sample.font,16,image);
+    assert.equal(sample.height,phone(sample.width).height,image);
+    widths.add(sample.width+"×"+sample.height);
+  }
+  assert(widths.size>0,id);
   for(const f of evidence) assert((await stat(resolve(f.startsWith("src/")?".":base, f))).size>0,f);
   const [script,...also] = [...scripts].map(s=>"tools/mobile/"+s+".mjs");
   for(const f of [script,...also]) assert((await stat(f)).size>0);
   const row = {id,status:"подтверждено",hero,steps,result,evidence,checks:["ui","action","rules"],script,
-    viewport:[...widths].join(" и ") || "430×932",engine:"Chromium"};
+    viewport:[...widths].sort().join(", "),engine:"Chromium"};
   if (also.length) row.relatedScripts=also;
   if(opts.scope) row.scope="Только личный лист. "+opts.scope;
   records.push(row);
@@ -96,7 +107,7 @@ await add("RES-02","Лира, бард Знаний 5","RES-02",[
 await add("RES-03",duet+" и контрольная копия с чародеем 3","RES-03-ordinary RES-03-pact RES-03-created",[
   "Открыть Дребезги при обычных II 2/3, договоре II 1/2 и вдохновении 1/4. Сначала отменить выбор.",
   "На двух копиях оплатить разными источниками. Завершить короткий отдых, перезапустить и прочесть историю.",
-  "На копии с созданной ячейкой II выбрать по очереди три источника при ширине 320 и тексте 200%. Сверить видимое выделение, цену, рисунок, доступное имя и чтение Guidepup. Отменить, открыть снова и оплатить созданной."
+  "На копии с созданной ячейкой II выбрать по очереди три источника на телефоне 360×800. Сверить видимое выделение, цену, рисунок, доступное имя и чтение Guidepup. Отменить, открыть снова и оплатить созданной."
 ],"Отмена не меняет остатков. После отдыха обычных II осталось 1/3 при оплате из общего ряда и 2/3 при оплате из договора. В обоих случаях договор 2/2 и вдохновение 4/4. При оплате созданной после перезапуска обычные II 2/3 и договор II 1/2 сохранены. В журнале только «Создана II» 1 → 0.",{scope:"Проверено в мобильном Chromium и виртуальным диктором Guidepup. Физическое устройство не использовалось."});
 await add("RES-04","Рей, колдун Исчадия 13","RES-04",[
   "При V 0/3 и полных VI и VII наложить Круг смерти. Завершить короткий отдых и открыть VI повторно.",
@@ -117,10 +128,10 @@ await add("RES-07","Веда, друид Луны 10 и 20","RES-07-10 RES-07-20
   "При 1/2 сравнить обычный облик с элементалем. Завершить короткий отдых и принять стихийный облик.",
   "Выбрать того же элементаля на 20-м уровне."
 ],"При 1/2 форма за 1 доступна, за 2 закрыта. После отдыха 2/2 → 0/2. На 20-м уровне Воздушный элементаль занимает бонусное действие без дополнительного расхода или отрицательного остатка.");
-await add("RES-08","Лев, монах Открытой ладони 20","RES-08-320 RES-08-430",[
-  "При остатке 11/20 увеличить текст до 200% на обоих телефонах. Раскрыть историю и справку.",
+await add("RES-08","Лев, монах Открытой ладони 20",phones.map(p=>"RES-08-"+p.width).join(" "),[
+  "При остатке 11/20 раскрыть историю и справку на каждом из семи телефонов при масштабе 100%.",
   "Закрыть справку, прокрутить к цене и вернуться к запасу. Проверить имена элементов и ширину."
-],"Бирюзовая капля обозначает ци. В четырёх группах по пять делений заполнено 11. На 320 и 430 px в дереве доступности указан остаток 11 из 20. Чтение, возврат и прокрутка ничего не списали.",ax);
+],"Бирюзовая капля обозначает ци. В четырёх группах по пять делений заполнено 11. На всех семи экранах в дереве доступности указан остаток 11 из 20. Чтение, возврат и прокрутка ничего не списали.",ax);
 await add("RES-09",duet,"RES-09-12",[
   "Загрузить PWA и отключить сеть в браузере. Повторно открыть из кэша, включить монохромное отображение и сверить контуры.",
   "В Дребезгах выбрать договорную II и проверить имя источника с уровнем, остатком и отметкой выбора."
@@ -247,7 +258,7 @@ await add("warlock-01",ren,"warlock-01 warlock-01-miss",[
   "Завершить крит и второй луч с гранью 12. Отдельно повторить с промахом по троллю."
 ],"После справки сохранена 20. По огру 2к10 + 2к6 + 4, по троллю 1к10 + 4. На промахе нет урона и второго толчка. После перезапуска одно действие, Сглаз сохранён, договор 1/2.");
 await add("warlock-02","Рен, колдун Исчадия 9","warlock-02",[
-  "На 320 px наложить Палящий луч за V. Ввести грани с 9 по 14.",
+  "На телефоне 360×800 наложить Палящий луч за V. Ввести грани с 9 по 14.",
   "На четвёртом луче закрыть карточку, перезагрузить и выбрать продолжение с четвёртого. Завершить серию."
 ],"Шесть атак с итогами 17, 18, 19, 20, 21, 22. В момент возврата сохранены три завершённых исхода. Договор V 2 → 1 при начале, до конца остался 1/2.",{scope:"Прерывание и продолжение проверены локальным закрытием и перезапуском. Сетевой отказ исключён."});
 await add("warlock-03",ren,"warlock-03",[

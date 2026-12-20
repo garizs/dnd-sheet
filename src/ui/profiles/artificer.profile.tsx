@@ -1,3 +1,5 @@
+import { Disclosure, DisclosureSummary } from "../library/Disclosure";
+import { CheckboxField, NumericField, SelectField, TextField } from "../library/Fields";
 import { useState } from "react";
 import { catalogFor } from "../../data/personal";
 import { newId, type Character } from "../../rules/character";
@@ -10,14 +12,15 @@ import { EquipmentMeasure } from "./EquipmentMeasure";
 import { chargeReason, prepareElixir, elixirNames, spendCharge, tinker, tinkeringModes } from "../../rules/profiles/artificerUse";
 import { instanceName } from "./equipmentRest";
 import { alchemy, openVial, smithTools } from "../../rules/profiles/equipmentRest";
-import { availableResourceSlots, spendResourceSlot } from "../../rules/resources";
+import { spendResourceSlot } from "../../rules/resources";
 import { economyReason, spendEconomy, turnMut } from "../../rules/turn";
 import { replaceTemp } from "../../rules/vitals";
 import { useStore } from "../../state/store";
 import type { AbilityProfile, ProfileActionProps } from "../abilityProfiles";
 import type { AfterRollProps } from "../AfterRollAbilities";
 import { ApplyButton, EffectsPreview, Facts, MechanicCard, MechanicRow, MechanicSummary, type EffectPart, type Fact, type Price } from "../library/Mechanics";
-import { Balance, SlotPrice, slotName } from "../Cost";
+import { Balance } from "../Cost";
+import { actionWithSlot, SlotPayment, useSlotPayment } from "../library/SlotPayment";
 import { rollCheck, rollDamage } from "../roll";
 import { CompanionDialog } from "./Companion";
 import { ItemInfo } from "../tabs/ItemInfo";
@@ -46,6 +49,10 @@ const action:Price={kind:"action",text:"Действие"};
 const bonus:Price={kind:"bonus",text:"Бонусное действие"};
 const reactionCost:Price={kind:"reaction",text:"Реакция"};
 const unit=(n:number,max:number):Price=>({kind:"stock",left:n,max});
+function flashStock(c:Character,sheet:Sheet):Price {
+  const max=Math.max(1,sheet.mods.int);
+  return {kind:"stock",compact:true,id:flash,c,sheet,left:max-(c.used[flash]??0),max};
+}
 const whyFlash=(c:Character,sheet:Sheet)=>artLevel(c)<7?"Нужен 7-й уровень.":
   (c.used[flash]??0)>=Math.max(1,sheet.mods.int)?"Нет применений до долгого отдыха.":economyReason(c,"reaction");
 function applyFlash(c:Character,sheet:Sheet,name:string) {
@@ -59,7 +66,6 @@ function AfterRoll({c,sheet,kind,applied,total,dc,purpose,onBonus}:AfterRollProp
   const update=useStore(s=>s.update);
   if(kind==="attack"||purpose==="death") return null;
   const reaction=whyFlash(c,sheet);
-  const n=Math.max(1,sheet.mods.int);
   const effect=purpose==="concentration"&&dc&&total<dc&&infused(c).find(i=>i.id===sharpener&&!chargeReason(c,i,true));
   const used=applied?.includes(title);
   return <>
@@ -71,7 +77,7 @@ function AfterRoll({c,sheet,kind,applied,total,dc,purpose,onBonus}:AfterRollProp
       }}/>}
     {artLevel(c)>=7&&!used&&<MechanicRow kind="ability" art={"feature:"+flashKey} title={title}
       label={title+" "+formatMod(sheet.mods.int)} effects={[{formula:formatMod(sheet.mods.int)}]}
-      detail={[{kind:"price",price:reactionCost},"До определения исхода",{kind:"price",price:unit(n-(c.used[flash]??0),n)}]}
+      detail={[{kind:"price",price:reactionCost},"До определения исхода",{kind:"price",price:flashStock(c,sheet)}]}
       price={{kind:"resource",id:flash,c,sheet}}
       reason={reaction} onTap={reaction?undefined:()=>{
         let ok=false;
@@ -79,13 +85,6 @@ function AfterRoll({c,sheet,kind,applied,total,dc,purpose,onBonus}:AfterRollProp
         if(ok) onBonus(sheet.mods.int,title);
       }}/>}
   </>;
-}
-
-function SpellSlot({c,sheet,index,set}:{c:Character;sheet:Sheet;index:number;set:(i:number)=>void}) {
-  const slots=availableResourceSlots(c,sheet);
-  return slots.length?<><label>Ячейка<select value={index} onChange={e=>set(+e.target.value)}>
-    {slots.map((s,i)=><option key={i} value={i}>{slotName(s)} · осталось {s.left}</option>)}
-  </select></label>{slots[index]&&<SlotPrice slot={slots[index]} mode="preview"/>}</>:<p>Свободных ячеек нет.</p>;
 }
 
 export function CannonRow({c,sheet}:Pick<ProfileActionProps,"c"|"sheet">) {
@@ -110,7 +109,7 @@ function Cannon({c,sheet,onClose}:Pick<ProfileActionProps,"c"|"sheet"|"onClose">
   const [mode,select]=useState<keyof typeof modes>("fire");
   const [space,setSpace]=useState(false);
   const [distances,range]=useState<Record<string,string>>({});
-  const [idx,slot]=useState(0);
+  const payment=useSlotPayment(c,sheet);
   const [num,pick]=useState(0);
   const [err,setErr]=useState("");
   const level=artLevel(c);
@@ -125,10 +124,10 @@ function Cannon({c,sheet,onClose}:Pick<ProfileActionProps,"c"|"sheet"|"onClose">
   const follow=(g:typeof gun)=>"artillerist:"+key(g);
   const second=!!gun&&level>=15&&c.turn?.once?.[follow(gun)]===1;
   const valid=Number.isInteger(+distance)&&+distance>=0&&+distance<=60&&distance!=="";
-  const slotCost=availableResourceSlots(c,sheet)[idx];
+  const slotCost=payment.slot;
   const cost=economyReason(c,"action");
   const why=guns.length>=max?"Достигнут предел пушек.":!tools?"Нужны инструменты кузнеца или резчика.":cost||
-    (!space?"Подтвердите свободную поверхность.":!free&&!slotCost?"Нужна ячейка.":null);
+    (!space?"Подтвердите свободную поверхность.":!free?payment.reason:null);
   const issue=(!second&&economyReason(c,"bonus"))||(!valid?"Пушка должна быть в пределах 60 фт.":null);
   const n=level>=9?3:2;
   const dc=8+sheet.prof.value+sheet.mods.int;
@@ -136,7 +135,7 @@ function Cannon({c,sheet,onClose}:Pick<ProfileActionProps,"c"|"sheet"|"onClose">
     if(why) return;
     update(c.id,x=>{
       const a=artisan(x);
-      if(economyReason(x,"action")) return;
+      if(economyReason(x,"action")||free !== !x.used[artillery]) return;
       if(!x.used[artillery]) x.used[artillery]=1;
       else if(!slotCost||!spendResourceSlot(x,sheet,slotCost)) return;
       a.cannons=[...guns,{uid:newId(),mode,hp:5*level,distance:5,expires:(x.vitals?.elapsed??0)+3600}];
@@ -201,12 +200,12 @@ function Cannon({c,sheet,onClose}:Pick<ProfileActionProps,"c"|"sheet"|"onClose">
   const details:Fact[]=selected==="force"?[{kind:"attack",bonus:sheet.prof.value+sheet.mods.int},{kind:"range",text:"120 фт"}]
     :selected==="fire"?[{kind:"save",ability:"ЛОВ",dc}]:[];
   return <MechanicCard kind="ability" mode={gun?"apply":"choose"} open onClose={onClose} title="Мистическая пушка" art={"feature:"+cannon}
-    subtitle={<>Создано <Balance left={guns.length} max={max}/> · бесплатно <Balance left={free?1:0} max={1}/></>}>
+    subtitle={<>Создано <Balance left={guns.length} max={max}/> · бесплатно <Balance compact id={artillery} c={c} sheet={sheet} left={free?1:0} max={1}/></>}>
     <div className="aa-form">
       {gun&&<>
-        {guns.length>1&&<label>Пушка<select value={guns.indexOf(gun)} onChange={e=>pick(+e.target.value)}>
+        {guns.length>1&&<label>Пушка<SelectField value={guns.indexOf(gun)} onChange={e=>pick(+e.target.value)}>
           {guns.map((g,i)=><option key={i} value={i}>{modes[g.mode]} №{i+1}</option>)}
-        </select></label>}
+        </SelectField></label>}
         <Facts items={[modes[gun.mode],{kind:"armor",text:"КД 18"},{kind:"price",price:unit(gun.hp,5*level)},"хитов",
           {kind:"duration",text:`Осталось ${Math.ceil((gun.expires-(c.vitals?.elapsed??0))/60)} мин`}]} />
         {gun.mode==="fire"?<EquipmentMeasure type="cone" title="Конус 15 фт">
@@ -214,7 +213,7 @@ function Cannon({c,sheet,onClose}:Pick<ProfileActionProps,"c"|"sheet"|"onClose">
         </EquipmentMeasure>:gun.mode==="protect"?<EquipmentMeasure type="sphere" title="Радиус 10 фт">
           <span>От пушки</span><EffectsPreview parts={effects}/>
         </EquipmentMeasure>:<MechanicSummary effects={effects} detail={details}/>}
-        <label>До пушки, фт<input type="number" inputMode="numeric" value={distance}
+        <label>До пушки, фт<NumericField type="number" inputMode="numeric" value={distance}
           onChange={e=>range({...distances,[key(gun)]:e.target.value})}
           onBlur={()=>{if(distance!==""&&Number.isInteger(+distance)&&+distance>=0&&+distance<=10000&&gun.distance!==+distance)
             update(c.id,x=>{artisan(x).cannons=guns.map(g=>g===gun?{...g,distance:+distance}:g);},"Положение пушки");}}/></label>
@@ -231,22 +230,22 @@ function Cannon({c,sheet,onClose}:Pick<ProfileActionProps,"c"|"sheet"|"onClose">
           spendEconomy(turnMut(x),"action","Убрать пушку");
           artisan(x).cannons=guns.filter(g=>g!==gun);
         },"Убрать пушку")}>Убрать пушку</ApplyButton>
-        <details><summary>Попадание по пушке</summary>
-          <label>Осталось хитов<input type="number" value={gun.hp} min={0} max={5*level} onChange={e=>{
+        <Disclosure><DisclosureSummary>Попадание по пушке</DisclosureSummary>
+          <label>Осталось хитов<NumericField type="number" value={gun.hp} min={0} max={5*level} onChange={e=>{
             const hp=Math.floor(+e.target.value);
             if(hp>=0&&hp<=5*level) update(c.id,x=>{artisan(x).cannons=guns.map(g=>g===gun?{...g,hp}:g);},"Хиты пушки");
             else setErr("Проверьте хиты пушки.");
           }}/></label>{err&&<p>{err}</p>}
-        </details>
+        </Disclosure>
       </>}
       {guns.length<max&&<>
-        <label>Вид пушки<select value={mode} onChange={e=>select(e.target.value as keyof typeof modes)}>
+        <label>Вид пушки<SelectField value={mode} onChange={e=>select(e.target.value as keyof typeof modes)}>
           {Object.entries(modes).map(([k,v])=><option key={k} value={k}>{v}</option>)}
-        </select></label>
+        </SelectField></label>
         {!gun&&<MechanicSummary effects={effects} detail={details}/>}
-        <label><input type="checkbox" checked={space} onChange={e=>setSpace(e.target.checked)}/>Свободная поверхность в пределах 5 фт</label>
-        {!free&&<SpellSlot c={c} sheet={sheet} index={idx} set={slot}/>}
-        <ApplyButton intent="primary" price={action} aria-label={"Создать · "+(free?"без ячейки":"за ячейку")} disabled={!!why} onClick={install}>Создать · {free?"без ячейки":"за ячейку"}</ApplyButton>
+        <label><CheckboxField checked={space} onCheckedChange={setSpace}/>Свободная поверхность в пределах 5 фт</label>
+        {!free&&<SlotPayment payment={payment} preview/>}
+        <ApplyButton intent="primary" price={free?action:actionWithSlot(slotCost)} aria-label={"Создать · "+(free?"без ячейки":"за ячейку")} disabled={!!why} onClick={install}>Создать · {free?"без ячейки":"за ячейку"}</ApplyButton>
       </>}
       {why&&<p>{why}</p>}
     </div>
@@ -269,15 +268,15 @@ function TinkerDialog({c,sheet,card,onClose}:ProfileActionProps) {
       update(c.id,x=>{tinker(x,sheet,uid,mode,text,tiny);},card.name);onClose();
     }}>Наделить свойством</ApplyButton>}>
     <div className="aa-form">
-      <label>Крошечный предмет<select value={uid} onChange={e=>select(e.target.value)}>
+      <label>Крошечный предмет<SelectField value={uid} onValueChange={select}>
         <option value="">Выберите предмет</option>
         {c.inventory.map(i=><option key={i.uid} value={i.uid}>{instanceName(c,i)}</option>)}
-      </select></label>
-      <label>Свойство<select value={mode} onChange={e=>set(e.target.value as typeof mode)}>
+      </SelectField></label>
+      <label>Свойство<SelectField value={mode} onChange={e=>set(e.target.value as typeof mode)}>
         {Object.entries(tinkeringModes).map(([k,v])=><option key={k} value={k}>{v}</option>)}
-      </select></label>
-      {mode!=="light"&&<label>Содержание<input maxLength={180} value={text} onChange={e=>describe(e.target.value)}/></label>}
-      <label><input type="checkbox" checked={tiny} onChange={e=>check(e.target.checked)}/>Касаюсь Крошечного предмета</label>
+      </SelectField></label>
+      {mode!=="light"&&<label>Содержание<TextField maxLength={180} value={text} onValueChange={describe}/></label>}
+      <label><CheckboxField checked={tiny} onCheckedChange={check}/>Касаюсь Крошечного предмета</label>
       {drop&&<p>Прекратится старейшее свойство · {instanceName(c,drop)}</p>}
     </div>
   </MechanicCard>;
@@ -286,7 +285,7 @@ function TinkerDialog({c,sheet,card,onClose}:ProfileActionProps) {
 function Action(props:ProfileActionProps) {
   const {c,sheet,card,onClose}=props;
   const [target,input]=useState("");
-  const [idx,setIdx]=useState(0);
+  const choice=useSlotPayment(c,sheet);
   const [kind,setKind]=useState(1);
   const update=useStore(s=>s.update);
   if(card.key===STEEL) return <CompanionDialog c={c} sheet={sheet} id={STEEL} onClose={onClose}/>;
@@ -310,8 +309,8 @@ function Action(props:ProfileActionProps) {
   if(card.key===cannon||card.key===explosive) return <Cannon {...props}/>;
   if(card.key===crafts) return <TinkerDialog {...props}/>;
   const vial=openVial(c);
-  const payment=availableResourceSlots(c,sheet)[idx];
-  const why=!alchemy(c)?"Нужны инструменты алхимика.":!vial?"Нет свободной ёмкости.":!payment?"Нужна ячейка.":economyReason(c,"action");
+  const payment=choice.slot;
+  const why=!alchemy(c)?"Нужны инструменты алхимика.":!vial?"Нет свободной ёмкости.":choice.reason||economyReason(c,"action");
   return <MechanicCard kind="ability" mode={card.key===elixir||card.key===flashKey?"apply":"read"} open onClose={onClose} title={catalogFor(c).features[card.key]?.name??card.name} art={"feature:"+card.key}>
     {card.key===reagents&&<>
       <EffectsPreview mode="card" caption="После эликсира"
@@ -323,12 +322,12 @@ function Action(props:ProfileActionProps) {
       <Elixirs c={c} sheet={sheet}/>
       <div className="aa-form"><h3>Дополнительный эликсир</h3>
         <p>Бесплатные эликсиры создаются в конце долгого отдыха.</p>
-        <label>Свойство<select value={kind} onChange={e=>setKind(+e.target.value)}>
+        <label>Свойство<SelectField value={kind} onChange={e=>setKind(+e.target.value)}>
           {elixirNames.slice(1).map((s,n)=><option value={n+1} key={n}>{s}</option>)}
-        </select></label>
-        <SpellSlot c={c} sheet={sheet} index={idx} set={setIdx}/>
-        <ApplyButton intent="primary" disabled={!!why} aria-label="Создать за действие и ячейку" price={action} onClick={()=>{
-          if(!vial||why) return;
+        </SelectField></label>
+        <SlotPayment payment={choice} preview/>
+        <ApplyButton intent="primary" disabled={!!why} aria-label="Создать за действие и ячейку" price={actionWithSlot(payment)} onClick={()=>{
+          if(!vial||why||!payment) return;
           update(c.id,x=>{
             if(!openVial(x)||economyReason(x,"action")||!spendResourceSlot(x,sheet,payment))return;
             spendEconomy(turnMut(x),"action","Эликсир");
@@ -340,10 +339,10 @@ function Action(props:ProfileActionProps) {
       </div>
     </>}
     {card.key===flashKey&&<div className="aa-form">
-      <label>Видимый союзник в пределах 30 фт<input value={target} maxLength={80} onChange={e=>input(e.target.value)}/></label>
+      <label>Видимый союзник в пределах 30 фт<TextField value={target} maxLength={80} onValueChange={input}/></label>
       <MechanicSummary effects={[{formula:formatMod(sheet.mods.int),note:"К проверке или спасброску до определения исхода"}]}
         price={{kind:"all",prices:[reactionCost,{kind:"resource",id:flash,c,sheet}]}}
-        detail={{kind:"price",price:unit(Math.max(1,sheet.mods.int)-(c.used[flash]??0),Math.max(1,sheet.mods.int))}}
+        detail={{kind:"price",price:flashStock(c,sheet)}}
         reason={whyFlash(c,sheet)}/>
       <ApplyButton intent="primary" aria-label="Применить · реакция" disabled={!target.trim()||!!whyFlash(c,sheet)} onClick={()=>{
         update(c.id,x=>{applyFlash(x,sheet,target);},title+" · "+target);onClose();
@@ -362,13 +361,13 @@ export default {
     if(k.key===STEEL||k.key===model||k.key===perfected||k.key.startsWith("infusion-")||k.key===cannon||k.key===explosive||k.id===reagents+"#0"
       ||k.key===elixir&&k.id!==elixir+"#1") return {hideInCombat:true};
     if(k.key===flashKey) {
-      const max=Math.max(1,sheet.mods.int);
-      return {detail:[formatMod(sheet.mods.int)+" до исхода ·",{kind:"price",price:unit(max-(c.used[flash]??0),max)}]};
+      return {detail:[formatMod(sheet.mods.int)+" до исхода ·",{kind:"price",price:flashStock(c,sheet)}]};
     }
     return undefined;
   },
   reason:(k,c,sheet)=>k.key===flashKey?whyFlash(c,sheet):remedies[k.id]?
     !alchemy(c)?"Нужны инструменты алхимика.":undefined:null,
-  price:(k,c)=>k.key===elixir?{kind:"quantity",text:(c.profiles?.artificer?.elixirs?.length??0)+" шт."}:
-    k.key===store?{kind:"stock",left:c.profiles?.artificer?.stored?.left??0,max:c.profiles?.artificer?.stored?.max}:undefined,
+  price:(k,c,sheet)=>k.key===elixir?{kind:"quantity",text:(c.profiles?.artificer?.elixirs?.length??0)+" шт."}:
+    k.key===store?{kind:"stock",compact:true,id:"spell-storing-item",c,sheet,
+      left:c.profiles?.artificer?.stored?.left??0,max:c.profiles?.artificer?.stored?.max}:undefined,
 } satisfies AbilityProfile;

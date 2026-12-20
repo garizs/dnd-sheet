@@ -1,3 +1,5 @@
+import { Disclosure, DisclosureSummary } from "../library/Disclosure";
+import { CheckboxField, TextField } from "../library/Fields";
 import { useContext, useState } from "react";
 import { catalogFor } from "../../data/personal";
 import type { ActCard } from "../../rules/acts";
@@ -22,7 +24,7 @@ import type { AbilityProfile, ProfileActionProps } from "../abilityProfiles";
 import { rollDamage } from "../roll";
 import { WeaponShoot } from "../attackProfiles";
 import { personalAttack, weaponArt, withUndo } from "../tabs/useWeaponAttack";
-import { change, Confirmation, Positive, SaveAgain, Target, type Hero } from "./WarriorControls";
+import { change, Positive, SaveAgain, type Hero } from "./WarriorControls";
 
 const surge = "path-of-wild-magic-wild-surge";
 const shield = "ancestral-guardian-spirit-shield";
@@ -78,6 +80,7 @@ export function wildRoll(c: Character, repeat = false) {
     return st.currentId === c.id && actor?.toggles.rage && actor.profiles?.warrior?.surge === old ? actor : undefined;
   };
   rollDamage("Всплеск дикости", dice(pair ? 2 : 1, 8), {
+    effectKind:"other",
     art: "feature:" + surge, verdict: controlled ?
       () => pair || prior ? "Выберите эффект в Бою. При дубле доступны все восемь." : "Первая грань сохранена. Введите вторую в Бою." : wildEffect,
     beforeRoll: () => {
@@ -146,17 +149,17 @@ function RageChoice({ c, sheet, card, onClose }: ProfileActionProps) {
       {c.concentration && <p className="warn-box">Прервётся {catalogFor(c).spells[c.concentration]?.name ?? c.concentration}. Ячейка останется потраченной.</p>}
       {heavyArmor(sheet) && <p className="warn-box">Тяжёлый доспех исключает преимущество СИЛ, прибавку к урону и сопротивления. Накладывать заклинания в ярости нельзя.</p>}
       {path === "berserker" && <>
-        <Confirmation label="Бешенство" checked={frenzy} set={setFrenzy} />
+        <CheckboxField labelClassName="row" label="Бешенство" checked={frenzy} onCheckedChange={setFrenzy}/>
         <MechanicSummary detail={["Со следующего хода одна рукопашная атака",
           {kind:"price",price:{kind:"bonus",text:"за бонусное действие"}},"По окончании ярости истощение +1."]} />
       </>}
       {path === "path-of-the-beast" && choose("Форма зверя", beasts, beastArt, beast, setBeast)}
-      {pool && <><label className="row"><input type="checkbox" disabled={pool.used >= pool.max}
-        checked={calling} onChange={e => setCalling(e.target.checked)} />Зов охоты · <Balance id={pool.id} c={c} sheet={sheet} left={pool.max - pool.used} max={pool.max} /></label>
+      {pool && <><label className="row"><CheckboxField disabled={pool.used >= pool.max}
+        checked={calling} onCheckedChange={setCalling} />Зов охоты · <Balance id={pool.id} c={c} sheet={sheet} left={pool.max - pool.used} max={pool.max} /></label>
         {calling && <>
-          <Target label={"Видимые согласные союзники в 30 фт, до " + limit + " имён через запятую"} value={invited} set={setInvited} />
+          <TextField maxLength={80} label={"Видимые согласные союзники в 30 фт, до " + limit + " имён через запятую"} value={invited} onValueChange={setInvited}/>
           {invalidHunt ? <p>Укажите от 1 до {limit} других существ.</p> : <EffectsPreview parts={[{kind:"temp",formula:String(targets.length * 5)}]} />}
-          {!!c.hp.temp && <Confirmation label={"Оставить прежние временные хиты · " + c.hp.temp} checked={keep} set={setKeep} />}
+          {!!c.hp.temp && <CheckboxField labelClassName="row" label={"Оставить прежние временные хиты · " + c.hp.temp} checked={keep} onCheckedChange={setKeep}/>}
         </>}
       </>}
       {path === "storm-herald" && canChooseTerrain(c) && choose("Аура бури · среда до нового уровня варвара", terrain, id => "feature:" + stormVariant(id), element, setElement)}
@@ -209,14 +212,14 @@ export function StormAction({ c, sheet, onClose }: Hero & { onClose: () => void 
     footer={<ApplyButton disabled={!valid} onClick={activate}>Применить ауру</ApplyButton>}>
     <div className="aa-form">
       {sea ? <>
-        <Target value={target} set={setTarget} />
-        <Confirmation label="Другое видимое существо в 10 фт" checked={inRange} set={setInRange} />
+        <TextField label="Цель" maxLength={80} value={target} onValueChange={setTarget}/>
+        <CheckboxField labelClassName="row" label="Другое видимое существо в 10 фт" checked={inRange} onCheckedChange={setInRange}/>
       </> : null}
       {type === "tundra" && level >= 14 && <MechanicSummary detail={[
         "Неистовство бури · одна видимая цель в ауре", {kind:"save",ability:"СИЛ",dc},
         "При провале скорость 0 до начала вашего следующего хода.",
       ]} />}
-      <Confirmation label="Полное укрытие" checked={covered} set={setCovered} />
+      <CheckboxField labelClassName="row" label="Полное укрытие" checked={covered} onCheckedChange={setCovered}/>
     </div>
   </MechanicCard>;
 }
@@ -237,6 +240,7 @@ function SpiritShield({ c, card, onClose }: ProfileActionProps) {
     footer={<ApplyButton disabled={!target.trim() || !!reason || !visible || !amount} onClick={() => {
       onClose();
       rollDamage(card.name, reduction, {
+        effectKind:"other",
         art: "feature:" + shield, subtitle: "Снижение урона",
         beforeRoll: () => change(c, card.name, x => spendEconomy(turnMut(x), "reaction", card.name)),
         note: target.trim() + " · " + distance + " фт",
@@ -245,11 +249,11 @@ function SpiritShield({ c, card, onClose }: ProfileActionProps) {
       });
     }}>Заслонить союзника</ApplyButton>}>
     <div className="aa-form">
-      <Target label="Союзник" value={target} set={setTarget} />
+      <TextField maxLength={80} label="Союзник" value={target} onValueChange={setTarget}/>
       <Positive label="Расстояние, фт" value={distance} set={setDistance} />
       <Positive label="Урон до сопротивления" value={amount} set={setAmount} />
-      <Confirmation label="Вижу союзника" checked={visible} set={setVisible} />
-      {level >= 14 && <Confirmation label="Урон от атаки" checked={attack} set={setAttack} />}
+      <CheckboxField labelClassName="row" label="Вижу союзника" checked={visible} onCheckedChange={setVisible}/>
+      {level >= 14 && <CheckboxField labelClassName="row" label="Урон от атаки" checked={attack} onCheckedChange={setAttack}/>}
     </div>
   </MechanicCard>;
 }
@@ -295,6 +299,7 @@ function Bolster({ c, sheet, card, onClose }: ProfileActionProps) {
     }
     onClose();
     rollDamage(card.name, dice(1,3), {
+      effectKind:"other",
       art:"feature:" + card.key, subtitle:name + " · уровень ячейки",
       beforeRoll: () => !!applyCard(c,sheet,card,undefined,{quiet:true}),
       verdict:n => name + " · одна потраченная ячейка до " + roman[n-1] +
@@ -317,15 +322,15 @@ function Bolster({ c, sheet, card, onClose }: ProfileActionProps) {
     footer={<ApplyButton disabled={!name || !!why} onClick={apply}>
       {restore ? "Бросить к3 для ячейки" : "Дать прибавку на 10 минут"}</ApplyButton>}>
     <div className="aa-form">
-      <Target label="Получатель" value={target} set={set} />
+      <TextField maxLength={80} label="Получатель" value={target} onValueChange={set}/>
       <ApplyButton intent="secondary" aria-pressed={!restore} onClick={() => chooseSlot(false)}><EffectsPreview parts={[{kind:"other",formula:"1к3",note:"к атакам и проверкам"}]} /></ApplyButton>
       <ApplyButton intent="secondary" aria-pressed={restore} onClick={() => chooseSlot(true)}>Вернуть ячейку</ApplyButton>
       {restore && <p>Одна потраченная ячейка до выпавшего уровня. Повторно получить можно только после своего продолжительного отдыха.</p>}
-      {!!others.length && <details><summary>Получили восстановление</summary>
+      {!!others.length && <Disclosure><DisclosureSummary>Получили восстановление</DisclosureSummary>
         {others.map(n => <ApplyButton intent="secondary" key={n} onClick={() =>
           change(c, n + " · продолжительный отдых", x => { warrior(x).restoredOthers = others.filter(v => v !== n); })}>
           {n} · завершён продолжительный отдых</ApplyButton>)}
-      </details>}
+      </Disclosure>}
     </div>
   </MechanicCard>;
 }
@@ -348,7 +353,7 @@ function Retaliate({ c, sheet, card, onClose }: ProfileActionProps) {
   return <MechanicCard kind="ability" mode={why ? "blocked" : "choose"} open title={card.name}
     art={"feature:" + retaliation} onClose={onClose} reason={why} price={{kind:"reaction", text:"Реакция · один удар"}}>
     <div className="aa-form">
-      <Confirmation checked={near} set={setNear} label="Получен урон от существа в 5 фт" />
+      <CheckboxField labelClassName="row" checked={near} onCheckedChange={setNear} label="Получен урон от существа в 5 фт"/>
       <p>Рукопашная атака по этому существу. Ярость не тратится.</p>
       <div className="game-group">{sheet.attacks.filter(a => a.melee).map(a =>
         <MechanicRow kind="weapon" key={a.uid} title={a.name} art={weaponArt(c, a)}
@@ -364,21 +369,24 @@ function Tail({ c, sheet }: Hero) {
   const [near, setNear] = useState(false);
   const why = economyReason(c, "reaction");
   const title = "Хвост · отражение";
+  const die = dice(1,8);
+  const effects = [{kind:"other", formula:formatDice(die), label:"к КД"}] as const;
   const close = () => { setOpen(false); setNear(false); };
   return <div className="game-group">
     <MechanicRow kind="ability" title={title} art={tailGuard} detail="Когда по вам попали"
-      effects={[{kind:"other",formula:"1к8", note:"к КД"}]} price={{kind:"reaction",text:""}} reason={why} onTap={() => setOpen(true)} onInfo={() => setOpen(true)} />
+      effects={effects} price={{kind:"reaction",text:""}} reason={why} onTap={() => setOpen(true)} onInfo={() => setOpen(true)} />
     {open && <MechanicCard kind="ability" mode={why ? "blocked" : "apply"} open title={title} art={tailGuard}
       reason={why} price={{kind:"reaction",text:"Реакция"}} detail="Только на эту атаку" onClose={close}
-      effects={[{kind:"other",formula:"1к8",note:"к КД"}]}
+      effects={effects}
       footer={<ApplyButton disabled={!near || !!why} onClick={() => {
         close();
-        rollDamage(title, dice(1,8), {
+        rollDamage(title, die, {
+          effectKind:"other",
           art:tailGuard, subtitle:"К классу доспеха", verdict:n => "КД " + sheet.ac.value + " → " + (sheet.ac.value + n) + " против этой атаки",
           beforeRoll:() => !economyReason(c, "reaction") && change(c, title, x => spendEconomy(turnMut(x), "reaction", title)),
         });
-      }}>Прибавить 1к8 к КД</ApplyButton>}>
-      <Confirmation checked={near} set={setNear} label="Видимый враг в 10 фт попал по мне" />
+      }}>Прибавить <EffectsPreview parts={effects}/></ApplyButton>}>
+      <CheckboxField labelClassName="row" checked={near} onCheckedChange={setNear} label="Видимый враг в 10 фт попал по мне"/>
     </MechanicCard>}
   </div>;
 }

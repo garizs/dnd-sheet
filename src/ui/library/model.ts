@@ -30,8 +30,8 @@ export type Price = string | number | Attack | Die
   | { kind:"resource"; id:string; n?:number; c?:Character; sheet?:Sheet }
   | { kind:"slot"; level:number; source?:"pact"|"ordinary"; created?:boolean; minimum?:boolean; compact?:boolean;
       payment?: import("../Cost").PriceSlot }
-  | { kind:"free"|"unlimited"|"next"|"selected"|"choose"; text?:string }
-  | { kind:"stock"; left:number; max?:number; id?:string; c?:Character; sheet?:Sheet; die?:number|string; unlimited?:boolean; delta?:number }
+  | { kind:"free"|"next"|"selected"|"choose"; text?:string }
+  | ({ kind:"stock" } & import("../Cost").BalanceProps)
   | { kind:Economy|"time"|"money"|"quantity"|"label"; text:string }
   | { kind:"all"; prices:readonly Price[] };
 export type Fact = string | number | Attack | Die

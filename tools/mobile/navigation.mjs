@@ -1,4 +1,5 @@
 // Native phone Back, including a reload while the second help layer is open.
+import { phones } from "./viewports.mjs";
 import { phoneFrame } from "./frame.mjs";
 import { chromium, webkit, expect } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -8,15 +9,24 @@ import { leo } from "./profiles.mjs";
 import assert from "node:assert/strict";
 
 const baseURL=process.env.MOBILE_URL ?? "http://localhost:5174";
-const root=resolve("test-results/mobile/navigation");
-const records=[], viewport={width:390,height:844};
+const root=resolve(process.env.MOBILE_TEST_ROOT||"test-results/mobile","navigation");
+const records=[], args=process.argv.slice(2);
+const variants=phones.filter(p=>!args.length||args.includes(String(p.width)));
+assert.ok(variants.length);
 await mkdir(root,{recursive:true});
 for(const launcher of [chromium,webkit]) {
-  const name=launcher.name();
-  const driver=await launcher.launch(name==="chromium" ? {executablePath:process.env.CHROMIUM_PATH||undefined} : {});
-  const engine=name+" "+driver.version();
+  const driver=await launcher.launch(launcher===chromium ? {executablePath:process.env.CHROMIUM_PATH||undefined} : {});
+  const engine=launcher.name()+" "+driver.version();
+  try {
+    for (const viewport of variants)await navigate(driver,engine,viewport);
+  } finally { await driver.close(); }
+}
+
+async function navigate(driver,engine,viewport){
+  const name=[driver.browserType().name(),viewport.width,100].join("-");
   const ctx=await driver.newContext({baseURL,isMobile:true,hasTouch:true,locale:"ru-RU",reducedMotion:"reduce",
     viewport,screen:viewport,deviceScaleFactor:1,recordVideo:{dir:root,size:viewport}});
+  await ctx.routeWebSocket(/^ws:\/\/(?:127\.0\.0\.1|localhost):\d+\/\?token=/,()=>{});
   const p=await ctx.newPage();
   p.setDefaultTimeout(9000);
   const evidence=[], data={engine,viewport,steps:[],errors:[]};
@@ -34,10 +44,12 @@ for(const launcher of [chromium,webkit]) {
       await Promise.allSettled([...document.images].map(i=>i.decode()));
       const {state}=JSON.parse(localStorage.getItem("dnd-sheet-v1"));
       const hero=state.chars[state.currentId];
-      return {active:document.activeElement.getAttribute("aria-label"),tab:document.querySelector(".bottomnav [aria-current]").innerText,
+      return {text:getComputedStyle(document.documentElement).fontSize,active:document.activeElement.getAttribute("aria-label"),tab:document.querySelector(".bottomnav [aria-current]").innerText,
         history:state.history,turn:hero.turn,ki:hero.used.ki,attack:hero.pendingAttack,
         depth:history.state?.__sheetLayer??0,dialogs:[...document.querySelectorAll("dialog[open] h2")].map(n=>n.innerText)};
     });
+    assert.equal(state.text,"16px");
+    assert.deepEqual(p.viewportSize(),viewport);
     const file=name+"-"+tag+".png";
     await phoneFrame(p,{path:resolve(root,file)});
     evidence.push("navigation/"+file);
@@ -78,7 +90,8 @@ for(const launcher of [chromium,webkit]) {
     assert.equal(end.ki,2);
     assert.deepEqual(end.history,before.history);
     assert.equal(end.turn.attacks,1);
-    console.log(engine,data.steps.length,"OK");
+    assert.equal(data.steps.length,9);
+    console.log(name,data.steps.length,"OK");
   } catch (e) {
     data.errors.push(e.message.slice(0,280));
     console.error(engine,e.message.slice(0,480),e.stack.split("\n").find(l=>l.includes("navigation.mjs")));
@@ -86,10 +99,9 @@ for(const launcher of [chromium,webkit]) {
     const video=p.video();
     await ctx.close();
     await video.saveAs(resolve(root,name+".webm"));await video.delete();
-    await driver.close();
     await writeFile(resolve(root,name+".json"),JSON.stringify(data,null,2)+"\n");
     if(data.errors.length)process.exitCode=1;
-    records.push({id:"screen-06",hero:"Лев, Открытая ладонь 5",engine,viewport:"390×844",
+    records.push({id:"screen-06",hero:"Лев, Открытая ладонь 5",engine,viewport:viewport.width+"×"+viewport.height+", 100%",
       status:data.errors.length?"ошибка":"подтверждено",checks:["ui","action","rules"],
       steps:["Начать атаку кинжалом. Поверх результата открыть справку. Обновить страницу.",
         "Открыть отдых. Один раз нажать «Назад». Вернуться к оружию, проверить прежнюю грань. Открыть справку, вернуться и отметить промах."],
@@ -97,4 +109,5 @@ for(const launcher of [chromium,webkit]) {
       evidence:["navigation/"+name+".json","navigation/"+name+".webm",...evidence],script:"tools/mobile/navigation.mjs"});
   }
 }
-await writeFile(resolve(root,"ledger.json"),JSON.stringify(records,null,2)+"\n");
+assert.equal(records.length,2*variants.length);
+await writeFile(resolve(root,args.length?"preview.json":"ledger.json"),JSON.stringify(records,null,2)+"\n");

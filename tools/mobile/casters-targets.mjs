@@ -1,4 +1,5 @@
 // Verify actual hit areas with touch-enabled Chromium. One browser and one tab at a time.
+import { phones, phone } from "./viewports.mjs";
 import { phoneFrame } from "./frame.mjs";
 import { chromium, expect } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -23,7 +24,7 @@ const nara = {
 };
 const art = key=>'button:has([data-art="feature:metamagic-'+key+'-spell"])';
 async function probe(width, hero, run) {
-  const ctx = await browser.newContext({baseURL,locale:"ru-RU",viewport:{width,height:width===320?640:932},isMobile:true,hasTouch:true,reducedMotion:"reduce"});
+  const ctx = await browser.newContext({baseURL,locale:"ru-RU",viewport:phone(width),isMobile:true,hasTouch:true,reducedMotion:"reduce"});
   const page = await ctx.newPage();
   const failures = watchErrors(page);
   page.setDefaultTimeout(6000);
@@ -56,7 +57,7 @@ async function probe(width, hero, run) {
       await page.evaluate(()=>Promise.allSettled([...document.images].map(i=>i.decode())));
       await phoneFrame(page,{path:resolve(root,filename)});
     }
-    all.push({width,tag,filename,controls:rows});
+    all.push({width,height:phone(width).height,font:100,tag,filename,controls:rows});
   };
   const submit = ()=>tap(dialog.locator(".sheet-footer .primary").last());
   try {
@@ -72,7 +73,7 @@ async function probe(width, hero, run) {
   } finally {await ctx.close()}
 }
 try{
-  for (const width of [320,430]){
+  for (const {width} of phones){
     await probe(width,thea,async({tap,tab,spell,role,dialog,loc,close,scan,page})=>{
       const bank=loc("button[data-compact]:has(.slot-price)");
       for(const [tabName,mode] of [["Бой","battle"],["Магия","book"]]){
@@ -175,7 +176,7 @@ try{
 }finally{await browser.close()}
 const controls=all.flatMap(({width,tag,controls})=>controls.map(c=>({viewport:width,tag,...c})));
 const bad=controls.filter(c=>c.width<44||c.height<44||c.hits!==c.points||c.gap<4);
-const summary={baseURL,entries:[...entries],controls:controls.length,failures:bad.length,errors:errors.length};
+const summary={baseURL,phones,font:100,entries:[...entries],controls:controls.length,failures:bad.length,errors:errors.length};
 await writeFile(resolve(root,out+".json"),JSON.stringify({summary,bad,errors,scans:all},null,2)+"\n");
 console.log(summary);
 for(const r of bad)console.error(r.viewport,r.tag,r.label.slice(0,47),r.width+"×"+r.height,r.hits+"/"+r.points,"gap",r.gap);

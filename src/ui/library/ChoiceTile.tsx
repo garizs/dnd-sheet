@@ -1,7 +1,7 @@
+import { Button } from "./Button";
 import { useId } from "react";
-import { IconInfoCircle } from "@tabler/icons-react";
+import { HelpTrigger } from "./Help";
 import { Art } from "../Art";
-import { usePress } from "../press";
 import { Facts, type FactList } from "./Mechanics";
 import "../RollDialog.css";
 
@@ -13,15 +13,14 @@ interface ChoiceTileProps {
 export function ChoiceTile({art,title,selected,disabled,reason,detail,onTap,onInfo}:ChoiceTileProps) {
   const id = useId();
   const run = disabled ? onInfo : onTap;
-  const press = usePress(()=>run?.(),()=>onInfo?.());
   return <div className="roll-technique" data-mechanic="choice-tile" data-muted={disabled || undefined}>
-    <button type="button" aria-pressed={selected} className={"rider" + (selected ? " on" : "")}
-      {...(onInfo ? press : {onClick:run})} aria-disabled={disabled} disabled={disabled && !onInfo}
+    <Button type="button" pressed={selected} className={"rider" + (selected ? " on" : "")}
+      onClick={run} onLongPress={onInfo} aria-disabled={disabled} disabled={disabled && !onInfo}
       aria-describedby={reason ? id : undefined}>
       {art && <Art art={art} size={36}/>}{title}<Facts items={detail}/>
-    </button>
-    {onInfo && <button type="button" className="ghost technique-help" aria-label={"Описание. " + title}
-      aria-haspopup="dialog" onClick={onInfo}><IconInfoCircle size={17} aria-hidden/></button>}
+    </Button>
+    {onInfo && <HelpTrigger variant="ghost" className="technique-help" label={"Описание. " + title}
+      size={17} onInfo={onInfo}/>}
     {reason && <span id={id} className="mechanic-blocked">{reason}</span>}
   </div>;
 }

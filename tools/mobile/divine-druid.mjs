@@ -1,5 +1,9 @@
 import { browser, check, career, hero, hp, slots, expect, gear, action, nav, prepared, rig, swapPrepared } from "./divine-browser.mjs";
 
+import { phone, smallest } from "./viewports.mjs";
+import { packedName } from "../../src/data/art-url.ts";
+import art from "../../src/data/art-index.json" with {type:"json"};
+import hashes from "../../src/data/bg3-lock.json" with {type:"json"};
 const wild="wild-shape", moon="moon-combat-wild-shape";
 const wolf={id:"dire-wolf",name:"Лютый волк",max:37,current:37,ac:14,con:2,remaining:7200,merged:["leather-armor","shield"]};
 const druid=(sub="moon",level=5,opts={})=>hero("Веда",[career("druid",level,sub)],23,{
@@ -122,7 +126,7 @@ await check("druid-03-small",body(),async ({$,snap,reload})=>{
     expect(r.y+r.height).toBeLessThanOrEqual(bottom);
   }
   expect((await reload()).vitals.form.current).toBe(37);
-},390,844);
+},phone(390));
 for(const outcome of ["hit","miss","reaction"])await check("druid-04"+(outcome==="hit"?"":"-"+outcome),body(),async ({p,tap,$,hold,snap,face,dialog,close,reload,doubleTap})=>{
   await snap("before");await face(12);
   const row=$(".divine-group .game-row-main").filter({hasText:outcome==="reaction"?"Атака по возможности":"Укус"}).first();
@@ -182,14 +186,20 @@ for(const source of ["created","pact"])await check("druid-11-"+source,body(29,{
   expect(end.resourceEffects.createdSlots).toEqual(slots(source==="created"?0:1));
   expect(end.vitals.form.current).toBe(29);expect(end.turn.bonus).toBeTruthy();
 });
-await check("druid-02-unmapped",druid(),async ({p,$,tap,close,snap,reload})=>{
+await check("druid-02-camel",druid(),async ({p,$,tap,close,snap,reload})=>{
   await tap(action($,moon));await p.getByLabel("Поиск облика").fill("верблюд");
   const row=$('[data-shape="camel"] [data-kind="choice"]');
   await expect(row).toContainText("Верблюд");
-  await expect(row.locator('[data-art="beast:camel"][data-art-error="unmapped"]')).toHaveCount(1);
-  await expect(row.locator('[data-art^="beast:"] img')).toHaveCount(0);
+  const source=async scope=>{
+    const img=scope.locator('[data-art="beast:camel"] img');
+    await expect(img).toBeVisible();
+    const asset=await img.evaluate(async el=>{await el.decode();return {width:el.naturalWidth,src:el.currentSrc}});
+    expect(asset.width).toBeGreaterThan(0);
+    return asset.src;
+  };
+  const listed=await source(row);
   await snap("search");await tap(row.locator(".game-row-main"));
-  await expect($("dialog[open]").last().locator('[data-art^="beast:"] img')).toHaveCount(0);
+  expect(await source($("dialog[open]").last())).toBe(listed);
   await snap("preview");await close();await close();
   expect((await reload()).used[wild]??0).toBe(0);
 });
@@ -273,12 +283,32 @@ await check("druid-14",druid("spores",5),async({p,tap,$,snap,input,doneRoll,relo
   await input(20);await cross(tap);await tap(action($,halo));await expect(dialog()).toContainText("1к4");
   await snap("base");const now=await reload();expect(now.hp.temp).toBe(0);expect(now.profiles.divine.symbiosis).toBeUndefined();
 });
+const totemImages={
+  "Медведь":["#0","Bear_Companion_Icon.webp"],
+  "Ястреб":["#1","Aspect_of_the_Beast_Eagle_Icon.webp"],
+  "Единорог":["/unicorn","Aspect_of_the_Beast_Stallion_Icon.webp"],
+};
+async function totemImage(parent,type) {
+  const [suffix,file]=totemImages[type],key="feature:shepherd-spirit-totem"+suffix;
+  expect(art[key]).toBe(file);
+  const image=parent.locator('[data-art="'+key+'"] img');
+  await expect(image).toHaveCount(1);
+  await image.scrollIntoViewIfNeeded();
+  await expect(image).toBeVisible();
+  const current=await image.evaluate(async img=>{
+    await img.decode();
+    const rect=img.getBoundingClientRect(),style=getComputedStyle(img);
+    const shown=img.naturalWidth>0&&rect.top>=0&&rect.bottom<=innerHeight&&
+      rect.left>=0&&rect.right<=innerWidth&&Number(style.opacity)>0;
+    return {shown,file:new URL(img.currentSrc).pathname.split("/").at(-1)};
+  });
+  expect(current).toEqual({shown:true,file:packedName(file,hashes[file])});
+}
 await check("druid-15",druid("shepherd",5),async({p,tap,$,snap,rest,finish,reload})=>{
   const totem="shepherd-spirit-totem";
   await snap("before");await tap(action($,totem));
   const options=$('[data-mechanic="choice-tile"]');await expect(options).toHaveCount(3);
-  await expect(options.filter({hasText:"Ястреб"}).locator('[data-art="feature:shepherd-spirit-totem#1"] img')).toHaveCount(1);
-  await expect(options.filter({hasText:"Единорог"}).locator('[data-art="feature:shepherd-spirit-totem#0"]')).toHaveCount(0);
+  for(const name of Object.keys(totemImages)) await totemImage(options.filter({hasText:name}),name);
   await tap("Медведь");await snap("choices");await tap(p.getByText(/Видимая точка до 60/));
   await tap(p.getByText("Включить себя"));await p.getByLabel(/Союзники в ауре/).fill("Веда и Лада");
   await tap("Призвать тотем · ▲");const initial=await snap("totem");expect(initial.hp.temp).toBe(10);expect(initial.used[totem]).toBe(1);
@@ -288,7 +318,13 @@ await check("druid-15",druid("shepherd",5),async({p,tap,$,snap,rest,finish,reloa
 });
 for(const type of ["Ястреб","Единорог"])await check("druid-15-"+(type==="Ястреб"?"hawk":"unicorn"),druid("shepherd",5),async({p,tap,$,snap,doneRoll,reload})=>{
   const totem="shepherd-spirit-totem";
-  await tap(action($,totem));await tap(type);await tap(p.getByText(/Видимая точка до 60/));
+  await tap(action($,totem));
+  const heading=$("dialog[open] .sheet-title").last();
+  await totemImage(heading,"Медведь");
+  await totemImage($('[data-mechanic="choice-tile"]').filter({hasText:type}),type);
+  await tap(type);await totemImage(heading,type);
+  await expect(heading.locator('[data-art="feature:shepherd-spirit-totem#0"]')).toHaveCount(0);
+  await snap("chosen");await tap(p.getByText(/Видимая точка до 60/));
   await tap("Призвать тотем · ▲");const summoned=await snap("summoned");
   expect(summoned.used[totem]).toBe(1);expect(summoned.profiles.divine.totem.type).toBe(type);
   expect(summoned.hp.temp).toBe(0);
@@ -298,12 +334,21 @@ for(const type of ["Ястреб","Единорог"])await check("druid-15-"+(t
     await tap(hawk);await expect(hawk.locator('[data-fact=reason]')).toHaveCount(1);
     expect((await snap("advantage")).turn.reaction).toBe("Дух ястреба");
   }else{
-    await expect(press($,"Переместить тотем").locator(".game-art img")).toHaveCount(0);
+    const move=press($,"Переместить тотем");
+    await totemImage(move,type);await cross(tap);
+    await tap(move);await totemImage(move,type);
+    const moved=await snap("moved");
+    expect(moved.turn.bonus).toBe("Переместить тотем");
+    expect(moved.used[totem]).toBe(1);expect(moved.profiles.divine.totem.type).toBe(type);
     await cross(tap);await tap("Открыть · Лечащее слово");await tap("На союзника");await tap(/Наложить и бросить/);await doneRoll();
-    await tap(press($,"Дух единорога"));await tap(p.getByText("Все выбранные в ауре духа"));await tap(p.getByText("Включить себя"));
+    const healing=press($,"Дух единорога");
+    await totemImage(healing,type);await snap("healing");
+    await tap(healing);await totemImage(heading,type);
+    await tap(p.getByText("Все выбранные в ауре духа"));await tap(p.getByText("Включить себя"));
     await snap("aura");await tap("Применить лечение · +5");
     const result=await snap("healed");expect(result.hp.current).toBe(28);expect(result.slotsUsed[0]).toBe(1);
-    expect(result.profiles.divine.healing).toBeUndefined();
+    expect(result.profiles.divine.healing).toBeUndefined();await expect(healing).toHaveCount(0);
+    await totemImage(move,type);
   }
   const end=await reload();expect(end.used[totem]).toBe(1);expect(end.used[wild]??0).toBe(0);
 });
@@ -408,11 +453,11 @@ await check("druid-20-ground",druid(),async ctx=>{
   await tap(nav($,"Вещи"));await tap(p.getByLabel(/Надето или в руках · Щит/));await tap(nav($,"Бой"));
   await expect($(".vital-ac")).toContainText("КД 16");expect((await snap("equipped")).profiles.divine.ground).toBeUndefined();
 });
-await check("druid-access",body(13),async ({p,tap,$,snap,reload})=>{
-  await p.evaluate(()=>{document.documentElement.style.fontSize="200%"});await snap("large");
+await check("druid-access",body(13),async ({tap,$,snap,reload})=>{
+  await snap("opening");
   await tap($(".vital-hp"));await snap("editor");await tap("Отдых");await snap("rest");
   expect((await reload()).vitals.form.current).toBe(13);
-},320,740);
+},smallest);
 
 await check("druid-19-unlimited",druid("moon",20),async ctx=>{
   const {p,tap,$,snap,reload}=ctx;

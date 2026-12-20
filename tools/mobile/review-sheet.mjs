@@ -1,5 +1,6 @@
 // Independent checks for the personal phone sheet. Run after progressionAudit.mjs.
 // Set GEAR_PORT to use a local preview or GEAR_BUILD to use a local build.
+import { referencePhone } from "./viewports.mjs";
 import assert from "node:assert/strict";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -244,7 +245,7 @@ const cases={
     await expect(button(dialog(page),/Редактировать/)).toHaveCount(0);
     await capture("readonly");
     const browser=page.context().browser();
-    const other=await browser.newContext({baseURL:new URL(page.url()).origin,viewport:{width:430,height:932},isMobile:true,hasTouch:true,locale:"ru-RU"});
+    const other=await browser.newContext({baseURL:new URL(page.url()).origin,viewport:referencePhone,isMobile:true,hasTouch:true,locale:"ru-RU"});
     const target=await other.newPage();
     const errors=[];
     target.on("pageerror",e=>errors.push(e.message));
@@ -286,7 +287,7 @@ if(!process.argv.slice(2).length){
       result:ok?result:log.problem,script:"tools/mobile/review-sheet.mjs",checks:["ui","action","rules"],
       evidence:["sheet-extra/"+id+".json",...log.screens.map(s=>"sheet-extra/"+s.file),
         ...(id==="growth-12"?["spellart/growth-12.tsv","sheet-extra/decisions.json"]:[])],
-      engine:log.browser,viewport:"430×932"});
+      engine:log.browser,viewport:referencePhone.width+"×"+referencePhone.height,scale:100});
   }
   await save("ledger.json",ledger);
 }

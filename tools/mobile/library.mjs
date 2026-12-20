@@ -33,10 +33,8 @@ const {output} = await build({
   configFile:false, publicDir:false, base:"./",
   plugins:[react(),{
     name:"library-assets",enforce:"pre",
-    resolveId(id,from) {
+    resolveId(id) {
       if(id==="../data/packed-image") return "\0art-in-library";
-      // No active hero. The catalogue must not read the personal character store.
-      if(id==="../state/store" && from?.replaceAll("\\","/").endsWith("/ui/Cost.tsx"))return resolve("src/library/preview/store.ts");
     },
     load(id) {
       if(id==="\0art-in-library")return "const map="+JSON.stringify(images)+";export const packedImage=name=>map[name];";
@@ -51,7 +49,7 @@ const {output} = await build({
 const script=output.filter(c=>c.type==="chunk"),style=output.filter(c=>c.fileName.endsWith(".css"));
 if(script.length!==1||style.length!==1||output.length!==2)throw Error("Нужны встроенные файлы "+output.map(c=>c.fileName));
 if(Object.keys(script[0].modules).some(k=>k.replaceAll("\\","/").endsWith("/state/store.ts")))throw Error("Библиотека подключает сохранения");
-const html=(await read("library.html")).replace(/  <script type="importmap">[^<]+<\/script>\r?\n/,"")
+const html=(await read("library.html"))
   .replace("</head>",()=>"<style>"+style[0].source+"</style></head>")
   .replace("</body>",()=>notices([...fonts,"react","react-dom","scheduler","lucide-react","@tabler/icons-react"])+"</body>")
   .replace(/<script[^>]*><\/script>/,()=>"<script>"+script[0].code.replace(/<\/script/gi,"<\\/script")+"</script>");

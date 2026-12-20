@@ -1,5 +1,6 @@
 // Run featureart.mjs first for the decoded per-source pixels, then this against
 // a regular dev or preview server. Keep missing drawings distinct from test failures.
+import { phone } from "./viewports.mjs";
 import { phoneFrame } from "./frame.mjs";
 import { chromium, expect } from "@playwright/test";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
@@ -16,16 +17,17 @@ export const { index, bindings } = catalogArt();
 const baseURL = process.env.MOBILE_URL || "http://127.0.0.1:5374";
 export const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 const selection = process.argv.slice(2);
-const viewport = { width: 430, height: 932 };
+
 export async function run(name, ids, hero, fn, options = {}) {
   if (selection.length && !selection.includes(name) && !selection.some(k => ids.includes(k))) return;
   const dir = resolve(out, name);
   await mkdir(dir, { recursive: true });
+  const viewport = phone(options.width || 430);
   const recording = options.record ? { recordVideo: { dir, size: viewport } } : {};
   const p = await browser.newPage({ baseURL: options.baseURL || baseURL, viewport, ...recording,
     isMobile: true, hasTouch: true, locale: "ru-RU", reducedMotion: "reduce" });
   p.setDefaultTimeout(6200);
-  const report = { name, ids, profile: hero.name, browser: browser.version(), viewport, actions: [], observations: [], errors: watchErrors(p) };
+  const report = { name, ids, batch:process.env.MOBILE_BATCH, profile: hero.name, browser: browser.version(), viewport, actions: [], observations: [], errors: watchErrors(p) };
   const loc = selector => p.locator(selector);
   const dialog = loc("dialog[open]").last();
   const tap = async target => {

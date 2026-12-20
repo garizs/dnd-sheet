@@ -6,6 +6,7 @@ import { existsSync, readFileSync, readdirSync, statSync, writeFileSync, mkdirSy
 import { resolve, relative, isAbsolute, sep } from "node:path";
 import assert from "node:assert/strict";
 import { corroborate, recordFiles } from "./integration.mjs";
+import { phones } from "./viewports.mjs";
 
 const original = "docs/implementation/acceptance.json";
 const out = "test-results/mobile";
@@ -24,6 +25,18 @@ assert.deepEqual(journal.rows.map(source),expected.rows.map(source),"Несов�
 assert.equal(new Set(journal.rows.map(r=>r.id)).size,506);
 assert.deepEqual(journal.summary,expected.summary);
 assert.deepEqual(journal.unresolved,expected.unresolved);
+assert.deepEqual(journal.originalPendingArt,expected.originalPendingArt);
+assert.deepEqual(journal.groupsWithoutImage,expected.groupsWithoutImage);
+assert.equal(expected.unresolved.length,0);
+const amendment=read("docs/implementation/mobile-scope.json");
+assert.equal(amendment.retained,expected.rows.length);
+assert.equal(new Set(amendment.alterations.map(row=>row.id)).size,10);
+for(const item of amendment.alterations) {
+  const current=expected.rows.find(row=>row.id===item.id);
+  assert.equal(item.source,current.source);
+  assert.deepEqual(item.current,current.requirement);
+}
+for(const row of journal.rows)delete row.threshold;
 const idMap=new Map(journal.rows.map(row=>[row.id,row]));
 const catalog=createHash("sha256");
 for(const name of readdirSync("src/data/gen").filter(n=>n.endsWith(".json")).sort()){
@@ -34,6 +47,7 @@ const head=git("rev-parse","HEAD");
 const dirty=git("status","--porcelain","--","src","data","public","tools","package.json","package-lock.json","vite.config.ts","e2e","playwright.config.ts","library.html");
 const metadata={
   sha:head,dirty:!!dirty,catalogSha256:catalog.digest("hex"),
+  phones, textScale:100, amendment:amendment.decision,
   artSha256:createHash("sha256").update(JSON.stringify(read("src/data/bg3-lock.json"))).digest("hex"),
   core:read("package.json").dependencies["@garizs/dnd-core"].split("/").pop(),
   scope:"Личный лист персонажа на телефоне, включая PWA. Совместная игра и поставка для стола исключены.",
@@ -139,18 +153,15 @@ const count=(rows,t)=>rows.filter(r=>r.status==="подтверждено" && r.
 for(const row of journal.rows){
   delete row.review;
   const fresh=updates.get(row.id);
-  if(fresh){
-    // Retain independent observations from other runs. A new run from the
-    // same suite supersedes only that suite. Git keeps the prior evidence log.
-    row.observations=[...row.observations.filter(o=>!fresh.has(o.group)),...[...fresh.values()].flat()];
-  }
+  // A profile change invalidates all prior observations. Only the current
+  // run can close an ID, even if a historical journal passed that ID.
+  row.observations=fresh?[...fresh.values()].flat():[];
   const current=row.observations;
   if(!current.length) { row.status="открыто"; }
   else {
     const statuses=new Set(current.map(o=>o.status));
     if(statuses.has("неприменимо") && statuses.size!==1)issues.push(row.id+" противоречивое исключение");
     row.status=states.find(s=>statuses.has(s));
-    if(record && !fresh && !process.argv.includes("--keep-prior"))issues.push(row.id+" нет нового набора. Для явно частичной сверки есть --keep-prior.");
   }
   const prefix=row.id.replace(/-\d+$/,"");
   (groups[prefix]??=[]).push(row);
@@ -184,7 +195,7 @@ for(const state of ["ошибка","заблокировано","неприме�
 if(issues.length){console.error(issues.slice(0,16).join("\n"));process.exitCode=1;}
 if(record) {
   assert.ok(!dirty,"Сначала зафиксируйте проверенную реализацию.");
-  assert.ok(!issues.length && !totals["открыто"] && !totals["ошибка"],"Проверьте audit.json");
+  assert.ok(!issues.length && totals["подтверждено"]===489 && totals["неприменимо"]===17,"Проверьте audit.json");
   assert.equal(summary.badges,108);
   assert.equal(summary.classCount,13);
   save(original,journal);

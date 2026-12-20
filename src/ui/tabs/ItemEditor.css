@@ -7,8 +7,6 @@
   /* Centre the field together with its two-line hint above the sticky actions. */
   scroll-margin-block-end: 2.5rem;
 }
-.item-editor .item-range { margin: 4px 0 8px; }
-.item-editor .item-range strong { font-size: 1.4rem; }
 .item-editor label { font-size: .875rem; }
 .item-editor .seg, .item-editor .item-enchant, .item-save > .row { flex-wrap: wrap; }
 .item-editor input, .item-editor textarea, .item-editor select { min-width: 0; max-width: 100%; }

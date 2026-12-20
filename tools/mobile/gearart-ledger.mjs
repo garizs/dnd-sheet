@@ -1,8 +1,16 @@
+import { phones } from "./viewports.mjs";
 import { access, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
 const root = resolve(process.env.GEAR_REPORT ?? "test-results/mobile/gearart");
-const read = file => readFile(resolve(root,file+".json"),"utf8").then(JSON.parse);
+const read = async file => {
+  const report=JSON.parse(await readFile(resolve(root,file+".json"),"utf8"));
+  for(const shot of report.screens) {
+    if(shot.scale!==100 || !phones.some(p=>p.width===shot.width && p.height===shot.height))
+      throw new Error("Недопустимый размер телефона или масштаб в "+file);
+  }
+  return report;
+};
 const local = "Только личный лист. Подключение, передача персонажа и результаты игры исключены.";
 const defs = {
   "data-01":["Лев, монах 5 и черновик Миры","Открытие черновика вернуло создание. Выход и выбор Льва сохранили Льва активным после перезапуска.",local],
@@ -22,7 +30,7 @@ for(const [id,[hero,result,scope]] of Object.entries(defs)) {
   rows.push({id,status:ok?"подтверждено":"ошибка",hero,scope,steps:report.observations.map(x=>x.action),
     result:ok ? result : report.problem, evidence:[id+".json",...report.screens.map(x=>x.file)].map(x=>"gearart/"+x),
     checks:["ui","action","rules"],script:"tools/mobile/gearart-data.mjs",
-    viewport:[...new Set(report.screens.map(x=>x.width+"×"+x.height))].join(", "),engine:report.browser});
+    viewport:[...new Set(report.screens.map(x=>x.width+"×"+x.height))].join(", "),scale:100,engine:report.browser});
 }
 for(const number of [7,8,9,10,11,12,17,18,19,20]) {
   rows.push({id:"data-"+String(number).padStart(2,"0"),status:"неприменимо",scope:local,
@@ -66,10 +74,10 @@ for (const [i,[hero,action,result,scope]] of paladin.entries()) {
   rows.push({id,status:ok?"подтверждено":"ошибка",hero,scope,steps,result:ok?result:report.problem,
     evidence:[id+".json",...report.screens.map(s=>s.file)].map(file=>"gearart/"+file),
     checks:["ui","action","rules"],script:"tools/mobile/gearart-paladin.mjs",
-    viewport:[...new Set(report.screens.map(x=>x.width+"×"+x.height))].join(", "),engine:report.browser});
+    viewport:[...new Set(report.screens.map(x=>x.width+"×"+x.height))].join(", "),scale:100,engine:report.browser});
 }
 const extra = {
-  hands: [5,"Проверить ввод 7 с крупным текстом, справку, поворот телефона и возврат","При масштабе текста 200% поле сохранило 7. На 640×320 итог и кнопка доступны. После поворота обратно и перезапуска 48/52 и 23/30."],
+  hands: [5,"Ввести 7 на 360×800, открыть справку, сменить ширину до 440×956 и обратно","Поле сохранило 7. В портретном режиме видны итог и кнопка. После возврата к 360×800 и перезапуска 48/52 и 23/30."],
   cleanse:[20,"На 14-м уровне снять Очищающим касанием одно из двух заклинаний","На 14-м уровне Очищающее касание сняло только Щит веры, КД 20 → 18. Свет остался, цена 1 из 3."],
   ancients:[11,"На 15-м уровне остановить урон на 1 хите, на 20-м проверить начало хода Древнего чемпиона","На 15-м уровне Бессмертный страж оставил 1 хит за применение. На 20-м Древний чемпион восстановил 10, осталось 54 секунды."],
   vengeance:[12,"На 15-м уровне атаковать реакцией под Обетом, на 20-м применить Мстящего ангела","На 15-м уровне в 10 фт меч недоступен, в 5 фт Душа мести дала атаку с преимуществом без повторного расхода Канала. На 20-м Мстящий ангел действует 3600 секунд."],
@@ -89,7 +97,7 @@ for (const [key,[n,step,result]] of Object.entries(extra)) {
     row.result+=" "+x.problem;
   } else row.result+=" "+result;
   row.evidence.push("tools/mobile/gearart-late.mjs","gearart/"+x.id+".json",...x.screens.map(s=>"gearart/"+s.file));
-  row.viewport=[...new Set([row.viewport,...x.screens.map(s=>s.width+"×"+s.height)])].join(", ");
+  row.viewport=[...new Set([...row.viewport.split(", "),...x.screens.map(s=>s.width+"×"+s.height)])].join(", ");
 }
 const saved=await read("extra-save");
 for (const id of ["data-15","data-16"]) {

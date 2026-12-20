@@ -4,23 +4,26 @@
 import {chromium,webkit,expect} from "@playwright/test";
 import {seedCharacter,watchErrors} from "../../e2e/helpers.ts";
 import {leo} from "./profiles.mjs";
+import {phones} from "./viewports.mjs";
 import {phoneFrame} from "./frame.mjs";
 import {mkdir,writeFile} from "node:fs/promises";
 import assert from "node:assert/strict";
 
 const baseURL=process.env.MOBILE_URL||"http://localhost:4173";
-const probe=process.argv.includes("--probe");
-const folder=probe?"test-results/gesture-probe":"test-results/mobile/gesture-order";
+const args=process.argv.slice(2);
+const variants=phones.filter(p=>!args.length||args.includes(String(p.width)));
+assert.ok(variants.length);
+const folder=(process.env.MOBILE_TEST_ROOT||"test-results/mobile")+"/gesture-order";
 await mkdir(folder,{recursive:true});
 const runs=[];
 for(const [name,engine] of [["chromium",chromium],["webkit",webkit]]){
   const browser=await engine.launch();
   try{
-    for(const before of [true,false])for(const hold of [false,true]){
-      const width=740,height=360;
+    for(const {width,height} of variants)for(const before of [true,false])for(const hold of [false,true]){
       const page=await browser.newPage({viewport:{width,height},screen:{width,height},isMobile:true,hasTouch:true,
         locale:"ru-RU",reducedMotion:"reduce",baseURL,serviceWorkers:"block"});
-      const id=[name,before?"before":"during",hold?"hold":"tap"].join("-");
+      const id=[name,width,before?"before":"during",hold?"hold":"tap"].join("-");
+      await page.routeWebSocket(/^ws:\/\/(?:127\.0\.0\.1|localhost):\d+\/\?token=/,()=>{});
       const errors=watchErrors(page);
       const row=page.locator('[data-attack="psy"] .game-row-main');
       const dialog=page.locator("dialog[open]");
@@ -28,6 +31,7 @@ for(const [name,engine] of [["chromium",chromium],["webkit",webkit]]){
         await seedCharacter(page,leo);
         await page.locator(".bottomnav").getByRole("button",{name:"Бой",exact:true}).tap();
         await expect(row).toBeVisible();
+        assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).fontSize),"16px");
         const timing=await row.evaluate(async(el,{before,hold})=>{
           await document.fonts.ready;
           const frame=()=>new Promise(f=>requestAnimationFrame(f));
@@ -68,7 +72,7 @@ for(const [name,engine] of [["chromium",chromium],["webkit",webkit]]){
           await phoneFrame(page,{path:folder+"/"+path,animations:"disabled"});
           files.push("gesture-order/"+path);
         };
-        if(!probe)await add("timing");
+        await add("timing");
         if(first.dialogs) {
           if(first.throws)await dialog.locator(".miss").tap();
           else await dialog.locator(".sheet-close").tap();
@@ -77,7 +81,7 @@ for(const [name,engine] of [["chromium",chromium],["webkit",webkit]]){
         await row.tap();
         await expect(dialog.locator(".miss")).toBeVisible();
         const next=await state();
-        if(!probe)await add("touch");
+        await add("touch");
         const expected=before&&!hold?1:0;
         const passed=timing.some(m=>m.event==="scroll")&&settled.y-initial.y===4&&down.y-initial.y===(before?4:0)&&
           down.holding&&settled.holding===before&&first.dialogs===Number(before)&&first.throws===expected&&
@@ -89,6 +93,6 @@ for(const [name,engine] of [["chromium",chromium],["webkit",webkit]]){
     }
   }finally{await browser.close();}
 }
-const passed=runs.length===8&&runs.every(r=>r.passed);
-await writeFile(folder+"/summary.json",JSON.stringify({passed,runs},null,2)+"\n");
-if(!probe)assert.ok(passed,"Событие прокрутки изменило действие");
+const passed=runs.length===8*variants.length&&runs.every(r=>r.passed);
+await writeFile(folder+(args.length?"/preview.json":"/summary.json"),JSON.stringify({passed,runs},null,2)+"\n");
+assert.ok(passed,"Событие прокрутки изменило действие");

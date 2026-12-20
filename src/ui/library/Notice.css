@@ -1,0 +1,19 @@
+/* Centering an oversized child in the scrolling box can make its first lines
+   unreachable. Use a second row for the action when text size leaves little room. */
+.app > .notice { container: notification / inline-size; }
+.app > .notice .notice-box { align-items:safe center; }
+.app > .notice .notice-box button { white-space:normal; overflow-wrap:anywhere; }
+@container notification (max-width:23em) {
+  .app > .notice .notice-box:has(.primary) {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-rows:auto auto;
+    align-content:start;
+    gap:4px;
+  }
+  .app > .notice .notice-box:has(.primary) > .grow {
+    grid-column:1/-1;
+    line-height:1.22;
+  }
+  .app > .notice .notice-box button.primary { justify-self:end; }
+}

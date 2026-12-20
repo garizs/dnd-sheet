@@ -1,4 +1,8 @@
+import { SystemSymbol } from "../library/SystemSymbol";
+import { NumericField, SelectField } from "../library/Fields";
+import { Button, IconButton } from "../library/Button";
 import { ApplyButton, Facts, MechanicRow } from "../library/Mechanics";
+import { FacePicker } from "../library/DiceControls";
 import { BardAfterSpell } from "../profiles/bard.profile";
 import { useState } from "react";
 import type { SpellDraft } from "../../rules/spellAction";
@@ -120,20 +124,17 @@ export function SpellAfter({ c, sheet, roll }: Hero & { roll: RollResult }) {
         {manual.map((die,i) => <div key={i} className={styles.physicalPair}>
           <Facts items={{kind:"die",die:die.sides}} />
           {(["before","after"] as const).map(key => <label key={key}>{key === "before" ? "Было" : "Стало"}
-            <input aria-label={(key === "before" ? "Исходная грань " : "Новая грань ") + (i+1)} inputMode="numeric"
+            <NumericField aria-label={(key === "before" ? "Исходная грань " : "Новая грань ") + (i+1)} inputMode="numeric"
               value={die[key]} maxLength={4} onChange={e => setManual(manual.map((v,n) => n === i ? {...v, [key]:e.target.value} : v))}/>
           </label>)}
-          <button className="ghost" aria-label={"Убрать кость " + (i+1)} onClick={() => setManual(manual.filter((_,n) => n !== i))}>×</button>
+          <IconButton variant="ghost" aria-label={"Убрать кость " + (i+1)} onClick={() => setManual(manual.filter((_,n) => n !== i))}><SystemSymbol id="system:remove"/></IconButton>
         </div>)}
-        {manual.length < max && <div className={styles.choices}>{left.map(([sides]) => <button key={sides} onClick={() =>
-          setManual([...manual, {sides, before:"", after:""}])}>Добавить <Facts items={{kind:"die",die:sides}} /></button>)}</div>}
+        {manual.length < max && <div className={styles.choices}>{left.map(([sides]) => <Button key={sides} onClick={() =>
+          setManual([...manual, {sides, before:"", after:""}])}>Добавить <Facts items={{kind:"die",die:sides}} /></Button>)}</div>}
         {entered ? <p>Новый итог {roll.total + entered.delta}</p> : !!manual.length && <p>Сверьте грани с исходной суммой и размером костей.</p>}
-      </> : <div className={styles.reroll}>{roll.faces?.map((f, i) => <button key={i} aria-pressed={selected.includes(i)}
-        disabled={!selected.includes(i) && selected.length >= max}
-        onClick={() => choose(selected.includes(i) ? selected.filter(v => v !== i) : [...selected,i])}>
-        {f.v}</button>)}</div>}
-      {add > 0 && pts > 0 && <select aria-label="Источник единицы" value={pool} onChange={e => setFrom(e.target.value)}>
-        <option value={sorcery}>Класс · {pts}</option><option value={adept}>Адепт · {add}</option></select>}
+      </> : <FacePicker faces={roll.faces ?? []} selected={selected} limit={max} onChange={choose}/>}
+      {add > 0 && pts > 0 && <SelectField aria-label="Источник единицы" value={pool} onValueChange={setFrom}>
+        <option value={sorcery}>Класс · {pts}</option><option value={adept}>Адепт · {add}</option></SelectField>}
       <ApplyButton intent="secondary" price={{kind:"resource",id:pool,c,sheet}} aria-label={(physical ? "Принять" : "Перебросить") + " · 1 единица"} disabled={(physical ? !entered : !selected.length) || pts + add < 1} onClick={() => change("empowered")}>{physical ? "Принять" : "Перебросить"}</ApplyButton>
       <ApplyButton intent="secondary" onClick={() => { show(false); choose([]); setManual([]); }}>Отменить переброс</ApplyButton>
     </div>}

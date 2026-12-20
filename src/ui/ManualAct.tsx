@@ -1,3 +1,4 @@
+import { Counter } from "./library/Fields";
 import { useState } from "react";
 import { editManualPool, manualPools, manualResourceIds, type ManualPool, type SlotCorrections } from "../rules/abilitySlots";
 import { slotName } from "../rules/resourcesSlot";
@@ -9,7 +10,6 @@ import type { ActGuidance } from "../rules/manualActs";
 import { economyBlocked, spendEconomy, turnMut, turnOf } from "../rules/turn";
 import { useStore } from "../state/store";
 import { tableActs } from "../table/bridge";
-import { Counter } from "./common";
 import { ApplyButton } from "./library/Mechanics";
 import { Balance, SlotPrice } from "./Cost";
 
@@ -52,7 +52,7 @@ export function ManualAct({ card, c, sheet, guide }: Props) {
         })}>{why ?? `Отметить только ${economy === "bonus" ? "бонусное действие" : ECONOMY_RU[economy].toLowerCase()}`}</ApplyButton>
       ))}
       {(available.length > 0 || slots.length>0) && <div>Остаток. Меняйте только выбранные ресурсы, по одному за раз.</div>}
-      {available.map(r => r.unlimited ? <div key={r.id}>{r.name} · <Balance id={r.id} left={r.max} unlimited/></div> :
+      {available.map(r => r.unlimited ? <div key={r.id}>{r.name} · <Balance id={r.id} c={c} sheet={sheet} left={r.max} unlimited/></div> :
         counter(r.id, r.name, r.max, r.used, (x, next) => { if ((x.used[r.id] ?? 0) === r.used) x.used[r.id] = next; }))}
       {slots.map(slot=>{
         const id=slot.source==="pact"?"pact":(slot.created?"created-":"level-")+slot.level;

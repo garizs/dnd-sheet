@@ -1,3 +1,5 @@
+import { SystemMessage } from "../library/Notice";
+import { SelectField } from "../library/Fields";
 import { useRef, useState } from "react";
 import { catalogFor } from "../../data/personal";
 import type { Character, InvItem } from "../../rules/character";
@@ -8,8 +10,9 @@ import { burning, wandId, wandLeft } from "../../rules/itemGear";
 import { useStore } from "../../state/store";
 import { useTable } from "../../table/bridge";
 import { itemArt } from "../Art";
-import { ApplyButton, EffectsPreview, MechanicCard, MechanicPrice, MechanicRow, type EffectPart, type Price } from "../library/Mechanics";
+import { ApplyButton, ConfirmButtons, EffectsPreview, MechanicCard, MechanicPrice, MechanicRow, type EffectPart, type Price } from "../library/Mechanics";
 import { rollDamage } from "../roll";
+import { manualEffect, potionEffects, wandStock } from "./ItemVisual";
 
 const missileFormula="1к4 + 1";
 const dawnFormula="1к6 + 1";
@@ -75,7 +78,7 @@ export function ItemUse({ c, item }: { c: Character; item: InvItem }) {
   const firstShot:GearAction={kind:"missiles",level:1};
   const firstReason=wand ? gearActionReason(c,item,firstShot) : undefined;
   const openWand=()=>choose(firstShot);
-  const heal: EffectPart[] = [{kind:"heal", formula:potion}];
+  const heal = potionEffects(potion);
   const dawn: EffectPart[] = [{kind:"other", formula:dawnFormula, label:"Заряды"}];
   const effects: EffectPart[] | undefined = choice?.kind === "potion" ? heal :
     choice?.kind === "missiles" ? missiles(choice.level) :
@@ -89,7 +92,7 @@ export function ItemUse({ c, item }: { c: Character; item: InvItem }) {
     {flame && <ApplyButton intent="secondary" price={bonus} aria-label={(lit ? "Погасить" : "Зажечь")+" · бонусное действие"}
       onClick={() => choose({ kind: "flame", ignite: !lit })}>{lit ? "Погасить" : "Зажечь"}</ApplyButton>}
     {wand && <>
-      <MechanicRow kind="resource" art={art} size={32} title="Заряды" price={{kind:"stock",left:charges,max:7}} />
+      <MechanicRow kind="resource" art={art} size={32} title="Заряды" price={wandStock(charges)} />
       <MechanicRow kind="spell" title="Волшебная стрела" art="spell:magic-missile" price={action}
         effects={missiles(1)} reason={firstReason} detail="За 1 заряд · до 7 зарядов"
         hideInfo onTap={openWand} onInfo={openWand} />
@@ -101,20 +104,22 @@ export function ItemUse({ c, item }: { c: Character; item: InvItem }) {
       <strong>Уникальный эффект · вручную</strong>
       {stats?.effect && <p>{stats.effect}</p>}
       {manual && <MechanicRow kind="roll" art={art} title="Бросить эффект" label={"Бросить эффект · " + formatDice(manual)}
-        effects={[{kind:"other",formula:formatDice(manual)}]} reason={blocked ? "Сначала настройтесь на предмет." : undefined}
+        effects={[manualEffect(manual)]} reason={blocked ? "Сначала настройтесь на предмет." : undefined}
         onTap={blocked ? undefined : () => rollDamage("Эффект · " + name, manual, { art, effectKind:"other" })} />}
     </div>}
-    {result && <div role="status">{result}</div>}
+    {result && <SystemMessage role="status">{result}</SystemMessage>}
     {choice && <MechanicCard kind="item" mode={reason ? "blocked" : "apply"} open title={confirmation}
       subtitle={name} art={art} reason={reason} price={payment} effects={effects} onClose={() => setChoice(undefined)}
-      footer={<><ApplyButton intent="secondary" onClick={() => setChoice(undefined)}>Отмена</ApplyButton>
-        {!table?.project && <ApplyButton disabled={!!reason} onClick={use}>{confirmation}</ApplyButton>}</>}>
+      footer={table?.project ? <ApplyButton intent="secondary" onClick={() => setChoice(undefined)}>Отмена</ApplyButton> :
+        <ConfirmButtons onCancel={() => setChoice(undefined)} disabled={!!reason} onConfirm={use}>
+          {confirmation}
+        </ConfirmButtons>}>
       {choice.kind === "potion" && <div>Лечение {choice.target === "self" ? "себе" : "другому существу"}. Зелья <MechanicPrice value={{kind:"stock",left:item.qty,delta:reason?undefined:-1}}/></div>}
       {choice.kind === "missiles" && <>
-        <div>Палочка · заряды <MechanicPrice value={{kind:"stock",left:charges,max:7,delta:reason?undefined:-choice.level}} /></div>
-        <label>Уровень заклинания<select value={choice.level} onChange={e => choose({ kind: "missiles", level: Number(e.target.value) })}>
+        <div>Палочка · заряды <MechanicPrice value={wandStock(charges,reason ? undefined : choice.level)} /></div>
+        <label>Уровень заклинания<SelectField value={choice.level} onChange={e => choose({ kind: "missiles", level: Number(e.target.value) })}>
           {missileLevels.map((n, i) => <option value={i + 1} key={n} disabled={i + 1 > charges}>{n} · заряды {i + 1}</option>)}
-        </select></label>
+        </SelectField></label>
         <p>Распределите снаряды между целями.</p>
         {choice.level === charges && <p>Последний заряд · при 1 на к20 палочка уничтожается.</p>}
       </>}

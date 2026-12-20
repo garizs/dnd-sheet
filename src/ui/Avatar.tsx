@@ -1,4 +1,4 @@
-import { IconUserCircle } from "@tabler/icons-react";
+import { SystemSymbol } from "./library/SystemSymbol";
 import type { Character } from "../rules/character";
 import { Art } from "./Art";
 
@@ -7,7 +7,7 @@ export function Avatar({ c, size = 44 }: { c: Pick<Character, "classes" | "raceI
     return <img src={c.portrait} alt={c.name || "Портрет"} className="avatar" style={{ width: size, height: size }} />;
   }
   const first = c.classes[0];
-  return first ? <Art art={"badge:" + (first.subclassId || first.classId)} size={size} /> : <IconUserCircle size={size} aria-hidden />;
+  return first ? <Art art={"badge:" + (first.subclassId || first.classId)} size={size} /> : <SystemSymbol id="system:user-circle" size={size}/>;
 }
 
 /** Downscale a picked image to a 256px square JPEG data URL (fits comfortably in local storage). */

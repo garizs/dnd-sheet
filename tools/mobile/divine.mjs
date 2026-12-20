@@ -1,5 +1,6 @@
 import { browser, nav, expect, writeFile, resolve, career, hero, hp, slots, requested, results, check, output, rig } from "./divine-browser.mjs";
 import { leo, mira, bard, thea } from "./profiles.mjs";
+import { phone, phones, smallest } from "./viewports.mjs";
 await check("rest-01", leo, async ({$,tap,editor,state,snap,reload,close}) => {
   await snap("closed");
   await editor();
@@ -290,7 +291,7 @@ await check("REF-06",mira,async ({$,tap,snap,close,reload,dialog})=>{
   await snap("spell-stats");
   await close();
   expect((await reload()).concentration).toBe("web");
-},390,844);
+},phone(390));
 
 await check("REF-09",mira,async ({$,tap,snap,close,reload})=>{
   await tap("Открыть · Доспехи мага");
@@ -379,7 +380,7 @@ await check("rest-17-preview",hero("Веда",[career("druid",5,"moon")],23,{hp:
   for(const part of ["Врем. 2 → 0","Волк 4 → 0","Остаток урона 5","Веда 23 → 18"])await expect($(".vital-editor [role=status]")).toContainText(part);
   expect((await snap("overflow")).vitals.form).toBeUndefined();
   expect((await reload()).hp).toMatchObject({current:18,temp:0});
-},390,844);
+},phone(390));
 await check("rest-17-rage",hero("Нор",[career("barbarian",11)],3,{toggles:{rage:true}}),async ({p,$,editor,snap,reload,tap,face})=>{
   await editor(); await tap("По типам");await p.locator(".vital-type").getByLabel("огонь",{exact:true}).fill("4");await snap("fire");await tap("Принять урон · 4");
   await face(6);
@@ -473,7 +474,7 @@ await check("DMG-03",leo,async ({$,tap,close,snap,reload})=>{
   await close();
   await snap("released");
   expect((await reload()).conditions).toHaveLength(0);
-},320,720);
+},smallest);
 
 await check("DMG-04",leo,async ({$,p,btn,tap,close,snap,reload,state})=>{
   const all = ["Ослеплённый","Очарованный","Оглохший","Испуганный","Схваченный","Недееспособный","Невидимый","Парализованный","Окаменевший","Отравленный","Сбитый с ног","Опутанный","Ошеломлённый","Бессознательный"];
@@ -515,15 +516,16 @@ await check("small",mira,async ({$,p,tap,editor,snap,rest,close,reload})=>{
   await editor(); await snap("editor");
   await tap("По типам"); await snap("typed"); await close();
   await rest(); await snap("recovery"); await close();
-  await p.evaluate(()=>{document.documentElement.style.fontSize="125%"});
-  await rest("long"); await snap("long-large");
-  await tap($(".rest-book .rest-die")); await snap("prepare-large");
-  await close();
-  await p.evaluate(()=>{document.documentElement.style.fontSize="200%"});
-  await snap("opening-200");await tap("Состояния");await snap("conditions-200");await close();
-  await rest("long");await snap("long-200");await tap($(".rest-book .rest-die"));await snap("prepare-200");await close();
+  for(const viewport of phones){
+    await p.setViewportSize(viewport);
+    await snap("opening-"+viewport.width);
+    await tap("Состояния");await snap("conditions-"+viewport.width);await close();
+    await rest("long");await snap("long-"+viewport.width);
+    await tap($(".rest-book .rest-die"));await snap("prepare-"+viewport.width);await close();
+  }
+  await p.setViewportSize(smallest);
   expect((await reload()).concentration).toBe("web");
-},320,680);
+},smallest);
 
 for(const mode of ["cap","negative","song"])await check("rest-11-"+mode,{
   ...leo,hp:hp(mode==="cap"?37:20,0,38),base:{...leo.base,con:mode==="cap"?13:5}

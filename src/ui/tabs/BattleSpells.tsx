@@ -1,7 +1,10 @@
+import { SystemSymbol } from "../library/SystemSymbol";
+import { SystemMessage } from "../library/Notice";
+import { SearchField, SelectField } from "../library/Fields";
+import { Button, IconButton } from "../library/Button";
 import { SorceryBar, sorceryFirst } from "../profiles/sorcerer.profile";
 import { specialSource } from "../../rules/profiles/arcaneSpells";
 import { useMemo, useState } from "react";
-import { IconChevronRight, IconSearch } from "@tabler/icons-react";
 import { spellCastingBlocked } from "../../rules/spellcasting";
 import { listedSpells, spellListKey, type ListedSpell } from "../../rules/listedSpells";
 import { groupKnown } from "../../rules/spellPreparation";
@@ -102,8 +105,8 @@ export function BattleSpells({ c, sheet, spells, group, openSpell, onClose }: He
     return <SpellRow c={c} sheet={sheet} key={sp.id} l={{ ...access, fixedSlot: item.slot }} combat muted={!!reason}
       onTap={() => open({ access })} onInfo={() => read({ id: sp.id, classId: access.classId })}
       price={battlePrice(c,sheet,item,reaction,compactFirst)}
-      control={<button type="button" className="ghost" aria-label={"Открыть · " + sp.name}
-        onClick={() => open({ access })}><IconChevronRight size={17} aria-hidden /></button>}
+      control={<IconButton type="button" variant="ghost" aria-label={"Открыть · " + sp.name}
+        onClick={() => open({ access })}><SystemSymbol id="system:chevron-right" size={17}/></IconButton>}
       source={item.attribution} label={[sp.name, item.price, item.attribution, reason].filter(Boolean).join(" · ")}
       status={reason && c.vitals?.form ? reason === formReason && !reaction ? undefined : reason : reason && c.toggles.rage ? "В ярости · магия недоступна" : reason && c.profiles?.arcana?.deflection && sp.level ? "Доступны только заговоры" : tools && higher.length > 0 ? "Усиление" : undefined} />;
   };
@@ -114,21 +117,21 @@ export function BattleSpells({ c, sheet, spells, group, openSpell, onClose }: He
     {!index.length ? null : reaction ? <div className="game-group">{visible.map(row)}</div> : <>
       {(!group || !sorceryFirst(c)) && <SorceryBar c={c} sheet={sheet} />}
       <div className={styles.caption}><h2 className="game-heading">Заклинания</h2><SlotBank c={c} sheet={sheet} compact /></div>
-      {formReason && <div className={styles.reason} role="status">{formReason}</div>}
+      {formReason && <SystemMessage className={styles.reason} role="status">{formReason}</SystemMessage>}
       <div className={styles.filters}>
-        <button aria-pressed={!level} onClick={() => filterLevel("")}>Все</button>
-        {levels.map(l => <button key={l} aria-pressed={level === String(l)} onClick={() => filterLevel(String(l))}>{l ? numeral(l) : "Заговоры"}</button>)}
-        <button type="button" aria-label="Поиск и доступность" aria-expanded={tools} onClick={() => toggle(!tools)}><IconSearch size={16} aria-hidden /></button>
+        <Button pressed={!level} onClick={() => filterLevel("")}>Все</Button>
+        {levels.map(l => <Button key={l} pressed={level === String(l)} onClick={() => filterLevel(String(l))}>{l ? numeral(l) : "Заговоры"}</Button>)}
+        <IconButton type="button" aria-label="Поиск и доступность" expanded={tools} onClick={() => toggle(!tools)}><SystemSymbol id="system:search" size={16}/></IconButton>
       </div>
       {tools && <div className={styles.filters}>
-        <input type="search" aria-label="Поиск заклинания" placeholder="Название заклинания" value={query} onChange={e => search(e.currentTarget.value)} />
-        <select aria-label="Доступность и действие" value={filter} onChange={e => change(e.currentTarget.value)}>
+        <SearchField aria-label="Поиск заклинания" placeholder="Название заклинания" value={query} onChange={e => search(e.currentTarget.value)} />
+        <SelectField aria-label="Доступность и действие" value={filter} onChange={e => change(e.currentTarget.value)}>
           <option value="">Все действия</option><option value="ready">Доступные</option>
           <option value="action">Действие</option><option value="bonus">Бонусное</option>
           {!group && <option value="reaction">Реакция</option>}
-        </select>
+        </SelectField>
       </div>}
-      {!visible.length ? <button onClick={() => { search(""); filterLevel(""); change(""); }}>Ничего не найдено · Сбросить фильтры</button>
+      {!visible.length ? <Button onClick={() => { search(""); filterLevel(""); change(""); }}>Ничего не найдено · Сбросить фильтры</Button>
         : levels.map(l => {
           const rows = visible.filter(o => o.access.spell.level === l);
           if (!rows.length) return null;
@@ -136,11 +139,11 @@ export function BattleSpells({ c, sheet, spells, group, openSpell, onClose }: He
           return <section key={l} data-spell-level={l}>
             <h3 className={compactFirst && l === 1 || level === String(l) ? "sr-only" : undefined}>{levelLabel(l)}</h3>
             <div className="game-group">{rows.map(row)}</div>
-            {tools && <div className={styles.choices}>{rows.flatMap(o => o.higher.map(s => <button
+            {tools && <div className={styles.choices}>{rows.flatMap(o => o.higher.map(s => <Button
               key={spellListKey(o.access) + s.id} disabled={!!o.reason}
               onClick={() => open({ access: o.access, sourceId: s.id })}>
               {o.access.spell.name} · <SlotPrice slot={s} mode="cost" compact />
-            </button>))}</div>}
+            </Button>))}</div>}
           </section>;
         })}
     </>}

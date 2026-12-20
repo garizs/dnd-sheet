@@ -1,5 +1,6 @@
 // Exercise the developer entry in the same origin as an existing personal hero.
 // The exported HTML is verified separately with the network off.
+import { largest, smallest } from "./viewports.mjs";
 import { chromium, webkit, expect } from "@playwright/test";
 import { createServer } from "vite";
 import assert from "node:assert/strict";
@@ -23,7 +24,7 @@ try {
   await server.listen();
   const baseURL=server.resolvedUrls.local[0];
   for(const engine of [chromium,webkit]) {
-    const viewport=engine===chromium?{width:390,height:844}:{width:320,height:640};
+    const viewport=engine===chromium?largest:smallest;
     const browser=await engine.launch();
     try {
       const ctx=await browser.newContext({baseURL,isMobile:true,hasTouch:true,reducedMotion:"reduce",
@@ -91,7 +92,7 @@ try {
       for (const file of run.drawings) assert.match(file,/bg3-p\d+-[0-9a-f]{24}\.webp$/);
       run.access=await page.evaluate(()=>window.changes);
       run.modules=[...modules];
-      assert.deepEqual(run.modules,["/src/library/preview/store.ts"]);
+      assert.deepEqual(run.modules,[]);
       assert.deepEqual(run.access,[]);
       page.off("request",watch);
       await page.goto("/");

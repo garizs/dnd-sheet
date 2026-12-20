@@ -1,6 +1,9 @@
+import { SystemSymbol } from "../library/SystemSymbol";
+import { SystemMessage } from "../library/Notice";
+import { SearchField, TextAreaField } from "../library/Fields";
+import { Button, IconButton } from "../library/Button";
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { Search, X } from "lucide-react";
 import { catalogFor } from "../../data/personal";
 import type { Character } from "../../rules/character";
 import { inventoryName } from "../../rules/derive";
@@ -70,43 +73,43 @@ export function NotesTab({ c }: { c: Character }) {
     <section className="card">
       <div className="head">
         <h2>Все заметки</h2>
-        <button className="ghost" type="button" ref={show} onClick={switchSearch} aria-expanded={search}
+        <IconButton variant="ghost" type="button" ref={show} onClick={switchSearch} expanded={search}
           aria-label={search ? "Закрыть поиск" : "Искать в заметках"}>
-          {search ? <X aria-hidden size={20} /> : <Search aria-hidden size={20} />}
-        </button>
+          {search ? <SystemSymbol id="system:lucide-x" size={20}/> : <SystemSymbol id="system:lucide-search" size={20}/>}
+        </IconButton>
       </div>
       {search && <div className="notes-query">
-        <Search size={18} aria-hidden />
-        <input type="search" ref={query} aria-label="Текст или предмет" placeholder="Текст или предмет"
-          value={text} onChange={e => setText(e.target.value)}
+        <SystemSymbol id="system:lucide-search" size={18}/>
+        <SearchField ref={query} aria-label="Текст или предмет" placeholder="Текст или предмет"
+          value={text} onValueChange={setText}
           onKeyDown={e => { if (e.key === "Escape" && !text) switchSearch(); }} />
-        {text && <button className="ghost" aria-label="Очистить запрос" onClick={() => {
+        {text && <IconButton variant="ghost" aria-label="Очистить запрос" onClick={() => {
           setText("");
           query.current?.focus();
-        }}><X size={17} aria-hidden /></button>}
+        }}><SystemSymbol id="system:lucide-x" size={17}/></IconButton>}
       </div>}
     </section>
 
     <section className="card">
       <h2>Личные заметки</h2>
-      <div role="status" className="notes-status">
+      <SystemMessage role="status" className="notes-status">
         {needle && (!journal.length && !items.length ? "Совпадений нет"
           : !journal.length ? "Совпадения только в вещах"
             : "Найдено в личных записях — " + journal.length)}
         {needle && <span className="main-visually-hidden">В вещах — {items.length}</span>}
-      </div>
+      </SystemMessage>
       {needle && journal.map(([start, end]) => {
         const excerpt = noteExcerpt(c.notes, start, end);
-        return <button type="button" key={start} className="notes-hit" onClick={() => {
+        return <Button type="button" key={start} className="notes-hit" onClick={() => {
           flushSync(() => { setText(""); setSearch(false); });
           if (editor.current) reveal(editor.current, start, end);
         }}>
           {excerpt.before}<mark>{excerpt.match}</mark>{excerpt.after}
-        </button>;
+        </Button>;
       })}
       {/* Keep the actual editing field and its caret while search results are open. */}
       <div hidden={!!needle}>
-        <textarea ref={editor} className="hero-journal" aria-label="Заметки персонажа"
+        <TextAreaField ref={editor} className="hero-journal" aria-label="Заметки персонажа"
           placeholder="Имена, зацепки, планы на следующую встречу…"
           value={c.notes} onChange={event => write(c.id, event.target.value)} />
         <p className="faint">Сохраняются в этом браузере и в личном файле героя. Мастер и другие игроки их не видят.</p>

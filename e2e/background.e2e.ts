@@ -1,3 +1,4 @@
+import { smallest } from "../tools/mobile/viewports.mjs";
 import { test, expect, type Page } from "@playwright/test";
 import { expectNoOverflow, tab, watchErrors } from "./helpers";
 
@@ -75,7 +76,7 @@ for (const name of ["Варвар", "Бард", "Жрец", "Друид", "Во�
 
 test("a book background can be customized on a narrow phone without losing the player's draft", async ({ page }) => {
   const errors = watchErrors(page);
-  await page.setViewportSize({ width: 320, height: 640 });
+  await page.setViewportSize(smallest);
   await page.goto("/");
   await page.getByRole("button", { name: "+ Новый персонаж" }).click();
   for (let i = 0; i < 8 && await step(page) !== "Предыстория"; i++) await next(page);

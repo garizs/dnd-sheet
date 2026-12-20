@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { smallest } from "./tools/mobile/viewports.mjs";
 
 // On Windows use installed Edge. Other platforms use Playwright's Chromium.
 const channel = process.platform === "win32" ? "msedge" : undefined;
@@ -16,7 +17,7 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   projects: [
-    { name: "phone", use: { ...devices["Galaxy S9+"], deviceScaleFactor: 1, channel, viewport: { width: 360, height: 740 } }, testIgnore: "**/smoke.e2e.ts" },
+    { name: "phone", use: { ...devices["Galaxy S9+"], deviceScaleFactor: 1, channel, viewport: smallest, screen: smallest, isMobile: true, hasTouch: true }, testIgnore: "**/smoke.e2e.ts" },
     { name: "desktop", use: { channel, viewport: { width: 1280, height: 800 } }, testMatch: "**/smoke.e2e.ts" },
   ],
   webServer: {

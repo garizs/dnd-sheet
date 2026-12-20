@@ -22,6 +22,3 @@
 .power-form [role="alert"] { color: var(--mobile-damage-fire); }
 .power-events { font-size: var(--mobile-body); overflow-wrap: anywhere; }
 .power-events > summary { color: var(--mobile-gold); padding-block: 11px; min-height: 44px; cursor: pointer; }
-.power-form .power-area { width: 88px; height: 88px; margin: auto; display: grid; place-items: center; border: 2px solid var(--mobile-slot); background: var(--mobile-effects); }
-.power-form .power-area i { width: 14px; height: 14px; border-radius: 50%; background: var(--mobile-gold); }
-.power-form .power-area-label { text-align: center; font-size: var(--mobile-caption); color: var(--mobile-secondary); }

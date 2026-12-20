@@ -1,3 +1,5 @@
+import { SelectField } from "../ui/library/Fields";
+import { Button, IconButton } from "../ui/library/Button";
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { IconArrowLeft, IconArrowRight, IconRefresh } from "@tabler/icons-react";
@@ -38,26 +40,26 @@ function Book() {
     <header className="demo-head">
       <Art art={"badge:"+(current.section==="identity"?current.id:"monk")} size={44}/>
       <h1>Библио&shy;тека листа</h1>
-      <button type="button" className="ghost demo-font" aria-pressed={scale}
-        aria-label="Увеличить текст вдвое" onClick={()=>zoom(!scale)}>{scale?"100%":"200%"}</button>
+      <Button type="button" variant="ghost" className="demo-font" pressed={scale}
+        aria-label="Увеличить текст вдвое" onClick={()=>zoom(!scale)}>{scale?"100%":"200%"}</Button>
     </header>
     <nav aria-label="Примеры">
       <div className="demo-top">
-        <select aria-label="Раздел" value={current.section}
+        <SelectField aria-label="Раздел" value={current.section}
           onChange={ev=>open(examples.findIndex(e=>e.section===ev.target.value))}>
           {groups.map(g=><option key={g} value={g}>{sections[g]}</option>)}
-        </select>
+        </SelectField>
         <span>{ordinal} / {siblings.length}</span>
       </div>
-      <select aria-label="Состояние" value={current.id} onChange={ev=>open(examples.findIndex(e=>e.id===ev.target.value))}>
+      <SelectField aria-label="Состояние" value={current.id} onChange={ev=>open(examples.findIndex(e=>e.id===ev.target.value))}>
         {groups.map(g=><optgroup key={g} label={sections[g]}>
           {examples.filter(e=>e.section===g).map(e=><option key={e.id} value={e.id}>{e.title}</option>)}
         </optgroup>)}
-      </select>
+      </SelectField>
       <div className="demo-pager">
-        <button type="button" className="secondary" aria-label="Назад" disabled={index===0} onClick={()=>open(index-1)}><IconArrowLeft size={20}/></button>
-        <button type="button" className="ghost" onClick={()=>reset(attempt+1)}><IconRefresh size={18}/>Сначала</button>
-        <button type="button" className="secondary" aria-label="Далее" disabled={index===examples.length-1} onClick={()=>open(index+1)}><IconArrowRight size={20}/></button>
+        <IconButton type="button" variant="secondary" aria-label="Назад" disabled={index===0} onClick={()=>open(index-1)}><IconArrowLeft size={20}/></IconButton>
+        <Button type="button" variant="ghost" onClick={()=>reset(attempt+1)}><IconRefresh size={18}/>Сначала</Button>
+        <IconButton type="button" variant="secondary" aria-label="Далее" disabled={index===examples.length-1} onClick={()=>open(index+1)}><IconArrowRight size={20}/></IconButton>
       </div>
     </nav>
     <h2 aria-live="polite">{current.title}</h2>

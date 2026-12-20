@@ -1,8 +1,10 @@
+import { ECO_ICON } from "../library/Economy";
+import { CheckboxField, SelectField, TextField } from "../library/Fields";
 import { useState } from "react";
 import { useStore } from "../../state/store";
 import { duplicate, path, peace, twilight, voice, clericLevel } from "../../rules/profiles/cleric";
 import { divineState, gameTime } from "../../rules/profiles/divineState";
-import { formatMod, parseDice } from "../../rules/dice";
+import { add, dice, flat, formatDice } from "../../rules/dice";
 import { effectTime, getSpellEffect, replaceTemp, setManualCondition } from "../../rules/vitals";
 import { conditionById } from "../../data/catalog";
 const conditionsById = (id:string) => conditionById[id]?.name ?? id;
@@ -11,7 +13,7 @@ import { ApplyButton, EconomyMark, EffectsPreview, MechanicRow, MechanicCard, ty
 import { RulesText } from "../common";
 import { TempChoice } from "../VitalsEditor";
 import { catalogFor } from "../../data/personal";
-import { commit, Confirm, reason, Target, type Owner } from "./divineAction";
+import { commit, reason, type Owner } from "./divineAction";
 
 export function ClericStatus({ c, sheet }: Owner) {
   const [open, edit] = useState("");
@@ -28,8 +30,10 @@ export function ClericStatus({ c, sheet }: Owner) {
   const symbol = (id: string) => "feature:" + id;
   const description = (id: string) => catalogFor(c).features[id];
   const level = clericLevel(c);
-  const balm: EffectPart[] = [{kind:"heal",formula:"2к6 "+formatMod(sheet.mods.wis)}];
-  const temporary: EffectPart[] = [{kind:"temp",formula:"1к6 + "+level}];
+  const balmRoll = add(dice(2,6),flat(sheet.mods.wis));
+  const temporaryRoll = add(dice(1,6),flat(level));
+  const balm: EffectPart[] = [{kind:"heal",formula:formatDice(balmRoll)}];
+  const temporary: EffectPart[] = [{kind:"temp",formula:formatDice(temporaryRoll)}];
   const inside = own ? c.name : name.trim();
   const twilightDone = d?.twilightTurn?.includes(inside);
   const applyTwilight = (replace: boolean, condition?: string) => {
@@ -62,8 +66,8 @@ export function ClericStatus({ c, sheet }: Owner) {
     {open && <MechanicCard kind="effect" mode="apply" effects={open===peace?balm:undefined} open title={title(open)} art={symbol(open)} onClose={close} onInfo={() => show(open)}>
       <div className="divine-stack">
         {open === duplicate && <>
-          <Confirm checked={valid} toggle={check}>Видимое место в 30 фт, до 120 фт от меня</Confirm>
-          <ApplyButton aria-label="Переместить копию · ▲" price={{kind:"bonus",text:""}} disabled={!valid || !!reason(c,sheet,"bonus")} onClick={() => {
+          <CheckboxField labelClassName="vital-check" label="Видимое место в 30 фт, до 120 фт от меня" checked={valid} onCheckedChange={check}/>
+          <ApplyButton aria-label={`Переместить копию · ${ECO_ICON.bonus}`} price={{kind:"bonus",text:""}} disabled={!valid || !!reason(c,sheet,"bonus")} onClick={() => {
             if (commit(c, sheet, "Переместить копию", "bonus", {})) close();
           }}>Переместить копию</ApplyButton>
         </>}
@@ -76,12 +80,12 @@ export function ClericStatus({ c, sheet }: Owner) {
           <ApplyButton intent="secondary" onClick={close}>Промах · сохранить метку</ApplyButton>
         </>}
         {open === voice && d?.orders && <>
-          {d.orders.length ? <label>Союзник<select value={name} onChange={e => set(e.target.value)}>
+          {d.orders.length ? <label>Союзник<SelectField value={name} onValueChange={set}>
             <option value="">Выберите союзника</option>
             {d.orders.map(n => <option key={n}>{n}</option>)}
-          </select></label> : <Target text="Союзник под действием заклинания" value={name} change={set}/>}
-          <Target text="Видимая жрецу цель атаки" value={target} change={choose}/>
-          <Confirm checked={valid} toggle={check}>Союзник может потратить <EconomyMark kind="reaction"/></Confirm>
+          </SelectField></label> : <TextField labelClassName="divine-target" maxLength={60} label="Союзник под действием заклинания" value={name} onValueChange={set}/>}
+          <TextField labelClassName="divine-target" maxLength={60} label="Видимая жрецу цель атаки" value={target} onValueChange={choose}/>
+          <CheckboxField labelClassName="vital-check" label={<>Союзник может потратить <EconomyMark kind="reaction"/></>} checked={valid} onCheckedChange={check}/>
           <ApplyButton disabled={!name.trim() || !target.trim() || !valid} onClick={() => {
             if (commit(c, sheet, title(voice), "none", {}, x => { delete divineState(x).orders; },
               [name.trim() + " · атака оружием за свою реакцию по цели «" + target.trim() + "»"])) close();
@@ -89,10 +93,10 @@ export function ClericStatus({ c, sheet }: Owner) {
           <ApplyButton intent="secondary" onClick={() => { useStore.getState().update(c.id,x => { delete divineState(x).orders; }); close(); }}>Отказаться от атаки</ApplyButton>
         </>}
         {open === peace && d?.balm && <>
-          <Target text="Цель в 5 фт" value={name} change={set}/>
+          <TextField labelClassName="divine-target" maxLength={60} label="Цель в 5 фт" value={name} onValueChange={set}/>
           {!!d.balm.length && <p>Уже получили лечение · {d.balm.join(", ")}</p>}
           <ApplyButton aria-label="Бросить 2к6 + МДР" disabled={!name.trim() || d.balm.some(n => n.toLowerCase() === name.trim().toLowerCase())}
-            onClick={() => rollDamage(title(peace), { ...parseDice("2d6"), flat:sheet.mods.wis }, {
+            onClick={() => rollDamage(title(peace), balmRoll, {
               art:symbol(peace), damageType:"healing", onInfo:() => show(peace),
               verdict:n => name.trim() + " · восстановить " + Math.max(n,1),
               onResult:r => {
@@ -105,15 +109,15 @@ export function ClericStatus({ c, sheet }: Owner) {
           <ApplyButton intent="secondary" onClick={() => { useStore.getState().update(c.id,x => { delete divineState(x).balm; }); close(); }}>Завершить движение</ApplyButton>
         </>}
         {open === twilight && d?.twilight && <>
-          <Confirm checked={valid} toggle={check}>Конец хода в пределах 30 фт</Confirm>
-          <Confirm checked={own} toggle={myself}>На себя</Confirm>
-          {!own && <Target text="Получатель" value={name} change={set}/>}
+          <CheckboxField labelClassName="vital-check" label="Конец хода в пределах 30 фт" checked={valid} onCheckedChange={check}/>
+          <CheckboxField labelClassName="vital-check" label="На себя" checked={own} onCheckedChange={myself}/>
+          {!own && <TextField labelClassName="divine-target" maxLength={60} label="Получатель" value={name} onValueChange={set}/>}
           {twilightDone && <small>Уже выбран эффект в этот ход.</small>}
-          <ApplyButton aria-label={"Временные хиты · 1к6 + "+level} disabled={!inside || !valid || twilightDone || !!temp}
-            onClick={() => rollDamage(title(twilight), { ...parseDice("1d6"), flat:level }, {
-              art:symbol(twilight), onResult:r => ask(r.total), onInfo:() => show(twilight),
+          <ApplyButton aria-label={"Временные хиты · "+temporary[0].formula} disabled={!inside || !valid || twilightDone || !!temp}
+            onClick={() => rollDamage(title(twilight), temporaryRoll, {
+              art:symbol(twilight), effectKind:"temp", onResult:r => ask(r.total), onInfo:() => show(twilight),
               verdict: total => total + " временных хитов",
-            })}>Временные хиты <EffectsPreview parts={temporary}/></ApplyButton>
+            })}><EffectsPreview parts={temporary}/></ApplyButton>
           {["charmed","frightened"].map(id => <ApplyButton intent="secondary" key={id} disabled={!inside || !valid || twilightDone || !!temp ||
             own && !c.conditions.includes(id)} onClick={() => applyTwilight(false,id)}>Снять · {conditionsById(id)}</ApplyButton>)}
           {temp != null && (!own || !c.hp.temp) && <ApplyButton intent="secondary" onClick={() => applyTwilight(true)}>Выдать {temp} временных хитов</ApplyButton>}

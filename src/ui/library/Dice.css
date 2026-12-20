@@ -1,0 +1,23 @@
+.breakdown .ln > span { min-inline-size:0; overflow-wrap:anywhere; }
+.breakdown .ln [data-mechanic="modifier"] { flex:none; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.mode-selection { display:grid; gap:6px; }
+.mode-selection button { min-height:46px; text-align:start; padding:9px 13px; }
+.mode-selection button[aria-pressed="true"] { color:var(--accent); background:var(--accent-bg); border-color:var(--accent); font-weight:700; }
+.grid4[data-mechanic="die-picker"] {
+  display:grid;
+  gap:8px;
+  margin-block-end:10px;
+  grid-template-columns:repeat(auto-fit,minmax(min(max(3.8rem, (100% - 24px) / 4),100%),1fr));
+}
+.grid4 > [data-mechanic="roll-die"] {
+  display:grid;
+  place-items:center;
+  padding:6px 3px;
+  white-space:nowrap;
+  line-height:1.2;
+  min-height:44px;
+}
+.dice-tray [data-mechanic="roll-die"] .mechanic-die { gap:4px; justify-content:center; }
+.die-face-picker { display:grid; grid-template-columns:repeat(auto-fit,minmax(max(44px,2rem),1fr)); gap:4px; }
+.die-face-picker button { min-height:44px; padding-inline:2px; font-variant-numeric:tabular-nums; }
+.die-face-picker button[aria-pressed=true] { background:var(--mobile-gold-selection); color:var(--mobile-gold); border-color:var(--mobile-gold); }

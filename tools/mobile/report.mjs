@@ -50,6 +50,36 @@ const example = suffix => use("library/chromium-430-100/comparison"+suffix+".png
 const equalDamage = {row:example(""),cases:["item","weapon","spell","ability"].map(kind=>({
   kind,frames:["card","result","history"].map(step=>example("-"+kind+"-"+step))
 }))};
+const gearCommands=[
+  ["Жезл до настройки","commands/rod"],
+  ["Жезл после настройки","commands/rod-linked"],
+  ["Камень Йоун · до применения","commands/orbit"],
+  ["Камень Йоун · на орбите","commands/orbiting"],
+  ["Ввод заметки при масштабе 200%","commands/orbit-note"],
+  ["Свиток со старой отметкой","commands/old"],
+  ["Свиток без отметки","commands/scroll"],
+  ["Переносная дыра · ручное действие","GEARART-05/portable-hole"]
+].map(([label,file])=>[label,use("equipment/"+file+".png")]);
+const changes=[
+  ["Название кинжала","psy","weapon"],
+  ["Сообщение об ошибке","error","weapon"],
+  ["Недоступные источники оплаты","empty","pact"],
+  ["Галочка восстановления","recovery","fire"]
+].map(([title,key,route])=>({title,before:use("review/contrast-"+key+"-before.png"),
+  after:use("contrast/chromium-"+route+"-Система-light-"+key+".png")}));
+changes.push({title:"Атака второй рукой",before:use("review/hand-before.png"),
+  after:use("gameplay/offhand/roll-info.png")});
+for(const [title,hero] of [["Восстановление ячейки","cleric"],["Клятва славы","glory"]]){
+  const file="webkit-320-740-"+hero+".png";
+  changes.push({title:title+" · 200%",before:use("review/wrapping/"+file),
+    after:use("large-text/"+file),previous:audit.readability.wrapping.previous});
+}
+const slots=[
+  ["До выбора","slots"],
+  ["Обычная ячейка","slots-ordinary"],
+  ["Ячейка Договора","slots-pact"],
+  ["Выбор отменён","slots-cancel"]
+].map(([label,id])=>[label,use("library/chromium-430-100/"+id+".png")]);
 const speech=["attack","ki-320","ki-430","slots"].map(key=>{
   const sound=json("speech/"+key);
   return {...sound,track:use("speech/"+sound.audio)};
@@ -81,7 +111,7 @@ const findings=json("review/library-manual").findings.map(f=>({
   id:f.id,case:f.case,issue:f.issue,result:f.result,proof:f.evidence.map(n=>"review/"+n)
 }));
 const data={meta,summary,stats:{...auditInfo,art},comparison,extra,classes,subs,runs,speech,keyboard,omitted,
-  equalDamage,states,rows,findings,examples:library.examples,
+  equalDamage,gearCommands,changes,slots,states,rows,findings,examples:library.examples,
   totals:geometry.totals,artCount:Object.keys(catalog).length,
   visits:library.profiles[0].visits.length,profiles:library.profiles.length,
   keyboardRuns:keys.runs.length,keyPresses:keys.runs.reduce((n,k)=>n+k.keys.length,0)};

@@ -47,7 +47,7 @@ button.primary .res-price {
 .res-continuous > i { display: block; height: 100%; background: var(--res-color); }
 
 .res-balance { font-variant-numeric: tabular-nums; }
-.res-balance[data-resource] { color: var(--res-color); }
+.res-balance[data-resource]:not([data-compact]) { color: var(--res-color); }
 .res-balance > .res-continuous { flex: 0 1 42px; min-width: 28px; height: 6px; }
 .res-balance:has(.res-continuous) { justify-content: center; }
 .slot-price, .slot-squares {
@@ -76,6 +76,10 @@ button.primary .res-price {
 .slot-price[data-compact] .slot-square:not([data-pact]) { width: 11px; height: 11px; }
 .slot-square[data-pact] { border: 3px double var(--mobile-reaction); background: #7542c4; }
 .slot-square[data-pact][data-empty] { background: transparent; }
+.slot-options {
+  display:flex; flex-wrap:wrap; gap:var(--mobile-gap, 8px);
+  align-items:center; min-width:0; max-width:100%;
+}
 button.slot-choice {
   min-width:var(--mobile-target); min-height:var(--mobile-target); max-width:100%;
   color:var(--text); font-size:.87rem; line-height:1.35; font-weight:600;

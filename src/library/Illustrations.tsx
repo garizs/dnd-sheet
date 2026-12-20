@@ -1,3 +1,4 @@
+import { SearchField, SelectField } from "../ui/library/Fields";
 import { useState } from "react";
 import { catalog } from "../data/catalog";
 import beasts from "../data/beasts.json";
@@ -53,15 +54,15 @@ export function Illustrations() {
   const rows=entries.filter(o=>term ? simple(o.title).includes(term) : section===o.group);
   return <>
     <div className="demo-art-tools">
-      <select aria-label="Группа рисунков" value={term?"search":section}
+      <SelectField aria-label="Группа рисунков" value={term?"search":section}
         onChange={ev=>{ choose(ev.target.value);find(""); }}>
         {term&&<option disabled value="search">Во всех группах</option>}
         {groups.map(([id,title])=><option key={id} value={id}>
           {title} · {entries.filter(o=>o.group===id).length}
         </option>)}
-      </select>
-      <input type="search" aria-label="Поиск во всех группах" placeholder="Найти по названию"
-        value={query} onChange={ev=>find(ev.target.value)}/>
+      </SelectField>
+      <SearchField aria-label="Поиск во всех группах" placeholder="Найти по названию"
+        value={query} onValueChange={find}/>
     </div>
     <span className="faint" role="status">{rows.length?"Показано "+rows.length+" из "+entries.length:"Такого названия нет"}</span>
     <div className="game-group demo-art">

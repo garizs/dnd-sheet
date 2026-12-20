@@ -1,7 +1,10 @@
+import { SystemSymbol } from "../library/SystemSymbol";
+import { SystemMessage } from "../library/Notice";
+import { SearchField } from "../library/Fields";
+import { Button } from "../library/Button";
 import { ApplyButton } from "../library/Mechanics";
 import { Balance } from "../Cost";
 import { useMemo, useState } from "react";
-import { IconChevronDown, IconChevronUp } from "@tabler/icons-react";
 import { RowChoice } from "../library/RowChoice";
 import type { Character } from "../../rules/character";
 import { spellListKey, type ListedSpell } from "../../rules/listedSpells";
@@ -70,11 +73,11 @@ export function SpellBook({ c, sheet, onChange, onRead }: Hero & { onChange?: (s
   if (!list.length) return null;
   return <div className={styles.book}>
     {preparing && counters.sources.length > 1 && <div className={styles.choices}>
-      {counters.sources.map(s => <button key={s.classId} aria-pressed={active === s.classId} onClick={() => chooseSource(s.classId)}>
-        {s.name} <Balance left={s.count} max={s.limit} /></button>)}</div>}
-    {(preparing || entries.length > 24) && <input type="search" placeholder="Название на русском или английском" aria-label="Поиск в книге" value={name} onChange={e => search(e.target.value)} />}
-    {preparing && <button type="button" className="secondary" aria-pressed={chosenOnly} onClick={() => showChosen(!chosenOnly)}>Только подготовленные</button>}
-    {error && <div role="alert" className={styles.reason}>{error}</div>}
+      {counters.sources.map(s => <Button key={s.classId} pressed={active === s.classId} onClick={() => chooseSource(s.classId)}>
+        {s.name} <Balance left={s.count} max={s.limit} /></Button>)}</div>}
+    {(preparing || entries.length > 24) && <SearchField placeholder="Название на русском или английском" aria-label="Поиск в книге" value={name} onValueChange={search} />}
+    {preparing && <Button type="button" variant="secondary" pressed={chosenOnly} onClick={() => showChosen(!chosenOnly)}>Только подготовленные</Button>}
+    {error && <SystemMessage role="alert" className={styles.reason}>{error}</SystemMessage>}
     {levels.map(lv => {
       const subset = groups.filter(g => g[0].spell.level === lv);
       if (!subset.length) return null;
@@ -83,21 +86,21 @@ export function SpellBook({ c, sheet, onChange, onRead }: Hero & { onChange?: (s
       const known = subset.some(g => g.some(a => a.prepares));
       const onlyBook = wizard && subset.every(g => g.every(a => a.classId === "wizard"));
       return <section key={lv} data-spell-level={lv}>
-        <button type="button" aria-expanded={expanded} className={styles.level} onClick={() => show({ ...open, [lv]: !expanded })}>
+        <Button type="button" expanded={expanded} className={styles.level} onClick={() => show({ ...open, [lv]: !expanded })}>
           <b>{levelLabel(lv)}</b><span>{subset.length} {!lv ? "изучено" : known ? onlyBook ? "в книге" : "в списке" : "известно"}</span>
-          {lv > 0 && known && <span>{preparedMark} {count}</span>}{expanded ? <IconChevronUp size={16} /> : <IconChevronDown size={16} />}
-        </button>
+          {lv > 0 && known && <span>{preparedMark} {count}</span>}{expanded ? <SystemSymbol id="system:chevron-up" size={16}/> : <SystemSymbol id="system:chevron-down" size={16}/>}
+        </Button>
         {expanded && <div className="game-group">{subset.map(cell)}</div>}
       </section>;
     })}
-    {!groups.length && <button onClick={() => { search(""); setRituals(false); showChosen(false); }}>Сбросить фильтры</button>}
-    {!preparing && <div className={styles.line}>{list.some(canRitualCast) && <button className="ghost small" aria-pressed={rituals}
-      onClick={() => setRituals(!rituals)}>Ритуалы</button>}
+    {!groups.length && <Button onClick={() => { search(""); setRituals(false); showChosen(false); }}>Сбросить фильтры</Button>}
+    {!preparing && <div className={styles.line}>{list.some(canRitualCast) && <Button variant="ghost" className="small" pressed={rituals}
+      onClick={() => setRituals(!rituals)}>Ритуалы</Button>}
       {!!counters.limit && <small>{preparedMark} Подготовлено</small>}</div>}
     {detail && <SpellCard key={spellListKey(detail.l)} c={c} sheet={sheet} l={detail.l} mode={detail.help || preparing ? "read" : "book"}
       onRead={onRead} onClose={() => { inspect(undefined); setError(""); }}
       footer={!detail.help && canToggle(detail.l) && <>
-        {error && <div role="alert" className={styles.reason}>{error}</div>}
+        {error && <SystemMessage role="alert" className={styles.reason}>{error}</SystemMessage>}
         <ApplyButton onClick={() => switchPrep(detail.l)}>{detail.l.prepared ? "Снять с подготовки" : "Подготовить"}</ApplyButton>
       </> || undefined} />}
   </div>;

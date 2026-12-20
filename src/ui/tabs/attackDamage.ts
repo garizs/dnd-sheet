@@ -5,10 +5,7 @@ import { criticalDice, dice, formatDice, parseDice, type DiceExpr } from "../../
 import type { PaidDamage } from "../../rules/pendingAttack";
 import { damageId } from "../library/damage";
 
-/** Keep the label, type and formula together through the hit decision. */
-export function guaranteed(part: AttackInfo["extra"][number]) {
-  return !part.when || part.when === "Улучшенная божественная кара, каждое попадание";
-}
+export { guaranteed } from "../../rules/weaponDamage";
 
 /** Same dice and fixed modifiers as the actual hit. Only the rolled part is
  * doubled on a critical hit. Flat costs and damage remain unchanged. */

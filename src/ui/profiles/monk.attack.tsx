@@ -1,3 +1,4 @@
+import { TextField } from "../library/Fields";
 import { actsFor } from "../../data/personal";
 import { actCards } from "../../rules/acts";
 import { usePoints } from "../../rules/abilityUse";
@@ -44,7 +45,7 @@ export default {
       price:{kind:"resource",id:"ki",n:3,c,sheet}, disabled, reason:disabled?"Нужно 3 ци":undefined,
       onInfo:()=>showInfo?.(card),
       control:<RiderField>{()=><label className="aa-inline">Цель Дрожащей ладони
-        <input maxLength={48} placeholder="Имя или метка" defaultValue={inputs.palmTarget}
+        <TextField maxLength={48} placeholder="Имя или метка" defaultValue={inputs.palmTarget}
           onChange={e=>{inputs.palmTarget=e.currentTarget.value;}}/>
       </label>}</RiderField>,
       apply:(x,damage)=>{

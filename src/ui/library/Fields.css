@@ -1,0 +1,58 @@
+/* A sheet may position a native control inline, including inside an existing
+   label. Only the explicitly labelled variant owns its surrounding layout. */
+:where([data-field], [data-field-group], [data-field-label], [data-field-note]) {
+  --field-target: var(--mobile-target, 44px);
+  --field-focus: var(--mobile-focus, var(--accent));
+  --field-error: var(--bad, #ffb491);
+  --field-note: var(--mobile-secondary, var(--text-2));
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+:where([data-field-label], [data-field-note], [data-field-group] > legend) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+[data-field-label="entry"] { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+[data-field-label="choice"] {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: var(--field-target);
+  cursor: pointer;
+}
+:where([data-field]:not([type="checkbox"],[type="radio"],[hidden])) { min-block-size: var(--field-target); }
+:where([data-field="checkbox"], [data-field="radio"]) { accent-color: var(--accent); flex: none; }
+:where([data-field]:focus-visible) { outline: 2px solid var(--field-focus); outline-offset: 2px; }
+:where([data-field]:disabled, [data-field-label]:has(:disabled)) { cursor: default; }
+[data-field][aria-invalid="true"] { border-color: var(--field-error); }
+[data-field-note] { display: block; line-height: 1.4; font-size: .8125rem; color: var(--field-note); }
+[data-field-note="error"] { color: var(--field-error); }
+[data-field-note="reason"] { color: var(--mobile-gold, var(--accent)); }
+[data-field="select"] { text-overflow: ellipsis; }
+[data-field-select] { display:contents; }
+[data-select-caption] { display:none; }
+@container card (max-width: 23rem) {
+  [data-field-select] { display:block; position:relative; min-width:0; }
+  [data-field-select] > [data-field="select"] {
+    position:absolute; inset:0; margin:0; width:100%; height:100%; opacity:0; cursor:pointer;
+  }
+  [data-select-caption] {
+    display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:center;
+    background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:var(--radius);
+    padding:8px 10px; min-height:var(--field-target); font-size:max(1rem,16px); pointer-events:none;
+    white-space:normal; overflow-wrap:anywhere; hyphens:auto;
+  }
+  [data-field-select] > :disabled + [data-select-caption] { color:var(--text-2); background:var(--surface-2); }
+  [data-field-select] > :focus + [data-select-caption] { outline:2px solid var(--field-focus); outline-offset:2px; }
+  [data-field-select] > [aria-invalid=true] + [data-select-caption] { border-color:var(--field-error); }
+}
+.row.counter[data-field] {
+  display: grid;
+  grid-template-columns: auto minmax(28px, auto) auto;
+  gap: 4px;
+  width: fit-content;
+  max-width: 100%;
+}
+.row.counter[data-field] > button { min-width: var(--field-target); min-height: var(--field-target); }
+.row.counter[data-field] > span { font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }

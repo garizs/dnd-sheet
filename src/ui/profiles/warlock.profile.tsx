@@ -44,12 +44,13 @@ export default {
     const p = profile(c);
     if (pactSpells[entry.key]) {
       const cost=entry.cards[0]?.cost;
-      const uses=cost && "res" in cost ? cost.left : 0;
+      const uses=cost && "res" in cost ? cost : undefined;
       const pact=sheet.pact;
       return {
         title:entry.title.replace(/^Таинственное воззвание: /,""),
         detail:[catalogFor(c).spells[pactSpells[entry.key]].name,
-          "Воззвание", {kind:"price",price:{kind:"stock",left:uses,max:cost && "res" in cost ? cost.max : 1}},
+          "Воззвание", {kind:"price",price:{kind:"stock",compact:true,id:uses?.res ?? "act:"+entry.key,c,sheet,
+            left:uses?.left ?? 0,max:uses?.max ?? 1}},
           pact ? "Договор" : "Нет ячейки договора",
           pact && {kind:"price",price:{kind:"stock",left:pact.count-c.pactUsed,max:pact.count}}],
       };

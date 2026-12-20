@@ -1,3 +1,5 @@
+import { SelectField } from "../library/Fields";
+import { Button } from "../library/Button";
 import { useState } from "react";
 import { catalogFor } from "../../data/personal";
 import type { Character } from "../../rules/character";
@@ -33,17 +35,17 @@ export function ToolChecks({c,sheet}:{c:Character;sheet:Sheet}) {
     });
   }
   return <>
-    <button className="secondary" onClick={()=>setOpen(true)}>Проверка инструментами</button>
+    <Button variant="secondary" onClick={()=>setOpen(true)}>Проверка инструментами</Button>
     {open&&<MechanicCard kind="roll" mode="apply" open onClose={()=>setOpen(false)} title="Проверка инструментами"
       footer={<ApplyButton onClick={roll} price={{kind:"attack",bonus:scores.value}} aria-label={"Бросить к20 "+formatMod(scores.value)}>Бросить</ApplyButton>}>
       <label><Art art={"item:"+tool} size={36}/> Инструмент
-        <select value={tool} onChange={e=>setTool(e.target.value)}>
+        <SelectField value={tool} onValueChange={setTool}>
           {tools.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}
-        </select>
+        </SelectField>
       </label>
-      <label>Характеристика<select value={ability} onChange={e=>setAbility(e.target.value as Ability)}>
+      <label>Характеристика<SelectField value={ability} onChange={e=>setAbility(e.target.value as Ability)}>
         {cat.ref.abilities.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}
-      </select></label>
+      </SelectField></label>
       {!prof&&<p>Владения нет, бонус мастерства не применяется.</p>}
       <Breakdown calc={scores} signed/>
     </MechanicCard>}

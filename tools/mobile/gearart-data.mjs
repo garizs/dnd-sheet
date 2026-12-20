@@ -1,3 +1,4 @@
+import { smallest } from "./viewports.mjs";
 import assert from "node:assert/strict";
 import { expect } from "@playwright/test";
 import { leo, mira } from "./profiles.mjs";
@@ -9,7 +10,6 @@ const load = page => button(page,/Загрузить героя/);
 const backup = page => button(page,/Резервная копия всех героев/);
 const dialog = page => page.getByRole("dialog").last();
 const twentyFour = {...leo, hp:{...leo.hp, current:24}};
-const size = width => ({width, height:width===320 ? 640 : 844});
 
 async function damage(page, n) {
   if (await button(page,"Скрыть").isVisible()) await button(page,"Скрыть").tap();
@@ -38,7 +38,7 @@ await run({
     record("Мира → выйти из создания → Лев → перезагрузка",{hero:leo.name});
   },
   async "data-03"({page,capture,record}) {
-    await page.setViewportSize(size(320));
+    await page.setViewportSize(smallest);
     const hero={...leo,name:"Орион"};
     await setup(page,[hero],null);
     const old={v:1,...hero,name:"РћСЂРеРѕРЅ",player:"РћСГСЏ",story:{ideals:"РУРІРѕР±РѕРґР°"}};

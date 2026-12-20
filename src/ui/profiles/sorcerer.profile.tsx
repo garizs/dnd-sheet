@@ -1,3 +1,5 @@
+import { CheckboxField, TextField } from "../library/Fields";
+import { Button } from "../library/Button";
 import { useState } from "react";
 import { catalogFor } from "../../data/personal";
 import type { Character } from "../../rules/character";
@@ -61,10 +63,10 @@ function Convert({ c, sheet, action, close }: Hero & { action: string; close: ()
       <ResourceBar c={c} sheet={sheet} id={sorcery}/>
       <div className={styles.choices}>
         {gain ? choices.map((s,i) => <SlotChoice key={i} slot={s} preview selected={i === selected} onSelect={()=>select(i)}/>)
-          : CREATE_COST.map((cost, n) => n > 0 && <button key={n} aria-pressed={level === n} disabled={cost > available}
-          aria-label={numeral(n) + " · " + cost + " ед."} onClick={() => pick(n)}><SlotPrice slot={{source:"spell",level:n}} mode="cost" compact /> <MechanicPrice value={{kind:"resource",id:sorcery,n:cost,c,sheet}} /></button>)}
+          : CREATE_COST.map((cost, n) => n > 0 && <Button key={n} pressed={level === n} disabled={cost > available}
+          aria-label={numeral(n) + " · " + cost + " ед."} onClick={() => pick(n)}><SlotPrice slot={{source:"spell",level:n}} mode="cost" compact /> <MechanicPrice value={{kind:"resource",id:sorcery,n:cost,c,sheet}} /></Button>)}
       </div>
-      {!reason && <b>Чародейство · <Balance left={available} delta={amount} /> из {points.max}</b>}
+      {!reason && <b>Чародейство · <Balance compact id={sorcery} c={c} sheet={sheet} left={available} delta={amount} /> из {points.max}</b>}
       {!gain && <p>Добавится отдельная ячейка {numeral(level)} до продолжительного отдыха. Единицы черты использовать нельзя.</p>}
       {!!lost && <p className={styles.warn}>Потеря при обмене · {lost}</p>}
       {(reason || error) && <p className="aa-reason">{reason || error}</p>}
@@ -116,21 +118,21 @@ function Action({ c, sheet, card, onClose, onInfo }: ProfileActionProps) {
       {ward ? "Защитить" : "Восстановить баланс · обычный к20"}
     </ApplyButton>}>
     <div className="aa-form">
-      {!ward && <div className={styles.line}>Остаток <Balance left={availablePoints(sheet,balance)} /></div>}
+      {!ward && <div className={styles.line}>Остаток <Balance compact id={balance} c={c} sheet={sheet} left={availablePoints(sheet,balance)} /></div>}
       {ward ? <>
         <div className={styles.choices}>
-          <button aria-pressed={!other} onClick={() => setOther(false)}>На себя</button>
-          <button aria-pressed={other} onClick={() => setOther(true)}>Союзник в 30 фт</button>
+          <Button pressed={!other} onClick={() => setOther(false)}>На себя</Button>
+          <Button pressed={other} onClick={() => setOther(true)}>Союзник в 30 фт</Button>
         </div>
-        {other && <input aria-label="Имя союзника" value={target} maxLength={85} onChange={e => edit(e.target.value)}/>}
-        <p>Чародейство · <Balance left={points} delta={-count} />. Число защитных костей</p>
-        <div className={styles.choices}>{[1,2,3,4,5].map(n => <button key={n} aria-pressed={count === n} disabled={n > points} onClick={() => select(n)} aria-label={n + "к8"}><Facts items={{kind:"die",die:8,text:n + "к8"}} /></button>)}</div>
+        {other && <TextField aria-label="Имя союзника" value={target} maxLength={85} onValueChange={edit}/>}
+        <p>Чародейство · <Balance compact id={sorcery} c={c} sheet={sheet} left={points} delta={-count} />. Число защитных костей</p>
+        <div className={styles.choices}>{[1,2,3,4,5].map(n => <Button key={n} pressed={count === n} disabled={n > points} onClick={() => select(n)} aria-label={n + "к8"}><Facts items={{kind:"die",die:8,text:n + "к8"}} /></Button>)}</div>
         {active && <p>Новая защита заменит прежнюю, остаток <Facts items={{kind:"die",die:8,text:active.dice + "к8"}} />.</p>}
-      </> : <label><input type="checkbox" checked={confirm} onChange={e => check(e.target.checked)}/>
+      </> : <label><CheckboxField checked={confirm} onCheckedChange={check}/>
         Видимое существо в 60 фт собирается бросить к20 с помехой или преимуществом. Его бросок станет обычным.
       </label>}
       {why && <p className="aa-reason">{why}</p>}
-      <button className="ghost" onClick={() => onInfo(card)}>Правило умения</button>
+      <Button variant="ghost" onClick={() => onInfo(card)}>Правило умения</Button>
     </div>
   </MechanicCard>;
 }
@@ -197,7 +199,7 @@ function WildEvent({ c, sheet }: Hero) {
         {!surge ? <ApplyButton disabled={!!why} onClick={roll}>{why || <>По просьбе Мастера · <Facts items={{kind:"die",die:20}} /></>}</ApplyButton>
           : !surge.face ? <ApplyButton onClick={() => {show(false); surgeRoll();}}>Определить эффект · <Facts items={{kind:"die",die:100}} /></ApplyButton> : <>
           <p>{wildSurgeRule(c,surge.face)}</p>
-          <label>к100 · {surge.face}<input aria-label="Эффект Волны" value={text} maxLength={250} onChange={e => setText(e.target.value)}/></label>
+          <label>к100 · {surge.face}<TextField aria-label="Эффект Волны" value={text} maxLength={250} onValueChange={setText}/></label>
           <ApplyButton disabled={!text.trim()} onClick={() => {
             useStore.getState().update(c.id,x => { arcana(x).wildSurge = { face: surge.face, effect: text.trim() }; }, "Волна · " + text.trim());
             show(false);

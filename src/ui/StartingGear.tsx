@@ -1,3 +1,5 @@
+import { SystemMessage } from "./library/Notice";
+import { FieldGroup, RadioField, SelectField } from "./library/Fields";
 import { useEffect, useState } from "react";
 import { catalogFor } from "../data/personal";
 import { backgroundOf } from "../rules/background";
@@ -90,11 +92,10 @@ export function GearStep({ c, sheet, initialGold, packed, upd, takeRef, onReset,
   </div>;
 
   return <div className="gear-start">
-    {sets.map((set, row) => <fieldset className="game-group" key={row}>
-      <legend>Выбор {row + 1}</legend>
+    {sets.map((set, row) => <FieldGroup className="game-group" key={row} legend={<>Выбор {row + 1}</>}>
       {set.options.map((opt, col) => <div key={col}>
         <label className="gear-given">
-          <input type="radio" name={`gear-${row}`} checked={(picks[row] ?? 0) === col}
+          <RadioField name={`gear-${row}`} checked={(picks[row] ?? 0) === col}
             onChange={() => setPicks(p => sets.map((_, i) => i === row ? col : p[i] ?? 0))} />
           <span>{opt.map(label).join(" + ")}</span>
           {opt[0]?.id && <Art art={`item:${opt[0].id}`} size={36} />}
@@ -106,20 +107,20 @@ export function GearStep({ c, sheet, initialGold, packed, upd, takeRef, onReset,
             const current = picked(key, category);
             return <div className="gear-given" key={key}>
               {current && <Art art={`item:${current}`} size={32} />}
-              <select aria-label={`${label(it)} · ${n + 1}`} value={current ?? ""}
+              <SelectField aria-label={`${label(it)} · ${n + 1}`} value={current ?? ""}
                 onChange={e => setChoices({ ...choices, [key]: e.target.value })}>
                 {options(category).map(id => <option value={id} key={id}>{cat.equipment[id]?.name}{trained(id) ? "" : " (нет владения)"}</option>)}
-              </select>
+              </SelectField>
             </div>;
           }))}
       </div>)}
-    </fieldset>)}
+    </FieldGroup>)}
     <h3>Также получите</h3>
     <div className="game-group">{given.map((it,i)=><MechanicRow kind="item" key={i}
       art={`item:${it.id}`} size={34} title={label(it)} />)}
       {!!bg?.gold && <div className="gear-given"><MechanicPrice value={{kind:"money",text:`${bg.gold} зм`}} /><span>{bg.name}</span></div>}
     </div>
     <p className="faint">Подходящие доспех и оружие будут надеты. {packed ? "Набор можно распаковать из карточки." : "Содержимое наборов попадёт в рюкзак отдельными вещами."}</p>
-    {!ready && <p role="alert">Не хватает вариантов выбора. {missing.join(", ")}</p>}
+    {!ready && <SystemMessage as="p" role="alert">Не хватает вариантов выбора. {missing.join(", ")}</SystemMessage>}
   </div>;
 }

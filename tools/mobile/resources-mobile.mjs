@@ -1,6 +1,7 @@
 // Exercise the personal sheet through the same controls used in a campaign.
 // MOBILE_URL may refer to the separate production-preview process.
 import { phoneFrame } from "./frame.mjs";
+import { phone, referencePhone } from "./viewports.mjs";
 import { chromium, expect } from "@playwright/test";
 import { createServer } from "vite";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
@@ -21,11 +22,13 @@ const selected = process.argv.slice(2);
 const career = (classId, level, subclassId = null) => ({classId, level, subclassId, hpRolls: []});
 const observations = [];
 
-async function scenario(name, profile, run, width = 430, zoom = 100) {
+async function scenario(name, profile, run, width = referencePhone.width) {
   if (selected.length && !selected.includes(name)) return;
+  const viewport = phone(width);
+  const { height } = viewport;
   const record = /^(RES-08-\d+|RES-09-12|warlock-02|bard-02)$/.test(name);
-  const page = await browser.newPage({ baseURL, viewport: { width, height: 932 },
-    recordVideo: record ? {dir: target, size: {width,height:932}} : undefined,
+  const page = await browser.newPage({ baseURL, viewport,
+    recordVideo: record ? {dir: target, size: viewport} : undefined,
     isMobile: true, hasTouch: true, locale: "ru-RU", reducedMotion: "reduce" });
   page.setDefaultTimeout(8500);
   page.setDefaultNavigationTimeout(25000);
@@ -74,7 +77,8 @@ async function scenario(name, profile, run, width = 430, zoom = 100) {
       await page.reload();
       await page.locator(".bottomnav").waitFor();
     }
-    if (zoom !== 100) await page.addStyleTag({ content: "html { font-size:" + zoom + "% !important; }" });
+    expect(await page.evaluate(() => [innerWidth,innerHeight,getComputedStyle(document.documentElement).fontSize]))
+      .toEqual([width,height,"16px"]);
     const btn = (name,root=page)=>root.getByRole("button",{name}).first();
     const tap = (name,root)=>btn(name,root).tap();
     const submit = async value=>{
@@ -113,7 +117,6 @@ async function scenario(name, profile, run, width = 430, zoom = 100) {
     const reopen = async(label="Бой")=>{
       await page.reload();
       await tab(label);
-      if (zoom !== 100) await page.addStyleTag({ content: "html { font-size:" + zoom + "% !important; }" });
       return saved();
     };
     const badge = async id=>{
@@ -124,7 +127,7 @@ async function scenario(name, profile, run, width = 430, zoom = 100) {
     };
     const result = await run({ page, profile, bar, tab, dialog, close, shot, saved, btn, tap, submit, physical, next, rest, reopen, badge, time, read });
     expect(issues).toEqual([]);
-    observations.push({name, profile: profile.id, classes:profile.classes, width, zoom, shots, result});
+    observations.push({name, profile: profile.id, classes:profile.classes, width, height, zoom:100, shots, result});
     console.log(name, "OK", JSON.stringify(result).slice(0,250));
   } catch (e) {
     observations.push({name, profile: profile.id, issues, error: e.message.slice(0,800), shots});

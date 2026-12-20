@@ -1,11 +1,13 @@
+import { SystemSymbol } from "./library/SystemSymbol";
+import { Disclosure, DisclosureSummary } from "./library/Disclosure";
+import { Counter, SelectField } from "./library/Fields";
+import { Button } from "./library/Button";
 import { useState } from "react";
-import { IconHeart, IconInfoCircle } from "@tabler/icons-react";
 import type { Character } from "../rules/character";
 import type { Sheet } from "../rules/derive";
 import { formatMod } from "../rules/dice";
 import { ARCANE, diceCount, diceLimit, recoveries, slotsCost, type RestPlan } from "../rules/rest";
 import { Art } from "./Art";
-import { Counter } from "./common";
 import { Balance, RecoveryCell, SlotPrice, resourceArt } from "./Cost";
 import { MechanicRow, EffectsPreview, Die } from "./library/Mechanics";
 
@@ -31,8 +33,8 @@ export function ChooseSlots({ c, sheet, d, set }: Props) {
   }
   return <div className="rest-recover">
     {options.length > 1 && <div className="rest-modes">
-      {options.map(opt => <button key={opt.id} onClick={() => { select([]); set({ ...d, source: opt.id, slots: d.slots.map(() => 0) }); }}
-        aria-pressed={source.id === opt.id}>{opt.name}</button>)}
+      {options.map(opt => <Button key={opt.id} onClick={() => { select([]); set({ ...d, source: opt.id, slots: d.slots.map(() => 0) }); }}
+        pressed={source.id === opt.id}>{opt.name}</Button>)}
     </div>}
     <div className="rest-header">
       <Art art={"feature:" + source.id.replace(/^act:/, "")} size={46} />
@@ -62,32 +64,32 @@ export function ChooseSlots({ c, sheet, d, set }: Props) {
       })}
       <p className="rest-note">{left ? "Выбирайте пустые ячейки. Осталось уровней — " + left + "." : "Достигнут предел. Для замены снимите одну отметку."}</p>
     </>}
-    <details>
-      <summary><IconInfoCircle size={17}/>Как считается предел</summary>
+    <Disclosure>
+      <DisclosureSummary><SystemSymbol id="system:info-circle" size={17}/>Как считается предел</DisclosureSummary>
       <p>Половина уровня {day ? "волшебника" : "друида"} с округлением вверх. Каждая потраченная ячейка I–V стоит столько, каков её уровень. Даже одна отметка расходует применение целиком.</p>
-    </details>
+    </Disclosure>
   </div>;
 }
 
 export function ShortDice({ c, sheet, d, set }: Props) {
   const bard = sheet.actVars["cs.bard.song_of_rest_die"] ?? 0;
-  return <details className="rest-healing">
-    <summary><IconHeart size={17} />Восстановить хиты{d.firstDie && <> · <Die die={d.firstDie}/></>}</summary>
+  return <Disclosure className="rest-healing">
+    <DisclosureSummary><SystemSymbol id="system:heart" size={17}/>Восстановить хиты{d.firstDie && <> · <Die die={d.firstDie}/></>}</DisclosureSummary>
     <p>{c.vitals?.form ? <>{c.vitals.form.name} · <Balance left={c.vitals.form.current} max={c.vitals.form.max}/></>
       : <Balance left={c.hp.current} max={sheet.hpMax.value}/>} · Бросок после завершения отдыха. Каждая кость расходуется отдельно.</p>
-    {sheet.hitDice.map(h => <button key={h.die} className="rest-die" disabled={!c.hp.current || h.total <= h.used}
-      aria-pressed={d.firstDie === h.die} onClick={() => set({ ...d, firstDie: d.firstDie === h.die ? undefined : h.die })}>
+    {sheet.hitDice.map(h => <Button key={h.die} className="rest-die" disabled={!c.hp.current || h.total <= h.used}
+      pressed={d.firstDie === h.die} onClick={() => set({ ...d, firstDie: d.firstDie === h.die ? undefined : h.die })}>
       <EffectsPreview parts={[{kind:"heal", formula:"к" + h.die + " " + formatMod(sheet.mods.con) + " ТЕЛ"}]}/>
       <strong><Balance left={h.total-h.used} max={h.total}/></strong>
-    </button>)}
+    </Button>)}
     <label className="rest-between">Песнь отдыха
-      <select value={d.song ?? 0} onChange={e => set({ ...d, song: Number(e.target.value) })}>
+      <SelectField value={d.song ?? 0} onChange={e => set({ ...d, song: Number(e.target.value) })}>
         <option value={0}>Нет</option>
         {[6, 8, 10, 12].map(n => <option key={n} value={n}>к{n} · {bard === n ? "вы или союзник" : "союзник"}</option>)}
-      </select>
+      </SelectField>
     </label>
     {d.song ? <small>Если вы слышали выступление, один раз при первой Кости Хитов прибавьте к{d.song}.</small> : null}
-  </details>;
+  </Disclosure>;
 }
 
 export function LongDice({ sheet, d, set }: Props) {
@@ -103,7 +105,7 @@ export function LongDice({ sheet, d, set }: Props) {
         <div className="rest-dice-title">
           <div><b><Die die={h.die} size={30}/></b><small><Balance left={now} max={h.total} delta={n}/></small></div>
         </div>
-        <Counter value={n} max={Math.min(h.used, n + left)} onChange={v => set({ ...d, regain: { ...d.regain, [h.die]: v } })} />
+        <Counter label={"Восстановить к" + h.die} value={n} max={Math.min(h.used, n + left)} onChange={v => set({ ...d, regain: { ...d.regain, [h.die]: v } })} />
       </div>;
     })}
     <p className="rest-note">Общий предел для всех классов — половина уровня героя с округлением вниз, минимум одна кость.</p>
@@ -135,7 +137,7 @@ export function RestChanges({ c, sheet, next, after, long, final = false }: {
     </div>}
     {rows.map(r => <MechanicRow key={r.id} kind="resource" className="rest-counter"
       art={resourceArt(r.id,c,sheet)} size={32} title={r.name} detail={r.when}
-      price={{kind:"stock", left:r.left, max:r.max, delta:r.next-r.left, die:r.die}}/>)}
+      price={{kind:"stock", compact:true, id:r.id, c, sheet, left:r.left, max:r.max, delta:r.next-r.left, die:r.die}}/>)}
     {slots.length > 0 && (long || final || !recoveries(c, sheet).length) &&
       <div className="rest-counter">
         <div><b>Обычные ячейки</b>

@@ -1,3 +1,6 @@
+import { SystemMessage } from "./library/Notice";
+import { CheckboxField, NumericField, SelectField, TextField } from "./library/Fields";
+import { Button } from "./library/Button";
 import { useState } from "react";
 import { applyBardInspiration, applyCuttingWords, BARD, INFECTIOUS } from "../rules/resources";
 import { formatMod, rollDie } from "../rules/dice";
@@ -71,16 +74,16 @@ export function BardAction({ c,sheet,card,onClose,onInfo }:Props) {
       <div className="aa-line">
         <b>Вдохновение барда · <Facts items={{kind:"die",die}}/></b>
         {stock && <Balance left={stock.max-stock.used} max={stock.max} id={stock.id} c={c} sheet={sheet}/>}
-        <button className="ghost small" onClick={()=>onInfo(card)}>Правило</button>
+        <Button variant="ghost" className="small" onClick={()=>onInfo(card)}>Правило</Button>
       </div>
       {done ? (words ? <>
-        <div className="aa-result" role="status">
+        <SystemMessage className="aa-result" role="status">
           <strong>{Number(initial)-done.face}</strong>
           <div><b>{triggers[trigger]}</b><span>{initial} − {done.face} = {Number(initial)-done.face}</span></div>
-        </div>
+        </SystemMessage>
         <p>Реакция и одна кость вдохновения потрачены.</p>
       </> : <>
-        <b role="status">{recipient} получает <Facts items={{kind:"die",die}}/> на <Facts items={{kind:"duration",text:"10 минут"}}/>.</b>
+        <SystemMessage as="b" role="status">{recipient} получает <Facts items={{kind:"die",die}}/> на <Facts items={{kind:"duration",text:"10 минут"}}/>.</SystemMessage>
         {trained(c, "college-of-eloquence", 6) && <b>Безотказное вдохновение · при провале кость остаётся до прежнего срока.</b>}
         {trained(c,"valor",3) && <b>Боевое вдохновение · вместо добавки к к20 можно увеличить урон оружия или КД против одной атаки за реакцию.</b>}
         {mote && <b>Частица потенциала · <SaveDC ability="ТЕЛ" dc={8+sheet.mods.cha+sheet.prof.value} brief/> · ХАР {formatMod(sheet.mods.cha)}</b>}
@@ -89,30 +92,30 @@ export function BardAction({ c,sheet,card,onClose,onInfo }:Props) {
           "Бонусное действие и одна кость потрачены."} Получатель отмечает кость у себя.</div>
       </>) : <>
         {infectious && <>
-          <label>Кто использовал кость<select value={successBy} onChange={e=>setSuccessBy(e.target.value)}>
+          <label>Кто использовал кость<SelectField value={successBy} onValueChange={setSuccessBy}>
             <option value="">Выберите союзника</option>
             {previous.map(g=><option key={g.target} value={g.target}>{g.target} · к{g.die}</option>)}
-          </select></label>
-          <label><input type="checkbox" checked={success} onChange={e=>setSuccess(e.target.checked)}/>
+          </SelectField></label>
+          <label><CheckboxField checked={success} onCheckedChange={setSuccess}/>
             Союзник в пределах 60 фт преуспел в броске с моей костью</label>
         </>}
         {words ? <>
           <label>Бросок
-            <select value={trigger} onChange={e=>setTrigger(e.target.value as Trigger)}>
+            <SelectField value={trigger} onChange={e=>setTrigger(e.target.value as Trigger)}>
               {Object.entries(triggers).map(([id,label]) => <option key={id} value={id}>{label}</option>)}
-            </select>
+            </SelectField>
           </label>
-          <label>Итог до вычитания<input value={initial} inputMode="numeric" maxLength={5} onChange={e=>setInitial(e.target.value)}/></label>
-          <label>Грань к{die}, если бросили сами<input value={rolled} inputMode="numeric" maxLength={2} placeholder="Бросить автоматически" onChange={e=>setRolled(e.target.value)}/></label>
-        </> : <label>Союзник<input value={name} maxLength={60} autoComplete="off" onChange={e=>setName(e.target.value)}/></label>}
-        <label>Расстояние, фт<input value={range} placeholder="До 60" inputMode="numeric" maxLength={4} onChange={e=>setRange(e.target.value)}/></label>
-        {words && <label><input type="checkbox" checked={seen} onChange={e=>setSeen(e.target.checked)}/>Я вижу цель</label>}
-        <label><input type="checkbox" checked={hears} onChange={e=>setHears(e.target.checked)}/>Цель меня слышит</label>
-        <label><input type="checkbox" checked={excluded} onChange={e=>setExcluded(e.target.checked)}/>
+          <label>Итог до вычитания<NumericField value={initial} inputMode="numeric" maxLength={5} onValueChange={setInitial}/></label>
+          <label>Грань к{die}, если бросили сами<NumericField value={rolled} inputMode="numeric" maxLength={2} placeholder="Бросить автоматически" onValueChange={setRolled}/></label>
+        </> : <label>Союзник<TextField value={name} maxLength={60} autoComplete="off" onValueChange={setName}/></label>}
+        <label>Расстояние, фт<NumericField value={range} placeholder="До 60" inputMode="numeric" maxLength={4} onValueChange={setRange}/></label>
+        {words && <label><CheckboxField checked={seen} onCheckedChange={setSeen}/>Я вижу цель</label>}
+        <label><CheckboxField checked={hears} onCheckedChange={setHears}/>Цель меня слышит</label>
+        <label><CheckboxField checked={excluded} onCheckedChange={setExcluded}/>
           {words ? "Иммунитет к очарованию" : "Уже есть кость вдохновения"}</label>
-        {!words && trained(c,"college-of-creation",3) && <label><input type="checkbox" checked={mote}
-          onChange={e=>setMote(e.target.checked)}/>Создать частицу потенциала · без доплаты</label>}
-        {(message || locked) && <span className="aa-reason" role="status">{message || locked}</span>}
+        {!words && trained(c,"college-of-creation",3) && <label><CheckboxField checked={mote}
+          onCheckedChange={setMote}/>Создать частицу потенциала · без доплаты</label>}
+        {(message || locked) && <SystemMessage as="span" className="aa-reason" role="status">{message || locked}</SystemMessage>}
       </>}
     </div>
   </MechanicCard>;

@@ -1,3 +1,5 @@
+import { SystemMessage } from "../library/Notice";
+import { CheckboxField, SelectField, TextField } from "../library/Fields";
 import { useState } from "react";
 import { catalogFor } from "../../data/personal";
 import type { Character } from "../../rules/character";
@@ -10,11 +12,12 @@ import { economyReason } from "../../rules/turn";
 import { dice, rollDie } from "../../rules/dice";
 import { useStore } from "../../state/store";
 import { Balance, SlotPrice } from "../Cost";
-import { ApplyButton, EffectsPreview, MechanicCard, MechanicRow, SaveDC } from "../library/Mechanics";
+import { ApplyButton, EffectsPreview, Facts, MechanicCard, MechanicRow, SaveDC } from "../library/Mechanics";
+import { Geometry } from "../library/Geometry";
 import { rollCheck, rollDamage } from "../roll";
 import type { ProfileActionProps } from "../abilityProfiles";
 import type { AfterRollProps } from "./index";
-import { Activity, distanceOK, NumberField, PowerForm, TargetField, usePowerChange, validDie } from "./powers";
+import { Activity, distanceOK, NumberField, PowerForm, usePowerChange, validDie } from "./powers";
 import { BLADE, CHAIN, TALISMAN, SMITE } from "../../rules/profiles/warlockPact";
 import { TalismanGift, PactGear } from "./warlockPact";
 
@@ -50,10 +53,10 @@ function PactItem({ c, sheet, id, close }: Props & { id: string; close: () => vo
           {known.map(k=><MechanicRow kind="spell" key={k} art={"spell:"+k} size={32} title={catalog.spells[k]?.name ?? k} reason={lost?"Недоступно":undefined}/>)}
           {!lost && <>
             <label>Найденный ритуал
-              <select value={chosen} onChange={e=>setChosen(e.target.value)}>
+              <SelectField value={chosen} onValueChange={setChosen}>
                 <option value="">Выберите ритуал</option>
                 {rituals.map(r=><option key={r.id} value={r.id}>{r.level} ур. · {r.name}</option>)}
-              </select>
+              </SelectField>
             </label>
             {s && <ApplyButton type="button" intent="secondary" reason={s.level*50>c.money.gp?"Недостаточно золота":undefined}
               price={{kind:"all",prices:[{kind:"money",text:s.level*50+" зм"},{kind:"time",text:s.level*2+" ч"}]}}
@@ -68,14 +71,14 @@ function PactItem({ c, sheet, id, close }: Props & { id: string; close: () => vo
       </>}
       {!tome && <>
         <label>Вид гения
-          <select value={p.genie ?? ""} onChange={e => {
+          <SelectField value={p.genie ?? ""} onChange={e => {
             const k=e.target.value as PatronKind;
             if (!PATRONS[k]) return;
             update(c.id,x=>{ ownPowers(x).genie=k; },"Покровитель · Гений");
           }}>
             <option value="">Укажите покровителя</option>
             {Object.entries(PATRONS).map(([k,g])=><option key={k} value={k}>{g.name} · урон {g.damage}</option>)}
-          </select>
+          </SelectField>
         </label>
         <span>КД {8 + sheet.mods.cha + sheet.prof.value} · хиты {getLevel(c,"warlock") + sheet.prof.value}</span>
         <small>«Гнев гения» доступен при попадании раз в свой ход, пока вы касаетесь сосуда.</small>
@@ -84,7 +87,7 @@ function PactItem({ c, sheet, id, close }: Props & { id: string; close: () => vo
       </>}
       {lost ? <ApplyButton price={{kind:"time",text:"1 ч"}} onClick={()=>change("replace")}>Провести церемонию замены</ApplyButton> :
         <ApplyButton intent="secondary" onClick={()=>change("lose")}>Отметить потерю</ApplyButton>}
-      {message && <span role="status">{message}</span>}
+      {message && <SystemMessage as="span" role="status">{message}</SystemMessage>}
       <Activity c={c} keys={tome?[TOME,SECRETS]:[WRATH]}/>
     </div>
   </MechanicCard>;
@@ -119,7 +122,7 @@ function FiendBlessing({c,sheet}:Props) {
     <MechanicRow kind="ability" art="feature:dark-ones-blessing" effects={!given?[{kind:"temp",formula:String(amount)}]:undefined} title="Благословение Темнейшего" detail={given ?
       "Получено временных хитов · " + amount : "Если вы опустили хиты врага до 0"} onTap={()=>show(!opened)}/>
     {opened && !given && <>
-      <label><input type="checkbox" checked={mine} onChange={e=>setMine(e.target.checked)}/>От моего урона у врага осталось 0 хитов</label>
+      <label><CheckboxField checked={mine} onCheckedChange={setMine}/>От моего урона у врага осталось 0 хитов</label>
       <ApplyButton disabled={!mine} intent="secondary" onClick={() => {
         let ok = false;
         useStore.getState().update(c.id,x=>{ok=blessing(x,sheet,mine);},"Благословение Темнейшего");
@@ -139,13 +142,13 @@ export function AfterRoll({ c, sheet, roll, onBonus }: AfterRollProps) {
     return <TalismanGift key={roll.id} c={c} sheet={sheet} roll={roll} onBonus={onBonus}/>;
   if (!p.defyDeath && !result) return null;
   return <div className="power-form">
-    {result ? <span role="status">{result}</span> : <>
+    {result ? <SystemMessage as="span" role="status">{result}</SystemMessage> : <>
       <NumberField label="Отринув смерть · своя грань к8" max={8} value={face} set={setFace}/>
       <ApplyButton intent="secondary" price={{kind:"resource",id:DEFY,c,sheet}} disabled={!validDie(face,8)}
         onClick={()=>apply("Отринув смерть",x=>patronAction(x,sheet,{key:DEFY,face:face?Number(face):rollDie(8)}))}>
         Вернуть <EffectsPreview parts={[{kind:"heal",formula:"1к8 + ТЕЛ",label:"хитов"}]}/>
       </ApplyButton>
-      {error && <span role="alert">{error}</span>}
+      {error && <SystemMessage as="span" role="alert">{error}</SystemMessage>}
     </>}
   </div>;
 }
@@ -232,8 +235,9 @@ export function WarlockActivation(props: ProfileActionProps) {
       }
     }}>
     {key===PRESENCE && <>
-      <div className="power-area" aria-hidden="true"><i/></div>
-      <div className="power-area-label">Куб · ребро 10 фт · вы в центре</div>
+      <Geometry title="Куб" type="cube" origin>
+        <Facts items={[{kind:"area",text:"Ребро 10 фт"},{kind:"target",text:"Вы в центре"}]}/>
+      </Geometry>
       <div className="power-part">
         <ApplyButton intent="secondary" aria-pressed={fear} onClick={()=>setFear(true)}>Испуг</ApplyButton>
         <ApplyButton intent="secondary" aria-pressed={!fear} onClick={()=>setFear(false)}>Очарование</ApplyButton>
@@ -245,14 +249,14 @@ export function WarlockActivation(props: ProfileActionProps) {
         <ApplyButton intent="secondary" aria-pressed={!move} onClick={()=>setMove(false)}>Новое</ApplyButton>
         <ApplyButton intent="secondary" aria-pressed={move} onClick={()=>setMove(true)}>Переместить</ApplyButton>
       </div>}
-      <TargetField label="Точка на поле" value={point} set={setPoint}/>
+      <TextField maxLength={100} autoComplete="off" label="Точка на поле" value={point} onValueChange={setPoint}/>
     </>}
     {(key===CURSE || key===TENTACLE) && <NumberField max={maximum} label={"Расстояние, фт · до " + maximum}
       value={distance} set={setDistance}/>}
-    {key===TENTACLE && <label><input type="checkbox" checked={attack} onChange={e=>setAttack(e.target.checked)}/>Сразу атаковать щупальцем</label>}
-    {needsTarget && <TargetField value={target} set={setTarget}/>}
+    {key===TENTACLE && <label><CheckboxField checked={attack} onCheckedChange={setAttack}/>Сразу атаковать щупальцем</label>}
+    {needsTarget && <TextField label="Цель" maxLength={100} autoComplete="off" value={target} onValueChange={setTarget}/>}
     {key===TENTACLE && attack && <NumberField value={radius} set={setRadius} label="От точки до цели, фт · до 10" max={10}/>}
-    {visible && <label><input type="checkbox" checked={seen} onChange={e=>setSeen(e.target.checked)}/>
+    {visible && <label><CheckboxField checked={seen} onCheckedChange={setSeen}/>
       {key===TENTACLE ? "Я вижу точку призыва" : "Я вижу цель"}</label>}
     {key===ENTROPIC && <small>Враг атакует вас с помехой. Промах даёт преимущество на первую атаку по нему до конца вашего следующего хода.</small>}
     {(key===PRESENCE || key===ENTROPIC) && <div className="power-part">
@@ -261,11 +265,11 @@ export function WarlockActivation(props: ProfileActionProps) {
     </div>}
     {key===CURSE && <span>1 мин · крит 19–20 · +{sheet.prof.value} к броскам урона по этой цели. Без концентрации.</span>}
     {key===LIMITED && <>
-      {p.vessel!=="held" && <span role="alert">Сначала возьмите сосуд гения в руки в разделе «Вещи».</span>}
+      {p.vessel!=="held" && <SystemMessage as="span" role="alert">Сначала возьмите сосуд гения в руки в разделе «Вещи».</SystemMessage>}
       <label>Эффект заклинания · без компонентов
-        <select value={spell} onChange={e=>setSpell(e.target.value)}><option value="">Выберите заклинание</option>
+        <SelectField value={spell} onValueChange={setSpell}><option value="">Выберите заклинание</option>
           {options.map(s=><option key={s.id} value={s.id}>{s.level || "Заговор"} · {s.name}</option>)}
-        </select>
+        </SelectField>
       </label>
       <NumberField label="Своя грань к4 · число продолжительных отдыхов" value={face} set={setFace} max={4}/>
       <small>Оставьте поле пустым, чтобы бросить к4.</small>

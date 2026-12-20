@@ -1,3 +1,5 @@
+import { Disclosure, DisclosureSummary } from "../library/Disclosure";
+import { CheckboxField, NumericField, SelectField, TextField } from "../library/Fields";
 import { useState } from "react";
 import { catalogFor } from "../../data/personal";
 import type { Character, InvItem } from "../../rules/character";
@@ -58,27 +60,27 @@ function Power({c,sheet,effect}:{effect:Infusion}&Props) {
     <MechanicRow kind="feature" title={name} detail={bond?effect.linked?"Настроено":"Нужна настройка":"Без настройки"}
       art={magic?"item:"+magic.id:"feature:"+id} price={max?{kind:"stock",left:effect.charges??0,max}:undefined}/>
     {effect.resistance&&<Facts items={["Сопротивление", {kind:"damageType", type:effect.resistance}]} />}
-    <details><summary>Свойства инфузии</summary>{(magic?magic.desc:catalogFor(c).features[id]?.desc)?.map((p,n)=><p key={n}>{p}</p>)}</details>
-    {wearer&&bond&&<label><input type="checkbox" checked={!!effect.linked}
+    <Disclosure><DisclosureSummary>Свойства инфузии</DisclosureSummary>{(magic?magic.desc:catalogFor(c).features[id]?.desc)?.map((p,n)=><p key={n}>{p}</p>)}</Disclosure>
+    {wearer&&bond&&<label><CheckboxField checked={!!effect.linked}
       onChange={()=>modify(i=>{i.linked=!i.linked;},"Настройка носителя")}/>{wearer} настроен на предмет</label>}
     {wearer&&effect.allyReaction&&<ApplyButton intent="secondary" onClick={()=>modify(i=>{delete i.allyReaction;},"Ход носителя")}>Начать ход носителя</ApplyButton>}
     {id===strengthArmor&&<>
-      {wearer&&<label>Модификатор ИНТ носителя<input inputMode="numeric" type="number" min={-5} max={10}
+      {wearer&&<label>Модификатор ИНТ носителя<NumericField inputMode="numeric" type="number" min={-5} max={10}
         value={effect.allyInt??""} onChange={e=>{const v=e.target.value;modify(i=>{i.allyInt=v===""?undefined:Math.max(-5,Math.min(10,Math.floor(+v)));},"ИНТ носителя");}}/></label>}
-      <label>Проверка или спасбросок СИЛ<input inputMode="numeric" type="number" value={test} onChange={e=>setTest(e.target.value)}/></label>
+      <label>Проверка или спасбросок СИЛ<NumericField inputMode="numeric" type="number" value={test} onValueChange={setTest}/></label>
       <ApplyButton intent="secondary" price={charge} aria-label={`Применить ${intelligence!==undefined?formatMod(intelligence):"ИНТ"} · 1 заряд`} disabled={!!str||!test||intelligence===undefined} onClick={()=>{
         spend(false,`СИЛ · ${test} ${formatMod(intelligence!)} = ${+test+intelligence!}`);setTest("");
       }}>Применить {intelligence!==undefined?formatMod(intelligence):"ИНТ"}</ApplyButton>
     </>}
     {id===pushShield&&<>
-      <label>Попадание по носителю<select value={style} onChange={e=>setStyle(e.target.value)}>
+      <label>Попадание по носителю<SelectField value={style} onValueChange={setStyle}>
         <option value="">Тип атаки</option><option value="ranged">Дальнобойная</option>
         <option value="melee">Рукопашная, в том числе заклинанием</option>
-      </select></label>
+      </SelectField></label>
       {!choice&&<p>Отталкивание доступно после рукопашного попадания.</p>}
     </>}
     {id==="infusion-boots-of-the-winding-path"&&effect.linked&&<>
-      <label><input type="checkbox" checked={step} onChange={e=>setStep(e.target.checked)}/>
+      <label><CheckboxField checked={step} onCheckedChange={setStep}/>
         Вижу свободное место в 15 фт, где уже был в этот ход</label>
       <ApplyButton intent="secondary" price={bonus} aria-label="Перенестись · бонусное действие" disabled={!step||!!lightBlock} onClick={()=>modify((_,x)=>{
         if(!wearer) spendEconomy(turnMut(x),"bonus","Сапоги извилистого пути");
@@ -147,19 +149,19 @@ function Item({c,sheet,item}:Props&{item:InvItem}) {
       },"Снять свойство")}>Снять при касании</ApplyButton>
     </div>}
     <div className="gear-effect"><strong>Носитель · {wearer??c.name}</strong>
-      {wearer?<ApplyButton intent="secondary" onClick={give}>Вернуть себе</ApplyButton>:<details>
-        <summary>Передать союзнику</summary>
+      {wearer?<ApplyButton intent="secondary" onClick={give}>Вернуть себе</ApplyButton>:<Disclosure>
+        <DisclosureSummary>Передать союзнику</DisclosureSummary>
         <p>Снять предмет и прекратить свою настройку. Инфузии и оставшиеся заряды сохранятся.</p>
-        <label>Новый носитель<input value={to} maxLength={96} onChange={e=>setTo(e.target.value)}/></label>
+        <label>Новый носитель<TextField value={to} maxLength={96} onValueChange={setTo}/></label>
         <ApplyButton intent="secondary" disabled={!to.trim()} onClick={give}>Подтвердить передачу</ApplyButton>
-      </details>}
+      </Disclosure>}
     </div>
     {list.map(i=><Power key={i.id} c={c} sheet={sheet} effect={i}/>)}
     {stored&&spell&&<div className="gear-effect">
-      <MechanicRow kind="spell" art={"spell:"+spell.id} title={spell.name} detail="Хранящий заклинания предмет" price={{kind:"stock",left:stored.left,max:stored.max}}/>
+      <MechanicRow kind="spell" art={"spell:"+spell.id} title={spell.name} detail="Хранящий заклинания предмет" price={{kind:"stock",compact:true,id:"spell-storing-item",c,sheet,left:stored.left,max:stored.max}}/>
       {stored.holderConcentrating&&<Facts items={{kind:"concentration",text:"Концентрация у союзника"}}/>}
       {stored.left>0&&<>
-        {spell.conc&&c.concentration&&!wearer&&<label><input type="checkbox" checked={replace} onChange={e=>ask(e.target.checked)}/>Завершить текущую концентрацию</label>}
+        {spell.conc&&c.concentration&&!wearer&&<label><CheckboxField checked={replace} onCheckedChange={ask}/>Завершить текущую концентрацию</label>}
         <ApplyButton intent="secondary" price={{kind:"action",text:"Действие носителя"}}
           aria-label={(wearer?"Отметить выпуск союзником":"Выпустить заклинание")+" · действие носителя"}
           disabled={!!reason||!!(spell.conc&&c.concentration&&!wearer&&!replace)}
@@ -193,18 +195,18 @@ export function InfusionList({c,sheet,known=false}:Props&{known?:boolean}) {
     })}
     {it&&stored&&<MechanicRow kind="item" title={inventoryName(it,cat)} art={"spell:"+stored.spell}
       detail={cat.spells[stored.spell]?.name+" · "+(holder(c,it.uid)??c.name)}
-      price={{kind:"stock",left:stored.left,max:stored.max}} onTap={()=>setShow(stored.uid)} onInfo={()=>setShow(stored.uid)}/>}
+      price={{kind:"stock",compact:true,id:"spell-storing-item",c,sheet,left:stored.left,max:stored.max}} onTap={()=>setShow(stored.uid)} onInfo={()=>setShow(stored.uid)}/>}
     {known&&<>
       <p>Наложение инфузий доступно при завершении продолжительного отдыха.</p>
-      {learned.filter(k=>!all.some(i=>i.id===k)).map(k=><details key={k}><summary>{cat.features[k]?.name}</summary>
-        {cat.features[k]?.desc.map((p,n)=><p key={n}>{p}</p>)}</details>)}
-      <details><summary>Все инфузии по уровню</summary>
+      {learned.filter(k=>!all.some(i=>i.id===k)).map(k=><Disclosure key={k}><DisclosureSummary>{cat.features[k]?.name}</DisclosureSummary>
+        {cat.features[k]?.desc.map((p,n)=><p key={n}>{p}</p>)}</Disclosure>)}
+      <Disclosure><DisclosureSummary>Все инфузии по уровню</DisclosureSummary>
         {Object.values(cat.features).filter(f=>f.id.startsWith("infusion-")&&!learned.includes(f.id))
-          .sort((a,b)=>a.level-b.level).map(f=><details key={f.id}><summary>{f.level} · {f.name}</summary>
-            {f.desc.map((p,n)=><p key={n}>{p}</p>)}</details>)}
-      </details>
+          .sort((a,b)=>a.level-b.level).map(f=><Disclosure key={f.id}><DisclosureSummary>{f.level} · {f.name}</DisclosureSummary>
+            {f.desc.map((p,n)=><p key={n}>{p}</p>)}</Disclosure>)}
+      </Disclosure>
     </>}
-    {!!events.length&&<details><summary>История предметов</summary>{events.map((e,n)=><p key={n}>{e}</p>)}</details>}
+    {!!events.length&&<Disclosure><DisclosureSummary>История предметов</DisclosureSummary>{events.map((e,n)=><p key={n}>{e}</p>)}</Disclosure>}
     {show&&<ItemInfo c={c} sheet={sheet} uid={show} onClose={()=>setShow("")}/>}
   </section>;
 }
@@ -262,7 +264,7 @@ export function Elixirs({c,sheet}:Props) {
       {artLevel(c)>=9&&<EffectsPreview mode="card" caption="Дополнительно" parts={[
         {kind:"temp",formula:formatDice(add(dice(2,6),flat(sheet.mods.int))),note:"Минимум 1. Сохраняется большее значение."}
       ]}/>}
-      <label>Недееспособный союзник<input maxLength={80} value={to} placeholder="Оставьте пустым для себя" onChange={e=>setTo(e.target.value)}/></label>
+      <label>Недееспособный союзник<TextField maxLength={80} value={to} placeholder="Оставьте пустым для себя" onValueChange={setTo}/></label>
     </MechanicCard>}
   </section>;
 }

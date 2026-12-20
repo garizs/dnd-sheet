@@ -1,3 +1,6 @@
+import { SystemSymbol } from "../library/SystemSymbol";
+import { CheckboxField, SelectField, TextField } from "../library/Fields";
+import { Button } from "../library/Button";
 import { useState } from "react";
 import { BASE_ACTIONS } from "../../rules/acts";
 import { finishTurn, quoteAttempt, releaseAction, type AttemptType } from "../../rules/attempt";
@@ -97,16 +100,16 @@ export function TurnBar({ c, resume, undoFlurry }: { c: Character; resume: () =>
         const extra = k === "action" ? t.extraActions : undefined;
         const reason = economyReason(c, k);
         const spent = t[k];
-        return <button key={k} type="button" className="play-mark" data-kind={k} data-spent={!!reason}
+        return <Button key={k} type="button" className="play-mark" data-kind={k} data-spent={!!reason}
           title={spent ? spentLabel(spent) : reason ?? undefined}
           aria-label={eco[k] + (spent ? " · " + spentLabel(spent) : reason ? " · " + reason : " · свободно")}
           onClick={() => open(k)}>
           <span><EconomyMark kind={k} spent={!!reason} /> {eco[k]}{extra ? " +" + extra : ""}</span>
           {spent && <small>{spentLabel(spent)}</small>}
-        </button>;
+        </Button>;
       })}
       <ApplyButton intent="secondary" className="play-next" onClick={() => next()}>
-        {t.outsideTurn ? "Следующий ход" : extraTurn(c) ? "Продолжить прерванный ход" : "Завершить ход"} <span aria-hidden="true">»</span>
+        {t.outsideTurn ? "Следующий ход" : extraTurn(c) ? "Продолжить прерванный ход" : "Завершить ход"} <SystemSymbol id="system:next-turn"/>
       </ApplyButton>
     </div>
     {t.outsideTurn && <div className="play-outside">
@@ -152,16 +155,16 @@ function ReadyForm({ c, sheet, close }: Hero & { close: () => void }) {
   const reason = economyReason(c, "action") ?? (c.ready || c.pendingSpell?.stage === "ready" ? "Ответ уже подготовлен" : null);
   return <>
     <label>Какое событие вы заметите?
-      <input value={trigger} maxLength={250} onChange={e => setTrigger(e.target.value)} placeholder="Противник подходит к двери" />
+      <TextField value={trigger} maxLength={250} onValueChange={setTrigger} placeholder="Противник подходит к двери" />
     </label>
     <label>Действие в ответ
-      <select value={uid} onChange={e => setUid(e.target.value)}>
+      <SelectField value={uid} onValueChange={setUid}>
         <option value="">Действие или перемещение</option>
         {sheet.attacks.map(a => <option key={a.uid} value={a.uid}>Атака · {a.name}</option>)}
-      </select>
+      </SelectField>
     </label>
     {!attack && <label>Ваш ответ
-      <input value={response} maxLength={250} onChange={e => setResponse(e.target.value)} />
+      <TextField value={response} maxLength={250} onValueChange={setResponse} />
     </label>}
     <p className="muted">Подготовка заклинания доступна в его карточке. Нужна концентрация.</p>
     <ApplyButton reason={reason} disabled={!trigger.trim() || !answer || !!reason} onClick={() => {
@@ -204,13 +207,13 @@ function Contest({ c, sheet, kind, close }: Hero & { kind: "grapple" | "shove"; 
   };
   return <>
     {kind === "shove" && <label>При успехе
-      <select value={push ? "push" : "prone"} onChange={e => setPush(e.target.value === "push")}>
+      <SelectField value={push ? "push" : "prone"} onChange={e => setPush(e.target.value === "push")}>
         <option value="prone">Сбить с ног</option><option value="push">Оттолкнуть на 5 фт</option>
-      </select>
+      </SelectField>
     </label>}
-    <label className="row"><input type="checkbox" checked={allowed} onChange={e => setAllowed(e.target.checked)} />
+    <label className="row"><CheckboxField checked={allowed} onCheckedChange={setAllowed} />
       {checks.join(" · ")}</label>
-    <label className="row"><input type="checkbox" checked={incapacitated} onChange={e => setIncapacitated(e.target.checked)} />
+    <label className="row"><CheckboxField checked={incapacitated} onCheckedChange={setIncapacitated} />
       Цель недееспособна</label>
     <ApplyButton reason={why} disabled={!!why || !allowed} onClick={attempt}>
       {incapacitated ? "Заменить одну атаку" : <Facts items={{kind:"check",text:"Атлетика · к20 " + formatMod(sheet.skills.athletics.calc.value)}} />}
@@ -223,13 +226,13 @@ function Opportunity({ c, sheet, shoot, close }: Hero & { shoot: Shoot; close: (
   const reason = economyReason(c, "reaction") ?? (event === "exit" ? null : "Обычная провоцированная атака недоступна.");
   return <>
     <label>Условие
-      <select value={event} onChange={e => setEvent(e.target.value)}>
+      <SelectField value={event} onValueChange={setEvent}>
         <option value="exit">Видимый враг выходит из досягаемости</option>
         <option value="disengage">Отход</option>
         <option value="teleport">Телепортация</option>
         <option value="forced">Перемещён без затрат движения, действия или реакции</option>
         <option value="unseen">Враг не виден</option>
-      </select>
+      </SelectField>
     </label>
     {reason && <p className="warn-box">{reason}</p>}
     <div className="game-group">
@@ -253,9 +256,9 @@ export function useSpecialActions({ c, sheet, shoot }: Hero & { shoot: Shoot }) 
   const trigger = (id: Special) => () => setShow(id);
   const used = c.turn?.reaction;
   const reactions = <>
-    {used && <button className="ghost play-release" type="button" onClick={() => setRelease(true)}>
+    {used && <Button variant="ghost" className="play-release" type="button" onClick={() => setRelease(true)}>
       <EconomyMark kind="reaction" spent /> {spentLabel(used)} · Освободить
-    </button>}
+    </Button>}
     {ready && <div className="game-group">
       <MechanicRow kind="action" title={ready.response} detail={ready.trigger} meta={{kind:"duration",text:"До начала вашего хода"}}
         reason={reaction} art="feature:base:ready" price={{kind:"reaction",text:""}} onTap={() => {

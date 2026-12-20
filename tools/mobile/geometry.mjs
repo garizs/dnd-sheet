@@ -20,9 +20,10 @@ for(const item of globSync("**/*.png.json",{cwd:source}).sort()){
     continue;
   }
   const batch=row.file.split("/")[0];
-  const b=batches[batch]??={frames:0,controls:0,disabled:0,primary:0,labels:0,issues:0};
+  const b=batches[batch]??={frames:0,controls:0,disabled:0,primary:0,labels:0,images:0,issues:0};
   b.frames++;b.issues+=row.issues.length;
   for(const key of ["controls","disabled","primary","labels"])b[key]+=row[key];
+  b.images+=row.images??0;
   for(const key of row.marks){
     if(!features.has(key))features.set(key,[]);
     features.get(key).push(frames.length);
@@ -33,7 +34,8 @@ for(const item of globSync("**/*.png.json",{cwd:source}).sort()){
 const min=key=>Math.min(...frames.map(f=>f.min[key]).filter(x=>x!=null));
 const count=key=>frames.reduce((n,f)=>n+f[key],0);
 const totals={frames:frames.length,controls:count("controls"),disabled:count("disabled"),primary:count("primary"),
-  labels:count("labels"),minWidth:min("width"),minHeight:min("height"),minPrimary:min("primary"),
+  labels:count("labels"),images:frames.reduce((sum,r)=>sum+(r.images??0),0),
+  minWidth:min("width"),minHeight:min("height"),minPrimary:min("primary"),
   states:features.size,issues:problems.length,stale:stale.length};
 console.log(totals);
 for(const pair of Object.entries(batches))if(pair[1].issues)console.log(pair[0],pair[1].issues);

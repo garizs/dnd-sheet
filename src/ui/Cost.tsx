@@ -1,17 +1,18 @@
-import { IconCheck } from "@tabler/icons-react";
+import { SystemSymbol } from "./library/SystemSymbol";
+import { Button } from "./library/Button";
 import { dieArt, fileForArt } from "../data/art";
 import { REVELATION } from "../rules/aasimar";
 import type { Character } from "../rules/character";
 import type { Resource, Sheet } from "../rules/derive";
 import { BARD, WARD } from "../rules/resources";
 import { variableResourceArt } from "../rules/resourcesHistory";
+import { resourceOwner } from "../rules/resourceOwner";
 import { slotArt, slotGroup, slotKey, slotName, slotSource, type PriceSlot } from "../rules/resourcesSlot";
 export { slotName, slotSource, type PriceSlot } from "../rules/resourcesSlot";
-import { useCurrent } from "../state/store";
 import { Art } from "./Art";
 import "./Cost.css";
 
-const remaining = (r: Resource) => Math.max(0, r.max - r.used);
+export const remaining = (r: Resource) => Math.max(0, r.max - r.used);
 export const missingChoice = (id: string) => id === REVELATION ? "Выберите откровение" :
   id === "breath-weapon" ? "Выберите предка" : "";
 
@@ -24,7 +25,12 @@ export function resourceArt(id: string, c?: Character, sheet?: Sheet): string {
 }
 
 /** The drop measures a unit. The reference card uses the original Monk Ki illustration. */
-function Marker({ art, ki, filled = true }: { art: string; ki: boolean; filled?: boolean }) {
+export function ResourceMarker({ id, art = resourceArt(id), filled = true, emblem = false }: {
+  id: string; art?: string; filled?: boolean; emblem?: boolean;
+}) {
+  const ki = id === "ki" && !emblem;
+  if (!ki && (!art || !fileForArt(art))) return null;
+  if (emblem) return <Art art={art} size={17}/>;
   return <span className={"res-marker" + (filled ? "" : " res-spent")} aria-hidden="true">
     {ki ? <svg width="15" height="19" viewBox="0 0 16 20" focusable="false">
       <path fill={filled ? "currentColor" : "none"} fillRule="evenodd" stroke="currentColor" strokeWidth="1.2"
@@ -36,29 +42,33 @@ function Marker({ art, ki, filled = true }: { art: string; ki: boolean; filled?:
 
 type Owner = { c?: Character; sheet?: Sheet };
 
-export function ResourcePrice({ id, n = 1, c, sheet }: Owner & { id: string; n?: number }) {
-  const active = useCurrent();
-  const owner = c ?? active ?? undefined;
-  const art = resourceArt(id, owner, sheet);
+function identify(id: string, c?: Character, sheet?: Sheet) {
   const r = sheet?.resources.find(r => r.id === id);
+  const source = c && sheet && r ? resourceOwner(c,sheet,r) : undefined;
+  return { r, source, art:resourceArt(id,c,sheet) };
+}
+
+export function ResourcePrice({ id, n = 1, c, sheet }: Owner & { id: string; n?: number }) {
+  const { art, r, source } = identify(id,c,sheet);
   const name = r?.name ?? (id === "ki" ? "ци" : id === BARD ? "вдохновение барда" : id === "ally" ? "кость союзника" : undefined);
   const amount = r?.unlimited ? "Без ограничений" : n;
-  const description = [amount, name].filter(x => x !== undefined).join(" · ");
+  const duplicate = source && sheet?.resources.some(other => other.id !== id && other.name === name);
+  const description = [amount, name, duplicate ? source : undefined].filter(x => x !== undefined).join(" · ");
   const unavailable = !art || (id !== "ki" && !fileForArt(art));
-  return <span className="res-price" data-resource={id} role={unavailable ? undefined : "img"} aria-label={unavailable ? undefined : description}>
-    {unavailable ? missingChoice(id) || description : <>{amount}<Marker art={art} ki={id === "ki"}/></>}
+  return <span className="res-price" data-resource={id} data-owner={source} role={unavailable ? undefined : "img"} aria-label={unavailable ? undefined : description}>
+    {unavailable ? missingChoice(id) || description : <>{amount}<ResourceMarker art={art} id={id}/></>}
   </span>;
 }
 
 const isPool = (id: string) => id === "lay-on-hands" || id === WARD;
 const smallScale = (id: string) => id === "divine-sense" || id === "act:cleansing-touch";
 
-function Continuous({ left, max }: { left: number; max: number }) {
+export function ResourceGauge({ left, max }: { left: number; max: number }) {
   const filled = max > 0 && Number.isFinite(left) ? Math.min(100, Math.max(0, left / max * 100)) : 0;
   return <span className="res-continuous" aria-hidden="true"><i style={{width: filled + "%"}}/></span>;
 }
 
-function Bands({ left, max, full = false }: { left: number; max: number; full?: boolean }) {
+export function ResourceBands({ left, max, full = false }: { left: number; max: number; full?: boolean }) {
   if (!Number.isInteger(max) || max < 1 || max > 100) return null;
   return <span className={"res-bands" + (full ? " res-all" : "")} aria-hidden="true">
     {Array.from({length:Math.ceil(max / 5)}, (_, group) =>
@@ -67,8 +77,12 @@ function Bands({ left, max, full = false }: { left: number; max: number; full?: 
   </span>;
 }
 
-type BalanceProps = Owner & {
-  id?: string;
+/** Compact balances share the sign already shown by the price or row.
+ * They still identify the exact pool, including during a level preview. */
+export type BalanceProps = (
+  | (Owner & { id?: string; compact?: false })
+  | { compact: true; id: string; c: Character; sheet: Sheet }
+) & {
   left: number;
   max?: number;
   unlimited?: boolean;
@@ -77,36 +91,38 @@ type BalanceProps = Owner & {
   delta?: number;
 };
 
-export function Balance({ id, left, max, unlimited, delta, die, c, sheet }: BalanceProps) {
-  const art = id && resourceArt(id, c, sheet);
-  const hasArt = art && (id === "ki" || !!fileForArt(art));
+export function Balance({ id, left, max, unlimited:explicit, delta, die, c, sheet, compact }: BalanceProps) {
+  const owner = id ? identify(id,c,sheet) : undefined;
+  const marker = !compact && id;
+  const unlimited = explicit ?? owner?.r?.unlimited;
   const cap = max === undefined || !Number.isFinite(max) ? undefined : Math.max(0, max);
   const format = (n: number) => {
     if (!Number.isFinite(n)) return "—";
     const value = Math.min(cap ?? Infinity, Math.max(0, n));
     return cap === undefined ? String(value) : value + "/" + cap;
   };
-  return <span className="res-balance" data-resource={id} data-empty={!unlimited && left <= 0 || undefined}>
-    {hasArt && <Marker art={art} ki={id === "ki"}/>}
-    {id && isPool(id) && !unlimited && cap !== undefined && <Continuous left={left} max={cap}/>}
-    {id && smallScale(id) && !unlimited && cap !== undefined && <Bands left={left} max={cap}/>}
+  return <span className="res-balance" data-resource={id} data-owner={owner?.source} data-compact={compact || undefined} data-empty={!unlimited && left <= 0 || undefined}>
+    {marker && <ResourceMarker id={marker} art={owner?.art}/>}
+    {marker && isPool(marker) && !unlimited && cap !== undefined && <ResourceGauge left={left} max={cap}/>}
+    {marker && smallScale(marker) && !unlimited && cap !== undefined && <ResourceBands left={left} max={cap}/>}
     {die && <span className="res-die">{typeof die === "number" ? "к" + die : die}</span>}
     {unlimited ? "Без ограничений" : <>{format(left)}{delta !== undefined && <> → {format(left + delta)}</>}</>}
   </span>;
 }
 
-export function ResourceScale({ r, art, full = false }: { r: Resource; art: string; full?: boolean }) {
+export function ResourceScale({ r, art, full = false, uncast = false }: { r: Resource; art: string; full?: boolean; uncast?: boolean }) {
   const left = remaining(r);
   const pool = isPool(r.id);
   const units = !pool && !smallScale(r.id) && r.max > 0 && r.max <= 6;
   return <span className="res-scale" data-resource={r.id}>
-    {r.unlimited ? <span className="res-count"><Art art={art} size={18}/><Balance left={left} unlimited/></span> : <>
+    {uncast || r.unlimited ? <span className="res-count"><ResourceMarker id={r.id} art={art}/>
+      {uncast ? "Не создана" : <Balance left={left} unlimited/>}</span> : <>
     {r.die && <b className="res-die">{r.die}</b>}
     {units ? <span className="res-marks" aria-hidden="true">{Array.from({ length: r.max }, (_, i) =>
-      <Marker key={i} art={art} ki={r.id === "ki"} filled={i < left}/>)}</span> :
-      <span className="res-marks"><Marker art={art} ki={r.id === "ki"}/></span>}
-    {pool && <Continuous left={left} max={r.max}/>}
-    {!pool && !units && <Bands left={left} max={r.max} full={full}/>}
+      <ResourceMarker key={i} art={art} id={r.id} filled={i < left}/>)}</span> :
+      <span className="res-marks"><ResourceMarker art={art} id={r.id}/></span>}
+    {pool && <ResourceGauge left={left} max={r.max}/>}
+    {!pool && !units && <ResourceBands left={left} max={r.max} full={full}/>}
     <b className="res-count"><Balance left={left} max={r.max}/></b>
     </>}
   </span>;
@@ -129,13 +145,13 @@ export function RecoveryCell({ slot, index, full, selected, reason, onSelect }: 
   slot: PriceSlot; index: number; full: boolean; selected: boolean; reason?: string; onSelect: () => void;
 }) {
   const checked = !full && selected;
-  return <button type="button" className="slot-recovery" data-mechanic="slot-recovery"
+  return <Button type="button" className="slot-recovery" data-mechanic="slot-recovery"
     aria-label={slotName(slot,true) + " · ячейка " + (index + 1)}
     title={full ? "Эта ячейка полна" : reason}
-    data-full={full} aria-pressed={checked} disabled={full || !!reason} onClick={onSelect}>
+    data-full={full} pressed={checked} disabled={full || !!reason} onClick={onSelect}>
     <SlotSquare pact={slotSource(slot)==="pact"} empty={!full && !checked}/>
-    {checked && <IconCheck size={17} stroke={2.5} aria-hidden/>}
-  </button>;
+    {checked && <SystemSymbol id="system:check" size={17} stroke={2.5}/>}
+  </Button>;
 }
 
 /** One payment selector for spells, class abilities, expenditure and exchange.
@@ -148,10 +164,10 @@ export function SlotChoice({ slot, selected, onSelect, compact, preview, disable
   const amount = slot.left !== undefined && Number.isFinite(slot.left);
   const label = announce === "capacity" ? slotName(slot) + (amount && slot.max ? " " + slot.left + "/" + slot.max : "")
     : announce === "count" && amount ? slotName(slot) + " · " + slot.left : undefined;
-  return <button type="button" className="slot-choice" data-mechanic="slot-choice"
-    aria-label={label} aria-pressed={selected} disabled={disabled || (slot.left ?? 1) <= 0} onClick={onSelect}>
+  return <Button type="button" className="slot-choice" data-mechanic="slot-choice"
+    aria-label={label} pressed={selected} disabled={disabled || (slot.left ?? 1) <= 0} onClick={onSelect}>
     <SlotPrice slot={slot} mode={preview ? "preview" : "choice"} compact={compact}/>
-  </button>;
+  </Button>;
 }
 
 /** A selected payment and its source travel together. Never infer one pool from a shared level. */

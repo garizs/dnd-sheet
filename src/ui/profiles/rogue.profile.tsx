@@ -1,3 +1,4 @@
+import { CheckboxField, NumericField, SelectField, TextField } from "../library/Fields";
 import { useState } from "react";
 import { actArt, actEffects } from "../../rules/abilityList";
 import { actCards, ECONOMY_RU } from "../../rules/acts";
@@ -149,18 +150,18 @@ function RogueAction({c,sheet,card,onClose,onInfo}:ProfileActionProps) {
       {useTool && <small>Воровские инструменты · Ловкость {formatMod(sheet.mods.dex)}{trained ?
         c.expertise.includes(tools) ? " · двойное мастерство" : " · мастерство" : " · без владения"}</small>}
       {second && opponent && <Facts items={{kind:"target",text:"Первая цель · "+opponent}}/>}
-      {targets && <label>{label(id)}<input value={name} maxLength={48} onChange={e=>setName(e.currentTarget.value)}/></label>}
-      {id===HELP && <label>Цель атаки<input value={enemy} maxLength={48} onChange={e=>setEnemy(e.currentTarget.value)}/></label>}
-      {distance && <label>{second ? "Между целями, фт" : "Расстояние, фт"}<input type="number" inputMode="numeric" value={dist}
+      {targets && <label>{label(id)}<TextField value={name} maxLength={48} onChange={e=>setName(e.currentTarget.value)}/></label>}
+      {id===HELP && <label>Цель атаки<TextField value={enemy} maxLength={48} onChange={e=>setEnemy(e.currentTarget.value)}/></label>}
+      {distance && <label>{second ? "Между целями, фт" : "Расстояние, фт"}<NumericField type="number" inputMode="numeric" value={dist}
         min={0} onChange={e=>setDist(e.currentTarget.value)}/></label>}
-      {check && <label><input type="checkbox" checked={flag} onChange={()=>setFlag(!flag)}/>{visible(id)}</label>}
-      {id===INSIGHT && <><label>Проницательность · итог<input type="number" value={wis} inputMode="numeric" onChange={e=>setWis(e.currentTarget.value)}/></label>
-        <label>Обман · итог<input type="number" value={cha} inputMode="numeric" onChange={e=>setCha(e.currentTarget.value)}/></label>
+      {check && <label><CheckboxField checked={flag} onChange={()=>setFlag(!flag)}/>{visible(id)}</label>}
+      {id===INSIGHT && <><label>Проницательность · итог<NumericField type="number" value={wis} inputMode="numeric" onChange={e=>setWis(e.currentTarget.value)}/></label>
+        <label>Обман · итог<NumericField type="number" value={cha} inputMode="numeric" onChange={e=>setCha(e.currentTarget.value)}/></label>
         {wis && cha && <b>{+wis>+cha ? "Успех · 1 минута" : "Провал · прежняя цель сохраняется"}</b>}</>}
-      {paidByToken && <label>Цена<select value={token} onChange={e=>setToken(e.currentTarget.value)}>
+      {paidByToken && <label>Цена<SelectField value={token} onChange={e=>setToken(e.currentTarget.value)}>
         <option value="">{question?"Выберите безделушку":"Применение · "+cost?.left+" осталось"}</option>
         {tokens.map(t=><option key={t.uid} value={t.uid}>Уничтожить · {t.custom?.name}</option>)}
-      </select></label>}
+      </SelectField></label>}
     </div>
   </MechanicCard>;
 }
@@ -223,7 +224,7 @@ function RogueFollow({c,sheet,purpose,total,kind,face,skillId,applied}:AfterRoll
   const update=useStore(s=>s.update);
   if (purpose==="initiative" && has(sheet,REFLEXES)) return <div className="aa-follow">
     <MechanicRow kind="feature" title="Воровские рефлексы" art={"feature:"+REFLEXES}/>
-    <label className="aa-check"><input type="checkbox" checked={surprised} disabled={done}
+    <label className="aa-check"><CheckboxField checked={surprised} disabled={done}
       onChange={()=>setSurprised(!surprised)}/>Меня застигли врасплох</label>
     <ApplyButton intent="secondary" disabled={done} onClick={()=>{
       update(c.id,x=>{(x.profiles ??= {}).rogue={stage:"first",initiative:total,surprised};},"Первый раунд");

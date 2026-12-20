@@ -1,10 +1,13 @@
+import { SystemSymbol } from "../library/SystemSymbol";
+import { Disclosure, DisclosureSummary } from "../library/Disclosure";
+import { NumericField } from "../library/Fields";
 import { useState, type CSSProperties, type ReactNode } from "react";
-import { IconAlertTriangle, IconBook, IconShield } from "@tabler/icons-react";
 import { schoolById } from "../../data/catalog";
 import { catalogFor } from "../../data/personal";
 import type { Character } from "../../rules/character";
 import { abilityShort, type Sheet } from "../../rules/derive";
-import { average, formatMod, hitChance, maximum } from "../../rules/dice";
+import { average, hitChance, maximum } from "../../rules/dice";
+import { CalcParts } from "../library/Dice";
 import { spellEconomy } from "../../rules/acts";
 import { spellPointCosts, type SpellDraft, type FeatureCasting } from "../../rules/spellAction";
 import { effectiveComponents } from "../../rules/profiles/arcaneSpells";
@@ -36,22 +39,22 @@ export function SpellRules({ c, sheet, l, r, table, freeRolls }: Hero & {
   const { effects, separate } = spellMechanics(r,"card");
   const parts = [...effects,...separate];
   const components = sp.comp.map(v => ({ V: "В — слова", S: "С — жесты", M: "М — материалы", В: "В — слова", С: "С — жесты", М: "М — материалы" })[v] ?? v);
-  return <details className={styles.expand}>
-    {table ? <summary>Описание заклинания</summary> : <summary><IconBook size={18} aria-hidden />Правила и компоненты</summary>}
+  return <Disclosure indicator="chevron" className={styles.expand}>
+    {table ? <DisclosureSummary>Описание заклинания</DisclosureSummary> : <DisclosureSummary><SystemSymbol id="system:book" size={18}/>Правила и компоненты</DisclosureSummary>}
     <div className={styles.rules}>
       <div>{sourceName(sheet, l)} · {subheading(r)}{l.note && l.note !== sourceName(sheet,l) && " · " + l.note}</div>
       <div><Facts items={[{kind:"time",text:sp.cast},{kind:"range",text:sp.range},{kind:sp.conc ? "concentration" : "duration",text:durationLabel(sp)}]} /></div>
       <div>{components.join(" · ") || "Без компонентов"}{sp.mat && <><br />{sp.mat}</>}</div>
       {sp.comp.some(v => v === "M" || v === "М") && <p>Фокусировка или мешочек заменяют материалы без цены, которые не расходуются. Материалы с ценой и расходуемые компоненты нужны отдельно.</p>}
       {canRitualCast(l) && <p>Ритуал добавляет 10 минут. Без ячейки, с концентрацией во время накладывания. {l.classId === "wizard" ? "Достаточно записи в книге." : l.ritualOnly ? "Этот источник допускает только ритуал." : l.prepares ? "Заклинание должно быть подготовлено." : "Заклинание должно быть известно."}</p>}
-      {r.attack && <p>Атака <AttackBonus bonus={r.attack.value} /> · {r.attack.parts.map(p => p.label + " " + formatMod(p.value)).join(" · ")}</p>}
-      {r.save && <p><SaveDC ability={abilityShort(r.save.ability)} dc={r.save.dc.value} full /> · {r.save.dc.parts.map(p => p.label + " " + p.value).join(" · ")}</p>}
+      {r.attack && <p>Атака <AttackBonus bonus={r.attack.value} /> · <CalcParts calc={r.attack} layout="inline" signed/></p>}
+      {r.save && <p><SaveDC ability={abilityShort(r.save.ability)} dc={r.save.dc.value} full /> · <CalcParts calc={r.save.dc} layout="inline"/></p>}
       {r.effects.map((e, i) => <div key={i}>
         <EffectsPreview parts={[parts[i]]} />
         <div>В среднем {fmt(average(effectTotal(e)))} · {e.parts.join(" ")}</div>
       </div>)}
       {r.attack && first?.kind === "damage" && <div>
-        <label>КД цели <input inputMode="numeric" className={styles.ac} maxLength={2} value={target} onChange={e => setTarget(e.target.value.replace(/\D/g, ""))} placeholder="15" /></label>
+        <label>КД цели <NumericField inputMode="numeric" className={styles.ac} maxLength={2} value={target} onChange={e => setTarget(e.target.value.replace(/\D/g, ""))} placeholder="15" /></label>
         {ac > 0 && <div>Шанс попасть {Math.round(hitChance(r.attack.value, ac) * 100)}%. Ожидаемый урон ≈ {fmt(hitChance(r.attack.value, ac) * average(effectTotal(first)))}</div>}
       </div>}
       {r.notes.map((n, i) => <p key={i}>{n}</p>)}
@@ -60,7 +63,7 @@ export function SpellRules({ c, sheet, l, r, table, freeRolls }: Hero & {
       <p className="faint">{sp.classes.map(x => catalogFor(c).classes[x]?.name).filter(Boolean).join(", ")}{srcLabel(sp.src) && " · " + srcLabel(sp.src)}</p>
       {freeRolls}
     </div>
-  </details>;
+  </Disclosure>;
 }
 
 export function SpellView({ c, sheet, l, r, source, meta, ritual, repeat, table, freeRolls, warning, feature, draft, children }: Hero & {
@@ -86,7 +89,7 @@ export function SpellView({ c, sheet, l, r, source, meta, ritual, repeat, table,
     else if (power) {
       prices.push({kind:"resource",id:l.resourceId,n:feature?.cost ?? 1,c,sheet});
       if (!power.unlimited) {
-        prices.push({kind:"stock",left:Math.max(0,power.max - power.used),max:power.max});
+        prices.push({kind:"stock",compact:true,id:power.id,c,sheet,left:Math.max(0,power.max - power.used),max:power.max});
         prices.push(power.id.includes("mystic-arcanum") ? "до продолжительного отдыха" :
           power.reset === "short" ? "короткий отдых" : "долгий отдых");
       }
@@ -129,11 +132,11 @@ export function SpellView({ c, sheet, l, r, source, meta, ritual, repeat, table,
         ?? (s.desc[0]?.split(/(?<=\.) /)[0] || "Уточните эффект за столом.")}
     </p>}
     {manual && !special && <p className={styles.condition}>{manual}</p>}
-    {warning && <div className={styles.warn}><IconAlertTriangle size={18} aria-hidden />{warning}</div>}
+    {warning && <div className={styles.warn}><SystemSymbol id="system:alert-triangle" size={18}/>{warning}</div>}
     {children}
-    {sculpt && !draft && <details className={styles.expand}><summary><IconShield size={17} aria-hidden />Построение заклинаний</summary>
+    {sculpt && !draft && <Disclosure indicator="chevron" className={styles.expand}><DisclosureSummary><SystemSymbol id="system:shield" size={17}/>Построение заклинаний</DisclosureSummary>
       <p>Выберите до {1 + r.slot} видимых существ, кроме себя. Они автоматически преуспеют в спасброске и не получат урона, если при успехе полагалась половина.</p>
-    </details>}
+    </Disclosure>}
     <SpellRules c={c} sheet={sheet} l={l} r={{ ...r, spell: s }} table={table} freeRolls={freeRolls} />
   </div>;
 }

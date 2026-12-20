@@ -1,3 +1,5 @@
+import { symbolText, SystemSymbol } from "./library/SystemSymbol";
+import { Disclosure, DisclosureSummary } from "./library/Disclosure";
 import { tableActLimit } from "../table/profile";
 import { abilitySlot, slotId } from "@garizs/dnd-core/actions";
 export { canPayResources } from "@garizs/dnd-core/actions";
@@ -7,11 +9,11 @@ import { damageId } from "./DamageType";
 // Ability cards (BG3-style): economy icon, cost, range, big numbers, a plain summary, the book text
 // folded below. Plus "Использовать": spend the resource and the action / bonus / reaction, roll the
 // dice, offer "Отменить".
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import type { Character } from "../rules/character";
 import type { Sheet } from "../rules/derive";
 import { abilityShort } from "../rules/derive";
-import { ECONOMY_RU, type ActCard, type Economy } from "../rules/acts";
+import { ECONOMY_RU, type ActCard } from "../rules/acts";
 import { cardPlan, applyCardPlan, economyReason, turnMut, turnOf, usedThisTurn } from "../rules/turn";
 import { undoChanges } from "../rules/undo";
 import { setRage, type SlotChoice } from "../rules/combat";
@@ -24,25 +26,17 @@ import { rollDamage } from "./roll";
 import { actGuidance, requiresManual } from "../rules/manualActs";
 import { ManualAct } from "./ManualAct";
 
-import { ApplyButton, EconomyMark, MechanicCard, MechanicRow, MechanicSummary } from "./library/Mechanics";
+import { ApplyButton, MechanicCard, MechanicRow, MechanicSummary } from "./library/Mechanics";
 import { abilityPrice, abilityEffects } from "./abilityModel";
 import { Balance } from "./Cost";
-import { actArt, actFacts, actEffects } from "../rules/abilityList";
+import { actArt, actFacts } from "../rules/abilityList";
 import { martialArtsRestriction, payInvocation, invocationMinimum, invocationStatus } from "../rules/abilityUse";
 import { availableResourceSlots as availableSlots, spendResourceSlot as spendSlot } from "../rules/resources";
 import { markFeatureEffect } from "../rules/vitals";
 export { useActInfo } from "./AbilityInfo";
 export { CombatActions } from "./CombatActions";
-export const ECO_ICON: Record<Economy, string> = { action: "●", bonus: "▲", reaction: "◆", free: "✦", none: "✦", passive: "◌" };
-
-export function EcoBadge({ economy, small }: { economy: Economy; small?: boolean }) {
-  if (economy === "action" || economy === "bonus" || economy === "reaction") return <EconomyMark kind={economy}/>;
-  return (
-    <span className={`eco ${economy}${small ? " small" : ""}`} title={ECONOMY_RU[economy]} aria-label={ECONOMY_RU[economy]}>
-      {ECO_ICON[economy]}
-    </span>
-  );
-}
+import { EcoBadge } from "./library/Economy";
+export { ECO_ICON, EcoBadge } from "./library/Economy";
 
 /** "1 ци · 4/5", "Ярость · 2/3", "ячейка 1+", "1 раз · 0/1" */
 export function costText(card: ActCard): string | null {
@@ -50,7 +44,7 @@ export function costText(card: ActCard): string | null {
   if (!k) return null;
   if (requiresManual(card.id)) return null; // a single counter may be only one of several options
   if ("slot" in k) return k.label;
-  if (k.unlimited) return `${k.label} · ∞`;
+  if (k.unlimited) return `${k.label} · ${symbolText("system:unlimited")}`;
   if (actGuidance[card.id]?.mode === "choice") return `остаток ${k.left}/${k.max}`;
   return `${paymentLabel(card, k)} · ${k.left}/${k.max}`;
 }
@@ -266,10 +260,6 @@ export function rollCardDice(c: Character, sheet: Sheet, card: ActCard, note?: s
   });
 }
 
-export function Stats({ card }: { card: ActCard }) {
-  return <MechanicSummary effects={actEffects(card)} detail={actFacts(card,true)}/>;
-}
-
 /** The connected table tracks payment for all cards. A card that only
  * supplies a roll still needs a decision about its effect on the target. */
 function manualEffect(card: ActCard) {
@@ -297,7 +287,7 @@ export function ActCardView({ card, c, sheet, showUse = true, bookOpen = false, 
           <b className="act-name">{card.name}</b>
           <div className="faint">{ECONOMY_RU[card.economy]} · {card.source}</div>
         </div>
-        {cost && "res" in cost && !manual && <Balance left={cost.left} max={cost.max} unlimited={cost.unlimited}/>}
+        {cost && "res" in cost && !manual && <Balance compact id={cost.res} c={c} sheet={sheet} left={cost.left} max={cost.max} unlimited={cost.unlimited}/>}
       </div>
       {guide && <div className="warn-box"><strong>{manual ? "Вручную. " : "Проверьте. "}</strong>{guide.hint}</div>}
       <MechanicSummary effects={abilityEffects(card,sheet)}
@@ -322,10 +312,10 @@ export function ActCardView({ card, c, sheet, showUse = true, bookOpen = false, 
       {showUse && !manual && inert(card) && <div className="act-onhit">Ничего не тратит: просто применяйте, когда выполнено условие.</div>}
       {showUse && !manual && card.on && <div className="act-onhit">Выбирается в броске атаки: после попадания появится чипом рядом с кнопкой «Урон».</div>}
       {!noBook && card.desc?.length > 0 && (
-        <details className="act-book" open={bookOpen}>
-          <summary>Текст книги{card.page ? ` · ${srcLabel(card.page) ?? ""}` : ""} ›</summary>
+        <Disclosure className="act-book" open={bookOpen}>
+          <DisclosureSummary>Текст книги{card.page ? ` · ${srcLabel(card.page) ?? ""}` : ""} <SystemSymbol id="system:more"/></DisclosureSummary>
           <RulesText paras={card.desc} />
-        </details>
+        </Disclosure>
       )}
     </div>
   );
@@ -362,36 +352,5 @@ export function ActRow({ card, c, sheet }: { card: ActCard; c: Character; sheet:
         <ActCardView card={card} c={c} sheet={sheet} />
       </MechanicCard>
     </>
-  );
-}
-
-
-const ECO_RANK: Record<Economy, number> = { action: 0, bonus: 1, reaction: 2, none: 3, free: 3, passive: 4 };
-/** the most "active" economy of an owner's cards (a feature with a passive and a reaction card is a reaction) */
-export const mainEconomy = (cards: ActCard[]): Economy | null =>
-  cards.length ? cards.reduce((a, b) => (ECO_RANK[b.economy] < ECO_RANK[a.economy] ? b : a)).economy : null;
-
-/** One feature / trait / feat in a list: economy icon, name, cost, one line of what it does */
-export function AbilityLine({ name, cards, lead, after, onClick }: { name: string; cards: ActCard[]; lead?: ReactNode; after?: ReactNode; onClick: () => void }) {
-  const eco = mainEconomy(cards);
-  const first = cards.find((k) => k.economy === eco) ?? cards[0];
-  const k = first?.cost;
-  return <div data-ability={first?.key}>
-    {lead}
-    <MechanicRow kind="feature" title={name} art={first ? "feature:"+first.id : ""}
-      effects={first && cards.length===1 ? actEffects(first) : undefined}
-      detail={cards.length>1 ? cards.map(k=>k.name) : first ? actFacts(first) : undefined}
-      price={k && ("res" in k ? {kind:"resource",id:k.res,n:k.n} : {kind:"slot",level:k.slot,minimum:true})}
-      onTap={onClick} hideInfo control={after}/>
-  </div>;
-}
-
-/** Cards on top of a feature / trait / feat sheet; the book text shows once, under the last card */
-export function CardsBlock({ cards, c, sheet }: { cards: ActCard[]; c: Character; sheet: Sheet }) {
-  if (!cards.length) return null;
-  return (
-    <div style={{ marginBottom: 10 }}>
-      {cards.map((k, i) => <ActCardView key={k.id} card={k} c={c} sheet={sheet} noBook={i < cards.length - 1} />)}
-    </div>
   );
 }

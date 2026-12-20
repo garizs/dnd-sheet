@@ -1,3 +1,6 @@
+import { Disclosure, DisclosureSummary } from "../library/Disclosure";
+import { SystemMessage } from "../library/Notice";
+import { CheckboxField, NumericField, TextField } from "../library/Fields";
 import { useState } from "react";
 import { BEAST, STEEL, SERVANT, command, companion, jolt, joltReason, orderReason, useJolt, wolf, type Partner } from "../../rules/companion";
 import { calc, type Sheet } from "../../rules/derive";
@@ -6,13 +9,13 @@ import { add, dice, flat, formatDice, formatMod, parseDice } from "../../rules/d
 import { rangerLevel, rangerState } from "../../rules/profiles/ranger";
 import { artEvent, artLevel } from "../../rules/profiles/artificer";
 import { smithTools } from "../../rules/profiles/equipmentRest";
-import { availableResourceSlots, spendResourceSlot } from "../../rules/resources";
+import { spendResourceSlot } from "../../rules/resources";
 import { economyReason, spendEconomy, turnMut } from "../../rules/turn";
 import { advanceTime } from "../../rules/vitals";
 import { useStore } from "../../state/store";
 import { ApplyButton, Facts, MechanicCard, MechanicPrice, MechanicRow, type FactList, type Price } from "../library/Mechanics";
 import { hitEffects } from "../tabs/attackDamage";
-import { slotName, SlotPrice } from "../Cost";
+import { actionWithSlot, SlotPayment, useSlotPayment } from "../library/SlotPayment";
 import { rollCheck, rollDamage } from "../roll";
 
 type Props={c:Character;sheet:Sheet;id:Partner};
@@ -28,7 +31,7 @@ export function joltOptions(c:Character,sheet:Sheet,actor:"hero"|"defender"){
     ...(i ? {effects:[{kind:"heal" as const, formula:n+"к6"}]} : hitEffects(dice(n,6),"force")),
     detail:[
       !!i && {kind:"range" as const,text:"Существо или предмет в 30 фт"},
-      {kind:"price" as const,price:{kind:"stock" as const,left:max-(c.used[jolt]??0),max}},
+      {kind:"price" as const,price:{kind:"stock" as const,compact:true as const,id:jolt,c,sheet,left:max-(c.used[jolt]??0),max}},
     ],
     price:{kind:"resource" as const,id:jolt,c,sheet},reason:why??undefined,disabled:!!why,
   }));
@@ -51,7 +54,7 @@ export function CompanionRow({c,sheet,id}:Props) {
 }
 function Restore({c,sheet}:Pick<Props,"c"|"sheet">) {
   const [near,confirm]=useState(false);
-  const [idx,select]=useState(0);
+  const payment=useSlotPayment(c,sheet);
   const update=useStore(s=>s.update);
   const unit=c.companions?.[STEEL];
   if(!unit||unit.hp)return null;
@@ -69,21 +72,17 @@ function Restore({c,sheet}:Pick<Props,"c"|"sheet">) {
       },"Восстановление защитника")}>Прошло {seconds} сек.</ApplyButton>
     </>;
   }
-  const slots=availableResourceSlots(c,sheet);
-  const slot=slots[idx];
-  const why=economyReason(c,"action")||(!smithTools(c)?"Нужны инструменты кузнеца.":!slot?"Нужна ячейка I или выше.":
+  const slot=payment.slot;
+  const why=economyReason(c,"action")||(!smithTools(c)?"Нужны инструменты кузнеца.":payment.reason?payment.reason:
     unit.destroyedAt!==undefined&&elapsed-unit.destroyedAt>3600?"Прошло больше часа.":!near?"Подтвердите близость и срок.":null);
   return <>
     <p>Вернуть защитника в течение часа после гибели. Через минуту он восстановит все хиты.</p>
-    <label><input type="checkbox" checked={near} onChange={e=>confirm(e.target.checked)}/>
+    <label><CheckboxField checked={near} onCheckedChange={confirm}/>
       Защитник в пределах 5 фт, погиб не больше часа назад</label>
-    {!!slots.length&&<label>Ячейка<select value={idx} onChange={e=>select(+e.target.value)}>
-      {slots.map((s,n)=><option key={n} value={n}>{slotName(s)} · {s.left}</option>)}
-    </select></label>}
-    {slot && <SlotPrice slot={slot} mode="preview"/>}
-    <ApplyButton intent="primary" aria-label="Вернуть · действие и ячейка" price={{kind:"action",text:"Действие"}} reason={why} onClick={()=>update(c.id,x=>{
+    <SlotPayment payment={payment} preview/>
+    <ApplyButton intent="primary" aria-label="Вернуть · действие и ячейка" price={actionWithSlot(slot)} reason={why} onClick={()=>update(c.id,x=>{
       const u=x.companions?.[STEEL];
-      if(why||!u||u.hp||u.repairAt||economyReason(x,"action")||!spendResourceSlot(x,sheet,slot))return;
+      if(why||!slot||!u||u.hp||u.repairAt||economyReason(x,"action")||!spendResourceSlot(x,sheet,slot))return;
       spendEconomy(turnMut(x),"action","Возвращение защитника");
       u.repairAt=elapsed+60;
       artEvent(x,"Возвращение защитника · "+slot.level+" ур. · через минуту");
@@ -178,14 +177,14 @@ export function CompanionDialog({c,sheet,id,onClose,accelerated=false}:Props&{on
         effects={[{kind:"heal",formula:formatDice(add(dice(2,8),flat(sheet.prof.value)))}]} onTap={repair} />}
       {!who.hp&&id===STEEL&&<Restore c={c} sheet={sheet}/>}
       {!who.order&&!!who.hp&&<>
-        {!metal&&rangerLevel(c)>=7&&<label><input type="checkbox" checked={quick} onChange={e=>accelerate(e.target.checked)}/>
+        {!metal&&rangerLevel(c)>=7&&<label><CheckboxField checked={quick} onCheckedChange={accelerate}/>
           Ускоренный приказ · бонусное действие, без атаки зверя</label>}
         <p>Приказ · <MechanicPrice value={commandPrice}/>{!metal&&!quick&&sheet.attacksPerAction>1?" · при Атаке остаётся один удар хозяина":""}</p>
         {[strike,"Помощь","Отход","Рывок",...(quick?["Уклонение"]:[]),...(id===STEEL?["Ремонт"]:[])].map(k=><ApplyButton intent="secondary" key={k} price={k==="Ремонт" && {kind:"stock",left:3-r,max:3}} disabled={!!why||quick&&k===strike||k==="Ремонт"&&r>=3}
           onClick={()=>order(k)}>{k}</ApplyButton>)}
         {why&&<p>{why}</p>}
       </>}
-      <label>Текущие хиты спутника<input type="number" inputMode="numeric" min={0} max={who.max} value={who.hp}
+      <label>Текущие хиты спутника<NumericField type="number" inputMode="numeric" min={0} max={who.max} value={who.hp}
         onChange={e=>{const value=Math.floor(+e.target.value);if(value>=0&&value<=who.max)
           update(c.id,x=>{
             const unit={...who,hp:value};
@@ -195,7 +194,7 @@ export function CompanionDialog({c,sheet,id,onClose,accelerated=false}:Props&{on
           },"Хиты спутника");}}/></label>
       {id===SERVANT&&<>
         <p>При гибели гомункула остаётся сердце.</p>
-        <label><input type="checkbox" checked={contact} onChange={e=>confirm(e.target.checked)}/>
+        <label><CheckboxField checked={contact} onCheckedChange={confirm}/>
           Гомункул в пределах 120 фт, передаю заклинание касанием</label>
         <ApplyButton intent="secondary" price={{kind:"reaction",text:"Реакция гомункула"}} aria-label="Потратить реакцию гомункула" disabled={!contact||!who.hp||!!who.reaction} onClick={()=>update(c.id,x=>{
           (x.companions??={})[id]={...who,reaction:"Канал магии"};
@@ -203,12 +202,12 @@ export function CompanionDialog({c,sheet,id,onClose,accelerated=false}:Props&{on
       </>}
       {!metal&&<>
         <ApplyButton intent="secondary" price={{kind:"reaction",text:"Реакция зверя"}} aria-label="Отметить реакцию зверя" disabled={!!who.reaction||!who.hp} onClick={()=>update(c.id,x=>{(x.companions??={})[id]={...who,reaction:"Потрачена"};})}>Отметить</ApplyButton>
-        <details><summary>Зверь и атака</summary>
+        <Disclosure><DisclosureSummary>Зверь и атака</DisclosureSummary>
           <p>Введите значения из блока зверя без бонуса следопыта.</p>
-          <label>Имя<input maxLength={80} value={edit.name} onChange={e=>change({...edit,name:e.target.value})}/></label>
-          <label>Атака<input maxLength={80} value={edit.attackName} onChange={e=>change({...edit,attackName:e.target.value})}/></label>
-          <label>Урон<input value={edit.damage} onChange={e=>change({...edit,damage:e.target.value})}/></label>
-          {(["ac","max","bonus"] as const).map((k,i)=><label key={k}>{["КД","Хиты","Бонус атаки"][i]}<input value={edit[k]} type="number"
+          <label>Имя<TextField maxLength={80} value={edit.name} onChange={e=>change({...edit,name:e.target.value})}/></label>
+          <label>Атака<TextField maxLength={80} value={edit.attackName} onChange={e=>change({...edit,attackName:e.target.value})}/></label>
+          <label>Урон<TextField value={edit.damage} onChange={e=>change({...edit,damage:e.target.value})}/></label>
+          {(["ac","max","bonus"] as const).map((k,i)=><label key={k}>{["КД","Хиты","Бонус атаки"][i]}<NumericField value={edit[k]} type="number"
             onChange={e=>change({...edit,[k]:Math.floor(+e.target.value)})}/></label>)}
           <ApplyButton intent="secondary" disabled={!!who.order} onClick={()=>{
             if(!edit.name.trim()||!edit.attackName.trim()||!/^([1-9]|1\d)[кd](4|6|8|10|12)(\s*[+-]\s*\d{1,2})?$/.test(edit.damage)
@@ -216,8 +215,8 @@ export function CompanionDialog({c,sheet,id,onClose,accelerated=false}:Props&{on
             update(c.id,x=>{rangerState(x).beast=edit;if(x.companions) delete x.companions[BEAST];},"Выбор зверя");
             onClose();
           }}>Выбрать спутника</ApplyButton>
-          {pending&&<p role="alert">{pending}</p>}
-        </details>
+          {pending&&<SystemMessage as="p" role="alert">{pending}</SystemMessage>}
+        </Disclosure>
       </>}
     </div>
   </MechanicCard>;

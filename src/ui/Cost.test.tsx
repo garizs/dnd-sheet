@@ -6,6 +6,9 @@ import { BARD, WARD } from "../rules/resources";
 import { REVELATION } from "../rules/aasimar";
 import { Balance, RecoveryCell, ResourcePrice, ResourceScale, SlotChoice, SlotPrice, SlotSquare, resourceArt, slotName, type PriceSlot } from "./Cost";
 import { MechanicPrice } from "./library/Mechanics";
+import { actionWithSlot, SlotPayment } from "./library/SlotPayment";
+import { sameSlot } from "../rules/resourcesSlot";
+import { EcoBadge, EconomyMark } from "./library/Economy";
 
 function hero(classId:string, level:number) {
   const c = blankCharacter();
@@ -18,6 +21,51 @@ const visible = (markup: string) => markup.replace(/<[^>]+>/g,"");
 const scale = (r: Resource) => render(<ResourceScale r={r} art={resourceArt(r.id)} full/>);
 
 describe("Единое представление цены и остатка", () => {
+  it("сохраняет владельца общего канала и не добавляет паладина к запасу одиночного жреца", () => {
+    const c = hero("cleric",6);
+    const id = "channel-divinity";
+    for (const paired of [false,true]) {
+      if (paired) c.classes.push({classId:"paladin",level:3,subclassId:"devotion",hpRolls:[]});
+      const sheet = derive(c);
+      const owner = paired ? "Жрец и паладин · общий запас" : "Жрец";
+      for (const markup of [
+        render(<ResourcePrice id={id} c={c} sheet={sheet}/>),
+        render(<Balance id={id} c={c} sheet={sheet} left={2} max={2}/>),
+      ]) expect(markup).toContain('data-owner="'+owner+'"');
+    }
+  });
+  it("отличает несозданную преграду от истощённой", () => {
+    const r: Resource = {id:WARD,name:"Преграда",max:12,used:12,reset:"long"};
+    expect(visible(render(<ResourceScale r={r} art={resourceArt(WARD)} uncast/>))).toBe("Не создана");
+    expect(visible(scale(r))).toBe("0/12");
+  });
+  it("не меняет смысл знака между краткой меткой и полной ценой", () => {
+    for (const kind of ["action","bonus","reaction"] as const) {
+      const mark = render(<EconomyMark kind={kind}/>);
+      expect(render(<EcoBadge economy={kind}/>)).toBe(mark);
+      expect(render(<MechanicPrice value={{kind,text:""}}/>)).toContain(mark);
+      expect(render(<EconomyMark kind={kind} spent/>)).toMatch(/потрачен[оа]/);
+    }
+    for (const economy of ["none","passive","free"] as const)
+      expect(render(<EcoBadge economy={economy}/>)).not.toContain("data-spent");
+  });
+  it("различает ячейки одного уровня и требует свежего остатка при смене источника", () => {
+    const spell = {source:"spell",level:2,left:1} as const;
+    const created = {...spell,created:true};
+    const pact = {...spell,source:"pact"} as const;
+    const slots = [spell,created,pact];
+    for (const [index,slot] of slots.entries()) {
+      expect(slots.filter(s=>sameSlot(s,slot))).toEqual([slot]);
+      expect(sameSlot({...slot,left:2},slot)).toBe(false);
+      const choice = render(<SlotPayment payment={{slots,slot,reason:undefined,select:()=>{}}} preview/>);
+      const cost = render(<MechanicPrice value={actionWithSlot(slot)}/>);
+      const source = 'data-source="'+["ordinary","created","pact"][index]+'"';
+      expect(choice.match(/aria-pressed="true"/g)).toHaveLength(1);
+      expect(choice.split('aria-pressed="true"')[1].split("</button>")[0]).toContain(source);
+      expect(cost).toContain(source);
+      expect(cost).toContain('data-price="action"');
+    }
+  });
   it("сохраняет ноль, отличает отсутствие предела, вычитание и восполнение", () => {
     expect(visible(render(<Balance left={0} max={5}/>))).toBe("0/5");
     expect(visible(render(<Balance left={0} max={0}/>))).toBe("0/0");

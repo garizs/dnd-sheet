@@ -1,5 +1,8 @@
+import { Disclosure, DisclosureSummary } from "../library/Disclosure";
+import { Counter, TextAreaField } from "../library/Fields";
+import { Button } from "../library/Button";
 import { useRef, useState } from "react";
-import { ApplyButton, EffectsPreview, Facts, MechanicCard, MechanicPrice, MechanicRow, MechanicSummary } from "../library/Mechanics";
+import { ApplyButton, ConfirmButtons, Facts, MechanicCard, MechanicPrice, MechanicRow, MechanicSummary } from "../library/Mechanics";
 import { aimed, offHandAttack } from "../../rules/attempt";
 import { profileWeapon } from "../attackProfiles";
 import { gearLabels } from "../../data/gear-labels";
@@ -7,9 +10,10 @@ import { catalogFor } from "../../data/personal";
 import type { AttuneChoice } from "../../rules/attune";
 import type { Character, InvItem } from "../../rules/character";
 import { derive, inventoryName, itemBase, type AttackInfo, type Sheet } from "../../rules/derive";
-import { formatDice, formatMod, parseDice } from "../../rules/dice";
+import { formatMod } from "../../rules/dice";
 import { ITEM_EFFECTS } from "../../rules/itemEffects";
-import { ammoFor, canUseBoth, formatWeight, offHandReason, packageSize, removeGear, replacing,
+import { itemEquipment } from "../../rules/itemEquipment";
+import { ammoFor, canUseBoth, offHandReason, packageSize, removeGear, replacing,
   selectAmmo, setGrip, setOffHand, unitWeight, unpackOne, wandId } from "../../rules/itemGear";
 import type { Equipment } from "../../rules/types";
 import { useStore } from "../../state/store";
@@ -18,12 +22,13 @@ import { itemArt } from "../Art";
 import { AttuneDialog } from "../Attune";
 import { gearProfiles } from "../gearProfiles";
 import { holder, linked } from "../../rules/profiles/artificer";
-import { Breakdown, Counter, RulesText, srcLabel, UntranslatedBadge } from "../common";
+import { Breakdown, RulesText, srcLabel, UntranslatedBadge } from "../common";
 import { RestDialog } from "../Rest";
 import { ItemEditor } from "./ItemEditor";
-import { EquipmentButton, EquipmentCondition, SecondHandChoice, WeaponGrip } from "./ItemControls";
+import { AmmunitionChoice, EquipmentButton, EquipmentCondition, SecondHandChoice, TwoHandChoice, WeaponGrip } from "../library/ItemControls";
+import { DamagePreview } from "../library/DamagePreview";
 import { ItemUse } from "./ItemUse";
-import { armorText, baseCost, DamagePreview, equipGear, itemEquipment, weaponBonus, previewGear, variantView } from "./ItemVisual";
+import { armorText, baseCost, equipGear, itemWeight, weaponBonus, previewGear, variantView } from "./ItemVisual";
 
 type Hero = { c: Character; sheet: Sheet };
 type ItemProps = Hero & { item: InvItem };
@@ -53,28 +58,16 @@ function WeaponInfo({ c, item, base, attack, battle, offhand }: WeaponProps) {
       attack.ranged && {kind:"range", text: `${weapon.range === "melee" ? "Метание" : "Стрельба"} · ${[attack.ranged.normal, attack.ranged.long].filter(Boolean).join(" / ")} фт`},
     ]} />
     {properties.length > 0 && <div className="gear-traits">
-      {properties.map(p => <button key={p} className="ghost" onClick={() => setProp(p)}>{cat.ref.weaponProps[p]?.name ?? p}</button>)}
+      {properties.map(p => <Button key={p} variant="ghost" onClick={() => setProp(p)}>{cat.ref.weaponProps[p]?.name ?? p}</Button>)}
     </div>}
-    {weapon.twoHanded && <>
-      <label className="gear-check"><input type="checkbox" disabled={table?.fighting || !!twoHandIssue}
-        checked={!!item.twoHanded && !twoHandIssue} onChange={e => {
-          const v = e.target.checked;
-          update(c.id, x => { setGrip(x, item.uid, v); });
-        }} />Держать двумя руками
-        <EffectsPreview parts={[{formula:formatDice(parseDice(weapon.twoHanded)),type:attack.damageType}]} /></label>
-      {twoHandIssue && <p className="faint">{twoHandIssue}</p>}
-    </>}
+    {weapon.twoHanded && <TwoHandChoice selected={!!item.twoHanded} disabled={table?.fighting}
+      dice={weapon.twoHanded} type={attack.damageType} reason={twoHandIssue}
+      onSelect={v=>update(c.id, x=>{setGrip(x,item.uid,v);})}/>}
     {weapon.range === "melee" && weapon.props.includes("light") && (!battle || item.offHand || !offHandIssue) &&
       <SecondHandChoice selected={!!item.offHand} disabled={table?.fighting} reason={offHandIssue}
         onSelect={v=>update(c.id, x=>{setOffHand(x,item.uid,v);})}/>}
-    {ammo && <MechanicRow kind="item" className="gear-ammo"
-      art={ammo.selected ? itemArt(ammo.selected) : `item:${ammo.id}`} size={32}
-      title={ammo.options.length > 1 ? "Боеприпас" : `${ammo.name} ×${ammo.qty}`}
-      reason={!ammo.qty ? "Пополните запас для выстрела" : undefined}
-      control={ammo.options.length > 1 ? <select aria-label="Боеприпас" disabled={table?.fighting} value={ammo.selected?.uid} onChange={e => {
-        const id = e.target.value;
-        update(c.id, x => selectAmmo(x, item.uid, id));
-      }}>{ammo.options.map(i => <option value={i.uid} key={i.uid}>{inventoryName(i, cat)} ×{i.qty}</option>)}</select> : undefined} />}
+    {ammo && <AmmunitionChoice ammo={ammo} disabled={table?.fighting} nameOf={i=>inventoryName(i,cat)}
+      onSelect={id=>update(c.id, x=>selectAmmo(x,item.uid,id))}/>}
     {(hit !== 0 || damage !== 0 || bonus !== 0) && <div className="gear-bonus-detail">
       Чары оружия · атака {formatMod(hit)}, урон {formatMod(damage)}
     </div>}
@@ -96,7 +89,7 @@ function ArmorInfo({ c, sheet, item, base }: ItemProps & { base: Equipment }) {
       {kind:"armor", text:armorText(armor)},
       {kind:"armor", text:`КД сейчас ${sheet.ac.value} → ${preview.ac.value} ${item.equipped ? "после снятия" : "после надевания"}`},
     ]} />
-    <details><summary>Расчёт КД</summary><Breakdown calc={preview.ac} /></details>
+    <Disclosure><DisclosureSummary>Расчёт КД</DisclosureSummary><Breakdown calc={preview.ac} /></Disclosure>
     {!mithral && !!armor.str && <p>Требуется СИЛ {armor.str}.</p>}
     {!mithral && armor.stealth && <p>Помеха на Скрытность.</p>}
   </div>;
@@ -118,8 +111,7 @@ export function SwapGear({ c, item, onClose, onApply }: {
   const cat = catalogFor(c);
   const old = replacing(c, item);
   return <MechanicCard kind="item" mode="choose" open title="Заменить экипировку?" art={itemArt(item)} onClose={onClose}
-    footer={<><ApplyButton intent="secondary" onClick={onClose}>Отмена</ApplyButton>
-      <ApplyButton onClick={onApply}>Заменить</ApplyButton></>}>
+    footer={<ConfirmButtons onCancel={onClose} onConfirm={onApply}>Заменить</ConfirmButtons>}>
     {old && <p>Снимется «{inventoryName(old, cat)}».</p>}
     <p>Будет надето «{inventoryName(item, cat)}».</p>
   </MechanicCard>;
@@ -183,7 +175,7 @@ export function ItemInfo({ c, uid, onClose, battle, sheet: supplied, returnLabel
   return <MechanicCard kind={weapon ? "weapon" : "item"} mode={reason ? "blocked" : "read"} open reason={reason} className="item-card" art={itemArt(item)} title={name}
     subtitle={<Facts items={[subtitle, magic && {kind:"rarity", rarity:magic.rarity, text:magic.rarityName}]} />}
     onClose={onClose} footer={wear || returnTo ? <>
-      {returnTo && <button className="secondary" onClick={onClose}>{returnTo}</button>}{wear}
+      {returnTo && <Button variant="secondary" onClick={onClose}>{returnTo}</Button>}{wear}
     </> : undefined}>
     {magic && Object.hasOwn(gearLabels, magic.id) && typeof gearLabels[magic.id] !== "string" &&
       <MechanicSummary {...variantView(gearLabels[magic.id])} />}
@@ -200,7 +192,7 @@ export function ItemInfo({ c, uid, onClose, battle, sheet: supplied, returnLabel
     {effect && <div className="gear-effect">
       <strong>{active ? "Учтено в расчёте" : "Свойство предмета"}</strong>
       <p>{stats?.attackBonus != null || stats?.damageBonus != null ? "Бонусы оружия изменены в редакторе." : effect.ruleText}</p>
-      {active && effect.mods.some(m => ["ac", "save", "armor"].includes(m.k)) && <button onClick={() => setLayer("inspect")}>Показать расчёт</button>}
+      {active && effect.mods.some(m => ["ac", "save", "armor"].includes(m.k)) && <Button onClick={() => setLayer("inspect")}>Показать расчёт</Button>}
     </div>}
     {ground?<p>Предмет остался на земле. Вес не учитывается.</p>:<ItemUse c={c} item={item} />}
     {gearProfiles(c).map(({ classId, Item }) => Item && <Item key={classId} c={c} sheet={sheet} item={item} />)}
@@ -208,13 +200,13 @@ export function ItemInfo({ c, uid, onClose, battle, sheet: supplied, returnLabel
     {cat.ref.abilities.map(a => stats?.abilityBonuses?.[a.id] ? <div key={a.id}>{a.name} +{stats.abilityBonuses[a.id]}</div> : null)}
     <div className="gear-basis"><Facts items={[
       base && {kind:"source", text:base.name},
-      {kind:"weight", text:mass != null ? `${formatWeight(mass)} фнт` : "Вес не учтён"},
+      mass != null ? itemWeight(mass) : {kind:"weight", text:"Вес не учтён"},
     ]} /></div>
     {base?.cat === "tools" && <p>{sheet.profs.has(base.id) ? "Есть владение инструментом" : "Нет владения инструментом"}</p>}
     {base?.cost && !battle && <div className="faint">Цена основы · <MechanicPrice value={baseCost(base)!} />{packageSize(base.id) > 1 && ` за ${packageSize(base.id)} шт.`}</div>}
     {!battle && <>
       <div className="gear-quantity"><span>Количество</span>
-        <Counter value={item.qty} min={1} onChange={n => setItem(i => { i.qty = n; })} />
+        <Counter label="Количество предметов" value={item.qty} min={1} onChange={n => setItem(i => { i.qty = n; })} />
       </div>
       {base?.contents && <>
         <h3>Содержимое набора</h3>
@@ -226,25 +218,25 @@ export function ItemInfo({ c, uid, onClose, battle, sheet: supplied, returnLabel
         }}>Распаковать один</ApplyButton>
       </>}
     </>}
-    {magic && <details open={!effect && !weapon && !armor && magic.id !== wandId && !magic.id.startsWith("potion-of-healing")}>
-      <summary>{effect || magic.id === wandId || magic.id.startsWith("potion-of-healing") ? "Полное правило" : "Вручную · правило предмета"}</summary>
+    {magic && <Disclosure open={!effect && !weapon && !armor && magic.id !== wandId && !magic.id.startsWith("potion-of-healing")}>
+      <DisclosureSummary>{effect || magic.id === wandId || magic.id.startsWith("potion-of-healing") ? "Полное правило" : "Вручную · правило предмета"}</DisclosureSummary>
       <UntranslatedBadge tr={magic.tr} /><RulesText paras={magic.desc} />
       <div className="faint">{srcLabel(magic.src)}</div>
-    </details>}
+    </Disclosure>}
     {base?.id.startsWith("barding-") && <p>Для животного. КД владельца остаётся прежним.</p>}
     {base?.desc && !battle && <><UntranslatedBadge tr={base.tr} /><RulesText paras={base.desc} /></>}
     {!battle && <>
       {item.custom && <label>Описание
-        {personal ? <textarea value={item.custom.desc ?? ""} maxLength={2048} onChange={e => {
+        {personal ? <TextAreaField value={item.custom.desc ?? ""} maxLength={2048} onChange={e => {
           const desc = e.target.value; setItem(i => { i.custom!.desc = desc; });
-        }} /> : <textarea key={item.custom.desc} defaultValue={item.custom.desc ?? ""} maxLength={2048}
+        }} /> : <TextAreaField key={item.custom.desc} defaultValue={item.custom.desc ?? ""} maxLength={2048}
           onBlur={e => { const desc = e.target.value; setItem(i => { i.custom!.desc = desc; }); }} />}
       </label>}
-      <label>Личная заметка<textarea value={notes ?? ""} placeholder="Где нашли, кому обещали отдать…"
+      <label>Личная заметка<TextAreaField value={notes ?? ""} placeholder="Где нашли, кому обещали отдать…"
         onChange={e => writeNotes(c.id, e.target.value, uid)} /></label>
       {!personal && <p className="faint">Заметку видите только вы. Редактор характеристик будет доступен после отключения.</p>}
       <div className="gear-buttons">
-        {personal && <button className="secondary" onClick={() => setLayer("edit")}>Изменить предмет</button>}
+        {personal && <Button variant="secondary" onClick={() => setLayer("edit")}>Изменить предмет</Button>}
         <ApplyButton intent="danger" disabled={locked && (item.equipped || item.attuned)} onClick={() => setLayer("delete")}>Удалить</ApplyButton>
       </div>
     </>}
@@ -252,10 +244,10 @@ export function ItemInfo({ c, uid, onClose, battle, sheet: supplied, returnLabel
       <ItemEditor c={c} item={item} onClose={closeLayer} />
     </MechanicCard>}
     {layer === "delete" && <MechanicCard kind="item" mode="apply" open title={`Удалить «${name}»?`} onClose={closeLayer}
-      footer={<><ApplyButton intent="secondary" onClick={closeLayer}>Отмена</ApplyButton>
-        <ApplyButton intent="danger" disabled={locked && (item.equipped || item.attuned)} onClick={() => {
+      footer={<ConfirmButtons onCancel={closeLayer} intent="danger"
+        disabled={locked && (item.equipped || item.attuned)} onConfirm={() => {
           update(c.id, x => removeGear(x, uid)); onClose();
-        }}>Удалить</ApplyButton></>}>
+        }}>Удалить</ConfirmButtons>}>
       Количество · {item.qty}. {notes && "Личная заметка будет удалена вместе с предметом."}
       {linked(c,uid).length>0&&<p>Инфузия на этой вещи прекратится.</p>}
       {c.profiles?.artificer?.stored?.uid===uid&&<p>Запись заклинания исчезнет.</p>}

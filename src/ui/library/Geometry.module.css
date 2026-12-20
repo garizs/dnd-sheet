@@ -1,0 +1,14 @@
+.geometry { border:1px solid var(--border); background:var(--mobile-canvas); display:flex; gap:14px; flex-wrap:wrap; align-items:center; min-height:128px; margin:10px 0 16px; border-radius:14px; padding:12px 14px; color:var(--spell-ink,var(--mobile-ink)) }
+.drawing { flex:0 1 122px; display:grid; place-items:center; min-width:0 }
+.drawing svg { max-width:100%; display:block }
+.target { width:100px; height:100px; border-radius:50%; display:grid; place-items:center; position:relative; border:1px solid color-mix(in srgb, currentColor 48%, transparent); background:color-mix(in srgb, currentColor 9%, transparent) }
+.target::before { content:""; position:absolute; inset:5px; border-radius:50%; border:1px dashed color-mix(in srgb, currentColor 63%, transparent) }
+.dimensions { color:var(--text); font-size:.84rem; font-weight:500; display:grid; min-width:0; gap:4px; flex:1 1 136px }
+.dimensions h3 { font:700 1.18rem/1.22 var(--mobile-font-title); margin:0 0 2px; color:var(--mobile-title-ink) }
+.dimensions > span { display:flex; align-items:center; gap:6px }
+.dimensions svg { flex:none; color:var(--text-2) }
+@media (max-width:360px) {
+  .geometry { padding:9px; gap:9px }
+  .drawing { flex-basis:87px }
+  .target { width:80px; height:80px }
+}

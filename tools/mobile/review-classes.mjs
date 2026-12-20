@@ -3,12 +3,15 @@
 import { readFileSync, readdirSync, existsSync, mkdirSync, writeFileSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
+import { referencePhone } from "./viewports.mjs";
 
 const root = "test-results/mobile/";
 const text = p => readFileSync(p, "utf8");
 const data = p => JSON.parse(text(root + p));
 const observations = data("observations.json");
 const badges = data("spellart/subclasses.json");
+assert.deepEqual(badges.viewport,referencePhone);
+assert(badges.entry);
 const hash = value => createHash("sha256").update(value).digest("hex");
 const lock = JSON.parse(text("src/data/bg3-lock.json"));
 const manifestChanged = hash(JSON.stringify(lock)) !== badges.manifest.sha256;
@@ -68,6 +71,8 @@ function review(id, notes) {
       for (const file of sub.proof) files.add(file);
       const badge = data("spellart/subclasses/" + sub.sid + "/result.json");
       if (manifestChanged) anomalies.push("Изменился манифест изображений");
+      if (badge.entry!==badges.entry || sub.entry!==badges.entry || badge.viewport?.width!==referencePhone.width ||
+          badge.viewport?.height!==referencePhone.height) anomalies.push("Сборка или размер эталонного телефона не совпали");
       if (sub.status !== "подтверждено" || badge.sid !== sub.sid || badge.status !== "подтверждено" ||
           badge.frames?.before?.badge?.key !== "badge:" + id ||
           badge.frames?.after?.badge?.key !== "badge:" + sub.sid ||
@@ -426,7 +431,7 @@ const result = {
   scope: "Независимая ревизия записей о мобильном листе и относящихся к ним сценариев. Для каждого подкласса отдельно учтены действие героя и открытие первой особенности с эмблемой. Карточка и эмблема сами по себе не доказывают действие.",
   limit: "Проверка касается приведённых строк приёмки. Тесты с заданными гранями подтверждают расчёт. Чужой выбор и результат на стороне другой цели оцениваются в пределах ручного решения в личном листе. Этот отчёт сам не запускает приложение.",
   method: "Вывод о соответствии сделан для каждой строки отдельно. Скрипт связывает вывод с исходным требованием и хешами протоколов, проверяет состав источников и отмечает отсутствующие или ошибочные файлы. После промежуточной сводки учтены более свежие журналы владельцев сценариев. После изменения сценария или результата нужна новая сверка.",
-  source: "observations.json", digest: hash(text(root + "observations.json")), classes: classes.length,
+  source: "observations.json", digest: hash(text(root + "observations.json")), classes: classes.length, entry: badges.entry,
   scenarios: all.length, subclasses: all.filter(c => c.subclass).length, manifest: badges.manifest,
   byVerdict: Object.fromEntries(Object.values(verdicts).map(v => [v, all.filter(c => c.verdict === v).length])),
   issues, reports,

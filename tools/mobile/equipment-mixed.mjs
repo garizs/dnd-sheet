@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { smallest } from "./viewports.mjs";
 import {launch,results,item,career} from "./equipment-guide.mjs";
 import {heroRun,tinker,ranger,mark,preferred,eye,attuned,enhance,defense} from "./equipment-cases.mjs";
 const b=await launch();
@@ -38,7 +39,7 @@ try{
     assert.match(await h.body(),/Стрела × 20/);assert.match(await h.body(),/Бесследное передвижение/);
     const heal=await h.l("#battle-spells .game-row").filter({hasText:"Лечение ран"}).first().boundingBox();
     assert.ok(heal&&heal.y+heal.height<=(await h.l(".bottomnav").boundingBox()).y);
-    await h.page.setViewportSize({width:320,height:692});await h.snap("target-narrow");
+    await h.page.setViewportSize(smallest);await h.snap("target-narrow");
     assert.ok((await h.l(".ranger-target").boundingBox()).height>=44);
   });
   await run("ranger-03","Перенос отметки без повторной оплаты",ranger("hunter",5,[],{...mark(),slotsUsed:slots(4)}),async h=>{

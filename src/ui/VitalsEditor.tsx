@@ -1,9 +1,15 @@
+import { ECO_ICON } from "./library/Economy";
+import { SystemMessage } from "./library/Notice";
+import { Disclosure, DisclosureSummary } from "./library/Disclosure";
+import { CheckboxField, NumericField, SelectField } from "./library/Fields";
+import { Button, IconButton } from "./library/Button";
 import { EquipmentRescue } from "./profiles/equipmentRest";
 import { canRescue } from "../rules/profiles/equipmentRest";
 import { applyBastion, BastionChoice, canUseGrave, GraveChoice } from "./profiles/caster";
 import { bastionDice } from "../rules/profiles/caster";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { IconChevronRight, IconInfoCircle, IconPlus, IconX } from "@tabler/icons-react";
+import { HelpTrigger } from "./library/Help";
+import { SystemSymbol } from "./library/SystemSymbol";
 import type { Protection } from "@garizs/dnd-core/combat";
 import { damageTypeById } from "../data/catalog";
 import { catalogFor } from "../data/personal";
@@ -128,18 +134,18 @@ function ByType({ c, sheet, onDone, onClose, onDampen, dampen }: Pick<Props, "c"
   return <MechanicCard kind="action" mode="edit" open title="Урон по типам" onClose={onClose}
     subtitle="Один источник до сопротивления"
     footer={<div className="vital-stack">
-      {nature && <label className="vital-check"><input type="checkbox" checked={dampen} disabled={!applicable && !dampen}
-        onChange={e => onDampen(e.target.checked)} /><EconomyMark kind="reaction"/> Сдерживание стихий</label>}
-      {valid && <span role="status">{summary} · Врем. <Balance left={c.hp.temp} delta={preview.result.temp-c.hp.temp}/> ·{" "}
+      {nature && <label className="vital-check"><CheckboxField checked={dampen} disabled={!applicable && !dampen}
+        onCheckedChange={onDampen} /><EconomyMark kind="reaction"/> Сдерживание стихий</label>}
+      {valid && <SystemMessage as="span" role="status">{summary} · Врем. <Balance left={c.hp.temp} delta={preview.result.temp-c.hp.temp}/> ·{" "}
         {preview.shape && c.vitals?.form && <>{c.vitals.form.name} <Balance left={c.vitals.form.current} delta={preview.shape.current-c.vitals.form.current}/> ·{" "}
           {preview.overflow>0 && <>Остаток урона {preview.overflow} · </>}</>}
         {preview.shape ? c.name : "Хиты"} <Balance left={preview.base.current} delta={preview.result.current-preview.base.current}/>
-      </span>}
+      </SystemMessage>}
       {!!ward.available && ward.kinds.length > 1 && <label className="vital-hit-row">Сначала поглотить
-        <select value={first} onChange={e => setFirst(e.target.value)}>
+        <SelectField value={first} onValueChange={setFirst}>
           <option value="">Уточнить порядок</option>
           {ward.kinds.map(key => <option key={key} value={key}>{damageTypeById[key].name}</option>)}
-        </select>
+        </SelectField>
       </label>}
       <ApplyButton disabled={!valid || ward.choose || (dampen && !applicable) || !Number.isSafeInteger(total)}
         onClick={() => onDone(total, summary, ward.absorbed)}>{valid && !total ? ward.absorbed ? "Принять на преграду" : "Урона нет" : "Принять урон · " + total}</ApplyButton>
@@ -156,15 +162,15 @@ function ByType({ c, sheet, onDone, onClose, onDampen, dampen }: Pick<Props, "c"
               {sources.length > 0 && <small>{sources.join(" · ")}</small>}
               {applied && <b><Balance left={applied.raw} delta={applied.amount-applied.raw}/></b>}</>}
           </span>
-          <input inputMode="numeric" aria-label={info.name + (i ? " " + (i + 1) : "")} value={v}
+          <NumericField inputMode="numeric" aria-label={info.name + (i ? " " + (i + 1) : "")} value={v}
             aria-invalid={!!v && !positiveAmount(v)}
             onChange={e => set({ ...entries, [id]: values.map((n, k) => k === i ? e.target.value : n) })} />
-          {i ? <button aria-label={"Убрать часть " + (i + 1) + " · " + info.name} className="ghost" onClick={() => set({ ...entries, [id]: values.filter((_, k) => i !== k) })}><IconX size={17}/></button>
-            : <button aria-label={"Ещё часть · " + info.name} className="ghost" onClick={() => set({ ...entries, [id]: [...values, ""] })}><IconPlus size={17} /></button>}
+          {i ? <IconButton aria-label={"Убрать часть " + (i + 1) + " · " + info.name} variant="ghost" onClick={() => set({ ...entries, [id]: values.filter((_, k) => i !== k) })}><SystemSymbol id="system:x" size={17}/></IconButton>
+            : <IconButton aria-label={"Ещё часть · " + info.name} variant="ghost" onClick={() => set({ ...entries, [id]: [...values, ""] })}><SystemSymbol id="system:plus" size={17}/></IconButton>}
         </div>)}
         {(applied || !!flags[id]) && <div className="vital-resists">
           {(["resistant", "vulnerable", "immune"] as const).map((key, i) => <label key={key}>
-            <input type="checkbox" disabled={!!auto[key]} checked={!!(auto[key] || flags[id]?.[key])}
+            <CheckboxField disabled={!!auto[key]} checked={!!(auto[key] || flags[id]?.[key])}
               onChange={e => setFlags({ ...flags, [id]: { ...flags[id], [key]: e.target.checked } })} />
             {["Сопротивление", "Уязвимость", "Иммунитет"][i]}
           </label>)}
@@ -317,19 +323,19 @@ export function VitalsEditor({ c, sheet, onSpell, onAct, incoming, explainSave }
     {getSpellEffect(c, "shield") && <p>КД {sheet.ac.value} уже действует для этого попадания. Если это промах или «Волшебная стрела», урона нет. Натуральная 20 всё равно попадает.</p>}
     <div className="vital-editor-top">
       <label htmlFor="vital-amount">{dodge ? "До уклонения" : wardFirst ? "Урон до преграды" : "Итог после защиты"}</label>
-      <button className="ghost" disabled={dead(c) || !!waiting || dodge} onClick={() => setTyped(true)}>По типам <IconChevronRight size={16}/></button>
+      <Button variant="ghost" disabled={dead(c) || !!waiting || dodge} onClick={() => setTyped(true)}>По типам <SystemSymbol id="system:chevron-right" size={16}/></Button>
     </div>
     {dodge && <>
-      <label className="vital-check"><input type="checkbox" checked onChange={() => setDodge(false)} />Уклонение · половина</label>
-      <label className="vital-check"><input type="checkbox" checked={visible} onChange={e => confirmVisible(e.target.checked)} />Видимая атака попала</label>
+      <label className="vital-check"><CheckboxField checked onChange={() => setDodge(false)} />Уклонение · половина</label>
+      <label className="vital-check"><CheckboxField checked={visible} onCheckedChange={confirmVisible} />Видимая атака попала</label>
     </>}
     {!dodge && c.resourceEffects?.ward && <div>
       <ResourceBar c={c} sheet={sheet} id={WARD} />
-      <label className="vital-check"><input type="checkbox" checked={wardFirst} onChange={e => setWardFirst(e.target.checked)} />Сначала принять на преграду</label>
+      <label className="vital-check"><CheckboxField checked={wardFirst} onCheckedChange={setWardFirst} />Сначала принять на преграду</label>
       {wardFirst && <small>Для учёта сопротивлений используйте «По типам».</small>}
     </div>}
     <div className="vital-entry">
-      <input id="vital-amount" ref={input} inputMode="numeric" placeholder="0" value={amount} aria-invalid={!!error}
+      <NumericField id="vital-amount" ref={input} inputMode="numeric" placeholder="0" value={amount} aria-invalid={!!error}
         onChange={e => { invalid(""); setAmount(e.target.value); }}
         onKeyDown={e => {
           if (e.key !== "Enter") return;
@@ -341,17 +347,17 @@ export function VitalsEditor({ c, sheet, onSpell, onAct, incoming, explainSave }
       <ApplyButton intent="secondary" disabled={dead(c) || !!waiting} onClick={() => submit("heal")}>Лечение</ApplyButton>
       <ApplyButton intent="secondary" disabled={dead(c) || !!waiting} onClick={() => submit("temp")}>Врем.</ApplyButton>
     </div>
-    {(!c.hp.current || canUseGrave(sheet, false)) && !dead(c) && <label className="vital-check"><input type="checkbox" checked={critical} onChange={e => crit(e.target.checked)} />Критическое попадание</label>}
-    {error && <span role="alert">{error}</span>}
+    {(!c.hp.current || canUseGrave(sheet, false)) && !dead(c) && <label className="vital-check"><CheckboxField checked={critical} onCheckedChange={crit} />Критическое попадание</label>}
+    {error && <SystemMessage as="span" role="alert">{error}</SystemMessage>}
     <div className="vital-editor-top">
       <ApplyButton intent="secondary" disabled={dead(c) || !!waiting} onClick={() => apply("Полное лечение", x => { healCharacter(x, sheet, form?.max ?? max); })}>Полностью</ApplyButton>
-      <button className="ghost" onClick={() => setExplain({ title: "Максимум хитов", calc: sheet.hpMax })}>{form ? "Максимум героя" : "Максимум"} {max} <IconInfoCircle size={17} /></button>
+      <HelpTrigger variant="ghost" onInfo={() => setExplain({ title: "Максимум хитов", calc: sheet.hpMax })}>{form ? "Максимум героя" : "Максимум"} {max} <SystemSymbol id="system:info-circle" size={17} /></HelpTrigger>
     </div>
-    {!onTable && <details><summary>Срок временных хитов</summary>
-      <label className="vital-hit-row">Особый срок, минут<input inputMode="numeric" value={minutes} onChange={e => setMinutes(e.target.value)} /></label>
+    {!onTable && <Disclosure><DisclosureSummary>Срок временных хитов</DisclosureSummary>
+      <label className="vital-hit-row">Особый срок, минут<NumericField inputMode="numeric" value={minutes} onValueChange={setMinutes} /></label>
       <small>Без особого срока действуют до продолжительного отдыха.</small>
-    </details>}
-    {waiting ? <p role="status">Ожидаем ответ стола. При отказе сверьте хиты с мастером.</p> : result && <p role="status">{result}</p>}
+    </Disclosure>}
+    {waiting ? <SystemMessage as="p" role="status">Ожидаем ответ стола. При отказе сверьте хиты с мастером.</SystemMessage> : result && <SystemMessage as="p" role="status">{result}</SystemMessage>}
     {typed && <ByType c={c} sheet={sheet} dampen={dampen} onDampen={setDampen} onClose={() => { setTyped(false); setDampen(false); }} onDone={(value, summary, absorbed) => {
       setTyped(false);
       if (value || absorbed || dampen) damage(value, summary, undefined, absorbed);
@@ -380,11 +386,11 @@ export function VitalsEditor({ c, sheet, onSpell, onAct, incoming, explainSave }
         {!trial.instant && trial.base.current > 0 && !dodge && !dampen && canRescue(c, sheet) &&
           <EquipmentRescue c={c} sheet={sheet} onChoose={sacrifice => damage(decision.n, decision.summary, { sacrifice }, decision.absorbed)} />}
         {!trial.instant && trial.base.current > 0 && canUseGrave(sheet, critical) &&
-          <GraveChoice amount={decision.n} onResolve={graveRoll => damage(decision.n, decision.summary, { graveRoll }, decision.absorbed)} />}
+          <GraveChoice c={c} sheet={sheet} amount={decision.n} onResolve={graveRoll => damage(decision.n, decision.summary, { graveRoll }, decision.absorbed)} />}
         {trial.samurai && !dodge && !dampen && <>
           <p>Потратьте реакцию и одно применение до продолжительного отдыха. Начнётся целый дополнительный ход.
             Если к его концу останется 0 хитов, вы потеряете сознание. При трёх провалах смерть наступает сразу.</p>
-          <MechanicRow kind="ability" title="Стойкость перед смертью" label="◆ Стойкость перед смертью" art={"feature:"+STRENGTH}
+          <MechanicRow kind="ability" title="Стойкость перед смертью" label={`${ECO_ICON.reaction} Стойкость перед смертью`} art={"feature:"+STRENGTH}
             price={{kind:"all",prices:[{kind:"reaction",text:""},{kind:"resource",id:STRENGTH,c,sheet}]}}
             onTap={() => damage(decision.n,"Стойкость перед смертью",{samurai:true},decision.absorbed)}/>
         </>}
@@ -413,10 +419,10 @@ export function VitalsEditor({ c, sheet, onSpell, onAct, incoming, explainSave }
         <ApplyButton intent="secondary" onClick={() => damage(decision.n, decision.summary, {}, decision.absorbed)}>Принять урон</ApplyButton>
       </div>
     </MechanicCard>}
-    {!!c.vitals?.events?.length && <details className="vital-history">
-      <summary>История хитов и состояний</summary>
+    {!!c.vitals?.events?.length && <Disclosure className="vital-history">
+      <DisclosureSummary>История хитов и состояний</DisclosureSummary>
       <ol>{c.vitals.events.map((e, i) => <li key={i}><b>{e.label}</b><span>{e.changes.join(" · ")}</span></li>)}</ol>
-    </details>}
+    </Disclosure>}
     {node}
   </div>;
 }
@@ -424,10 +430,10 @@ export function VitalsEditor({ c, sheet, onSpell, onAct, incoming, explainSave }
 export function ClearTemp({ c }: { c: Character }) {
   const update = useStore(s => s.update);
   const table = useTable();
-  return <button className="vital-clear" aria-label="Убрать временные хиты" onClick={() => update(c.id, x => {
+  return <IconButton className="vital-clear" aria-label="Убрать временные хиты" onClick={() => update(c.id, x => {
     if (table?.project) x.hp.temp = 0;
     else replaceTemp(x, 0);
-  }, "Временные хиты закончились")}><IconX size={16} /></button>;
+  }, "Временные хиты закончились")}><SystemSymbol id="system:x" size={16}/></IconButton>;
 }
 
 export function TempChoice({ c, amount, seconds, onClose, onChoose }: {

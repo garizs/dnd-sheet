@@ -1,8 +1,9 @@
+import { CheckboxField } from "../library/Fields";
 import { runeOf } from "../../rules/profiles/fighter";
 import { fighter, warrior } from "../../rules/profiles/warrior";
 import { MechanicRow, MechanicSummary } from "../library/Mechanics";
 import type { GearProfile } from "../gearProfiles";
-import { change, Confirmation } from "./WarriorControls";
+import { change } from "./WarriorControls";
 
 export default {
   classId: "fighter",
@@ -12,11 +13,11 @@ export default {
       const held = c.profiles?.warrior?.bonds?.filter(uid => c.inventory.some(i => i.uid === uid)) ?? [];
       const selected = held.includes(item.uid);
       if (!selected && held.length >= 2) return <MechanicSummary reason="Связано два оружия. Сначала разорвите одну связь." />;
-      return <Confirmation label="Связь с оружием · ритуал 1 час" checked={selected} set={v => {
+      return <CheckboxField labelClassName="row" label="Связь с оружием · ритуал 1 час" checked={selected} onCheckedChange={v => {
         change(c, "Связь с оружием", x => {
           warrior(x).bonds = v ? [...held, item.uid] : held.filter(uid => uid !== item.uid);
         });
-      }} />;
+      }}/>;
     }
     if (arch !== "rune-knight") return null;
     const base = sheet.items.find(i => i.item.uid === item.uid)?.base;

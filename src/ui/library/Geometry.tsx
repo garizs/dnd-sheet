@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from "react";
-import styles from "../tabs/Spells.module.css";
+import { SystemSymbol } from "./SystemSymbol";
+import styles from "./Geometry.module.css";
 
 /** Dimensions are drawn in local coordinates. No global ids collide with a nested read-only card. */
 export function Measure({ type, origin }: { type: string; origin: boolean }) {
@@ -70,13 +71,20 @@ export function Measure({ type, origin }: { type: string; origin: boolean }) {
   </svg>;
 }
 
+const targets = {
+  touch:"system:hand-stop", self:"system:user", attack:"system:focus-2", range:"system:arrows-horizontal",
+} as const;
+
 interface GeometryProps {
-  type?:string; origin?:boolean; title:string; target?:ReactNode; children:ReactNode; physical?:boolean;
+  type?:string; origin?:boolean; title:string; target?:keyof typeof targets; children:ReactNode; physical?:boolean;
 }
-export function Geometry({type,origin=false,title,target,physical,children}:GeometryProps) {
-  return <div className={styles.geometry} data-mechanic="geometry" data-shape={type??"target"}>
+export function Geometry({type,origin=false,title,target="range",physical,children}:GeometryProps) {
+  return <div className={styles.geometry} data-mechanic="geometry" data-shape={type??"target"}
+    data-origin={type && origin || undefined} data-target={type ? undefined : target}>
     <div className={styles.drawing} style={physical?{color:"var(--mobile-gold)"}:undefined}>
-      {type ? <Measure type={type} origin={origin}/> : <span className={styles.target}>{target}</span>}
+      {type ? <Measure type={type} origin={origin}/> : <span className={styles.target}>
+        <SystemSymbol id={targets[target]} size={42} stroke={1.75}/>
+      </span>}
     </div>
     <div className={styles.dimensions}><h3>{title}</h3>{children}</div>
   </div>;

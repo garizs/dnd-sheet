@@ -16,6 +16,7 @@ export default {
     return undefined;
   },
   reason(card, c, sheet) {
+    if (card.key === faces) return reason(c,sheet,"action");
     if (card.key === rebirth) return "При падении хитов до нуля · нужен дух в 120 фт";
     if (card.key === companion && c.vitals?.form && (c.classes.find(k=>k.classId==="druid")?.level??0)<18) return "В облике нельзя накладывать заклинания";
     if (druidChoices.includes(card.key)) return undefined;
@@ -25,5 +26,10 @@ export default {
     const n = card.cost && "res" in card.cost ? card.cost.n : 1;
     return moon(c) && !regular(card.key) && !reason(c, sheet, "action", { [wild]: n }) ? null : reason(c, sheet, card.economy, { [wild]: n });
   },
-  row: entry => ({ hideInCombat: [faces,rebirth].includes(entry.key) || shapeCard(entry.key) || entry.key === map || !entry.cards[0]?.id.endsWith("#0") }),
+  row(entry) {
+    // Thousand Forms is a permanent grant. Its Alter Self cast still takes
+    // an action and appears in the dedicated form group during combat.
+    if(entry.key===faces)return {hideInCombat:true,when:"action",detail:"Смена обличья · без ячейки"};
+    return {hideInCombat:entry.key===rebirth || shapeCard(entry.key) || entry.key===map || !entry.cards[0]?.id.endsWith("#0")};
+  },
 } satisfies AbilityProfile;

@@ -1,7 +1,9 @@
 // MOBILE_URL=http://127.0.0.1:5374 node tools/mobile/progressionDamage.mjs [acid ...]
 // One real roll per weapon and phone. Switch OS theme and Chromium vision
 // emulation without replacing the roll, its formulas, the DOM or the artwork.
+import { phones } from "./viewports.mjs";
 import { phoneFrame } from "./frame.mjs";
+import { sheetEntry, commonEntry } from "./multiclassEntry.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -33,7 +35,6 @@ const selected = process.argv.slice(2);
 for (const id of selected) assert(types.has(id), id);
 const modes = [["dark", false], ["light", false], ["light", true], ["dark", true]];
 const views = ["row", "card", "result", "history"];
-const phones = [{ width: 430, height: 932 }, { width: 320, height: 640 }];
 const jobs = phones.flatMap(viewport => extras.map((extra, i) => {
   const [baseId, name, primary] = all[i % all.length];
   const key = viewport.width + "-" + extra;
@@ -251,6 +252,7 @@ async function run(job) {
   };
   try {
     await seedCharacter(page, hero);
+    report.entry = await sheetEntry(page);
     await tap("Меню");
     await tap("Оформление", modal);
     await tap("Система", modal);
@@ -316,8 +318,8 @@ try {
   console.log({ cases: results.length, failed: failed.map(r => r.key) });
   if (failed.length) process.exitCode = 1;
   if (!selected.length) {
-    const records = results.map(({ key, ids, name, viewport, status, damage, terms, shots, problem }) => ({
-      key, ids, name, viewport, status, total: damage?.total, terms, problem,
+    const records = results.map(({ key, ids, name, viewport, status, damage, terms, shots, problem, entry }) => ({
+      key, ids, name, viewport, status, total: damage?.total, terms, problem, entry,
       file: "spellart/DMG-05/" + key + "/result.json", frames: shots.map(s => s.file),
     }));
     const cells = new Set();
@@ -327,6 +329,7 @@ try {
     const expected = phones.length * types.size * views.length * modes.length;
     const status = !failed.length && cells.size === expected ? "подтверждено" : "ошибка";
     const report = { id: "DMG-05", status, phones, modes, script, engine: "Chromium " + browser.version(),
+      entry: commonEntry(results),
       views, types: [...types.keys()], checked: cells.size, expected, records };
     await save(resolve(dir, "report.json"), report);
     await writeLedger(root);

@@ -1,5 +1,8 @@
+import { SystemSymbol } from "../library/SystemSymbol";
+import { SystemMessage } from "../library/Notice";
+import { SearchField, SelectField } from "../library/Fields";
+import { Button, IconButton } from "../library/Button";
 import { useMemo, useState } from "react";
-import { IconMoon, IconPlus, IconX } from "@tabler/icons-react";
 import { RowChoice } from "../library/RowChoice";
 import type { Character } from "../../rules/character";
 import { derive, type SpellcastingInfo } from "../../rules/derive";
@@ -48,7 +51,7 @@ export function MagicTab({ c, sheet }: Hero) {
       {!!prep.limit && !mixedPrep && <span className={styles.total}><Balance left={prep.count} max={prep.limit} /></span>}
     </div>
     {!!prep.limit && <div className={styles.line}><small>Подготовлено без заговоров</small>
-      <button className="ghost" onClick={() => setRest("long")}><IconMoon size={16} aria-hidden /> Подготовка</button></div>}
+      <Button variant="ghost" onClick={() => setRest("long")}><SystemSymbol id="system:moon" size={16}/> Подготовка</Button></div>}
     {(!prep.limit || mixedPrep) && casters.map(k => {
       const status = spellSelectionStatus(c, k);
       const secrets = k.classId === "bard" ? bardSecrets(c,sheet) : undefined;
@@ -68,9 +71,9 @@ export function MagicTab({ c, sheet }: Hero) {
       detail={recovery && recovery.used >= recovery.max ? "Восстановление уже использовано" : undefined} onTap={() => setRest("short")} /></div>}
     {concentration && <div className="game-group"><MechanicRow kind="effect" placement="status" art={"spell:" + concentration.id} title={"Концентрация: " + concentration.name}
       onTap={() => read({ id: concentration.id, slot: c.concentrationSlot })}
-      control={<button className="ghost" aria-label="Прервать концентрацию" onClick={() => useStore.getState().update(c.id, x => endSpellEffect(x, concentration.id))}><IconX size={18} /></button>} /></div>}
-    {casters.map(k => <button key={k.classId} className="secondary" onClick={() => setBrowse(k)}>
-      <IconPlus size={17} aria-hidden /> Добавить заклинания{casters.length > 1 && " · " + k.className}</button>)}
+      control={<IconButton variant="ghost" aria-label="Прервать концентрацию" onClick={() => useStore.getState().update(c.id, x => endSpellEffect(x, concentration.id))}><SystemSymbol id="system:x" size={18}/></IconButton>} /></div>}
+    {casters.map(k => <Button key={k.classId} variant="secondary" onClick={() => setBrowse(k)}>
+      <SystemSymbol id="system:plus" size={17}/> Добавить заклинания{casters.length > 1 && " · " + k.className}</Button>)}
     {info && <SpellRead {...info} c={c} onClose={() => read(undefined)} />}
     {browse && <SpellBrowser c={c} caster={browse} onClose={() => setBrowse(undefined)} />}
     <RestDialog c={c} sheet={sheet} kind={rest} prepare={rest === "long"} onClose={() => setRest(null)} />
@@ -176,17 +179,17 @@ export function SpellBrowser({ caster, c, onClose, onEdit, before, onDone }: {
   const detail = open && asEntry(open);
   return <MechanicCard kind="spell" mode="choose" open onClose={onClose} title={"Заклинания · " + caster.className} className={styles.browser}
     subtitle={before && [c.name, caster.className + " " + (before.classes.find(k => k.classId === classId)?.level ?? 0) + " → " + c.classes.find(k => k.classId === classId)?.level].filter(Boolean).join(" · ")}
-    footer={<div className={styles.footer}>{message && <div role="alert" className={styles.reason}>{message}</div>}
-      {onDone ? <div className={styles.line}><button onClick={onClose}>Назад</button>
-        <button className="primary" disabled={!status.ready || !!replacement && !replacement.to} onClick={onDone}>К итогам</button></div>
-        : <button className="secondary" onClick={onClose}>Готово</button>}</div>}>
-    <div className={styles.counters} aria-live="polite">
+    footer={<div className={styles.footer}>{message && <SystemMessage role="alert" className={styles.reason}>{message}</SystemMessage>}
+      {onDone ? <div className={styles.line}><Button onClick={onClose}>Назад</Button>
+        <Button variant="primary" disabled={!status.ready || !!replacement && !replacement.to} onClick={onDone}>К итогам</Button></div>
+        : <Button variant="secondary" onClick={onClose}>Готово</Button>}</div>}>
+    <SystemMessage liveOnly className={styles.counters} aria-live="polite">
       {oldBook && status.book?.limit != null && <b>Выбрано {status.book.count - bookStart} из {status.book.limit - bookStart}</b>}
       {caster.cantrips > 0 && counter("Заговоры", status.cantrips)}
       {counter("Известно", status.known)}{counter("Подготовлено", status.prepared)}{counter("В книге", status.book)}
-    </div>
+    </SystemMessage>
     {replacement && <div className={styles.line}><b>{catalog.spells[replacement.from].name} → {replacement.to ? catalog.spells[replacement.to].name : "Выберите замену"}</b>
-      <button onClick={cancelReplacement}>Отменить замену</button></div>}
+      <Button onClick={cancelReplacement}>Отменить замену</Button></div>}
     <p className={styles.condition}>{preparesFromList(classId) ? "Выберите дневную подготовку на продолжительном отдыхе. Заговоры изучаются отдельно." :
       classId === "wizard" ? "Новые заклинания попадают в книгу без подготовки. Заговоры известны отдельно." :
       "Известные заклинания и заговоры всегда готовы."}
@@ -195,7 +198,7 @@ export function SpellBrowser({ caster, c, onClose, onEdit, before, onDone }: {
       {access.expanded.size > 0 && " Расширенный список даёт варианты для изучения."}</p>
     {before && classId === "sorcerer" && <OriginSpellExchange c={c} before={before} edit={edit} />}
     {bonus && <label className={styles.extra}>Божественная магия · сверх лимита
-          <select aria-label="Божественная магия" value={c.choices[divineMagic]?.[0] ?? ""}
+          <SelectField aria-label="Божественная магия" value={c.choices[divineMagic]?.[0] ?? ""}
             onChange={event => {
               const id = event.target.value;
               edit(x => { x.choices[divineMagic] = id ? [id] : []; });
@@ -205,19 +208,19 @@ export function SpellBrowser({ caster, c, onClose, onEdit, before, onDone }: {
             {bonus.map(s => <option key={s.id} value={s.id} disabled={mine.has(s.id)}>
               {affinities[s.id] ?? s.level + " ур."} · {s.name}{mine.has(s.id) && " (уже известно)"}
             </option>)}
-          </select>
+          </SelectField>
         </label>}
 
-    <input className={styles.search} type="search" aria-label="Поиск заклинаний" placeholder="Название на русском или английском" value={q} onChange={e => setQ(e.target.value)} />
+    <SearchField className={styles.search} aria-label="Поиск заклинаний" placeholder="Название на русском или английском" value={q} onValueChange={setQ} />
     <div className={styles.filters}>
-      <button aria-pressed={lvl === "all"} onClick={() => setLvl("all")}>Все</button>
-      {levels.map(n => <button key={n} aria-pressed={lvl === n} onClick={() => setLvl(n)}>{n ? numeral(n) : "Заговоры"}</button>)}
-      <select aria-label="Фильтр заклинаний" value={filter} onChange={e => setFilter(e.target.value)}>
+      <Button pressed={lvl === "all"} onClick={() => setLvl("all")}>Все</Button>
+      {levels.map(n => <Button key={n} pressed={lvl === n} onClick={() => setLvl(n)}>{n ? numeral(n) : "Заговоры"}</Button>)}
+      <SelectField aria-label="Фильтр заклинаний" value={filter} onValueChange={setFilter}>
         <option value="all">Весь список</option><option value="selected">Выбранные</option><option value="healing">Лечение</option>
         <option value="damage">Урон</option><option value="ritual">Ритуалы</option><option value="concentration">Концентрация</option>
-      </select>
+      </SelectField>
     </div>
-    {!list.length && <button onClick={() => { setLvl("all"); setQ(""); setFilter("all"); }}>Ничего не найдено · Сбросить фильтры</button>}
+    {!list.length && <Button onClick={() => { setLvl("all"); setQ(""); setFilter("all"); }}>Ничего не найдено · Сбросить фильтры</Button>}
     {levels.map(n => {
       const group = list.filter(s => s.level === n);
       if (!group.length) return null;
@@ -237,7 +240,7 @@ export function SpellBrowser({ caster, c, onClose, onEdit, before, onDone }: {
     })}
     {open && detail && <SpellCard c={c} sheet={previewSheet} l={detail} mode="read" onClose={() => { setOpenId(null); setMessage(""); }}
       footer={reading ? undefined : <>
-        {(reason(open) || message) && <p role="status" className={styles.reason}>{message || reason(open)}</p>}
+        {(reason(open) || message) && <SystemMessage as="p" role="status" className={styles.reason}>{message || reason(open)}</SystemMessage>}
         <ApplyButton disabled={!!reason(open)} onClick={() => picking(open)}>
           {selected(open) ? before && status.known && prior.has(open.id) ? "Заменить" : "Убрать" :
             replacement && !replacement.to ? catalog.spells[replacement.from].name + " → " + open.name :

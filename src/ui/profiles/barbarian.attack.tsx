@@ -1,3 +1,6 @@
+import { TextField } from "../library/Fields";
+import { ECO_ICON } from "../library/Economy";
+import { Disclosure, DisclosureSummary } from "../library/Disclosure";
 import { useState } from "react";
 import { actsFor } from "../../data/personal";
 import { actCards } from "../../rules/acts";
@@ -13,7 +16,7 @@ import { ApplyButton, EffectsPreview, MechanicCard, MechanicRow, MechanicSummary
 import { rollDamage } from "../roll";
 import { plural } from "../common";
 import type { AttackProfile, HitContext, Shoot } from "../attackProfiles";
-import { change, Target, type Hero } from "./WarriorControls";
+import { change, type Hero } from "./WarriorControls";
 import { OtherTurn } from "./rogue.attack";
 import { beastArt, RestoreSlot, StormAction, stormVariant, wildEffect, wildRoll } from "./barbarian.profile";
 
@@ -44,18 +47,18 @@ function Before({ c, sheet }: Hero) {
 
 function NamedEnemy({ inputs }: Pick<HitContext, "inputs">) {
   const [name, setName] = useState(inputs.ancestor ?? "");
-  return <Target label="Первый противник, по которому попали" value={name} set={v => { setName(v); inputs.ancestor = v; }} />;
+  return <TextField maxLength={80} label="Первый противник, по которому попали" value={name} onValueChange={v => { setName(v); inputs.ancestor = v; }}/>;
 }
 const movement = { swim:"Плавание и дыхание под водой", climb:"Лазание по потолку", jump:"Прыжки · + Атлетика раз за ход" };
 function BeastMovement({ c, sheet }: Hero) {
   const mode = c.profiles?.warrior?.movement;
   if (mode) return <MechanicRow kind="feature" title="Звериная душа" art={"feature:" + soul}
     detail={movement[mode] + (mode === "jump" ? "" : " · " + sheet.speed.value + " фт")} meta="До следующего отдыха" />;
-  return <details className="aa-base"><summary>Звериная душа · выбрать после отдыха</summary>
+  return <Disclosure className="aa-base"><DisclosureSummary>Звериная душа · выбрать после отдыха</DisclosureSummary>
     <div className="aa-form">{(Object.keys(movement) as (keyof typeof movement)[]).map(id =>
       <ApplyButton intent="secondary" key={id} onClick={() => change(c, "Звериная душа", x => { warrior(x).movement = id; })}>
         {movement[id]}</ApplyButton>)}</div>
-  </details>;
+  </Disclosure>;
 }
 
 function WildChoice({ c, values }: { c: Hero["c"]; values: number[] }) {
@@ -161,7 +164,7 @@ function Status({ c, sheet }: Hero) {
         art={"feature:" + storm} detail={state?.tempest ? "При входе в ярость" : {kind:"range",text:"10 фт"}}
         reason={state?.tempest ? null : why} price={state?.tempest ? undefined : {kind:"bonus",text:""}} onInfo={() => show(storm)} onTap={() => setPanel("storm")} />}
       {active && <div className="aa-form">
-        <ApplyButton intent="secondary" reason={why} aria-label="▲ Завершить ярость" onClick={() => change(c, "Завершить ярость", x => {
+        <ApplyButton intent="secondary" reason={why} aria-label={`${ECO_ICON.bonus} Завершить ярость`} onClick={() => change(c, "Завершить ярость", x => {
           spendEconomy(turnMut(x), "bonus", "Завершить ярость");
           endRage(x, "stop");
         })} price={{kind:"bonus",text:""}}>Завершить ярость</ApplyButton>
@@ -171,7 +174,7 @@ function Status({ c, sheet }: Hero) {
       footer={<ApplyButton disabled={!target.trim()} onClick={() => {
         change(c, "Древние защитники", x => { warrior(x).ancestors = target.trim(); }); close();
       }}>Сохранить цель</ApplyButton>}>
-      <Target value={target} set={setTarget} />
+      <TextField label="Цель" maxLength={80} value={target} onValueChange={setTarget}/>
     </MechanicCard>}
     {panel === "storm" && <StormAction c={c} sheet={sheet} onClose={close} />}
     {info.dialog}

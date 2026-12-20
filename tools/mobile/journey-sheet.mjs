@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import {expect} from "@playwright/test";
 import {runCases} from "./journey-ui.mjs";
+import { smallest } from "./viewports.mjs";
 import {leo,bard} from "./profiles.mjs";
 
 const hybrid = {...bard,base:{...bard.base,int:13}, classes:["bard","wizard"].map(classId=>({classId,subclassId:null,level:1,hpRolls:[]})),
@@ -148,8 +149,7 @@ await runCases({
       await shot(tag,"Внимательность "+value+" без к20",{adv,dis});
     }
     await close();
-    await p.setViewportSize({width:320,height:680});
-    await p.evaluate(()=>document.documentElement.style.fontSize="200%");
+    await p.setViewportSize(smallest);
     await tap("Владения и языки");
     const groups=loc(".main-proficiencies");
     await expect(groups.nth(2)).toContainText("Нет");
@@ -157,7 +157,7 @@ await runCases({
     await p.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));
     const end=await groups.last().boundingBox(),nav=await loc(".bottomnav").boundingBox();
     expect(end.y+end.height).toBeLessThanOrEqual(nav.y);
-    await shot("large","320, 200%, последняя метка над навигацией",{end,nav});
+    await shot("large","360 × 800, 100%, последняя метка над навигацией",{end,nav});
     expect((await state()).history).toHaveLength(0);
   }],
   "story":[["sheet-07"],lore,async({p,loc,nav,dialog,close,tap,shot,hero,reload})=>{
@@ -225,7 +225,7 @@ await runCases({
       stats:{name:i===0?"Ёж из меди":i===1?"Кинжал без имени":"Ёж №"+(i+1)},
       notes:i===0?"Только название":"🗝️ Еж на клинке\nБирка №"+(i+1)}))},
   async({p,loc,tap,nav,dialog,hero,shot})=>{
-    await p.setViewportSize({width:320,height:640});
+    await p.setViewportSize(smallest);
     await nav("Заметки");
     await tap("Искать в заметках");
     const query=p.getByLabel("Текст или предмет");
@@ -304,7 +304,7 @@ await runCases({
     await shot("cleared","Дневник остался после очистки запроса");
   }],
   "notes-back":[["sheet-16"],leo,async({p,loc,nav,shot,dialog,tap,hero,reload,log})=>{
-    await p.setViewportSize({width:360,height:740});
+    await p.setViewportSize(smallest);
     await nav("Заметки");
     const field=p.getByLabel("Заметки персонажа"), search=p.getByLabel("Текст или предмет");
     const contents=Array.from({length:55},(_,i)=>i===3?"Кинжал найден.":i===35?"Северный кинжал у ворот.":"Путь через лес, день "+(i+1)+".").join("\n");

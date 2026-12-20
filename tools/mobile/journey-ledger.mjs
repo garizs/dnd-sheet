@@ -1,3 +1,4 @@
+import { phones } from "./viewports.mjs";
 // Run after journey-sheet.mjs, journey-growth.mjs, journey-mobile.mjs and journey-ergonomics.mjs with RECORD_VIDEO=1.
 // Each row ties an inspected acceptance result to its actual run, not merely a filename.
 import { access, readFile, writeFile } from "node:fs/promises";
@@ -14,7 +15,7 @@ const matrix = [
   ["sheet-03","initiative",monk,"Помеха от истощения на 14 и 6 дала 9. При компенсации преимуществом 11 + 3 = 14."],
   ["sheet-04","expertise",singer,"ХАР 18 (+4), проверка +5, Обман +5, Выступление +7 и Убеждение +10. Порядок групп не поменял значения."],
   ["sheet-05","hold",monk,"Удержание показало +6, при прокрутке жест отменён. Тап дал 17. После чтения остались те же грани и одна запись."],
-  ["sheet-06","passive",monk,"Проницательность 10 + 6 = 16. Без броска. На 320 при масштабе 200% все четыре группы владений доступны выше навигации."],
+  ["sheet-06","passive",monk,"Проницательность 10 + 6 = 16. Без броска. На 360 × 800 при масштабе 100% все четыре группы владений доступны выше навигации."],
   ["sheet-07","story",monk,"Негодное изображение вызвало ошибку. Сохранились старый портрет и новая слабость. После удаления портрета видна эмблема."],
   ["sheet-08","background",monk,"Без названия сохранение закрыто. Отмена сохранила владения, после подтверждения Акробатика +6 только от предыстории. Вещи сохранились."],
   ["sheet-09","notes notes-many",monk,"Поиск с пробелами нашёл 1 фрагмент и 1 вещь. Запросы «ёж» и « ЕЖ » выделили исходные буквы Е и Ё отдельно в названиях, записях о вещах и дневнике. Возврат сохранил позицию."],
@@ -70,7 +71,7 @@ for (const [id, folder, hero, result] of matrix) {
   const evidence=[],steps=[],sizes=new Set();
   let failure="",engine;
   const phone=ergonomics[id];
-  const audit=phone ? ["320-100","320-200","390-100","390-200"].map(size=>"phone-"+phone[0]+"-"+size):[];
+  const audit=phone ? phones.map(({width})=>"phone-"+phone[0]+"-"+width+"-100"):[];
   for (const name of [...folder.split(" "),...audit]) {
     const path = "journey/"+name+"/";
     const log = await read(path+"observations.json");
@@ -79,12 +80,13 @@ for (const [id, folder, hero, result] of matrix) {
     evidence.push(path+"observations.json",path+"run.webm");
     for(const x of log.observations) {
       if (!steps.includes(x.note)) steps.push(x.note);
+      if (!phones.some(p=>p.width===x.size.width&&p.height===x.size.height)||x.text!=="16px")failure="Неожиданный профиль "+name;
       sizes.add(x.size.width+"×"+x.size.height);
       evidence.push(path+x.file);
     }
   }
   if (phone) {
-    steps.push("Телефон 320 × 640 и 390 × 844 при обычном и удвоенном размере текста. "+phone[1]);
+    steps.push("Портретные экраны "+phones.map(({width,height})=>width+" × "+height).join(", ")+", текст 100%. "+phone[1]);
     evidence.push("tools/mobile/journey-ergonomics.mjs");
   }
   if(id==="growth-12"){

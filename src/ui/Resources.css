@@ -96,8 +96,6 @@ button.res-bar,
 .res-bar, .res-details { --res-color: var(--mobile-gold, var(--accent)); }
 button.res-compact { justify-content: flex-end; font-size: var(--mobile-body, .9375rem); gap: 2px 7px; }
 .res-faces, .res-steps { align-items: center; flex-wrap: wrap; max-width: 100%; }
-.res-secondary > summary::after { content: ""; margin-inline-start: auto; border: solid currentColor; border-width: 0 1px 1px 0; width: 6px; height: 6px; transform: rotate(45deg); }
-.res-secondary[open] > summary::after { transform: rotate(225deg); }
 .res-roll, .res-ally, .res-portent, .res-adjust { padding-block: 8px; }
 .res-adjust, .res-portent { border-top: 1px solid var(--mobile-line); }
 .res-adjust label, .res-roll label, .res-portent label { display: grid; gap: 4px; min-width: 0; }

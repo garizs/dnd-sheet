@@ -1,6 +1,9 @@
+import type { MechanicRowProps } from "../library/Mechanics";
+import { Button, IconButton } from "../library/Button";
 import { create } from "zustand";
-import { useId, useState, type ReactNode } from "react";
-import { IconInfoCircle, IconMoon } from "@tabler/icons-react";
+import { useId, useState } from "react";
+import { HelpTrigger } from "../library/Help";
+import { SystemSymbol } from "../library/SystemSymbol";
 import { catalogFor } from "../../data/personal";
 import { abilityShort, type SpellcastingInfo } from "../../rules/derive";
 import { computeSpell } from "../../rules/spellcalc";
@@ -11,6 +14,7 @@ import { formatMod } from "../../rules/dice";
 import { useStore } from "../../state/store";
 import { useTable } from "../../table/bridge";
 import { PassiveScore } from "../library/StatScore";
+import { CalcEquation } from "../library/Dice";
 import { SlotPrice } from "../Cost";
 import { ApplyButton, MechanicCard, MechanicPrice, MechanicRow, type Price } from "../library/Mechanics";
 import { spellMechanics } from "./spellMechanics";
@@ -24,7 +28,7 @@ export const differentCastingStats = (casters:SpellcastingInfo[]) => casters.som
   caster.attack.value !== casters[0].attack.value || caster.dc.value !== casters[0].dc.value);
 
 export function SpellRow({ c, sheet, l, onTap, onInfo, control, price, combat, status, muted, label, source, hideInfo, reason }: Hero & {
-  l: ListedSpell; onTap: () => void; onInfo: () => void; control?: ReactNode; price?: Price | null;
+  l: ListedSpell; onTap: () => void; onInfo: () => void; control?: MechanicRowProps["control"]; price?: Price | null;
   combat?: boolean; status?: string; source?: string; muted?: boolean; label?: string;
   hideInfo?: boolean; reason?: string|null;
 }) {
@@ -53,17 +57,17 @@ export function MagicStats({ c, sheet }: Hero) {
   if (!caster) return null;
   const known = listedSpells(c, sheet);
   return <>
-    <button className={styles.stats} aria-label="Показатели магии" aria-describedby={description} onClick={() => show(true)}>
+    <HelpTrigger className={styles.stats} label="Показатели магии" aria-describedby={description} onInfo={() => show(true)}>
       {mixed && <span className={styles.statsSource}>{casterLabel(caster)}</span>}
       <PassiveScore inline label="Спасбросок цели" value={caster.dc.value} />
       <PassiveScore inline label="Атака магией" value={caster.attack.value} signed />
-      <IconInfoCircle size={17} aria-hidden />
-    </button>
+      <SystemSymbol id="system:info-circle" size={17} />
+    </HelpTrigger>
     <span id={description} hidden>{casterLabel(caster)}. Сложность спасброска {caster.dc.value}. Бонус атаки {formatMod(caster.attack.value)}.</span>
-    {open && <MechanicCard kind="stat" mode="read" open title="Кто бросает к20?" onClose={() => show(false)} footer={<button className="secondary" onClick={() => show(false)}>Готово</button>}>
+    {open && <MechanicCard kind="stat" mode="read" open title="Кто бросает к20?" onClose={() => show(false)} footer={<Button variant="secondary" onClick={() => show(false)}>Готово</Button>}>
       {mixed && <div role="group" aria-label="Источник показателей" className={styles.choices}>
-        {casters.map(k => <button key={k.classId} aria-label={"Сводка · " + casterLabel(k)} aria-pressed={caster.classId === k.classId}
-          onClick={() => select(k.classId)}>{casterLabel(k)}</button>)}
+        {casters.map(k => <Button key={k.classId} aria-label={"Сводка · " + casterLabel(k)} pressed={caster.classId === k.classId}
+          onClick={() => select(k.classId)}>{casterLabel(k)}</Button>)}
       </div>}
       {casters.map(k => {
         const spells = known.filter(l => l.classId === k.classId).map(l => l.spell);
@@ -74,13 +78,11 @@ export function MagicStats({ c, sheet }: Hero) {
           <MechanicRow kind="stat" title="Спасбросок цели" art={save ? "spell:" + save.id : "die:D20"}
             detail={save?.save ? {kind:"save",ability:abilityShort(save.save.ability),dc:k.dc.value,full:true} : "Сложность " + k.dc.value} />
           <p>{save?.save ? "Заклинание «" + save.name + "» требует спасброска " + abilityShort(save.save.ability) + ". Цель бросает к20 и прибавляет свой бонус." : "Цель бросает к20 и прибавляет свой бонус спасброска."} При результате {k.dc.value} и выше {save?.save?.success === "half" ? "она получает половину урона." : "спасбросок успешен."}</p>
-          <strong>{k.dc.parts.map(p => p.value).join(" + ")} = {k.dc.value}</strong>
-          <small>{k.dc.parts.map(p => p.label).join(" · ")}</small>
+          <CalcEquation calc={k.dc}/>
           <MechanicRow kind="stat" title="Ваша атака заклинанием" art={atk ? "spell:" + atk.id : "die:D20"}
             detail={{kind:"attack",bonus:k.attack.value}} />
           <p>{atk ? "Для заклинания «" + atk.name + "» к20 бросаете вы." : "Вы бросаете к20 и прибавляете бонус атаки."} Если итог не ниже КД цели, вы попадаете.</p>
-          <strong>{k.attack.parts.map(p => p.value).join(" + ")} = {formatMod(k.attack.value)}</strong>
-          <small>{k.attack.parts.map(p => p.label).join(" · ")}</small>
+          <CalcEquation calc={k.attack} signed/>
           <ApplyButton intent="secondary" onClick={() => rollCheck("Атака заклинанием · " + k.className, k.attack, {
             context: { character: c, sheet, kind: "attack", ability: k.ability }, art: atk && "spell:" + atk.id,
           })}>Свободный бросок атаки</ApplyButton>
@@ -114,12 +116,12 @@ export function SlotBank({ c, sheet, compact = false }: Hero & { compact?: boole
   }, "Ручная правка ячеек");
   const control = (i: number, used: number, max: number, level: number) => <div className={styles.slotEdit} key={i}>
     <SlotPrice slot={{source:i < 0 ? "pact" : "spell",level,left:max - used,max}} mode="choice" compact />
-    <span><button aria-label={"Потратить · " + (i < 0 ? "Договор" : numeral(level))} disabled={used >= max} onClick={() => change(i, 1)}>−</button>
-      <button aria-label={"Вернуть · " + (i < 0 ? "Договор" : numeral(level))} disabled={!used} onClick={() => change(i, -1)}>+</button></span>
+    <span><IconButton aria-label={"Потратить · " + (i < 0 ? "Договор" : numeral(level))} disabled={used >= max} onClick={() => change(i, 1)}><SystemSymbol id="system:decrease"/></IconButton>
+      <IconButton aria-label={"Вернуть · " + (i < 0 ? "Договор" : numeral(level))} disabled={!used} onClick={() => change(i, -1)}><SystemSymbol id="system:increase"/></IconButton></span>
   </div>;
   if (!ordinary.some(Boolean) && !pact && !extra.some(Boolean)) return null;
   return <>
-    <button className={styles.bank} data-compact={compact} onClick={() => show(true)}>
+    <Button className={styles.bank} data-compact={compact} onClick={() => show(true)}>
       {pact && ordinary.some(Boolean) && <b>Общие</b>}
       {ordinary.map((max, i) => max > 0 && <SlotPrice key={i} mode="stock" compact={compact}
         slot={{source:"spell", level:i + 1, max, left:Math.max(0,max - (c.slotsUsed[i] ?? 0))}} />)}
@@ -128,7 +130,7 @@ export function SlotBank({ c, sheet, compact = false }: Hero & { compact?: boole
       {pact && <span className={styles.pact}><SlotPrice mode="stock" compact={compact}
         slot={{source:"pact",level:pact.level,max:pact.count,left:pact.count - c.pactUsed}} /> · короткий отдых</span>}
       {!compact && <span className={styles.edit}>Изменить остаток</span>}
-    </button>
+    </Button>
     {open && <MechanicCard kind="resource" mode="edit" open title="Ячейки" onClose={() => show(false)}>
       {entries.length > 1 && <div className={styles.rules}>
         <b>Общие ячейки · уровень заклинателя {entries.map(e => e.value).join(" + ")} = {entries.reduce((sum, e) => sum + e.value, 0)}</b>
@@ -140,7 +142,7 @@ export function SlotBank({ c, sheet, compact = false }: Hero & { compact?: boole
       <p>Ручной учёт без наложения заклинания.</p>
       {ordinary.map((n, i) => n > 0 && control(i, c.slotsUsed[i] ?? 0, n, i + 1))}
       {pact && control(-1, c.pactUsed, pact.count, pact.level)}
-      <p className="faint"><IconMoon size={15} aria-hidden /> {sheet.slots.some(Boolean) && "Продолжительный отдых восстанавливает обычные ячейки."}
+      <p className="faint"><SystemSymbol id="system:moon" size={15}/> {sheet.slots.some(Boolean) && "Продолжительный отдых восстанавливает обычные ячейки."}
         {c.resourceEffects?.createdSlots?.some(Boolean) && " Созданные пропадают."}
         {sheet.pact && " Договор восстанавливается и после короткого отдыха."}</p>
       <ResourceHistory c={c} id="slots" />

@@ -47,6 +47,8 @@ function duplicate(file) {
     "Hook_Icon.png": "Крюк и комплект для подъёма с таким крюком.",
     "Pouch_Unfaded.png": "Мешочек с двойным шнурком, свойство обозначено словами.",
     "Gales_Pouch_Icon.png": "Коричневый кожаный подсумок, в названии указано назначение.",
+    "Small_Traveling_Chest_A_Unfaded.webp": "Деревянный дорожный футляр. Название отличает набор дипломата от контейнера для болтов.",
+    "Book_Parchment_N_Item_Icon.png": "Четыре размера одного летающего ковра с разной грузоподъёмностью. Размер дан в подписи.",
     "Maul_Faded.png": "Тяжёлый молот. У боевого отдельно показан урон.",
     "Leather_Pouch_A_Faded.webp": "Общая упаковка. Надпись различает инструменты и волшебные фокусы.",
     "Leather_Pouch_Old_Faded.webp": "Кожаная сумка с клапаном. Подпись отличает набор от волшебной вещи.",
@@ -83,7 +85,8 @@ async function inventory({ p, tap, loc, report, check, close, dialog, decode, sn
         const img = art.querySelector("img");
         const title = node.querySelector(".game-row-title").innerText;
         const detail = node.querySelector(".game-row-detail")?.innerText;
-        const info = { id: art.dataset.art.slice(5), title, detail, error: art.dataset.artError, width: art.clientWidth };
+        const info = { id: art.dataset.art.slice(5), title, detail, error: art.dataset.artError,
+          width: art.clientWidth, height: art.clientHeight };
         if (!img) return info;
         const w = img.naturalWidth, h = img.naturalHeight;
         const scale = 42 / Math.max(w, h);
@@ -91,7 +94,9 @@ async function inventory({ p, tap, loc, report, check, close, dialog, decode, sn
         ctx.drawImage(img, (42 - w * scale) / 2, (42 - h * scale) / 2, w * scale, h * scale);
         const data = ctx.getImageData(0, 0, 42, 42).data;
         const hash42 = new Uint8Array(await crypto.subtle.digest("SHA-256", data)).toHex();
-        return { ...info, hash42, src: img.currentSrc.split("/").at(-1) };
+        const rect = img.getBoundingClientRect();
+        return { ...info, hash42, src: img.currentSrc.split("/").at(-1), naturalWidth:w, naturalHeight:h,
+          renderedWidth: rect.width, renderedHeight: rect.height };
       }));
     });
     expect(actual.map(x => x.id).sort()).toEqual(list.map(x => x.id).sort());
@@ -139,18 +144,19 @@ async function inventory({ p, tap, loc, report, check, close, dialog, decode, sn
         }
       }
       if (id.startsWith("barding-")) expect(detail, id).toContain("Для животного");
-      if (file) {
-        expect(error, id).toBeUndefined();
-        expect(src, id).toBe(packedName(file, hashes[file]));
-        expect(hash42, id).toBe(pixels[file].hash42);
-      } else {
-        expect(error, id).toBe("unmapped");
-        expect(src, id).toBeUndefined();
-      }
-      const { status, reason, review, origin, motif, previous, previousStatus } = bindings[key];
+      expect(file, id).toBeTruthy();
+      expect(error, id).toBeUndefined();
+      expect(actualRow.height, id).toBe(width);
+      expect([actualRow.renderedWidth, actualRow.renderedHeight], id).toEqual([width, width]);
+      expect([actualRow.naturalWidth, actualRow.naturalHeight], id).toEqual([pixels[file].width, pixels[file].height]);
+      expect(src, id).toBe(packedName(file, hashes[file]));
+      expect(hash42, id).toBe(pixels[file].hash42);
+      const { status, source, reason, review, origin, motif, previous, previousStatus } = bindings[key];
+      expect(["pending", "rejected"], id).not.toContain(status);
+      expect(source, id).toBeTruthy();
       observed[id] = {
-        catalog, ...actualRow, file, status, origin, previous, previousStatus,
-        reason: reason || review || motif || row.rationale,
+        catalog, ...actualRow, file, status, origin, previous, previousStatus, source,
+        reason: reason || review || motif || row.rationale, sha256: pixels[file].sha256,
       };
     }
     await expectNoOverflow(p, catalog);
@@ -183,12 +189,17 @@ async function inventory({ p, tap, loc, report, check, close, dialog, decode, sn
   report.rows = observed;
   report.excluded = gear.filter(x => x.groupOnly).map(x => x.id);
   report.gaps = Object.values(observed).filter(x => !x.file).map(x => x.id);
+  expect(report.gaps).toEqual([]);
+  expect(report.excluded).toHaveLength(21);
+  expect(Object.keys(observed)).toHaveLength(578);
+  expect(Object.values(observed).filter(row => row.origin === "mobile-art.json")).toHaveLength(60);
   const groups = Object.groupBy(Object.values(observed).filter(x => x.file), x => x.file);
   report.shared = Object.fromEntries(Object.entries(groups).filter(([, rows]) => rows.length > 1).map(([file, rows]) => {
     const ids = rows.map(row => row.id);
     const reason = ids.some(id => id.startsWith("barding-")) ? "Один вид доспеха. Для скакуна есть отдельная пометка." : duplicate(file);
     return [file, { ids, reason: reason ?? "Нужно пересмотреть общий рисунок.", needsReview: !reason }];
   }));
+  expect(Object.entries(report.shared).filter(([, row]) => row.needsReview)).toEqual([]);
   await close();
   const weapon = loc('[data-gear-uid="psy"] .game-row-main');
   await tap(weapon);

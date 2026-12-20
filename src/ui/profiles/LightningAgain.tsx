@@ -1,10 +1,11 @@
+import { CheckboxField } from "../library/Fields";
 import { useState } from "react";
 import { parseDice } from "../../rules/dice";
 import type { SpellEffect } from "../../rules/vitals";
 import { rollDamage } from "../roll";
 import { ApplyButton, MechanicCard, MechanicRow, type EffectPart, type FactList, type Price } from "../library/Mechanics";
 import { SpellRead } from "../tabs/SpellCard";
-import { commit, Confirm, reason, type Owner } from "./divineAction";
+import { commit, reason, type Owner } from "./divineAction";
 
 export function LightningAgain({ c, sheet, effect }: Owner & { effect: SpellEffect }) {
   const [read, show] = useState(false);
@@ -32,7 +33,7 @@ export function LightningAgain({ c, sheet, effect }: Owner & { effect: SpellEffe
         });
       }}>Ударить снова</ApplyButton>}>
       <p>Выберите видимую точку под тучей. Каждая цель в пределах 5 фт от неё делает спасбросок.</p>
-      <Confirm checked={valid} toggle={choose}>Точка под тучей выбрана</Confirm>
+      <CheckboxField labelClassName="vital-check" label="Точка под тучей выбрана" checked={valid} onCheckedChange={choose}/>
     </MechanicCard>}
     {read && <SpellRead c={c} id={effect.id} slot={effect.slot} classId={effect.classId} onClose={() => show(false)}/>}
   </>;

@@ -1,3 +1,6 @@
+import { SystemMessage } from "./library/Notice";
+import { CheckboxField, NumericField } from "./library/Fields";
+import { Button } from "./library/Button";
 import { useState } from "react";
 import { deflectResult, applyProtectiveField } from "../rules/abilityUse";
 import { actArt, actEffects } from "../rules/abilityList";
@@ -55,7 +58,7 @@ export function DeflectAction({c,sheet,cards,onClose,onInfo}:Props) {
     if (!applyCard(c,sheet,back)) return;
     onClose();
     rollCheck(back.name,strike.toHit,{art:actArt(back,c,sheet), note:"Бросок в рамках той же реакции · 20/60 фт",
-      onHit:{label:"Урон снарядом",run:crit => { rollDamage("Пойманный снаряд",strike.damage,{crit,art:actArt(back,c,sheet)}); }}});
+      onHit:{label:"Урон снарядом",run:crit => { rollDamage("Пойманный снаряд",strike.damage,{crit,effectKind:"damage",art:actArt(back,c,sheet)}); }}});
   };
   return <MechanicCard open kind="ability" mode={result?"result":why?"blocked":"apply"}
     reason={result ? null : why} effects={result ? undefined : actEffects(card)} price={result ? undefined : abilityPrice(card,c,sheet)} onClose={onClose} art={actArt(card,c,sheet)} title={card.name} subtitle="Реакция"
@@ -67,26 +70,26 @@ export function DeflectAction({c,sheet,cards,onClose,onInfo}:Props) {
     }}>К хитам · −{result.remaining}</ApplyButton> : <ApplyButton intent="secondary" onClick={onClose}>Готово</ApplyButton>}>
     <div className="aa-form">
       <div className="aa-line"><span>{field ? "Бросок вручную с мастером" : "Снижение"}{!card.dice && <EffectsPreview parts={[{formula:card.stats[0]?.value,kind:"other"}]}/>} </span>
-        <button className="ghost small" onClick={() => onInfo(card)}>Правило</button></div>
+        <Button variant="ghost" className="small" onClick={() => onInfo(card)}>Правило</Button></div>
       {!result ? <>
         <span>{card.when}</span>
         <label>Входящий урон
-          <input inputMode="numeric" value={amount} onChange={e => setAmount(e.target.value)} placeholder="0"/>
+          <NumericField inputMode="numeric" value={amount} onValueChange={setAmount} placeholder="0"/>
         </label>
         {field && <>
           <label>Грань к{String(sides)}
-            <input inputMode="numeric" value={entered} onChange={e => setEntered(e.target.value)}/>
+            <NumericField inputMode="numeric" value={entered} onValueChange={setEntered}/>
           </label>
-          <label><input type="checkbox" checked={ally} onChange={e=>setAlly(e.target.checked)}/>Пострадал видимый союзник в пределах 30 фт</label>
+          <label><CheckboxField checked={ally} onCheckedChange={setAlly}/>Пострадал видимый союзник в пределах 30 фт</label>
         </>}
       </> : <>
-        <div className="aa-result" role="status">
+        <SystemMessage className="aa-result" role="status">
           <strong>{result.remaining}</strong><div><b>Осталось урона</b><span>{incoming} − {result.value}, минимум 0</span></div>
-        </div>
+        </SystemMessage>
         <EffectsPreview mode="result" parts={[{kind:"other",formula:result.face ? "к" + sides + " (" + result.face + ") + " + (card.dice?.expr.flat ?? 0) + " = " + result.value : String(result.value),label:"Снижение"}]}/>
         <Facts items={{kind:"price",price:{kind:"reaction",text:"Реакция потрачена"}}}/>
         {back && result.canCatch && <>
-          <label><input type="checkbox" checked={caught} onChange={e=>setCaught(e.target.checked)}/>
+          <label><CheckboxField checked={caught} onCheckedChange={setCaught}/>
             Поймал свободной рукой. Снаряд помещается в ладони.</label>
           <MechanicRow kind="ability" art={actArt(back,c,sheet)} title="Бросить обратно" detail={["Та же реакция",back.range && {kind:"range",text:back.range}]}
             price={abilityPrice(back,c,sheet)} muted={!caught || !!backReason}

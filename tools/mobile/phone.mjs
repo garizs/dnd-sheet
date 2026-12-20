@@ -1,5 +1,7 @@
-// One real mobile route per tab. Repeat on the second rendering engine and with enlarged text.
+// One real mobile route per tab. Seven portrait viewports at the default text size.
 // npm run dev -- --port 5174, then node tools/mobile/phone.mjs
+import { phones,smallest,largest } from "./viewports.mjs";
+import { keyboardFrame,showKeyboard,framedPage,insets } from "./keyboard-frame.mjs";
 import { phoneFrame } from "./frame.mjs";
 import { chromium, webkit, expect } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -14,23 +16,26 @@ const destinations = [
   ["Вещи",/^Психический кинжал\s/],["Умения",/^Мастер воплощения/],
   ["Лор",/^Изменить$/],["Заметки",/^Психический кинжал\s/],
 ];
-const root=resolve("test-results/mobile/phone");
+const root=resolve(process.env.MOBILE_TEST_ROOT||"test-results/mobile","phone");
 const results=[], args=process.argv.slice(2);
-const variants=[[320,640],[390,844],[394,852],[430,932]];
-const hero={...mira,inventory:leo.inventory,notes:leo.notes};
+const hero={...mira,inventory:leo.inventory,notes:leo.notes,conditions:["deafened"]};
 const fontReady = () => document.fonts.ready.then(() => Promise.allSettled([...document.images].map(i=>i.decode()))).then(()=>true);
 async function sample(engine,driver,width,height,scale) {
   const key=[engine,width,scale].join("-");
   if (args.length && !args.some(part=>key.includes(part))) return;
   const target=resolve(root,key);
   await mkdir(target,{recursive:true});
-  const context=await driver.newContext({baseURL,isMobile:true,hasTouch:true,locale:"ru-RU",reducedMotion:"reduce",
+  const context=await driver.newContext({baseURL,serviceWorkers:"block",isMobile:true,hasTouch:true,locale:"ru-RU",reducedMotion:"reduce",
     viewport:{width,height}, screen:{width,height},deviceScaleFactor:1});
-  const page=await context.newPage();
-  page.setDefaultTimeout(6500);
+  await context.routeWebSocket(/^ws:\/\/(?:127\.0\.0\.1|localhost):\d+\/\?token=/,()=>{});
+  const surface=await context.newPage();
+  surface.setDefaultTimeout(6500);
+  surface.setDefaultNavigationTimeout(25000);
   const report={key,engine:engine+" "+driver.version(),width,height,scale,steps:[],errors:[],shots:[]};
   results.push(report);
-  page.on("pageerror",e=>report.errors.push(e.message));
+  surface.on("pageerror",e=>report.errors.push(e.message));
+  await seedCharacter(surface,hero);
+  const page=await keyboardFrame(surface);
   const dialog=page.locator("dialog[open]");
   const nav=page.locator(".bottomnav");
   const check = async (tag,save=true) => {
@@ -58,9 +63,12 @@ async function sample(engine,driver,width,height,scale) {
         modalFocus:d?d.contains(active):undefined,scale:getComputedStyle(document.documentElement).fontSize};
     });
     report.steps.push({tag,...result});
+    assert.equal(result.scale,"16px");
+    assert.equal(result.width,tag==="resized"?(width===largest.width?smallest.width:largest.width):width);
+    if(tag==="keyboard")assert.equal(result.height,height-insets.top-insets.bottom-insets.keys);
     if(save){
       const file=key+"/"+tag+".png";
-      await phoneFrame(page,{path:resolve(root,file)});
+      await phoneFrame(framedPage(surface,page),{path:resolve(root,file)});
       report.shots.push("phone/"+file);
     }
     assert.ok(result.extent<=result.width+1,tag+" горизонтальное переполнение "+result.extent);
@@ -76,9 +84,8 @@ async function sample(engine,driver,width,height,scale) {
     return result;
   };
   try {
-    await seedCharacter(page,hero);
     await nav.waitFor();
-    if(scale!==100) await page.evaluate(p=>document.documentElement.style.fontSize=p+"%",scale);
+    assert.equal(scale,100);
     const current=()=>page.evaluate(()=>JSON.parse(localStorage.getItem("dnd-sheet-v1")).state);
     const original=await current();
     for(const [index,[tab,action]] of destinations.entries()){
@@ -96,7 +103,7 @@ async function sample(engine,driver,width,height,scale) {
         await expect(dialog).toHaveCount(1);
         const first=await check(name+"-panel");
         assert.ok(first.modalFocus,"фокус ушёл за окно");
-        await page.keyboard.press("Escape");
+        await surface.keyboard.press("Escape");
         await expect(dialog).toHaveCount(0);
         await expect(node).toBeFocused({timeout:1100});
         await node.tap();
@@ -110,12 +117,20 @@ async function sample(engine,driver,width,height,scale) {
         if (tab==="Заметки") {
           const editor=page.getByLabel("Заметки персонажа");
           await editor.tap();
-          await page.setViewportSize({width,height:Math.round(height*0.57)});
+          await showKeyboard(surface,true);
           await editor.fill("Проверка заметок на телефоне");
+          await expect(editor).toBeFocused();
+          const line=await editor.evaluate(el=>{
+            const r=el.getBoundingClientRect(),s=getComputedStyle(el);
+            const start=r.top+el.clientTop+parseFloat(s.paddingTop)-el.scrollTop;
+            return {top:start,end:start+parseFloat(s.lineHeight),head:document.querySelector(".player-bar").getBoundingClientRect().bottom,foot:document.querySelector(".bottomnav").getBoundingClientRect().top};
+          });
+          assert.ok(line.top>=line.head-1 && line.end<=line.foot+1,JSON.stringify(line));
+          report.input={line,insets};
           await check("keyboard");
           await editor.fill(hero.notes);
           await editor.blur();
-          await page.setViewportSize({width,height});
+          await showKeyboard(surface,false);
         }
         const end=children.locator("button:visible, input:visible, summary:visible, textarea:visible").last();
         await end.evaluate(n=>n.scrollIntoView({block:"center",behavior:"instant"}));
@@ -129,18 +144,31 @@ async function sample(engine,driver,width,height,scale) {
         await check(name+"-end",index===destinations.length-1);
       } catch(e) {
         report.errors.push(tab+" · "+e.message.slice(0,750));
-        await page.screenshot({path:resolve(target,name+"-failure.png")}).catch(()=>{});
-        await page.keyboard.press("Escape").catch(()=>{});
-        await page.setViewportSize({width,height});
+        await surface.screenshot({path:resolve(target,name+"-failure.png")}).catch(()=>{});
+        await surface.keyboard.press("Escape").catch(()=>{});
+        await showKeyboard(surface,false);
       }
     }
     await nav.getByRole("button",{name:"Бой",exact:true}).tap();
     await page.getByRole("button",{name:"Состояния",exact:true}).tap();
-    await page.setViewportSize({width:height,height:width});
-    await check("rotated");
+    const selected=dialog.locator('[data-kind=effect] .game-row-main[aria-pressed="true"]').first();
+    await expect(selected).toBeVisible();
+    const label=await selected.getAttribute("aria-label");
+    assert.ok(label);
+    await selected.focus();
+    await surface.setViewportSize(width===largest.width?smallest:largest);
+    const resized=await check("resized");
+    assert.equal(resized.current,"Бой");
+    await expect(selected).toHaveAttribute("aria-label",label);
+    await expect(selected).toBeFocused();
+    await surface.setViewportSize({width,height});
+    await expect(selected).toHaveAttribute("aria-label",label);
+    await expect(selected).toBeFocused();
+    report.retained=label;
     await dialog.locator(".sheet-close").tap();
-    await page.setViewportSize({width,height});
-    await check("portrait");
+    await expect(dialog).toHaveCount(0);
+    const restored=await check("portrait");
+    assert.equal(restored.current,"Бой");
     const final = await current();
     assert.equal(final.currentId,original.currentId);
     assert.deepEqual(final.history,original.history);
@@ -156,17 +184,17 @@ async function sample(engine,driver,width,height,scale) {
 }
 for(const [engine,launcher] of [["chromium",chromium],["webkit",webkit]]) {
   const driver=await launcher.launch(engine==="chromium" ? {executablePath:process.env.CHROMIUM_PATH||undefined} : {});
-  try{for(const [w,h] of variants)for(const scale of [100,200])await sample(engine,driver,w,h,scale)}
+  try{for(const {width,height} of phones)await sample(engine,driver,width,height,100)}
   finally{await driver.close()}
 }
 if(!args.length) {
-  const good=results.length===16 && results.every(r=>!r.errors.length && r.steps.length===24);
+  const good=results.length===2*phones.length && results.every(r=>!r.errors.length && r.steps.length===24 && r.shots.length===18 && r.input && r.retained);
   const ledger=[{id:"screen-06",status:good?"подтверждено":"ошибка",hero:"Мира, Воплощение 5 с предметами и заметками Льва",
     steps:["7 вкладок по порядку. Для каждой открыть деталь с Enter, закрыть Escape, проверить фокус, открыть касанием, закрыть и добраться до последнего действия.",
-      "Сократить доступную высоту при вводе заметки, восстановить текст. Открыть состояния, повернуть телефон и вернуться в портретное положение."],
-    result:good?"16 сочетаний. 112 проходов вкладок, выход к исходной кнопке и последний элемент доступны. Нет расхода или лишних бросков. Ввод проверен уменьшением высоты окна в эмуляторе.":"Обнаружены отклонения в steps.json.",
+      "Сократить доступную высоту при вводе заметки, восстановить текст. Сохранить отмеченное состояние и фокус при переходе между портретными профилями и возврате."],
+    result:good?"14 сочетаний. 98 проходов вкладок, выход к исходной кнопке и последний элемент доступны. Нет расхода или лишних бросков. Ввод проверен в мобильном браузере с резервом высоты под клавиатуру и обе панели.":"Обнаружены отклонения в steps.json.",
     evidence:results.flatMap(r=>["phone/"+r.key+"/steps.json",...r.shots]), checks:["ui","action","rules"],
-    script:"tools/mobile/phone.mjs",engine:[...new Set(results.map(r=>r.engine))].join(" / "),viewport:"320×640, 390×844, 394×852, 430×932, 100% и 200%"}];
+    script:"tools/mobile/phone.mjs",engine:[...new Set(results.map(r=>r.engine))].join(" / "),viewport:phones.map(p=>p.width+"×"+p.height).join(", ")+", 100%"}];
   await writeFile(resolve(root,"ledger.json"),JSON.stringify(ledger,null,2)+"\n");
 }
 if(results.some(r=>r.errors.length))process.exitCode=1;
