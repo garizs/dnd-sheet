@@ -1,6 +1,8 @@
 import { hitMatches } from "@garizs/dnd-core/acts";
-import { afterRest, recoversOn } from "@garizs/dnd-core/resources";
-import { damageId, DamageType } from "../DamageType";
+import { Art, itemArt } from "../Art";
+import { PersonalCombat } from "./PersonalCombat";
+import { damagePlan } from "./attackDamage";
+import { DamageType } from "../DamageType";
 import { revelationAction } from "../../rules/aasimar";
 import { useMemo, useState } from "react";
 import { IconDice } from "@tabler/icons-react";
@@ -9,17 +11,17 @@ import type { AttackInfo, Sheet } from "../../rules/derive";
 import { abilityShort, derive } from "../../rules/derive";
 import { actCards, spellEconomy, type ActCard, type Economy } from "../../rules/acts";
 import { actsFor, catalogFor } from "../../data/personal";
-import { ATTACK_ACTION, attackStep, planHit, newTurn, spentLabel, turnMut, turnOf, usedThisTurn, type Turn } from "../../rules/turn";
-import { ActRow, applyCard, blocked, canPayResources, costText, EcoBadge, requestTableCards, spendCost } from "../Acts";
+import { ATTACK_ACTION, type attackStep, planHit, turnOf, usedThisTurn, type Turn } from "../../rules/turn";
+import { ActRow, applyCard, blocked, canPayResources, costText, EcoBadge, requestTableCards } from "../Acts";
 import { listedSpells, spellListKey, type ListedSpell } from "../../rules/listedSpells";
 import { SpellCard } from "./MagicTab";
 import { currentActor, tableActs, useTable } from "../../table/bridge";
 import { conditionById, damageTypeById } from "../../data/catalog";
-import { add, dice, flat, formatDice, formatMod, parseDice } from "../../rules/dice";
+import { add, formatDice, formatMod, parseDice } from "../../rules/dice";
 import { useStore } from "../../state/store";
-import { Counter, Hint, Sheet as Modal, RulesText, plural, useExplain, usePress } from "../common";
-import { rollCheck, rollDamage, rollFree, type DamageGroup } from "../roll";
-import { availableSlots, concentrationDC, divineSmiteDice, finishRestEffects, isStable, resolveConcentrationSave, resolveDeathSave, setCondition, setRage, spendSlot, stabilize, takeDamage, type SlotChoice } from "../../rules/combat";
+import { Counter, Sheet as Modal, RulesText, plural, useExplain, usePress } from "../common";
+import { rollCheck, rollDamage, rollFree } from "../roll";
+import { availableSlots, concentrationDC, divineSmiteDice, isStable, resolveConcentrationSave, resolveDeathSave, setCondition, setRage, stabilize, takeDamage, type SlotChoice } from "../../rules/combat";
 import { undoChanges } from "../../rules/undo";
 import { CombatLayout, SlotBalances } from "./CombatLayout";
 import { attackOffer } from "./attackOffer";
@@ -28,7 +30,20 @@ import { HudMenu, type BattleControls, type Panel } from "./BattleHud";
 import { ItemsTab } from "./ItemsTab";
 import "./CombatTab.css";
 
-export function CombatTab({ c, sheet, controls }: { c: Character; sheet: Sheet; controls?: BattleControls }) {
+interface CombatProps {
+  c: Character;
+  sheet: Sheet;
+  controls?: BattleControls;
+  onItems?: () => void;
+}
+
+export function CombatTab(props: CombatProps) {
+  const table = useTable();
+  // The host owns the map both before initiative and during a fight.
+  return table?.project || table?.fighting ? <TableCombat {...props} /> : <PersonalCombat key={props.c.id} {...props} />;
+}
+
+function TableCombat({ c, sheet, controls }: CombatProps) {
   const [panel, setPanel] = useState<Panel | null>(null);
   const catalog = catalogFor(c);
   const table = useTable();
@@ -38,7 +53,6 @@ export function CombatTab({ c, sheet, controls }: { c: Character; sheet: Sheet; 
   const [amount, setAmount] = useState("");
   const [smite, setSmite] = useState<Hit | null>(null);
   const [resourcesOpen, setResourcesOpen] = useState(false);
-  const [rest, setRest] = useState<null | "short" | "long">(null);
   const [condInfo, setCondInfo] = useState<string | null>(null);
   const max = sheet.hpMax.value;
   // max can drop (level down, exhaustion 4): never show more current than maximum
@@ -112,11 +126,8 @@ export function CombatTab({ c, sheet, controls }: { c: Character; sheet: Sheet; 
 
   const pct = max ? Math.max(0, Math.min(100, (cur / max) * 100)) : 0;
   const down = cur <= 0;
-  // Initiative changes the rules of a turn, never the layout of a bound map.
-  const onMap = !!table?.project || !!table?.fighting;
   const spells = useMemo(() => listedSpells(c, sheet).filter(l =>
-    (l.prepared || l.always || !l.spell.level) &&
-    (onMap || (!l.ritualOnly && spellEconomy(l.spell.cast).economy !== "passive"))), [c, sheet, onMap]);
+    l.prepared || l.always || !l.spell.level), [c, sheet]);
   const initiative = () => {
     if (table?.focusInitiative) {
       setPanel(null);
@@ -132,21 +143,21 @@ export function CombatTab({ c, sheet, controls }: { c: Character; sheet: Sheet; 
     {table?.focusInitiative ? "К броску инициативы" : "Бросить инициативу"}
     <b>к20 {formatMod(sheet.initiative.value)}</b>
   </button>;
-  const showSlots = onMap && (!!sheet.pact || sheet.slots.some((count) => count > 0));
+  const showSlots = !!sheet.pact || sheet.slots.some((count) => count > 0);
   const hasResources = showSlots || sheet.resources.length > 0;
-  const turnControls = table?.Turn ? <table.Turn c={c} sheet={sheet} /> : <TurnStrip c={c} turn={turn} perAction={sheet.attacksPerAction} />;
+  const turnControls = table?.Turn && <table.Turn c={c} sheet={sheet} />;
 
   return (
     <CombatLayout
-      onMap={onMap} c={c} sheet={sheet} hp={cur} {...{ panel, setPanel, controls }}
-      board={onMap && table && <table.Combat c={c} sheet={sheet} />}
+      onMap c={c} sheet={sheet} hp={cur} {...{ panel, setPanel, controls }}
+      board={table && <table.Combat c={c} sheet={sheet} />}
       hasSpells={spells.length > 0}
-      reactions={(!onMap || panel === "reactions") && <ReactionPlate c={c} sheet={sheet} cards={cards} turn={turn} battle={onMap}
+      reactions={(panel === "reactions") && <ReactionPlate c={c} sheet={sheet} cards={cards} turn={turn} battle
         spells={spells.filter(l => spellEconomy(l.spell.cast).economy === "reaction")} />}
       onResources={hasResources ? () => setResourcesOpen(true) : undefined}
     >
-      {onMap && panel === "more" && controls && <HudMenu controls={controls} />}
-      {onMap && panel === "turn" && <>
+      {panel === "more" && controls && <HudMenu controls={controls} />}
+      {panel === "turn" && <>
         {initiativeButton}
         <div className="hud-turn-status">
           <span>Действие · {turn.extraActions ? "+" + turn.extraActions : turn.action || "свободно"}</span>
@@ -156,13 +167,11 @@ export function CombatTab({ c, sheet, controls }: { c: Character; sheet: Sheet; 
         </div>
         {turnControls}
       </>}
-      {onMap && panel === "items" && <>
+      {panel === "items" && <>
         {table?.Turn && <table.Turn c={c} sheet={sheet} interactionOnly />}
         <ItemsTab c={c} sheet={sheet} battle />
       </>}
-      {!onMap && initiativeButton}
-      {!onMap && <Hint id="combat">Нажмите на атаку, чтобы бросить попадание. После броска появится кнопка «Урон», при критическом попадании кубы удвоятся сами.</Hint>}
-      {(!onMap || panel === "hp") && <>
+      {(panel === "hp") && <>
       <div className="card" id="combat-hp" tabIndex={-1}>
         <div className="head">
           <h2>Хиты</h2>
@@ -225,15 +234,14 @@ export function CombatTab({ c, sheet, controls }: { c: Character; sheet: Sheet; 
         )}
       </div>
 
-      <div className={onMap ? "grid4" : "grid3"}>
+      <div className="grid4">
         <Tile label="КД" value={String(sheet.ac.value)} onTap={() => setExplain({ title: "Класс Доспеха", calc: sheet.ac, note: sheet.acNote })} />
-        {onMap && <Tile label="Инициатива" value={formatMod(sheet.initiative.value)} onTap={initiative} onLong={explainInitiative} />}
+        {<Tile label="Инициатива" value={formatMod(sheet.initiative.value)} onTap={initiative} onLong={explainInitiative} />}
         <Tile label="Скорость" value={`${sheet.speed.value} фт`} onTap={() => setExplain({ title: "Скорость", calc: sheet.speed })} />
         <Tile label="Вдохновение" value={c.inspiration ? "★" : "☆"} onTap={() => upd((x) => (x.inspiration = !x.inspiration))} />
       </div>
 
       </>}
-      {!onMap && turnControls}
       {turn.revelation && revelation && (
         <div className="row card" style={{ flexWrap: "wrap" }}>
           <b className="grow">{revelation.name}</b>
@@ -242,7 +250,7 @@ export function CombatTab({ c, sheet, controls }: { c: Character; sheet: Sheet; 
         </div>
       )}
 
-      {(!onMap || panel === "attacks") && <div className="card" id="combat-attacks" tabIndex={-1}>
+      {(panel === "attacks") && <div className="card" id="combat-attacks" tabIndex={-1}>
         <div className="head">
           <h2><EcoBadge economy="action" small /> Атаки{turn.action?.includes(ATTACK_ACTION) ? <span className="pill accent" style={{ marginLeft: 6 }}>{Math.min(turn.attacks ?? 0, sheet.attacksPerAction)}/{sheet.attacksPerAction}</span> : sheet.attacksPerAction > 1 ? <span className="faint" style={{ marginLeft: 6 }}>{sheet.attacksPerAction} за действие</span> : null}</h2>
           {sheet.resources.some((r) => r.id === "rage") && (
@@ -260,11 +268,12 @@ export function CombatTab({ c, sheet, controls }: { c: Character; sheet: Sheet; 
         </div>
         <div className="list">
           {sheet.attacks.map((a) => {
-            const offer = onMap ? attackOffer(c, sheet, a) : null;
+            const offer = attackOffer(c, sheet, a);
             const info = () => setExplain({ title: `${a.name}: бонус атаки`, calc: a.toHit, signed: true,
               note: <>Урон: {a.damageParts.join(" ")} {a.damageType && <DamageType type={a.damageType} />}
                 {a.extra.map((e, i) => <span key={i}> + {e.dice} <DamageType type={e.type} />{e.when && ` (${e.when})`}</span>)}. {a.notes.join(" ")}</> });
-            return <AttackRow key={a.uid} a={a} offer={offer} onTap={offer?.blocked ? info : () => attack(a)} onLong={info} />;
+            const item = c.inventory.find(i => i.uid === a.uid);
+            return <AttackRow key={a.uid} a={a} art={item ? itemArt(item) : a.uid === "unarmed" ? "feature:unarmed-strike" : ""} offer={offer} onTap={offer?.blocked ? info : () => attack(a)} onLong={info} />;
           })}
         </div>
         {sheet.attacks.length <= 1 && <div className="faint">Экипируйте оружие на вкладке «Вещи», и атаки появятся здесь.</div>}
@@ -287,14 +296,10 @@ export function CombatTab({ c, sheet, controls }: { c: Character; sheet: Sheet; 
         )}
       </div>}
 
-      {!onMap && spells.length > 0 && <section className="card" id="combat-spells" tabIndex={-1} aria-label="Заклинания">
-        <h2>Заклинания</h2>
-        <BattleSpells c={c} sheet={sheet} spells={spells} />
-      </section>}
-      {onMap && panel === "spells" && <BattleSpells c={c} sheet={sheet} spells={spells} />}
-      {(!onMap || panel === "abilities") && <ActGroups c={c} sheet={sheet} cards={cards} />}
+      {panel === "spells" && <BattleSpells c={c} sheet={sheet} spells={spells} />}
+      {(panel === "abilities") && <ActGroups c={c} sheet={sheet} cards={cards} />}
 
-      {(!onMap || panel === "abilities") && sheet.dcs.length > 0 && (
+      {(panel === "abilities") && sheet.dcs.length > 0 && (
         <div className="card">
           <h2>Сл умений</h2>
           <div className="list">
@@ -309,39 +314,7 @@ export function CombatTab({ c, sheet, controls }: { c: Character; sheet: Sheet; 
       )}
 
 
-      {!onMap && <div className="card">
-        <h2>Кости Хитов</h2>
-        <div className="list">
-          {sheet.hitDice.map((h) => (
-            <div className="li" key={h.die}>
-              <span className="grow">к{h.die}: осталось {h.total - h.used} из {h.total}</span>
-              <button
-                className="small"
-                disabled={h.total - h.used <= 0}
-                onClick={() => {
-                  rollDamage(`Кость Хитов к${h.die} + ТЕЛ`, add(dice(1, h.die), flat(sheet.mods.con)), {
-                    onResult: (r) => upd((x) => {
-                      const used = x.hitDiceUsed[h.die] ?? 0;
-                      if (used >= h.total) return;
-                      x.hitDiceUsed[h.die] = used + 1;
-                      x.hp.current = Math.min(max, x.hp.current + Math.max(0, r.total));
-                      if (x.hp.current > 0) x.deathSaves = { ok: 0, fail: 0 };
-                    }),
-                  });
-                }}
-              >
-                Потратить
-              </button>
-            </div>
-          ))}
-        </div>
-        <div className="row rest-actions" style={{ marginTop: 8 }}>
-          <button className="grow" onClick={() => setRest("short")}>Короткий отдых</button>
-          <button className="grow" onClick={() => setRest("long")}>Продолжительный отдых</button>
-        </div>
-      </div>}
-
-      {(!onMap || panel === "hp") && <div className="card">
+      {(panel === "hp") && <div className="card">
         <div className="head">
           <h2>Состояния</h2>
           <div className="row">
@@ -404,7 +377,6 @@ export function CombatTab({ c, sheet, controls }: { c: Character; sheet: Sheet; 
       )}
 
       {smite && <SmiteDialog c={c} sheet={sheet} crit={smite.crit} onClose={() => setSmite(null)} onApply={(slot, undead) => finishDamage(smite, slot, undead)} />}
-      <RestDialog kind={rest} c={c} sheet={sheet} onClose={() => setRest(null)} />
       <Modal open={!!condInfo} onClose={() => setCondInfo(null)} title={condInfo ? conditionById[condInfo]?.name : ""}>
         {condInfo && <RulesText paras={conditionById[condInfo]?.desc} />}
       </Modal>
@@ -424,7 +396,7 @@ interface Hit {
 /** Keep the attack, on-hit choice and damage roll in one hero's session. */
 export function combatAttacks(c: Character, sheet: Sheet, cards: ActCard[], setSmite: (hit: Hit | null) => void) {
   const finishDamage = ({ a, crit, chosen, offered, session }: Hit, slot?: SlotChoice, undead = false) => {
-    if (session !== tableActs()) {
+    if (!session || session !== tableActs()) {
       setSmite(null);
       return;
     }
@@ -454,33 +426,13 @@ export function combatAttacks(c: Character, sheet: Sheet, cards: ActCard[], setS
       rollAttackDamage(a, crit, sheet, resolved, offered);
       setSmite(null);
     };
-    if (chosen.length) {
-      if (requestTableCards(current, sheet, chosen, roll, slot)) return;
-      const snap = structuredClone(current);
-      const spent: string[] = [];
-      useStore.getState().update(c.id, (x) => {
-        x.turn = plan.next;
-        for (const { card: k, slot } of plan.selected) {
-          if (slot) {
-            spendSlot(x, sheet, slot);
-            spent.push(`ячейка ${slot.source === "pact" ? "колдуна " : ""}${slot.level} уровня`);
-          } else {
-            const what = spendCost(x, sheet, k);
-            if (what) spent.push(what);
-          }
-        }
-      });
-      const after = structuredClone(useStore.getState().chars[c.id]);
-      useStore.getState().notify({
-        text: `${chosen.map((k) => k.name).join(", ")}${spent.length ? ` · −${spent.join(", ")}` : ""}`,
-        action: { label: "Отменить", run: () => useStore.getState().update(c.id, (x) => undoChanges(x, snap, after)) },
-      });
-    }
-    roll();
+    if (chosen.length) requestTableCards(current, sheet, chosen, roll, slot);
+    else roll();
   };
 
   const rollAttack = (a: AttackInfo, s: ReturnType<typeof attackStep> | null, session: Hit["session"]) => {
-    const actor = session ? currentActor(c) : c;
+    if (!session || session !== tableActs()) return;
+    const actor = currentActor(c);
     if (!actor) return;
     const fromPool = s?.from === "pool";
     const riders = cards.filter((k) => k.on && hitMatches(k.on, a, fromPool));
@@ -517,20 +469,13 @@ export function combatAttacks(c: Character, sheet: Sheet, cards: ActCard[], setS
 
   const attack = (a: AttackInfo) => {
     const session = tableActs();
-    if (session) {
-      session({ kind: "attack", attackId: a.uid }, ({ from, n }) => {
-        const step = from === "pool"
-          ? { from, n: 0, of: 0, hint: turnOf(c).pool?.label ?? "Умение" }
-          : from === "action" && n ? { from, n, of: sheet.attacksPerAction, hint: null } : null;
-        rollAttack(a, step, session);
-      });
-      return;
-    }
-    let step: ReturnType<typeof attackStep> | null = null;
-    useStore.getState().update(c.id, (x) => {
-      step = attackStep(turnMut(x), sheet.attacksPerAction, a.uid === "unarmed" ? "unarmed" : "weapon");
+    if (!session) return;
+    session({ kind: "attack", attackId: a.uid }, ({ from, n }) => {
+      const step = from === "pool"
+        ? { from, n: 0, of: 0, hint: turnOf(c).pool?.label ?? "Умение" }
+        : from === "action" && n ? { from, n, of: sheet.attacksPerAction, hint: null } : null;
+      rollAttack(a, step, session);
     });
-    rollAttack(a, step, session);
   };
   return { attack, finishDamage };
 }
@@ -570,37 +515,12 @@ const EXHAUSTION = [
 ];
 
 function rollAttackDamage(a: AttackInfo, crit: boolean, sheet: Sheet, riders: ActCard[] = [], offered: string[] = []) {
-  const extras: DamageGroup[] = [];
-  const notes: string[] = [];
-  for (const e of a.extra) {
-    // an extra die that is also offered as a chip (Divine Strike) is added only when picked
-    if (offered.some((n) => e.when?.startsWith(n))) continue;
-    extras.push({ expr: parseDice(e.dice), label: damageTypeById[e.type]?.name ?? e.type });
-    if (e.when) notes.push(`+${e.dice} ${damageTypeById[e.type]?.instr ?? ""} (${e.when})`);
-  }
-  for (const k of riders) {
-    if (k.dice?.kind === "damage") {
-      const type = damageId(k.dice.type);
-      extras.push({ expr: k.dice.expr, label: type ? damageTypeById[type].name : k.dice.type || k.name });
-      notes.push(`+${k.dice.text}${k.dice.type ? ` ${k.dice.type}` : ""} (${k.name})`);
-    } else if (!k.save) notes.push(k.name);
-    if (k.save) notes.push(`${k.name}: спасбросок ${abilityShort(k.save.ability)} Сл ${k.save.dc}${k.save.effect ? ` — ${k.save.effect}` : ""}`);
-  }
-  // Brutal Critical: "roll one additional weapon damage die when determining the extra damage for a critical hit with a melee attack"
-  const brutal = crit && a.melee ? sheet.brutalDice : 0;
-  if (brutal && a.damage.dice[0]) {
-    notes.push(`Сильный критический удар: +${brutal}к${a.damage.dice[0].d}`);
-  }
-  // The table protocol expects a single normalized formula.
-  const mixed = extras.length > 0 && !tableActs();
-  const expr = mixed ? a.damage : add(a.damage, ...extras.map(e => e.expr));
-  rollDamage(`Урон: ${a.name}${!mixed && a.damageType ? ` (${damageTypeById[a.damageType]?.name ?? ""})` : ""}`, expr, {
-    crit,
-    extraDamage: mixed ? extras : undefined,
-    damageType: a.damageType ?? undefined,
-    criticalExtra: brutal && a.damage.dice[0] ? dice(brutal, a.damage.dice[0].d) : undefined,
-    partsText: a.damageParts,
-    note: [...(mixed ? a.damageParts : [formatDice(expr)]), ...notes].join(" · "),
+  const parts = damagePlan({ ...a, extra: a.extra.filter(e => !offered.some(n => e.when?.startsWith(n))) }, crit, sheet, riders);
+  // The table protocol expects a single normalized formula, including the selected dice.
+  const expr = add(parts.expr, ...parts.extra.map(e => e.expr));
+  rollDamage(`Урон: ${a.name}${a.damageType ? ` (${damageTypeById[a.damageType]?.name ?? ""})` : ""}`, expr, {
+    crit, damageType: parts.type, criticalExtra: parts.criticalExtra,
+    partsText: parts.parts, note: [formatDice(expr), parts.note].filter(Boolean).join(" · "),
   });
 }
 
@@ -614,11 +534,12 @@ function Tile({ label, value, onTap, onLong }: { label: string; value: string; o
   );
 }
 
-function AttackRow({ a, onTap, onLong, offer }: { a: AttackInfo; offer: ReturnType<typeof attackOffer> | null; onTap: () => void; onLong: () => void }) {
+function AttackRow({ a, art, onTap, onLong, offer }: { a: AttackInfo; art: string; offer: ReturnType<typeof attackOffer> | null; onTap: () => void; onLong: () => void }) {
   const press = usePress(onTap, onLong);
   const effect = a.itemEffectDice;
   return (
     <div className="li tap">
+      <Art art={art} />
       <div className="grow item-line" {...press} role="button" tabIndex={0} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onTap(); } }}>
         <b>{a.name}</b>
         {offer && (offer.blocked ? <div className="act-why">{offer.blocked}</div>
@@ -644,101 +565,6 @@ function ChipPress({ on, label, onTap, onLong }: { on: boolean; label: string; o
   const press = usePress(onTap, onLong);
   return <span className={`chip${on ? " on" : ""}`} {...press} role="button" aria-pressed={on} tabIndex={0}
     onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onTap(); } }}>{label}</span>;
-}
-
-function RestDialog({ kind, c, sheet, onClose }: { kind: null | "short" | "long"; c: Character; sheet: Sheet; onClose: () => void }) {
-  const update = useStore((s) => s.update);
-  if (!kind) return null;
-  const apply = () => {
-    update(c.id, (x) => {
-      const restored = afterRest(x, sheet, kind);
-      // a rest is out of combat: the next fight starts with a fresh turn
-      newTurn(x);
-      finishRestEffects(x, x.concentration ? catalogFor(x).spells[x.concentration]?.dur : undefined, kind === "short" ? 60 : 8 * 60);
-      if (kind === "long") {
-        // PHB 2014 pp. 186, 198, 291. Losing exhaustion level 4 lifts the HP penalty.
-        x.hp.current = restored.exhaustion < 4 ? sheet.hpBeforeExhaustion : sheet.hpMax.value;
-        x.hp.temp = 0;
-        x.deathSaves = { ok: 0, fail: 0 };
-      }
-      Object.assign(x, restored);
-    });
-    onClose();
-  };
-  const restored = sheet.resources.filter((r) => recoversOn(r, kind)).map((r) => r.name);
-  if (sheet.pact) restored.push("ячейки колдуна");
-  return (
-    <Modal open onClose={onClose} title={kind === "short" ? "Короткий отдых" : "Продолжительный отдых"}>
-      {kind === "short" ? (
-        <p className="muted">Минимум 1 час. Можно тратить Кости Хитов: каждая восстанавливает кость + модификатор ТЕЛ хитов. Кнопки «Потратить» — в блоке «Кости Хитов».</p>
-      ) : (
-        <p className="muted">Минимум 8 часов, не чаще раза в 24 часа. Хиты восстанавливаются полностью, возвращается половина Костей Хитов (минимум 1), все ячейки заклинаний, истощение уменьшается на 1.</p>
-      )}
-      <div className="faint" style={{ marginBottom: 10 }}>Восстановится: {restored.length ? restored.join(", ") : "ничего из ресурсов"}{kind === "long" ? ", хиты, ячейки заклинаний" : ""}.</div>
-      {kind === "long" && c.hp.current <= 0 && (
-        <div className="bad-box" style={{ marginBottom: 10 }}>При 0 хитов продолжительный отдых не даёт эффекта: нужно хотя бы 1 хит в начале отдыха. Сначала вылечитесь или стабилизируйтесь и восстановите 1 хит.</div>
-      )}
-      <button className="primary" style={{ width: "100%" }} disabled={kind === "long" && c.hp.current <= 0} onClick={apply}>Отдохнуть</button>
-    </Modal>
-  );
-}
-
-// ---------------- the turn ----------------
-
-function TurnStrip({ c, turn, perAction }: { c: Character; turn: Turn; perAction: number }) {
-  const update = useStore((s) => s.update);
-  const notify = useStore((s) => s.notify);
-  const withUndo = (text: string, f: (x: Character) => void) => {
-    const snap = structuredClone(useStore.getState().chars[c.id]);
-    update(c.id, f);
-    const after = structuredClone(useStore.getState().chars[c.id]);
-    notify({ text, action: { label: "Отменить", run: () => useStore.getState().update(c.id, (x) => undoChanges(x, snap, after)) } });
-  };
-  const slot = (eco: Economy, key: "action" | "bonus" | "reaction", label: string) => {
-    const v = turn[key];
-    const extra = key === "action" && (turn.extraActions ?? 0) > 0 ? ` +${turn.extraActions}` : "";
-    return (
-      <button
-        type="button"
-        className={`turn-slot ${eco}${v ? " spent" : ""}`}
-        aria-label={`${label}: ${v ? `потрачено на ${v}` : "свободно"}`}
-        onClick={() => v && withUndo(`${label} снова свободно`, (x) => {
-          const t = turnMut(x);
-          t[key] = null;
-          t.spells = t.spells?.filter((s) => s.economy !== eco);
-          if (key === "bonus") t.pool = null;
-          if (key === "action") t.attacks = 0;
-        })}
-      >
-        <span className="turn-ic"><EcoBadge economy={eco} small /></span>
-        <span className="turn-lb">{label}{extra}</span>
-        <span className="turn-v">
-          {v ? spentLabel(v) : "свободно"}
-          {key === "action" && v?.includes(ATTACK_ACTION) && perAction > 1 ? ` ${Math.min(turn.attacks ?? 0, perAction)}/${perAction}` : ""}
-        </span>
-      </button>
-    );
-  };
-  return (
-    <div className="card turn">
-      <div className="head">
-        <h2>{turn.outsideTurn ? "Чужой ход" : "Ваш ход"}</h2>
-        <div className="row">{!turn.outsideTurn && <button className="small" onClick={() => withUndo("Ваш ход завершён. Реакция восстановится в начале нового хода.", (x) => { const t = turnMut(x); t.outsideTurn = true; t.spells = []; t.pool = null; })}>Завершить ход</button>}
-        <button className="small" onClick={() => withUndo("Новый ход: действие, бонусное и реакция снова свободны", newTurn)}>Новый ход</button></div>
-      </div>
-      <div className="turn-slots">
-        {slot("action", "action", "Действие")}
-        {slot("bonus", "bonus", "Бонусное")}
-        {slot("reaction", "reaction", "Реакция")}
-      </div>
-      {turn.pool && (
-        <div className="info-box" style={{ marginTop: 8 }}>
-          {turn.pool.label}: {turn.pool.left === 1 ? "остался 1 удар" : `осталось ${turn.pool.left} удара`}{turn.pool.kind === "unarmed" ? " — только безоружные удары" : ""} — бросайте в «Атаках».
-        </div>
-      )}
-      <div className="faint" style={{ marginTop: 6 }}>Атаки и «Исп.» отмечают траты сами. Нажмите на потраченное, чтобы освободить.</div>
-    </div>
-  );
 }
 
 const SECTIONS: { eco: Economy; title: string; hint?: string }[] = [

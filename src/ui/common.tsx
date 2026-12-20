@@ -1,37 +1,11 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import type { Calc } from "../rules/derive";
 import { formatMod } from "../rules/dice";
 import { useStore } from "../state/store";
 
-/** Bottom sheet modal */
-export function Sheet({ open, onClose, children, title }: { open: boolean; onClose: () => void; children: ReactNode; title?: ReactNode }) {
-  useEffect(() => {
-    if (!open) return;
-    const h = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", h);
-    return () => window.removeEventListener("keydown", h);
-  }, [open, onClose]);
-  // the roll toast sits above dialogs (so a roll made inside one stays clickable);
-  // an older roll left over from before must not cover the dialog's buttons
-  useEffect(() => {
-    if (open) useStore.getState().clearRoll();
-  }, [open]);
-  if (!open) return null;
-  return (
-    <div className="overlay" onClick={onClose}>
-      <div className="sheet" onClick={(e) => e.stopPropagation()} role="dialog">
-        <div className="grabber" />
-        {title && (
-          <div className="head" style={{ marginBottom: 10 }}>
-            <h2>{title}</h2>
-            <button className="ghost small" onClick={onClose} aria-label="Закрыть">✕</button>
-          </div>
-        )}
-        {children}
-      </div>
-    </div>
-  );
-}
+import { Sheet } from "./Sheet";
+export { Sheet };
+export { usePress } from "./press";
 
 /** Lines "label ... value" with a total line */
 export function Breakdown({ calc, totalLabel = "Итого", signed = false }: { calc: Calc; totalLabel?: string; signed?: boolean }) {
@@ -49,43 +23,6 @@ export function Breakdown({ calc, totalLabel = "Итого", signed = false }: {
       </div>
     </div>
   );
-}
-
-/** Tap = action (roll), long press / right click = explain. */
-export function usePress(onTap: () => void, onLong: () => void) {
-  const timer = useRef<number | null>(null);
-  const long = useRef(false);
-  const start = () => {
-    long.current = false;
-    timer.current = window.setTimeout(() => {
-      long.current = true;
-      onLong();
-      if (navigator.vibrate) navigator.vibrate(15);
-    }, 450);
-  };
-  const cancel = () => {
-    if (timer.current) window.clearTimeout(timer.current);
-    timer.current = null;
-  };
-  return {
-    onPointerDown: start,
-    onPointerUp: cancel,
-    onPointerLeave: cancel,
-    onPointerCancel: cancel,
-    onContextMenu: (e: React.MouseEvent) => {
-      e.preventDefault();
-      cancel();
-      if (!long.current) onLong();
-      long.current = true;
-    },
-    onClick: () => {
-      if (long.current) {
-        long.current = false;
-        return;
-      }
-      onTap();
-    },
-  };
 }
 
 /** Explanation sheet state shared by a screen */

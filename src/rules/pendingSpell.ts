@@ -1,0 +1,81 @@
+/** Only data can survive closing a roll. Callbacks are rebuilt from the active character. */
+export interface SpellDraft {
+  spellId: string;
+  classId: string;
+  access: string;
+  source: string;
+  slot: number;
+  target: "self" | "other";
+  targets?: string[];
+  ready?: string;
+  ritual?: boolean;
+  extendedCast?: boolean;
+  repeat?: boolean;
+  confirmed?: boolean;
+  meta?: string;
+  adept?: number;
+  element?: string;
+  triggerLevel?: number;
+  divine?: "wrath" | "card";
+  storm?: boolean;
+  special?: "psionic" | "eyes";
+  sculpt?: string[];
+  protected?: string[];
+  resist?: boolean;
+  overchannel?: boolean;
+  omitInt?: boolean;
+  book?: boolean;
+  tempest?: number;
+}
+
+export interface SavedSpellRoll {
+  id: string;
+  label: string;
+  dice: string;
+  total: number;
+  at: number;
+  parts: { label: string; value: string | number }[];
+  faces?: { d: number; v: number; dropped?: boolean; negative?: boolean }[];
+  picked?: string[];
+  crit?: boolean;
+  fumble?: boolean;
+  note?: string;
+}
+
+export interface PendingSpell extends SpellDraft {
+  stage: "ready" | "casting" | "attack" | "damage" | "explode";
+  number: number;
+  outcomes: string[];
+  last?: SavedSpellRoll;
+}
+
+const num = (v: unknown, max: number) => Number.isInteger(v) && Number(v) >= 0 && Number(v) <= max;
+const text = (v: unknown) => typeof v === "string" && v.length <= 2048;
+const strings = (v: unknown) => Array.isArray(v) && v.length < 100 && v.every(text);
+
+export function savedRoll(r: SavedSpellRoll) {
+  return r && typeof r === "object" && text(r.id) && text(r.label) && text(r.dice) &&
+    Number.isFinite(r.total) && Number.isFinite(r.at) && Array.isArray(r.parts) && r.parts.length < 250 &&
+    r.parts.every(p => p && text(p.label) && (text(p.value) || Number.isFinite(p.value))) &&
+    (r.faces === undefined || Array.isArray(r.faces) && r.faces.length < 250 &&
+      r.faces.every(f => f && num(f.d, 1000) && num(f.v, f.d) && [f.dropped, f.negative].every(b => b === undefined || typeof b === "boolean"))) &&
+    (r.note === undefined || text(r.note)) && (r.picked === undefined || strings(r.picked)) &&
+    [r.crit, r.fumble].every(b => b === undefined || typeof b === "boolean");
+}
+
+export function isPendingSpell(data: unknown): data is PendingSpell {
+  if (!data || typeof data !== "object") return false;
+  const p = data as PendingSpell;
+  return [p.spellId, p.classId, p.access, p.source].every(text) && num(p.slot, 9) &&
+    [p.element, p.ready, p.meta].every(v => v === undefined || text(v)) &&
+    (p.divine === undefined || ["wrath", "card"].includes(p.divine)) &&
+    (p.special === undefined || ["psionic", "eyes"].includes(p.special)) &&
+    [p.sculpt, p.protected].every(v => v === undefined || strings(v)) &&
+    (p.tempest === undefined || num(p.tempest, 10)) &&
+    [p.resist, p.overchannel, p.omitInt, p.book, p.storm, p.ritual, p.extendedCast, p.repeat, p.confirmed].every(b => b === undefined || typeof b === "boolean") &&
+    [p.adept, p.triggerLevel].every(v => v === undefined || num(v, 9)) &&
+    ["ready", "casting", "attack", "damage", "explode"].includes(p.stage) &&
+    ["self", "other"].includes(p.target) && num(p.number, 100) && p.number > 0 &&
+    strings(p.outcomes) && (p.targets === undefined || strings(p.targets)) &&
+    (p.last === undefined || savedRoll(p.last));
+}

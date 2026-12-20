@@ -15,15 +15,16 @@ const dieValues = async (box: import("@playwright/test").Locator) =>
 test("check roll: dice + bonus = total, advantage", async ({ page }) => {
   const errors = watchErrors(page);
   await seedCharacter(page, FIGHTER);
-  await page.locator(".stat", { hasText: "СИЛ" }).click();
+  await page.locator(".main-stat", { hasText: "СИЛ" }).click();
   let box = await waitRoll(page);
   const [d] = await dieValues(box);
   expect(Number(await box.locator(".total").innerText())).toBe(d + 3); // STR 16 + 1 human = 17 -> +3
   await box.getByRole("button", { name: "Закрыть" }).click();
 
   await page.locator(".mode-btn").click();
+  await page.getByRole("button", { name: "С преимуществом" }).click();
   await expect(page.locator(".mode-btn")).toContainText("Преимущество");
-  await page.locator(".stat", { hasText: "СИЛ" }).click();
+  await page.locator(".main-stat", { hasText: "СИЛ" }).click();
   box = await waitRoll(page);
   await expect(box.locator(".die")).toHaveCount(2);
   const all = (await box.locator(".die-num").allTextContents()).map(Number);
@@ -36,9 +37,18 @@ test("check roll: dice + bonus = total, advantage", async ({ page }) => {
 test("attack: damage button after landing, damage dice add up", async ({ page }) => {
   await seedCharacter(page, FIGHTER);
   await tab(page, "Бой");
-  await page.locator(".li.tap", { hasText: "Длинный меч" }).click();
-  const box = page.locator(".roll .box");
-  await expect(box.getByRole("button", { name: /Урон/ })).toHaveCount(0); // still rolling
+  // Isolate a normal hit from natural-1 and natural-20 paths covered separately.
+  await page.evaluate(() => {
+    const random = crypto.getRandomValues.bind(crypto);
+    crypto.getRandomValues = a => {
+      if (a instanceof Uint32Array && a.length === 1) a[0] = 2 ** 31;
+      else return random(a);
+      return a;
+    };
+  });
+  await page.locator("[data-attack] .game-row-main", { hasText: "Длинный меч" }).click();
+  const box = page.locator("dialog.roll[open]");
+  await expect(box.getByRole("button", { name: /Урон/ })).toBeDisabled(); // still rolling
   await waitRoll(page);
   await box.getByRole("button", { name: /Урон/ }).click();
   await waitRoll(page);
@@ -53,7 +63,7 @@ test("animation off shows the result at once", async ({ page }) => {
   await page.locator(".topbar button[aria-label='Кубы']").click();
   await page.locator(".sheet label", { hasText: "Анимация бросков" }).locator("input").uncheck();
   await closeSheet(page);
-  await page.locator(".stat", { hasText: "ЛОВ" }).click();
+  await page.locator(".main-stat", { hasText: "ЛОВ" }).click();
   await expect(page.locator(".roll .total")).not.toHaveText("…", { timeout: 100 });
 });
 
@@ -67,6 +77,8 @@ test("free dice tray parses expressions and reports errors", async ({ page }) =>
   const dice = await dieValues(box);
   expect(dice).toHaveLength(3);
   expect(Number(await box.locator(".total").innerText())).toBe(dice.reduce((a, b) => a + b, 0) + 2);
+  await box.getByRole("button", { name: "Готово" }).click();
+  await expect(input).toBeFocused();
   await input.fill("2x6");
   await input.press("Enter");
   await expect(page.locator(".sheet .bad-box")).toBeVisible();

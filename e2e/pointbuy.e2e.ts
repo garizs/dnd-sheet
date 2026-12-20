@@ -72,7 +72,7 @@ test("editor preserves manual scores, explains invalid purchase and repairs it e
   await expect(pointBuy(page).getByRole("status")).toContainText("Потрачено: 1 из 27");
   await page.getByRole("button", { name: "Вручную", exact: true }).click();
   const card = page.locator(".card", { has: page.getByRole("heading", { name: "Характеристики", exact: true }) });
-  await expect(card.locator(".li").first()).toContainText("20");
+  await expect(card.getByLabel("База · Сила")).toHaveValue("20");
   await page.getByRole("button", { name: "Покупка", exact: true }).click();
   await expect(base(page, "str")).toHaveText("9");
   await expectNoOverflow(page, "editor point buy");

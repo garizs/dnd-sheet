@@ -1,0 +1,19 @@
+.wiz .wiz-step-title { font: 700 1.375rem/1.25 var(--mobile-font-title); }
+.wiz .game-row.choice { padding: 0; align-items: stretch; gap: 0; }
+.wiz .game-row.choice.on { background: var(--accent-bg); border: 1px solid var(--accent); }
+.wiz .choice.on .game-row-main[aria-pressed=true] { box-shadow: none; background: transparent; }
+.wiz .choice .nm { font: 700 1.0625rem/1.25 var(--mobile-font-title); }
+.wiz .choice .chips { flex-wrap: wrap; }
+.wiz .choice .tg, .wiz .choice .chips .pill { font-size: .8125rem; }
+.wiz .choice, .wiz .card { overflow-wrap: anywhere; }
+.wiz-footer .inner { gap: 6px; flex-wrap: wrap; }
+.wiz-footer .preview { min-width: 0; flex: 1 1 7rem; font-size: .75rem; }
+.wiz-footer button { min-height: 46px; }
+.wiz .choice .game-art { align-self: center; }
+@media (width <= 24rem) {
+  .wiz-footer .preview { order: -1; flex-basis: 100%; }
+  .wiz .content { padding-bottom: calc(10rem + env(safe-area-inset-bottom)) !important; }
+}
+
+.wiz .picked-mark { margin-left: 6px; color: var(--accent); vertical-align: middle; }
+.wiz button.chip { min-height: 44px; white-space: normal; overflow-wrap: anywhere; max-width: 100%; }

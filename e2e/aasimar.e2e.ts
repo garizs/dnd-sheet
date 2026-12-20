@@ -67,24 +67,31 @@ test("chaotic aasimar chooses wings, flies, reloads and ends the revelation", as
   await expect(page.getByText("размер: маленький", { exact: true })).toBeVisible();
   await expect(page.getByText("Сияющая душа", { exact: true }).first()).toBeVisible();
   await tab(page, "Бой");
-  const use = (name: string) => page.locator(".act-row", { has: page.getByText(name, { exact: true }) })
-    .getByRole("button", { name: "Исп.", exact: true }).click();
+  const use = (name: string) => page.locator(".game-row-main", { has: page.getByText(name, { exact: true }) }).first().click();
   await use("Сияющая душа");
-  await expect(page.getByText("Полёт 45 фт", { exact: true })).toBeVisible();
+  await expect(page.locator(".play-state", { hasText: "Полёт 45 фт" })).toBeVisible();
   await page.reload();
   await tab(page, "Бой");
-  await expect(page.getByText("Ещё 10 раундов")).toBeVisible();
+  await expect(page.locator(".play-state", { hasText: "Сияющая душа · 10 раундов" })).toBeVisible();
   await expectNoOverflow(page, "полёт аасимара");
-  await page.getByRole("button", { name: "Новый ход", exact: true }).click();
-  await expect(page.getByText("Ещё 9 раундов")).toBeVisible();
+  await page.getByRole("button", { name: "Завершить ход", exact: true }).click();
+  await page.getByRole("button", { name: "Следующий ход", exact: true }).click();
+  await expect(page.locator(".play-state", { hasText: "Сияющая душа · 9 раундов" })).toBeVisible();
   await use("Завершить откровение");
-  await expect(page.getByText("Полёт 45 фт", { exact: true })).toHaveCount(0);
-  const start = page.locator('.act-row[data-act="trait:mpmm-radiant-soul"]', { has: page.getByText("Сияющая душа", { exact: true }) })
-    .getByRole("button", { name: "Исп.", exact: true });
-  for (const rest of ["Короткий отдых", "Продолжительный отдых"]) {
+  await expect(page.locator(".play-state", { hasText: "Полёт 45 фт" })).toHaveCount(0);
+  const start = page.locator(".game-row").filter({ has: page.getByText("Сияющая душа", { exact: true }) }).first();
+  for (const rest of ["Короткий", "Продолжительный"]) {
+    await page.getByRole("button", { name: "Отдых", exact: true }).click();
     await page.getByRole("button", { name: rest, exact: true }).click();
-    await page.getByRole("button", { name: "Отдохнуть" }).click();
-    await expect(start).toBeEnabled({ enabled: rest === "Продолжительный отдых" });
+    await page.getByRole("button", { name: /Завершить .*отдых/ }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Готово", exact: true }).click();
+    await expect(start).toBeVisible();
+    if (rest === "Короткий") await expect(start).toHaveAttribute("data-muted", "true");
+    else {
+      await expect(start).not.toHaveAttribute("data-muted", "true");
+      await use("Сияющая душа");
+      await expect(page.locator(".play-state")).toContainText("Полёт 45 фт");
+    }
   }
   await expectNoGarbage(page, "бой аасимара");
   await expectNoOverflow(page, "бой аасимара");

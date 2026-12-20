@@ -4,6 +4,7 @@ import { registerSW } from "virtual:pwa-register";
 import App from "./App";
 import { useStore } from "./state/store";
 import "./styles.css";
+import "./mobile.css";
 import { SessionProvider } from "@garizs/dnd-vtt-client";
 
 // A new version is downloaded in the background and waits: the player decides when to reload

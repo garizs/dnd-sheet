@@ -1,0 +1,214 @@
+import { useState } from "react";
+import { catalogFor } from "../../data/personal";
+import type { Character } from "../../rules/character";
+import { dice, rollDie } from "../../rules/dice";
+import { availablePoints, sorcery } from "../../rules/spellAction";
+import { numeral } from "../../rules/spellPlan";
+import { economyReason, turnOf } from "../../rules/turn";
+import { absorbSorcererSlot, availableResourceSlots, CREATE_COST, createSorcererSlot, spendResources } from "../../rules/resources";
+import { arcana, blast, knowsFeature, spendBastion } from "../../rules/profiles/caster";
+import { tempest, wild } from "../../rules/profiles/arcaneSpells";
+import { absorb, balance, checkWild, create, favored, grantBastion, restoreBalance, sorcererReason } from "../../rules/profiles/sorcerer";
+import { useStore } from "../../state/store";
+import { GameRow } from "../GameRow";
+import { Art } from "../Art";
+import type { AfterRollProps } from "../AfterRollAbilities";
+import type { AbilityProfile, ProfileActionProps } from "../abilityProfiles";
+import { Sheet as Modal } from "../common";
+import { rollDamage } from "../roll";
+import { ResourceBar, ResourcePrice } from "../Resources";
+import type { Hero } from "../tabs/SpellView";
+import styles from "../tabs/Spells.module.css";
+
+const creation = "Создать ячейку";
+const conversion = "Получить единицы";
+function update(c: Character, label: string, spend: (x: Character) => boolean) {
+  const store = useStore.getState();
+  if (store.chars[c.id] !== c) return false;
+  let done = false;
+  store.update(c.id, x => { done = spend(x); }, label);
+  return done;
+}
+
+function Convert({ c, sheet, action, close }: Hero & { action: string; close: () => void }) {
+  const [level, pick] = useState(1);
+  const [selected, select] = useState(0);
+  const [error, report] = useState("");
+  const gain = action === absorb;
+  const name = gain ? conversion : creation;
+  const choices = availableResourceSlots(c, sheet);
+  const slot = choices[selected];
+  const points = sheet.resources.find(r => r.id === sorcery)!;
+  const available = points.max - points.used;
+  const price = CREATE_COST[level];
+  const lost = gain && slot ? Math.max(0, slot.level - points.used) : 0;
+  const amount = gain && slot ? Math.min(slot.level, points.used) : -price;
+  const reason = sorcererReason(c, sheet, action) ?? (gain && !slot ? "Выберите ячейку." : !gain && price > available ? "Не хватает единиц класса." : null);
+  const apply = () => {
+    const label = name + " · " + numeral(gain ? slot.level : level);
+    if (update(c, label, x => !economyReason(x, "bonus") &&
+      (gain ? absorbSorcererSlot(x, sheet, slot) : createSorcererSlot(x, sheet, level)))) close();
+    else report("Запасы изменились. Проверьте цену.");
+  };
+  return <Modal open title={name} art={"feature:" + action} subtitle="▲ Бонусное действие" onClose={close}
+    footer={<button className="primary" disabled={!!reason} onClick={apply}>{name}{!gain ? " " + numeral(level) : slot && " · +" + amount}</button>}>
+    <div className="aa-form">
+      <ResourceBar c={c} sheet={sheet} id={sorcery}/>
+      <div className={styles.choices}>
+        {gain ? choices.map((s,i) => <button key={i} aria-pressed={i === selected} onClick={() => select(i)}>
+          {s.created ? "Создана" : s.source === "pact" ? "Договор" : "Обычная"} {numeral(s.level)} · {s.left} → {s.left - 1}
+        </button>) : CREATE_COST.map((cost, n) => n > 0 && <button key={n} aria-pressed={level === n} disabled={cost > available}
+          onClick={() => pick(n)}>{numeral(n)} <ResourcePrice id={sorcery} n={cost}/></button>)}
+      </div>
+      {!reason && <b>Чародейство · {available} → {available + amount} из {points.max}</b>}
+      {!gain && <p>Добавится отдельная ячейка {numeral(level)} до продолжительного отдыха. Единицы черты использовать нельзя.</p>}
+      {!!lost && <p className={styles.warn}>Потеря при обмене · {lost}</p>}
+      {(reason || error) && <p className="aa-reason">{reason || error}</p>}
+    </div>
+  </Modal>;
+}
+
+export function SorceryBar({ c, sheet }: Hero) {
+  const [open, show] = useState<string>();
+  const points = sheet.resources.find(r => r.id === sorcery);
+  if (!points) return null;
+  return <div className={styles.sorcery}>
+    <ResourceBar c={c} sheet={sheet} id={sorcery} />
+    <div>{[create, absorb].map((key, i) => <button key={key} className="secondary"
+      data-muted={!!sorcererReason(c, sheet, key) || undefined} title={sorcererReason(c, sheet, key) ?? undefined} onClick={() => show(key)}>
+      <Art art={"feature:" + key} size={27} />{i ? conversion : creation}</button>)}</div>
+    {open && <Convert c={c} sheet={sheet} action={open} close={() => show(undefined)}/>}
+  </div>;
+}
+
+function Action({ c, sheet, card, onClose, onInfo }: ProfileActionProps) {
+  const [count, select] = useState(1);
+  const [other, setOther] = useState(false);
+  const [target, edit] = useState("");
+  const [confirm, check] = useState(false);
+  const key = card.key;
+  const points = availablePoints(sheet, sorcery);
+  const ward = key === blast;
+  const why = sorcererReason(c, sheet, key);
+  const active = c.profiles?.arcana?.bastion;
+  if (key === create || key === absorb) return <Convert c={c} sheet={sheet} action={key} close={onClose} />;
+  const accept = () => {
+    if (why || !ward && !confirm) return;
+    const label = card.name + (ward ? " · " + count + "к8" : " · обычный к20");
+    if (!update(c, label, x => ward ? grantBastion(x, sheet, other ? target : "self", count) : restoreBalance(x,sheet))) return;
+    if (!ward) useStore.getState().setRollMode("normal");
+    onClose();
+  };
+  return <Modal open onClose={onClose} title={card.name} art={"feature:" + key}
+    footer={<button className="primary" disabled={!!why || (ward ? count > points || other && !target.trim() : !confirm)} onClick={accept}>
+      {ward ? "● Защитить · " + count + "к8" : "◆ Восстановить баланс · обычный к20"}
+    </button>}>
+    <div className="aa-form">
+      {ward ? <>
+        <div className={styles.choices}>
+          <button aria-pressed={!other} onClick={() => setOther(false)}>На себя</button>
+          <button aria-pressed={other} onClick={() => setOther(true)}>Союзник в 30 фт</button>
+        </div>
+        {other && <input aria-label="Имя союзника" value={target} maxLength={85} onChange={e => edit(e.target.value)}/>}
+        <p>Чародейство · {points} → {Math.max(0,points-count)}. Число защитных костей</p>
+        <div className={styles.choices}>{[1,2,3,4,5].map(n => <button key={n} aria-pressed={count === n} disabled={n > points} onClick={() => select(n)}>{n}к8</button>)}</div>
+        {active && <p>Новая защита заменит прежнюю, остаток {active.dice}к8.</p>}
+      </> : <label><input type="checkbox" checked={confirm} onChange={e => check(e.target.checked)}/>
+        Видимое существо в 60 фт собирается бросить к20 с помехой или преимуществом. Его бросок станет обычным.
+      </label>}
+      {why && <p className="aa-reason">{why}</p>}
+      <button className="ghost" onClick={() => onInfo(card)}>Правило умения</button>
+    </div>
+  </Modal>;
+}
+
+function AfterRoll({ c, sheet, kind, total, onBonus, applied }: AfterRollProps) {
+  const [open, show] = useState(false);
+  const [faces, setFaces] = useState<number[]>();
+  const name = "Любимчик богов";
+  if (kind === "check" || !knowsFeature(sheet, favored)) return null;
+  const reason = sorcererReason(c,sheet,favored);
+  const pay = () => {
+    if (!update(c, name, x => spendResources(x, sheet, { [favored]: 1 }))) return;
+    const pair = [rollDie(4), rollDie(4)];
+    setFaces(pair);
+    onBonus(pair[0] + pair[1], name + " · " + pair.join(" + "));
+    show(false);
+  };
+  return <>
+    <GameRow size={32} art={"feature:" + favored} title={name} detail={faces ? "2к4 · " + faces.join(" + ") : reason ?? (kind === "save" ? "При провале" : "При промахе") + " · 2к4"}
+      muted={!!reason} onTap={() => show(!open)} />
+    {open && <button className="secondary" disabled={!!reason || !!faces || applied?.some(s => s.startsWith(name))} onClick={pay}>
+      Подтвердить неудачу · {total} + 2к4
+    </button>}
+  </>;
+}
+
+function WildEvent({ c, sheet }: Hero) {
+  const [open, show] = useState(false);
+  const [text, setText] = useState("");
+  const key = c.profiles?.arcana?.wildSpell;
+  const surge = c.profiles?.arcana?.wildSurge;
+  if (!key || !knowsFeature(sheet, wild)) return null;
+  const name = catalogFor(c).spells[key]?.name;
+  const why = sorcererReason(c,sheet,wild);
+  const roll = () => {
+    if (why) return;
+    show(false);
+    rollDamage("Волна дикой магии · " + name, dice(1, 20), {
+      art: "feature:" + wild, beforeRoll: () => update(c, "Проверка волны", x => checkWild(x, sheet)),
+      verdict: n => n === 1 ? "Волна · бросьте к100" : "Волна не возникла",
+      onResult: r => {
+        if (r.total !== 1) return;
+        useStore.getState().update(c.id, x => { arcana(x).wildSurge = { face: 0, effect: "Бросьте к100" }; });
+      },
+    });
+  };
+  const surgeRoll = () => rollDamage("Волна дикой магии · эффект", dice(1, 100), {
+    art: "feature:" + wild, note: "Сверьте грань с таблицей и запишите эффект",
+    onResult: r => useStore.getState().update(c.id, x => { arcana(x).wildSurge = { face: r.total, effect: "Запишите эффект" }; }),
+  });
+  return <>
+    <GameRow art={"feature:" + wild} title="Волна дикой магии"
+      detail={surge ? (surge.face ? "к100 · " + surge.face + " · " : "") + surge.effect : why || name + " · по просьбе Мастера"}
+      onTap={() => show(true)}/>
+    {open && <Modal open title="Волна дикой магии" art={"feature:" + wild} onClose={() => show(false)}>
+      <div className="aa-form">
+        <p>После «{name}» по просьбе Мастера. Заклинание Волны без метамагии и без концентрации, действует полный срок.</p>
+        {!surge ? <button className="primary" disabled={!!why} onClick={roll}>{why || "По просьбе Мастера · к20"}</button>
+          : !surge.face ? <button className="primary" onClick={() => {show(false); surgeRoll();}}>Определить эффект · к100</button> : <>
+          <label>к100 · {surge.face}<input aria-label="Эффект Волны" value={text} maxLength={250} onChange={e => setText(e.target.value)}/></label>
+          <button className="primary" disabled={!text.trim()} onClick={() => {
+            useStore.getState().update(c.id,x => { arcana(x).wildSurge = { face: surge.face, effect: text.trim() }; }, "Волна · " + text.trim());
+            show(false);
+          }}>Записать эффект</button>
+        </>}
+      </div>
+    </Modal>}
+  </>;
+}
+
+export default {
+  classId: "sorcerer",
+  handles: card => [balance, blast, create, absorb, tempest, favored, "shadow-magic-strength-of-the-grave"].includes(card.key) || card.key.startsWith("metamagic-"),
+  reason: (card, c, sheet) => sorcererReason(c, sheet, card.key),
+  row(entry) {
+    if (entry.key === balance) return { when: "reaction", detail: "До к20 · обычный бросок · 60 фт" };
+    if (entry.key.startsWith("metamagic-") || [create, absorb, tempest, favored, "shadow-magic-strength-of-the-grave"].includes(entry.key)) return { hideInCombat: true };
+    if (entry.key === blast) return { detail: "От 1 до 5 единиц · столько же к8" };
+  },
+  Action,
+  AfterRoll,
+  Section({ c, sheet, group }) {
+    if (group === "features") return <SorceryBar c={c} sheet={sheet}/>;
+    if (group !== "action") return null;
+    const ward = c.profiles?.arcana?.bastion;
+    return <>
+      <WildEvent c={c} sheet={sheet}/>
+      {ward && <GameRow art={"feature:" + blast} title={"Бастион закона · " + ward.dice + "к8"}
+        detail={ward.target === "self" ? "На себе · выбрать кости при уроне" : ward.target + " · учёт вручную"}
+        control={ward.target !== "self" && <button onClick={() => update(c, "Потрачена кость бастиона", x => spendBastion(x, 1))}>−1к8</button>}/>}
+      {turnOf(c).once?.[wild] && !c.profiles?.arcana?.wildSpell && <small>Волна уже проверялась в этот ход</small>}
+    </>;
+  },
+} satisfies AbilityProfile;

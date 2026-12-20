@@ -1,0 +1,32 @@
+.power-form, .power-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  min-width: 0;
+  font-size: var(--mobile-body);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.power-list { gap: 6px; margin-block: 8px; }
+.power-form label { display: grid; gap: 5px; color: var(--mobile-secondary); font-size: var(--mobile-body); }
+.power-form label:has(input[type="checkbox"]) { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.power-form :is(input:not([type="checkbox"]), select) { width: 100%; min-height: 44px; min-width: 0; font: inherit; }
+.power-form :is(button, summary), .power-list :is(button, summary) { min-height: 44px; white-space: normal; word-break: normal; max-width: 100%; }
+.power-form .power-part { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.power-form .power-part > :is(label, button) { flex: 1 1 94px; }
+.power-form small, .power-record small { font-size: var(--mobile-caption); color: var(--mobile-secondary); }
+.power-form .power-note { color: var(--mobile-gold); font-size: var(--mobile-caption); }
+.power-form [aria-pressed="true"] { background: var(--mobile-gold-selection); color: var(--mobile-gold); border-color: var(--mobile-gold); }
+.power-form [role="alert"] { color: var(--mobile-damage-fire); }
+.power-record { display: flex; gap: 8px; min-width: 0; padding: 9px 11px; align-items: center; }
+.power-record + .power-record { border-top: 1px solid var(--mobile-line); }
+.power-record > span { display: grid; }
+.power-events { font-size: var(--mobile-body); overflow-wrap: anywhere; }
+.power-events > summary { color: var(--mobile-gold); padding-block: 11px; min-height: 44px; cursor: pointer; }
+.power-record b { font-family: var(--mobile-font-title); font-size: var(--mobile-body); }
+.power-status { color: var(--mobile-secondary); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.power-status b { color: var(--mobile-ink); }
+.power-record .game-art { flex: none; }
+.power-form .power-area { width: 88px; height: 88px; margin: auto; display: grid; place-items: center; border: 2px solid var(--mobile-slot); background: var(--mobile-effects); }
+.power-form .power-area i { width: 14px; height: 14px; border-radius: 50%; background: var(--mobile-gold); }
+.power-form .power-area-label { text-align: center; font-size: var(--mobile-caption); color: var(--mobile-secondary); }

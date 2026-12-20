@@ -5,10 +5,16 @@ import { useStore, type RollPart, type RollResult } from "../state/store";
 import { damageTypeById } from "../data/catalog";
 import type { Calc } from "../rules/derive";
 import { criticalDice, formatDice, rollD20, rollExpr, type D20Roll, type DiceExpr, type ExprRoll } from "../rules/dice";
-import { contextualRollMode, type RollContext } from "../rules/rollcontext";
+import { combineRollMode, maximum, minimum, formatMod } from "../rules/dice";
+import { consumeRollResource } from "./Resources";
+import { tableActs } from "../table/bridge";
+import { consumePreparedRoll, restoreInitiativeResources } from "../rules/resources";
+import { automaticDisadvantages, type RollContext } from "../rules/rollcontext";
+import { warriorAdvantages } from "../rules/profiles/warrior";
 import { requestTableRoll } from "../table/rolls";
 
 export { installTableRolls, type TableRollResult } from "../table/rolls";
+export { replaceD20 } from "../state/adjustRoll";
 
 const MODE_RU = { normal: "", advantage: "преимущество", disadvantage: "помеха" } as const;
 
@@ -16,11 +22,27 @@ function exprDiceText(r: ExprRoll): string {
   return r.terms.map((t) => `${t.sign < 0 ? "−" : ""}${t.rolls.length}к${t.d}: ${t.rolls.join(", ")}`).join(" · ");
 }
 
+type RollOptions = Pick<RollResult, "art" | "subtitle" | "next" | "onDismiss" | "onInfo" | "onAdjust" | "describe" | "spellAfter" | "attackId"> & {
+  verdict?: (total: number) => string;
+  beforeRoll?: () => boolean | void;
+};
+
+function presentation(options: RollOptions, total: number) {
+  const { art, subtitle, onInfo, onDismiss, next, onAdjust, describe = options.verdict, spellAfter } = options;
+  return { art, subtitle, onInfo, onDismiss, next, onAdjust, describe, spellAfter, attackId: options.attackId, verdict: describe?.(total) };
+}
+
 /** Offline rolls return synchronously. Effects that consume a result use onResult in both modes. */
 export function rollCheck(
   label: string,
   bonus: Calc,
-  opts: {
+  opts: RollOptions & {
+    onMiss?: RollResult["onMiss"];
+    initiative?: boolean;
+    purpose?: RollResult["purpose"];
+    dc?: number;
+    disadvantage?: string;
+    advantage?: string;
     context?: RollContext;
     critFrom?: number;
     onHit?: RollResult["followUp"];
@@ -29,11 +51,45 @@ export function rollCheck(
     onResult?: (r: D20Roll) => void;
   } = {},
 ) {
-  const { mode, note } = contextualRollMode(useStore.getState().rollMode, opts.context);
+  const state = useStore.getState();
+  const hero = state.currentId ? state.chars[state.currentId] : undefined;
+  // Invalid and cancelled handwritten rolls cannot spend an attempt or a feature.
+  const special = !tableActs() && hero?.resourceEffects?.pending
+    ? consumePreparedRoll(structuredClone(hero)) : undefined;
+  if (special && "blocked" in special) {
+    state.notify({text:special.blocked});
+    return;
+  }
+  const fromGM = !!special && "advantage" in special;
+  const portent = special && "portent" in special ? special : undefined;
+  const automatic = opts.context ? warriorAdvantages(opts.context, !!opts.initiative) : [];
+  const advantages = [...new Set([...automatic, opts.advantage, fromGM && "Вдохновение мастера"].filter(Boolean))];
+  const disadvantages = [...(opts.context ? automaticDisadvantages(opts.context) : []), opts.disadvantage].filter(Boolean);
+  const mode = portent ? "normal" : combineRollMode(state.rollMode, advantages.length > 0, disadvantages.length > 0);
+  const note = portent ? "Знамение №" + portent.index + " · к20 = " + portent.portent
+    : [...advantages, ...disadvantages, advantages.length || disadvantages.length ?
+      mode === "normal" ? "Преимущество и помеха отменяют друг друга." :
+        mode === "advantage" ? "Бросок с преимуществом." : "Бросок с помехой." : ""].filter(Boolean).join(". ");
+  const accept = () => {
+    if (state.currentId !== useStore.getState().currentId || opts.beforeRoll?.() === false) return false;
+    if (special) {
+      const paid = consumeRollResource();
+      if (!paid || "blocked" in paid) {
+        state.notify({text: paid?.blocked ?? "Проверьте выбранный ресурс"});
+        return false;
+      }
+    }
+    return true;
+  };
   const finish = (r: D20Roll, keptIdx = r.rolls.indexOf(r.kept), physical = false) => {
+    if (opts.initiative && hero && !tableActs()) {
+      useStore.getState().update(hero.id, restoreInitiativeResources, "Начало боя · инициатива");
+    }
     const parts: RollPart[] = [{ label: physical || mode === "normal" ? "к20" : `к20 (${MODE_RU[mode]}: ${r.rolls.join(" и ")})`, value: r.kept }, ...bonus.parts];
     useStore.getState().pushRoll({
-      label,
+      label, ...presentation(opts, r.total), onMiss: opts.onMiss, contextKind: opts.context?.kind, skillId: opts.context?.skillId,
+      ability: opts.context?.ability, face: r.kept, critFrom: opts.critFrom,
+      purpose: opts.initiative ? "initiative" : opts.purpose, dc: opts.dc,
       faces: physical ? undefined : r.rolls.map((v, i) => ({ d: 20, v, dropped: r.rolls.length > 1 && i !== keptIdx })),
       dice: physical ? ["Физический бросок", MODE_RU[mode], `к20: ${r.kept}`].filter(Boolean).join(" · ")
         : `к20: ${r.rolls.join(", ")}${mode !== "normal" ? ` → ${r.kept}` : ""}`,
@@ -60,12 +116,25 @@ export function rollCheck(
       crit: kept >= (opts.critFrom ?? 20), fumble: kept === 1,
     }, keptIdx, result.kind === "physical");
   })) return;
-  return finish(rollD20(bonus.value, mode, { critFrom: opts.critFrom }));
+  const known = (face: number, physical: boolean) => {
+    if (!accept()) return;
+    return finish({ rolls: [face], kept: face, bonus: bonus.value, total: face + bonus.value, mode,
+      crit: face >= (opts.critFrom ?? 20), fumble: face === 1 }, 0, physical);
+  };
+  if (portent) return known(portent.portent, false);
+  if (state.physicalDice) {
+    useStore.setState({ physicalPrompt: {
+      label, face: true, min: 1, max: 20, formula: ["к20", MODE_RU[mode], formatMod(bonus.value)].filter(Boolean).join(" "),
+      submit: face => { known(face, true); },
+    } });
+    return;
+  }
+  if (accept()) return finish(rollD20(bonus.value, mode, { critFrom: opts.critFrom }));
 }
 
-export type DamageGroup = { label: string; expr: DiceExpr };
+export type DamageGroup = { label: string; expr: DiceExpr; type?: string };
 
-export function rollDamage(label: string, expr: DiceExpr, opts: {
+export function rollDamage(label: string, expr: DiceExpr, opts: RollOptions & {
   damageType?: string;
   extraDamage?: DamageGroup[];
   crit?: boolean;
@@ -80,8 +149,8 @@ export function rollDamage(label: string, expr: DiceExpr, opts: {
   const base = criticalDice(expr, opts.crit, opts.criticalExtra);
   // Keep equal dice in different damage groups separate, e.g. a monk's d6 and 3d6 psychic.
   const groups = [
-    { label: damageTypeById[opts.damageType ?? ""]?.name ?? "Оружие", expr: base },
-    ...(opts.extraDamage ?? []).map(g => ({ label: g.label, expr: criticalDice(g.expr, opts.crit) })),
+    { label: damageTypeById[opts.damageType ?? ""]?.name ?? "Оружие", expr: base, type: opts.damageType },
+    ...(opts.extraDamage ?? []).map(g => ({ label: g.label, type: g.type, expr: criticalDice(g.expr, opts.crit) })),
   ];
   const mixed = groups.length > 1;
   const rolledExpr = mixed ? {
@@ -102,7 +171,11 @@ export function rollDamage(label: string, expr: DiceExpr, opts: {
     }) : r.terms.map(t => ({ label: `${t.rolls.length}к${t.d}${opts.crit ? customCritical ? " (крит)" : " (крит, кубы ×2)" : ""}`, value: sum(t) }));
     if (!mixed && r.flat) parts.push({ label: opts.partsText?.slice(1).join(" ") || "Модификаторы", value: r.flat });
     useStore.getState().pushRoll({
-      label,
+      label, ...presentation(opts, r.total),
+      groups: mixed ? groups.map((g,i)=>({
+        label: g.label, type: g.type, flat:g.expr.flat,
+        count:g.expr.dice.reduce((n,t)=>n+Math.abs(t.n),0), total:Number(parts[i].value),
+      })) : undefined,
       faces: r.terms.flatMap((t) => t.rolls.map((v) => ({ d: t.d, v, negative: t.sign < 0 }))),
       dice: mixed ? details.join(" · ") : exprDiceText(r) || formatDice(expr),
       parts,
@@ -118,7 +191,7 @@ export function rollDamage(label: string, expr: DiceExpr, opts: {
     if (result.kind === "physical") {
       // A handwritten sum cannot be split back into individual dice.
       useStore.getState().pushRoll({
-        label, dice: `Физический бросок · ${formatDice(rolledExpr)}`, total: result.total,
+        label, ...presentation(opts, result.total), dice: `Физический бросок · ${formatDice(rolledExpr)}`, total: result.total,
         parts: [], crit: opts.crit, damageType, note: opts.note,
       });
       opts.onResult?.(result);
@@ -130,7 +203,19 @@ export function rollDamage(label: string, expr: DiceExpr, opts: {
       total: result.total,
     });
   })) return;
-  return finish(rollExpr(rolledExpr, { maxDice: opts.maxDice }));
+  const current = useStore.getState();
+  if (current.physicalDice && !opts.maxDice && rolledExpr.dice.length) {
+    const formula = formatDice(rolledExpr);
+    useStore.setState({ physicalPrompt: { label, face:false, formula, min:minimum(rolledExpr), max:maximum(rolledExpr),
+      submit: total => {
+        if (useStore.getState().currentId !== current.currentId || opts.beforeRoll?.() === false) return;
+        useStore.getState().pushRoll({ label, ...presentation(opts, total), total,
+          dice: "Физический бросок · " + formula, parts:[], crit:opts.crit, damageType, note:opts.note });
+        opts.onResult?.({kind:"physical",total});
+      } } });
+    return;
+  }
+  if (opts.beforeRoll?.() !== false) return finish(rollExpr(rolledExpr, { maxDice: opts.maxDice }));
 }
 
 export function rollFree(expr: DiceExpr, label?: string) {

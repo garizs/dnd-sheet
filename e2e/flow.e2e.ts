@@ -7,6 +7,16 @@ import { blankCharacter } from "../src/rules/character";
 
 test("create a Light cleric from scratch and play a round", async ({ page }) => {
   const errors = watchErrors(page);
+  const dialog = page.locator("dialog[open]").last();
+  const tap = (name: string | RegExp) => page.getByRole("button", { name, exact: typeof name === "string" }).click();
+  const hero = () => page.evaluate(() => {
+    const store = JSON.parse(localStorage.getItem("dnd-sheet-v1")!).state;
+    return store.chars[store.currentId];
+  });
+  const hideNotice = async () => {
+    const hide = page.locator(".notice").getByRole("button", { name: "Скрыть" });
+    if (await hide.count()) await hide.click();
+  };
   await page.goto("/");
   await expectNoOverflow(page, "empty list");
   await page.getByRole("button", { name: "+ Новый персонаж" }).click();
@@ -36,95 +46,137 @@ test("create a Light cleric from scratch and play a round", async ({ page }) => 
 
   // ---- sheet ----
   await expect(page.locator(".topbar")).toContainText("Тиана");
-  await expect(page.locator(".topbar")).toContainText("Домен света");
-  const wis = page.locator(".stat", { hasText: "МДР" });
+  await expect(page.locator(".topbar .title")).toHaveAttribute("title", /Домен света/);
+  const wis = page.locator(".main-stat", { hasText: "МДР" });
   await expect(wis).toContainText("+3"); // 15 + 1 wood elf = 16
   await expect(wis).toContainText("16");
-  await expect(page.locator(".stat", { hasText: "КД" }).first()).toContainText("12"); // 10 + DEX 14
-  await expect(page.locator(".stat", { hasText: "Скорость" }).first()).toContainText("35");
+  await expect(page.locator(".main-stat", { hasText: "КД" }).first()).toContainText("12"); // 10 + DEX 14
+  await expect(page.locator(".main-stat", { hasText: "Скорость" }).first()).toContainText("35");
   await expectNoOverflow(page, "main tab");
   await expectNoGarbage(page, "main tab");
 
   // roll a skill
-  await page.locator(".li.tap", { hasText: "Медицина" }).click();
+  await page.locator(".main-check", { hasText: "Медицина" }).click();
   const roll = await waitRoll(page);
   await expect(roll).toContainText("Медицина");
-  await expect(roll.locator(".die")).toHaveCount(1);
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("dnd-sheet-v1")!).state.history[0].faces.length)).toBe(1);
   await roll.getByRole("button", { name: "Закрыть" }).click();
 
   // ---- magic ----
   await tab(page, "Магия");
-  await expect(page.locator(".content")).toContainText("Огонь фей"); // Light domain spell, always prepared
-  await page.getByRole("button", { name: "+ Заклинания" }).first().click();
-  const browser = page.locator(".sheet");
-  await browser.getByLabel("Поиск заклинаний").fill("Лечение ран");
-  await browser.getByRole("button", { name: "Выбрать: Лечение ран", exact: true }).click();
-  await browser.getByLabel("Поиск заклинаний").fill("Священное пламя");
-  await browser.getByRole("button", { name: "Выбрать: Священное пламя", exact: true }).click();
+  const firstLevel = page.locator('[data-spell-level="1"] > button[aria-expanded=false]');
+  if (await firstLevel.count()) await firstLevel.click();
+  await expect(page.locator(".game-row", { hasText: "Огонь фей" })).toContainText("всегда подготовлено"); // Light domain spell, always prepared
+  await tap("Добавить заклинания");
+  await dialog.getByLabel("Поиск заклинаний").fill("Священное пламя");
+  await tap("Выбрать: Священное пламя");
   await expectNoOverflow(page, "spell browser");
   await closeSheet(page);
 
-  await page.locator(".li.tap", { hasText: "Лечение ран" }).first().click();
-  const card = page.locator(".sheet");
-  await expect(card).toContainText("1к8 + 3");
-  await card.getByRole("radio", { name: /Обычная · 2 уровень/ }).check();
-  await expect(card).toContainText("2к8 + 3");
+  // A cleric learns cantrips, but prepares leveled spells during a long rest.
+  await tap("Подготовка");
+  const first = page.locator('.rest-modal [data-spell-level="1"] > button[aria-expanded=false]');
+  if (await first.count()) await first.click();
+  await dialog.getByRole("checkbox", { name: "Подготовка · Лечение ран" }).click();
+  await tap("Завершить отдых и подготовить");
+  await dialog.getByRole("button", { name: "Готово", exact: true }).click();
+  expect((await hero()).spells).toContainEqual(expect.objectContaining({ id: "cure-wounds", prepared: true }));
+  await tab(page, "Бой");
+  await page.locator('.game-row-main:has([data-art="spell:cure-wounds"])').first().click();
+  await expect(dialog).toContainText("1к8 + 3");
+  await tap(/Обычная II 2\/2/);
+  await expect(dialog).toContainText("2к8 + 3");
   await expectNoOverflow(page, "spell card");
-  await card.getByRole("button", { name: /Наложить · ячейка 2 ур./ }).click();
-  await expect(page.locator(".card", { hasText: "Ячейки" })).toContainText("1/2");
+  await tap(/Наложить и бросить 2к8/);
+  await waitRoll(page); await closeSheet(page);
+  await expect(page.locator('[aria-label="Ячейки II 1/2"]').first()).toBeVisible();
+  expect((await hero()).slotsUsed[1]).toBe(1);
 
   // ---- items ----
   await tab(page, "Вещи");
-  await page.getByRole("button", { name: /стартовое снаряжение/ }).click();
-  await expect(page.locator(".content")).toContainText("Щит");
-  await page.getByRole("button", { name: "+ Добавить" }).click();
-  const add = page.locator(".sheet");
-  await add.locator("input[placeholder='Поиск']").fill("Булава");
-  await add.getByRole("button", { name: "Сразу добавить «Булава»", exact: true }).click();
-  await add.locator(".seg button", { hasText: "Магические" }).click();
-  await add.locator("input[placeholder='Поиск']").fill("Кольцо защиты");
-  await add.locator(".li.tap", { hasText: "Кольцо защиты" }).first().click();
+  await tap("Стартовое снаряжение");
+  await expect(dialog).toContainText("Щит");
+  await tap("Взять");
+  // The kit is equipped by default. Return to the original unarmoured AC
+  // before checking the +1 granted by attuning a ring.
+  const equipped = page.getByRole("checkbox", { checked: true, name: /^Надето или в руках/ });
+  for (let i = await equipped.count(); i > 0; i--) await equipped.first().click();
+  await expect(equipped).toHaveCount(0);
+  await tap("+ Добавить");
+  const query = dialog.getByLabel("Поиск в каталоге");
+  await query.fill("Булава");
+  await tap("Сразу добавить «Булава»");
+  await tap("Магические");
+  await query.fill("Кольцо защиты");
+  await tap("Сразу добавить «Кольцо защиты»");
   await expectNoOverflow(page, "add item");
   await closeSheet(page);
-  const mace = page.locator(".li", { hasText: "Булава" }).first();
-  await mace.locator("input[type=checkbox]").check();
-  const ring = page.locator(".li", { hasText: "Кольцо защиты" }).first();
-  await ring.locator("input[type=checkbox]").check();
-  await ring.getByRole("button", { name: "◯" }).click(); // attune
+  await page.getByRole("checkbox", { name: "Надето или в руках · Булава", exact: true }).last().click();
+  await expect(page.getByRole("checkbox", { name: "Надето или в руках · Булава", exact: true, checked: true })).toHaveCount(1);
+  await page.getByRole("checkbox", { name: "Надето или в руках · Кольцо защиты", exact: true }).check();
+  await tap("Настроить · Кольцо защиты");
+  await tap("Короткий отдых");
+  await tap("Завершить короткий отдых");
+  await dialog.getByRole("button", { name: "Готово", exact: true }).click();
   await expectNoOverflow(page, "items tab");
   await expectNoGarbage(page, "items tab");
 
   // ---- combat ----
   await tab(page, "Бой");
-  await expect(page.locator(".stat", { hasText: "КД" }).first()).toContainText("13"); // + ring
-  await page.getByRole("button", { name: "Новый ход", exact: true }).click();
-  await page.locator(".li.tap", { hasText: "Булава" }).click();
-  let r = await waitRoll(page);
-  await r.getByRole("button", { name: /Урон/ }).click();
-  r = await waitRoll(page);
-  await expect(r).toContainText("Урон: Булава");
-  await r.getByRole("button", { name: "Закрыть" }).click();
+  await expect(page.locator(".vital-ac")).toHaveText("КД 13");
+  await tap("Завершить ход"); await tap("Следующий ход");
+  // Force only the d20 to a noncritical face so a natural 1 cannot skip the damage step.
+  await page.evaluate(() => {
+    const random = crypto.getRandomValues.bind(crypto);
+    crypto.getRandomValues = a => {
+      if (a instanceof Uint32Array && a.length === 1) {
+        a[0] = 2 ** 31;
+        crypto.getRandomValues = random;
+        return a;
+      }
+      return random(a);
+    };
+  });
+  const equippedMaces = (await hero()).inventory.filter((item: { baseId: string; equipped: boolean }) => item.baseId === "mace" && item.equipped);
+  expect(equippedMaces).toHaveLength(1);
+  await page.locator(`[data-attack="${equippedMaces[0].uid}"] .game-row-main`, { hasText: "Булава" }).click();
+  const attack = await waitRoll(page);
+  await attack.locator(".hit").click();
+  const damage = await waitRoll(page);
+  await expect(damage).toContainText("Булава");
+  await closeSheet(page);
 
-  const hpInput = page.locator("input[placeholder='Число']");
-  const hpCard = page.locator(".card", { has: page.locator("h2", { hasText: "Хиты" }) });
-  const hpNow = async () => Number(await hpCard.locator(".row > span").first().innerText());
-  const before = await hpNow();
-  // a character made in the editor starts at full HP (cleric 3, CON +2: 8 + 2×5 + 3×2 = 24)
-  await expect(hpCard).toContainText("максимум 24");
-  expect(before).toBe(24);
-  await hpInput.fill("5");
-  await page.getByRole("button", { name: "Урон", exact: true }).click();
-  expect(await hpNow()).toBe(before - 5);
-  await hpInput.fill("3");
-  await page.getByRole("button", { name: "Врем." }).click();
-  await expect(page.locator(".pill", { hasText: "+3 врем." })).toBeVisible();
+  const hpInput = page.locator("#vital-amount");
+  const hp = page.locator(".vital-hp");
+  const enter = async (amount: number, kind: string) => {
+    if (!await hpInput.isVisible()) await hp.click();
+    await hpInput.fill(String(amount));
+    await page.locator(".vital-entry").getByRole("button", { name: kind, exact: true }).click();
+  };
+  // A new cleric 3 with CON +2 starts full: 8 + 2×5 + 3×2 = 24.
+  await expect(hp).toHaveAttribute("aria-label","Хиты 24 из 24");
+  await enter(5, "Урон");
+  await expect(hp).toHaveAttribute("aria-label","Хиты 19 из 24");
+  await enter(3, "Врем.");
+  await expect(page.locator(".vital-extra")).toContainText("+3 врем.");
   await expectNoOverflow(page, "combat tab");
   await expectNoGarbage(page, "combat tab");
 
-  await page.getByRole("button", { name: "Продолжительный отдых" }).click();
-  await page.locator(".sheet").getByRole("button", { name: "Отдохнуть" }).click();
+  // The first preparation used this day's long rest. Account for elapsed time
+  // without restoring either damage or spell slots, then complete the next rest.
+  await tap("Отдых");
+  await dialog.locator(".rest-clock summary").click();
+  await tap("Учесть время без отдыха");
+  await dialog.getByLabel("Прошло минут").fill("1440");
+  await dialog.getByRole("button", { name: "Учесть время без отдыха" }).click();
+  expect((await hero()).slotsUsed[1]).toBe(1);
+  await tap("Отдых"); await tap("Продолжительный");
+  await tap("Завершить продолжительный отдых");
+  await dialog.getByRole("button", { name: "Готово", exact: true }).click();
+  await expect(hp).toHaveAttribute("aria-label","Хиты 24 из 24");
   await tab(page, "Магия");
-  await expect(page.locator(".card", { hasText: "Ячейки" })).toContainText("2/2");
+  await expect(page.locator('[aria-label="Ячейки II 2/2"]').first()).toBeVisible();
+  expect((await hero()).slotsUsed[1]).toBe(0);
 
   // ---- features ----
   await tab(page, "Умения");
@@ -132,18 +184,20 @@ test("create a Light cleric from scratch and play a round", async ({ page }) => 
   await expectNoGarbage(page, "features tab");
 
   // ---- export / import ----
+  await hideNotice();
   await page.locator(".topbar button[aria-label='Меню']").click();
   const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: /Сохранить героя/ }).click()]);
   const path = await download.path();
   const data = JSON.parse(readFileSync(path!, "utf8"));
   expect(data.name).toBe("Тиана");
   expect(data.v).toBe(1);
-  await closeSheet(page);
+  if (await dialog.count()) await closeSheet(page);
   await page.locator(".topbar button[aria-label='К списку']").click();
   await page.locator("input[type=file]").setInputFiles(path!);
   await expect(page.getByRole("dialog")).toContainText("Тиана");
   await page.getByRole("button", { name: "Добавить копию" }).click();
   await expect(page.locator(".topbar")).toContainText("Тиана");
+  await hideNotice();
   await page.locator(".topbar button[aria-label='К списку']").click();
   await expect(page.locator(".card", { hasText: "Тиана" })).toHaveCount(2);
 
@@ -172,26 +226,26 @@ test("move only the selected character between offline devices without overwriti
   expect(JSON.parse(bytes.toString("utf8"))).toEqual(hero);
   expect(JSON.parse(new TextDecoder("windows-1251").decode(bytes))).toEqual(hero);
 
-  const destination = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const destination = await browser.newContext({ viewport: { width: 430, height: 932 }, isMobile: true, hasTouch: true });
   try {
-    const pc = await destination.newPage();
-    await pc.goto(page.url());
+    const phone = await destination.newPage();
+    await phone.goto(page.url());
     const original = { ...hero, notes: "Ранее сохранённый герой" };
-    await pc.evaluate((hero) => {
+    await phone.evaluate((hero) => {
       localStorage.setItem("dnd-sheet-v1", JSON.stringify({ state: { chars: { hero }, currentId: null }, version: 0 }));
     }, original);
-    await pc.reload();
-    await expect(pc.getByRole("button", { name: /Загрузить героя/ })).toBeVisible();
+    await phone.reload();
+    await expect(phone.getByRole("button", { name: /Загрузить героя/ })).toBeVisible();
     await destination.setOffline(true);
-    const read = () => pc.evaluate(() => JSON.parse(localStorage.getItem("dnd-sheet-v1")!).state);
-    const input = pc.locator("input[type=file]");
+    const read = () => phone.evaluate(() => JSON.parse(localStorage.getItem("dnd-sheet-v1")!).state);
+    const input = phone.locator("input[type=file]");
     await input.setInputFiles(path);
-    await expect(pc.getByRole("dialog")).toContainText("Сора");
-    await pc.getByRole("button", { name: "Отмена" }).click();
+    await expect(phone.getByRole("dialog")).toContainText("Сора");
+    await phone.getByRole("button", { name: "Отмена" }).click();
     expect((await read()).chars).toEqual({ hero: original });
     await input.setInputFiles(path);
-    await pc.getByRole("button", { name: "Добавить копию" }).click();
-    await expect(pc.locator(".topbar")).toContainText("Сора");
+    await phone.getByRole("button", { name: "Добавить копию" }).click();
+    await expect(phone.locator(".topbar")).toContainText("Сора");
     const result = await read();
     expect(Object.keys(result.chars)).toHaveLength(2);
     expect(result.chars.hero).toEqual(original);

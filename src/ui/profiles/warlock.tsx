@@ -1,0 +1,290 @@
+import { useState } from "react";
+import { catalogFor } from "../../data/personal";
+import type { Character } from "../../rules/character";
+import type { Sheet } from "../../rules/derive";
+import { type PatronKind, getLevel, ownPowers, profile, profileEvent, trained } from "../../rules/profiles/powers";
+import { blessing, CURSE, DEFY, ENTROPIC, LIMITED, MASTERY, patronAction, patronItem, PATRONS, PRESENCE,
+  recordRitual, SECRETS, TENTACLE, TOME, WRATH, type PatronAction } from "../../rules/profiles/warlock";
+import { effectTime } from "../../rules/vitals";
+import { dice, rollDie } from "../../rules/dice";
+import { useStore } from "../../state/store";
+import { Art } from "../Art";
+import { GameRow } from "../GameRow";
+import { rollCheck, rollDamage } from "../roll";
+import { Sheet as Modal } from "../common";
+import type { ProfileActionProps } from "../abilityProfiles";
+import type { AfterRollProps } from "./index";
+import { Activity, distanceOK, NumberField, PowerForm, TargetField, usePowerChange, validDie } from "./powers";
+
+type Props = { c: Character; sheet: Sheet };
+
+function PactItem({ c, sheet, id, close }: Props & { id: string; close: () => void }) {
+  const tome = id === TOME;
+  const p = profile(c);
+  const lost = tome ? !!p.bookLost : p.vessel === "lost";
+  const title = tome ? "Книга теней" : "Сосуд гения";
+  const catalog = catalogFor(c);
+  const spells = Object.values(catalog.spells);
+  const known = [...(c.choices[SECRETS] ?? c.choices[SECRETS + "#0"] ?? []), ...(p.copied ?? [])];
+  const rituals = spells.filter(s => s.ritual && s.level && s.level <= Math.ceil(getLevel(c,"warlock") / 2) &&
+    !known.includes(s.id)).sort((a,b) => a.level-b.level || a.name.localeCompare(b.name,"ru"));
+  const [chosen,setChosen] = useState("");
+  const s = catalog.spells[chosen];
+  const [message,setMessage] = useState("");
+  const update = useStore(s => s.update);
+  const change = (action: "replace" | "lose" | "wear" | "store") => {
+    let done = false;
+    update(c.id, x => { done = patronItem(x, sheet, tome ? TOME : WRATH, action); }, title);
+    setMessage(done ? action === "replace" ? "Замена завершена. Прошёл один час." : "" : "Состояние вещи изменилось.");
+  };
+  return <Modal open title={title} art={"feature:" + id} onClose={close} subtitle={lost ? "Потеряно" : "При вас"}>
+    <div className="power-form">
+      {tome && <>
+        <span>Три заговора гримуара · Харизма</span>
+        {(c.choices[TOME] ?? []).map(key => <div className="power-status" key={key}>
+          <Art art={"spell:"+key} size={32}/><b>{catalog.spells[key]?.name}</b>{lost && "Недоступно"}
+        </div>)}
+        {sheet.features.some(f=>f.feature.id===SECRETS) && <>
+          <span>Книга древних секретов · только ритуалы</span>
+          {known.map(k=><span key={k}>{catalog.spells[k]?.name}</span>)}
+          {!lost && <>
+            <label>Найденный ритуал
+              <select value={chosen} onChange={e=>setChosen(e.target.value)}>
+                <option value="">Выберите ритуал</option>
+                {rituals.map(r=><option key={r.id} value={r.id}>{r.level} ур. · {r.name}</option>)}
+              </select>
+            </label>
+            {s && <button type="button" className="secondary" disabled={s.level*50>c.money.gp}
+              onClick={()=>{
+                let ok=false;
+                update(c.id,x=>{ok=recordRitual(x,sheet,chosen);},"Запись ритуала");
+                if (ok) setChosen("");
+                setMessage(ok ? "Записано · " + s.name : "Проверьте доступ к книге и золото.");
+              }}>Вписать · {s.level * 50} зм и {s.level * 2} ч</button>}
+          </>}
+        </>}
+      </>}
+      {!tome && <>
+        <label>Вид гения
+          <select value={p.genie ?? ""} onChange={e => {
+            const k=e.target.value as PatronKind;
+            if (!PATRONS[k]) return;
+            update(c.id,x=>{ ownPowers(x).genie=k; },"Покровитель · Гений");
+          }}>
+            <option value="">Укажите покровителя</option>
+            {Object.entries(PATRONS).map(([k,g])=><option key={k} value={k}>{g.name} · урон {g.damage}</option>)}
+          </select>
+        </label>
+        <span>КД {8 + sheet.mods.cha + sheet.prof.value} · хиты {getLevel(c,"warlock") + sheet.prof.value}</span>
+        <small>«Гнев гения» доступен при попадании раз в свой ход, пока вы касаетесь сосуда.</small>
+        {!lost && <button className="secondary" aria-pressed={p.vessel==="held"} onClick={()=>change(p.vessel==="held"?"store":"wear")}>
+          {p.vessel==="held" ? "В руках · убрать" : "Взять в руки"}</button>}
+      </>}
+      {lost ? <button className="primary" onClick={()=>change("replace")}>Провести церемонию замены · 1 ч</button> :
+        <button className="secondary" onClick={()=>change("lose")}>Отметить потерю</button>}
+      {message && <span role="status">{message}</span>}
+      <Activity c={c} keys={tome?[TOME,SECRETS]:[WRATH]}/>
+    </div>
+  </Modal>;
+}
+
+export function PactItems({c,sheet}: Props) {
+  const [id,select] = useState("");
+  const p = profile(c);
+  const book = sheet.features.some(f=>f.feature.id===TOME);
+  const vessel = sheet.features.some(f=>f.feature.id===WRATH);
+  if (!book && !vessel) return null;
+  return <section>
+    <h2 className="game-heading">Дары покровителя</h2>
+    <div className="game-group">
+      {book && <GameRow art={"feature:" + TOME} title="Книга теней"
+        detail={p.bookLost ? "Потеряна · доступна церемония замены" : "Договор гримуара · при вас"} onTap={()=>select(TOME)}/>}
+      {vessel && <GameRow art={"feature:" + WRATH} title="Сосуд гения"
+        detail={[p.genie && PATRONS[p.genie].name, p.vessel==="lost" ? "Потерян" : p.vessel==="held" ? "В руках" : "В рюкзаке"].filter(Boolean).join(" · ")}
+        onTap={()=>select(WRATH)}/>}
+    </div>
+    {id && <PactItem c={c} sheet={sheet} id={id} close={()=>select("")}/>}
+  </section>;
+}
+
+function FiendBlessing({c,sheet}:Props) {
+  const [opened,show] = useState(false);
+  const [given,setGiven] = useState(false);
+  const [mine,setMine] = useState(false);
+  const amount = Math.max(1, getLevel(c,"warlock") + sheet.mods.cha);
+  return <div className="power-form">
+    <GameRow art="feature:dark-ones-blessing" title="Благословение Темнейшего" detail={given ?
+      "Получено временных хитов · " + amount : "Если вы опустили хиты врага до 0"} onTap={()=>show(!opened)}/>
+    {opened && !given && <>
+      <label><input type="checkbox" checked={mine} onChange={e=>setMine(e.target.checked)}/>От моего урона у врага осталось 0 хитов</label>
+      <button disabled={!mine} className="secondary" onClick={() => {
+        let ok = false;
+        useStore.getState().update(c.id,x=>{ok=blessing(x,sheet,mine);},"Благословение Темнейшего");
+        if (ok) setGiven(true);
+      }}>Временные хиты · {c.hp.temp} → {amount}</button>
+    </>}
+  </div>;
+}
+
+export function AfterRoll({ c, sheet, roll }: AfterRollProps) {
+  const damage = !!roll.damageType && !roll.contextKind && roll.total > 0;
+  const p = profile(c);
+  const [face, setFace] = useState("");
+  const { apply, result, error } = usePowerChange(c);
+  if (damage && trained(c,"fiend",1)) return <FiendBlessing key={roll.id} c={c} sheet={sheet}/>;
+  if (!p.defyDeath && !result) return null;
+  return <div className="power-form">
+    {result ? <span role="status">{result}</span> : <>
+      <NumberField label="Отринув смерть · своя грань к8" max={8} value={face} set={setFace}/>
+      <button className="secondary" disabled={!validDie(face,8)}
+        onClick={()=>apply("Отринув смерть",x=>patronAction(x,sheet,{key:DEFY,face:face?Number(face):rollDie(8)}))}>
+        <Art art={"feature:"+DEFY} size={26}/> Вернуть 1к8 + ТЕЛ хитов
+      </button>
+      {error && <span role="alert">{error}</span>}
+    </>}
+  </div>;
+}
+
+function strike(c: Character, sheet: Sheet, enemy: string) {
+  const atk = sheet.casting.find(k=>k.classId==="warlock");
+  if (!atk) return;
+  const title = "Щупальце · " + enemy;
+  const art = "feature:" + TENTACLE;
+  const count = getLevel(c,"warlock") >= 10 ? 2 : 1;
+  rollCheck(title, atk.attack, {
+    art, context:{character:c,sheet,ability:"cha",kind:"attack"},
+    onMiss:()=>{ useStore.getState().update(c.id,x=>profileEvent(x,TENTACLE,"Щупальце из глубин",enemy+" · промах")); },
+    onHit:{ label:"Урон холодом", run:crit=>{
+      rollDamage(title, dice(count,8), { art, damageType:"cold", crit, note:"Скорость −10 фт до начала вашего следующего хода",
+        onResult: damage => useStore.getState().update(c.id,x=>{
+          const t = profile(x).tentacle;
+          if (t && t.expires > (x.vitals?.elapsed ?? 0)) t.slow = enemy;
+          profileEvent(x,TENTACLE,"Щупальце из глубин",enemy+" · холод "+damage.total+" · скорость −10 фт");
+        }),
+      });
+    }}
+  });
+}
+
+export function WarlockActivation(props: ProfileActionProps) {
+  const { c, sheet, card, onClose } = props;
+  const [target,setTarget] = useState("");
+  const [seen,setSeen] = useState(false);
+  const [distance,setDistance] = useState("");
+  const [face,setFace] = useState("");
+  const [state,setState] = useState("");
+  const [point,setPoint] = useState("");
+  const [radius,setRadius] = useState("");
+  const [spell,setSpell] = useState("");
+  const [move,setMove] = useState(false);
+  const [fear,setFear] = useState(true);
+  const [attack,setAttack] = useState(true);
+  const {apply, result, error} = usePowerChange(c);
+  const p = profile(c);
+  const current = p.tentacle && p.tentacle.expires > (c.vitals?.elapsed ?? 0);
+  const key = card.key;
+  const name = target.trim();
+  const okTarget = !!name && name.length <= 100;
+  const options = key === LIMITED ? Object.values(catalogFor(c).spells)
+    .filter(s=>s.level<=6 && s.cast==="1 действие").sort((a,b)=>a.level-b.level || a.name.localeCompare(b.name,"ru")) : [];
+  const visible = [CURSE,ENTROPIC,TENTACLE].includes(key);
+  const needsTarget = [CURSE,ENTROPIC,PRESENCE].includes(key) || key === TENTACLE && attack;
+  const maximum = key === CURSE || move ? 30 : 60;
+  const dc = 8 + sheet.mods.cha + sheet.prof.value;
+  const allowed = (!visible || seen) && (!needsTarget || okTarget) && (
+    key === CURSE ? distanceOK(distance,maximum) :
+    key === ENTROPIC || key === PRESENCE ? !!state :
+    key === TENTACLE ? !!point.trim() && distanceOK(distance,maximum) && (!attack || distanceOK(radius,10)) &&
+      (move ? !!current : sheet.resources.some(r=>r.id===TENTACLE && r.max>r.used)) :
+    key === LIMITED ? !!spell && validDie(face,4) && !p.wishRests && p.vessel==="held" :
+    key === DEFY ? !!p.defyDeath && validDie(face,8) :
+    key === "eldritch-master" && !!c.pactUsed);
+  const choice = ():PatronAction => {
+    if (key===CURSE) return {key,target:name,distance:Number(distance)};
+    if (key===ENTROPIC) return {key,target:name,missed:state==="miss"};
+    if (key===PRESENCE) return {key,target:name,failed:state==="fail",fear};
+    if (key===TENTACLE) return {key,distance:Number(distance),point:point.trim(),move};
+    if (key===DEFY) return {key,face:Number(face)||rollDie(8)};
+    if (key===LIMITED) return {key,spellId:spell,face:Number(face)||rollDie(4)};
+    return {key:MASTERY};
+  };
+  const label = key === "eldritch-master" ? "Завершить обращение · 1 мин" :
+    key === TENTACLE ? (move ? "Переместить" : "Призвать") + (attack ? " и атаковать" : "") :
+    key === LIMITED ? "Загадать желание" : key === DEFY ? "Отринуть смерть" :
+    key === ENTROPIC ? "Применить реакцию" : key === CURSE ? "Проклясть" : "Применить";
+  return <PowerForm {...props} result={result} note={error} enabled={allowed} label={label}
+    confirm={() => {
+      const detail = apply(card.name,x=>patronAction(x,sheet,choice()));
+      if (detail && key===TENTACLE && attack) {
+        onClose();
+        strike(useStore.getState().chars[c.id],sheet,name);
+      }
+    }}>
+    {key===PRESENCE && <>
+      <div className="power-area" aria-hidden="true"><i/></div>
+      <div className="power-area-label">Куб · ребро 10 фт · вы в центре</div>
+      <div className="power-part">
+        <button className="secondary" aria-pressed={fear} onClick={()=>setFear(true)}>Испуг</button>
+        <button className="secondary" aria-pressed={!fear} onClick={()=>setFear(false)}>Очарование</button>
+      </div>
+      <small>До конца вашего следующего хода · МДР Сл {dc}</small>
+    </>}
+    {key===TENTACLE && <>
+      {current && <div className="power-part">
+        <button className="secondary" aria-pressed={!move} onClick={()=>setMove(false)}>Новое · 1 применение</button>
+        <button className="secondary" aria-pressed={move} onClick={()=>setMove(true)}>Переместить</button>
+      </div>}
+      <TargetField label="Точка на поле" value={point} set={setPoint}/>
+    </>}
+    {(key===CURSE || key===TENTACLE) && <NumberField max={maximum} label={"Расстояние, фт · до " + maximum}
+      value={distance} set={setDistance}/>}
+    {key===TENTACLE && <label><input type="checkbox" checked={attack} onChange={e=>setAttack(e.target.checked)}/>Сразу атаковать щупальцем</label>}
+    {needsTarget && <TargetField value={target} set={setTarget}/>}
+    {key===TENTACLE && attack && <NumberField value={radius} set={setRadius} label="От точки до цели, фт · до 10" max={10}/>}
+    {visible && <label><input type="checkbox" checked={seen} onChange={e=>setSeen(e.target.checked)}/>
+      {key===TENTACLE ? "Я вижу точку призыва" : "Я вижу цель"}</label>}
+    {key===ENTROPIC && <small>Враг атакует вас с помехой. Промах даёт преимущество на первую атаку по нему до конца вашего следующего хода.</small>}
+    {(key===PRESENCE || key===ENTROPIC) && <div className="power-part">
+      {(key===PRESENCE ? [["fail","Провал МДР"],["success","Успех МДР"]] : [["miss","Промах врага"],["hit","Попадание врага"]]).map(([v,l])=>
+        <button key={v} className="secondary" aria-pressed={state===v} onClick={()=>setState(v)}>{l}</button>)}
+    </div>}
+    {key===CURSE && <span>1 мин · крит 19–20 · +{sheet.prof.value} к броскам урона по этой цели. Без концентрации.</span>}
+    {key===LIMITED && <>
+      {p.vessel!=="held" && <span role="alert">Сначала возьмите сосуд гения в руки в разделе «Вещи».</span>}
+      <label>Эффект заклинания · без компонентов
+        <select value={spell} onChange={e=>setSpell(e.target.value)}><option value="">Выберите заклинание</option>
+          {options.map(s=><option key={s.id} value={s.id}>{s.level || "Заговор"} · {s.name}</option>)}
+        </select>
+      </label>
+      <NumberField label="Своя грань к4 · число продолжительных отдыхов" value={face} set={setFace} max={4}/>
+      <small>Оставьте поле пустым, чтобы бросить к4.</small>
+    </>}
+    {key===DEFY && <><NumberField label="Своя грань к8" max={8} value={face} set={setFace}/>
+      <small>После успешного спасброска от смерти · к8 + ТЕЛ хитов</small></>}
+    {key==="eldritch-master" && <>
+      <span>Обратитесь к покровителю в течение минуты.</span>
+      <b>Договор V · {(sheet.pact?.count ?? 0) - c.pactUsed} → {sheet.pact?.count}</b>
+      <span>Арканумы и обычные ячейки сохраняют текущие остатки. Повторное обращение после продолжительного отдыха.</span>
+    </>}
+  </PowerForm>;
+}
+
+export function WarlockSection({ c, group }: Props & {group:string}) {
+  const p = profile(c);
+  const now = c.vitals?.elapsed ?? 0;
+  const keys = [TOME,SECRETS,WRATH,WRATH+"#2",LIMITED,ENTROPIC,PRESENCE,CURSE,TENTACLE,DEFY,"eldritch-master","dark-ones-blessing"];
+  if (group !== "features" && group !== "other") return null;
+  const list = [
+    p.curse && p.curse.expires>now && [CURSE, p.curse.target + " · крит 19–20 · " + effectTime(p.curse.expires-now)],
+    p.ward && [ENTROPIC, p.ward.target + " · преимущество следующей атаки"],
+    p.fey && [PRESENCE, p.fey.target + (p.fey.fear ? " · испуг" : " · очарование") + " до конца вашего следующего хода"],
+    p.tentacle && p.tentacle.expires>now && [TENTACLE, [p.tentacle.point, effectTime(p.tentacle.expires-now),
+      p.tentacle.slow && p.tentacle.slow + " · скорость −10 фт"].filter(Boolean).join(" · ")],
+    !!p.wishRests && [LIMITED, "До возвращения желания · продолжительных отдыхов " + p.wishRests],
+  ].filter((v):v is string[]=>Array.isArray(v));
+  if (!list.length && !p.events?.some(e=>keys.includes(e.key))) return null;
+  return <div className="power-list">
+    {list.map(([key,title])=><div key={key} className="power-status"><Art art={"feature:"+key} size={28}/>{title}</div>)}
+    <Activity c={c} keys={keys}/>
+  </div>;
+}

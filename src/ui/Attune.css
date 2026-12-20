@@ -1,0 +1,9 @@
+.gear-attune { overflow-wrap: anywhere; }
+.gear-attune summary { min-height: 42px; padding-block: 10px; color: var(--accent-text); cursor: pointer; }
+.gear-attune p { margin: 0 0 10px; }
+.gear-attune .bond-choice { display: flex; align-items: center; gap: 10px; width: 100%; text-align: start; background: transparent; border: none; border-top: 1px solid var(--border); border-radius: 0; padding: 9px 0; min-height: 50px; }
+.gear-attune .bond-choice > span:not(.game-art) { min-width: 0; flex: 1; text-wrap: pretty; }
+.gear-attune .bond-choice small { display: block; font-weight: normal; }
+.gear-attune .bond-choice[aria-pressed=true], .gear-attune .bond-issue { color: var(--accent-text); }
+.gear-attune .bond-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.gear-attune .bond-actions > button { flex: 1 1 120px; min-height: 44px; }

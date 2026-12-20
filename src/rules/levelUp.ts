@@ -1,4 +1,4 @@
-import { meetsRequirements, hasAsi as hasImprovement, hpAfterLevel, nextClasses } from "@garizs/dnd-core/progression";
+import { meetsRequirements, hasAsi as hasImprovement, hpAfterLevel, nextClasses, totalLevel } from "@garizs/dnd-core/progression";
 import { catalogFor } from "../data/personal";
 import { catalog } from "../data/catalog";
 import type { Character } from "./character";
@@ -43,6 +43,39 @@ export function advance(c: Character, id: string): Character {
   return draft;
 }
 
+/** Rebuild the proposed level after an intervening edit. Changes in the live
+ * build win over a conflicting answer, unrelated answers stay in the draft. */
+export function refreshGrowth(original: Character, proposed: Character, current: Character, id: string) {
+  const fresh = advance(current, id);
+  const next = fresh.classes.find(entry => entry.classId === id)!;
+  const old = original.classes.find(entry => entry.classId === id);
+  const choice = proposed.classes.find(entry => entry.classId === id);
+  if (!choice || choice.level !== next.level || next.subclassId !== (old?.subclassId ?? null)) {
+    return { fresh, reset: true };
+  }
+  const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+  next.subclassId = choice.subclassId;
+  next.hpRolls[next.level - 1] = choice.hpRolls[next.level - 1] ?? null;
+  if (proposed.hpMethod !== original.hpMethod && original.hpMethod === current.hpMethod) fresh.hpMethod = proposed.hpMethod;
+  const replay = <T>(base: Record<string,T>, answer: Record<string,T>, target: Record<string,T>) => {
+    for (const key of new Set([...Object.keys(base), ...Object.keys(answer)])) {
+      if (!same(base[key], target[key]) || same(base[key], answer[key])) continue;
+      if (answer[key] === undefined) delete target[key];
+      else target[key] = structuredClone(answer[key]);
+    }
+  };
+  replay(original.choices, proposed.choices, fresh.choices);
+  replay(original.asi, proposed.asi, fresh.asi);
+  for (const key of ["skills", "expertise"] as const) {
+    if (same(original[key], current[key])) fresh[key] = [...proposed[key]];
+  }
+  const mine = (hero: Character) => hero.spells.filter(s => s.classId === id);
+  if (same(mine(original), mine(current)) && !same(mine(original), mine(proposed))) {
+    fresh.spells = [...fresh.spells.filter(s => s.classId !== id), ...structuredClone(mine(proposed))];
+  }
+  return { fresh, reset: false };
+}
+
 export function hasAsi(id: string, level: number) {
   return hasImprovement(catalog.classes[id], level);
 }
@@ -83,6 +116,13 @@ export function optionProblem(f: Feature, c: Character, level: number, before?: 
 
 /** Copy progression only. The character's HP deficit, conditions and expended resources survive. */
 export function applyLevel(x: Character, draft: Character, previous: Sheet, next: Sheet) {
+  // A second click, a stale dialog or an old table projection cannot award a level.
+  if (x.id !== draft.id || totalLevel(x) !== previous.level || next.level !== previous.level + 1 ||
+      totalLevel(draft) !== next.level || next.level > 20 || x.supplement ||
+      x.classes.some((old, i) => {
+        const fresh = draft.classes[i];
+        return old.classId !== fresh?.classId || old.level > fresh.level || old.level + 1 < fresh.level;
+      })) return false;
   const choices = { ...draft.choices };
   for (const s of staleChoices(draft, next)) delete choices[s.key];
   x.classes = draft.classes;
@@ -93,4 +133,5 @@ export function applyLevel(x: Character, draft: Character, previous: Sheet, next
   x.expertise = draft.expertise;
   x.choices = choices;
   x.hp.current = hpAfterLevel(x.hp.current, previous.hpMax.value, next.hpMax.value);
+  return true;
 }

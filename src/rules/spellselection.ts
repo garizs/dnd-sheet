@@ -29,6 +29,7 @@ export function subclassSpellAccess(c: Character, classId: string) {
   const entry = c.classes.find((e) => e.classId === classId);
   const sub = entry?.subclassId ? catalog.subclasses[entry.subclassId] : undefined;
   const ids = new Set((entry ? subclassSpells(c, entry) : []).map((s) => s.spell));
+  if (classId === "wizard" && entry?.subclassId === "illusion" && entry.level >= 2) ids.add("minor-illusion");
   return { always: sub?.spellMode === "expanded" ? new Set<string>() : ids, expanded: sub?.spellMode === "expanded" ? ids : new Set<string>(), name: sub?.name };
 }
 

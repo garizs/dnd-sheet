@@ -3,6 +3,7 @@ import { catalog as baseCatalog, skillById } from "../data/catalog";
 import { catalogFor } from "../data/personal";
 import { copyBackground, customOf, isTool } from "../rules/background";
 import type { Character, CustomBackground } from "../rules/character";
+import { Art } from "./Art";
 import { Sheet } from "./common";
 
 const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name, "ru");
@@ -39,12 +40,11 @@ export function BackgroundActions({ c, upd, showSummary = true }: Props & { show
       </button>
       {book && <button onClick={() => setDraft(copyBackground(c, book))}>Изменить «{book.name}»</button>}
       {draft && (
-        <Sheet open onClose={() => setDraft(null)} title="Своя предыстория">
-          <BackgroundForm c={c} draft={draft} change={(patch) => setDraft({ ...draft, ...patch })} />
-          <div className="bg-save">
+        <Sheet open onClose={() => setDraft(null)} title="Своя предыстория" footer={<>
             <button onClick={() => setDraft(null)}>Отмена</button>
             <button className="primary grow" disabled={!draft.name.trim()} onClick={save}>Сохранить</button>
-          </div>
+        </>}>
+          <BackgroundForm c={c} draft={draft} change={(patch) => setDraft({ ...draft, ...patch })} />
         </Sheet>
       )}
     </div>
@@ -109,7 +109,10 @@ function BackgroundForm({ c, draft: d, change }: {
           {books.map((b) => <option key={b.id} value={b.id}>{b.name} · {b.gold} зм</option>)}
         </select>
       </label>
-      {kit && <div className="tip">{kit.equipment.map((it) => catalog.equipment[it.id]?.name).filter(Boolean).join(", ")}</div>}
+      {kit && <div className="tip row">
+        <Art art={"background:" + kit.id} size={38} />
+        <span>{kit.equipment.map(it => catalog.equipment[it.id]?.name).filter(Boolean).join(", ")} · {kit.gold ?? 0} зм</span>
+      </div>}
       {(d.skills.length < 2 || count < 2) && <div className="tip">По правилам можно выбрать два навыка и два владения языками или инструментами. Выбор можно дополнить позже.</div>}
       <div className="tip">Набор выдаётся со стартовым снаряжением. Уже полученные вещи и монеты сохранятся.</div>
     </div>

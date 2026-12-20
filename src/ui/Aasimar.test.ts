@@ -18,6 +18,7 @@ afterEach(() => useStore.setState(initial));
 
 function monk(level: number, form = WINGS) {
   const c = blankCharacter();
+  c.hp.current = 8;
   c.name = "Заря";
   c.alignment = "chaotic-neutral";
   c.raceId = AASIMAR;

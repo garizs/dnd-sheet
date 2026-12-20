@@ -3,10 +3,28 @@ import type { Sheet } from "./derive";
 import type { Feature } from "./types";
 import { catalog as defaultCatalog, type Catalog } from "../data/catalog";
 import { catalogFor } from "../data/personal";
-import { actKey, defsFor, resolveAct, type ActCard, type ActMap, type ActOwner } from "@garizs/dnd-core/acts";
+import { actKey, defsFor, resolveAct as coreResolveAct, type ActCard, type ActDef, type ActMap, type ActOwner } from "@garizs/dnd-core/acts";
+import { CHANNEL, OATH } from "./resourcesBase";
 export * from "@garizs/dnd-core/acts";
 
 const CLASS_RU = (cat: Catalog, id: string) => cat.classes[id]?.name ?? id;
+
+/** Resolve the actual payer before resolving availability, price or remaining uses. */
+export function resolveAct(def: ActDef, i: number, owner: ActOwner, sheet: Sheet, c: Character) {
+  if (def.cost && "res" in def.cost && def.cost.res === OATH && sheet.resources.some(r => r.id === CHANNEL)) {
+    def = { ...def, cost: { ...def.cost, res: CHANNEL } };
+  }
+  const card = coreResolveAct(def, i, owner, sheet, c);
+  const breath = sheet.breath;
+  if (card?.key === "trait:breath-weapon" && breath) {
+    card.area = (breath.area.type === "line" ? "Линия 5 ×" : "Конус") + " " + breath.area.size + " фт";
+    card.save = { ability:breath.save, dc:breath.dc.value, effect:"при успехе половина урона" };
+    card.stats = [];
+    if (breath.type && card.dice) card.dice = { ...card.dice, type:breath.type };
+    card.summary = "Каждое существо в области совершает спасбросок. При провале получает полный урон, при успехе половину.";
+  }
+  return card;
+}
 
 /** Every card the character has: class features, racial traits, feats, basic actions */
 export function actCards(c: Character, sheet: Sheet, map: ActMap, cat: Catalog = catalogFor(c)): ActCard[] {

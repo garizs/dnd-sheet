@@ -1,0 +1,70 @@
+body:has(dialog.sheet-dialog[open]) { overflow: hidden }
+dialog.sheet-dialog {
+  --sheet-visible: 100dvh;
+  --sheet-offset: 0px;
+  --sheet-limit: calc(var(--sheet-visible) - 32px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  position: fixed; margin: auto;
+  inset: calc(var(--sheet-offset) + env(safe-area-inset-top, 0px)) 0 calc(100dvh - var(--sheet-visible) - var(--sheet-offset) + env(safe-area-inset-bottom, 0px));
+  width: min(396px, calc(100vw - 24px)); height: fit-content;
+  max-width: none; max-height: var(--sheet-limit);
+  padding: 0; border: 0; border-radius: 18px; overflow: hidden;
+  background: var(--mobile-dialog); color: var(--text);
+  box-shadow: 0 16px 52px #0009;
+}
+dialog.sheet-dialog::backdrop { background: #030508bf; }
+dialog.sheet-dialog .sheet {
+  padding: 0; margin: 0; width: 100%; max-width: 100%;
+  position: relative; border-radius: 18px;
+  display: flex; flex-direction: column;
+  background: var(--mobile-dialog); color: var(--text);
+  border: 1px solid color-mix(in srgb, var(--mobile-gold) 48%, var(--mobile-bar));
+  max-height: var(--sheet-limit); overflow: hidden;
+  overflow-wrap: anywhere; text-align: start; box-shadow: none;
+}
+.sheet-title {
+  display:flex; align-items:center; gap:12px;
+  position:relative; flex:none; padding:12px 48px 10px 17px;
+  min-height:52px;
+}
+.sheet-title.with-art {
+  padding-block:16px; min-height:98px;
+  background:linear-gradient(108deg,color-mix(in srgb,var(--mobile-gold) 7%,transparent),var(--mobile-bar));
+  border-bottom:1px solid color-mix(in srgb,var(--mobile-gold) 35%,transparent);
+}
+.sheet-title.with-art::after {
+  content:""; position:absolute; bottom:-5px; left:50%;
+  transform: translateX(-50%) rotate(45deg);
+  width:8px; height:8px; background:var(--mobile-gold); outline:3px solid var(--mobile-dialog);
+}
+.sheet-caption { flex:1 1 auto; min-width:0 }
+.sheet-title h2 { margin:0; font: 700 1.27rem/1.22 var(--mobile-font-title); color:var(--mobile-title-ink) }
+.sheet-subtitle { margin-top:5px; font-size:.84rem; font-weight:550; color:var(--text-2) }
+.sheet-title button.sheet-close {
+  position:absolute; right:2px; top:3px; color:var(--text-2);
+  min-width:44px; min-height:44px; display:grid; padding:0; place-items:center;
+}
+.sheet-body { flex:1 1 auto; min-height:0; padding:8px 17px 17px; overflow-y:auto; overscroll-behavior:contain; scroll-padding-block:12px }
+.sheet-title.with-art + .sheet-body { padding-top:20px }
+.sheet-body > :first-child { margin-top:0 }
+.sheet-body > :last-child { margin-bottom:0 }
+.sheet-footer {
+  display:flex; justify-content:stretch; flex-wrap:wrap; align-items:center; flex:none;
+  border-top:1px solid var(--border); padding:13px 16px; gap:9px;
+}
+.sheet-footer > button { flex:1 1 auto; min-height:46px; padding:9px 12px; font-weight:650; line-height:1.25 }
+.sheet-footer > button.primary { flex-grow:2 }
+.sheet-footer > :not(button) { min-width:0; flex-basis:100% }
+.sheet-body input:focus, .sheet-body textarea:focus { scroll-margin-block:20px }
+.sheet-body table { max-width:100%; overflow-wrap:anywhere }
+dialog.sheet-dialog[data-short] .sheet { display:block; overflow-y:auto }
+dialog.sheet-dialog[data-short] .sheet-body { overflow:visible }
+@media (max-width:360px) {
+  .sheet-body { padding-inline:11px }
+  .sheet-footer { padding-inline:11px }
+  .sheet-title { padding-left:11px; gap:8px }
+  .sheet-title > .game-art { max-width:54px; max-height:54px }
+}
+@media (max-height:33rem) {
+  dialog.sheet-dialog .sheet { display:block; overflow-y:auto }
+  dialog.sheet-dialog .sheet-body { overflow:visible }
+}

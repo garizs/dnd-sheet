@@ -4,6 +4,7 @@ import { defineConfig, devices } from "@playwright/test";
 const channel = process.platform === "win32" ? "msedge" : undefined;
 export default defineConfig({
   testDir: "e2e",
+  outputDir: "test-results/playwright",
   testMatch: "**/*.e2e.ts",
   timeout: 60_000,
   // Keep local browser runs sequential, including the extended mobile matrix.

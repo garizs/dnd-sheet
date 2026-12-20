@@ -23,8 +23,8 @@ test("novice: only 'Далее' and the big buttons gives a playable character",
   await page.getByRole("button", { name: "Начать играть" }).click();
   // the sheet: a fighter in chain mail with a shield and recommended scores
   await expect(page.locator(".topbar")).toContainText("Воин");
-  await expect(page.locator(".stat", { hasText: "КД" }).first()).toContainText("18");
-  await expect(page.locator(".stat", { hasText: "СИЛ" })).toContainText("+3");
+  await expect(page.locator(".main-stat", { hasText: "КД" }).first()).toContainText("18");
+  await expect(page.locator(".main-stat", { hasText: "СИЛ" })).toContainText("+3");
   await expectNoOverflow(page, "sheet after wizard");
   // skills were filled automatically when the novice just pressed "Далее"
   await expect(page.locator(".content")).not.toContainText("Навыки класса: выбрано 0");
@@ -45,7 +45,7 @@ test("choosing: halfling rogue with recommended picks", async ({ page }) => {
   await page.locator(".choice", { has: page.locator(".nm", { hasText: /^Полурослик$/ }) }).click();
   await next(page);
   await expect(stepTitle(page)).toContainText("разновидность");
-  await page.locator(".choice").first().click();
+  await page.locator(".choice .game-row-main").first().click();
   await next(page);
   await expect(stepTitle(page)).toHaveText("Характеристики");
   await expect(page.locator(".ability-row", { hasText: "Ловкость" }).locator("select")).toHaveValue("15");
@@ -68,6 +68,6 @@ test("choosing: halfling rogue with recommended picks", async ({ page }) => {
   await page.getByRole("button", { name: "Начать играть" }).click();
   await expect(page.locator(".topbar")).toContainText("Пип");
   await tab(page, "Бой");
-  await expect(page.locator(".li.tap", { hasText: "Рапира" })).toBeVisible();
+  await expect(page.locator(".game-row-main", { hasText: "Рапира" }).first()).toBeVisible();
   expect(errors).toEqual([]);
 });

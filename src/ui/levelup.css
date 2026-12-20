@@ -16,3 +16,34 @@
 .up-stats { padding: 4px 12px; background: var(--surface-2); border-radius: var(--radius); }
 .up-stats > div { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; padding: 6px 0; }
 .up-stats b { font-variant-numeric: tabular-nums; text-align: right; }
+
+.level-up { display: flex; flex-direction: column; gap: 11px; }
+.level-up label { font-size: .875rem; }
+.level-up h2 { color: var(--accent); font: 700 1.125rem/1.25 var(--mobile-font-title); }
+.level-up h3 { margin: 0 0 6px; font: 700 1rem/1.3 var(--mobile-font-title); }
+.level-up summary { overflow-wrap: anywhere; min-height: 44px; }
+.level-up .up-desc summary .game-art { vertical-align: middle; }
+.level-up .growth-classes summary { font-size: .875rem; color: var(--accent); }
+.level-up .growth-classes .tip { margin-bottom: 10px; }
+.level-up .game-row button[aria-pressed=true] { border-radius: 12px; color: var(--accent); background: var(--accent-bg); }
+.level-up .game-row button[aria-pressed=true] .game-row-title { color: var(--accent); }
+.growth-numbers { border-radius: 12px; border: 1px solid var(--border); background: var(--surface); }
+.growth-change {
+  display: flex; gap: 8px; align-items: center; text-align: start;
+  min-height: 44px; width: 100%; padding: 9px 10px; border: none; border-radius: 0;
+  background: transparent; font-size: .9rem; font-weight: 400;
+}
+.growth-change + .growth-change { border-top: 1px solid var(--border); }
+.growth-change > span:last-child { flex: 1; min-width: 0; }
+.growth-change small { display: block; margin-top: 3px; color: var(--text-2); font-size: .8125rem; }
+.growth-amount { display: flex; justify-content: space-between; gap: 5px 9px; align-items: baseline; flex-wrap: wrap; }
+.growth-amount b { color: var(--accent); font-variant-numeric: tabular-nums; }
+.level-up .game-row-main { padding-inline: 2px; }
+.level-up .game-group .game-row-main { padding-inline: 10px; }
+.level-up .game-row { flex-wrap: wrap; }
+.level-up .game-row .game-row-main { flex-basis: 10rem; }
+.level-up .game-row-control { margin-left: auto; }
+@media (max-width: 25rem) {
+  .level-up .game-row .game-row-main { gap: 7px; }
+  .level-up .game-row-control { flex-basis: auto; }
+}

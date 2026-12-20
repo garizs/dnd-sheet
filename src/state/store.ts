@@ -1,4 +1,7 @@
 import { create } from "zustand";
+import { expirePaladin } from "../rules/profiles/paladin";
+import { normalizeChannelUses, recordResourceChanges } from "../rules/resources";
+import { recordVitalChanges } from "../rules/vitals";
 import { catalog } from "../data/catalog";
 import { blankCharacter, newId, type Character } from "../rules/character";
 import type { RollMode } from "../rules/dice";
@@ -8,6 +11,30 @@ export interface RollPart {
   label: string;
   value: number | string;
 }
+
+export interface PhysicalPrompt {
+  label: string;
+  formula: string;
+  face: boolean;
+  min: number;
+  max: number;
+  submit: (value: number) => void;
+}
+
+export type RollRider = {
+  id: string;
+  label: string;
+  sub?: string;
+  disabled?: boolean;
+  critOnly?: boolean;
+  art?: string;
+  reason?: string;
+  choice?: string;
+  fullRow?: boolean;
+  onInfo?: () => void;
+  price?: React.ReactNode;
+  control?: React.ReactNode;
+};
 
 export interface DieFace {
   d: number;
@@ -31,10 +58,31 @@ export interface RollResult {
   crit?: boolean;
   fumble?: boolean;
   note?: string;
+  art?: string;
+  subtitle?: string;
+  verdict?: string;
+  describe?: (total: number) => string;
+  onAdjust?: (total: number) => void;
+  spellAfter?: import("../rules/spellAction").SpellDraft;
+  contextKind?: "check" | "attack" | "save";
+  purpose?: "concentration" | "initiative" | "death";
+  dc?: number;
+  ability?: import("../rules/types").Ability;
+  face?: number;
+  critFrom?: number;
+  attackId?: string;
+  skillId?: string;
+  picked?: string[];
+  applied?: string[];
+  groups?: { label: string; type?: string; count: number; total: number; flat: number }[];
+  onInfo?: () => void;
+  onMiss?: () => void | boolean;
+  onDismiss?: (r: RollResult, picked: string[]) => void;
+  next?: { label: string; run: () => void | boolean };
   /** follow-up roll offered after an attack hit (damage); gets the riders picked in the toast */
-  followUp?: { label: string; run: (crit: boolean, riders: string[]) => void };
+  followUp?: { label: string; run: (crit: boolean, riders: string[]) => void | boolean };
   /** "on hit" abilities offered as chips before the damage roll (Stunning Strike, Sneak Attack, Divine Smite) */
-  riders?: { id: string; label: string; sub?: string; disabled?: boolean; critOnly?: boolean }[];
+  riders?: RollRider[];
 }
 
 /** A short message at the bottom of the screen, optionally with one action ("Отменить", "Обновить") */
@@ -48,6 +96,7 @@ export interface Notice {
 
 interface State {
   notice: Notice | null;
+  pendingUpdate: Notice | null;
   notify: (n: Omit<Notice, "id">) => void;
   dismissNotice: () => void;
   chars: Record<string, Character>;
@@ -59,6 +108,8 @@ interface State {
   importFile: (text: string, recover?: boolean) => { imported: number; isolated: number };
   currentId: string | null;
   rollMode: RollMode;
+  physicalDice: boolean;
+  physicalPrompt: PhysicalPrompt | null;
   lastRoll: RollResult | null;
   history: RollResult[];
   seenHints: Record<string, boolean>;
@@ -68,7 +119,7 @@ interface State {
 
   createCharacter: () => string;
   select: (id: string | null) => void;
-  update: (id: string, mut: (c: Character) => void) => void;
+  update: (id: string, mut: (c: Character) => void, label?: string) => void;
   writeNotes: (id: string, text: string, itemId?: string) => void;
   remove: (id: string) => void;
   duplicate: (id: string) => string;
@@ -159,6 +210,7 @@ export function commitTableResources(local: Character, projected: Character): Ch
   if (!local.turn && sameTableResources(local, projected)) return local;
   const next = { ...local, ...structuredClone(tableResources(projected)), updatedAt: Date.now() };
   delete next.turn;
+  recordResourceChanges(local, next, "Стол");
   if (next.concentrationSlot === undefined) delete next.concentrationSlot;
   useStore.setState({ chars: { ...state.chars, [id]: next } });
   return next;
@@ -166,8 +218,14 @@ export function commitTableResources(local: Character, projected: Character): Ch
 
 export const useStore = create<State>()((set, get) => ({
   notice: null,
-  notify: (n) => set({ notice: { ...n, id: newId() } }),
-  dismissNotice: () => set({ notice: null }),
+  pendingUpdate: null,
+  notify: (n) => set(s => {
+    const notice = { ...n, id: newId() };
+    // An update waits while a timed action (especially Undo) is available.
+    if (n.sticky && s.notice && !s.notice.sticky) return { pendingUpdate: notice };
+    return { notice, pendingUpdate: s.notice?.sticky && !n.sticky ? s.notice : s.pendingUpdate };
+  }),
+  dismissNotice: () => set(s => ({ notice: s.pendingUpdate, pendingUpdate: null })),
   ...loaded.state,
   storageError: loaded.error,
   storageReadBlocked: loaded.blocked,
@@ -187,6 +245,8 @@ export const useStore = create<State>()((set, get) => ({
     return { imported: imported.length, isolated: parsed.quarantined.length };
   },
   rollMode: "normal",
+  physicalDice: false,
+  physicalPrompt: null,
   lastRoll: null,
 
   setAnimateDice: (animateDice) => set({ animateDice }),
@@ -201,7 +261,7 @@ export const useStore = create<State>()((set, get) => ({
     set((s) => ({ chars: { ...s.chars, [c.id]: c }, currentId: c.id }));
     return c.id;
   },
-  select: (id) => set({ currentId: id }),
+  select: (id) => set({ currentId: id, rollMode: "normal", lastRoll: null, physicalPrompt: null, physicalDice: false }),
   // Private notes must stay on the device even during a live session.
   writeNotes: (id, text, itemId) => set(s => {
     const hero = s.chars[id];
@@ -211,7 +271,7 @@ export const useStore = create<State>()((set, get) => ({
     };
     return { chars: { ...s.chars, [id]: { ...hero, ...change, updatedAt: Date.now() } } };
   }),
-  update: (id, mut) => {
+  update: (id, mut, label) => {
     if (updatingAtTable.has(id)) return;
     const session = tableSession;
     if (session?.id === id) {
@@ -235,6 +295,10 @@ export const useStore = create<State>()((set, get) => ({
     if (!cur) return;
     const next = structuredClone(cur);
     mut(next);
+    expirePaladin(next);
+    normalizeChannelUses(next);
+    recordResourceChanges(cur, next, label);
+    recordVitalChanges(cur, next, label);
     next.updatedAt = Date.now();
     set((s) => ({ chars: { ...s.chars, [id]: next } }));
   },
@@ -250,6 +314,10 @@ export const useStore = create<State>()((set, get) => ({
     const src = get().chars[id];
     const c = structuredClone(src);
     delete c.transferId;
+    // A new hero cannot finish an attack or spell declared by the original.
+    delete c.pendingAttack;
+    delete c.pendingSpell;
+    delete c.ready;
     c.id = newId();
     c.name = `${src.name} (копия)`;
     c.createdAt = c.updatedAt = Date.now();
@@ -279,7 +347,7 @@ function savedState(s: State): SavedState {
     seenHints: s.seenHints,
     animateDice: s.animateDice,
     quarantined: s.quarantined,
-    history: s.history.map(({ followUp: _f, riders: _r, ...rest }) => rest),
+    history: s.history.map(({ followUp, riders, next, onInfo, onMiss, onDismiss, onAdjust, describe, spellAfter, ...saved }) => saved),
   };
 }
 // Startup never rewrites the original snapshot. Keep failed writes in memory and warn visibly.

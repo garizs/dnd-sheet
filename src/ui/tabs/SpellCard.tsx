@@ -1,0 +1,331 @@
+import { ArcaneChoices } from "./ArcaneChoices";
+import { effectiveComponents } from "../../rules/profiles/arcaneSpells";
+import { useMemo, useRef, useState, type ReactNode } from "react";
+import { catalogFor } from "../../data/personal";
+import { derive, abilityShort, type SpellcastingInfo } from "../../rules/derive";
+import type { Character } from "../../rules/character";
+import type { Spell } from "../../rules/types";
+import { featureCastingSheet, type FeatureCasting, knownMeta, metaId, metaAvailable, metaPrice, availablePoints, castLocalSpell, releaseReadiedSpell,
+  spellGate, moveMark, adept, sorcery, elements, type PendingSpell, type SpellDraft } from "../../rules/spellAction";
+import { spellListKey, listedSpells, type ListedSpell } from "../../rules/listedSpells";
+import { actualSpell, castSeconds, castOutcome, chooseRecipient, damageForms, needsMaterials, numeral, paymentName,
+  spellPayments, type SpellPayment } from "../../rules/spellPlan";
+import { canRitualCast, spellCastingBlocked } from "../../rules/spellcasting";
+import { spellEconomy } from "../../rules/acts";
+import { computeSpell } from "../../rules/spellcalc";
+import { formatDice, formatMod } from "../../rules/dice";
+import { effectTime, endSpellEffect, getSpellEffect } from "../../rules/vitals";
+import { undoChanges } from "../../rules/undo";
+import { useStore } from "../../state/store";
+import { useTable } from "../../table/bridge";
+import { Sheet as Modal, UntranslatedBadge } from "../common";
+import { Art } from "../Art";
+import { rollCheck } from "../roll";
+import { ResourcePrice } from "../Resources";
+import { SpellView, subheading, sourceName, type Hero, type ReadRequest } from "./SpellView";
+import { DivineChoices } from "./DivineSpells";
+import { applySpellChoices, manualEffect, resolveSpell } from "./spellRoll";
+import styles from "./Spells.module.css";
+
+type Read = (data: ReadRequest) => void;
+type SpellCardProps = Hero & {
+  l: ListedSpell; feature?: FeatureCasting; initialSourceId?: string; onClose: () => void; repeat?: boolean;
+  mode?: "book" | "cast" | "read"; slot?: number; footer?: ReactNode; onRead?: Read;
+};
+
+export function FeatureSpellCard({ c, sheet, onClose, onRead, ...feature }: Hero & FeatureCasting & { onClose: () => void; onRead?: Read }) {
+  const spell = catalogFor(c).spells[feature.id];
+  if (!spell) return null;
+  const l: ListedSpell = { spell, classId: feature.classId, always: true, prepared: true, note: feature.name,
+    fixedSlot: feature.slot ?? spell.level, resourceId: feature.resource };
+  return <SpellCard c={c} sheet={featureCastingSheet(sheet, feature)} feature={feature} l={l} onClose={onClose} onRead={onRead} />;
+}
+
+function previewAccess(c: Character, id: string, classId?: string): ListedSpell | undefined {
+  const spell = catalogFor(c).spells[id];
+  if (!spell) return;
+  return { classId: classId ?? spell.classes[0], spell, prepared: true, always: false };
+}
+
+export function SpellRead({ c, id, classId, slot, onClose, footer }: ReadRequest & { c: Character; onClose: () => void; footer?: ReactNode }) {
+  const sheet = useMemo(() => derive(c), [c]);
+  const l = listedSpells(c, sheet).find(l => l.spell.id === id && (!classId || l.classId === classId)) ?? previewAccess(c, id, classId);
+  if (!l) return null;
+  return <SpellCard c={c} sheet={sheet} l={l} slot={slot} mode="read" onClose={onClose} footer={footer} />;
+}
+
+export function SpellPreview({ c, spell, caster, arcanum = false, ritualOnly = false }: {
+  c: Character; spell: Spell; caster: SpellcastingInfo; arcanum?: boolean; ritualOnly?: boolean;
+}) {
+  const sheet = useMemo(() => derive(c), [c]);
+  const l = { classId: caster.classId, spell, prepared: true, always: arcanum, ritualOnly,
+    resourceId: arcanum ? "arcanum" : undefined, note: arcanum ? "Таинственный арканум · раз за продолжительный отдых" : undefined };
+  const [level, select] = useState(spell.level);
+  const r = computeSpell(spell, c, sheet, { classId: caster.classId, slot: level });
+  return <><SpellView c={c} sheet={sheet} l={l} r={r} />
+    {!arcanum && !ritualOnly && r.slotOptions.length > 1 && <label>Уровень ячейки для расчёта <select value={level} onChange={e => select(Number(e.target.value))}>
+      {r.slotOptions.map(n => <option key={n} value={n}>{numeral(n)}</option>)}</select></label>}</>;
+}
+
+function SpellCost({ sources, selected, choose }: { sources: SpellPayment[]; selected?: string; choose: (id: string) => void }) {
+  const compact = sources.every(s => s.kind === "spellcasting" && !s.created);
+  return <div className={styles.cost} data-mixed={!compact || undefined}>
+    <small>{compact ? "Ячейка" : "Оплата"}</small>
+    {sources.map(s => <button key={s.id} type="button" aria-label={paymentName(s) + (s.max ? " " + s.left + "/" + s.max : "")}
+      aria-pressed={selected === s.id} disabled={!s.left} onClick={() => choose(s.id)}>
+      {s.kind === "pact" && <Art art="resource:pact-magic" size={16} />}
+      {s.id === selected ? "✓ " : ""}{paymentName(s, compact)} {s.max && <small>{s.left}/{s.max}</small>}
+    </button>)}
+  </div>;
+}
+
+const selected = (entries: SpellPayment[]) => entries.find(p => p.left > 0) ?? entries[0];
+const metaOptions = ["quickened", "twinned", "careful", "heightened", "subtle", "distant", "extended", "transmuted"];
+
+function Metamagic({ c, sheet, spell, draft, change }: Hero & { spell: Spell; draft: SpellDraft; change: (patch: Partial<SpellDraft>) => void }) {
+  const known = metaOptions.filter(k => knownMeta(c, sheet, k));
+  if (!known.length) return null;
+  const points = availablePoints(sheet, sorcery);
+  const bonus = availablePoints(sheet, adept);
+  const price = draft.meta ? metaPrice(draft.meta, draft.slot) : 0;
+  return <section className={styles.meta}>
+    <div className={styles.line}><b>Метамагия</b><span>Класс {points}{price > 0 && " → " + (points - price + (draft.adept ?? 0))}{bonus > 0 && " · Адепт " + bonus + (price > 0 ? " → " + (bonus - (draft.adept ?? 0)) : "")}</span></div>
+    <div className={styles.choices}>{known.map(k => {
+      const n = metaPrice(k, draft.slot);
+      const active = draft.meta === k;
+      const allowed = metaAvailable(spell, draft.slot, k);
+      const label = catalogFor(c).features[metaId(k)]?.name.replace(/^Метамагия: /, "").replace(/ заклинание$/, "");
+      return <button key={k} type="button" aria-pressed={active} disabled={!active && (!allowed || n > points + bonus)}
+        onClick={() => change({ meta: active ? undefined : k, adept: active ? 0 : Math.max(n - points, 0), element: undefined, protected: undefined })}>
+        <Art art={"feature:" + metaId(k)} size={24} />{label} <ResourcePrice id={points ? sorcery : adept} n={n} />
+        {!allowed && " · не подходит"}{n > points + bonus && " · не хватает единиц"}
+      </button>;
+    })}</div>
+    {!!price && bonus > 0 && <label>Источник единиц <select value={draft.adept ?? 0} onChange={e => change({ adept: +e.target.value })}>
+      {Array.from({ length: price + 1 }, (_, i) => <option key={i} value={i} disabled={i > bonus || price - i > points}>
+        Класс {price - i} · Адепт {i}</option>)}</select></label>}
+    {draft.meta === "transmuted" && <select aria-label="Тип урона" value={draft.element ?? ""} onChange={e => change({ element: e.target.value })}>
+      <option value="">Выберите тип урона</option>
+      {elements.filter(x => !spell.dmg?.some(e => e.type === x)).map(x => <option key={x} value={x}>{damageForms[x]}</option>)}
+    </select>}
+    {draft.meta && <p className="faint">{catalogFor(c).features[metaId(draft.meta)]?.desc[0]}</p>}
+  </section>;
+}
+
+function commit(c: Character, l: ListedSpell, d: SpellDraft, onRead?: Read, pending?: PendingSpell, feature?: FeatureCasting) {
+  const store = useStore.getState();
+  const before = store.chars[c.id];
+  if (!before) return "Герой больше не выбран.";
+  let error: string | null = "Герой недоступен.";
+  const cost = d.ritual ? "Ритуал" : d.repeat ? "Повтор" : d.source === "pact" ? "Договор " + numeral(d.slot) : numeral(d.slot);
+  const label = [l.spell.name, d.book && "Пробуждённая книга", d.overchannel && "Перегрузка", d.tempest && "Бурная магия · " + d.tempest + " фт", d.resist && "Родство со стихией", d.special && (d.special === "eyes" ? "Глаза тьмы" : "Псионическое чародейство"), d.sculpt?.join(", "), sourceName(derive(c), l), cost, d.meta && catalogFor(c).features[metaId(d.meta)]?.name,
+    d.targets?.filter(Boolean).join(", ") || (d.target === "self" ? "На себя" : "")].filter(Boolean).join(" · ");
+  store.update(c.id, x => {
+    error = pending?.stage === "ready" ? releaseReadiedSpell(x, pending) : castLocalSpell(x, d, !!pending, feature);
+  }, label);
+  if (error) return error;
+  const after = useStore.getState().chars[c.id];
+  const held = !pending && (d.ready || castSeconds(l.spell, d.ritual && !d.book, d.extendedCast));
+  const notice = held ? d.ready ? "Подготовлено" : "Наложение начато" : d.ritual ? "Ритуал завершён" : d.repeat ? "Повтор" : "Наложено";
+  store.notify({ text: notice + " · " + l.spell.name, action: { label: "Отменить", run: () =>
+    store.update(c.id, x => undoChanges(x, before, after), "Отменено · " + label) } });
+  if (!held) resolveSpell(after, d, onRead, undefined, feature);
+  return null;
+}
+
+export function PendingAction({ c, sheet, read, reactions }: Hero & { read: Read; reactions?: boolean }) {
+  const p = c.pendingSpell;
+  const [error, setError] = useState("");
+  const [confirmed, confirm] = useState(false);
+  if (!p || (reactions !== undefined && reactions !== (p.stage === "ready"))) return null;
+  const l = listedSpells(c, sheet).find(l => spellListKey(l) === p.access);
+  const holding = p.stage === "ready" || p.stage === "casting";
+  const casting = p.stage === "casting";
+  const cancel = () => useStore.getState().update(c.id, x => {
+    if (holding) endSpellEffect(x, p.spellId);
+    delete x.pendingSpell;
+  });
+  const accept = () => {
+    if (!l) return;
+    if (!holding) resolveSpell(c, p, read, p);
+    else setError(commit(c, l, p, read, p) ?? "");
+  };
+  return <div className={styles.pending}>
+    <button className="ghost" onClick={() => read({ id: p.spellId, classId: p.classId, slot: p.slot })}>
+      <Art art={"spell:" + p.spellId} size={32} /> {l?.spell.name ?? "Источник больше недоступен"} {p.ready && " · " + p.ready}
+    </button>
+    {casting && l && <label><input type="checkbox" checked={confirmed} onChange={e => confirm(e.target.checked)} />
+      Прошло {effectTime(castSeconds(l.spell, p.ritual && !p.book, p.extendedCast))}. Сохранялась концентрация, каждый ход потрачено действие.</label>}
+    {p.outcomes.map((t, i) => <span key={i}>{t}</span>)}
+    <button className="primary" disabled={!l || casting && !confirmed} onClick={accept}>
+      {casting ? p.ritual ? "Завершить ритуал" : "Завершить наложение" : p.stage === "ready" ? "◆ Выпустить по событию" : "Продолжить · " + p.number}
+    </button>
+    <button onClick={cancel}>{holding ? "Прервать" : "Завершить серию"}</button>
+    {error && <p role="alert">{error}</p>}
+  </div>;
+}
+
+export function SpellCard({ c, sheet, l: initial, feature, initialSourceId, onClose, onRead, repeat, mode = "cast", slot, footer }: SpellCardProps) {
+  const bridge = useTable();
+  const TableSpell = bridge?.Spell;
+  const table = !!TableSpell;
+  const [screen, setScreen] = useState(mode);
+  const [key, setKey] = useState(spellListKey(initial));
+  const entries = useMemo(() => listedSpells(c, sheet).filter(l => l.spell.id === initial.spell.id), [c, sheet, initial.spell.id]);
+  const live = feature ? initial : entries.find(l => spellListKey(l) === key);
+  const l = live ?? initial;
+  const sp = l.spell;
+  const caster = sheet.casting.find(k => k.classId === l.classId);
+  const sources = spellPayments(c, sheet, l, table);
+  const [payment, setPayment] = useState(() => initialSourceId ?? selected(sources)?.id ?? "");
+  const [patch, changePatch] = useState<Partial<SpellDraft>>({});
+  const patchDraft = (next: Partial<SpellDraft>) => changePatch(previous => ({ ...previous, ...next }));
+  const [error, setError] = useState("");
+  const busy = useRef(false);
+  const source = sources.find(s => s.id === payment);
+  const ritual = !table && !!patch.ritual;
+  const effect = repeat && getSpellEffect(c, sp.id);
+  const level = patch.special ? sp.level : patch.divine === "card" ? 1 : effect ? effect.slot : slot ?? l.fixedSlot ?? (ritual || l.ritualOnly ? sp.level : source?.level ?? sp.level);
+  const d: SpellDraft = { target: sp.range === "На себя" ? "self" : "other", ...patch, spellId: sp.id, classId: l.classId, access: key, source: ritual ? "" : payment,
+    slot: level, repeat };
+  const r = computeSpell(sp, c, sheet, { classId: l.classId, slot: level });
+  applySpellChoices(r, d);
+  const s = effectiveComponents(actualSpell(sp, level, d.meta), d);
+  const gate = spellGate(c, sheet, l, d, false, table, feature);
+  const canRitual = canRitualCast(l);
+  const unavailable = !live && mode !== "read" && (!l.prepares || l.prepared) ? "Источник больше недоступен. Обновите список." : null;
+  const blocked = unavailable ?? gate;
+  const casting = screen === "cast";
+  const read = screen === "read";
+  const duration = castSeconds(s, ritual && !d.book, d.extendedCast);
+  const old = c.concentration && catalogFor(c).spells[c.concentration];
+  const replacing = casting && !repeat && old && (s.conc || !!d.ready || duration > 0);
+  const outcome = castOutcome(r);
+  const castLabel = repeat ? "Атаковать снова · к20" : d.ready !== undefined ? "Подготовить «" + sp.name + "»" :
+    duration ? (ritual ? "Начать ритуал" : "Начать наложение") + " · " + effectTime(duration) :
+    outcome === "attack" ? "Наложить и бросить к20" : outcome === "roll" ? "Наложить и бросить " + r.effects.map(e => formatDice(e.expr)).join(" + ")
+    : "Наложить «" + sp.name + "»";
+  const select = (entry: ListedSpell) => {
+    setKey(spellListKey(entry));
+    setPayment(selected(spellPayments(c, sheet, entry, table))?.id ?? "");
+    changePatch({});
+    setError("");
+  };
+  const apply = () => {
+    if (blocked || busy.current || table) return;
+    busy.current = true;
+    const message = commit(c, l, d, onRead, undefined, feature);
+    if (message) { setError(message); busy.current = false; return; }
+    onClose();
+  };
+  const controls = !d.special && d.divine !== "card" && !repeat && !ritual && !l.ritualOnly && sources.length > 1 && (!read || slot === undefined) &&
+    <SpellCost selected={payment} sources={sources} choose={id => { setPayment(id); setError(""); }} />;
+  const prep = !!(sp.level && l.prepares && !l.prepared && !l.always);
+  const targetCount = d.meta === "twinned" ? 2 : sp.id === "fly" ? level - 2 : r.effects[0]?.count ?? 1;
+  const explicitTargets = targetCount > 1 || !!r.attack && c.classes.some(k => k.classId === "warlock") || sp.id === "hex" || sp.id === "hunters-mark";
+  const freeRolls = !read && !table && <div className={styles.choices}>
+    {r.attack && <button onClick={() => rollCheck(sp.name, r.attack!, { art: "spell:" + sp.id, context: { character: c, sheet, kind: "attack", ability: caster?.ability },
+      onHit: r.effects[0] ? { label: "Урон", run: crit => rollCheckDamage(crit) } : undefined })}>Свободная атака {formatMod(r.attack.value)}</button>}
+    {r.effects.map((e, i) => <button key={i} onClick={() => manualEffect(r, e)}>Бросить {formatDice(e.expr)}</button>)}
+  </div>;
+  function rollCheckDamage(crit: boolean) {
+    manualEffect(r, r.effects[0], crit);
+  }
+  const mixed = sheet.casting.length > 1;
+  const choice = <>
+    {mixed && casting && !d.special && d.divine !== "card" && !ritual && !repeat && source?.max && source.left > 0 && <small>
+      Останется {source.left - 1}/{source.max} · {source.kind === "pact" || source.kind === "signature" ? "короткий отдых" : source.created ? "до долгого отдыха" : "долгий отдых"}
+    </small>}
+    {!table && controls}
+    {!read && !casting && <>
+      {prep && <p className="faint">Не подготовлено. Измените список на продолжительном отдыхе.</p>}
+      {!l.ritualOnly && !prep && <button className="primary" onClick={() => setScreen("cast")}>К применению</button>}
+      {canRitual && <button onClick={() => { patchDraft({ ritual: !table }); setScreen("cast"); }}>Ритуал · без ячейки</button>}
+    </>}
+    {casting && !TableSpell && <>
+      {(blocked || error) && <div role="status" className={styles.reason}>{error || blocked}</div>}
+      <button type="button" className="primary" disabled={!!blocked} onClick={apply}>{castLabel}</button>
+    </>}
+    {read && (footer ?? <button className="secondary" onClick={onClose}>Закрыть</button>)}
+  </>;
+  const power = l.resourceId && sheet.resources.find(res => res.id === l.resourceId);
+  const alternatives = feature ? [] : entries.filter(e => mode === "book" || !e.ritualOnly && (!e.spell.level || e.prepared || e.always));
+  return <Modal open title={<>{sp.name} <UntranslatedBadge tr={sp.tr} /></>} label={sp.name} subtitle={mixed && caster ? caster.className + " · " + abilityShort(caster.ability) + " · " + numeral(level) : subheading(r)} art={"spell:" + sp.id}
+    className={styles.card} onClose={onClose} footer={casting && TableSpell ? undefined : <div className={styles.footer}>{choice}</div>}>
+    {alternatives.length > 1 && !repeat && <div className={styles.choices}>{alternatives.map(a => {
+      const k = sheet.casting.find(k => k.classId === a.classId);
+      return <button key={spellListKey(a)} aria-pressed={spellListKey(a) === key} onClick={() => select(a)}>
+        {sourceName(sheet, a)}{k && " · " + abilityShort(k.ability)}{a.ritualOnly ? " · Только ритуал" : a.resourceId ? " · Особое" : ""}
+      </button>;
+    })}</div>}
+    {read && mode === "read" && live && !slot && blocked && !needsMaterials(sp, l.classId) &&
+      <div className={styles.reason}>{blocked}</div>}
+    <SpellView c={c} sheet={sheet} draft={casting && !feature ? d : undefined} l={d.divine === "card" ? { ...l, resourceId: "stars-star-map-guiding-bolt", note: "Карта · без ячейки" } : l} r={r} source={source} ritual={ritual} meta={d.meta} repeat={repeat} table={table} freeRolls={freeRolls}
+      warning={replacing && old ? "Прервёт концентрацию на заклинании «" + old.name + "»." : undefined}
+      price={l.resourceId && (feature?.cost === 0 ? <small>Без траты</small> : <>
+        <ResourcePrice id={l.resourceId} n={feature?.cost ?? 1} c={c} sheet={sheet} />
+        {power && !power.unlimited && <span>{Math.max(0, power.max - power.used)}/{power.max} · {power.id.includes("mystic-arcanum") ? "до продолжительного отдыха" : power.reset === "short" ? "короткий отдых" : "долгий отдых"}</span>}
+      </>)}>
+      {casting && !table && <>
+        {!feature && <ArcaneChoices c={c} sheet={sheet} draft={d} patch={patchDraft} />}
+        <DivineChoices c={c} sheet={sheet} draft={d} patch={patchDraft} />
+        {chooseRecipient(sp) && <div className={styles.choices}>
+          <button aria-pressed={d.target === "self"} onClick={() => patchDraft({ target: "self" })}>На себя</button>
+          <button aria-pressed={d.target === "other"} onClick={() => patchDraft({ target: "other" })}>На союзника</button>
+        </div>}
+        {explicitTargets && <details className={styles.expand} open={d.meta === "twinned" || sp.id === "hex" || sp.id === "hunters-mark"}>
+          <summary>Цели · {targetCount}</summary>
+          {Array.from({ length: targetCount }, (_, i) => <label className={styles.line} key={i}>Цель {i + 1}
+            <input maxLength={64} value={d.targets?.[i] ?? ""} placeholder="Имя или метка" onChange={e => {
+              const targets = [...(d.targets ?? [])]; targets[i] = e.target.value; patchDraft({ targets });
+            }} /></label>)}
+        </details>}
+        {sp.id === "counterspell" && <label className={styles.line}>Уровень чужого заклинания
+          <select value={d.triggerLevel ?? ""} onChange={e => patchDraft({ triggerLevel: e.target.value === "" ? undefined : +e.target.value })}>
+            <option value="">Уточнить</option>{Array.from({ length: 10 }, (_, n) => <option key={n} value={n}>{numeral(n)}</option>)}
+          </select>{d.triggerLevel != null && (level >= d.triggerLevel ? "Прерывает автоматически" : "Проверка · Сл " + (10 + d.triggerLevel))}
+        </label>}
+        {sp.id === "plant-growth" && <div className={styles.choices}>
+          <button aria-pressed={!d.extendedCast} onClick={() => patchDraft({ extendedCast: false })}>Действие</button>
+          <button aria-pressed={!!d.extendedCast} onClick={() => patchDraft({ extendedCast: true })}>8 часов</button>
+        </div>}
+        {needsMaterials(s, l.classId) && <label className={styles.warn}>
+          <input type="checkbox" checked={!!d.confirmed} onChange={e => patchDraft({ confirmed: e.target.checked })} />
+          <span>{l.classId === "artificer" && "Фокусировка изобретателя. "}{sp.id === "revivify" ? "Алмазы на 300 зм · расходуются. Цель умерла не более минуты назад." : sp.mat} Подтверждаю компоненты и цель за столом.</span>
+        </label>}
+        {duration > 0 && <p className={styles.condition}>Время {effectTime(duration)}. До завершения нужны концентрация и действие каждый ход. Срыв не расходует ячейку.</p>}
+      </>}
+    </SpellView>
+    {casting && !table && !feature && !repeat && !duration && <>
+      {spellEconomy(s.cast).economy === "action" && <details className={styles.expand}>
+        <summary>Подготовить действие</summary>
+        <label className={styles.line}>Выпустить по событию
+          <input type="checkbox" checked={d.ready !== undefined} onChange={e => patchDraft({ ready: e.target.checked ? "" : undefined })} />
+        </label>
+        {d.ready !== undefined && <><input aria-label="Событие" maxLength={128} value={d.ready} placeholder="Когда появится враг" onChange={e => patchDraft({ ready: e.target.value })} />
+          <p>Оплата сейчас, концентрация до события. Выпуск за реакцию до начала следующего хода.</p></>}
+      </details>}
+      <Metamagic c={c} sheet={sheet} spell={sp} draft={d} change={patchDraft} />
+    </>}
+    {casting && TableSpell && <>{controls}<TableSpell c={c} sheet={sheet} access={l} source={source} result={r} blocked={blocked}
+      ritual={canRitual ? { result: computeSpell(sp, c, sheet, { classId: l.classId, slot: sp.level }), blocked: spellCastingBlocked(c, sheet, l, true) } : null}
+      onClose={onClose} /></>}
+  </Modal>;
+}
+
+export function MoveMark({ c, id }: { c: Character; id: "hex" | "hunters-mark" }) {
+  const [target, setTarget] = useState("");
+  const [defeated, setDefeated] = useState(false);
+  const [error, setError] = useState("");
+  return <details className={styles.expand}>
+    <summary>▲ Перенести отметку</summary>
+    <label><input type="checkbox" checked={defeated} onChange={e => setDefeated(e.target.checked)} />У прежней цели 0 хитов, наступил следующий ход</label>
+    <input aria-label="Новая цель" value={target} placeholder="Новая цель" maxLength={64} onChange={e => setTarget(e.target.value)} />
+    <button disabled={!defeated || !target.trim()} onClick={() => useStore.getState().update(c.id, x => {
+      const reason = moveMark(x, id, target, defeated);
+      setError(reason ?? "");
+      if (!reason) { setTarget(""); setDefeated(false); }
+    }, "Перенести отметку")}>Перенести без ячейки</button>
+    {error && <p role="alert">{error}</p>}
+  </details>;
+}

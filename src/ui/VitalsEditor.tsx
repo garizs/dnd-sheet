@@ -1,0 +1,402 @@
+import { EquipmentRescue } from "./profiles/equipmentRest";
+import { canRescue } from "../rules/profiles/equipmentRest";
+import { applyBastion, BastionChoice, canUseGrave, GraveChoice } from "./profiles/caster";
+import { bastionDice } from "../rules/profiles/caster";
+import { useEffect, useRef, useState } from "react";
+import { IconChevronRight, IconInfoCircle, IconPlus, IconX } from "@tabler/icons-react";
+import type { Protection } from "@garizs/dnd-core/combat";
+import { damageTypeById } from "../data/catalog";
+import { catalogFor } from "../data/personal";
+import type { Character } from "../rules/character";
+import { derive, type Sheet } from "../rules/derive";
+import { damagePreview, incomingDamage, positiveAmount, protection, recordHit, wardAllocation } from "../rules/combat";
+import { absorbWard, WARD } from "../rules/resources";
+import { ResourceBar } from "./Resources";
+import { blockedTurn, dead, effectTime, endSpellEffect, getSpellEffect, healCharacter, replaceTemp } from "../rules/vitals";
+import { listedSpells } from "../rules/listedSpells";
+import { economyReason, spendEconomy, turnMut } from "../rules/turn";
+import { undoChanges } from "../rules/undo";
+import { useStore } from "../state/store";
+import { useTable } from "../table/bridge";
+import { Art } from "./Art";
+import { Sheet as Modal, useExplain } from "./common";
+import { rollCheck } from "./roll";
+
+type Props = {
+  c: Character; sheet: Sheet;
+  onSpell?: (id: string) => void; onAct?: (id: string) => void;
+};
+export const damageEvent = "sheet:after-reaction";
+
+function concentrationCheck(c: Character, dc: number) {
+  const id = c.concentration;
+  if (!id) return;
+  const sheet = derive(c);
+  const effect = getSpellEffect(c, id);
+  const name = effect?.featureName ?? catalogFor(c).spells[id]?.name ?? id;
+  let failed = false;
+  function restore() {
+    const { update, chars, notify } = useStore.getState();
+    const newer = chars[c.id];
+    if (!newer || newer.concentration || blockedTurn(newer) || newer.toggles.rage ||
+      newer.vitals?.cast !== c.vitals?.cast || newer.vitals?.elapsed !== c.vitals?.elapsed) {
+      notify({ text: "Герой изменился. Восстановить этот эффект уже нельзя." });
+      return;
+    }
+    update(c.id, x => {
+      x.concentration = c.concentration;
+      x.concentrationSlot = c.concentrationSlot;
+      if (effect) {
+        const v = x.vitals ??= {};
+        v.effects = [...(v.effects ?? []).filter(e => e.id !== id), effect];
+        if (effect.condition && !x.conditions.includes(effect.condition)) x.conditions.push(effect.condition);
+      }
+      if (c.pendingSpell?.spellId === id) x.pendingSpell = c.pendingSpell;
+    }, "Концентрация восстановлена · " + name);
+    failed = false;
+    notify({ text: "Концентрация сохранена · " + name });
+  }
+  function resolve(total: number) {
+    if (failed && total >= dc) { restore(); return; }
+    const { chars, update } = useStore.getState();
+    const before = chars[c.id];
+    if (!id || total >= dc || !before || before.concentration !== id || before.concentrationSlot !== c.concentrationSlot ||
+      getSpellEffect(before, id)?.cast !== effect?.cast) return;
+    update(c.id, x => endSpellEffect(x, id), "Нарушена концентрация · " + name);
+    failed = true;
+  }
+  rollCheck(`Концентрация · ТЕЛ, Сл ${dc}`, sheet.saves.con.calc, {
+    purpose: "concentration", dc,
+    context: { character: c, sheet, kind: "save", ability: "con" },
+    art: effect?.featureName ? id : "spell:" + id,
+    verdict: total => total >= dc ? "Успех · концентрация сохранена" : "Провал · концентрация прервана",
+    note: `Сл ${dc} · При провале закончится «${name}»`,
+    onResult: check => resolve(check.total),
+    onAdjust: resolve,
+    onDismiss: () => {
+      if (failed) useStore.getState().notify({
+        text: `Концентрация прервана · «${name}»`,
+        action: { label: "Отменить", run: restore },
+      });
+    },
+  });
+}
+
+function beforeHit(c: Character, next: Character, summary?: string) {
+  const text = [summary, c.vitals?.form && `${c.vitals.form.name} ${c.vitals.form.current} → ${next.vitals?.form?.current ?? 0}`,
+    `Хиты ${c.hp.current} → ${next.hp.current}`,
+    (c.hp.temp || next.hp.temp) ? `Врем. ${c.hp.temp} → ${next.hp.temp}` : ""];
+  return text.filter(Boolean).join(" · ");
+}
+
+function ByType({ c, sheet, onDone, onClose, onDampen, dampen }: Pick<Props, "c" | "sheet"> & {
+  dampen: boolean; onDampen: (enabled: boolean) => void;
+  onDone: (amount: number, summary: string, absorbed: number) => void; onClose: () => void;
+}) {
+  const [entries, set] = useState<Record<string, string[]>>({});
+  const [flags, setFlags] = useState<Record<string, Protection>>({});
+  const [first, setFirst] = useState("");
+  const parts = Object.entries(entries).flatMap(([type, values]) => values.filter(v => v.trim()).map(v => ({ type, amount: positiveAmount(v) })));
+  const valid = parts.length > 0 && parts.every(p => p.amount > 0);
+  const ward = wardAllocation(c, sheet, parts, first);
+  const elemental = ["acid", "cold", "fire", "lightning", "thunder"];
+  const nature = sheet.features.some(r => r.feature.id === "nature-dampen-elements");
+  const applicable = nature && parts.some(p => elemental.includes(p.type)) && !economyReason(c, "reaction");
+  const appliedFlags = { ...flags };
+  if (dampen && applicable) for (const id of elemental) appliedFlags[id] = { ...flags[id], resistant: true };
+  const { amounts, total } = incomingDamage(c, sheet, ward.after, appliedFlags);
+  const preview = damagePreview(c, sheet, total);
+  const summary = [ward.absorbed ? "Преграда −" + ward.absorbed : "",
+    ...amounts.map(p => `${damageTypeById[p.type]?.name} ${p.raw} → ${p.amount}`)].filter(Boolean).join(" · ");
+  return <Modal open title="Урон по типам" onClose={onClose}
+    subtitle="Один источник до сопротивления"
+    footer={<div className="vital-stack">
+      {nature && <label className="vital-check"><input type="checkbox" checked={dampen} disabled={!applicable && !dampen}
+        onChange={e => onDampen(e.target.checked)} />◆ Сдерживание стихий</label>}
+      {valid && <span role="status">{summary} · Врем. {c.hp.temp} → {preview.result.temp} · Хиты {c.hp.current} → {preview.result.current}</span>}
+      {!!ward.available && ward.kinds.length > 1 && <label className="vital-hit-row">Сначала поглотить
+        <select value={first} onChange={e => setFirst(e.target.value)}>
+          <option value="">Уточнить порядок</option>
+          {ward.kinds.map(key => <option key={key} value={key}>{damageTypeById[key].name}</option>)}
+        </select>
+      </label>}
+      <button className="primary" disabled={!valid || ward.choose || (dampen && !applicable) || !Number.isSafeInteger(total)}
+        onClick={() => onDone(total, summary, ward.absorbed)}>{valid && !total ? ward.absorbed ? "Принять на преграду" : "Урона нет" : "Принять урон · " + total}</button>
+    </div>}>
+    <p>Сложите части одного попадания. Для нескольких типов согласуйте распределение снижения с мастером.</p>
+    {Object.entries(damageTypeById).map(([id, info]) => {
+      const applied = amounts.find(x => x.type === id);
+      const values = entries[id] ?? [""];
+      const { flags: auto, sources } = protection(c, sheet, id);
+      return <div className="vital-type" key={id}>
+        {values.map((v, i) => <div key={i} className="vital-hit-row">
+          {i === 0 && <Art art={"damage:" + id} size={30} />}
+          <span className="vital-hit-name">
+            {i ? <small>Часть {i + 1}</small> : <>{info.name}
+              {sources.length > 0 && <small>{sources.join(" · ")}</small>}
+              {applied && <b>{applied.raw} → {applied.amount}</b>}</>}
+          </span>
+          <input inputMode="numeric" aria-label={info.name + (i ? " " + (i + 1) : "")} value={v}
+            aria-invalid={!!v && !positiveAmount(v)}
+            onChange={e => set({ ...entries, [id]: values.map((n, k) => k === i ? e.target.value : n) })} />
+          {i ? <button aria-label={"Убрать часть " + (i + 1) + " · " + info.name} className="ghost" onClick={() => set({ ...entries, [id]: values.filter((_, k) => i !== k) })}><IconX size={17}/></button>
+            : <button aria-label={"Ещё часть · " + info.name} className="ghost" onClick={() => set({ ...entries, [id]: [...values, ""] })}><IconPlus size={17} /></button>}
+        </div>)}
+        {(applied || !!flags[id]) && <div className="vital-resists">
+          {(["resistant", "vulnerable", "immune"] as const).map((key, i) => <label key={key}>
+            <input type="checkbox" disabled={!!auto[key]} checked={!!(auto[key] || flags[id]?.[key])}
+              onChange={e => setFlags({ ...flags, [id]: { ...flags[id], [key]: e.target.checked } })} />
+            {["Сопротивление", "Уязвимость", "Иммунитет"][i]}
+          </label>)}
+        </div>}
+      </div>;
+    })}
+  </Modal>;
+}
+
+export function VitalsEditor({ c, sheet, onSpell, onAct, incoming }: Props & { incoming?: { amount: number; dodge?: boolean } }) {
+  const [amount, setAmount] = useState("");
+  const [critical, crit] = useState(false);
+  const [error, invalid] = useState("");
+  const [decision, decide] = useState<{ n: number; summary?: string; absorbed: number }>();
+  const [bastion, setBastion] = useState<{ n: number; summary?: string; absorbed: number }>();
+  const [wardFirst, setWardFirst] = useState(false);
+  const [replace, askReplace] = useState<number>();
+  const [minutes, setMinutes] = useState("");
+  const [typed, setTyped] = useState(false);
+  const [dodge, setDodge] = useState(false);
+  const [dampen, setDampen] = useState(false);
+  const [visible, confirmVisible] = useState(false);
+  const [result, show] = useState("");
+  const input = useRef<HTMLInputElement>(null);
+  const { setExplain, node } = useExplain();
+  const table = useTable();
+  const update = useStore(s => s.update);
+  const max = sheet.hpMax.value;
+  const n = positiveAmount(amount);
+  const form = c.vitals?.form;
+  const trial = decision && damagePreview(c, sheet, decision.n);
+
+  const onTable = !!table?.project;
+  const committing = useRef(false);
+  const [submitted, setSubmitted] = useState<Character["hp"]>();
+  const waiting = onTable && submitted && submitted.current === c.hp.current && submitted.temp === c.hp.temp;
+
+  useEffect(() => {
+    if (incoming) {
+      setDodge(!!incoming.dodge);
+      setAmount(incoming.amount ? String(incoming.amount) : "");
+      input.current?.focus();
+    }
+  }, [incoming]);
+  useEffect(() => { if (!waiting) setSubmitted(undefined); }, [waiting]);
+
+  function apply(label: string, mut: (x: Character) => void, summary?: string, source = c) {
+    const now = useStore.getState().chars[c.id];
+    if ((!onTable && source !== now) || committing.current || waiting) return;
+    committing.current = true;
+    let next: Character | undefined;
+    update(c.id, x => {
+      const v = x.vitals;
+      const beforeV = onTable && v ? structuredClone(v) : undefined;
+      mut(x);
+      if (onTable) {
+        if (beforeV) x.vitals = beforeV;
+        else delete x.vitals;
+      }
+      next = x;
+    }, label);
+    if (onTable) setSubmitted(c.hp);
+    if (next) show(onTable ? "Сверьте результат со столом" : beforeHit(c, next, summary));
+    setAmount("");
+    invalid("");
+    setMinutes("");
+    crit(false);
+    askReplace(undefined);
+    decide(undefined);
+    setBastion(undefined);
+    setDodge(false);
+    setDampen(false);
+    confirmVisible(false);
+    queueMicrotask(() => { committing.current = false; });
+  }
+
+  function damage(value: number, summary?: string, rescue?: { endurance?: boolean; relentlessRoll?: number; graveRoll?: number; sacrifice?: (x: Character) => boolean }, absorbed = 0, bastionResolved = false, source = c) {
+    if (!onTable && !bastionResolved && !rescue && bastionDice(c) && value > 0) {
+      setBastion({ n: value, summary, absorbed });
+      return;
+    }
+    const hit = damagePreview(c, sheet, value);
+    const save = hit.base.current && !hit.result.current && !hit.instant && (canUseGrave(sheet, critical) || !dodge && !dampen && canRescue(c, sheet));
+    if ((hit.orc || hit.dc || save) && !rescue && !onTable) {
+      decide({ n: value, summary, absorbed });
+      return;
+    }
+    const report = form && hit.overflow ? [summary, "Остаток урона " + hit.overflow].filter(Boolean).join(" · ") : summary;
+    let dc: number | undefined;
+    const reaction = dodge ? "Невероятное уклонение" : dampen ? "Сдерживание стихий" : "";
+    if (reaction && economyReason(source, "reaction")) { invalid("Реакция уже потрачена"); return; }
+    const graveLabel = rescue?.graveRoll != null ? " · Сила могилы " + rescue.graveRoll + " против " + (value + 5) : "";
+    apply(["Урон", value, reaction || undefined, summary].filter(s => s != null).join(" · ") + graveLabel, x => {
+      if (absorbed && absorbWard(x, sheet, absorbed)) return;
+      if (reaction) spendEconomy(turnMut(x), "reaction", reaction);
+      dc = recordHit(x, sheet, value, critical, rescue);
+    }, (report ?? "") + graveLabel, source);
+    setWardFirst(false);
+    const after = useStore.getState().chars[c.id];
+    if (reaction && !onTable && source !== after) {
+      useStore.getState().notify({ text: reaction + " · " + value + " урона", action: {
+        label: "Отменить",
+        run: () => update(c.id, x => undoChanges(x, source, after), "Отмена · " + reaction),
+      } });
+    }
+    if (dc && !onTable) concentrationCheck(after, dc);
+  }
+
+  function submit(action: "damage" | "heal" | "temp") {
+    if (!n) {
+      invalid("Введите положительное целое число");
+      input.current?.focus();
+      return;
+    }
+    if (action === "damage" && dodge) {
+      if (!visible) { invalid("Подтвердите попадание видимого нападающего"); return; }
+      damage(Math.floor(n / 2), "Невероятное уклонение · " + n + " → " + Math.floor(n / 2));
+    } else if (action === "damage" && wardFirst) {
+      const ward = wardAllocation(c, sheet, [{ type: "final", amount: n }]);
+      damage(n - ward.absorbed, "Преграда −" + ward.absorbed, undefined, ward.absorbed);
+    } else if (action === "damage") damage(n);
+    else if (action === "heal") apply("Лечение", x => { healCharacter(x, sheet, n); });
+    else if (minutes && !positiveAmount(minutes)) invalid("Проверьте срок временных хитов");
+    else if (c.hp.temp) askReplace(n);
+    else newTemp(n);
+  }
+  function newTemp(n: number) {
+    apply("Временные хиты", x => replaceTemp(x, n, Number(minutes) * 60));
+  }
+  const reactions = !dead(c) && listedSpells(c, sheet).filter(l => (l.always || l.prepared) && ["shield", "absorb-elements"].includes(l.spell.id));
+  const actReactions = sheet.features.filter(f => ["deflect-missiles", "slow-fall", "uncanny-dodge", "superior-hunters-defense-uncanny-dodge"].includes(f.feature.id));
+  const reactionBlocked = economyReason(c, "reaction");
+  return <div className="vital-editor">
+    {form && <strong>{form.name} · Хиты героя {c.hp.current}/{max}</strong>}
+    {!onTable && !dead(c) && <div className="vital-defenses">
+      {reactions && onSpell && reactions.map(l => <button key={l.spell.id} disabled={!!reactionBlocked} title={reactionBlocked || undefined}
+        onClick={() => onSpell(l.spell.id)}><Art art={"spell:" + l.spell.id} size={24} />{l.spell.name} <span>◆</span><small>I+</small></button>)}
+      {onAct && actReactions.map(({ feature: f }) => <button key={f.id} disabled={!!reactionBlocked} title={reactionBlocked || undefined}
+        onClick={() => f.id.endsWith("uncanny-dodge") ? setDodge(!dodge) : onAct(f.id)}><Art art={"feature:" + f.id} size={24} />{f.name} <span>◆</span></button>)}
+    </div>}
+    {getSpellEffect(c, "shield") && <p>КД {sheet.ac.value} уже действует для этого попадания. Если это промах или «Волшебная стрела», урона нет. Натуральная 20 всё равно попадает.</p>}
+    <div className="vital-editor-top">
+      <label htmlFor="vital-amount">{dodge ? "До уклонения" : wardFirst ? "Урон до преграды" : "Итог после защиты"}</label>
+      <button className="ghost" disabled={dead(c) || !!waiting || dodge} onClick={() => setTyped(true)}>По типам <IconChevronRight size={16}/></button>
+    </div>
+    {dodge && <>
+      <label className="vital-check"><input type="checkbox" checked onChange={() => setDodge(false)} />Уклонение · половина</label>
+      <label className="vital-check"><input type="checkbox" checked={visible} onChange={e => confirmVisible(e.target.checked)} />Видимая атака попала</label>
+    </>}
+    {!dodge && c.resourceEffects?.ward && <div>
+      <ResourceBar c={c} sheet={sheet} id={WARD} />
+      <label className="vital-check"><input type="checkbox" checked={wardFirst} onChange={e => setWardFirst(e.target.checked)} />Сначала принять на преграду</label>
+      {wardFirst && <small>Для учёта сопротивлений используйте «По типам».</small>}
+    </div>}
+    <div className="vital-entry">
+      <input id="vital-amount" ref={input} inputMode="numeric" placeholder="0" value={amount} aria-invalid={!!error}
+        onChange={e => { invalid(""); setAmount(e.target.value); }}
+        onKeyDown={e => {
+          if (e.key !== "Enter") return;
+          e.preventDefault();
+          if (!e.repeat && !dead(c) && !waiting) submit("damage");
+        }} />
+      <button className="danger" disabled={dead(c) || !!waiting || dodge && (!visible || !!reactionBlocked)}
+        onClick={() => submit("damage")}>{dodge ? "Применить " + Math.floor(n / 2) + " урона" : "Урон"}</button>
+      <button className="secondary" disabled={dead(c) || !!waiting} onClick={() => submit("heal")}>Лечение</button>
+      <button className="secondary" disabled={dead(c) || !!waiting} onClick={() => submit("temp")}>Врем.</button>
+    </div>
+    {(!c.hp.current || canUseGrave(sheet, false)) && !dead(c) && <label className="vital-check"><input type="checkbox" checked={critical} onChange={e => crit(e.target.checked)} />Критическое попадание</label>}
+    {error && <span role="alert">{error}</span>}
+    <div className="vital-editor-top">
+      <button className="ghost" disabled={dead(c) || !!waiting} onClick={() => apply("Полное лечение", x => { healCharacter(x, sheet, form?.max ?? max); })}>Полностью</button>
+      <button className="ghost" onClick={() => setExplain({ title: "Максимум хитов", calc: sheet.hpMax })}>Максимум {max} <IconInfoCircle size={17} /></button>
+    </div>
+    {!onTable && <details><summary>Срок временных хитов</summary>
+      <label className="vital-hit-row">Особый срок, минут<input inputMode="numeric" value={minutes} onChange={e => setMinutes(e.target.value)} /></label>
+      <small>Без особого срока действуют до продолжительного отдыха.</small>
+    </details>}
+    {waiting ? <p role="status">Ожидаем ответ стола. При отказе сверьте хиты с мастером.</p> : result && <p role="status">{result}</p>}
+    {typed && <ByType c={c} sheet={sheet} dampen={dampen} onDampen={setDampen} onClose={() => { setTyped(false); setDampen(false); }} onDone={(value, summary, absorbed) => {
+      setTyped(false);
+      if (value || absorbed || dampen) damage(value, summary, undefined, absorbed);
+      else { setAmount(""); show(summary + " · Хиты без изменений"); }
+    }} />}
+    {replace && <TempChoice c={c} amount={replace} seconds={Number(minutes) * 60} onClose={() => askReplace(undefined)}
+      onChoose={yes => { if (yes) newTemp(replace); else { askReplace(undefined); setAmount(""); } }} />}
+    {bastion && <Modal open title="Защита от урона" onClose={() => { setBastion(undefined); setDampen(false); }}>
+      <BastionChoice c={c} amount={bastion.n} onResult={(count, faces, after) => {
+        if (c !== useStore.getState().chars[c.id]) return;
+        const summary = [bastion.summary, "Бастион закона · " + faces.join(" + ") + " · урон " + bastion.n + " → " + after].filter(Boolean).join(" · ");
+        // Spending the dice is final once rolled, even if another defense follows.
+        update(c.id, x => { applyBastion(x, count); }, summary);
+        setBastion(undefined);
+        const next = useStore.getState().chars[c.id];
+        if (next) damage(after, summary, undefined, bastion.absorbed, true, next);
+      }} />
+      <button className="secondary" onClick={() => {
+        setBastion(undefined);
+        damage(bastion.n, bastion.summary, undefined, bastion.absorbed, true);
+      }}>Без бастиона · получить {bastion.n}</button>
+    </Modal>}
+    {decision && trial && <Modal open title="Хиты упадут до нуля" onClose={() => { decide(undefined); setDampen(false); }}>
+      <p>{c.hp.current} → 0 · Урон {decision.n}</p>
+      <div className="vital-stack">
+        {!trial.instant && trial.base.current > 0 && !dodge && !dampen && canRescue(c, sheet) &&
+          <EquipmentRescue c={c} sheet={sheet} onChoose={sacrifice => damage(decision.n, decision.summary, { sacrifice }, decision.absorbed)} />}
+        {!trial.instant && trial.base.current > 0 && canUseGrave(sheet, critical) &&
+          <GraveChoice amount={decision.n} onResolve={graveRoll => damage(decision.n, decision.summary, { graveRoll }, decision.absorbed)} />}
+        {trial.orc && <button className="primary" onClick={() => damage(decision.n, decision.summary, { endurance: true }, decision.absorbed)}>
+          Непоколебимая стойкость · оставить 1 хит
+        </button>}
+        {trial.dc && <button className="primary" onClick={() => {
+          const dc = trial.dc!;
+          rollCheck("Непреклонная ярость · ТЕЛ, Сл " + dc, sheet.saves.con.calc, {
+            art: "feature:relentless-rage",
+            verdict: total => total >= dc ? "Остаётся 1 хит" : "Хиты упали до нуля",
+            context: { character: c, sheet, kind: "save", ability: "con" },
+            onResult: result => damage(decision.n, decision.summary, { relentlessRoll: result.total }, decision.absorbed),
+          });
+        }}>Непреклонная ярость · ТЕЛ, Сл {trial.dc}</button>}
+        <button className="secondary" onClick={() => damage(decision.n, decision.summary, {}, decision.absorbed)}>Принять урон</button>
+      </div>
+    </Modal>}
+    {!!c.vitals?.events?.length && <details className="vital-history">
+      <summary>История хитов и состояний</summary>
+      <ol>{c.vitals.events.map((e, i) => <li key={i}><b>{e.label}</b><span>{e.changes.join(" · ")}</span></li>)}</ol>
+    </details>}
+    {node}
+  </div>;
+}
+
+export function ClearTemp({ c }: { c: Character }) {
+  const update = useStore(s => s.update);
+  const table = useTable();
+  return <button className="vital-clear" aria-label="Убрать временные хиты" onClick={() => update(c.id, x => {
+    if (table?.project) x.hp.temp = 0;
+    else replaceTemp(x, 0);
+  }, "Временные хиты закончились")}><IconX size={16} /></button>;
+}
+
+export function TempChoice({ c, amount, seconds, onClose, onChoose }: {
+  c: Character; amount: number; seconds?: number; onClose: () => void; onChoose: (replace: boolean) => void;
+}) {
+  const format = (sec?: number) => sec ? effectTime(sec) : "До продолжительного отдыха";
+  return <Modal open title="Временные хиты" onClose={onClose}>
+    <p>Действует только один источник.</p>
+    <div className="vital-stack">
+      <button className="secondary" onClick={() => onChoose(false)}>
+        Оставить {c.hp.temp}<small>{format(c.vitals?.tempSeconds)}</small>
+      </button>
+      <button className="primary" onClick={() => onChoose(true)}>
+        Заменить на {amount}<small>{format(seconds)}</small>
+      </button>
+    </div>
+  </Modal>;
+}

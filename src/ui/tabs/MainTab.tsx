@@ -1,217 +1,287 @@
+import { displayProficiencies } from "../../rules/displayProficiencies";
+import { useId, useRef, useState, type ReactNode } from "react";
+import { Info, Languages, Shield, Swords, Wrench } from "lucide-react";
 import type { Character } from "../../rules/character";
-import { abilityShort, calc, type Calc, type Sheet } from "../../rules/derive";
+import { abilityShort, type Calc, type ProfLevel, type Sheet } from "../../rules/derive";
 import { ABILITIES, type Ability } from "../../rules/types";
-import { catalog, skillById } from "../../data/catalog";
+import { catalogFor } from "../../data/personal";
 import { formatMod } from "../../rules/dice";
-import { Hint, Sheet as Modal, RulesText, useExplain, usePress } from "../common";
+import { Breakdown, Hint, Sheet as Modal, RulesText, usePress } from "../common";
 import { rollCheck } from "../roll";
-import { useState } from "react";
 import { useStore } from "../../state/store";
 import { useTable } from "../../table/bridge";
+import { ConditionsSummary } from "../Effects";
+import { ArmorInfo } from "../Vitals";
+import { TrackingCheck } from "../profiles/ranger";
+import { ToolChecks } from "../profiles/artificer";
+import { requestFeature } from "../featureFocus";
+import { passiveCheck, questionTarget, skillOrder, type PassiveId } from "./MainTab.model";
+import "./MainTab.css";
 
 const FULL: Record<Ability, string> = { str: "Сила", dex: "Ловкость", con: "Телосложение", int: "Интеллект", wis: "Мудрость", cha: "Харизма" };
+const SPEEDS: Record<string, string> = { fly: "Полёт", swim: "Плавание", climb: "Лазание", burrow: "Копание" };
+const PROF = { none: "Без владения", half: "Половина", prof: "Владение", expert: "Компетентность" };
+const PASSIVE = { perception: "Внимательность", insight: "Проницательность", investigation: "Анализ" };
+const PASSIVE_IDS = Object.keys(PASSIVE) as PassiveId[];
+const proficiencySections = [
+  ["languages", "Языки", Languages], ["weapons", "Оружие", Swords],
+  ["armor", "Доспехи", Shield], ["tools", "Инструменты", Wrench],
+] as const;
+type MainProps = {
+  c: Character;
+  sheet: Sheet;
+  onEdit: () => void;
+  onFeatures: () => void;
+  onMagic: () => void;
+};
 
-function StatTile({ label, value, sub, onTap, onLong, hl }: { label: string; value: string; sub?: string; onTap: () => void; onLong: () => void; hl?: boolean }) {
-  const press = usePress(onTap, onLong);
+function InfoButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return <button className="main-info" aria-label={"Разбор · " + label} onClick={onClick} type="button">
+    <Info size={17} aria-hidden />
+  </button>;
+}
+
+type Press = { label: string; tap: () => void; info: () => void };
+function StatTile({ label, value, sub, tap, info, magic }: Press & { value: string; sub?: string; magic?: string }) {
+  const press = usePress(tap, info);
   return (
-    <div className={`stat${hl ? " hl" : ""}`} {...press}>
-      <div className="lb">{label}</div>
-      <div className="vl">{value}</div>
-      {sub && <div className="sub">{sub}</div>}
+    <button type="button" className={"main-stat" + (magic ? " caster" : "")} {...press}>
+      <span className="main-stat-label">{label}</span>
+      <b>{value}</b>
+      {sub && <span>{sub}</span>}
+      {magic && <span className="main-visually-hidden">{magic}</span>}
+    </button>
+  );
+}
+
+function Dot({ prof }: { prof: ProfLevel }) {
+  return <span aria-hidden className={"main-dot " + prof} />;
+}
+
+function RowRoll({ label, value, tap, info, prof }: Press & { value: number; prof: ProfLevel }) {
+  const press = usePress(tap, info);
+  return (
+    <div className="main-row">
+      <button type="button" className="li tap main-check" {...press}>
+        <Dot prof={prof} />
+        <span>{label}</span>
+        <b>{formatMod(value)}</b>
+        <span className="main-visually-hidden">{PROF[prof]}</span>
+      </button>
+      <InfoButton label={label} onClick={info} />
     </div>
   );
 }
 
-function RowRoll({ dot, label, value, sub, onTap, onLong }: { dot: string; label: string; value: number; sub?: string; onTap: () => void; onLong: () => void }) {
-  const press = usePress(onTap, onLong);
-  return (
-    <div className="li tap" {...press}>
-      <span className={`dot ${dot}`} />
-      <span className="grow">
-        {label} {sub && <span className="faint">{sub}</span>}
-      </span>
-      <span className="val">{formatMod(value)}</span>
-    </div>
-  );
-}
-
-export function MainTab({ c, sheet }: { c: Character; sheet: Sheet }) {
+function Questions({ c, sheet, onEdit, onFeatures, onMagic }: MainProps) {
   const table = useTable();
-  const { setExplain, node } = useExplain();
-  const [skillInfo, setSkillInfo] = useState<string | null>(null);
-  // one hint at a time: the roll-mode hint waits until the first one is dismissed
-  const seenTap = useStore((s) => s.seenHints["tap-roll"]);
-  const casting = sheet.casting[0];
-  const tiles: { label: string; calc: Calc; signed?: boolean; roll?: () => void; note?: string }[] = [
-    { label: "КД", calc: sheet.ac, note: sheet.acNote ?? undefined },
-    { label: "Инициатива", calc: sheet.initiative, signed: true,
-      roll: table?.focusInitiative ?? (() => rollCheck("Инициатива", sheet.initiative, { context: { character: c, sheet, kind: "check", ability: "dex" } })) },
-    { label: "Скорость", calc: sheet.speed },
-    { label: "Мастерство", calc: sheet.prof, signed: true },
-  ];
-  const profDot = (p: string) => (p === "expert" ? "x2" : p === "prof" ? "on" : p === "half" ? "half" : "");
+  const todo = sheet.warnings.filter(w => w.level === "info");
+  if (!todo.length) return null;
+  return <details className="main-panel main-questions">
+    <summary>Нужно доделать · {todo.length}</summary>
+    {todo.map(({ text }, i) => {
+      const to = questionTarget(text, sheet);
+      return <div key={i}>
+        <span>{text}</span>
+        {to.type === "magic" ? <button type="button" className="small" onClick={onMagic}>Магия</button>
+          : to.type === "feature" ? <button type="button" className="small" onClick={() => {
+            requestFeature(to.id);
+            onFeatures();
+          }}>Умения</button>
+            : (c.supplement || table?.project) ? <small>Измените личный лист и снова возьмите героя на игру.</small>
+              : <button type="button" className="small" onClick={onEdit}>Редактор</button>}
+      </div>;
+    })}
+  </details>;
+}
 
+function PassiveDetails({ c, sheet, id }: { c: Character; sheet: Sheet; id: PassiveId }) {
+  const [adv, setAdv] = useState(false);
+  const [dis, setDis] = useState(false);
+  const { result, cancelled, reasons } = passiveCheck(c, sheet, id, adv, dis);
+  return <>
+    <div aria-live="polite"><Breakdown calc={result} /></div>
+    {reasons.map(r => <p key={r}>{r}</p>)}
+    <p className="faint">Уточните обстоятельства у Мастера. Расчёт действует только в этом окне и не меняет следующий бросок к20.</p>
+    <div className="main-circumstances">
+      <label><input type="checkbox" checked={adv} onChange={e => setAdv(e.target.checked)} /> Преимущество +5</label>
+      <label><input type="checkbox" checked={dis} onChange={e => setDis(e.target.checked)} /> Помеха −5</label>
+    </div>
+    {cancelled && <p>Преимущество и помеха отменяют друг друга.</p>}
+  </>;
+}
+
+type Explanation = { title: string; body: ReactNode };
+
+export function MainTab(props: MainProps) {
+  const { c, sheet } = props;
+  const table = useTable();
+  const skills = catalogFor(c).ref.skills;
+  const visible = displayProficiencies(catalogFor(c), sheet);
+  const seenTap = useStore(s => s.seenHints["tap-roll"]);
+  const [details, setDetails] = useState<Explanation>();
+  const [abilityMenu, setAbilityMenu] = useState(false);
+  const [tracking, setTracking] = useState(false);
+  const [strong, setStrong] = useState(true);
+  // Freeze order for this visit. Live equipment/effect updates still refresh the numbers.
+  const [order] = useState(() => skillOrder(sheet));
+  const skillsTitle = useRef<HTMLHeadingElement>(null);
+  const passiveTitle = useRef<HTMLHeadingElement>(null);
+  const profTitle = useRef<HTMLHeadingElement>(null);
+  const skillNames = useId();
+  const legend = (["prof", "half", "expert"] as const).filter(p => skills.some(s => sheet.skills[s.id]?.prof === p));
+  const sources = (a: Ability) => sheet.casting.filter(k => k.ability === a).map(k => k.className).join(", ");
+  const statDetails = (a: Ability) => setDetails({
+    title: FULL[a],
+    body: <>
+      <Breakdown calc={sheet.scores[a]} totalLabel="Значение" />
+      <p>Модификатор {formatMod(sheet.mods[a])}. Из значения вычесть 10, разделить на 2 и округлить вниз.</p>
+      {sources(a) && <p>Характеристика магии · {sources(a)}</p>}
+      <Breakdown calc={sheet.checkBonus[a]} signed totalLabel="Проверка" />
+    </>,
+  });
+  const explain = (title: string, value: Calc, signed = false, note?: ReactNode) => setDetails({
+    title, body: <><Breakdown calc={value} signed />{note}</>,
+  });
+  const initiativeInfo = () => explain("Инициатива", sheet.initiative, true);
+  const initiative = table?.focusInitiative ?? (() => rollCheck("Инициатива", sheet.initiative, {
+    initiative: true,
+    context: { character: c, sheet, kind: "check", ability: "dex" }, onInfo: initiativeInfo,
+  }));
+  const monk = c.classes.find(k => k.classId === "monk")?.level ?? 0;
+  const [armor, setArmor] = useState(false);
+  const armorInfo = () => setArmor(true);
+  const otherSpeeds = Object.entries(sheet.otherSpeeds).map(([key, n]) => (SPEEDS[key] ?? key) + " " + n + " фт").join(" · ");
+  const speedInfo = () => explain("Скорость · фт", sheet.speed, false, <>
+    {otherSpeeds && <p>{otherSpeeds}</p>}
+    {monk >= 9 && <p>В свой ход можно двигаться по вертикальным поверхностям и жидкости, не падая во время движения.</p>}
+  </>);
+  const proficiencyInfo = () => explain("Бонус мастерства", sheet.prof, true);
+  const jump = (target: HTMLElement | null) => {
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: "start" });
+  };
   return (
-    <>
-      <Hint id="tap-roll">Нажмите на характеристику, спасбросок или навык, чтобы бросить к20 со всеми бонусами. Долгое нажатие покажет, из чего сложилось число.</Hint>
-      {seenTap && <Hint id="roll-mode">Кнопка «к20 обычно» вверху переключает следующий бросок: с преимуществом или помехой. Истощение, отравление и помехи от надетого доспеха учитываются автоматически; причина видна в результате. Преимущество и помеха отменяют друг друга. После броска выбранный режим сбрасывается.</Hint>}
+    <div className="main-tab">
+      <Hint id="tap-roll">Тап бросает, удержание объясняет. Нажмите на характеристику, спасбросок или навык, чтобы бросить к20 со всеми бонусами.</Hint>
+      {seenTap && <Hint id="roll-mode">Режим следующего к20 меняется вверху. Преимущество и помеха отменяют друг друга. После броска режим сбрасывается.</Hint>}
+      <Questions {...props} />
+      <nav className="main-jump" aria-label="Разделы листа">
+        <button type="button" onClick={() => jump(skillsTitle.current)}>Навыки</button>
+        <button type="button" onClick={() => jump(passiveTitle.current)}>Пассивные</button>
+        <button type="button" onClick={() => jump(profTitle.current)}>Владения и языки</button>
+      </nav>
 
-      {sheet.warnings.filter((w) => w.level === "warn").map((w, i) => (
-        <div key={i} className="warn-box">{w.text}</div>
-      ))}
-      {(() => {
-        const todo = sheet.warnings.filter((w) => w.level === "info");
-        if (!todo.length) return null;
-        return (
-          <details className="info-box todo">
-            <summary>Нужно доделать: {todo.length}</summary>
-            <ul>{todo.map((w, i) => <li key={i}>{w.text}</li>)}</ul>
-            <div className="faint">Выборы умений — на вкладке «Умения», уровень и характеристики — в меню ⋮ → Редактировать.</div>
-          </details>
-        );
-      })()}
-
-      <div className="grid4">
-        {tiles.map((t) => (
-          <StatTile
-            key={t.label}
-            label={t.label}
-            value={t.signed ? formatMod(t.calc.value) : String(t.calc.value)}
-            onTap={() => (t.roll ? t.roll() : setExplain({ title: t.label, calc: t.calc, signed: t.signed, note: t.note }))}
-            onLong={() => setExplain({ title: t.label, calc: t.calc, signed: t.signed, note: t.note })}
-          />
-        ))}
-      </div>
-
-      <div className="card">
-        <h2>Характеристики</h2>
-        <div className="grid6">
-          {ABILITIES.map((a) => (
-            <StatTile
-              key={a}
-              label={abilityShort(a)}
-              value={formatMod(sheet.mods[a])}
-              sub={String(sheet.scores[a].value)}
-              hl={casting?.ability === a}
-              onTap={() => rollCheck(`Проверка: ${FULL[a]}`, sheet.checkBonus[a], { context: { character: c, sheet, kind: "check", ability: a } })}
-              onLong={() =>
-                setExplain({
-                  title: `${FULL[a]} ${sheet.scores[a].value}`,
-                  calc: sheet.scores[a],
-                  note: `Модификатор = (значение − 10) / 2 с округлением вниз = ${formatMod(sheet.mods[a])}`,
-                })
-              }
-            />
-          ))}
+      <div className="main-overview">
+        <StatTile label="КД" value={String(sheet.ac.value)} tap={armorInfo} info={armorInfo} />
+        <div className="main-initiative">
+          <StatTile label="Инициатива" value={formatMod(sheet.initiative.value)} tap={initiative} info={initiativeInfo} />
+          <InfoButton label="Инициатива" onClick={initiativeInfo} />
         </div>
+        <StatTile label="Скорость" value={String(sheet.speed.value)} tap={speedInfo} info={speedInfo} />
+        <StatTile label="Мастерство" value={formatMod(sheet.prof.value)} tap={proficiencyInfo} info={proficiencyInfo} />
       </div>
+      {otherSpeeds && <button className="secondary main-extra-speeds" onClick={speedInfo}>{otherSpeeds}</button>}
+      <ConditionsSummary c={c} sheet={sheet} />
+      {armor && <ArmorInfo c={c} sheet={sheet} onClose={() => setArmor(false)} />}
+      {sheet.warnings.filter(w => w.level === "warn").map((w, i) => <div key={i} className="warn-box">{w.text}</div>)}
 
-      <div className="card">
+      <section className="main-panel">
+        <div className="main-head">
+          <h2>Характеристики</h2>
+          <InfoButton label="Характеристики" onClick={() => setAbilityMenu(true)} />
+        </div>
+        <div className="main-abilities">
+          {ABILITIES.map(a => <StatTile key={a} label={abilityShort(a)}
+            value={formatMod(sheet.mods[a])} sub={String(sheet.scores[a].value)}
+            magic={sources(a) ? "Магия · " + sources(a) : undefined}
+            tap={() => rollCheck("Проверка: " + FULL[a], sheet.checkBonus[a], {
+              context: { character: c, sheet, kind: "check", ability: a }, onInfo: () => statDetails(a),
+            })} info={() => statDetails(a)} />)}
+        </div>
+      </section>
+
+      <section className="main-panel">
         <h2>Спасброски</h2>
-        <div className="list">
-          {ABILITIES.map((a) => (
-            <RowRoll
-              key={a}
-              dot={sheet.saves[a].prof ? "on" : ""}
-              label={FULL[a]}
-              value={sheet.saves[a].calc.value}
-              onTap={() => rollCheck(`Спасбросок: ${FULL[a]}`, sheet.saves[a].calc, { context: { character: c, sheet, kind: "save", ability: a } })}
-              onLong={() => setExplain({ title: `Спасбросок: ${FULL[a]}`, calc: sheet.saves[a].calc, signed: true })}
-            />
-          ))}
-        </div>
-        <div className="row" style={{ marginTop: 6 }}>
-          <span className="faint grow">Спасброски от смерти — на вкладке «Бой»</span>
-        </div>
-      </div>
+        {ABILITIES.map(a => {
+          const save = sheet.saves[a];
+          const title = "Спасбросок: " + FULL[a];
+          const info = () => explain(title, save.calc, true);
+          return <RowRoll key={a} prof={save.prof ? "prof" : "none"} label={FULL[a]} value={save.calc.value}
+            tap={() => rollCheck(title, save.calc, {
+              context: { character: c, sheet, kind: "save", ability: a }, onInfo: info,
+            })} info={info} />;
+        })}
+        <p className="main-help">Спасброски от смерти — на вкладке «Бой»</p>
+      </section>
 
-      <div className="card">
-        <div className="head">
-          <h2>Навыки</h2>
-          <span className="faint">● владение · ◐ половина · ◉ компетентность</span>
+      <section className="main-panel" aria-labelledby={skillNames}>
+        <div className="main-head">
+          <h2 ref={skillsTitle} id={skillNames} tabIndex={-1}>Навыки</h2>
+          <select aria-label="Порядок навыков" value={strong ? "strong" : "sheet"} onChange={e => setStrong(e.target.value === "strong")}>
+            <option value="strong">Сильные первыми</option>
+            <option value="sheet">Как в листе</option>
+          </select>
         </div>
-        <div className="list">
-          {sheet.warnings.filter((w) => w.level === "note").map((w) => <div key={w.text} className="tip">{w.text}</div>)}
-          {catalog.ref.skills.map((s) => {
-            const sk = sheet.skills[s.id];
-            return (
-              <RowRoll
-                key={s.id}
-                dot={profDot(sk.prof)}
-                label={s.name}
-                sub={abilityShort(sk.ability)}
-                value={sk.calc.value}
-                onTap={() => rollCheck(`${s.name} (${abilityShort(sk.ability)})`, sk.calc, { context: { character: c, sheet, kind: "check", ability: sk.ability, skillId: s.id } })}
-                onLong={() => setSkillInfo(s.id)}
-              />
-            );
-          })}
-        </div>
-      </div>
+        {legend.length > 0 && <div className="main-legend">{legend.map(p => <span key={p}><Dot prof={p} />{PROF[p]}</span>)}</div>}
+        {(strong ? order : ABILITIES).map(a => {
+          const group = skills.filter(s => sheet.skills[s.id]?.ability === a).sort((x, y) => x.name.localeCompare(y.name, "ru"));
+          return group.length ? <div className="main-skill-group" key={a}>
+            <h3>{FULL[a]}</h3>
+            {a === "dex" && sheet.warnings.filter(w => w.level === "note").map(w => <p key={w.text} className="tip">{w.text}</p>)}
+            {group.map(s => {
+              const sk = sheet.skills[s.id];
+              const info = () => explain(s.name, sk.calc, true, <RulesText paras={s.desc} />);
+              return <RowRoll key={s.id} prof={sk.prof} label={s.name} value={sk.calc.value} info={info}
+                tap={() => s.id === "survival" && c.classes.some(k => k.classId === "ranger")
+                  ? setTracking(true)
+                  : rollCheck(s.name + " (" + abilityShort(a) + ")", sk.calc, {
+                  context: { character: c, sheet, kind: "check", ability: a, skillId: s.id }, onInfo: info,
+                })} />;
+            })}
+          </div> : null;
+        })}
+      </section>
 
-      <div className="card">
-        <h2>Пассивные значения</h2>
-        <div className="list">
-          {([
-            ["Внимательность", sheet.passive.perception],
-            ["Проницательность", sheet.passive.insight],
-            ["Анализ", sheet.passive.investigation],
-          ] as const).map(([name, calc]) => (
-            <div className="li tap" key={name} onClick={() => setExplain({ title: `Пассивная ${name}`, calc })}>
-              <span className="grow">{name}</span>
-              <span className="val">{calc.value}</span>
-            </div>
-          ))}
-          {sheet.senses.length > 0 && (
-            <div className="li">
-              <span className="grow">Чувства</span>
-              <span className="faint">{sheet.senses.map((s) => `${s.name} ${s.range} фт`).join(", ")}</span>
-            </div>
-          )}
-        </div>
-        <div className="faint" style={{ marginTop: 6 }}>10 + бонус проверки. Мастер сравнивает с ним Сл, когда вы не бросаете кубы.</div>
-      </div>
+      <section className="main-panel">
+        <h2 ref={passiveTitle} tabIndex={-1}>Пассивные значения</h2>
+        {PASSIVE_IDS.map(id => (
+          <button type="button" className="main-passive" key={id} onClick={() => setDetails({
+            title: "Пассивная проверка · " + PASSIVE[id], body: <PassiveDetails id={id} c={c} sheet={sheet} />,
+          })}>
+            <span>{PASSIVE[id]}</span>
+            <b>{passiveCheck(c, sheet, id).result.value}</b>
+          </button>
+        ))}
+        {sheet.senses.map(s => <div className="main-sense" key={s.name}><span>{s.name}</span><b>{s.range} фт</b></div>)}
+        <p className="main-help">10 + бонус проверки. Мастер сравнивает с ним Сл, когда вы не бросаете кубы.</p>
+      </section>
 
-      <div className="card">
-        <h2>Владения и языки</h2>
-        <ProfLine title="Доспехи" items={sheet.profNames.armor} />
-        <ProfLine title="Оружие" items={sheet.profNames.weapons} />
-        <ProfLine title="Инструменты" items={sheet.profNames.tools} />
-        <ProfLine title="Языки" items={sheet.profNames.languages} />
-      </div>
+      <section className="main-panel">
+        <h2 ref={profTitle} tabIndex={-1}>Владения и языки</h2>
+        {proficiencySections.map(([id, name, Icon]) => {
+          const items = visible[id];
+          return <section key={id} className="main-proficiencies">
+            <Icon size={18} aria-hidden />
+            <h3>{name}</h3>
+            {items.length ? <ul>{items.map((item, i) => <li key={i}>{item}</li>)}</ul> : <span>Нет</span>}
+            {id === "tools" && <ToolChecks c={c} sheet={sheet} />}
+            {id === "languages" && monk >= 13 && <p className="main-help">Вы понимаете все устные языки. Любое существо, понимающее хотя бы один язык, понимает вашу речь.</p>}
+          </section>;
+        })}
+      </section>
 
-      <Modal open={!!skillInfo} onClose={() => setSkillInfo(null)} title={skillInfo ? skillById[skillInfo]?.name : ""}>
-        {skillInfo && (
-          <>
-            <ExplainCalc calc={sheet.skills[skillInfo].calc} />
-            <hr />
-            <RulesText paras={skillById[skillInfo]?.desc} />
-          </>
-        )}
+      {tracking && <TrackingCheck c={c} sheet={sheet} onClose={() => setTracking(false)} />}
+      <Modal open={abilityMenu} onClose={() => setAbilityMenu(false)} title="Расчёт характеристик">
+        {ABILITIES.map(a => <button key={a} type="button" className="main-passive" onClick={() => statDetails(a)}>
+          <span>{FULL[a]}</span><b>{formatMod(sheet.mods[a])}</b>
+        </button>)}
       </Modal>
-      {node}
-    </>
-  );
-}
-
-function ExplainCalc({ calc: c }: { calc: Calc }) {
-  return (
-    <div className="breakdown">
-      {c.parts.map((p, i) => (
-        <div className="ln" key={i}><span>{p.label}</span><b>{formatMod(p.value)}</b></div>
-      ))}
-      <div className="ln sum"><span>Итого</span><b>{formatMod(c.value)}</b></div>
+      <Modal open={!!details} onClose={() => setDetails(undefined)} title={details?.title}>
+        {details?.body}
+      </Modal>
     </div>
   );
 }
 
-function ProfLine({ title, items }: { title: string; items: string[] }) {
-  return (
-    <div style={{ marginBottom: 6 }}>
-      <span className="faint">{title}: </span>
-      {items.length ? items.join(", ") : <span className="faint">—</span>}
-    </div>
-  );
-}
-
-export { calc };
+export { calc } from "../../rules/derive";

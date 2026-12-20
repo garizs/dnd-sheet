@@ -1,0 +1,127 @@
+/* The same price and result typography is used in the book, the fight and the roll. */
+.aa-price, .aa-line, .aa-facts, .aa-continuation, .aa-result {
+  display:flex;
+  align-items:center;
+  gap: .625rem;
+}
+.aa-line, .aa-facts, .aa-price { flex-wrap:wrap }
+.aa-line > button:not(.small) { flex:1 1 auto; min-height:var(--mobile-target) }
+.aa-line button[aria-pressed=true] { color:var(--mobile-gold); border-color:currentColor; background:var(--mobile-bar) }
+.aa-price { justify-content:end; font-weight:700; gap:4px }
+.aa-slot { color:var(--mobile-slot); font-size:var(--mobile-caption) }
+.aa-line, .aa-source, .aa-note, .aa-result span, .aa-continuation span, .aa-facts, .aa-calc span, .aa-filter small {
+  color:var(--mobile-secondary);
+  font-size:var(--mobile-caption);
+}
+.aa-result { flex-wrap:wrap; margin:.5rem 0 }
+.aa-result > strong { font:700 1.75rem/1.15 var(--mobile-font-title); color:var(--mobile-ink) }
+.aa-result > div { flex:1 1 10rem }
+.aa-result b, .aa-result span, .aa-continuation b, .aa-continuation span { display:block }
+.aa-result b::first-letter { text-transform:uppercase }
+.aa-rule, .aa-calc, .aa-follow, .aa-form, .aa-filter, .aa-options { display:grid; gap: .75rem; overflow-wrap:anywhere; min-width:0 }
+.aa-rule > *, .aa-follow > *, .aa-form > * { min-width:0 }
+.aa-rule, .aa-form { font-size:var(--mobile-body); line-height:1.42 }
+.aa-follow { margin:.375rem 0; gap:.45rem }
+.aa-form input:not([type=checkbox]), .aa-form select, .aa-filter select {
+  display:block; width:100%; margin-top:4px; min-height:var(--mobile-target); font-size:1rem; min-width:0;
+}
+.aa-form label:has(input[type=checkbox]), .aa-options label { display:flex; align-items:center; gap:.625rem; min-height:var(--mobile-target) }
+.aa-form label input[type=checkbox], .aa-options input[type=checkbox] {flex:0 0 auto}
+.aa-reason { color:var(--mobile-gold) }
+.aa-calc { gap:.25rem }
+.aa-calc b { font:700 var(--mobile-heading)/1.3 var(--mobile-font-title) }
+.aa-calc strong, .aa-positive { color:var(--mobile-positive) }
+.aa-facts { margin: .5rem 0 }
+.aa-facts b { color:var(--mobile-ink) }
+.aa-continuation, .aa-calc, .aa-source, .aa-variant + .aa-variant { border-top:1px solid var(--mobile-line); padding-top: .625rem }
+.aa-continuation > div { flex:1 1 auto }
+.aa-rule summary, .aa-options summary, .aa-base summary { cursor:pointer; display:flex; align-items:center; min-height:var(--mobile-target); color:var(--mobile-gold) }
+.aa-rule summary::after, .aa-options summary::after, .aa-base summary::after { content:"⌄"; margin-inline-start:auto }
+.aa-rule details[open] > summary::after, .aa-options details[open] > summary::after, details.aa-base[open] > summary::after { transform:rotate(180deg) }
+.aa-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px; margin-block: .25rem .375rem }
+.aa-head h2.game-heading, [data-act-group] h2.game-heading { display:block; overflow-wrap:anywhere }
+.aa-head h2.game-heading { margin:0 }
+.aa-head .aa-filter-btn { margin-inline-start:auto }
+[data-group] + [data-group] .aa-head:not(:has(.aa-filter-btn)) { margin-top:1rem }
+.aa-head .aa-symbol, .game-heading .aa-symbol { margin-inline-end:.35rem; font:inherit }
+.aa-symbol.action { color:var(--mobile-action) }
+.aa-symbol.bonus { color:var(--mobile-bonus) }
+.aa-symbol.reaction { color:var(--mobile-reaction) }
+.aa-filter-btn { flex:0 0 auto; min-height:var(--mobile-target); color:var(--mobile-gold); padding:0 .25rem }
+.aa-filter {grid-template-columns:1fr 1fr; gap:.5rem}
+.aa-filter button { display:flex; align-items:center; justify-content:space-between; text-align:left; gap:.25rem; min-height:var(--mobile-target) }
+.aa-filter button[aria-pressed=true] { color:var(--mobile-gold); border-color:currentColor }
+.aa-filter label { grid-column:1/-1 }
+.aa-filter button, .aa-filter label { min-width:0; overflow-wrap:anywhere }
+.aa-passive-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr)); gap:var(--mobile-gap) }
+.aa-passive-grid .aa-tile {
+  display:flex;
+  flex-direction:column;
+  align-items:start;
+  text-align:left;
+  border:1px solid var(--mobile-line);
+  background:var(--mobile-surface);
+  border-radius:var(--mobile-radius);
+  color:var(--mobile-ink);
+  padding:.8rem;
+  min-width:0;
+  overflow-wrap:anywhere;
+  gap:.375rem;
+  white-space:normal;
+}
+.aa-tile > b { font:700 var(--mobile-name)/1.2 var(--mobile-font-title); margin-top:.125rem }
+.aa-tile > span:not(:first-child) { font-size:var(--mobile-caption); font-weight:400; color:var(--mobile-ki); line-height:1.33 }
+.aa-tile .aa-unmet { color:var(--mobile-gold) !important }
+.aa-options { gap:.375rem; margin-block:1rem }
+.aa-options > details { border-top:1px solid var(--mobile-line) }
+.aa-options .aa-line { justify-content:space-between }
+.aa-empty { padding:1.25rem .75rem; text-align:center; color:var(--mobile-secondary) }
+.aa-empty button { display:block; margin:.75rem auto }
+.aa-mark { color:var(--mobile-gold) }
+.aa-group > [data-act] + [data-act], .aa-group > [data-ability] + [data-ability] { border-top: 1px solid var(--mobile-line) }
+.aa-chevron { color:var(--mobile-secondary); font-size:1.25rem }
+.aa-field-error { color:var(--mobile-gold); font-size:var(--mobile-caption) }
+.aa-sequence { padding: .625rem; background:var(--mobile-surface); display:grid; gap:.625rem }
+.aa-sequence input, .aa-sequence select { min-height:var(--mobile-target) }
+@media(max-width:23rem){.aa-filter{grid-template-columns:1fr}.aa-form .aa-line button{min-width:30%}}
+
+
+.aa-group .game-row-control:empty { min-width:0; padding:0; width:12px }
+.aa-group .game-row-info { border-inline-start:1px solid var(--mobile-line); margin-left:8px; border-radius:0 }
+.aa-group .game-row-control:has(> *:only-child){flex-shrink:0}
+.aa-group .game-row-price > .aa-chevron { padding-right:.25rem }
+.aa-group .game-row .game-row-main { padding-block:12px }
+.aa-group:not(:first-child) + .aa-head { margin-block-start:1rem }
+.aa-options .aa-form button { white-space:normal; overflow-wrap:anywhere }
+
+
+.aa-flurry { margin-bottom: .5rem }
+.aa-flurry:has(.game-row:not([data-muted])) { border-color:var(--mobile-bonus) }
+
+
+.aa-passive-grid .aa-tile .game-art {
+  border-radius: 11px;
+  background:var(--mobile-item-bed);
+  box-shadow:inset 0 0 0 1px var(--mobile-item-outline);
+}
+.aa-head { min-width:0 }
+.aa-filter-btn:not(:only-child) { font-size:var(--mobile-caption) }
+.aa-rule .aa-calc b { overflow-wrap:anywhere }
+
+
+.res-header + [data-group] .aa-head { margin-block:-.45rem 0 }
+[data-group] .aa-group + .res-header { margin-top:.75rem }
+[data-group] + [data-group] .aa-head:not(:has(.aa-filter-btn)) { margin-top:.55rem }
+[data-group=short]:first-child .aa-head { margin-top:-.5rem }
+.aa-mark + span { padding-inline-start:.25rem }
+
+
+button.aa-sneak { display:flex; text-align:left; align-items:center; gap:.375rem; white-space:normal; font-size:var(--mobile-caption); padding:0; min-width:0; min-height:44px; overflow-wrap:anywhere; color:var(--mobile-gold) }
+.aa-sneak small { display:block; color:var(--mobile-secondary); font-size:var(--mobile-caption); font-weight:400 }
+
+
+.aa-check, .aa-compact {display:flex;align-items:center;gap:.625rem;min-height:var(--mobile-target);padding-inline:.75rem;overflow-wrap:anywhere}
+.aa-compact img, .aa-check input {flex:0 0 auto}
+.aa-compact small {display:block}
+.aa-inline {display:grid;gap:.25rem;padding:.5rem .75rem;font-size:var(--mobile-body)}
+.aa-inline input, .aa-group select {width:100%;min-width:0;max-width:100%;min-height:var(--mobile-target)}

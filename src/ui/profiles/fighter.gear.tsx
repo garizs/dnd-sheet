@@ -1,0 +1,44 @@
+import { runeOf } from "../../rules/profiles/fighter";
+import { fighter, warrior } from "../../rules/profiles/warrior";
+import { GameRow } from "../GameRow";
+import type { GearProfile } from "../gearProfiles";
+import { change, Confirmation } from "./WarriorControls";
+
+export default {
+  classId: "fighter",
+  Item({ c, sheet, item }) {
+    const arch = fighter(c)?.subclassId;
+    if (arch === "eldritch-knight" && sheet.items.some(i => i.base?.weapon && i.item.uid === item.uid)) {
+      const held = c.profiles?.warrior?.bonds?.filter(uid => c.inventory.some(i => i.uid === uid)) ?? [];
+      const selected = held.includes(item.uid);
+      if (!selected && held.length >= 2) return <p>Связано два оружия. Сначала разорвите одну связь.</p>;
+      return <Confirmation label="Связь с оружием · ритуал 1 час" checked={selected} set={v => {
+        change(c, "Связь с оружием", x => {
+          warrior(x).bonds = v ? [...held, item.uid] : held.filter(uid => uid !== item.uid);
+        });
+      }} />;
+    }
+    if (arch !== "rune-knight") return null;
+    const base = sheet.items.find(i => i.item.uid === item.uid)?.base;
+    if (!base?.weapon && !base?.armor && !item.magicId) return null;
+    const known = sheet.features.filter(f => f.feature.id.startsWith("rune-") && !f.feature.id.startsWith("rune-knight-"));
+    const current = runeOf(c, item.uid);
+    return <div className="aa-form">
+      <b>Резчик рун · после продолжительного отдыха</b>
+      <p>Одна руна на предмет. Смена места не возвращает потраченные пробуждения.</p>
+      <div className="game-group">{known.map(({ feature }) => {
+        const prev = c.inventory.find(i => i.uid === c.profiles?.warrior?.runes?.[feature.id]);
+        const selected = current === feature.id;
+        return <GameRow key={feature.id} art={"feature:" + feature.id} title={feature.name}
+          detail={selected ? (feature.id === "rune-fire" ? "С вами · двойное мастерство с инструментами" : "С вами") :
+            prev ? "Перенести на этот предмет" : "Нанести"} selected={selected}
+          onTap={() => change(c, "Резчик рун", x => {
+            const runes = warrior(x).runes ??= {};
+            if (current) delete runes[current];
+            if (!selected) runes[feature.id] = item.uid;
+          })} />;
+      })}</div>
+      {!known.length && <small>Выберите известные руны при развитии героя.</small>}
+    </div>;
+  },
+} satisfies GearProfile;

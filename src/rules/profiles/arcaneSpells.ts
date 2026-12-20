@@ -1,0 +1,111 @@
+import { catalogFor } from "../../data/personal";
+import type { Character } from "../character";
+import type { Sheet } from "../derive";
+import type { SpellDraft } from "../pendingSpell";
+import type { Spell } from "../types";
+import { spellEconomy } from "../acts";
+import { subclassSpellAccess } from "../spellselection";
+import { economyReason, spendEconomy, turnMut, turnOf } from "../turn";
+import { markFeatureEffect } from "../vitals";
+import { arcana, awakened, knowsFeature } from "./caster";
+import { spendResources } from "../resources";
+import { rollDie } from "../dice";
+import { recordHit } from "../combat";
+
+export const wild = "wild-magic-wild-magic-surge";
+export const tempest = "storm-sorcery-tempestuous-magic";
+export const harvest = "necromancy-grim-harvest";
+export const sorceryId = "sorcery-points";
+
+export function specialSource(c: Character, sheet: Sheet, classId: string, sp: Spell) {
+  if (classId !== "sorcerer" || sp.level < 1) return;
+  if (sp.id === "darkness" && knowsFeature(sheet, "shadow-magic-eyes-of-the-dark") &&
+    c.classes.some(k => k.classId === classId && k.level >= 3)) return "eyes" as const;
+  if (knowsFeature(sheet, "aberrant-mind-psionic-sorcery") && subclassSpellAccess(c, classId).always.has(sp.id)) return "psionic" as const;
+}
+
+export function effectiveComponents(sp: Spell, d: SpellDraft): Spell {
+  const subtle = d.meta === "subtle";
+  if (!subtle && d.special !== "psionic") return sp;
+  const material = d.special !== "psionic" || /поглощ|расходу/i.test(sp.mat ?? "");
+  return { ...sp, comp: sp.comp.filter(v => material && ["М", "M"].includes(v)), mat: material ? sp.mat : null };
+}
+
+export function draconicType(c: Character, sheet: Sheet, d: SpellDraft) {
+  if (!knowsFeature(sheet, "elemental-affinity") || d.classId !== "sorcerer") return;
+  const ancestor = c.choices["dragon-ancestor"]?.find(id => id.startsWith("dragon-ancestor-"));
+  const damage = ancestor?.match(/---(\w+)-damage$/)?.[1];
+  const types = d.element ? [d.element] : catalogFor(c).spells[d.spellId]?.dmg?.map(a => a.type);
+  return damage && types?.includes(damage) ? damage : undefined;
+}
+
+const normalized = (s: string) => s.trim().toLowerCase().replaceAll("ё", "е");
+export function arcaneGate(c: Character, sheet: Sheet, sp: Spell, d: SpellDraft) {
+  if (c.profiles?.arcana?.deflection && sp.level && !d.repeat)
+    return "Магическое отражение · до конца следующего хода доступны только заговоры.";
+  if (d.book && (!d.ritual || d.classId !== "wizard" || c.used[awakened] || !knowsFeature(sheet, awakened)))
+    return "Пробуждённая книга недоступна до продолжительного отдыха.";
+  if (d.special && (d.ritual || d.slot !== sp.level || d.special !== specialSource(c, sheet, d.classId, sp)))
+    return "Этот способ оплаты недоступен.";
+  if (d.resist && !draconicType(c, sheet, d)) return "Сопротивление доступно только стихии предка.";
+  const price = (d.special ? d.slot : 0) + Number(!!d.resist);
+  const points = sheet.resources.find(r => r.id === sorceryId);
+  if (price && (!points || points.max - points.used < price)) return "Недостаточно единиц чародейства.";
+  if (d.tempest) {
+    if (!knowsFeature(sheet, tempest) || !sp.level || turnOf(c).outsideTurn || spellEconomy(sp.cast).economy === "bonus" ||
+      d.ready || d.ritual || ![5,10].includes(d.tempest)) return "Для Бурной магии нужны свой ход и свободное бонусное действие.";
+    const blocked = economyReason(c,"bonus");
+    if (blocked) return blocked;
+  }
+  if (d.overchannel && (!knowsFeature(sheet, "overchannel") || d.classId !== "wizard" || !sp.dmg?.length || d.slot < 1 || d.slot > 5))
+    return "Перегрузка доступна для наносящего урон заклинания волшебника I–V.";
+  const sculpt = d.sculpt?.map(normalized).filter(Boolean) ?? [];
+  if (sculpt.length && (!knowsFeature(sheet, "sculpt-spells") || sp.school !== "evocation" || !sp.save ||
+    sculpt.length > d.slot + 1 || new Set(sculpt).size !== sculpt.length || sculpt.some(s => [normalized(c.name),"я","себя"].includes(s))))
+    return "Укажите разных видимых существ, кроме себя. Максимум " + (d.slot + 1) + ".";
+  const protectedNames = d.protected?.map(normalized).filter(Boolean) ?? [];
+  if (protectedNames.length && (d.meta !== "careful" && d.meta !== "heightened" || new Set(protectedNames).size !== protectedNames.length ||
+      protectedNames.length > (d.meta === "heightened" ? 1 : Math.max(1, sheet.mods.cha))))
+    return "Проверьте цели метамагии.";
+  if (d.meta === "twinned") {
+    const names = d.targets?.map(normalized).filter(Boolean) ?? [];
+    if (new Set(names).size !== 2 || names.length !== 2) return "Укажите две разные цели в пределах дистанции.";
+  }
+  return null;
+}
+
+/** Commit only to the temporary cast transaction. */
+export function applyArcaneSpell(x: Character, sheet: Sheet, sp: Spell, d: SpellDraft) {
+  if (d.book && !spendResources(x, sheet, { [awakened]: 1 })) return "Право сокращённого ритуала уже потрачено.";
+  const price = (d.special ? d.slot : 0) + Number(!!d.resist);
+  if (price && !spendResources(x, sheet, { [sorceryId]: price })) return "Не хватает единиц на весь выбранный расход.";
+  if (d.tempest) {
+    spendEconomy(turnMut(x), "bonus", "Бурная магия · " + d.tempest + " фт");
+    markFeatureEffect(x, tempest, "Бурная магия", 0, "Полёт " + d.tempest + " фт без провоцированных атак");
+  }
+  if (d.resist) {
+    const type = draconicType(x, sheet, d)!;
+    markFeatureEffect(x, "draconic-resistance:" + type, "Родство со стихией", 3600, "Сопротивление · " + catalogFor(x).spells[sp.id].name);
+  }
+  if (d.overchannel) {
+    const a = arcana(x);
+    a.overloads = (a.overloads ?? 0) + 1;
+    if (a.overloads > 1) {
+      const faces = Array.from({ length: a.overloads * d.slot }, () => rollDie(12));
+      const total = faces.reduce((sum, n) => sum + n, 0);
+      recordHit(x, sheet, total);
+      markFeatureEffect(x, "overchannel", "Перегрузка", 0,
+        faces.length + "к12 · " + faces.join(" + ") + " = " + total + " некротической энергией");
+    }
+  }
+  if (knowsFeature(sheet, wild)) {
+    const a = arcana(x);
+    if (d.classId === "sorcerer" && sp.level > 0) a.wildSpell = sp.id;
+    else delete a.wildSpell;
+  }
+  if (knowsFeature(sheet, harvest)) {
+    if (d.slot > 0 && sp.dmg?.length) arcana(x).aftermath = { classId: d.classId, spellId: sp.id, slot: d.slot };
+    else delete arcana(x).aftermath;
+  }
+  return null;
+}

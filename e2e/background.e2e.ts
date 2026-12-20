@@ -43,7 +43,8 @@ test("custom background, book template, editing and persistence", async ({ page 
   await dialog.getByText("Сохранить", { exact: true }).click();
   await tab(page, "Умения");
   await expect(page.locator(".content")).toContainText("Следопыт глубин");
-  await expect(page.locator(".content")).toContainText("Знаком с проводниками");
+  await page.locator("summary").filter({ hasText: "Предыстория · Следопыт глубин" }).click();
+  await expect(page.getByText("Знаком с проводниками", { exact: true })).toBeVisible();
   await tab(page, "Лист");
   await expect(page.locator(".content")).toContainText("Эльфийский");
   const c = await current(page);
@@ -62,7 +63,7 @@ for (const name of ["Варвар", "Бард", "Жрец", "Друид", "Во�
     for (let i = 0; i < 16 && await step(page) !== "Готово!"; i++) await next(page);
     await page.getByText("Начать играть", { exact: true }).click();
     await expect(page.locator(".topbar")).toContainText(name);
-    await expect(page.locator(".todo li")).toHaveCount(0);
+    await expect(page.locator(".main-questions")).toHaveCount(0);
     const c = await current(page);
     expect(c.hp.current).toBeGreaterThan(0);
     if (["Жрец", "Чародей", "Колдун"].includes(name)) expect(c.classes[0].subclassId).toBeTruthy();

@@ -1,0 +1,38 @@
+import { useEffect, useState } from "react";
+import { IconCloudCheck, IconCloudDownload } from "@tabler/icons-react";
+
+/** A cached manifest alone is not enough. An installed worker has completed precaching. */
+export function OfflineStatus() {
+  const [status, setStatus] = useState<"loading" | "failed" | "ready">("loading");
+  useEffect(() => {
+    if (import.meta.env.DEV || !("serviceWorker" in navigator)) return;
+    let cancelled=false;
+    const timeout=setTimeout(()=>{ if (!cancelled) setStatus("failed"); }, 120000);
+    void navigator.serviceWorker.ready.then(reg => {
+      const ready=() => {
+        if (!cancelled && reg.active?.state==="activated") {
+          clearTimeout(timeout);
+          setStatus("ready");
+        }
+      };
+      if (reg.active?.state==="activated") ready();
+      else reg.active?.addEventListener("statechange",ready,{once:true});
+    }).catch(()=>{ if (!cancelled) setStatus("failed"); });
+    return () => {cancelled=true;clearTimeout(timeout);};
+  },[]);
+  if (import.meta.env.DEV || typeof navigator==="undefined") return null;
+  return <div className="offline-state faint" role="status">
+    {status==="ready" ? <><IconCloudCheck size={18} aria-hidden />Лист готов к игре без сети</> :
+      !("serviceWorker" in navigator) || status==="failed" ? "Не удалось подтвердить офлайн-доступ. Проверьте подключение и свободную память." :
+      <><IconCloudDownload size={18} aria-hidden />Сохраняем лист и рисунки для игры без сети…</>}
+  </div>;
+}
+
+export function Credits() {
+  return <div className="faint sheet-credits">
+    Неофициальный лист по <a href="https://company.wizards.com/en/legal/fancontentpolicy" rel="noreferrer" target="_blank">правилам для фанатских работ</a>.
+    Часть материалов © Wizards of the Coast LLC.
+    Изображения <a href="https://bg3.wiki/wiki/Main_Page" rel="noreferrer" target="_blank">BG3 Wiki</a> © Larian Studios и Wizards of the Coast.
+    Проект не одобрен и не спонсируется правообладателями. <a href="https://baldursgate3.game/bg3-fan-content-terms/" rel="noreferrer" target="_blank">Условия BG3</a>
+  </div>;
+}

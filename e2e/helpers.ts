@@ -46,36 +46,20 @@ export async function expectNoGarbage(page: Page, where: string) {
   expect(bad, `garbage text on ${where}`).toEqual([]);
 }
 
-// Keep the profile's original viewport for editing and reading the sheet.
-// Rotate before entering combat, including after a reload or a repeated tap.
-const sheetSize = new WeakMap<Page, { width: number; height: number }>();
-
+/** Personal play stays in the current orientation. Exercise both layouts explicitly. */
 export async function tab(page: Page, name: string) {
-  const size = page.viewportSize();
-  if (name === "Бой" && size && size.width < size.height) {
-    sheetSize.set(page, size);
-    await page.setViewportSize({ width: size.height, height: size.width });
-  }
   const target = page.locator(".bottomnav").getByRole("button", { name, exact: true });
   await target.click();
   await expect(target).toHaveAttribute("aria-current", "page");
-  if (name === "Бой") {
-    expect(await page.evaluate(() => matchMedia("(orientation: landscape)").matches)).toBe(true);
-  } else {
-    const original = sheetSize.get(page);
-    if (original) {
-      await page.setViewportSize(original);
-      sheetSize.delete(page);
-    }
-  }
 }
 
 export async function closeSheet(page: Page) {
-  await page.locator(".sheet button[aria-label='Закрыть']").first().click();
+  const close = page.locator("dialog[open] button.sheet-close:visible").last();
+  await close.click();
 }
 
 export async function waitRoll(page: Page) {
-  const box = page.locator(".roll .box");
+  const box = page.locator("dialog.roll[open]");
   await expect(box).toBeVisible();
   await expect(box.locator(".total")).not.toHaveText("…", { timeout: 3000 });
   // The total appears one render before the SVG faces finish updating in WebKit.

@@ -1,0 +1,88 @@
+import { useState } from "react";
+import { catalogFor } from "../../data/personal";
+import { spellEconomy } from "../../rules/acts";
+import { availablePoints, sorcery, type SpellDraft } from "../../rules/spellAction";
+import { seriesNames } from "./spellRoll";
+import { damageForms } from "../../rules/spellPlan";
+import { awakened, knowsFeature } from "../../rules/profiles/caster";
+import { draconicType, specialSource, tempest } from "../../rules/profiles/arcaneSpells";
+import { economyReason, turnOf } from "../../rules/turn";
+import type { Hero } from "./SpellView";
+import { Art } from "../Art";
+import { ResourcePrice } from "../Resources";
+import styles from "./Spells.module.css";
+
+export function TargetNames({ max, title, names, setNames, exclude }: {
+  max: number; title: string; names?: string[]; setNames: (names: string[]) => void; exclude?: string;
+}) {
+  const [name, edit] = useState("");
+  const clean = name.trim();
+  const values = names ?? [];
+  const norm = (s: string) => s.toLowerCase().replaceAll("ё", "е");
+  const self = exclude && [exclude, "я", "себя"].some(v => norm(v) === norm(clean));
+  const duplicate = values.some(v => norm(v) === norm(clean));
+  return <>
+    <div className={styles.line}><span>{title} · {values.length}/{max}</span></div>
+    <div className={styles.choices}>{values.map(value => <button key={value} onClick={() => setNames(values.filter(v => v !== value))}>{value} ×</button>)}</div>
+    <div className={styles.line}><input aria-label={title} placeholder="Имя или метка" value={name} maxLength={48} onChange={e => edit(e.target.value)} />
+      <button disabled={!!self || duplicate || !clean || values.length >= max} onClick={() => { setNames([...values, clean]); edit(""); }}>Добавить цель</button></div>
+    {self ? <small>Себя выбрать нельзя</small> : duplicate && <small>Цель уже добавлена</small>}
+  </>;
+}
+
+export function ArcaneChoices({ c, sheet, draft: d, patch }: Hero & { draft: SpellDraft; patch: (next: Partial<SpellDraft>) => void }) {
+  const s = catalogFor(c).spells[d.spellId];
+  const knows = (id: string) => knowsFeature(sheet, id);
+  const available = availablePoints(sheet, sorcery);
+  const special = specialSource(c, sheet, d.classId, s);
+  const type = draconicType(c, sheet, d);
+  const overload = (c.profiles?.arcana?.overloads ?? 0) + 1;
+  const wizard = d.classId === "wizard";
+  const fire = wizard && !!s.dmg?.length && s.school === "evocation";
+  const cost = (d.special ? s.level : 0) + Number(!!d.resist);
+  const canFly = knows(tempest) && !!s.level && !turnOf(c).outsideTurn;
+  const blocked = !!economyReason(c, "bonus") || d.meta === "quickened" || !!d.ready || spellEconomy(s.cast).economy === "bonus";
+  if (d.repeat) return null;
+  if (d.ritual) return wizard && knows(awakened) ? <label className={styles.line}>
+    <input type="checkbox" checked={!!d.book} disabled={!!c.used[awakened]} onChange={e => patch({ book: e.target.checked })} />
+    <Art art={"feature:" + awakened} size={28} />
+    Пробуждённая книга заклинаний в руках · {c.used[awakened] ? "0/1 до долгого отдыха" : "1/1 · убрать 10 минут"}
+  </label> : null;
+  return <>
+    {special && <div className={styles.choices}>
+      <button aria-pressed={!d.special} onClick={() => patch({ special: undefined })}>За ячейку</button>
+      <button aria-pressed={d.special === special} disabled={s.level > available} onClick={() => patch({ special })}>
+        <Art art={"feature:" + (special === "eyes" ? "shadow-magic-eyes-of-the-dark" : "aberrant-mind-psionic-sorcery")} size={26}/>
+        {special === "eyes" ? "Глаза тьмы" : "Псионическое чародейство"} <ResourcePrice id={sorcery} n={s.level}/></button>
+      {d.special && <small>{special === "eyes" ? "Вижу сквозь свою тьму" : "Без слов и жестов. Нужны только расходуемые материалы."}</small>}
+    </div>}
+    {type && <label className={styles.line}>
+      <input type="checkbox" checked={!!d.resist} disabled={!available} onChange={e => patch({ resist: e.target.checked })} />
+      Родство со стихией · сопротивление урону {damageForms[type]} на 1 ч <ResourcePrice id={sorcery} />
+    </label>}
+    {!!cost && <small>Чародейство · {available} → {Math.max(0, available - cost)}</small>}
+    {canFly && <div className={styles.choices}>
+      <span>▲ Бурная магия · полёт без провоцированных атак</span>
+      {[5, 10].map(n => <button key={n} disabled={blocked && !d.tempest} aria-pressed={d.tempest === n}
+        onClick={() => patch({ tempest: d.tempest === n ? undefined : n })}>{n} фт</button>)}
+      {blocked && <small>Нужно свободное бонусное действие</small>}
+    </div>}
+    {fire && knows("empowered-evocation") && <label className={styles.line}>
+      <input type="checkbox" checked={!d.omitInt} onChange={e => patch({ omitInt: !e.target.checked })} />
+      Усиленное воплощение · ИНТ к одному броску
+    </label>}
+    {wizard && !!s.dmg?.length && !!d.slot && d.slot <= 5 && knows("overchannel") &&
+      <label className={styles.line}><input type="checkbox" checked={!!d.overchannel} onChange={e => patch({ overchannel: e.target.checked })}/>
+        <span>Перегрузка · максимум урона<br/>{overload > 1 ? "Герою " + overload * d.slot + "к12 некротической энергией без защиты" : "Впервые за день · без вреда"}</span>
+      </label>}
+    {s.school === "evocation" && !!s.save && knows("sculpt-spells") && <details className={styles.expand}>
+      <summary>Построение заклинаний{d.sculpt?.length ? " · " + d.sculpt.length : ""}</summary>
+      <p>Только другие видимые существа. Автоуспех и 0 урона вместо половины.</p>
+      <TargetNames max={1 + d.slot} title="Защита" exclude={c.name} names={d.sculpt} setNames={sculpt => patch({ sculpt })}/>
+      {d.sculpt?.length ? <small>{seriesNames(d.sculpt)}</small> : null}
+    </details>}
+    {d.meta === "careful" && <TargetNames title="Автоуспех" max={Math.max(1, sheet.mods.cha)} names={d.protected} setNames={names => patch({protected:names})} />}
+    {d.meta === "heightened" && <TargetNames title="Помеха первому спасброску" max={1} names={d.protected} setNames={names => patch({protected:names})} />}
+    {s.id === "minor-illusion" && knows("illusion-improved-minor-illusion") && <p>Улучшенная малая иллюзия · звук и образ одновременно за одно действие.</p>}
+  </>;
+}

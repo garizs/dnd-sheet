@@ -1,3 +1,6 @@
+import { useState } from "react";
+import { GameRow } from "./GameRow";
+import { RulesText, Sheet as Modal } from "./common";
 import { catalogFor } from "../data/personal";
 import { guide } from "../data/guide";
 import { AASIMAR, REVELATION, aasimarBonuses, raceSize, revelationChoice } from "../rules/aasimar";
@@ -54,18 +57,26 @@ export function AasimarOptions({ c, upd }: Edit) {
 export function RevelationPicker({ c, upd }: Edit) {
   const { traits } = catalogFor(c);
   const options = traits[REVELATION]?.options;
+  const [read, setRead] = useState("");
+  const description = traits[read];
   if (!options) return null;
   const selected = revelationChoice(c, options);
-  return <fieldset style={{ padding: 0, border: 0, margin: "10px 0" }}>
+  return <fieldset className="feature-picks" style={{ minWidth: 0, padding: 0, border: 0, margin: "10px 0" }}>
     <legend>Выберите одно откровение</legend>
     {options.map(id => {
       const t = traits[id];
-      return t && <label key={id} className="li tap">
-        <input type="radio" name={REVELATION} checked={id === selected} disabled={!!c.turn?.revelation}
-          onChange={() => upd(x => { x.choices[REVELATION] = [id]; })} />
-        <span className="grow"><b>{t.name}</b><span className="tip" style={{ display: "block" }}>{t.desc.join(" ")}</span></span>
-      </label>;
+      const locked = !!c.turn?.revelation;
+      const choose = () => { if (!locked) upd(x => { x.choices[REVELATION] = [id]; }); };
+      return t && <GameRow key={id} art={"feature:trait:" + id} title={t.name} detail={t.desc.join(" ")}
+        onTap={() => setRead(id)} onInfo={() => setRead(id)} muted={locked && selected !== id}
+        label={"Описание · " + t.name}
+        control={<label className="pick-toggle">
+          <input type="radio" name={REVELATION} aria-label={t.name} checked={id === selected} disabled={locked} onChange={choose} />
+        </label>} />;
     })}
+    {description && <Modal open title={description.name} art={"feature:trait:" + read} onClose={() => setRead("")}>
+      <RulesText paras={[...description.desc, ...traits[REVELATION].desc]} />
+    </Modal>}
     <div className="tip">{c.turn?.revelation ? "Сначала завершите откровение." : "Выбор сохраняется. Бонусным действием примите облик на минуту или завершите его раньше. Одно применение за продолжительный отдых."}</div>
   </fieldset>;
 }

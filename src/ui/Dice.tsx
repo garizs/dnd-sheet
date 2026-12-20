@@ -1,6 +1,7 @@
 // Dice roll animation: each die tumbles in with its faces flickering, then lands on
 // the real result (already decided by the roll — the animation never changes it).
 import { useEffect, useRef, useState } from "react";
+import { damageColor } from "./DamageType";
 import type { DieFace } from "../state/store";
 
 const ROLL_MS = 700;
@@ -25,7 +26,7 @@ export function prefersReducedMotion(): boolean {
   return typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 }
 
-function Die({ face, rolling, delay, tone }: { face: DieFace; rolling: boolean; delay: number; tone?: "crit" | "fumble" }) {
+function Die({ face, rolling, delay, tone, color }: { color?: string; face: DieFace; rolling: boolean; delay: number; tone?: "crit" | "fumble" }) {
   const [shown, setShown] = useState(face.v);
   useEffect(() => {
     if (!rolling) {
@@ -38,7 +39,7 @@ function Die({ face, rolling, delay, tone }: { face: DieFace; rolling: boolean; 
   const shape = shapeFor(face.d);
   const cls = ["die", rolling ? "rolling" : "landed", face.dropped ? "dropped" : "", tone ?? ""].join(" ");
   return (
-    <div className={cls} style={{ animationDelay: `${delay}ms` }} aria-label={`к${face.d}: ${face.v}`}>
+    <div className={cls} style={{ animationDelay: `${delay}ms`, color }} aria-label={`к${face.d}: ${face.v}`}>
       <svg viewBox="0 0 100 100" aria-hidden="true">
         <path d={shape.outline} className="die-body" />
         {shape.inner && <path d={shape.inner} className="die-edge" />}
@@ -55,7 +56,9 @@ function Die({ face, rolling, delay, tone }: { face: DieFace; rolling: boolean; 
  * Shows the dice of a roll. `animate=false` renders the results at once.
  * Calls onLanded when every die has landed (immediately without animation).
  */
-export function DiceRow({ faces, animate, crit, fumble, onLanded }: {
+export function DiceRow({ faces, animate, crit, fumble, tones, defaultType, onLanded }: {
+  tones?: (string | undefined)[];
+  defaultType?: string;
   faces: DieFace[];
   animate: boolean;
   crit?: boolean;
@@ -88,6 +91,7 @@ export function DiceRow({ faces, animate, crit, fumble, onLanded }: {
         <Die
           key={i}
           face={f}
+          color={tones?.[i] || defaultType ? damageColor(tones?.[i] ?? defaultType!) : undefined}
           rolling={rolling}
           delay={i * STAGGER_MS}
           tone={!rolling && d20 && !f.dropped ? (crit ? "crit" : fumble ? "fumble" : undefined) : undefined}

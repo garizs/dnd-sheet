@@ -13,14 +13,12 @@ async function open(page: Page) {
   await page.getByRole("button", { name: /Повысить уровень/ }).click();
 }
 async function addSpell(page: Page, name: string) {
-  await page.getByRole("button", { name: "Выбрать заклинания", exact: true }).click();
   await page.getByLabel("Поиск заклинаний").fill(name);
   await page.getByRole("button", { name: `Выбрать: ${name}`, exact: true }).click();
   await expectNoOverflow(page, `spell browser: ${name}`);
-  await closeSheet(page);
+  await page.getByRole("button", { name: "К итогам", exact: true }).click();
 }
 async function save(page: Page) {
-  await next(page).click();
   await expect(page.locator('.level-up[data-step="review"]')).toBeVisible();
   await expectNoOverflow(page, "level review");
   await page.getByRole("button", { name: "Повысить уровень", exact: true }).click();
@@ -67,9 +65,8 @@ test("lore bard gains exactly three skills and two expertise choices, then one k
   await expert.getByRole("checkbox").nth(0).check(); await expert.getByRole("checkbox").nth(1).check();
   await expect(expert.getByRole("checkbox").nth(2)).toBeDisabled();
   await expectNoOverflow(page, "lore skills and expertise");
-  await next(page).click(); await expect(next(page)).toBeDisabled();
+  await next(page).click(); await expect(page.getByRole("button", { name: "К итогам" })).toBeDisabled();
   await addSpell(page, "Понимание языков");
-  await next(page).click();
   await expect(page.locator('.level-up[data-step="review"]')).toContainText("Компетентность");
   await closeSheet(page); expect(await read(page)).toEqual(initial);
   await open(page); await page.getByLabel("Подкласс").selectOption("lore"); await next(page).click();
@@ -96,7 +93,7 @@ test("warlock learns two eligible invocations and one spell, then chooses a pact
   await inv.getByRole("checkbox", { name: "Доспех теней", exact: true }).check();
   await expect(inv.getByRole("checkbox", { name: "Животная речь", exact: true })).toBeDisabled();
   await expectNoOverflow(page, "warlock invocations");
-  await next(page).click(); await expect(next(page)).toBeDisabled(); await addSpell(page, "Понимание языков"); await save(page);
+  await next(page).click(); await expect(page.getByRole("button", { name: "К итогам" })).toBeDisabled(); await addSpell(page, "Понимание языков"); await save(page);
   expect(await read(page)).toMatchObject({ classes: [{ level: 2 }], choices: { "eldritch-invocations": ["eldritch-invocation-agonizing-blast", "eldritch-invocation-armor-of-shadows"] }, pactUsed: 1 });
   await open(page); await next(page).click(); await expect(next(page)).toBeDisabled();
   await page.locator('[data-owner="pact-boon"]').getByRole("radio", { name: "Договор клинка", exact: true }).check();

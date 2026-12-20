@@ -1,18 +1,24 @@
+import { SorceryBar } from "../profiles/sorcerer.profile";
+import { specialSource } from "../../rules/profiles/arcaneSpells";
 import { useMemo, useState } from "react";
 import { IconChevronRight, IconSearch } from "@tabler/icons-react";
+import { spellCastingBlocked, spellSlotSources } from "../../rules/spellcasting";
+import { listedSpells, spellListKey, type ListedSpell } from "../../rules/listedSpells";
+import { groupKnown } from "../../rules/spellPreparation";
+import { blockedTurn } from "../../rules/vitals";
+import { spellEconomy } from "../../rules/acts";
+import { levelLabel, numeral } from "../../rules/spellPlan";
 import type { Character } from "../../rules/character";
 import type { Sheet } from "../../rules/derive";
-import { spellCastingBlocked, spellSlotSources } from "../../rules/spellcasting";
-import { spellListKey, type ListedSpell } from "../../rules/listedSpells";
-import { spellEconomy, ECONOMY_RU } from "../../rules/acts";
 import { EcoBadge } from "../Acts";
-import { SlotBalances } from "./CombatLayout";
-import { SpellCard } from "./MagicTab";
+import { useTable } from "../../table/bridge";
+import { SpellCard, PendingAction, SpellRead } from "./SpellCard";
+import { SlotBank, SpellRow } from "./SpellRows";
+import type { Hero, ReadRequest } from "./SpellView";
+import styles from "./Spells.module.css";
 
-type Hero = { c: Character; sheet: Sheet };
+export { MagicStats } from "./SpellRows";
 
-// Keep the book, pact and limited-use versions of a spell separate.
-// The actual source remains selectable in the sheet's normal spell card.
 export function spellOffer(c: Character, sheet: Sheet, access: ListedSpell) {
   const { spell, classId, resourceId } = access;
   const { economy } = spellEconomy(spell.cast);
@@ -23,87 +29,90 @@ export function spellOffer(c: Character, sheet: Sheet, access: ListedSpell) {
     : !spell.level ? "заговор" : source?.kind === "mastery" ? "мастерство"
     : source?.kind === "signature" ? "фирменное"
     : (source?.kind === "pact" ? "договор " : "ячейка ") + (source?.level ?? spell.level) + " ур.";
-  const reason = spellCastingBlocked(c, sheet, access) ??
+  const usePoints = specialSource(c, sheet, classId, spell) && sheet.resources.some(r => r.id === "sorcery-points" && r.max - r.used >= spell.level);
+  const reason = (c.profiles?.arcana?.deflection && spell.level ? "До конца следующего хода доступны только заговоры." : null)
+    ?? spellCastingBlocked(c, sheet, access) ??
     (economy === "passive" ? "Долгое наложение доступно вне боя."
       : resourceId ? (!power || (!power.unlimited && power.max <= power.used) ? "Использования закончились до отдыха." : null)
-      : spell.level && !source ? "Нет подходящей ячейки." : null);
+      : spell.level && !source && !usePoints ? "Нет подходящей ячейки." : null);
   const higher = sources.filter(s => s.left > 0 && s.level > spell.level);
   return { access, economy, price, reason, higher };
 }
 
-type Offer = ReturnType<typeof spellOffer>;
 
-function Choice({ offer, sheet, open }: { offer: Offer; sheet: Sheet; open: (sourceId?: string) => void }) {
-  const { access, economy, price, reason, higher } = offer;
-  const { spell, classId } = access;
-  const source = sheet.casting.find(s => s.classId === classId)?.className ?? access.note ?? "Особое умение";
-  return <div className="spell-choice" data-available={!reason}>
-    <button type="button" data-spell={spell.id} className="battle-spell" onClick={() => open()}
-      data-available={!reason} aria-haspopup="dialog">
-      <EcoBadge economy={economy} small />
-      <span>
-        <strong>{spell.name}</strong>
-        <span className="spell-price">{economy === "bonus" ? "Бонусное действие" : ECONOMY_RU[economy]} · {price}</span>
-        <small>{source} · {spell.range}{spell.aoe && " · " + spell.aoe.name + " " + spell.aoe.size + " фт"}{spell.conc && " · концентрация"}</small>
-        {reason && <span className="act-why">{reason}</span>}
-      </span>
-      <IconChevronRight size={18} aria-hidden />
-    </button>
-    {!reason && higher.length > 0 && <div className="spell-upcast">
-      <span>Ячейкой выше</span>
-      {higher.map(s => <button key={s.id} type="button" aria-haspopup="dialog"
-        aria-label={spell.name + " · " + (s.kind === "pact" ? "договор" : "ячейка") + " " + s.level + " уровня"}
-        onClick={() => open(s.id)}>{s.kind === "pact" && "Договор "}{s.level} ур.</button>)}
-    </div>}
-  </div>;
-}
-
-export function BattleSpells({ c, sheet, spells }: Hero & { spells: ListedSpell[] }) {
+export function BattleSpells({ c, sheet, spells, group, openSpell, onClose }: Hero & {
+  spells?: ListedSpell[]; group?: "reaction" | "main"; openSpell?: string; onClose?: () => void;
+}) {
   const [draft, open] = useState<{ access: ListedSpell; sourceId?: string } | null>(null);
+  const [help, read] = useState<ReadRequest>();
   const [query, search] = useState("");
   const [level, filterLevel] = useState("");
   const [filter, change] = useState("");
-  // listedSpells already sorts by base level, then Russian name.
-  const index = useMemo(() => spells.map(l => spellOffer(c, sheet, l)), [c, sheet, spells]);
-  const many = index.length > 5;
+  const [tools, toggle] = useState(false);
+  const bridge = useTable();
+  const all = useMemo(() => spells ?? listedSpells(c, sheet), [c, sheet, spells]);
+  const reaction = group === "reaction";
+  const index = useMemo(() => groupKnown(all, true).map(entries => {
+    const variants = entries.map(l => spellOffer(c, sheet, l));
+    const best = variants.find(v => !v.reason) ?? variants[0];
+    return { ...best, reason: blockedTurn(c) ?? best.reason };
+  }).filter(o => o.economy !== "passive" && (!group || (o.economy === "reaction") === (group === "reaction"))), [c, sheet, all, group]);
   const levels = [...new Set(index.map(o => o.access.spell.level))];
   const normalize = (s: string) => s.trim().toLowerCase().replaceAll("ё", "е");
-  const visible = index.filter(o => (!many || (!level || o.access.spell.level === Number(level)) &&
+  const visible = index.filter(o => (!level || o.access.spell.level === Number(level)) &&
     (!filter || (filter === "ready" ? !o.reason : o.economy === filter)) &&
-    normalize(o.access.spell.name).includes(normalize(query))));
-  return <>
-    <div className="spell-filters">
-      <div className="combat-slots"><SlotBalances c={c} sheet={sheet} /></div>
-      {many && <>
-        <label><IconSearch size={18} aria-hidden />
-          <input type="search" aria-label="Поиск заклинания" placeholder="Название заклинания" value={query}
-            onChange={e => search(e.currentTarget.value)} />
-        </label>
+    normalize(o.access.spell.name + " " + o.access.spell.en).includes(normalize(query)));
+  const external = openSpell && index.find(o => o.access.spell.id === openSpell.replace(/^repeat:/, ""))?.access;
+  const active = external || draft?.access;
+  const row = (item: typeof index[number]) => {
+    const { access, economy, reason, higher } = item;
+    const sp = access.spell;
+    return <SpellRow c={c} sheet={sheet} key={sp.id} l={access} combat muted={!!reason}
+      onTap={() => open({ access })} onInfo={() => read({ id: sp.id, classId: access.classId })}
+      price={<>{reaction && numeral(sp.level)} <EcoBadge economy={economy} small /></>}
+      control={<button type="button" className="ghost" aria-label={"Открыть · " + sp.name}
+        onClick={() => open({ access })}><IconChevronRight size={17} aria-hidden /></button>}
+      label={[sp.name, item.price, reason].filter(Boolean).join(" · ")}
+      status={reason && c.toggles.rage ? "В ярости · магия недоступна" : reason && c.profiles?.arcana?.deflection && sp.level ? "Доступны только заговоры" : tools && higher.length > 0 ? "Усиление" : undefined} />;
+  };
+  const pending = c.pendingSpell && (!group || (c.pendingSpell.stage === "ready") === reaction);
+  if (!index.length && !pending && !active) return null;
+  return <section className={styles.battle} id={reaction ? undefined : "battle-spells"}>
+    {!bridge?.Spell && <PendingAction c={c} sheet={sheet} read={read} reactions={group ? reaction : undefined} />}
+    {reaction ? <div className="game-group">{visible.map(row)}</div> : <>
+      <SorceryBar c={c} sheet={sheet} />
+      <div className={styles.caption}><h2 className="game-heading">Заклинания</h2><SlotBank c={c} sheet={sheet} compact /></div>
+      <div className={styles.filters}>
+        <button aria-pressed={!level} onClick={() => filterLevel("")}>Все</button>
+        {levels.map(l => <button key={l} aria-pressed={level === String(l)} onClick={() => filterLevel(String(l))}>{l ? numeral(l) : "Заговоры"}</button>)}
+        <button type="button" aria-label="Поиск и доступность" aria-expanded={tools} onClick={() => toggle(!tools)}><IconSearch size={16} aria-hidden /></button>
+      </div>
+      {tools && <div className={styles.filters}>
+        <input type="search" aria-label="Поиск заклинания" placeholder="Название заклинания" value={query} onChange={e => search(e.currentTarget.value)} />
         <select aria-label="Доступность и действие" value={filter} onChange={e => change(e.currentTarget.value)}>
-          <option value="">Все действия</option>
-          <option value="ready">Доступные</option>
-          <option value="action">Действие</option>
-          <option value="bonus">Бонусное</option>
-          <option value="reaction">Реакция</option>
+          <option value="">Все действия</option><option value="ready">Доступные</option>
+          <option value="action">Действие</option><option value="bonus">Бонусное</option>
+          {!group && <option value="reaction">Реакция</option>}
         </select>
-        <select aria-label="Уровень заклинания" value={level} onChange={e => filterLevel(e.currentTarget.value)}>
-          <option value="">Все уровни</option>
-          {levels.map(l => <option key={l} value={l}>{l ? l + " уровень" : "Заговоры"}</option>)}
-        </select>
-      </>}
-    </div>
-    {!index.length ? <p>Нет подготовленных заклинаний и заговоров.</p>
-      : !visible.length ? <button onClick={() => { search(""); filterLevel(""); change(""); }}>Ничего не найдено · Сбросить фильтры</button>
-      : levels.map(l => {
-        const group = visible.filter(o => o.access.spell.level === l);
-        if (!group.length) return null;
-        return <section className="spell-level" key={l} data-spell-level={l}>
-          <h3>{l ? l + " уровень" : "Заговоры"} <span>{group.length}</span></h3>
-          {group.map(offer => <Choice key={spellListKey(offer.access)} sheet={sheet} offer={offer}
-            open={sourceId => open({ access: offer.access, sourceId })} />)}
-        </section>;
-      })}
-    {draft && <SpellCard key={spellListKey(draft.access)} l={draft.access} initialSourceId={draft.sourceId}
-      c={c} sheet={sheet} onClose={() => open(null)} />}
-  </>;
+      </div>}
+      {!visible.length ? <button onClick={() => { search(""); filterLevel(""); change(""); }}>Ничего не найдено · Сбросить фильтры</button>
+        : levels.map(l => {
+          const rows = visible.filter(o => o.access.spell.level === l);
+          if (!rows.length) return null;
+          return <section key={l} data-spell-level={l}>
+            <h3>{levelLabel(l)}</h3>
+            <div className="game-group">{rows.map(row)}</div>
+            {tools && <div className={styles.choices}>{rows.flatMap(o => o.higher.map(s => <button
+              key={spellListKey(o.access) + s.id} disabled={!!o.reason}
+              onClick={() => open({ access: o.access, sourceId: s.id })}>
+              {o.access.spell.name} · {s.kind === "pact" && "Договор "}{numeral(s.level)}
+            </button>))}</div>}
+          </section>;
+        })}
+    </>}
+    {active && <SpellCard key={spellListKey(active)} l={active} initialSourceId={draft?.sourceId}
+      repeat={openSpell?.startsWith("repeat:")} c={c} sheet={sheet} onRead={read}
+      onClose={() => { open(null); if (external) onClose?.(); }} />}
+    {help && <SpellRead c={c} {...help} onClose={() => read(undefined)} />}
+  </section>;
 }

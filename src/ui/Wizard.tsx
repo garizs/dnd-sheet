@@ -1,3 +1,5 @@
+import { IconCheck } from "@tabler/icons-react";
+import { useSubclassAccess } from "./SubclassAccess";
 import { FeatureChoices } from "./FeatureChoices";
 import { AASIMAR, REVELATION } from "../rules/aasimar";
 import { AasimarOptions, defaultBonuses, RevelationPicker } from "./Aasimar";
@@ -9,9 +11,11 @@ import { backgroundOf, customOf } from "../rules/background";
 // One decision per screen, cards with plain-language summaries, a "what you get"
 // sheet for every option, and a one-tap "recommended" path from the books' Quick Build.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { newId, STANDARD_ARRAY, type Character } from "../rules/character";
+import { GearStep } from "./StartingGear";
+import "./Wizard.css";
+import { STANDARD_ARRAY, type Character } from "../rules/character";
 import { derive, mod, type Sheet } from "../rules/derive";
-import { ABILITIES, type Ability, type CharClass, type Race, type StartItem } from "../rules/types";
+import { ABILITIES, type Ability, type CharClass, type Race } from "../rules/types";
 import { catalog } from "../data/catalog";
 import { DIFFICULTY_RU, guide } from "../data/guide";
 import { formatMod, parseDice, rollExpr } from "../rules/dice";
@@ -19,13 +23,14 @@ import { CHOICE_KINDS, choiceKey } from "../rules/effects";
 import { defaultSubrace, staleChoices } from "../rules/choices";
 import { useStore } from "../state/store";
 import { Counter, Sheet as Modal, RulesText, srcLabel } from "./common";
-import { Avatar, CLASS_HUE, CLASS_ICON, RACE_ICON, imageToPortrait } from "./Avatar";
+import { Avatar, imageToPortrait } from "./Avatar";
+import { GameRow } from "./GameRow";
+import { Art } from "./Art";
 import { abilityImprovements } from "../rules/levelUp";
 import { spellSelectionStatus } from "../rules/spellselection";
 import { AsiEditor, subclassLevel } from "./Editor";
 import { bookLabel, EffectChoices } from "./tabs/FeaturesTab";
 import { SpellBrowser } from "./tabs/MagicTab";
-import { IconUserCircle } from "@tabler/icons-react";
 import { PointBuy, useAbilityMethod } from "./PointBuy";
 import { isStandardArray, pointBuyState, type AbilityMethod } from "../rules/pointbuy";
 
@@ -63,7 +68,15 @@ export function Wizard({ c, onDone, onAdvanced, onExit }: { c: Character; onDone
   const [glossary, setGlossary] = useState(false);
   const top = useRef<HTMLDivElement>(null);
   const gearTake = useRef<(() => void) | null>(null);
-  const moneyBeforeGear = useRef(c.money.gp);
+  const [gearReady, setGearReady] = useState(false);
+  const legacyGear = !c.startingGear && c.inventory.length > 0;
+  const resetGear = () => upd(x => {
+    if (x.created || !x.startingGear) return;
+    const issued = new Set(x.startingGear.uids);
+    x.inventory = x.inventory.filter(item => !issued.has(item.uid));
+    x.money.gp = Math.max(0, x.money.gp - x.startingGear.gp);
+    delete x.startingGear;
+  });
   const skillAuto = useRef<(() => void) | null>(null);
 
   const e0 = c.classes[0];
@@ -74,8 +87,11 @@ export function Wizard({ c, onDone, onAdvanced, onExit }: { c: Character; onDone
   const pendingChoices = countPending(c, sheet);
   const unfinished = pendingChoices > 0 || sheet.warnings.some((w) => w.level === "info");
   // once the "special choices" step has appeared it stays, so finishing the last pick doesn't yank the screen away
-  const [hadChoices, setHadChoices] = useState(false);
-  if (pendingChoices > 0 && !hadChoices) setHadChoices(true);
+  const choicesKey = [e0.classId, level, e0.subclassId, c.raceId, c.subraceId, c.backgroundId].join("/");
+  const [choicesFor, setChoicesFor] = useState("");
+  if (pendingChoices > 0 && choicesFor !== choicesKey) setChoicesFor(choicesKey);
+  const hadChoices = choicesFor === choicesKey;
+  const [suggestions, setSuggestions] = useState<string[]>([]);
   const steps: { id: StepId; title: string; lead: string }[] = [
     { id: "class", title: "Кем вы хотите играть?", lead: "Класс — это профессия героя: как он сражается и чем полезен команде." },
     ...(level >= subclassLevel(e0.classId) ? [{ id: "subclass" as StepId, title: "Специализация", lead: `На ${subclassLevel(e0.classId)} уровне класс выбирает направление: ${catalog.subclasses[cls.subclasses[0]]?.flavor?.toLowerCase() ?? "подкласс"}.` }] : []),
@@ -101,13 +117,18 @@ export function Wizard({ c, onDone, onAdvanced, onExit }: { c: Character; onDone
     if (step.id === "subclass" && !e0.subclassId) upd((x) => { x.classes[0].subclassId = cls.subclasses[0]; });
     if (step.id === "skills") skillAuto.current?.();
     if (step.id === "choices" && pendingChoices) upd((x) => fillChoices(x, sheet));
-    if (step.id === "spells" && !c.spells.some((s) => s.classId === cls.id)) upd((x) => takeSpells(x, sheet));
+    if (step.id === "spells" && !c.spells.some(s => s.classId === cls.id)) {
+      setSuggestions(suggestedSpells(c, sheet));
+      upd(x => takeSpells(x, sheet));
+    }
     go(1);
   };
   const finish = () => {
     const stale = staleChoices(c, sheet); // picks of a subrace / class tried and dropped on the way
     upd((x) => {
       for (const s of stale) delete x.choices[s.key];
+      if (x.created) return;
+      if (x.startingGear || legacyGear) x.startingGear = { uids: [], gp: 0 };
       x.created = true;
       x.hp.current = sheet.hpMax.value;
       if (!x.name.trim() || x.name === "Новый персонаж") x.name = `${race?.name ?? ""} ${cls.name}`.trim();
@@ -133,7 +154,7 @@ export function Wizard({ c, onDone, onAdvanced, onExit }: { c: Character; onDone
           <h1 className="wiz-step-title">{step.title}</h1>
           <p className="wiz-lead">{step.lead}</p>
           {step.id === "subclass" && !e0.subclassId && <div className="info-box">По умолчанию выбрано «{catalog.subclasses[cls.subclasses[0]]?.name}». Нажмите «Далее» или выберите другой вариант.</div>}
-          {step.id === "choices" && pendingChoices > 0 && <div className="info-box">Нажмите «Далее» для автоподбора. Оставшиеся вопросы появятся в итогах.</div>}
+          {step.id === "choices" && pendingChoices > 0 && <div className="info-box">Осталось выбрать · {pendingChoices}. «Далее» дополнит доступные варианты по совету. Оставшиеся вопросы появятся в итогах.</div>}
         </div>
         {step.id === "class" && <ClassStep c={c} upd={upd} />}
         {step.id === "subclass" && <SubclassStep c={c} upd={upd} />}
@@ -143,8 +164,11 @@ export function Wizard({ c, onDone, onAdvanced, onExit }: { c: Character; onDone
         {step.id === "background" && <BackgroundStep c={c} upd={upd} />}
         {step.id === "skills" && <SkillStep c={c} upd={upd} sheet={sheet} autoRef={skillAuto} />}
         {step.id === "choices" && <ChoicesStep c={c} upd={upd} sheet={sheet} />}
-        {step.id === "spells" && <SpellStep c={c} upd={upd} sheet={sheet} />}
-        {step.id === "gear" && <GearStep c={c} upd={upd} sheet={sheet} takeRef={gearTake} initialGold={moneyBeforeGear.current} />}
+        {step.id === "spells" && <SpellStep c={c} upd={upd} sheet={sheet} onRecommend={setSuggestions} />}
+        {step.id === "gear" && <GearStep
+          c={legacyGear ? { ...c, startingGear: { uids: [], gp: 0 } } : c}
+          upd={upd} sheet={sheet} takeRef={gearTake} initialGold={c.money.gp}
+          onReset={legacyGear ? undefined : resetGear} onReady={setGearReady} />}
         {step.id === "look" && <LookStep c={c} upd={upd} />}
         {step.id === "done" && <>
           {unfinished && <div className="info-box">
@@ -154,6 +178,8 @@ export function Wizard({ c, onDone, onAdvanced, onExit }: { c: Character; onDone
                 <button key={s.id} className="small" onClick={() => go(i - idx)}>{s.title}</button>)}
             </div>
           </div>}
+          {suggestions.some(id => c.spells.some(s => s.id === id)) &&
+            <p className="info-box">По совету · {suggestions.filter(id => c.spells.some(s => s.id === id)).map(id => catalog.spells[id]?.name).join(", ")}</p>}
           <SummaryStep c={c} sheet={sheet} />
         </>}
         {idx === 0 && (
@@ -170,10 +196,15 @@ export function Wizard({ c, onDone, onAdvanced, onExit }: { c: Character; onDone
           </div>
           {step.id === "done" ? (
             <button className="primary" onClick={finish}>Начать играть</button>
-          ) : step.id === "gear" && c.inventory.length === 0 ? (
+          ) : step.id === "gear" && !legacyGear && !c.startingGear ? (
             <>
               <button className="ghost small" onClick={() => go(1)}>Без вещей</button>
-              <button className="primary" onClick={() => { gearTake.current?.(); go(1); }}>Взять и дальше</button>
+              <button className="primary" disabled={!gearReady} onClick={() => {
+                if (!gearTake.current) return;
+                gearTake.current();
+                gearTake.current = null;
+                go(1);
+              }}>Взять и дальше</button>
             </>
 
           ) : (
@@ -222,35 +253,14 @@ function countPending(c: Character, sheet: Sheet): number {
 }
 
 // ---------- shared card ----------
-function Choice({ on, icon, hue, name, tagline, chips, onPick, onInfo, badge }: {
-  on: boolean; icon?: ReactNode; hue?: number; name: string; tagline?: string; chips?: ReactNode[]; badge?: ReactNode; onPick: () => void; onInfo?: () => void;
+function Choice({ on, art, name, tagline, chips, onPick, onInfo, badge }: {
+  on: boolean; art: string; name: string; tagline?: string; chips?: ReactNode[];
+  badge?: ReactNode; onPick: () => void; onInfo?: () => void;
 }) {
-  return (
-    <button className={`choice${on ? " on" : ""}`} onClick={onPick} aria-pressed={on}>
-      {icon && <span className="choice-icon" style={hue != null ? ({ ["--h" as string]: hue } as React.CSSProperties) : undefined}>{icon}</span>}
-      <span className="grow" style={{ minWidth: 0 }}>
-        <span className="row" style={{ gap: 6, alignItems: "baseline" }}>
-          <span className="nm grow">{name}</span>
-          {badge}
-        </span>
-        {tagline && <span className="tg" style={{ display: "block" }}>{tagline}</span>}
-        {chips && chips.length > 0 && <span className="chips" style={{ display: "flex" }}>{chips}</span>}
-      </span>
-      {onInfo && (
-        <span
-          role="button"
-          tabIndex={0}
-          aria-label={`Подробнее: ${name}`}
-          className="pill"
-          style={{ alignSelf: "center" }}
-          onClick={(e) => { e.stopPropagation(); onInfo(); }}
-          onKeyDown={(e) => { if (e.key === "Enter") { e.stopPropagation(); onInfo(); } }}
-        >
-          ⓘ
-        </span>
-      )}
-    </button>
-  );
+  return <GameRow className={on ? "choice on" : "choice"} art={art}
+    title={<><span className="nm">{name}</span>{on && <IconCheck aria-hidden size={18} className="picked-mark" />}</>} detail={tagline} selected={on} label={name}
+    meta={badge || chips?.length ? <span className="chips">{badge}{chips}</span> : undefined}
+    onTap={onPick} onInfo={onInfo} infoLabel={"Подробнее: " + name} />;
 }
 const pill = (text: string, kind = "", key?: string) => <span key={key ?? text} className={`pill ${kind}`}>{text}</span>;
 
@@ -329,13 +339,11 @@ function ClassStep({ c, upd }: StepProps) {
       </div>
       {list.map((k) => {
         const g = guide.classes[k.id];
-        const Icon = CLASS_ICON[k.id] ?? IconUserCircle;
         return (
           <Choice
             key={k.id}
             on={e0.classId === k.id}
-            icon={<Icon size={22} />}
-            hue={CLASS_HUE[k.id]}
+            art={"badge:" + k.id}
             name={k.name}
             tagline={g?.tagline}
             badge={g?.difficulty === 1 ? pill("для новичка", "good") : undefined}
@@ -350,7 +358,7 @@ function ClassStep({ c, upd }: StepProps) {
         );
       })}
       {info && (
-        <Modal open onClose={() => setInfo(null)} title={info.name}>
+        <Modal open onClose={() => setInfo(null)} title={info.name} art={"badge:" + info.id}>
           <ClassInfo k={info} picked={e0.classId === info.id} onPick={() => { pick(info.id); setInfo(null); }} />
         </Modal>
       )}
@@ -363,15 +371,18 @@ function SubclassStep({ c, upd }: StepProps) {
   const e0 = c.classes[0];
   const k = catalog.classes[e0.classId];
   const pick = (id: string) => upd((x) => (x.classes[0].subclassId = id));
-  const subs = k.subclasses.map((s) => catalog.subclasses[s]).filter(Boolean);
+  const accessTo = useSubclassAccess();
+  const subs = accessTo.visible(k.subclasses, e0.subclassId).map((s) => catalog.subclasses[s]).filter(Boolean);
   return (
     <>
+      {accessTo.approval(k.subclasses, e0.subclassId)}
       {subs.map((s) => {
         const g = guide.subclasses[s.id];
         return (
           <Choice
             key={s.id}
             on={(e0.subclassId ?? k.subclasses[0]) === s.id}
+            art={"badge:" + s.id}
             name={s.name}
             tagline={g?.tagline}
             chips={[...(g?.roles ?? []).slice(0, 2).map((r) => pill(r, "", r)), pill(bookLabel(s.source), "", "src")]}
@@ -385,7 +396,7 @@ function SubclassStep({ c, upd }: StepProps) {
         const s = catalog.subclasses[info];
         const g = guide.subclasses[info];
         return (
-          <Modal open onClose={() => setInfo(null)} title={s.name}>
+          <Modal open onClose={() => setInfo(null)} title={s.name} art={"badge:" + s.id}>
             {g?.about ? <RulesText paras={g.about} /> : <RulesText paras={s.desc} />}
             <h3 style={{ margin: "12px 0 4px" }}>Умения по уровням</h3>
             <div className="timeline">
@@ -453,12 +464,11 @@ function RaceStep({ c, upd }: StepProps) {
       <div className="faint">Отметка «подходит» — раса даёт прибавку к главной характеристике вашего класса. Это не обязательно: играть можно кем угодно.</div>
       {list.map((r) => {
         const g = guide.races[r.id];
-        const Icon = RACE_ICON[r.id] ?? IconUserCircle;
         return (
           <Choice
             key={r.id}
             on={c.raceId === r.id}
-            icon={<Icon size={22} />}
+            art={"race:" + r.id}
             name={r.name}
             tagline={g?.tagline}
             badge={r.id === AASIMAR || fitsClass(r.bonuses, classId, r.bonusChoice) ? pill("подходит", "good") : undefined}
@@ -469,7 +479,7 @@ function RaceStep({ c, upd }: StepProps) {
         );
       })}
       {info && (
-        <Modal open onClose={() => setInfo(null)} title={info.name}>
+        <Modal open onClose={() => setInfo(null)} title={info.name} art={"race:" + info.id}>
           {guide.races[info.id]?.about && <RulesText paras={guide.races[info.id].about} />}
           <div className="chips" style={{ margin: "6px 0" }}>{raceChips(info, info.bonuses, info.traits, info.speed)}</div>
           <TraitList ids={info.traits} />
@@ -507,6 +517,7 @@ function SubraceStep({ c, upd }: StepProps) {
           <Choice
             key={sid ?? "base"}
             on={c.subraceId === sid}
+            art={"race:" + (sid ?? race.id)}
             name={s?.name ?? `Обычный: ${race.name.toLowerCase()}`}
             tagline={g?.tagline}
             badge={fitsClass(b, classId) ? pill("подходит", "good") : undefined}
@@ -524,7 +535,7 @@ function SubraceStep({ c, upd }: StepProps) {
         const sid = info === "__base" ? null : info;
         const s = sid ? catalog.subraces[sid] : null;
         return (
-          <Modal open onClose={() => setInfo(null)} title={s?.name ?? race.name}>
+          <Modal open onClose={() => setInfo(null)} title={s?.name ?? race.name} art={"race:" + (s?.id ?? race.id)}>
             {(sid ? guide.races[sid] : guide.races[race.id])?.about && <RulesText paras={(sid ? guide.races[sid] : guide.races[race.id])!.about} />}
             {s?.desc && <RulesText paras={s.desc} />}
             <div className="chips" style={{ margin: "6px 0" }}>{raceChips(null, bonusesOf(sid), traitsOf(sid), s?.speed ?? race.speed)}</div>
@@ -605,9 +616,9 @@ function AbilityStep({ c, upd, sheet, method, changeMethod }: StepProps & { shee
           <b>{race.name}: ещё +{race.bonusChoice.bonus} к {race.bonusChoice.n} характеристикам</b>
           <div className="chips" style={{ marginTop: 6 }}>
             {race.bonusChoice.from.map((a) => (
-              <span key={a} className={`chip${c.raceBonusChoice.includes(a) ? " on" : ""}`} onClick={() => upd((x) => {
+              <button key={a} aria-pressed={c.raceBonusChoice.includes(a)} className={`chip${c.raceBonusChoice.includes(a) ? " on" : ""}`} onClick={() => upd((x) => {
                 x.raceBonusChoice = x.raceBonusChoice.includes(a) ? x.raceBonusChoice.filter((y) => y !== a) : [...x.raceBonusChoice, a].slice(-race.bonusChoice!.n);
-              })}>{SHORT[a]}</span>
+              })}>{SHORT[a]}</button>
             ))}
           </div>
           <div className="tip" style={{ marginTop: 4 }}>Совет: возьмите {order.filter((a) => race.bonusChoice!.from.includes(a)).slice(0, race.bonusChoice.n).map((a) => SHORT[a]).join(" и ")}.</div>
@@ -633,6 +644,7 @@ function BackgroundStep({ c, upd }: StepProps) {
         <Choice
           key={b.id}
           on={c.backgroundId === b.id}
+          art={"background:" + b.id}
           name={b.name}
           tagline={guide.backgrounds[b.id]?.tagline}
           badge={b.id === recommended ? pill("совет книги", "good") : undefined}
@@ -644,7 +656,7 @@ function BackgroundStep({ c, upd }: StepProps) {
       {info && (() => {
         const b = catalog.backgrounds[info];
         return (
-          <Modal open onClose={() => setInfo(null)} title={b.name}>
+          <Modal open onClose={() => setInfo(null)} title={b.name} art={"background:" + b.id}>
             {guide.backgrounds[info]?.about && <RulesText paras={guide.backgrounds[info].about} />}
             <div className="chips" style={{ margin: "6px 0" }}>{b.profs.map((p) => pill(catalog.ref.proficiencies[p]?.name ?? p, "", p))}</div>
             <h3 style={{ margin: "10px 0 4px" }}>{b.feature.name}</h3>
@@ -752,7 +764,7 @@ function ChoicesStep({ c, upd, sheet }: StepProps & { sheet: Sheet }) {
       <div className="card" key={t.id}>
         <div className="head"><h2>{t.name}</h2><span className={`pill ${picked.length ? "good" : "warn"}`}>{picked.length}/1</span></div>
         <div className="chips">
-          {opts.map((o) => <span key={o.id} className={`chip${picked.includes(o.id) ? " on" : ""}`} onClick={() => upd((x) => (x.choices[t.id] = [o.id]))}>{o.name}</span>)}
+          {opts.map((o) => <button key={o.id} aria-pressed={picked.includes(o.id)} className={`chip${picked.includes(o.id) ? " on" : ""}`} onClick={() => upd((x) => (x.choices[t.id] = [o.id]))}>{o.name}</button>)}
         </div>
       </div>,
     );
@@ -767,9 +779,9 @@ function ChoicesStep({ c, upd, sheet }: StepProps & { sheet: Sheet }) {
           {catalog.ref.languages.filter((l) => !known.has(l.id)).map((l) => {
             const on = c.languages.includes(l.id);
             return (
-              <span key={l.id} className={`chip${on ? " on" : ""}`} onClick={() => upd((x) => {
+              <button aria-pressed={on} key={l.id} className={`chip${on ? " on" : ""}`} onClick={() => upd((x) => {
                 x.languages = on ? x.languages.filter((y) => y !== l.id) : [...x.languages, l.id].slice(-langN);
-              })}>{l.name}</span>
+              })}>{l.name}</button>
             );
           })}
         </div>
@@ -789,7 +801,7 @@ function ChoicesStep({ c, upd, sheet }: StepProps & { sheet: Sheet }) {
 }
 
 // ---------- spells ----------
-function SpellStep({ c, upd, sheet }: StepProps & { sheet: Sheet }) {
+function SpellStep({ c, upd, sheet, onRecommend }: StepProps & { sheet: Sheet; onRecommend: (ids: string[]) => void }) {
   const [browse, setBrowse] = useState(false);
   const classId = c.classes[0].classId;
   const caster = sheet.casting.find((k) => k.classId === classId);
@@ -797,7 +809,7 @@ function SpellStep({ c, upd, sheet }: StepProps & { sheet: Sheet }) {
   const mine = c.spells.filter((s) => s.classId === classId);
   const cantrips = mine.filter((s) => catalog.spells[s.id]?.level === 0).length;
   const leveled = mine.length - cantrips;
-  const takeRecommended = () => upd((x) => takeSpells(x, sheet));
+  const takeRecommended = () => { onRecommend(recommended); upd(x => takeSpells(x, sheet)); };
   if (!caster) return <div className="faint">У класса пока нет заклинаний на этом уровне.</div>;
   const status = spellSelectionStatus(c, caster);
   const limit = caster.prepared ? `можно подготовить ${caster.prepared.value}` : caster.known != null ? `известно ${caster.known}` : "";
@@ -830,6 +842,7 @@ function SpellStep({ c, upd, sheet }: StepProps & { sheet: Sheet }) {
             const sp = catalog.spells[s.id];
             return (
               <div className="li" key={s.id}>
+                <Art art={"spell:" + s.id} />
                 <span className="grow">
                   {sp?.name} <span className="faint">{sp?.level === 0 ? "заговор" : `${sp?.level} ур.`}</span>
                   {sp?.level ? <span className={`pill ${s.prepared ? "good" : ""}`} style={{ marginLeft: 6 }}>{s.prepared ? "подготовлено" : "в книге"}</span> : null}
@@ -844,122 +857,6 @@ function SpellStep({ c, upd, sheet }: StepProps & { sheet: Sheet }) {
         <h2>{f.name}</h2><FeatureChoices f={f} c={c} sheet={sheet} edit={upd} />
       </div>)}
       {browse && <SpellBrowser caster={caster} c={c} onClose={() => setBrowse(false)} />}
-    </>
-  );
-}
-
-// ---------- gear ----------
-function itemLabel(it: StartItem): string {
-  if (it.category !== undefined) {
-    const name = (catalog.ref.categories[it.category] ?? it.category).toLowerCase();
-    return it.n > 1 ? `${it.n} × ${name} на выбор` : `${name} на выбор`;
-  }
-  const e = catalog.equipment[it.id];
-  return `${e?.name ?? it.id}${it.qty > 1 ? ` ×${it.qty}` : ""}`;
-}
-
-function GearStep({ c, upd, sheet, takeRef, initialGold }: StepProps & { initialGold: number; sheet: Sheet; takeRef: { current: (() => void) | null } }) {
-  const k = catalog.classes[c.classes[0].classId];
-  const bg = backgroundOf(c);
-  const sets = k.startOptions ?? [];
-  // which option of each "(a) or (b)" set, and the concrete items picked from categories
-  const [pick, setPick] = useState<number[]>(() => sets.map(() => 0));
-  const [catPick, setCatPick] = useState<Record<string, string>>({});
-  const has = c.inventory.length > 0;
-  const profs = sheet.profs;
-  const usable = (id: string) => {
-    const e = catalog.equipment[id];
-    if (e?.weapon) return profs.has(`${e.weapon.cat}-weapons`) || profs.has(`${id}s`);
-    if (e?.armor) return e.armor.cat === "shield" ? profs.has("shields") : profs.has(`${e.armor.cat}-armor`) || profs.has("all-armor");
-    return true;
-  };
-  const catOptions = (cat: string) => (catalog.ref.categoryItems[cat] ?? []).filter((id) => catalog.equipment[id]);
-  const catValue = (key: string, cat: string) => catPick[key] ?? catOptions(cat).find(usable) ?? catOptions(cat)[0];
-
-  const take = () =>
-    upd((x) => {
-      const add: { id: string; qty: number }[] = [...k.startEquip, ...(bg?.equipment ?? [])];
-      sets.forEach((set, si) => {
-        const opt = set.options[pick[si]] ?? set.options[0];
-        opt?.forEach((it, ii) => {
-          if (it.category === undefined) add.push({ id: it.id, qty: it.qty });
-          else for (let n = 0; n < it.n; n++) {
-            const id = catValue(`${si}:${ii}:${n}`, it.category);
-            if (id) add.push({ id, qty: 1 });
-          }
-        });
-      });
-      for (const e of add) {
-        const eq = catalog.equipment[e.id];
-        if (!eq) continue;
-        // equipment packs are unpacked so the contents show up as separate items
-        if (eq.contents?.length) for (const ci of eq.contents) x.inventory.push({ uid: newId(), baseId: ci.id, magicId: null, custom: null, qty: ci.qty * e.qty, equipped: false, attuned: false });
-        else x.inventory.push({ uid: newId(), baseId: e.id, magicId: null, custom: null, qty: e.qty, equipped: false, attuned: false });
-      }
-      if (bg) x.money.gp += bg.gold;
-      // wear the best armour the character can use, a shield if proficient, and hold up to two weapons
-      const armor = x.inventory
-        .filter((i) => catalog.equipment[i.baseId ?? ""]?.armor && catalog.equipment[i.baseId!].armor!.cat !== "shield" && usable(i.baseId!))
-        .sort((a, b) => catalog.equipment[b.baseId!].armor!.base - catalog.equipment[a.baseId!].armor!.base)[0];
-      if (armor) armor.equipped = true;
-      const shield = x.inventory.find((i) => i.baseId === "shield");
-      if (shield && usable("shield")) shield.equipped = true;
-      for (const w of x.inventory.filter((i) => catalog.equipment[i.baseId ?? ""]?.weapon && usable(i.baseId!)).slice(0, 2)) w.equipped = true;
-    });
-
-  takeRef.current = take;
-  if (has)
-    return (
-      <>
-        <div className="info-box row">
-          <span className="grow">Снаряжение получено, доспех и оружие надеты. Поменять — на вкладке «Вещи».</span>
-          <button className="small" onClick={() => upd((x) => { x.inventory = []; x.money.gp = initialGold; })}>Выбрать заново</button>
-        </div>
-        <div className="card list">
-          {c.inventory.map((i) => (
-            <div className="li" key={i.uid}>
-              <span className="grow">{catalog.equipment[i.baseId ?? ""]?.name ?? i.custom?.name} {i.qty > 1 && <span className="faint">×{i.qty}</span>}</span>
-              {i.equipped && <span className="pill good">надето</span>}
-            </div>
-          ))}
-        </div>
-      </>
-    );
-
-  return (
-    <>
-      {sets.map((set, si) => (
-        <div className="card" key={si}>
-          <div className="faint" style={{ marginBottom: 6 }}>Выбор {si + 1}</div>
-          <div className="list">
-            {set.options.map((opt, oi) => (
-              <label key={oi} className="li" style={{ margin: 0, color: "var(--text)", fontSize: 15, alignItems: "flex-start" }}>
-                <input type="radio" name={`set${si}`} checked={pick[si] === oi} onChange={() => setPick((p) => p.map((v, i) => (i === si ? oi : v)))} />
-                <span className="grow">
-                  {opt.map(itemLabel).join(" + ")}
-                  {pick[si] === oi && opt.map((it, ii) => it.category
-                    ? Array.from({ length: it.n }, (_, n) => {
-                        const key = `${si}:${ii}:${n}`;
-                        return (
-                          <select key={key} style={{ marginTop: 6 }} value={catValue(key, it.category)} onChange={(e) => setCatPick((p) => ({ ...p, [key]: e.target.value }))}>
-                            {catOptions(it.category).map((id) => (
-                              <option key={id} value={id}>{catalog.equipment[id].name}{usable(id) ? "" : " (нет владения)"}</option>
-                            ))}
-                          </select>
-                        );
-                      })
-                    : null)}
-                </span>
-              </label>
-            ))}
-          </div>
-        </div>
-      ))}
-      <div className="tip">
-        Плюс без выбора: {[...k.startEquip.map((e) => catalog.equipment[e.id]?.name), ...(bg?.equipment ?? []).map((e) => catalog.equipment[e.id]?.name)].filter(Boolean).join(", ") || "—"}
-        {bg ? `, ${bg.gold} зм` : ""}. Наборы (путешественника, учёного…) распакуются на отдельные вещи.
-      </div>
-      <div className="info-box">Выберите варианты и нажмите «Взять и дальше» внизу — доспех и оружие наденутся сами.</div>
     </>
   );
 }
@@ -981,6 +878,8 @@ function rollBody(raceId: string, subraceId: string | null) {
 
 export function LookStep({ c, upd, storyOpen }: StepProps & { storyOpen?: boolean }) {
   const fileRef = useRef<HTMLInputElement>(null);
+  const request = useRef(0);
+  useEffect(() => () => { ++request.current; }, [c.id]);
   const [err, setErr] = useState<string | null>(null);
   const ap = c.appearance ?? {};
   const st = c.story ?? {};
@@ -994,27 +893,35 @@ export function LookStep({ c, upd, storyOpen }: StepProps & { storyOpen?: boolea
         <Avatar c={c} size={72} />
         <div className="grow">
           <button className="small" onClick={() => fileRef.current?.click()}>{c.portrait ? "Другой портрет" : "Загрузить портрет"}</button>
-          {c.portrait && <button className="small ghost" onClick={() => upd((x) => (x.portrait = null))}>Убрать</button>}
+          {c.portrait && <button className="small ghost" onClick={() => {
+            ++request.current;
+            setErr(null);
+            upd(x => { x.portrait = null; });
+          }}>Убрать</button>}
           <div className="tip" style={{ marginTop: 4 }}>Без картинки — герб класса и расы.</div>
-          {err && <div className="bad-box" style={{ marginTop: 4 }}>{err}</div>}
+          {err && <div role="alert" className="bad-box" style={{ marginTop: 4 }}>{err}</div>}
         </div>
         <input ref={fileRef} type="file" accept="image/*" hidden onChange={async (e) => {
           const f = e.target.files?.[0];
           if (!f) return;
+          e.currentTarget.value = "";
+          const seq = ++request.current;
           try {
             const p = await imageToPortrait(f);
+            if (seq !== request.current) return;
             upd((x) => (x.portrait = p));
             setErr(null);
           } catch {
+            if (seq !== request.current) return;
             setErr("Не удалось открыть изображение. Выберите другой файл.");
           }
         }} />
       </div>
       <div className="card">
         <label>Имя</label>
-        <input value={c.name === "Новый персонаж" ? "" : c.name} placeholder="Как зовут героя?" onChange={(e) => upd((x) => (x.name = e.target.value))} />
+        <input aria-label="Имя" value={c.name === "Новый персонаж" ? "" : c.name} placeholder="Как зовут героя?" onChange={(e) => upd((x) => (x.name = e.target.value))} />
         <label style={{ marginTop: 10 }}>Мировоззрение</label>
-        <select value={c.alignment ?? ""} onChange={(e) => upd((x) => (x.alignment = e.target.value || null))}>
+        <select aria-label="Мировоззрение" value={c.alignment ?? ""} onChange={(e) => upd((x) => (x.alignment = e.target.value || null))}>
           <option value="">— не важно —</option>
           {catalog.ref.alignments.map((a) => <option key={a.id} value={a.id}>{a.name}: {ALIGN_WHAT[a.id]}</option>)}
         </select>
@@ -1024,17 +931,17 @@ export function LookStep({ c, upd, storyOpen }: StepProps & { storyOpen?: boolea
           <h2>Внешность</h2>
           {body && (
             <button className="small" onClick={() => { const r = rollBody(c.raceId, c.subraceId); if (r) upd((x) => (x.appearance = { ...(x.appearance ?? {}), ...r })); }}>
-              🎲 Рост и вес
+              Рост и вес
             </button>
           )}
         </div>
         <div className="grid2">
-          <div><label>Возраст</label><input value={ap.age ?? ""} placeholder={age ? `взрослеет к ${age.adult}, живёт до ${age.max}` : "лет"} onChange={(e) => setAp("age", e.target.value)} /></div>
-          <div><label>Рост</label><input value={ap.height ?? ""} onChange={(e) => setAp("height", e.target.value)} /></div>
-          <div><label>Вес</label><input value={ap.weight ?? ""} onChange={(e) => setAp("weight", e.target.value)} /></div>
-          <div><label>Глаза</label><input value={ap.eyes ?? ""} onChange={(e) => setAp("eyes", e.target.value)} /></div>
-          <div><label>Волосы</label><input value={ap.hair ?? ""} onChange={(e) => setAp("hair", e.target.value)} /></div>
-          <div><label>Кожа</label><input value={ap.skin ?? ""} onChange={(e) => setAp("skin", e.target.value)} /></div>
+          <div><label>Возраст</label><input aria-label="Возраст" value={ap.age ?? ""} placeholder={age ? `взрослеет к ${age.adult}, живёт до ${age.max}` : "лет"} onChange={(e) => setAp("age", e.target.value)} /></div>
+          <div><label>Рост</label><input aria-label="Рост" value={ap.height ?? ""} onChange={(e) => setAp("height", e.target.value)} /></div>
+          <div><label>Вес</label><input aria-label="Вес" value={ap.weight ?? ""} onChange={(e) => setAp("weight", e.target.value)} /></div>
+          <div><label>Глаза</label><input aria-label="Глаза" value={ap.eyes ?? ""} onChange={(e) => setAp("eyes", e.target.value)} /></div>
+          <div><label>Волосы</label><input aria-label="Волосы" value={ap.hair ?? ""} onChange={(e) => setAp("hair", e.target.value)} /></div>
+          <div><label>Кожа</label><input aria-label="Кожа" value={ap.skin ?? ""} onChange={(e) => setAp("skin", e.target.value)} /></div>
         </div>
         {body && <div className="tip" style={{ marginTop: 4 }}>Рост и вес бросаются по таблице из книги для вашей расы.</div>}
       </div>
@@ -1043,15 +950,15 @@ export function LookStep({ c, upd, storyOpen }: StepProps & { storyOpen?: boolea
         <label style={{ marginTop: 8 }}>Черты характера</label>
         <textarea style={{ minHeight: 60 }} value={st.personality ?? ""} placeholder="Как герой ведёт себя? Что в нём сразу замечают?" onChange={(e) => setSt("personality", e.target.value)} />
         <label>Идеалы</label>
-        <textarea style={{ minHeight: 60 }} value={st.ideals ?? ""} placeholder="Во что он верит? Ради чего готов рискнуть?" onChange={(e) => setSt("ideals", e.target.value)} />
+        <textarea aria-label="Идеалы" style={{ minHeight: 60 }} value={st.ideals ?? ""} placeholder="Во что он верит? Ради чего готов рискнуть?" onChange={(e) => setSt("ideals", e.target.value)} />
         <label>Привязанности</label>
-        <textarea style={{ minHeight: 60 }} value={st.bonds ?? ""} placeholder="Кто или что ему дорого? Кому он должен?" onChange={(e) => setSt("bonds", e.target.value)} />
+        <textarea aria-label="Привязанности" style={{ minHeight: 60 }} value={st.bonds ?? ""} placeholder="Кто или что ему дорого? Кому он должен?" onChange={(e) => setSt("bonds", e.target.value)} />
         <label>Слабости</label>
-        <textarea style={{ minHeight: 60 }} value={st.flaws ?? ""} placeholder="Чего он боится? Какая привычка мешает жить?" onChange={(e) => setSt("flaws", e.target.value)} />
+        <textarea aria-label="Слабости" style={{ minHeight: 60 }} value={st.flaws ?? ""} placeholder="Чего он боится? Какая привычка мешает жить?" onChange={(e) => setSt("flaws", e.target.value)} />
         <label>Союзники и организации</label>
-        <textarea style={{ minHeight: 60 }} value={st.allies ?? ""} placeholder="Учителя, друзья, орден или гильдия, враги" onChange={(e) => setSt("allies", e.target.value)} />
+        <textarea aria-label="Союзники и организации" style={{ minHeight: 60 }} value={st.allies ?? ""} placeholder="Учителя, друзья, орден или гильдия, враги" onChange={(e) => setSt("allies", e.target.value)} />
         <label>История</label>
-        <textarea value={st.history ?? ""} placeholder="Откуда он и почему отправился в путь?" onChange={(e) => setSt("history", e.target.value)} />
+        <textarea aria-label="История" value={st.history ?? ""} placeholder="Откуда он и почему отправился в путь?" onChange={(e) => setSt("history", e.target.value)} />
       </details>
     </>
   );

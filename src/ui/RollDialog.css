@@ -1,0 +1,69 @@
+.sr-only {
+  position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0;
+}
+dialog.sheet-dialog.roll {
+  pointer-events:auto; padding:0; display:block; z-index:auto;
+}
+dialog.sheet-dialog.roll:not([open]) { display:none }
+.roll .sheet-title.with-art { min-height:86px; padding:14px 48px 14px 17px; gap:12px; }
+.roll .sheet-title > .game-art { max-height:55px; max-width:55px }
+.roll .sheet-caption { display:flex; flex-direction:column-reverse; gap:4px }
+.roll .sheet-subtitle { margin:0 }
+.roll .sheet-title h2 { font-size:1.17rem }
+.roll .sheet-title.with-art + .sheet-body { padding-top:17px }
+.roll .sheet-body .box {
+  max-height:none; padding:0; border:none; border-radius:0; box-shadow:none; background:transparent; animation:none; overflow:visible;
+}
+.result-board {
+  display:flex; flex-wrap:wrap; gap:10px; align-items:center;
+  min-height:74px; padding:10px 12px; color:var(--accent); background:var(--bg);
+  border:1px solid var(--border); border-radius:12px; line-height:1.15;
+}
+.result-board .dice-row { flex:0 1 auto; align-items:center; margin:0; min-width:0; min-height:0; gap:4px }
+.result-board.many .dice-row { flex:1; display:grid; grid-template-columns:repeat(auto-fill,minmax(33px,1fr)); gap:4px; min-width:110px }
+.result-board .die,.result-board .die svg { width:55px; height:55px }
+.result-board.many .die,.result-board.many .die svg { width:36px; height:36px }
+.result-board .die-label { display:none }
+.result-board .die-body { fill:color-mix(in srgb,currentColor 15%,var(--bg)); stroke:currentColor; stroke-width:3 }
+.result-board .die-edge { stroke:currentColor }
+.result-board .die-num { fill:currentColor }
+.result-board.many .die-num { font-size:35px }
+.result-board .die.dropped { opacity:.5 }
+.result-board .die.crit { color:var(--good) }
+.result-board .die.fumble { color:var(--bad) }
+.result-formula { font-weight:650; line-height:1.3; color:var(--text-2); flex:1; min-width:0 }
+.result-sum { display:flex; gap:6px; margin-left:auto; align-items:center }
+.result-sum > span,.result-bonus { font-size:1.14rem; color:var(--text-2) }
+.result-sum b.total { font:700 2.1rem/1.15 var(--mobile-font-title); color:var(--accent) }
+.roll-components { margin-top:12px; display:flex; flex-wrap:wrap; gap:6px 14px; color:var(--text-2); font-size:.83rem }
+.roll-components b { color:var(--text); font-weight:650 }
+.result-groups > div,.result-detail { display:flex; justify-content:space-between; gap:8px; margin-top:13px; font-size:.9rem; font-weight:600 }
+.result-type { margin-top:10px }
+.result-groups [data-damage-type] { font-size:1em }
+.roll .sheet-title:has(.roll-info) { min-height:90px }
+.roll .roll-info { position:absolute; inset:0; width:100%; height:100%; display:flex; align-items:flex-end; justify-content:flex-end; padding:0 15px 12px; color:var(--text-2); user-select:none }
+.roll .sheet-close { z-index:1 }
+.roll-note, .roll-verdict, .roll-critical, .roll-fumble, .result-details { margin-top:11px; white-space:pre-line }
+.roll-critical { color:var(--good) }
+.roll-fumble { color:var(--bad) }
+.roll-verdict { font-size:.94rem; font-weight:650 }
+.roll-note, .result-details { font-size:.82rem; color:var(--text-2) }
+.result-details summary { padding-block:9px; cursor:pointer }
+.roll .riders { margin:10px 0 0; display:grid; gap:9px; padding:0; border:0; background:none }
+.roll-rider { border:1px solid var(--mobile-item-outline); border-radius:11px; background:var(--surface) }
+.roll-rider .game-row-main { min-height:50px; padding:7px 5px 7px 9px; gap:7px }
+.roll-rider .game-row-title { font:600 .82rem/1.25 var(--mobile-font-body) }
+.roll .riders > section h3 { color:var(--accent); font-size:1.08rem; margin:3px 0 10px }
+.roll-techniques { display:grid; gap:7px; grid-template-columns:repeat(3,minmax(0,1fr)) }
+.roll-technique { display:grid; grid-template-rows:1fr auto; justify-items:center; border-radius:11px; background:var(--surface-2); border:1px solid var(--mobile-item-outline) }
+.roll-technique .rider { padding:6px 2px; width:100%; min-height:72px; display:flex; align-items:center; flex-direction:column; gap:3px; font-size:.79rem; overflow-wrap:anywhere; background:none; border:0 }
+.roll-technique .rider.on { color:var(--accent); background:var(--accent-bg); box-shadow:inset 0 0 0 1px var(--accent) }
+.roll-technique .technique-help { width:100%; min-height:44px; padding:0; display:grid; place-items:center; color:var(--text-2) }
+.roll .sheet-footer .hit { display:flex; gap:7px; align-items:center; justify-content:center }
+@media(max-width:350px) {
+  .result-board { padding:9px 8px; gap:6px }
+  .result-board .die,.result-board .die svg { width:43px; height:43px }
+  .result-board.many .die,.result-board.many .die svg { width:32px; height:32px }
+  .roll-techniques { grid-template-columns:repeat(auto-fit,minmax(108px,1fr)) }
+  .roll .sheet-footer .hit { gap:4px; padding-inline:6px }
+}

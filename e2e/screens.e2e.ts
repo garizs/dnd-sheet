@@ -44,7 +44,10 @@ for (const [key, ch] of Object.entries(CHARACTERS)) {
     const errors = watchErrors(page);
     await seedCharacter(page, ch);
     const shot = async (name: string) => page.screenshot({ path: `e2e/shots/${info.project.name}-${key}-${name}.png`, fullPage: true });
+    const magic = page.locator('.bottomnav').getByRole('button',{name:'Магия',exact:true});
+    await expect(magic).toHaveCount(key === 'battlemaster' ? 0 : 1);
     for (const t of ["Лист", "Бой", "Магия", "Вещи", "Умения", "Лор", "Заметки"]) {
+      if (t === "Магия" && key === "battlemaster") continue;
       await tab(page, t);
       await page.waitForTimeout(150);
       await expectNoOverflow(page, `${key}/${t}`);
@@ -53,14 +56,15 @@ for (const [key, ch] of Object.entries(CHARACTERS)) {
     }
     // a feature detail, a spell card, the dice tray, the menu
     await tab(page, "Умения");
-    await page.locator(".li.tap").first().click();
+    await page.locator(".game-row-main, .aa-tile").first().click();
+    await expect(page.getByRole("dialog")).toBeVisible();
     await expectNoOverflow(page, `${key}/feature sheet`);
     await shot("feature");
     await closeSheet(page);
-    await tab(page, "Магия");
-    const spell = page.locator(".card .li.tap").first();
-    if (await spell.count()) {
-      await spell.click();
+    if (key !== "battlemaster") {
+      await tab(page, "Магия");
+      await page.locator('.game-row-main:has([data-art^="spell:"])').first().click();
+      await expect(page.getByRole("dialog")).toBeVisible();
       await expectNoOverflow(page, `${key}/spell card`);
       await expectNoGarbage(page, `${key}/spell card`);
       await shot("spell");
@@ -68,7 +72,9 @@ for (const [key, ch] of Object.entries(CHARACTERS)) {
     }
     await page.locator(".topbar button[aria-label='Кубы']").click();
     await page.locator(".sheet .grid4 button", { hasText: "к20" }).click();
+    await expect(page.locator("dialog.roll .total")).not.toHaveText("…");
     await expectNoOverflow(page, `${key}/dice tray`);
+    await closeSheet(page);
     await closeSheet(page);
     // editor
     await page.locator(".topbar button[aria-label='Меню']").click();

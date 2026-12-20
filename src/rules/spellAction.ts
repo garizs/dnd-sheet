@@ -1,0 +1,262 @@
+import { arcaneGate, applyArcaneSpell, effectiveComponents } from "./profiles/arcaneSpells";
+import { canMoveMark } from "./profiles/ranger";
+import { isBookBlocked } from "./profiles/warlock";
+import { bardSpellCast } from "./profiles/bard";
+import { applyDivineSpell, divineGate } from "./divineSpells";
+import type { Character } from "./character";
+import { abilityShort, calc, derive, type Sheet } from "./derive";
+import { spellEconomy } from "./acts";
+import { listedSpells, spellListKey, type ListedSpell } from "./listedSpells";
+import { actualSpell, castSeconds, needsMaterials, spellPayments } from "./spellPlan";
+import { castSpell, spellCastingBlocked } from "./spellcasting";
+import { economyReason, spendEconomy, turnMut } from "./turn";
+import { advanceTime, endSpellEffect, getSpellEffect, markSpellEffect } from "./vitals";
+import { applyWizardCast, spendResources } from "./resources";
+import type { PendingSpell, SpellDraft } from "./pendingSpell";
+import { catalogFor } from "../data/personal";
+import type { Ability, Spell } from "./types";
+
+export type { SpellDraft, PendingSpell } from "./pendingSpell";
+
+export const elements = ["acid", "cold", "fire", "lightning", "poison", "thunder"];
+export const sorcery = "sorcery-points";
+export const adept = "metamagic-adept-points";
+export const metaId = (key: string) => "metamagic-" + key + "-spell";
+export const metaPrice = (key: string, slot: number) => key === "twinned" ? Math.max(slot, 1)
+  : ["quickened", "seeking"].includes(key) ? 2 : key === "heightened" ? 3 : 1;
+
+export function knownMeta(c: Character, sheet: Sheet, key: string) {
+  const id = metaId(key);
+  return sheet.features.some(f => f.feature.id === id) ||
+    Object.entries(c.choices).some(([k, ids]) => /metamagic/.test(k) && ids.includes(id) &&
+      sheet.resources.some(r => r.id === (/adept/.test(k) ? adept : sorcery)));
+}
+
+export function metaAvailable(s: Spell, slot: number, key: string) {
+  switch (key) {
+    case "quickened": return spellEconomy(s.cast).economy === "action";
+    case "distant": return s.range === "Касание" || parseInt(s.range) >= 5 && /фут/.test(s.range);
+    case "extended": return /\d+ (?:минут|час)/.test(s.dur);
+    case "subtle": return s.comp.some(v => /^[ВСVS]$/.test(v));
+    case "heightened":
+    case "careful": return !!s.save;
+    case "transmuted": return s.dmg?.some(d => elements.includes(d.type ?? "")) ?? false;
+    case "twinned": return !s.aoe && s.range !== "На себя" && !["magic-missile", "scorching-ray", "eldritch-blast", "bless",
+      "bane", "chain-lightning", "mass-healing-word", "fire-bolt", "light", "aid", "spiritual-weapon", "sleep"].includes(s.id) &&
+      !(slot > s.level && ["fly", "hold-person", "hold-monster", "invisibility", "charm-person", "longstrider"].includes(s.id));
+    default: return false;
+  }
+}
+
+export function availablePoints(sheet: Sheet, id: string) {
+  const resource = sheet.resources.find(r => r.id === id);
+  return resource ? Math.max(0, resource.max - resource.used) : 0;
+}
+
+export function pointsCost(price: number, fromAdept: number) {
+  return { ...(fromAdept < price && { [sorcery]: price - fromAdept }), ...(fromAdept && { [adept]: fromAdept }) };
+}
+
+export function metaReason(c: Character, sheet: Sheet, s: Spell, draft: SpellDraft) {
+  const key = draft.meta;
+  if (!key) return null;
+  if (!knownMeta(c, sheet, key) || !metaAvailable(s, draft.slot, key) || draft.ritual || draft.extendedCast || draft.repeat)
+    return "Этот вариант метамагии здесь недоступен. Снимите выбор.";
+  const price = metaPrice(key, draft.slot);
+  const fromAdept = draft.adept ?? 0;
+  if (fromAdept < 0 || fromAdept > price || !Number.isInteger(fromAdept) ||
+      fromAdept > availablePoints(sheet, adept) || price - fromAdept > availablePoints(sheet, sorcery))
+    return "Не хватает единиц чародейства. Измените оплату или снимите выбор.";
+  if (key === "transmuted" && (!elements.includes(draft.element ?? "") || s.dmg?.some(e => e.type === draft.element)))
+    return "Выберите другой тип урона.";
+  return null;
+}
+
+export interface FeatureCasting {
+  sourceKey: string;
+  id: string;
+  name: string;
+  classId: string;
+  ability: Ability;
+  resource: string;
+  cost: number;
+  slot?: number;
+}
+
+export function featureCastingSheet(sheet: Sheet, f: FeatureCasting) {
+  const parts = [{ label: "Мастерство", value: sheet.prof.value }, { label: abilityShort(f.ability), value: sheet.mods[f.ability] }];
+  const caster = { classId: f.classId, className: f.name, ability: f.ability, attack: calc(parts), dc: calc([{ label: "База", value: 8 }, ...parts]),
+    prepared: null, known: null, cantrips: 0, maxLevel: f.slot ?? 0, pact: false, list: null };
+  return { ...sheet, casting: [caster, ...sheet.casting.filter(k => k.classId !== f.classId)] };
+}
+
+export function spellGate(c: Character, sheet: Sheet, l: ListedSpell, d: SpellDraft, finishing = false, table = false, feature?: FeatureCasting) {
+  const s = effectiveComponents(actualSpell(l.spell, d.slot, d.meta), d);
+  const arcane = arcaneGate(c, sheet, s, d);
+  if (arcane) return arcane;
+  if (isBookBlocked(c, s.id, d.classId, !!d.ritual)) return "Книги теней нет при вас.";
+  const divine = divineGate(c, sheet, d);
+  if (divine) return divine;
+  if (d.repeat) {
+    const e = getSpellEffect(c, s.id);
+    if (!e || e.slot !== d.slot || s.id !== "spiritual-weapon") return "Эффект уже не действует.";
+    return economyReason(c, "bonus");
+  }
+  const economy = spellEconomy(s.cast).economy;
+  const long = !!castSeconds(s, d.ritual && !d.book, d.extendedCast);
+  if (d.ready !== undefined && (!d.ready.trim() || economy !== "action" || long))
+    return "Для подготовки укажите событие и заклинание за одно действие.";
+  if (s.id === "counterspell" && d.triggerLevel == null && !table) return "Укажите уровень чужого заклинания.";
+  if (c.vitals?.form) {
+    if (l.classId !== "druid" || !sheet.features.some(f => f.feature.id === "beast-spells"))
+      return "В этом облике нельзя накладывать заклинания.";
+    const arch = sheet.features.some(f => f.feature.id === "archdruid");
+    if (s.comp.some(v => v === "М" || v === "M") && (!arch || needsMaterials(s, l.classId)))
+      return "В облике недоступны необходимые материальные компоненты.";
+  }
+  if (d.meta !== "subtle" && s.comp.some(v => v === "В" || v === "V") && c.conditions.includes("silenced"))
+    return "Для заклинания нужна речь.";
+  const metamagic = metaReason(c, sheet, l.spell, d);
+  if (metamagic) return metamagic;
+  if (!table && needsMaterials(s, l.classId) && !d.confirmed)
+    return "Подтвердите наличие компонентов и допустимость цели за столом.";
+  if (feature) {
+    if (!sheet.features.some(f => f.feature.id === feature.sourceKey)) return "Умение больше недоступно.";
+    if (feature.cost > availablePoints(sheet, feature.resource)) return "Не хватает ресурса умения.";
+    if (feature.id !== s.id || d.slot !== (feature.slot ?? s.level) || !Number.isInteger(feature.cost) || feature.cost < 0)
+      return "Проверьте уровень и цену умения.";
+  }
+  if (!feature && !d.special && d.divine !== "card" && !d.ritual && !l.resourceId && s.level && !spellPayments(c, sheet, l, table).some(p => p.id === d.source && p.level === d.slot && p.left > 0))
+    return "Нет доступной ячейки выбранного источника. Выберите другую оплату или отдохните.";
+  if (!feature && l.resourceId) {
+    const res = sheet.resources.find(r => r.id === l.resourceId);
+    if (!res || !res.unlimited && res.used >= res.max) return "Использования закончились до отдыха.";
+  }
+  if (d.ritual && d.slot !== s.level || l.resourceId && d.slot !== (l.fixedSlot ?? s.level)) return "Этот уровень применения недоступен.";
+  const caster = finishing ? { ...c, turn: {} } : c;
+  return (!table && economyReason(caster, long ? "action" : economy)) ||
+    spellCastingBlocked(caster, sheet, { ...l, spell: s }, d.ritual);
+}
+
+export function spellSequence(d: SpellDraft, stage: PendingSpell["stage"]): PendingSpell {
+  return { ...d, stage, number: 1, outcomes: [] };
+}
+
+function effect(c: Character, d: SpellDraft) {
+  markSpellEffect(c, d.spellId, d.slot, d.target);
+  const applied = getSpellEffect(c, d.spellId);
+  if (!applied) return;
+  applied.classId = d.classId;
+  if (d.special === "eyes") applied.detail = "Вижу сквозь свою тьму";
+  if (d.meta === "twinned") applied.detail = "Удвоенное · " + d.targets?.join(", ");
+  if (d.storm) applied.storm = true;
+  if (d.targets?.[0]) applied.targetName = d.targets.filter(Boolean).join(", ");
+  if (d.meta === "extended" && applied.remaining) applied.remaining = Math.min(86400, applied.remaining * 2);
+}
+
+/** Recompute from the live hero. Pay on a scratch copy, then publish every affected field together. */
+export function castLocalSpell(c: Character, draft: SpellDraft, finish = false, feature?: FeatureCasting): string | null {
+  const x = structuredClone(c);
+  const d = finish ? x.pendingSpell : draft;
+  if (!d || (finish && (x.concentration !== d.spellId || x.pendingSpell?.stage !== "casting" || draft.access !== d.access)))
+    return "Наложение прервано. Начните заново.";
+  const sheet = derive(x);
+  const l = feature ? { spell: catalogFor(x).spells[feature.id], classId: feature.classId, always: true, prepared: true } : listedSpells(x, sheet).find(a => a.spell.id === d.spellId && a.classId === d.classId && spellListKey(a) === d.access);
+  if (!l?.spell) return "Источник заклинания больше недоступен. Обновите список.";
+  const reason = spellGate(x, sheet, l, d, finish, false, feature);
+  if (reason) return reason;
+  const s = actualSpell(l.spell, d.slot, d.meta);
+  if (d.repeat) {
+    spendEconomy(turnMut(x), "bonus", s.name);
+    c.turn = x.turn;
+    return null;
+  }
+  const seconds = castSeconds(s, d.ritual && !d.book, d.extendedCast);
+  if (seconds && !finish) {
+    if (x.concentration) endSpellEffect(x, x.concentration);
+    spendEconomy(turnMut(x), "action", s.name);
+    x.concentration = s.id;
+    x.concentrationSlot = d.slot;
+    x.pendingSpell = spellSequence(d, "casting");
+  } else {
+    if (finish) {
+      endSpellEffect(x, s.id);
+      advanceTime(x, seconds);
+      x.turn = {};
+    }
+    if ((s.conc || d.ready) && x.concentration) endSpellEffect(x, x.concentration);
+    const created = !d.special && d.divine !== "card" && d.source.startsWith("created:");
+    if (d.meta && !spendResources(x, sheet, pointsCost(metaPrice(d.meta, d.slot), d.adept ?? 0)))
+      return "Недостаточно единиц чародейства.";
+    if (feature || d.special || d.divine === "card") {
+      if (feature?.cost && !spendResources(x, sheet, { [feature.resource]: feature.cost })) return "Не хватает ресурса умения.";
+      const economy = spellEconomy(s.cast).economy;
+      const turn = turnMut(x);
+      spendEconomy(turn, economy, s.name);
+      if (!turn.outsideTurn) (turn.spells ??= []).push({ economy, level: s.level });
+      if (s.conc) { x.concentration = s.id; x.concentrationSlot = d.slot; }
+    } else {
+      const error = castSpell(x, sheet, { ...l, spell: s }, created ? "spellcasting:" + d.slot : d.source, d.ritual);
+      if (error) return error;
+    }
+    bardSpellCast(x, d.classId, spellEconomy(s.cast).economy);
+    applyDivineSpell(x, sheet, d);
+    applyWizardCast(x, sheet, s.id, d.slot);
+    const arcaneError = applyArcaneSpell(x, sheet, s, d);
+    if (arcaneError) return arcaneError;
+    if (created) {
+      const extra = x.resourceEffects?.createdSlots;
+      if (!extra?.[d.slot - 1]) return "Созданная ячейка уже израсходована.";
+      extra[d.slot - 1]--;
+      x.slotsUsed[d.slot - 1]--;
+    }
+    if (d.ready) {
+      x.pendingSpell = spellSequence(d, "ready");
+      x.concentration = s.id;
+      x.concentrationSlot = d.slot;
+    } else {
+      if (finish) x.turn = {};
+      effect(x, d);
+    }
+  }
+  // Optional fields may have been deleted by endSpellEffect.
+  delete c.pendingSpell;
+  delete c.concentrationSlot;
+  Object.assign(c, x);
+  return null;
+}
+
+export function releaseReadiedSpell(c: Character, pending: PendingSpell): string | null {
+  const d = c.pendingSpell;
+  if (!d || d.stage !== "ready" || c.concentration !== d.spellId || pending.access !== d.access)
+    return "Заклинание больше не подготовлено к выпуску.";
+  const l = listedSpells(c, derive(c)).find(a => spellListKey(a) === d.access);
+  if (!l) return "Источник заклинания больше недоступен.";
+  const reason = economyReason(c, "reaction");
+  if (reason) return reason;
+  endSpellEffect(c, d.spellId);
+  spendEconomy(turnMut(c), "reaction", l.spell.name);
+  if (actualSpell(l.spell, d.slot, d.meta).conc) {
+    c.concentration = d.spellId;
+    c.concentrationSlot = d.slot;
+  }
+  effect(c, d);
+  return null;
+}
+
+export function moveMark(c: Character, id: "hex" | "hunters-mark", target: string, defeated: boolean): string | null {
+  const active = getSpellEffect(c, id);
+  if (!active || !active.remaining || c.concentration !== id) return "Отметка уже не действует.";
+  if (id === "hunters-mark" && !canMoveMark(c)) return "Перенос доступен со следующего хода.";
+  if (!defeated) return "У прежней цели должны остаться 0 хитов.";
+  const name = target.trim();
+  if (!name || active.targetName === name) return "Выберите новую цель.";
+  const reason = economyReason(c, "bonus");
+  if (reason) return reason;
+  spendEconomy(turnMut(c), "bonus", "Перенести отметку");
+  if (!c.vitals?.effects?.some(e => e.id === id)) markSpellEffect(c, id, active.slot, "other");
+  const held = getSpellEffect(c, id);
+  if (held) held.targetName = name;
+  if (id === "hunters-mark" && c.profiles?.ranger) delete c.profiles.ranger.transfer;
+  return null;
+}

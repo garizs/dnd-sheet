@@ -12,7 +12,32 @@ const ioun = (ability: Ability, nameEn: string, nameRu: string): ItemEffect => (
   ruleText: `Ваше значение ${nameRu} увеличивается на 2, максимум до 20, пока этот камень вращается вокруг вашей головы.`,
 });
 
+const weaponBonus = (v: number): ItemEffect => ({
+  mods: [{ k: "weapon", v }],
+  cite: `You gain a +${v} bonus to attack and damage rolls made with this magic weapon.`,
+  ruleText: `Бонус +${v} к броскам атаки и урона этим магическим оружием.`,
+});
+const armorBonus: ItemEffect = {
+  mods: [{ k: "armor", v: 1 }],
+  cite: "While wearing this armor, you gain a +1 bonus to AC.",
+  ruleText: "Пока доспех надет, вы получаете бонус +1 к КД.",
+};
+
 export const ITEM_EFFECTS: Record<string, ItemEffect> = {
+  "berserker-axe": weaponBonus(1),
+  "dagger-of-venom": weaponBonus(1),
+  "dragon-slayer": weaponBonus(1),
+  "giant-slayer": weaponBonus(1),
+  "mace-of-smiting": weaponBonus(1),
+  "nine-lives-stealer": weaponBonus(2),
+  "scimitar-of-speed": weaponBonus(2),
+  "dwarven-thrower": weaponBonus(3),
+  "vorpal-sword": weaponBonus(3),
+  "elven-chain": armorBonus,
+  "demon-armor": armorBonus,
+  "glamoured-studded-leather-armor": armorBonus,
+  ...Object.fromEntries(["black", "blue", "brass", "bronze", "copper", "gold", "green", "red", "silver", "white"]
+    .map(color => [`dragon-scale-mail-${color}`, armorBonus])),
   "armor-1": { base: "armor", mods: [{ k: "armor", v: 1 }], cite: "You have a +1 bonus to AC while wearing this armor.", ruleText: "Пока вы носите этот доспех, вы получаете бонус +1 к КД." },
   "armor-2": { base: "armor", mods: [{ k: "armor", v: 2 }], cite: "You have a +2 bonus to AC while wearing this armor.", ruleText: "Пока вы носите этот доспех, вы получаете бонус +2 к КД." },
   "armor-3": { base: "armor", mods: [{ k: "armor", v: 3 }], cite: "You have a +3 bonus to AC while wearing this armor.", ruleText: "Пока вы носите этот доспех, вы получаете бонус +3 к КД." },
@@ -93,6 +118,16 @@ export const ITEM_EFFECTS: Record<string, ItemEffect> = {
 
 /** Magic items whose base is quarterstaff (staff of power works as a weapon) */
 export const ITEM_BASE_WEAPON: Record<string, string> = {
+  "dagger-of-venom": "dagger",
+  "javelin-of-lightning": "javelin",
+  "mace-of-disruption": "mace",
+  "mace-of-smiting": "mace",
+  "mace-of-terror": "mace",
+  "scimitar-of-speed": "scimitar",
+  "trident-of-fish-command": "trident",
+  "hammer-of-thunderbolts": "maul",
+  "dwarven-thrower": "warhammer",
+  "oathbow": "longbow",
   "staff-of-power": "quarterstaff",
   "sun-blade": "longsword",
 };

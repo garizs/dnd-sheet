@@ -1,0 +1,29 @@
+.hero-editor { display: flex; flex: 1; flex-direction: column; overflow-wrap: anywhere; }
+.hero-editor .topbar { flex-wrap: wrap; }
+.hero-editor .topbar .title { flex: 1 1 7rem; }
+.hero-editor .topbar button { min-height: 44px; }
+.hero-editor .editor-summary { color: var(--accent); margin: 6px 0 10px; font-size: .875rem; }
+.hero-editor .card { scroll-margin-top: calc(env(safe-area-inset-top) + 6rem); }
+.hero-editor .editor-rolls { margin: 12px 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.hero-editor .editor-rolls li { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; font-size: 1rem; font-variant-numeric: tabular-nums; }
+.hero-editor .editor-rolls b { color: var(--accent); }
+.hero-editor .editor-rolls .face { display: inline-flex; align-items: center; gap: 3px; }
+.hero-editor .editor-rolls del { color: var(--text-2); text-decoration-thickness: 2px; }
+.hero-editor .editor-rolls .excluded { opacity: .68; }
+.hero-editor .editor-facts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.hero-editor .editor-facts span { min-width: 0; flex: 1 1 8rem; }
+.hero-editor .editor-facts b { display: block; }
+.hero-editor .editor-number { width: 5em; text-align: center; max-width: 100%; }
+.hero-editor .editor-number[aria-invalid=true] { border-color: var(--bad); }
+.hero-editor .chips button { min-height: 44px; }
+.hero-editor .editor-loss { margin: 12px 0; }
+.hero-editor .editor-method { flex-wrap: wrap; }
+.hero-editor .editor-method button { flex-basis: 4.6rem; }
+
+.editor-jump { margin: 0 0 8px; border-bottom: 1px solid var(--border); }
+.editor-jump summary, .editor-loss summary { padding: 11px 0; min-height: 44px; cursor: pointer; color: var(--accent); }
+.editor-jump nav { display: grid; gap: 6px; margin: 0 0 10px; grid-template-columns: repeat(auto-fit, minmax(min(9rem,100%),1fr)); }
+.editor-jump button, .editor-loss button { min-height: 44px; overflow-wrap: anywhere; }
+.hero-editor .editor-loss button { margin-top: 6px; margin-inline-end: 4px; }
+.hero-editor .editor-loss details div { margin-left: 10px; }
+.hero-editor button.chip { white-space: normal; overflow-wrap: anywhere; max-width: 100%; }

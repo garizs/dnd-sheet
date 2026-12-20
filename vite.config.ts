@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 import { execSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { sheetArt } from "./tools/mobile/art-plugin.mjs";
 
 /** short commit hash of this build: GitHub Actions gives GITHUB_SHA, locally ask git, else "dev" */
 function buildId(): string {
@@ -28,6 +29,7 @@ export default defineConfig(({ command, mode }) => ({
   },
   plugins: [
     react(),
+    sheetArt(),
     VitePWA({
       // a new version waits for the player's tap ("Обновить") instead of reloading mid-fight
       ...(mode === "srd" && { scope: "/sheet/" }),
@@ -38,8 +40,8 @@ export default defineConfig(({ command, mode }) => ({
         short_name: "Лист 5e",
         description: "Лист персонажа D&D 5e (2014) с авторасчётом и кубами",
         lang: "ru",
-        theme_color: "#1c1b22",
-        background_color: "#1c1b22",
+        theme_color: "#161e2a",
+        background_color: "#10161e",
         display: "standalone",
         start_url: mode === "srd" ? "/sheet/" : "./",
         icons: [
@@ -50,11 +52,11 @@ export default defineConfig(({ command, mode }) => ({
       },
       workbox: {
         ...(mode === "srd" ? {
-          globPatterns: ["index.html", "assets/*.{js,css,woff,woff2}"],
+          globPatterns: ["index.html", "assets/*.{js,css,woff,woff2,png,webp}"],
           ignoreURLParametersMatching: [],
           navigateFallback: "index.html",
           navigateFallbackAllowlist: [/^\/sheet\/(?:index\.html)?(?:\?.*)?$/],
-        } : { globPatterns: ["**/*.{js,css,html,svg,png,json,woff,woff2}", "NOTICE.md"] }),
+        } : { globPatterns: ["**/*.{js,css,html,svg,png,webp,json,woff,woff2}", "NOTICE.md"] }),
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
       },
     }),

@@ -33,22 +33,22 @@ test("switching variant human → plain → variant leaves no sleeping choices",
   const errors = watchErrors(page);
   await seedCharacter(page, VARIANT_MONK);
   await tab(page, "Умения");
-  await expect(page.locator(".card", { has: page.locator("h2", { hasText: "Черты" }) })).toContainText("Драчун");
+  await expect(page.locator(".game-row-title", { hasText: "Драчун" })).toContainText("Драчун");
   // the variant's +1/+1 are picks inside its trait, the race card shows them too
-  await expect(page.locator(".card", { has: page.locator("h2", { hasText: /^Раса: Человек, / }) })).toContainText("ЛОВ +1, МДР +1");
+  await expect(page.locator("details", { has: page.locator("summary", { hasText: /^Раса · Человек, / }) })).toContainText("ЛОВ +1, МДР +1");
 
   // to a plain human
   await openEditor(page);
   await subraceSelect(page).selectOption("");
   await done(page);
   const notice = page.locator(".notice");
-  await expect(notice).toContainText("Сброшены выборы");
+  await expect(notice).toContainText("Убраны недоступные выборы");
   await expect(notice).toContainText("Драчун");
   await tab(page, "Умения");
-  const raceCard = page.locator(".card", { has: page.locator("h2", { hasText: /^Раса: Человек$/ }) });
+  const raceCard = page.locator("details", { has: page.locator("summary", { hasText: /^Раса · Человек$/ }) });
   await expect(raceCard).toContainText("+1 ко всем характеристикам"); // not an empty card
   await expect(raceCard).toContainText("скорость 30 фт");
-  await expect(page.locator(".card", { has: page.locator("h2", { hasText: "Черты" }) })).toHaveCount(0);
+  await expect(page.locator(".game-row-title", { hasText: "Драчун" })).toHaveCount(0);
 
   // "Отменить" brings the picks back (and choosing plain again removes them again)
   await notice.getByRole("button", { name: "Отменить" }).click();
@@ -59,19 +59,19 @@ test("switching variant human → plain → variant leaves no sleeping choices",
   await subraceSelect(page).selectOption("variant-human");
   await done(page);
   await tab(page, "Умения");
-  await expect(page.locator(".card", { has: page.locator("h2", { hasText: "Черты" }) })).toContainText("Драчун"); // undo kept them
+  await expect(page.locator(".game-row-title", { hasText: "Драчун" })).toContainText("Драчун"); // undo kept them
   await openEditor(page);
   await subraceSelect(page).selectOption("");
   await done(page);
-  await expect(notice).toContainText("Сброшены выборы");
+  await expect(notice).toContainText("Убраны недоступные выборы");
   await notice.getByRole("button", { name: "Скрыть" }).click();
   await openEditor(page);
   await subraceSelect(page).selectOption("variant-human");
   await done(page);
   await expect(notice).toHaveCount(0); // nothing stale this time
   await tab(page, "Умения");
-  await expect(page.locator(".card", { has: page.locator("h2", { hasText: "Черты" }) })).toHaveCount(0);
-  await expect(page.locator(".card", { has: page.locator("h2", { hasText: /^Раса: Человек, / }) }).locator(".pill.warn").first()).toBeVisible(); // "выбрать"
+  await expect(page.locator(".game-row-title", { hasText: "Драчун" })).toHaveCount(0);
+  await expect(page.getByText(/Выбрать ещё/).first()).toBeVisible();
 
   await expectNoOverflow(page, "features");
   await expectNoGarbage(page, "features");

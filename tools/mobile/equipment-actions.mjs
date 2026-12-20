@@ -1,0 +1,162 @@
+import assert from "node:assert/strict";
+import { launch, collect, results, career, item } from "./equipment-guide.mjs";
+import { leo } from "./profiles.mjs";
+
+const browser=await launch();
+const run=(...args)=>collect(browser,...args);
+const worn={equipped:true};
+const base={...leo,asi:{},base:{...leo.base,dex:15},used:{}};
+const ranger={...base,classes:career("ranger",5,"hunter")};
+async function next({l,tap}){
+  await tap(l("button").filter({hasText:"Завершить ход"}).first());
+  await tap(l("button").filter({hasText:"Следующий ход"}).first());
+}
+async function rolled({page,snap},name) {
+  await page.waitForTimeout(820);
+  await snap(name);
+}
+async function shoot(h,tag,hit){
+  const {tap,l,faces,state}=h;
+  await faces([20,11],[8,4]);
+  await tap(l('[data-attack="bow"] .game-row-main'));
+  await rolled(h,tag);
+  if (hit) {
+    await tap(l("dialog .hit"));
+    await rolled(h,tag+"-damage"); await tap("Готово");
+  } else await tap("Промах");
+  return (await state()).inventory.find(i=>i.baseId==="arrow")?.qty??0;
+}
+try {
+  await run("Зажечь клинок, попасть, применить ручной эффект и убрать",["gear-07"],{
+    ...base,classes:career("fighter",5),inventory:[item("longsword","flame-tongue",1,{...worn,attuned:true,stats:{effectDice:"2d8"}})],
+  },async h=>{
+    const {tap,l,open,close,state,faces,tab,equip,snap}=h;
+    await open("flame-tongue");
+    await tap(l(".gear-use > button").first()); await tap("Зажечь");
+    assert.ok((await state()).turn.bonus);
+    assert.match(await l(".item-dice-list").innerText(),/2к6/);
+    await snap("ignited"); await close(); await tab("Бой");
+    await faces([20,11],[8,4],[6,4],[6,4]);
+    await tap(l('[data-attack="flame-tongue"] .game-row-main'));
+    await rolled(h,"attack"); await tap(l("dialog .hit")); await rolled(h,"fire");
+    assert.deepEqual((await state()).log[0].faces.map(f=>f.d),[8,6,6]);
+    await tap("Готово");
+    await faces([8,3],[8,6]); await tap("Бросить эффект · 2к8"); await rolled(h,"manual");
+    assert.deepEqual((await state()).log[0].faces.map(f=>f.d),[8,8]);
+    await tap("Готово"); await tab("Вещи"); await equip("flame-tongue"); await equip("flame-tongue");
+    await open("flame-tongue"); await snap("after-sheathing");
+    assert.doesNotMatch(await l(".item-dice-list").innerText(),/2к6/);
+  });
+  await run("Выпить зелье, проверить предел и отменить второе на следующем ходу",["gear-11"],{
+    ...base,hp:{current:17,temp:0,maxOverride:20},inventory:[item(null,"potion-of-healing-common",2,{uid:"p"})],
+  },async h=>{
+    const {tap,l,open,close,state,faces,tab,snap,active,page}=h;
+    await open("p"); await tap(l(".gear-use .gear-buttons button").first());
+    await faces([4,2],[4,3]);
+    const confirm=active().locator(".sheet-footer .primary");
+    const pos=await confirm.boundingBox();
+    await page.touchscreen.tap(pos.x+pos.width/2,pos.y+pos.height/2);
+    await page.touchscreen.tap(pos.x+pos.width/2,pos.y+pos.height/2);
+    await rolled(h,"healing");
+    const c=await state();
+    assert.equal(c.hp.current,20);
+    assert.equal(c.inventory[0].qty,1);
+    assert.equal(c.log[0].total,7);
+    assert.ok(c.turn.action);
+    assert.match(await active().innerText(),/Восстановлено 3 из 7/);
+    await tap("Готово"); await close(); await tab("Бой"); await next(h);
+    await tab("Вещи"); await open("p"); await tap(l(".gear-use .gear-buttons button").first());
+    await tap("Отмена"); await snap("cancelled"); assert.equal((await state()).inventory[0].qty,1);
+  });
+
+  const mage={...base,classes:career("wizard",5,"evocation"),used:{"gear:charges:w":5},
+    inventory:[item(null,"wand-of-magic-missiles",1,{...worn,uid:"w"})]};
+  await run("Последние заряды палочки, оба исхода и восстановление на рассвете",["gear-12"],mage,async h=>{
+    const {tap,l,open,state,faces,enter,snap,active}=h;
+    for (const d20 of [11,1]) {
+      if (d20===1) await enter();
+      await open("w");
+      await tap(l(".gear-use button").first());
+      await active().locator("select").selectOption("2");
+      await snap("confirm-"+d20);
+      await faces([20,d20],[4,3]);
+      await tap("Выпустить снаряды");
+      await rolled(h,"empty-"+d20);
+      const c=await state();
+      assert.deepEqual(c.slotsUsed,Array(9).fill(0));
+      if(d20===1){
+        assert.equal(c.inventory.length,0);
+        assert.match(await active().innerText(),/уничтожена/);
+      }else{
+        assert.equal(c.used["gear:charges:w"],7);
+        await tap("Готово");
+        await tap(l(".gear-use button").first());
+        assert.match(await active().innerText(),/исчерпаны/); await snap("blocked");
+        await tap("Отмена"); await tap(l(".gear-use button").last());
+        await faces([6,4]); await tap("Подтвердить рассвет"); await rolled(h,"dawn");
+        assert.equal((await state()).used["gear:charges:w"],2);
+      }
+    }
+  });
+
+  const bow = item("longbow",null,1,{uid:"bow",...worn});
+  await run("Две стрелы, промах, отмена, попадание и пустой запас",["gear-13"],{
+    ...ranger,inventory:[bow,item("arrow",null,2)],
+  },async h=>{
+    await h.tab("Бой"); assert.equal(await shoot(h,"miss",false),1);
+    await h.hold(h.l('[data-attack="bow"] .game-row-main'));
+    await h.tap("Вернуться в бой");
+    assert.equal((await h.state()).inventory[1].qty,1);
+    assert.equal(await shoot(h,"hit",true),0);
+    await next(h);
+    await h.tap(h.l('[data-attack="bow"] .game-row-main'));
+    await h.snap("blocked");
+    assert.equal((await h.state()).log.length,3);
+    assert.match(await h.l("body").innerText(),/Нужен боеприпас|пополните запас/);
+  });
+
+  await run("Два кинжала и бонусная атака второй рукой",["gear-15"],{
+    ...base,classes:career("rogue",1),inventory:[item("dagger",null,1,worn),item("dagger",null,1,{...worn,uid:"second"})],
+  },async h=>{
+    const {page,tap,l,open,close,snap,faces,tab,state}=h;
+    await open("second"); await page.getByLabel("Во второй руке").check(); await close();
+    await tab("Бой");
+    const other=l(".play-hand .game-row-main");
+    assert.equal(await other.count(),0); await snap("first");
+    await faces([20,11],[4,4],[20,11],[4,4]);
+    await tap(l('[data-attack="dagger"] .game-row-main')); await rolled(h,"main");
+    await tap(l("dialog .hit")); await rolled(h,"main-damage"); await tap("Готово");
+    await snap("available"); await tap(other); await rolled(h,"second");
+    assert.equal((await state()).log[0].total,16);
+    await tap(l("dialog .hit")); await rolled(h,"second-damage");
+    assert.equal((await state()).log[0].total,4);
+    await tap("Готово"); assert.ok((await state()).turn.bonus);
+    await snap("spent");
+    if (await other.count()) {
+      assert.match(await other.innerText(),/потрачено/);
+      const before=await state(); await tap(other);
+      assert.equal((await state()).log.length,before.log.length);
+      assert.equal((await state()).turn.bonus,before.turn.bonus);
+    }
+  });
+
+  await run("Три выстрела и одна минута поисков",["gear-19"],{
+    ...ranger,inventory:[bow,item("arrow",null,20),item("dart",null,8)],
+  },async h=>{
+    const {tap,tab,snap,l,close,state,reload}=h;
+    const mass = async (n,text)=>{
+      await tap(l(".gear-summary button").first()); const arrows=l(".gear-component").filter({hasText:"Стрела"});
+      assert.match(await arrows.innerText(),new RegExp(text+" фнт"));
+      await snap("weight-"+n); await close();
+    };
+    await mass(20,"1"); await tab("Бой");
+    assert.equal(await shoot(h,"first",true),19);
+    assert.equal(await shoot(h,"second",false),18);
+    await next(h); assert.equal(await shoot(h,"third",true),17);
+    await tab("Вещи"); await mass(17,"0,85");
+    const search=l("button").filter({hasText:"Поиск стрел"});
+    await tap(search); await snap("minute"); await tap("Минута прошла"); await mass(18,"0,9"); await reload();
+    assert.equal(await search.count(),0);
+    assert.equal((await state()).inventory.find(i=>i.baseId==="dart").qty,8);
+  });
+}finally{await browser.close(); await results();}

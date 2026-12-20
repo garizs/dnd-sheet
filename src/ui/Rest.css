@@ -1,0 +1,67 @@
+.rest-modes {display:flex;gap:6px}
+.rest-modes button {flex:1;min-height:44px;font-size:.875rem;display:flex;align-items:center;justify-content:center;gap:7px}
+.rest-modes button[aria-pressed=true] {color:var(--mobile-gold);background:var(--mobile-gold-selection);border:1px solid #836539}
+.rest-warning {display:flex;align-items:center;gap:8px;padding:10px;background:var(--mobile-gold-selection);border-radius:10px;color:var(--mobile-gold);font-size:.875rem}
+.rest-warning svg {flex-shrink:0}
+
+.rest-modal .sheet-title + .sheet-body {padding-top:0}
+.rest-modal .sheet-body > p {font-size:.9rem;line-height:1.45;margin:12px 0;color:var(--mobile-secondary)}
+.rest-modal .sheet-body > .rest-warning {margin-bottom:8px;font-size:.84375rem;color:var(--mobile-gold)}
+.rest-modal h3 {font:700 1.065rem/1.25 var(--mobile-font-title);color:var(--mobile-ink);margin:0}
+.rest-modal small {display:block;color:var(--mobile-secondary);font-size:.8rem;line-height:1.35;margin:3px 0}
+.rest-modal .rest-note {font-size:.8125rem;color:var(--mobile-secondary);margin:11px 0}
+.rest-recover,.rest-regain {border-top:1px solid var(--mobile-line)}
+.rest-header,.rest-between,.rest-counter,.rest-slots,.rest-die,.rest-dice-title,.rest-check {
+  display:flex;align-items:center;gap:8px;min-height:44px;justify-content:space-between;
+}
+.rest-header {justify-content:flex-start;gap:12px;padding:12px 0 7px}
+.rest-header .game-art {background:var(--mobile-item-bed);border:1px solid var(--mobile-item-outline);border-radius:9px}
+.rest-meter {display:flex;gap:5px;margin-bottom:5px}
+.rest-meter i {height:6px;border-radius:4px;flex:1;background:var(--mobile-line)}
+.rest-meter i[data-paid=true] {background:var(--mobile-positive)}
+.rest-slots {border-bottom:1px solid var(--mobile-line);min-height:56px;flex-wrap:wrap;gap:0}
+.rest-slots b {font:700 1rem/1.2 var(--mobile-font-title)}
+.rest-slots > div {margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end}
+.rest-slots button {
+  width:44px;height:44px;padding:0;display:grid;place-items:center;
+  background:var(--mobile-effects);border:1px solid var(--mobile-line);border-radius:10px;
+}
+.rest-slots button span {display:grid;place-items:center;width:22px;height:22px;border-radius:5px;border:1px solid var(--mobile-slot)}
+.rest-slots button[data-full=true] {background:none;border-color:transparent;opacity:.55}
+.rest-slots button[data-full=true] span {background:var(--mobile-slot)}
+.rest-slots button[aria-pressed=true] {border-color:var(--mobile-positive);background:#91dfbe12}
+.rest-slots button[aria-pressed=true] span {background:var(--mobile-positive);color:#1b312c;border-color:transparent}
+.rest-modal details {border-top:1px solid var(--mobile-line)}
+.rest-modal details > summary {
+  display:flex;align-items:center;gap:8px;min-height:48px;list-style:none;
+  color:var(--mobile-gold);cursor:pointer;font-size:.875rem;font-weight:550;
+}
+.rest-modal details > summary::after {content:"";width:6px;height:6px;transform:rotate(45deg);border-right:1px solid;border-bottom:1px solid;margin-left:auto;margin-right:5px}
+.rest-modal details[open] > summary::after {transform:rotate(225deg)}
+.rest-modal details p {font-size:.875rem;line-height:1.4;color:var(--mobile-secondary)}
+.rest-modal details > summary::-webkit-details-marker {display:none}
+.rest-modal details[open] {padding-bottom:10px}
+.rest-modal .rest-between {font-size:.875rem;flex-wrap:wrap}
+.rest-modal label.rest-between {margin:6px 0}
+.rest-modal .rest-between input {width:86px;min-height:44px;text-align:center;font-size:1rem}
+.rest-modal .rest-between select {min-height:44px;max-width:100%;font-size:.875rem}
+.rest-check {justify-content:flex-start;font-size:.9375rem}
+.rest-check input {width:20px;height:20px;accent-color:var(--mobile-positive)}
+.rest-counter {border-top:1px solid var(--mobile-line);padding:9px 0;font-size:.875rem}
+.rest-counter > div {flex:1}
+.rest-counter strong {font-size:.875rem;text-align:right;color:var(--mobile-positive)}
+.rest-modal button.rest-die {width:100%;font-size:.875rem;min-height:48px;margin-bottom:6px;text-align:left;padding:7px 10px}
+.rest-modal button.rest-die strong {margin-left:auto}
+.rest-modal .rest-die[aria-pressed=true] {color:var(--mobile-positive);border-color:currentColor}
+.rest-dice-title {justify-content:flex-start}
+.rest-regain .small {width:44px;min-height:44px}
+.rest-roll {font-size:.875rem;margin-block:10px;color:var(--mobile-positive)}
+.rest-modal .sheet-footer button {width:100%;min-height:46px;line-height:1.3}
+.rest-modal .sheet-footer small {color:var(--mobile-gold)}
+.rest-modal .rest-modes button {padding:6px 10px;flex:1 1 auto}
+.rest-modes svg {flex-shrink:0}
+@media (max-width:360px) {
+  .rest-modal .rest-modes button {font-size:.8125rem;padding-inline:4px}
+  .rest-modal .rest-modes {gap:4px;flex-wrap:wrap}
+  .rest-slots b {font-size:.875rem}
+}

@@ -1,0 +1,162 @@
+// Exercise the personal sheet through the same controls used in a campaign.
+// MOBILE_URL may refer to the separate production-preview process.
+import { chromium, expect } from "@playwright/test";
+import { createServer } from "vite";
+import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { resolve } from "node:path";
+import { seedCharacter } from "../../e2e/helpers.ts";
+
+import { assetName, assetRoot, prepareImage } from "./art-source.mjs";
+
+const target = resolve(process.env.RESOURCE_RESULTS || "test-results/mobile/resources");
+await mkdir(target, { recursive: true });
+const hashes = JSON.parse(await readFile(new URL("../../src/data/bg3-lock.json", import.meta.url), "utf8"));
+const art = JSON.parse(await readFile(new URL("../../src/data/art-index.json",import.meta.url),"utf8"));
+const server = process.env.MOBILE_URL ? null : await (await createServer({ server: { host: "127.0.0.1", open: false, port: 0 } })).listen();
+const baseURL = process.env.MOBILE_URL ?? "http://127.0.0.1:" + server.httpServer.address().port;
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
+const selected = process.argv.slice(2);
+const career = (classId, level, subclassId = null) => ({classId, level, subclassId, hpRolls: []});
+const observations = [];
+
+async function scenario(name, profile, run, width = 430, zoom = 100) {
+  if (selected.length && !selected.includes(name)) return;
+  const page = await browser.newPage({ baseURL, viewport: { width, height: 932 },
+    isMobile: true, hasTouch: true, locale: "ru-RU", reducedMotion: "reduce" });
+  page.setDefaultTimeout(5500);
+  const issues = [];
+  const shots = [];
+  page.on("pageerror", e => issues.push(e.message));
+  page.on("response", r => { if (r.status() >= 500) issues.push([r.status(), r.url()].join(" ")); });
+  const bar = id => page.locator('.res-bar[data-resource="' + id + '"]').first();
+  const tab = async label => {
+    const button = page.locator(".bottomnav").getByRole("button", {name: label, exact: true});
+    await button.tap();
+    await expect(button).toHaveAttribute("aria-current", "page");
+  };
+  const dialog = page.getByRole("dialog").last();
+  const close = async () => {
+    await dialog.getByRole("banner").getByRole("button", {name: "Закрыть", exact: true}).tap();
+    await expect(page.locator("dialog[open]")).toHaveCount(0);
+  };
+  const saved = () => page.evaluate(id => JSON.parse(localStorage.getItem("dnd-sheet-v1")).state.chars[id], profile.id);
+  async function shot(tag, root = page.locator("body")) {
+    const file = name + "-" + tag;
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      await Promise.allSettled([...document.images].filter(x => x.loading !== "lazy").map(x => x.decode()));
+    });
+    await page.screenshot({ path: resolve(target, file + ".png") });
+    await writeFile(resolve(target, file + ".aria.txt"), await root.ariaSnapshot());
+    shots.push(file + ".png");
+    const overflow = await root.locator(".res-bar, .res-header, .res-summary, .res-history, .res-price, .res-portent, .res-adjust, .res-details, .power-form, .power-list")
+      .evaluateAll(els => els.filter(e => e.clientWidth && (e.scrollWidth > e.clientWidth + 2 ||
+        e.getBoundingClientRect().right > innerWidth + 1 || e.getBoundingClientRect().left < -1)).map(e => e.className));
+    expect(overflow).toEqual([]);
+  }
+  try {
+    await seedCharacter(page, profile);
+    await page.locator(".bottomnav").waitFor();
+    if (process.env.RESOURCE_OFFLINE === "1") {
+      await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+      await page.context().setOffline(true);
+      await page.reload();
+      await page.locator(".bottomnav").waitFor();
+    }
+    if (zoom !== 100) await page.addStyleTag({ content: "html { font-size:" + zoom + "% !important; }" });
+    const btn = (name,root=page)=>root.getByRole("button",{name}).first();
+    const tap = (name,root)=>btn(name,root).tap();
+    const submit = async value=>{
+      await expect(dialog.getByRole("heading").first()).toContainText("Физический бросок");
+      await dialog.locator("input").first().fill(String(value));
+      await tap(/^Подтвердить/,dialog);
+    };
+    const physical = async(value=true)=>{
+      await tap(/^к20 (обычно|вручную)/);
+      await dialog.getByRole("checkbox",{name:"Физические кости"}).setChecked(value);
+      await tap(/^Готово/,dialog);
+    };
+    const next = async()=>{
+      if ((await saved()).turn?.outsideTurn !== true) await tap(/^Завершить ход/);
+      await tap(/^Следующий ход/);
+    };
+    const rest = async(kind="short",tag)=>{
+      await tap(/^Отдых$/);
+      if (kind==="long") await tap(/^Продолжительный/,dialog);
+      if (tag) await shot(tag+"-preview",dialog);
+      await tap(kind==="long"?/^Завершить продолжительный отдых/:/^Завершить короткий отдых/,dialog);
+      await expect(btn(/^Готово/,dialog)).toBeVisible();
+      if (tag) await shot(tag+"-result",dialog);
+      await tap(/^Готово/,dialog);
+      return saved();
+    };
+    const reopen = async(label="Бой")=>{
+      await page.reload();
+      await tab(label);
+      return saved();
+    };
+    const badge = async id=>{
+      const icon=page.locator('[data-art="badge:'+id+'"]').first();
+      const file=art["badge:"+id];
+      await matchesAsset(icon,file);
+      return file;
+    };
+    const result = await run({ page, profile, bar, tab, dialog, close, shot, saved, btn, tap, submit, physical, next, rest, reopen, badge });
+    expect(issues).toEqual([]);
+    observations.push({name, profile: profile.id, classes:profile.classes, width, zoom, shots, result});
+    console.log(name, "OK", JSON.stringify(result).slice(0,250));
+  } catch (e) {
+    observations.push({name, profile: profile.id, issues, error: e.message.slice(0,800), shots});
+    await page.screenshot({path: resolve(target, name + "-error.png")}).catch(() => {});
+    await writeFile(resolve(target,name+"-error.aria.txt"),await page.locator("body").ariaSnapshot()).catch(()=>{});
+    console.error(name, issues.slice(0, 2), e.message.slice(0, 700));
+    process.exitCode = 1;
+  } finally {
+    await writeFile(resolve(target, name + ".json"), JSON.stringify(observations.at(-1), null, 2));
+    await page.close();
+  }
+}
+
+async function matchesAsset(locator, filename) {
+  const hash = hashes[filename];
+  expect(hash).toBeTruthy();
+  const img = locator.locator("img").first();
+  await expect(img).toBeVisible();
+  const actual = await img.evaluate(async node => {
+    await node.decode();
+    return { path: node.currentSrc, pixels: node.naturalWidth };
+  });
+  expect(actual.pixels).toBeGreaterThan(0);
+  expect(actual.path).toContain("-" + hash.slice(0, 24));
+  expect(await samePixels(img, filename)).toBe(true);
+  return actual;
+}
+
+async function samePixels(img, file) {
+  const path = resolve(assetRoot, assetName(file, hashes[file]));
+  const bytes = await prepareImage({file, path});
+  const src = "data:image/" + file.split(".").at(-1) + ";base64," + bytes.toString("base64");
+  await img.scrollIntoViewIfNeeded();
+  return img.evaluate(async (node, data) => {
+    const expected = new Image();
+    expected.src = data;
+    await Promise.all([node.decode(), expected.decode()]);
+    const rect = node.getBoundingClientRect();
+    if (rect.right <= 0 || rect.left >= innerWidth || rect.bottom <= 0 || rect.top >= innerHeight) return false;
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 48;
+    const ctx = canvas.getContext("2d", {willReadFrequently:true});
+    const pixels = image => {
+      ctx.clearRect(0,0,48,48);
+      ctx.drawImage(image,0,0,48,48);
+      return ctx.getImageData(0,0,48,48).data;
+    };
+    const a = pixels(node), b = pixels(expected);
+    return a.every((v,i) => v === b[i]);
+  },src);
+}
+export { expect, hashes, career, scenario, matchesAsset, samePixels };
+export async function finish() {
+  await browser.close();
+  await server?.close();
+}

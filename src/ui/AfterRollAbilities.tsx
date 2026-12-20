@@ -1,0 +1,111 @@
+import { useState } from "react";
+import { actsFor } from "../data/personal";
+import { actCards, type ActCard } from "../rules/acts";
+import { actArt } from "../rules/abilityList";
+import { canTryKnack, focusAim, usePoints } from "../rules/abilityUse";
+import type { Character } from "../rules/character";
+import type { Sheet } from "../rules/derive";
+import { BLADE, SECOND, has } from "../rules/rogueActs";
+import { rollExpr } from "../rules/dice";
+import { useStore } from "../state/store";
+import { tableActs } from "../table/bridge";
+import { abilityProfiles } from "./abilityProfiles";
+import { GameRow } from "./GameRow";
+import { useActInfo } from "./AbilityInfo";
+import { AllyInspiration, ResourcePrice } from "./Resources";
+
+export type AfterRollProps = {
+  dc?:number;
+  purpose?: "concentration"|"initiative"|"death";
+  ability?: import("../rules/types").Ability; face?:number; attackId?:string;
+  c: Character; sheet: Sheet; kind: "check" | "attack" | "save"; skillId?: string; total: number;
+  onBonus: (value: number, source: string) => void; applied?: string[];
+};
+
+export function AfterRollAbilities(props: AfterRollProps) {
+  const { c, sheet, kind, skillId, total, onBonus } = props;
+  if (tableActs()) return null;
+  const focus = kind === "attack" && sheet.features.some(f => f.feature.id === "focused-aim");
+  const knack = kind === "check" && canTryKnack(sheet,skillId);
+  const homing = kind==="attack" && [BLADE,SECOND].includes(props.attackId ?? "") && has(sheet,"soulknife-soul-blades");
+  const offers = [focus && "focused-aim#0",knack && "soulknife-psionic-power#1",homing && "soulknife-soul-blades#0"];
+  const cards = offers.some(Boolean) ? actCards(c,sheet,actsFor(c)).filter(k => offers.includes(k.id)) : [];
+  return <>
+    {abilityProfiles().map(({AfterRoll,classId},i)=>AfterRoll && classId && c.classes.some(e=>e.classId===classId) ? <AfterRoll key={i} {...props}/> : null)}
+    {cards.map(card=><AfterFailure {...props} key={card.id} card={card}/>)}
+    {c.resourceEffects?.ally && <AllyInspiration c={c} total={total} applied={props.applied} onBonus={onBonus}/>}
+  </>;
+}
+
+function AfterFailure({ c, sheet, total, applied, onBonus, card }: AfterRollProps & {card: ActCard}) {
+  const info = useActInfo(c,sheet);
+  const [expanded, setExpanded] = useState(false);
+  const [count, setCount] = useState(1);
+  const [face, setFace] = useState<number>();
+  const [message, setMessage] = useState("");
+  const [paid, setPaid] = useState<{ before:number; amount: number; bonus: number }>();
+  if (!card.cost || !("res" in card.cost)) return null;
+  const {res, left} = card.cost;
+  const focus = card.key === "focused-aim";
+  const homing=card.key==="soulknife-soul-blades";
+  const spent = !!paid || !!applied?.includes(card.name);
+  const apply = (success: boolean) => {
+    if (spent || tableActs() || (!focus && !face)) return;
+    const amount = focus ? count : success ? 1 : 0;
+    const before = c.used[res] ?? 0;
+    let bonus = amount === 0 ? face : 0;
+    if (amount) useStore.getState().update(c.id, x => {
+      if ((x.used[res] ?? 0) !== before) return;
+      if (focus) bonus = focusAim(x,sheet,amount);
+      else if (usePoints(x,sheet,res,1)) bonus = face;
+    }, card.name);
+    if (!bonus) return setMessage("Запас изменился. Проверьте остаток.");
+    setPaid({before, amount, bonus});
+    setExpanded(false);
+    setMessage(focus ? "Уточните исход атаки с мастером." : success ? "Успех. Потрачена одна кость." : "Провал. Кость сохранена.");
+    onBonus(bonus,card.name);
+  };
+  const undo = () => {
+    if (!paid || tableActs()) return;
+    let reverted = paid.amount === 0;
+    if (paid.amount) useStore.getState().update(c.id, x => {
+      if (x.used[res] !== paid.before + paid.amount) return;
+      x.used[res] = paid.before;
+      reverted = true;
+    }, "Отмена · " + card.name);
+    if (!reverted) return setMessage("После применения запас изменился. Сверьте историю расходов.");
+    onBonus(-paid.bonus,card.name);
+    setPaid(undefined);
+    setExpanded(true);
+    setMessage("");
+  };
+  const reveal = () => {
+    if (spent || left === 0) return info.showInfo(card);
+    setExpanded(!expanded);
+  };
+  return <div className="aa-follow">
+    <GameRow art={actArt(card,c,sheet)} title={card.name} size={34}
+      detail={spent ? message || "Уже учтено" : focus ? "После промаха · +2 за каждую ци" : homing ? "После промаха · кость только при попадании" : "После провала · кость только при успехе"}
+      price={focus ? <ResourcePrice id={res} n={paid?.amount || count}/> : card.dice?.text}
+      muted={!spent && !left} onTap={reveal} onInfo={() => info.showInfo(card)}/>
+    {!spent && expanded && (focus ? <>
+      <div className="aa-line" role="group" aria-label="Сколько ци потратить">
+        {[1,2,3].map(n => <button key={n} className="secondary" aria-pressed={n === count} disabled={n > left} onClick={() => setCount(n)}>{n} ци</button>)}
+      </div>
+      <b>{total} + {count * 2} = {total + count * 2}</b>
+      <button className="primary" disabled={count > left} onClick={() => apply(true)}>Отметить расход · {count} ци</button>
+    </> : face === undefined ? <button className="primary" disabled={!left} onClick={() => {
+      if (card.dice && !tableActs()) setFace(rollExpr(card.dice.expr).total);
+    }}>{homing ? "Промах" : "Проверка провалена"} · бросить {card.dice?.text}</button> : <>
+      <b>{total} + {face} = {total + face}</b>
+      <div>{homing ? "Атака попала?" : "Проверка стала успешной?"}</div>
+      <div className="aa-line">
+        <button className="secondary" onClick={() => apply(false)}>Нет · без траты</button>
+        <button className="primary" onClick={() => apply(true)}>Да · −1 кость</button>
+      </div>
+    </>)}
+    {!spent && message && <div role="status">{message}</div>}
+    {paid && <button className="ghost" onClick={undo}>Отменить добавление</button>}
+    {info.dialog}
+  </div>;
+}

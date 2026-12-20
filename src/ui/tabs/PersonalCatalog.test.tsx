@@ -65,7 +65,8 @@ it("keeps extra subclass, action and spell cards scoped to the selected game fil
     expect(magic).toContain("Свет " + theme);
     expect(card).toContain("Вы создаёте свет.");
     if (c.concentration) {
-      expect(combat).toContain("Концентрация: <b>Свет " + theme);
+      expect(combat).toContain('aria-label="Прервать концентрацию · Свет ' + theme + '"');
+      expect(combat.match(/class="effect-stop"/g)).toHaveLength(1);
       expect(magic).toContain("Концентрация: <b>Свет " + theme);
     }
     expect(features + combat + magic).not.toContain("Свет " + other);

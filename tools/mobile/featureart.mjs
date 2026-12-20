@@ -1,0 +1,232 @@
+// Static contact sheets for human review. These do not replace check-app-art.mjs.
+import { chromium } from "@playwright/test";
+import assert from "node:assert/strict";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
+import { join, resolve } from "node:path";
+import { assertBG3 } from "../../docs/mobile/reference/assert-bg3.mjs";
+import { packedName } from "../../src/data/art-url.ts";
+import { fetchSet, prepareImage } from "./art-source.mjs";
+import { catalogArt } from "./catalog-art.mjs";
+
+const root = resolve(import.meta.dirname, "../..");
+const output = join(root, "test-results/mobile/featureart");
+mkdirSync(output, { recursive: true });
+const json = path => JSON.parse(readFileSync(join(root, path), "utf8"));
+const save = (name, data) => writeFileSync(join(output, name), JSON.stringify(data, null, 2) + "\n");
+const { files, bindings } = catalogArt();
+const lock = json("src/data/bg3-lock.json");
+// Evidence only. These files failed human review. Keep them out of the shipped set.
+const rejected = {
+  "Bound_Condition_Icon.webp": "27bc9943f6ca30a0202828080159001c0a3498ab266993035beb6ef881cd863a",
+  "Find_Familiar_Crab_Icon.webp": "4749d13f3424ce19ce5554634f60c1ce8476af866ed982aa97d715593bffb9d2",
+  "Long_rest_icon.png": "abf34a5f2f3af8c5248deb5291502215606453bbfed612e74d7d205c4e70d9b3",
+  "OrbDarkvision_faded.png": "38370ccad60db9b669ad93a09ce0734dcdadd3728c1e1742e79e189f0b17ebde",
+  "Ram_Icon.webp": "3c826182528eb761c3713e0ab4d33b2b124ac565bdac925bb1c1ac7606d28212",
+  "Dark_Amethyst_Icon.png": "96cc98a7a2bbe130bdc93bc4479274ee39b81cda048c0b9cd850d5f1632513bc",
+  "Feather_Token_Faded.png": "8d2a8970de1509504be9dcc72aadef3e46b07d16162f30f6c999f3c4ec266969",
+};
+assert.deepEqual(files, Object.keys(lock).sort());
+const inputs = { ...lock, ...rejected };
+const samples = json("docs/mobile/reference/icons.json");
+const assets = new Map();
+const originalFiles = [];
+const byHash = {};
+for (const [file, hash] of Object.entries(lock)) (byHash[hash] ??= []).push(file);
+await fetchSet(Object.entries(inputs), async entry => {
+  const data = await prepareImage(entry);
+  if (data.equals(readFileSync(entry.path))) originalFiles.push(entry.file);
+  assets.set("/" + packedName(entry.file, entry.hash), data);
+});
+for (const sample of samples) assert(originalFiles.includes(sample.file), sample.file);
+const server = createServer(({ url }, res) => {
+  const data = assets.get(url);
+  if (data) {
+    res.setHeader("Content-Type", url.endsWith(".webp") ? "image/webp" : "image/png");
+    res.end(data);
+  } else if (url === "/") {
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.end("<!doctype html><title>BG3</title>");
+  } else {
+    res.writeHead(404).end();
+  }
+});
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
+const checks = { references: [], rejected: [], views: {}, duplicates: Object.values(byHash).filter(f => f.length > 1) };
+const pathFor = file => file ? "/" + packedName(file, inputs[file]) : null;
+const uniquePaths = [...new Set(files.map(pathFor))];
+checks.delivery = {
+  sources: files.length,
+  originals: files.filter(file => originalFiles.includes(file)).length,
+  png: uniquePaths.filter(path => path.endsWith(".png")).length,
+  webp: uniquePaths.filter(path => path.endsWith(".webp")).length,
+  totalBytes: uniquePaths.reduce((sum, name) => sum + assets.get(name).length, 0),
+};
+const images = {};
+const label = {};
+const groups = {};
+function group(id, title, keys) {
+  for (let i = 0; i < keys.length; i += 150) {
+    const part = keys.length > 150 ? "-" + (1 + i / 150) : "";
+    groups[id + part] = { title, keys: keys.slice(i, i + 150) };
+  }
+}
+function cards(owner) {
+  const key = "feature:" + owner.id;
+  label[key] = owner.name;
+  const keys = [key];
+  for (const v of owner.variants) {
+    const k = key + "#" + v.index;
+    if (bindings[k].file === bindings[key].file) continue;
+    label[k] = v.name;
+    keys.push(k);
+  }
+  for (const context of Object.keys(owner.contexts ?? {})) keys.push(key + "/" + context);
+  return keys;
+}
+const all = Object.keys(bindings);
+const gear = json("docs/mobile/registry/gear.json");
+const feats = json("docs/mobile/registry/features.json");
+const actions = json("docs/mobile/registry/other-actions.json");
+for (const item of gear) label["item:" + item.id] = item.name;
+for (const group of ["races", "subraces", "backgrounds"]) {
+  for (const row of json("src/data/gen/" + group + ".json")) {
+    label[(group === "backgrounds" ? "background:" : "race:") + row.id] = row.name;
+  }
+}
+for (const s of json("src/data/gen/spells.json")) label["spell:" + s.id] = s.name;
+for (const prefix of ["classes", "subclasses"]) {
+  for (const entry of json("src/data/gen/" + prefix + ".json")) label["badge:" + entry.id] = entry.name;
+}
+group("motif", "Предметы · Проверка образа", gear.filter(t => t.kind === "motif").map(t => "item:" + t.id));
+group("pending", "Предметы · Нет файла", all.filter(k => k.startsWith("item:") && bindings[k].status === "pending"));
+group("rejected", "Предметы · Отклонённые кандидаты", all.filter(k => bindings[k].status === "rejected"));
+const revisions = all.filter(k => bindings[k].previousStatus).flatMap(k => {
+  const old = "review:" + k;
+  if (!bindings[k].previous) return [k];
+  bindings[old] = { file: bindings[k].previous };
+  label[old] = label[k] + " · исходное";
+  return [old, k];
+});
+group("replacements", "Предметы · Повторная сверка", revisions);
+group("shapes", "Дикий облик · Формы и действия", all.filter(k => /^beast(act)?:/.test(k)));
+group("origins", "Происхождение · Расы, подрасы и предыстории", all.filter(k => /^(race:|background:)/.test(k)));
+group("badges", "Классы и подклассы", all.filter(k => k.startsWith("badge:")));
+group("symbols", "Цена и эффект", all.filter(k => /^(damage:|die:|condition:)/.test(k) || bindings[k].status === "symbol"));
+for (const c of json("src/data/gen/classes.json")) {
+  const badges = [c, ...json("src/data/gen/subclasses.json").filter(s => s.class === c.id)].map(x => "badge:" + x.id);
+  const rows = feats.filter(t => t.class === c.id && t.status !== "header");
+  rows.sort((a, b) => (a.subclass ?? "").localeCompare(b.subclass ?? "") || a.role.localeCompare(b.role));
+  group("class-" + c.id, c.name + " · Особенности, пассивные эффекты и варианты", [...badges, ...rows.flatMap(cards)]);
+}
+group("other", "Общие действия, расы и черты", actions.flatMap(cards));
+group("items", "Предметы", gear.map(t => "item:" + t.id).filter(k => bindings[k].file && bindings[k].status !== "rejected"));
+group("spells", "Заклинания", all.filter(k => k.startsWith("spell:")));
+const shown = new Set(Object.values(groups).flatMap(g => g.keys.map(k => bindings[k].file)));
+group("also", "Другие изображения", all.filter(k => !shown.has(bindings[k].file) && shown.add(bindings[k].file)));
+
+try {
+  await new Promise(done => server.listen(0, "127.0.0.1", done));
+  const page = await browser.newPage({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 1 });
+  await page.goto("http://127.0.0.1:" + server.address().port);
+  await page.setContent(`<style>
+    *{box-sizing:border-box}
+    body{margin:0;background:#101824;color:#fff2d7;font:13px Arial}
+    h1{font:700 20px Georgia;margin:0;padding:12px 10px}
+    section{display:grid;grid-template-columns:repeat(10,1fr);gap:2px}
+    article{display:flex;align-items:center;gap:6px;background:#1a2332;height:60px;padding:4px;overflow:hidden}
+    img,i{width:42px;height:42px;object-fit:contain;border-radius:8px;background:#0c101a;flex-shrink:0}
+    i{border:1px dashed #fa8988}
+    span{overflow:hidden;height:46px;color:#eff6ff;font:12px/15px Arial;overflow-wrap:anywhere}
+    b{color:#face7e;font:11px/15px Arial}
+  </style><main><h1></h1><section></section></main>`);
+  for (const [id, { title, keys }] of Object.entries(groups)) {
+    const records = keys.map((key, index) => ({
+      key, index: index + 1, name: label[key] ?? key.slice(key.indexOf(":") + 1), file: bindings[key].file,
+      path: pathFor(bindings[key].file),
+    }));
+    const metrics = await page.evaluate(async ([title, rows]) => {
+      document.querySelector("h1").textContent = title + "   ·   42 px";
+      const section = document.querySelector("section");
+      section.replaceChildren();
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 42;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      return Promise.all(rows.map(async row => {
+        const card = document.createElement("article");
+        const img = document.createElement(row.path ? "img" : "i");
+        const name = document.createElement("span");
+        const number = document.createElement("b");
+        number.textContent = row.index + " ";
+        name.append(number, row.name);
+        card.append(img, name);
+        section.append(card);
+        if (!row.path) return null;
+        img.src = row.path;
+        await img.decode();
+        if (img.clientWidth !== 42 || img.clientHeight !== 42) throw Error(row.file);
+        const width = img.naturalWidth;
+        const height = img.naturalHeight;
+        const scale = 42 / Math.max(width, height);
+        ctx.clearRect(0, 0, 42, 42);
+        ctx.drawImage(img, (42 - scale * width) / 2, (42 - scale * height) / 2, scale * width, scale * height);
+        const pixels = ctx.getImageData(0, 0, 42, 42).data;
+        let visible = 0, light = 0;
+        for (let i = 0; i < pixels.length; i += 4) {
+          if (pixels[i + 3] <= 40) continue;
+          visible++;
+          if (Math.max(pixels[i], pixels[i + 1], pixels[i + 2]) > 95) light++;
+        }
+        const digest = await crypto.subtle.digest("SHA-256", pixels);
+        return { width, height, visible, light, hash42: new Uint8Array(digest).toHex() };
+      }));
+    }, [title, records]);
+    checks.views[id] = records.map(({path, ...row}) => row);
+    for (const [idx, metric] of metrics.entries()) {
+      if (metric) images[records[idx].file] = { ...metric, original: originalFiles.includes(records[idx].file) };
+    }
+    await page.locator("main").screenshot({ path: join(output, id + ".png"), animations: "disabled" });
+  }
+  assert.deepEqual(Object.keys(images).sort(), Object.keys(inputs).sort());
+  await page.setContent('<img width="42" height="42">');
+  const image = page.locator("img");
+  const set = src => image.evaluate((el, url) => { el.src = url; }, src);
+  for (const { file, sampleKey } of samples) {
+    await set(pathFor(file));
+    await assertBG3(image, sampleKey);
+    checks.references.push(sampleKey);
+  }
+  for (const [kind, src] of [
+    ["fire-bolt", pathFor(bindings["spell:fire-bolt"].file)],
+    ["control", "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path stroke="white" d="M0 8h16M8 0v16"/></svg>')],
+    ["empty", ""],
+  ]) {
+    if (src) await set(src);
+    else await image.evaluate(el => el.removeAttribute("src"));
+    await assert.rejects(assertBG3(image, "fire"), /рисунок отличается|пустой источник/);
+    checks.rejected.push(kind);
+  }
+  await set(pathFor(bindings["spell:fireball"].file));
+  await assertBG3(image, "fire");
+  checks.blank = files.filter(file => !images[file].visible);
+  checks.lowContrast = files.filter(file => images[file].light < 30);
+  checks.small = files.filter(file => Math.max(images[file].width, images[file].height) < 42);
+  checks.samePixels = Object.values(Object.groupBy(files, file => images[file].hash42)).filter(group => group.length > 1);
+  checks.itemReview = Object.fromEntries(gear.flatMap(item => {
+    const key = "item:" + item.id;
+    const b = bindings[key];
+    if (!b.review && !b.previousStatus && b.status !== "pending") return [];
+    return [[key, { ...b, name: item.name, groupOnly: !!item.groupOnly, criteria: item.rationale,
+      evidence: Object.keys(checks.views).filter(name => checks.views[name].some(row => row.key === key)) }]];
+  }));
+  checks.shapes = Object.fromEntries(all.filter(k => /^beast(act)?:/.test(k)).map(k => [k, bindings[k]]));
+  save("images.json", images);
+  save("checks.json", checks);
+  console.log({ ...checks.delivery, views: Object.keys(groups).length, reference: checks.references.length,
+    rejected: checks.rejected.length, blank: checks.blank.length, lowContrast: checks.lowContrast.length,
+    small: checks.small.length, duplicatePixels: checks.samePixels.length });
+  assert(!checks.blank.length);
+} finally {
+  await browser.close();
+  server.close();
+}

@@ -1,4 +1,10 @@
 import { fileJson } from "./fileJson";
+import { validPendingAttack } from "../rules/pendingAttack";
+import { isPendingSpell } from "../rules/pendingSpell";
+import { isVitalState } from "../rules/vitals";
+import { normalizeProfiles } from "../rules/profiles";
+import { isCompanionState } from "../rules/companion";
+import { normalizeChannelUses, normalizeResourceEffects } from "../rules/resources";
 import { recoverHeroText } from "./legacyText";
 import { skillById } from "../data/catalog";
 import { catalogFor } from "../data/personal";
@@ -76,9 +82,19 @@ export function normalizeCharacter(value: unknown, checkSelection = false): Char
     hitDiceUsed: (v) => record(v, finite), used: (v) => record(v, finite), toggles: (v) => record(v, bool),
     concentration: nullableString, concentrationSlot: (v) => finite(v) && Number.isInteger(v) && v >= 0 && v <= 9,
     inspiration: bool, notes: str, portrait: nullableString, created: bool,
+    startingGear: (v) => object(v) && identifiers(v.uids) && finite(v.gp) && v.gp >= 0,
+    companions: (v) => record(v, isCompanionState),
+    resourceHistory: (v) => Array.isArray(v) && v.length <= 100 && v.every(e =>
+      object(e) && str(e.label) && finite(e.at) && Array.isArray(e.changes) && e.changes.every(
+        (d: unknown) => object(d) && identifier(d.id) && str(d.name) && finite(d.from) && finite(d.to))),
+    ready: (v) => object(v) && str(v.trigger) && str(v.response) && (v.attackId === undefined || identifier(v.attackId)),
+    vitals: isVitalState, pendingAttack: validPendingAttack, pendingSpell: isPendingSpell,
+    resourceEffects: object,
     asi: (v) => record(v, (a) => object(a) && (a.kind === "feat" ? identifier(a.featId) : a.kind === "asi" && record(a.abilities, finite))),
   });
   const c = { ...defaults, ...raw } as Character;
+  if (raw.profiles !== undefined) c.profiles = normalizeProfiles(raw.profiles);
+  if (raw.resourceEffects) c.resourceEffects = normalizeResourceEffects(raw.resourceEffects);
   if (raw.supplement !== undefined) assertSupplement(raw.supplement, c);
   const catalog = catalogFor(c);
   c.base = nested(raw, "base", defaults.base, Object.fromEntries(abilities.map((a) => [a, finite]))) as Character["base"];
@@ -153,6 +169,8 @@ export function normalizeCharacter(value: unknown, checkSelection = false): Char
     if (checkSelection) checkSupplementScope(c);
     else assertSupplementVars(derive(c, catalog).actVars);
   }
+  c.used = { ...c.used };
+  normalizeChannelUses(c);
   return c;
 }
 
@@ -181,11 +199,21 @@ export function normalizeSavedState(value: unknown, checkSelection = false): Sav
   result.currentId = str(value.currentId) && Object.hasOwn(result.chars, value.currentId) ? value.currentId : null;
   if (record(value.seenHints, bool)) result.seenHints = value.seenHints as Record<string, boolean>;
   if (bool(value.animateDice)) result.animateDice = value.animateDice;
-  if (Array.isArray(value.history)) result.history = value.history.filter((r): r is RollResult => object(r) && str(r.id) && finite(r.at) && str(r.label) && str(r.dice) && finite(r.total) && Array.isArray(r.parts) && r.parts.every((p) => object(p) && str(p.label) && (str(p.value) || finite(p.value)))).slice(0, 100);
+  if (Array.isArray(value.history)) result.history = value.history.filter(isSavedRoll).slice(0, 100);
   return result;
 }
 
 export interface CharacterImport { characters: Character[]; quarantined: QuarantinedSave[]; recovered?: boolean }
+// An invalid optional row in the dice tray should never prevent opening an otherwise healthy save.
+function isSavedRoll(r: unknown): r is RollResult {
+  return object(r) && str(r.id) && finite(r.at) && str(r.label) && str(r.dice) && finite(r.total)
+    && [r.note, r.art, r.subtitle, r.verdict, r.damageType].every(value => value === undefined || str(value))
+    && Array.isArray(r.parts) && r.parts.every(p => object(p) && str(p.label) && (str(p.value) || finite(p.value)))
+    && (r.groups === undefined || Array.isArray(r.groups) && r.groups.every(g => object(g)
+      && str(g.label) && (g.type === undefined || str(g.type))
+      && finite(g.count) && Number.isSafeInteger(g.count) && g.count >= 0 && finite(g.total) && finite(g.flat)));
+}
+
 /** A backup is additive: imports receive fresh IDs and never replace heroes already on the device. */
 export function parseCharacterImport(text: string, recover = true): CharacterImport {
   const parsed = readImport(text);
@@ -218,7 +246,8 @@ function readImport(text: string): CharacterImport {
   return { characters: [normalizeCharacter(data, true)], quarantined: [] };
 }
 export function backupJson(chars: Record<string, Character>, quarantined: QuarantinedSave[]): string {
-  return fileJson({ format: "dnd-sheet-backup", version: 1, exportedAt: new Date().toISOString(), characters: Object.values(chars), quarantined }, 2);
+  const characters = Object.values(chars).map(({ transferId, ...hero }) => hero);
+  return fileJson({ format: "dnd-sheet-backup", version: 1, exportedAt: new Date().toISOString(), characters, quarantined }, 2);
 }
 
 export interface StorageLike { getItem(key: string): string | null; setItem(key: string, value: string): void }

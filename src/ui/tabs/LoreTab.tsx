@@ -1,84 +1,109 @@
+import { useState } from "react";
+import { Scale, ScrollText } from "lucide-react";
 import { BackgroundActions } from "../CustomBackground";
 import { backgroundOf, customOf } from "../../rules/background";
-// "Лор": who the character is — portrait, appearance, personality, allies and backstory,
-// shown in full so the player can glance at it while roleplaying.
-import { useState } from "react";
 import type { Character } from "../../rules/character";
-import { catalog } from "../../data/catalog";
+import { catalogFor } from "../../data/personal";
 import { useStore } from "../../state/store";
+import { useTable } from "../../table/bridge";
 import { Sheet as Modal } from "../common";
 import { Avatar } from "../Avatar";
+import { Art } from "../Art";
 import { LookStep } from "../Wizard";
+import "./LoreTab.css";
 
-const AP_LABEL: Record<string, string> = { age: "Возраст", height: "Рост", weight: "Вес", eyes: "Глаза", hair: "Волосы", skin: "Кожа" };
-/** order on the tab: what you need mid-scene first, the long backstory last */
-const ST_ORDER: { key: keyof NonNullable<Character["story"]>; label: string }[] = [
-  { key: "personality", label: "Черты характера" },
-  { key: "ideals", label: "Идеалы" },
-  { key: "bonds", label: "Привязанности" },
-  { key: "flaws", label: "Слабости" },
-  { key: "allies", label: "Союзники и организации" },
-  { key: "history", label: "История" },
-];
+const APPEARANCE = { age: "Возраст", height: "Рост", weight: "Вес", eyes: "Глаза", hair: "Волосы", skin: "Кожа" };
+const TRAITS = { personality: "Черты характера", ideals: "Идеалы", bonds: "Привязанности", flaws: "Слабости" };
+const keys = <T extends object>(obj: T) => Object.keys(obj) as Array<keyof T>;
 
 export function LoreTab({ c }: { c: Character }) {
-  const update = useStore((s) => s.update);
+  const update = useStore(s => s.update);
+  const locked = !!useTable()?.project || !!c.supplement;
   const [edit, setEdit] = useState(false);
-  const ap = Object.entries(c.appearance ?? {}).filter(([k, v]) => v && AP_LABEL[k]);
+  const catalog = catalogFor(c);
+  const ap = c.appearance ?? {};
+  const fields = keys(APPEARANCE).filter(k => ap[k]?.trim());
   const story = c.story ?? {};
-  const filled = ST_ORDER.filter((s) => story[s.key]?.trim());
-  const align = catalog.ref.alignments.find((a) => a.id === c.alignment)?.name;
-  const bg = backgroundOf(c)?.name;
+  const traits = keys(TRAITS).filter(k => story[k]?.trim());
+  const align = catalog.ref.alignments.find(a => a.id === c.alignment)?.name;
+  const bg = backgroundOf(c, catalog);
   const custom = customOf(c);
+  const sections = [
+    { label: "Характер", id: "lore-traits", visible: traits.length > 0 },
+    { label: "Союзники", id: "lore-allies", visible: !!story.allies?.trim() },
+    { label: "История", id: "lore-history", visible: !!story.history?.trim() },
+  ].filter(s => s.visible);
+  const showLinks = sections.length > 1 && Object.values(story).join("").length > 480;
+  const upd = (f: (x: Character) => void) => update(c.id, f);
 
-  return (
-    <>
-      <div className="card">
-        <div className="lore-head">
-          <Avatar c={c} size={112} />
-          <div className="grow" style={{ minWidth: 0 }}>
-            <h2>{c.name || "Без имени"}</h2>
-            <div className="muted">{[align, bg && `Предыстория: ${bg}`].filter(Boolean).join(" · ")}</div>
-            <button className="small" style={{ marginTop: 8 }} onClick={() => setEdit(true)}>Изменить</button>
-          </div>
+  return <div className="lore-tab">
+    <section className="card lore-profile">
+      <div className="lore-profile-main">
+        <div className="lore-avatar">
+          <Avatar c={c} size={84} />
+          {!c.portrait && <span className="lore-origin" aria-label={catalog.races[c.raceId]?.name} role="img">
+            <Art art={"race:" + (c.subraceId ?? c.raceId)} size={30} />
+          </span>}
         </div>
-        {ap.length > 0 && (
-          <div className="lore-ap">
-            {ap.map(([k, v]) => (
-              <div key={k}><span className="faint">{AP_LABEL[k]}</span><div>{v}</div></div>
-            ))}
-          </div>
-        )}
+        <div>
+          <h2>{c.name.trim() || "Без имени"}</h2>
+          <dl className="lore-labels">
+            <div>
+              <dt><Scale size={16} aria-hidden />Мировоззрение</dt>
+              <dd>{align || "Не указано"}</dd>
+            </div>
+            <div>
+              <dt><ScrollText size={16} aria-hidden />Предыстория</dt>
+              <dd>{bg?.name || "Не указано"}</dd>
+            </div>
+          </dl>
+          {!locked && <button className="small" onClick={() => setEdit(true)}>Изменить</button>}
+        </div>
       </div>
+      {fields.length > 0 && <dl className="lore-appearance">{fields.map(k => <div key={k}>
+        <dt>{APPEARANCE[k]}</dt><dd>{ap[k]}</dd>
+      </div>)}</dl>}
+      {locked && <p className="tip">Измените профиль в личном листе и снова возьмите героя на игру. Личные заметки доступны и за столом.</p>}
+    </section>
 
-      <div className="card">
-        {custom && <>
-          <h2 className="bg-title">{custom.name}</h2>
-          {custom.description && <div className="lore-text">{custom.description}</div>}
-          {custom.feature && <><h3 style={{ marginTop: 8 }}>Особенность</h3><div className="lore-text">{custom.feature}</div></>}
-        </>}
-        <BackgroundActions c={c} upd={(f) => update(c.id, f)} showSummary={false} />
-      </div>
-      {filled.length === 0 && !custom && (
-        <div className="card empty">
-          <div>Здесь будет всё о герое: характер, союзники и история.</div>
-          <button className="primary" style={{ marginTop: 8 }} onClick={() => setEdit(true)}>Заполнить</button>
-        </div>
-      )}
-      {filled.map((s) => (
-        <div className="card" key={s.key}>
-          <h2>{s.label}</h2>
-          <div className="lore-text">{story[s.key]}</div>
-        </div>
-      ))}
-
-      {edit && (
-        <Modal open onClose={() => setEdit(false)} title="О персонаже">
-          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            <LookStep c={c} upd={(f) => update(c.id, f)} storyOpen />
-          </div>
-        </Modal>
-      )}
-    </>
-  );
+    {showLinks && <nav className="lore-links" aria-label="Рассказ героя">{sections.map(({ label, id }) =>
+      <button key={id} className="small ghost" onClick={() => {
+        const target = document.getElementById(id);
+        target?.focus({ preventScroll: true });
+        target?.scrollIntoView({ block: "start" });
+      }}>{label}</button>)}</nav>}
+    {!sections.length && !locked && <section className="card">
+      <h2>Характер и история</h2>
+      <p>Запишите привычки героя, его цели и союзников.</p>
+      <button className="primary" onClick={() => setEdit(true)}>Заполнить</button>
+    </section>}
+    {traits.length > 0 && <section className="card" id="lore-traits" tabIndex={-1}>
+      {traits.map(k => <div className="lore-passage" key={k}>
+        <h2>{TRAITS[k]}</h2>
+        <div className="lore-text">{story[k]}</div>
+      </div>)}
+    </section>}
+    {story.allies?.trim() && <section className="card" id="lore-allies" tabIndex={-1}>
+      <h2>Союзники и организации</h2>
+      <div className="lore-text">{story.allies}</div>
+    </section>}
+    {story.history?.trim() && <section className="card" id="lore-history" tabIndex={-1}>
+      <h2>История</h2>
+      <div className="lore-text">{story.history}</div>
+    </section>}
+    {(custom || !locked) && <section className="card">
+      {custom && <>
+        <h2 className="bg-title">{custom.name}</h2>
+        {custom.description && <div className="lore-text">{custom.description}</div>}
+        {custom.feature && <><h3>Особенность</h3><div className="lore-text">{custom.feature}</div></>}
+      </>}
+      {!locked && <details open={!!custom}>
+        <summary>{bg ? "Изменить предысторию" : "Добавить предысторию"}</summary>
+        <BackgroundActions c={c} upd={upd} showSummary={false} />
+      </details>}
+    </section>}
+    {edit && !locked && <Modal open onClose={() => setEdit(false)} title="О персонаже">
+      <div className="lore-editor"><LookStep c={c} upd={upd} storyOpen /></div>
+    </Modal>}
+  </div>;
 }

@@ -1,0 +1,64 @@
+import { STEEL, endCommander, resetCommander, useJolt } from "../../rules/companion";
+import { derive } from "../../rules/derive";
+import { dice } from "../../rules/dice";
+import { artLevel, artSub, artisan, gauntlet, launcher, steel, sharpener, linked, holder } from "../../rules/profiles/artificer";
+import { useStore } from "../../state/store";
+import type { AttackProfile } from "../attackProfiles";
+import { GameRow } from "../GameRow";
+import { rollDamage } from "../roll";
+import { ItemInfo } from "../tabs/ItemInfo";
+import { useState } from "react";
+import { CompanionRow, joltArt, joltId, joltOptions } from "./Companion";
+import { Elixirs } from "./artificer.gear";
+import { instanceName } from "./equipmentRest";
+import { catalogFor } from "../../data/personal";
+
+export default {
+  classId:"artificer",
+  art:(_c,a)=>[launcher,gauntlet].includes(a.uid)?"feature:armorer-armor-model":undefined,
+  Before:({c,sheet})=>{
+    if(artSub(c)===steel) return <CompanionRow c={c} sheet={sheet} id={STEEL}/>;
+    if(artSub(c)==="alchemist") return <Elixirs c={c} sheet={sheet}/>;
+    return null;
+  },
+  After:({c,sheet})=>{
+    const [selected,set]=useState("");
+    const update=useStore(s=>s.update);
+    const n=c.profiles?.artificer?.healing;
+    const stored=c.profiles?.artificer?.stored;
+    const item=stored&&stored.left>0&&c.inventory.find(i=>i.uid===stored.uid);
+    const armor=c.inventory.find(i=>i.equipped&&linked(c,i.uid).some(a=>a.id===sharpener));
+    return <>
+      {n&&<GameRow title="Магическая встряска · лечение" detail={n+"к6 · цель в 30 фт"} art={joltArt}
+        onTap={()=>rollDamage("Магическая встряска · лечение",dice(n,6),{art:joltArt,onResult:()=>update(c.id,x=>{delete artisan(x).healing;})})}/>}
+      {item&&<GameRow title={instanceName(c,item)} art={"spell:"+stored.spell}
+        detail={catalogFor(c).spells[stored.spell]?.name+" · "+(holder(c,item.uid)??c.name)}
+        price={stored.left+"/"+stored.max} onTap={()=>set(item.uid)} onInfo={()=>set(item.uid)}/>}
+      {armor&&<GameRow title="Усилитель разума" art={"feature:"+sharpener} detail={instanceName(c,armor)+" · провал концентрации"}
+        price={(linked(c,armor.uid).find(i=>i.id===sharpener)?.charges??0)+"/4"} onTap={()=>set(armor.uid)} onInfo={()=>set(armor.uid)}/>}
+      {selected&&<ItemInfo c={c} sheet={sheet} battle uid={selected} onClose={()=>set("")}/>}
+    </>;
+  },
+  allow:k=>k.key!==joltId,
+  riders:({c,sheet,a})=>{
+    if(!a.magical||artLevel(c)<9||artSub(c)!==steel) return [];
+    return joltOptions(c,sheet,"hero").map(k=>({...k,apply:(x,d)=>{
+      const n=artLevel(x)>=15?4:2;
+      const heal=k.id.endsWith(":heal");
+      if(!useJolt(x,sheet,"hero",heal)) return "Встряска уже недоступна.";
+      if(heal) {
+        artisan(x).healing=n;
+        d.note="Лечение · "+n+"к6 после урона.";
+      } else d.extra.push({label:k.label,expr:dice(n,6),type:"force"});
+    }}));
+  },
+  hit:(x,d,{a})=>{
+    if(a.uid===launcher&&!x.turn?.once?.[launcher]) {
+      d.extra.push({label:"Метатель молний",expr:dice(1,6),type:"lightning"});
+      if(x.turn) (x.turn.once??={})[launcher]=1;
+    }
+    if(a.uid===gauntlet) d.note="До начала вашего следующего хода цель атакует других с помехой.";
+  },
+  end:x=>{if(artSub(x)===steel) endCommander(x,derive(x),STEEL);},
+  start:x=>resetCommander(x,STEEL),
+} satisfies AttackProfile;

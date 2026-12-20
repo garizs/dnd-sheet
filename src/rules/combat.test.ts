@@ -85,10 +85,20 @@ describe("2014 death saving throws and stabilization", () => {
 describe("2014 Flurry of Blows", () => {
   function monk() {
     const c = blankCharacter();
+    c.hp.current = 20;
     c.classes = [{ classId: "monk", level: 5, subclassId: null, hpRolls: [] }];
     const sheet = derive(c);
     return { c, sheet, card: actCards(c, sheet, ACTS).find((a) => a.key === "flurry-of-blows")! };
   }
+
+  it("does not open a Flurry if the monk was knocked out during the Attack action", () => {
+    const { c, card } = monk();
+    c.turn = { action: "Атака", attacks: 2 };
+    c.hp.current = 0;
+    expect(blocked(card, c, derive(c))).toContain("без сознания");
+    expect(c.used.ki).toBeUndefined();
+    expect(c.turn.bonus).toBeUndefined();
+  });
 
   it("requires a completed Attack action, not Dodge or a single attack of Extra Attack", () => {
     const { c, sheet, card } = monk();

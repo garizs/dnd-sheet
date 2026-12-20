@@ -20,7 +20,9 @@ export function listedSpells(c: Character, sheet: Sheet): ListedSpell[] {
   for (const e of c.classes) {
     const sub = e.subclassId ? catalog.subclasses[e.subclassId] : null;
     if (sub?.spellMode === "expanded") continue; // patron lists only widen the class list
-    for (const s of subclassSpells(c, e)) {
+    const grants = [...subclassSpells(c, e)];
+    if (e.classId === "wizard" && e.subclassId === "illusion" && e.level >= 2) grants.push({ spell: "minor-illusion", level: 2 });
+    for (const s of grants) {
       const sp = catalog.spells[s.spell];
       const key = `${e.classId}:${sp?.id}`;
       if (sp && e.level >= s.level && !seen.has(key)) {

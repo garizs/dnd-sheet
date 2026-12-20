@@ -96,3 +96,155 @@
 }
 .combat-battle .act-more > summary { padding-block: 14px; }
 .combat-battle .combat-panel :focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* Offline combat. The map dock, scroll containers and panel widths only
+   belong to the table. The personal turn stays in normal reading order. */
+.personal-combat { min-width: 0; overflow-wrap: anywhere; }
+.personal-combat :is(#combat-attacks, #combat-reactions, [data-act-group], #combat-stats) > h2.game-heading {
+  margin-block: 14px 11px;
+  gap: 6px;
+}
+.personal-combat :is(#combat-abilities, #combat-bonus) .game-heading .aa-symbol { margin: 0; font-size: .8em; }
+.personal-combat .aa-base { margin-block: 12px; }
+.personal-combat .aa-base > summary { min-height: var(--mobile-target); padding-block: 12px; }
+.personal-combat .play-modes + .play-long { margin-top: -2px; }
+.personal-combat #combat-abilities .game-group + .game-group { margin-block-start: var(--mobile-gap); }
+.personal-combat .play-attack[data-attack=unarmed] .game-row-main { min-height: 70px; }
+.personal-combat :where(section[id], [data-act], [data-eco], #combat-bonus) {
+  scroll-margin-top: calc(var(--mobile-header-min) + 12px + env(safe-area-inset-top));
+  scroll-margin-bottom: calc(var(--mobile-tabs-min) + 12px + env(safe-area-inset-bottom));
+}
+.play-budget {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 4px;
+  margin-block: 4px;
+}
+.play-budget button {
+  padding: 2px 0;
+  min-height: var(--mobile-target);
+  color: var(--mobile-ink);
+  font: 500 var(--mobile-caption)/1.3 var(--mobile-font-body);
+  background: none;
+  border: none;
+  letter-spacing: -.015em;
+}
+.play-mark { flex: 0 1 auto; display: grid; align-content: center; text-align: start; }
+.play-mark + .play-mark { margin-left: 5px; }
+.play-mark b, .play-dot, .play-diamond { font-family: system-ui, sans-serif; font-weight: 400; font-size: .82em; }
+.play-mark[data-kind=action] b, .play-dot, .play-left { color: var(--mobile-action); }
+.play-mark[data-kind=bonus] b { color: var(--mobile-bonus); }
+.play-mark[data-kind=reaction] b, .play-diamond { color: var(--mobile-reaction); }
+.play-mark[data-spent=true], .play-mark[data-spent=true] b { color: var(--mobile-secondary); }
+.play-mark small { max-width: 6rem; display: block; line-height: 1.2; font-size: .75rem; margin-top: 3px; }
+.play-budget .play-next {
+  margin-inline-start: auto;
+  padding: 6px 10px;
+  border-radius: var(--mobile-button-radius);
+  background: var(--mobile-gold-selection);
+  color: var(--mobile-gold);
+}
+.play-budget .play-next > span { margin-left: 3px; }
+.play-outside, .play-state, .play-pending {
+  margin-block: 6px;
+  padding: 6px 0;
+  font-size: var(--mobile-caption);
+  color: var(--mobile-secondary);
+}
+.play-outside {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0;
+  color: var(--mobile-reaction);
+}
+.play-outside button.ghost { min-height: var(--mobile-target); padding: 0 4px; font-size: inherit; }
+.play-pending button.primary { width: 100%; }
+.play-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-inline-start: auto;
+  font: 500 var(--mobile-caption) var(--mobile-font-body);
+  font-variant-numeric: tabular-nums;
+  color: var(--mobile-secondary);
+}
+.play-left > span {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--mobile-action);
+  border: 1px solid var(--mobile-action);
+}
+.play-left > span:last-of-type { margin-inline-end: 5px; }
+.play-left > span[data-paid=true] { background: transparent; }
+.play-attack + .play-attack { border-block-start: 1px solid var(--mobile-line); }
+.play-hit, .play-range, .play-modes, .play-modes button.ghost,
+.play-damage, .play-type, .play-long { display: inline-flex; align-items: center; }
+.play-hit { gap: 5px; color: var(--mobile-gold); font-size: var(--mobile-name); }
+.play-type { gap: 3px; white-space: nowrap; }
+.play-type b { letter-spacing: -.015em; }
+.play-dot { font-size: .69em; }
+.play-mark b { font-size: .92em; }
+.play-weapons .game-row-main { padding-block: 10px; }
+.play-type-label { font-weight: 500; }
+.play-damage {
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--mobile-caption);
+  line-height: 1.35;
+}
+.play-range { gap: 4px; font-size: var(--mobile-caption); }
+.play-range svg { flex: none; }
+.play-reason { display: block; font-size: var(--mobile-caption); }
+.play-modes { width: 100%; flex-wrap: wrap; justify-content: space-between; }
+.play-modes:empty, .play-magic:empty, #combat-bonus:empty { display: none; }
+.play-modes button.ghost, .play-item-effect, .play-release {
+  gap: 5px;
+  min-height: var(--mobile-target);
+  padding: 4px 3px;
+  font-size: var(--mobile-caption);
+  color: var(--mobile-secondary);
+}
+.play-long { gap: 6px; min-height: var(--mobile-target); font-size: var(--mobile-caption); }
+.play-special label, .smite-picker label { margin: 10px 0; min-height: var(--mobile-target); }
+.play-special :is(input, select) { min-width: 0; max-width: 100%; }
+.play-special button.primary { width: 100%; }
+.smite-picker { display: grid; gap: 6px; }
+.smite-choices { display: flex; flex-wrap: wrap; gap: 6px; }
+.smite-choices button { min-height: var(--mobile-target); }
+.smite-choices button[aria-pressed=true] { color: var(--mobile-gold); border-color: currentColor; }
+#combat-reactions .game-group + .game-group { margin-top: var(--mobile-gap); }
+.play-opportunity { margin-block: var(--mobile-gap); }
+.play-hand { margin-block: var(--mobile-gap); }
+.play-sneak { font-size: var(--mobile-caption); color: var(--mobile-gold); text-align: right; }
+.play-sneak small { display: block; color: var(--mobile-secondary); }
+#combat-bonus > .res-bar { margin-block: 8px; }
+#combat-reactions:not(:has(.game-row, .play-release)) { display: none; }
+.play-stats button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: start;
+  padding: 10px 12px;
+  gap: 8px;
+  background: transparent;
+  border-radius: 0;
+  border: none;
+  min-height: var(--mobile-target);
+}
+.play-stats b { white-space: nowrap; color: var(--mobile-gold); }
+.play-stats small { display: block; color: var(--mobile-secondary); }
+.play-stats button + button { border-block-start: 1px solid var(--mobile-line); }
+@media (max-width: 370px) {
+  .play-budget .play-next { flex: 1 0 100%; }
+  .play-budget .play-mark { flex: 1 1 auto; text-align: center; }
+  .play-mark + .play-mark { margin-left: 0; }
+  .play-range { line-height: 1.25; }
+  .play-hit { gap: 2px; }
+}

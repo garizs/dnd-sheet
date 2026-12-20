@@ -11,3 +11,8 @@
 .pick-detail { padding: 6px 8px; font-size: 14px; }
 .granted-spells .chip { margin-bottom: 6px; }
 .feat-description { min-width: 0; flex-basis: 100%; font-size: 14px; overflow-wrap: anywhere; }
+
+.feature-picks .game-row, .granted-spells .game-row { border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.feature-picks .game-row-main, .granted-spells .game-row-main { padding: 9px 0; flex-basis: 9rem; }
+.feature-picks .pick-toggle { display: grid; place-content: center; width: 44px; min-height: 44px; margin: 0; }
+.feature-picks .game-row-control, .granted-spells .game-row-control { margin-inline-start: auto; }

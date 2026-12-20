@@ -2,6 +2,7 @@ import { tableActLimit } from "../table/profile";
 import { abilitySlot, slotId } from "@garizs/dnd-core/actions";
 export { canPayResources } from "@garizs/dnd-core/actions";
 import { spendResource } from "@garizs/dnd-core/resources";
+import { damageTypeById } from "../data/catalog";
 import { DamageType, damageId } from "./DamageType";
 // Ability cards (BG3-style): economy icon, cost, range, big numbers, a plain summary, the book text
 // folded below. Plus "Использовать": spend the resource and the action / bonus / reaction, roll the
@@ -11,9 +12,9 @@ import type { Character } from "../rules/character";
 import type { Sheet } from "../rules/derive";
 import { abilityShort } from "../rules/derive";
 import { ECONOMY_RU, type ActCard, type Economy } from "../rules/acts";
-import { cardPlan, applyCardPlan, economyBlocked, turnMut, turnOf, usedThisTurn } from "../rules/turn";
+import { cardPlan, applyCardPlan, economyReason, turnMut, turnOf, usedThisTurn } from "../rules/turn";
 import { undoChanges } from "../rules/undo";
-import { availableSlots, setRage, spendSlot, type SlotChoice } from "../rules/combat";
+import { setRage, type SlotChoice } from "../rules/combat";
 import { AASIMAR, REVELATION, revelationAction } from "../rules/aasimar";
 import { useStore } from "../state/store";
 import { currentActor, tableActs, type TableActRequest } from "../table/bridge";
@@ -23,7 +24,14 @@ import { rollDamage } from "./roll";
 import { actGuidance, requiresManual } from "../rules/manualActs";
 import { ManualAct } from "./ManualAct";
 
-export const ECO_ICON: Record<Economy, string> = { action: "●", bonus: "▲", reaction: "↺", free: "✦", none: "✦", passive: "◌" };
+import { Art } from "./Art";
+import { actArt } from "../rules/abilityList";
+import { martialArtsRestriction, payInvocation, invocationMinimum, invocationStatus } from "../rules/abilityUse";
+import { availableResourceSlots as availableSlots, spendResourceSlot as spendSlot } from "../rules/resources";
+import { markFeatureEffect } from "../rules/vitals";
+export { useActInfo } from "./AbilityInfo";
+export { CombatActions } from "./CombatActions";
+export const ECO_ICON: Record<Economy, string> = { action: "●", bonus: "▲", reaction: "◆", free: "✦", none: "✦", passive: "◌" };
 
 export function EcoBadge({ economy, small }: { economy: Economy; small?: boolean }) {
   return (
@@ -64,6 +72,14 @@ export const inert = (k: ActCard) =>
 /** why "Использовать" is off: the action / bonus action / reaction is spent, or the resource ran out */
 export function blocked(card: ActCard, c: Character, sheet: Sheet): string | null {
   if (requiresManual(card.id)) return "Ручной учёт с мастером";
+  if (!tableActs()) {
+    if (card.key === "martial-arts") {
+      const reason = martialArtsRestriction(c, sheet);
+      if (reason) return reason;
+    }
+    const unavailable = invocationStatus(c,sheet,card);
+    if (unavailable) return unavailable;
+  }
   const revelation = revelationAction(card);
   if (revelation) {
     const turn = turnOf(c);
@@ -82,7 +98,7 @@ export function blocked(card: ActCard, c: Character, sheet: Sheet): string | nul
     manual: "Ручной учёт с мастером", turn: "это доступно только в ваш ход", limit: "уже было в этом ходу",
     attack: "сначала завершите действие Атака", pool: "сначала завершите дополнительные атаки", rage: "ярость уже активна",
   }[plan];
-  const spent = economyBlocked(turnOf(c), card.economy);
+  const spent = economyReason(c, card.economy);
   if (spent) return spent;
   const k = card.cost;
   if (!k) return null;
@@ -124,6 +140,7 @@ export function spendCost(x: Character, sheet: Sheet, card: ActCard): string | n
   if (requiresManual(card.id)) return null;
   const k = card.cost;
   if (!k) return null;
+  if (invocationMinimum(card.key)) return payInvocation(x,sheet,card) ? "1 применение и ячейка договора" : null;
   if ("slot" in k) {
     // XGE p. 56. Eldritch Smite specifically spends a warlock slot.
     const slot = abilitySlot(availableSlots(x, sheet), card.key, k.slot);
@@ -139,43 +156,58 @@ export function spendCost(x: Character, sheet: Sheet, card: ActCard): string | n
 }
 
 /** "Использовать": cost + economy + dice, with "Отменить" in a notice */
-export function applyCard(c: Character, sheet: Sheet, card: ActCard, pick?: true) {
+export function applyCard(c: Character, sheet: Sheet, card: ActCard, pick?: true,
+  options: { insteadOfRoll?: () => void; effect?: (x: Character) => void; quiet?: boolean } = {}) {
   // A stale map button must never turn into a local resource spend.
   if (pick && (!tableActs() || !abilityAim(card, sheet))) return;
   const st = useStore.getState();
   const current = currentActor(c);
   if (!current || blocked(card, current, sheet)) return;
   const notes: string[] = [];
+  if (card.area) notes.push(card.area);
   if (card.save) notes.push(`Спасбросок ${abilityShort(card.save.ability)} Сл ${card.save.dc}${card.save.effect ? `: ${card.save.effect}` : ""}`);
   if (card.attacks) notes.push(card.attacks === 1 ? "бросьте атаку в списке атак" : `${card.attacks} атаки — бросайте их в списке атак`);
   if (card.addsAction) notes.push("у вас ещё одно действие");
   const roll = () => {
-    if (card.dice) rollCardDice(current, sheet, card, notes.join(". "));
+    if (options.insteadOfRoll) options.insteadOfRoll();
+    else if (card.dice) rollCardDice(current, sheet, card, notes.join(". "));
   };
   if (requestTableCards(current, sheet, [card], roll, undefined, pick) || pick) return;
   const snap = structuredClone(current);
   let spent: string | null = null;
   let hint: string | null = null;
+  let completed = false;
   st.update(c.id, (x) => {
     const t = turnMut(x);
     const plan = cardPlan(t, card, sheet.attacksPerAction, !!x.toggles.rage, true);
     if (typeof plan === "string") return;
     spent = spendCost(x, sheet, card);
+    if (card.cost && spent === null) return;
     if (plan.rage) setRage(x, true);
     const revelation = revelationAction(card);
     if (revelation === "start") t.revelation = { form: x.choices[REVELATION][0], rounds: 10 };
     if (revelation === "end") delete t.revelation;
     hint = applyCardPlan(t, card, plan);
-  });
+    if (card.key === "patient-defense") markFeatureEffect(x,card.key,"Уклонение",6,"Преимущество на спасброски ЛОВ");
+    if (card.key === "flurry-of-blows" && sheet.features.some(f => f.feature.id === "drunken-master-drunken-technique")) {
+      (t.once ??= {})["drunken-technique"] = 1;
+      markFeatureEffect(x,"drunken-master-drunken-technique","Техника пьяницы",0,"Отход · +10 фт");
+    }
+    options.effect?.(x);
+    completed = true;
+  }, card.name);
+  if (!completed) return false;
   const after = structuredClone(useStore.getState().chars[c.id]);
   roll();
+  if (options.quiet) return true;
   const text = [`${card.name}`, spent ? `−${spent}` : null, card.economy !== "none" && card.economy !== "passive" && card.economy !== "free" ? ECONOMY_RU[card.economy].toLowerCase() : null]
     .filter(Boolean)
     .join(" · ");
   st.notify({
     text: `${text}${hint ? ` (${hint})` : ""}${!card.dice && notes.length ? `. ${notes.join(". ")}` : ""}`,
-    action: { label: "Отменить", run: () => useStore.getState().update(c.id, (x) => undoChanges(x, snap, after)) },
+    action: { label: "Отменить", run: () => useStore.getState().update(c.id, (x) => undoChanges(x, snap, after), "Отмена · " + card.name) },
   });
+  return true;
 }
 
 const KIND_LABEL = { damage: "Урон", heal: "Лечение", temp: "Временные хиты", reduce: "Снижение урона", check: "Бросок" } as const;
@@ -211,8 +243,8 @@ export function rollCardDice(c: Character, sheet: Sheet, card: ActCard, note?: s
       });
     }
   };
-  rollDamage(`${KIND_LABEL[d.kind]}: ${d.label}${d.type ? ` (${d.type})` : ""}`, d.expr, {
-    damageType: damageId(d.type), note: [d.text, note].filter(Boolean).join(" · "), onResult,
+  rollDamage(`${KIND_LABEL[d.kind]}: ${d.label}${d.type ? ` (${damageTypeById[d.type]?.name ?? d.type})` : ""}`, d.expr, {
+    art:actArt(card,c,sheet), subtitle:card.name, damageType: damageId(d.type), note: [d.text, note].filter(Boolean).join(" · "), onResult,
   });
 }
 
@@ -323,7 +355,7 @@ export function ActRow({ card, c, sheet }: { card: ActCard; c: Character; sheet:
   return (
     <>
       <div className={`li act-row ${card.economy}${why ? " off" : ""}`} data-act={card.key}>
-        <EcoBadge economy={card.economy} small />
+        <Art art={actArt(card,c,sheet)} />
         <span className="grow tap" style={{ minWidth: 0, cursor: "pointer" }} onClick={() => setOpen(true)}
           role="button" tabIndex={0} aria-haspopup="dialog"
           onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpen(true); } }}>

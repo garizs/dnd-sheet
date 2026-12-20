@@ -1,4 +1,5 @@
 import { damageTypeById } from "../data/catalog";
+import { Art } from "./Art";
 import styles from "./DamageType.module.css";
 
 const colors: Record<string, [string, string]> = {
@@ -13,7 +14,7 @@ const colors: Record<string, [string, string]> = {
 export function damageId(type?: string): string | undefined {
   if (!type) return undefined;
   const normalized = type.toLowerCase().trim();
-  if (colors[normalized]) return normalized;
+  if (Object.hasOwn(colors, normalized)) return normalized;
   const stems: Record<string, RegExp> = {
     acid: /кислот/, bludgeoning: /дробящ|дроблен/, cold: /холод/, fire: /огн|огон/,
     force: /силов|силов[а-я]* пол/, lightning: /электр|молни/, necrotic: /некрот/,
@@ -26,10 +27,15 @@ export function damageId(type?: string): string | undefined {
 
 /** CSS color usable outside the badge; follows the document's color-scheme. */
 export function damageColor(id: string): string {
-  const [light, dark] = colors[damageId(id) ?? id] ?? ["#5f5a52", "#b1abbd"];
+  const [light, dark] = colors[damageId(id) ?? ""] ?? ["#5f5a52", "#b1abbd"];
   return `light-dark(${light}, ${dark})`;
 }
 
-export function DamageType({ type }: { type: string }) {
-  return <span className={styles.badge} data-damage-type={damageId(type)} style={{ color: damageColor(type) }}>{damageTypeById[damageId(type) ?? type]?.name ?? type}</span>;
+export function DamageType({ type, detail }: { type: string; detail?: string }) {
+  const id = damageId(type);
+  const name = id ? damageTypeById[id]?.name ?? type : type;
+  const label = !detail ? name : !id || damageId(detail) === id ? detail : detail + " · " + name;
+  return <span className={styles.badge} data-damage-type={id} style={{ color: damageColor(type) }}>
+    {id && <Art art={"damage:" + id} size={17} />}{label}
+  </span>;
 }

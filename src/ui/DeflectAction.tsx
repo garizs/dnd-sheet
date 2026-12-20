@@ -1,0 +1,101 @@
+import { useState } from "react";
+import { deflectResult, applyProtectiveField } from "../rules/abilityUse";
+import { actArt } from "../rules/abilityList";
+import type { ActCard } from "../rules/acts";
+import type { Sheet } from "../rules/derive";
+import type { Character } from "../rules/character";
+import { rollExpr } from "../rules/dice";
+import { currentActor, tableActs } from "../table/bridge";
+import { useStore } from "../state/store";
+import { AbilityPrice, abilityReason } from "./AbilityInfo";
+import { applyCard } from "./Acts";
+import { Sheet as Modal } from "./common";
+import { rollCheck, rollDamage } from "./roll";
+import { requestDamageEditor } from "./Vitals";
+import { GameRow } from "./GameRow";
+
+type Props = { c:Character; sheet:Sheet; cards:ActCard[]; onClose:()=>void; onInfo:(card:ActCard)=>void };
+type Reduction = { value:number; face?:number; remaining:number; canCatch:boolean };
+
+export function DeflectAction({c,sheet,cards,onClose,onInfo}:Props) {
+  const [amount,setAmount] = useState("");
+  const [entered,setEntered] = useState("");
+  const [result,setResult] = useState<Reduction>();
+  const [caught,setCaught] = useState(false);
+  const [ally,setAlly] = useState(false);
+  const [card,back] = cards;
+  const field = card.id === "psi-warrior-psionic-power#0";
+  const sides = card.dice?.expr.dice[0]?.d;
+  const incoming = Number(amount);
+  const face = Number(entered);
+  const valid = /^\d+$/.test(amount) && Number.isSafeInteger(incoming) && incoming > 0 &&
+    (!field || (Number.isInteger(face) && face > 0 && face <= (sides ?? 0)));
+  const why = abilityReason(card,c,sheet);
+  function react() {
+    if (result || !valid || why || tableActs()) return;
+    if (field) {
+      let remaining: number | null = null;
+      useStore.getState().update(c.id,x => {
+        remaining = applyProtectiveField(x,sheet,incoming,face);
+      }, card.name);
+      if (remaining !== null) setResult({ remaining, value: Math.max(1, face + sheet.mods.int), face, canCatch:false });
+      return;
+    }
+    applyCard(c,sheet,card,undefined,{quiet:true, insteadOfRoll: () => {
+      const roll = card.dice && rollExpr(card.dice.expr);
+      const value = roll?.total ?? Number(card.stats[0].value);
+      const reduced = deflectResult(incoming,value);
+      setResult({value,face:roll?.terms[0]?.rolls[0], ...reduced});
+    }});
+  }
+  const backReason = back && abilityReason(back,c,sheet);
+  const returnShot = () => {
+    if (!result?.canCatch || !caught || !back || backReason || tableActs()) return;
+    const strike = sheet.attacks.find(a => a.uid === "unarmed");
+    if (!strike || !currentActor(c)) return;
+    if (!applyCard(c,sheet,back)) return;
+    onClose();
+    rollCheck(back.name,strike.toHit,{art:actArt(back,c,sheet), note:"Бросок в рамках той же реакции · 20/60 фт",
+      onHit:{label:"Урон снарядом",run:crit => { rollDamage("Пойманный снаряд",strike.damage,{crit,art:actArt(back,c,sheet)}); }}});
+  };
+  return <Modal open onClose={onClose} art={actArt(card,c,sheet)} title={card.name} subtitle="Реакция"
+    footer={!result ? <button className="primary" disabled={!valid || !!why} onClick={react}>
+      {field ? "Подтвердить снижение" : back ? "Отразить снаряд" : "Снизить урон"}
+    </button> : result.remaining && !ally ? <button className="primary" onClick={() => {
+      onClose();
+      requestDamageEditor(c.id,result.remaining);
+    }}>К хитам · −{result.remaining}</button> : <button className="secondary" onClick={onClose}>Готово</button>}>
+    <div className="aa-form">
+      <div className="aa-line"><span>{field ? "Бросок вручную с мастером" : "Снижение"} · {card.stats[0]?.value}</span>
+        <button className="ghost small" onClick={() => onInfo(card)}>Правило</button></div>
+      {!result ? <>
+        <span>{card.when}</span>
+        <label>Входящий урон
+          <input inputMode="numeric" value={amount} onChange={e => setAmount(e.target.value)} placeholder="0"/>
+        </label>
+        {field && <>
+          <label>Грань к{String(sides)}
+            <input inputMode="numeric" value={entered} onChange={e => setEntered(e.target.value)}/>
+          </label>
+          <label><input type="checkbox" checked={ally} onChange={e=>setAlly(e.target.checked)}/>Пострадал видимый союзник в пределах 30 фт</label>
+          <AbilityPrice card={card}/>
+        </>}
+        {why && <div className="aa-reason">{why}</div>}
+      </> : <>
+        <div className="aa-result" role="status">
+          <strong>{result.remaining}</strong><div><b>Осталось урона</b><span>{incoming} − {result.value}, минимум 0</span></div>
+        </div>
+        <div>Снижение · {result.face ? "к" + sides + " (" + result.face + ") + " + (card.dice?.expr.flat ?? 0) + " = " : ""}{result.value}</div>
+        <b>Реакция потрачена</b>
+        {back && result.canCatch && <>
+          <label><input type="checkbox" checked={caught} onChange={e=>setCaught(e.target.checked)}/>
+            Поймал свободной рукой. Снаряд помещается в ладони.</label>
+          <GameRow art={actArt(back,c,sheet)} title="Бросить обратно" detail="Та же реакция · 20/60 фт"
+            price={<AbilityPrice card={back}/>} muted={!caught || !!backReason}
+            onTap={!caught || backReason ? () => onInfo(back) : returnShot} onInfo={() => onInfo(back)}/>
+          {backReason && <span className="aa-reason">{backReason}</span>}
+        </>}
+      </>}
+    </div>
+  </Modal>;
+}

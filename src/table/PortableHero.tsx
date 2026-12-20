@@ -2,50 +2,21 @@ import { useRef, useState } from "react";
 import { derive } from "../rules/derive";
 import { totalLevel, type Character } from "../rules/character";
 import { decodeSave } from "../state/legacyText";
-import { fileJson } from "../state/fileJson";
+import { personalHeroJson } from "../state/personalHero";
 import { exportFile } from "../state/download";
 import { parseCharacterImport, type CharacterImport } from "../state/saves";
 import { useStore } from "../state/store";
 import { Sheet as Modal } from "../ui/common";
 import { catalogWarnings, type CatalogWarning } from "./catalogWarnings";
 import { useTable } from "./bridge";
-import { heroSupplement } from "./heroSupplement";
 import { ResultPanel, ReturnButton } from "./GameFiles";
 import { gameFileSize, previewReturn } from "./transfer";
-
-function pick<T extends object, K extends keyof T>(value: T, ...keys: K[]): Pick<T, K> {
-  return Object.fromEntries(keys.map((key) => [key, value[key]])) as Pick<T, K>;
-}
-
-/** The existing single-character format. Keep device and table metadata out of the file. */
-function heroJson(c: Character) {
-  const turn = c.turn;
-  const hero: Character = {
-    ...pick(c, "v", "id", "name", "player", "createdAt", "updatedAt", "created", "portrait",
-      "raceId", "subraceId", "backgroundId", "customBackground", "alignment", "base", "raceBonusChoice",
-      "classes", "hpMethod", "asi", "skills", "expertise", "extraProfs", "languages", "choices", "spells",
-      "inventory", "money", "xp", "hitDiceUsed", "slotsUsed", "pactUsed", "used", "conditions", "exhaustion",
-      "concentration", "concentrationSlot", "inspiration", "toggles", "notes", "log", "appearance", "story"),
-    supplement: heroSupplement(c),
-    hp: pick(c.hp, "current", "temp", "maxOverride"),
-    deathSaves: pick(c.deathSaves, "ok", "fail", "stable"),
-    turn: turn && {
-      ...pick(turn, "action", "bonus", "reaction", "attacks", "extraActions", "outsideTurn", "once"),
-      pool: turn.pool && pick(turn.pool, "left", "label", "kind"),
-      revelation: turn.revelation && pick(turn.revelation, "form", "rounds"),
-      spells: turn.spells?.map((s) => pick(s, "economy", "level")),
-    },
-  };
-  const text = fileJson(hero, 2);
-  parseCharacterImport(text); // Check the actual file is readable before handing it to the OS.
-  return text;
-}
 
 export function SaveHero({ c }: { c: Character }) {
   const notify = useStore((s) => s.notify);
   const save = async () => {
     try {
-      await exportFile(heroJson(c), `${c.name || "персонаж"}.json`);
+      await exportFile(personalHeroJson(c), `${c.name || "персонаж"}.json`);
     } catch (e) {
       notify({ text: `Не удалось сохранить героя. ${(e as Error).message}` });
     }

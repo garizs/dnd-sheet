@@ -1,0 +1,144 @@
+import { strict as assert } from "node:assert";
+import { suite } from "./martial-ui.mjs";
+import { leo } from "./profiles.mjs";
+const ready={action:"Атака",attacks:2,once:{"attack:attempt":2,"attack:monk":2}};
+const hit = async dialog=>dialog.locator("button.hit").tap();
+const roll = async dialog=>Number(await dialog.locator(".result-sum .total").innerText());
+const attack = async(ctx,preset,face) => {
+  await ctx.seed(preset);
+  await ctx.nav("Бой");
+  await ctx.face(face,20);
+  await ctx.page.locator('[data-attack="psy"] .game-row-main').tap();
+  await ctx.dialog.waitFor();
+};
+const skill = async (ctx,points) => {
+  const {seed,nav,dialog,shot,note,hero,page,face,tap,hold,close}=ctx;
+  await seed({...leo,classes:[{classId:"rogue",subclassId:"soulknife",level:5,hpRolls:[]}],skills:["stealth"],used:{}});
+  await nav("Лист");
+  await face(7,20);
+  await page.getByText("Скрытность",{exact:true}).first().tap();
+  assert.equal(await roll(dialog),12);
+  const knack = dialog.locator(".aa-follow .game-row-main");
+  await hold(knack);
+  await shot("rule-"+points);
+  await close();
+  assert.equal(await roll(dialog),12);
+  await knack.tap();
+  await face(points,8);
+  await tap(/Проверка провалена/,dialog);
+  await shot("question-"+points);
+  assert.equal((await hero()).used["soulknife-psionic-dice"]||0,0);
+  assert((await dialog.innerText()).includes("12 + "+points+" = "+(12+points)));
+  await tap(points===3 ? /Да ·/ : /Нет ·/,dialog);
+  assert.equal(await roll(dialog),12+points);
+  await shot("result-"+points);
+  const c=await hero();
+  assert.equal(c.used["soulknife-psionic-dice"]||0,points===3?1:0);
+  note("Скрытность против Сл 15. Единый к20 и добавка к8",{points,total:12+points,used:c.used,history:c.resourceHistory});
+  await close();
+};
+
+await suite({
+  "abilities-04":async ctx => {
+    const {face,shot,hero,dialog,tap,note,close,nav}=ctx;
+    await attack(ctx,leo,7);
+    assert.equal(await roll(dialog),13);
+    assert.equal(await dialog.locator(".aa-follow").count(),0);
+    await shot("disabled");
+    await tap("Промах",dialog);
+    await nav("Умения");
+    await ctx.page.locator(".aa-options summary",{hasText:"Необязательные умения"}).first().tap();
+    await tap(/Фокусировка на цели/);
+    await tap("Включить умение",dialog);
+    await nav("Бой");
+    await face(7,20);
+    await ctx.page.locator('[data-attack="psy"] .game-row-main').tap();
+    assert.equal(await roll(dialog),13);
+    await dialog.locator(".aa-follow .game-row-main").tap();
+    await tap("2 ци",dialog);
+    assert.equal((await hero()).used.ki,2);
+    await shot("focus-choice");
+    await tap(/Отметить расход/,dialog);
+    await shot("focused");
+    assert.equal(await roll(dialog),17);
+    assert.equal((await hero()).used.ki,4);
+    await tap("Описание. Ошеломляющий удар",dialog);
+    await shot("hold");
+    await close();
+    assert.equal(await roll(dialog),17);
+    assert.equal((await hero()).used.ki,4);
+    await dialog.locator(".roll-rider .game-row-main").first().tap();
+    await shot("selected");
+    await hit(dialog);
+    await shot("hit");
+    const c=await hero();
+    assert.equal(c.used.ki,5);
+    note("Только после включения опции доступны 2 ци за +4. Справка не меняет 17, оглушение оплачено отдельно.",{used:c.used,history:c.resourceHistory});
+  },
+  "abilities-12":async ctx=>{await skill(ctx,2); await skill(ctx,3);},
+  "monk-02":async ctx=>{
+    const {dialog,shot,hero,face,close,note,tap,hold} = ctx;
+    await attack(ctx,leo,11);
+    assert.equal(await roll(dialog),17);
+    const stun = dialog.locator(".roll-rider .game-row-main").first();
+    await stun.tap();
+    await hold(stun);
+    await shot("rule");
+    await close();
+    assert.equal(await stun.getAttribute("aria-pressed"),"true");
+    assert.equal(await roll(dialog),17);
+    assert.equal((await hero()).used.ki,2);
+    await shot("selected");
+    await face(4,6);
+    await hit(dialog);
+    await shot("damage");
+    assert.equal(await roll(dialog),19);
+    const c=await hero();
+    assert.equal(c.used.ki,3);
+    assert.equal(c.turn.attacks,1);
+    note("Попадание 11 + 6 = 17, урон 7 + 12 = 19. Удержание сохранило выбор, при попадании одна трата.",{history:c.resourceHistory,turn:c.turn,damage:await dialog.innerText()});
+    await tap("Готово",dialog);
+  },
+  "monk-05":async ({page,seed,nav,action,dialog,face,shot,hero,note,tap})=>{
+    await seed({...leo,turn:ready,used:{ki:5}});
+    await nav("Бой");
+    const martial=action("martial-arts");
+    await face(11,20);
+    await martial.locator(".game-row-main").tap();
+    assert.equal(await roll(dialog),17);
+    assert.equal(await dialog.locator(".roll-technique").count(),0);
+    assert.equal((await hero()).turn.bonus,"Боевые искусства");
+    await shot("single");
+    await tap("Промах",dialog);
+    await seed({...leo,turn:ready,used:{ki:5},inventory:[...leo.inventory,{uid:"armour",baseId:"leather-armor",qty:1,equipped:true,attuned:false,custom:null,magicId:null}]});
+    await nav("Бой");
+    await martial.locator(".game-row-main").tap();
+    await shot("blocked");
+    assert.match(await dialog.innerText(),/Надет доспех/);
+    assert(!(await hero()).turn.bonus);
+    note("Одиночный удар доступен без ци. Доспех блокирует его.");
+  },
+  "monk-10":async ({nav,seed,action,shot,hero,tap,dialog,face,note})=>{
+    await seed({...leo,turn:ready});
+    await nav("Бой");
+    await face(11,20);
+    const flurry=action("flurry-of-blows").locator(".game-row-main");
+    await flurry.tap();
+    await tap("Сбить с ног",dialog);
+    await tap("Оттолкнуть",dialog);
+    assert.equal(await dialog.locator(".roll-technique [aria-pressed=true]").count(),1);
+    await shot("one-choice");
+    await hit(dialog);
+    await shot("hit-effect");
+    const effect=await dialog.innerText();
+    assert.match(effect,/СИЛ/);
+    assert.match(effect,/15 фт/);
+    assert.equal((await hero()).used.ki,3);
+    await tap("Готово",dialog);
+    await flurry.tap();
+    await shot("fresh");
+    assert.equal(await dialog.locator(".roll-technique [aria-pressed=true]").count(),0);
+    await tap("Промах",dialog);
+    note("Эффекты взаимоисключающие и очищаются перед вторым ударом.",{effect,turn:(await hero()).turn});
+  },
+});

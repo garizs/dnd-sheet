@@ -1,0 +1,80 @@
+import { strict as assert } from "node:assert";
+import { suite } from "./martial-ui.mjs";
+import { leo,warlock } from "./profiles.mjs";
+const career=(classId,subclassId,level=5)=>({classId,subclassId,level,hpRolls:[]});
+const celestial = {...warlock,classes:[career("warlock","celestial")]};
+const runa = {...leo,name:"Руна",base:{str:9,dex:13,con:13,int:17,wis:11,cha:7},classes:[career("artificer","battle-smith",7)],used:{},inventory:[]};
+const channel = {...leo,classes:[career("cleric","life",6),career("paladin","devotion",4)],used:{"channel-divinity":1},inventory:[]};
+await suite({
+  "abilities-07":async ({page,hero,seed,nav,shot,action,tap,dialog,close,note}) => {
+    await seed(celestial);
+    await nav("Бой");
+    await action("celestial-healing-light").locator(".game-row-main").tap();
+    await tap("Правило",dialog);
+    assert.match(await dialog.innerText(),/до 4к6/);
+    await shot("rule");
+    await close();
+    await dialog.locator("input").first().fill("30");
+    await dialog.getByRole("checkbox").check();
+    assert.equal(await dialog.getByRole("button",{name:"5к6"}).count(),0);
+    await tap("4к6",dialog);
+    await shot("choice");
+    assert.equal((await hero()).used["celestial-healing-light"]||0,0);
+    await tap(/Отметить вручную/,dialog);
+    await shot("done");
+    const c=await hero();
+    assert.equal(c.used["celestial-healing-light"],4);
+    assert(c.turn.bonus);
+    assert.equal(c.pactUsed,0);
+    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("dnd-sheet-v1")).state.history.length),0);
+    await close();
+    await nav("Умения");
+    await tap("История расходов");
+    await shot("history");
+    note("Бонус и 4к6 списаны вручную без броска и ячеек",{turn:c.turn,history:c.resourceHistory});
+  },
+  "abilities-08":async ({page,hero,seed,nav,shot,tap,dialog,close,note}) => {
+    await seed(runa);
+    await nav("Бой");
+    await page.locator('[data-variant="battle-smith-steel-defender#2"] .game-row-main').tap();
+    await dialog.getByLabel(/до атакующего/).fill("5");
+    await dialog.getByLabel("Защитник видит атакующего").check();
+    const self = dialog.getByLabel(/сам защитник/);
+    await self.check();
+    assert(await dialog.getByRole("button",{name:/Потратить реакцию/}).isDisabled());
+    await shot("self");
+    await self.uncheck();
+    await tap(/Потратить реакцию/,dialog);
+    await shot("spent");
+    const c=await hero();
+    assert.equal(c.companions["battle-smith-steel-defender"].reaction,"Отражение атаки");
+    assert(!c.turn?.reaction);
+    await close();
+    await page.reload();
+    await nav("Бой");
+    assert.equal((await hero()).companions["battle-smith-steel-defender"].reaction,"Отражение атаки");
+    note("Цель-защитник исключена. Реакция Руны свободна после применения и перезапуска",{turn:c.turn,defender:c.companions});
+  },
+  "abilities-11":async ({page,seed,nav,action,hero,shot,note,tap,ability,close}) => {
+    await seed(channel);
+    await nav("Бой");
+    const turn = action("channel-divinity-turn-undead");
+    await turn.scrollIntoViewIfNeeded();
+    await shot("before");
+    await turn.locator(".game-row-main").tap();
+    await shot("shared");
+    const after=await hero();
+    assert.equal(after.used["channel-divinity"],2);
+    assert.equal(await action("channel-divinity-sacred-weapon").locator(".game-row").getAttribute("data-muted"),"true");
+    await tap("Отменить");
+    const reverted=await hero();
+    assert.equal(reverted.used["channel-divinity"],1);
+    await nav("Умения");
+    await tap("История расходов");
+    await shot("undo");
+    await ability("channel-divinity-sacred-weapon").tap();
+    await shot("oath");
+    await close();
+    note("У жреца и паладина один канал, цена и отмена общие",{spent:after.used,reverted:reverted.used,history:reverted.resourceHistory});
+  },
+});

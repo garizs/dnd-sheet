@@ -14,7 +14,7 @@ const palette = [
 ] as const;
 type Preferences = { mode: typeof modes[number][0]; tint: string | null };
 const key = "dnd-sheet-appearance";
-const defaults: Preferences = { mode: "system", tint: palette[0][1] };
+const defaults: Preferences = { mode: "dark", tint: null };
 const hexColor = /^#[0-9a-f]{6}$/i;
 
 function readPreferences(): Preferences {

@@ -1,0 +1,108 @@
+import { useState } from "react";
+import { fileForArt } from "../../data/art";
+import { catalogFor } from "../../data/personal";
+import { inventoryName } from "../../rules/derive";
+import { positiveAmount } from "../../rules/combat";
+import { economyReason } from "../../rules/turn";
+import { effectTime } from "../../rules/vitals";
+import { beasts, crText, costOfForm, druid, duration, formLimit, moon, movement, takeBody, wild,
+  type Beast, type EquipmentMode } from "../../rules/profiles/beast";
+import { Art, itemArt } from "../Art";
+import { ResourceBar, ResourcePrice } from "../Resources";
+import type { ProfileActionProps } from "../abilityProfiles";
+import { Sheet as Modal } from "../common";
+import { ActionModal, commit, Confirm, glyph, reason, Target } from "./divineAction";
+
+export const combatShape = "moon-combat-wild-shape";
+export const elemental = "moon-elemental-wild-shape";
+export const regular = (key: string) => key.startsWith("wild-shape-cr-");
+export const shapeCard = (key: string) => regular(key) || key === combatShape || key === elemental;
+
+const manual: Beast = { name: "", id: "", ac: 0, hp: 0, cr: 0, speeds: {}, hd: "", scores: { str: 10, dex: 10, con: 10 },
+  profs: {}, resists: [], immune: [], vulnerable: [], senses: {}, attacks: [] };
+
+export function ShapePicker(props: ProfileActionProps) {
+  const { c, sheet, onClose, card } = props;
+  const [search, find] = useState("");
+  const [chosen, select] = useState<Beast>();
+  const [seen, mark] = useState(false);
+  const [economy, time] = useState<"action" | "bonus">(
+    moon(c) && !regular(card.key) && !economyReason(c, "bonus") ? "bonus" : "action");
+  const [modes, equip] = useState<Record<string, EquipmentMode>>({});
+  const known = c.profiles?.divine?.wildSeen ?? [];
+  const label = card.key === combatShape ? "Боевой дикий облик" : "Дикий облик";
+  const options = beasts.filter(b => (!b.elemental || moon(c) && (druid(c)?.level ?? 0) >= 10) &&
+      b.name.toLocaleLowerCase("ru").replaceAll("ё", "е").includes(search.toLocaleLowerCase("ru").trim().replaceAll("ё", "е")))
+    .sort((a, b) => Number(known.includes(b.id)) - Number(known.includes(a.id))
+      || Number(!!b.elemental) - Number(!!a.elemental) || a.name.localeCompare(b.name, "ru"));
+  const back = () => { select(undefined); mark(false); };
+  return <>
+    <Modal open title={label} art={"feature:" + card.key} onClose={onClose} className="divine-modal"
+      footer={<button className="secondary" onClick={() => select({ ...manual })}>Вручную с мастером</button>}>
+      <div className="divine-stack">
+        <div className="divine-head">
+          <strong>До {effectTime(duration(c))}</strong>
+          <ResourceBar c={c} sheet={sheet} id={wild} compact/>
+        </div>
+        <input aria-label="Поиск облика" placeholder="Найти зверя" value={search} onChange={e => find(e.target.value)}/>
+        {!options.length && <p>Такого облика нет в списке. Можно ввести параметры вручную.</p>}
+        {options.map(b => {
+          const needs = costOfForm(b);
+          const why = formLimit(c, b) || reason(c, sheet, "none", { [wild]: needs }) || (!known.includes(b.id) && !b.elemental ? "Не видели" : null);
+          return <button className="divine-choice" data-shape={b.id} key={b.id} onClick={() => { select(b); mark(!!b.elemental || known.includes(b.id)); }}>
+            {fileForArt("beast:" + b.id) && <Art art={"beast:" + b.id}/>}
+            <span><b>{b.name}</b><small>ПО {crText(b.cr)} · {b.hp} хитов · КД {b.ac}</small>
+              <small>{movement(b)}</small>
+              {why && <small>{why}</small>}
+            </span>
+            <ResourcePrice c={c} sheet={sheet} id={wild} n={needs}/>
+          </button>;
+        })}
+      </div>
+    </Modal>
+    {chosen && (() => {
+      const cost = costOfForm(chosen);
+      const manual = !chosen.id;
+      const blocked = formLimit(c, chosen) || reason(c, sheet, economy, { [wild]: cost }) ||
+        (manual && (!chosen.name.trim() || !chosen.ac || !chosen.hp) ? "Укажите имя, КД и хиты" : "") ||
+        (!seen ? "Подтвердите встречу и параметры облика" : null);
+      const accept = () => {
+        if (!blocked && commit(c, sheet, label + " · " + chosen.name.trim(), economy, { [wild]: cost },
+          x => takeBody(x, { ...chosen, name: chosen.name.trim() }, modes))) onClose();
+      };
+      return <ActionModal {...props} onClose={back} name={manual ? "Вручную с мастером" : chosen.name}
+        button={(chosen.id === "dire-wolf" ? "Стать волком" : "Принять облик") + " · " + glyph[economy] + " · " + cost}
+        onAccept={accept} blocked={blocked}>
+        {manual ? <>
+          <Target text="Название" value={chosen.name} change={name => select({ ...chosen, name })}/>
+          <div className="divine-line">
+            <label>КД<input inputMode="numeric" value={chosen.ac || ""} onChange={e => select({ ...chosen, ac: positiveAmount(e.target.value) })}/></label>
+            <label>Хиты<input inputMode="numeric" value={chosen.hp || ""} onChange={e => select({ ...chosen, hp: positiveAmount(e.target.value) })}/></label>
+            <label>ТЕЛ<input type="number" value={chosen.scores.con || ""} onChange={e => select({ ...chosen, scores: { ...chosen.scores, con: positiveAmount(e.target.value) } })}/></label>
+          </div>
+          <p>Уточните вид, ПО, ограничения и действия у мастера. Вручную учитываются КД, хиты и ТЕЛ. Атаки и перемещение отмечайте отдельно.</p>
+        </> : <div className="divine-center">
+          {fileForArt("beast:" + chosen.id) && <Art art={"beast:" + chosen.id} size={88}/>}
+          <b>КД {sheet.ac.value} → {chosen.ac} · Хиты тела {chosen.hp}/{chosen.hp}</b>
+          <span>{movement(chosen)}</span>
+          <span>СИЛ {chosen.scores.str} · ЛОВ {chosen.scores.dex} · ТЕЛ {chosen.scores.con}</span>
+          <span>{chosen.hd.replace("d", "к")} · до {effectTime(duration(c))}</span>
+        </div>}
+        {!chosen.elemental && <Confirm checked={seen} toggle={mark}>Видели зверя · согласовано с мастером</Confirm>}
+        <div className="divine-line">
+          <button disabled={!!economyReason(c, "action")} aria-pressed={economy === "action"} onClick={() => time("action")}>● Действие</button>
+          {moon(c) && <button disabled={!!economyReason(c, "bonus")} aria-pressed={economy === "bonus"} onClick={() => time("bonus")}>▲ Бонус</button>}
+        </div>
+        {c.inventory.filter(item => item.equipped).map(it => <label key={it.uid}>
+          <span className="divine-line"><Art art={itemArt(it)} size={25}/>{inventoryName(it, catalogFor(c))}</span>
+          <select value={modes[it.uid] ?? "merged"} onChange={e => equip({ ...modes, [it.uid]: e.target.value as EquipmentMode })}>
+            <option value="merged">Слить с обликом</option>
+            <option value="ground">Оставить на земле</option>
+            <option value="worn">Носить · разрешено мастером</option>
+          </select>
+        </label>)}
+        <small>Слитые вещи временно теряют свойства. Вещи на земле придётся подобрать и надеть.</small>
+      </ActionModal>;
+    })()}
+  </>;
+}

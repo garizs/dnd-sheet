@@ -1,1 +1,2 @@
 .badge { display: inline; font-size: .9em; font-weight: 600; overflow-wrap: anywhere; }
+.badge > span { display: inline-flex; vertical-align: -.22em; margin-right: 4px }

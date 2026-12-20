@@ -4,6 +4,16 @@ import { actsFor, catalogFor } from "../data/personal";
 import { backgroundOf, customOf } from "./background";
 import type { Character, InvItem } from "./character";
 import { ITEM_BASE_WEAPON, ITEM_EFFECTS } from "./itemEffects";
+import { applyResourceRules, defenseRules } from "./resourcesBase";
+import { applyGearRules, gearRules } from "./itemGear";
+import { adjustSheetEffects } from "./vitals";
+import { applyPaladin } from "./profiles/paladin";
+import { applyBardAC } from "./profiles/bard";
+import { applyPatronRules } from "./profiles/warlock";
+import { artificerInputs } from "./profiles/artificer";
+import { applyWarriorStats } from "./profiles/barbarian";
+import { applyCasterEffects } from "./profiles/caster";
+import { divineInputs } from "./profiles/divineState";
 
 export * from "@garizs/dnd-core/derive";
 
@@ -21,7 +31,13 @@ function rulesFor(c: Character, cat: Catalog): Rules {
 
 export const inventoryName = (item: InvItem, cat = catalog) => nameOf(item, cat);
 export const itemBase = (item: InvItem, cat: Catalog, original = false) => baseOf(item, cat, ITEM_BASE_WEAPON, original);
-export const derive = (c: Character, cat = catalogFor(c)) => deriveCharacter(c, rulesFor(c, cat));
+export function derive(c: Character, cat = catalogFor(c)) {
+  const rules = gearRules(c, rulesFor(c, defenseRules(c, cat)));
+  const sheet = applyGearRules(c, deriveCharacter(divineInputs(artificerInputs(c)), rules), cat);
+  const effects = adjustSheetEffects(c, applyBardAC(c, sheet));
+  const classes = applyPatronRules(c, applyPaladin(effects, c));
+  return applyResourceRules(c, applyCasterEffects(c, applyWarriorStats(c, classes)));
+}
 
 /** Previous snapshot for imported file verification only. Never use for play. */
 export function legacyRaceSheet(c: Character) {

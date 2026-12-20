@@ -1,0 +1,296 @@
+import { useState } from "react";
+import { BASE_ACTIONS } from "../../rules/acts";
+import { finishTurn, quoteAttempt, releaseAction, type AttemptType } from "../../rules/attempt";
+import type { Character } from "../../rules/character";
+import { type AttackInfo, type Sheet } from "../../rules/derive";
+import { formatMod } from "../../rules/dice";
+import { economyReason, newTurn, spendEconomy, spentLabel, turnMut, turnOf } from "../../rules/turn";
+import { undoChanges } from "../../rules/undo";
+import { blockedTurn, endOwnTurnEffects, endSpellEffect, startOwnTurnEffects } from "../../rules/vitals";
+import { useStore } from "../../state/store";
+import { Sheet as Modal } from "../common";
+import { GameRow } from "../GameRow";
+import { attackProfiles } from "../attackProfiles";
+import { needsRageEvent } from "../../rules/profiles/barbarian";
+import { warrior } from "../../rules/profiles/warrior";
+import { rollCheck } from "../roll";
+import { weaponArt, withUndo } from "./useWeaponAttack";
+
+type Hero = { c: Character; sheet: Sheet };
+type Spending = "action" | "bonus" | "reaction";
+type Special = "opportunity-attack" | "grapple" | "shove" | "ready";
+type Shoot = (attack: AttackInfo, type: AttemptType) => void;
+const eco = {
+  action: ["●", "Действие"], bonus: ["▲", "Бонус"], reaction: ["◆", "Реакция"],
+};
+const special = (id: Special) => BASE_ACTIONS.find(b => b.id === id)!;
+
+function jump(id: string) {
+  const group = document.getElementById(id);
+  group?.focus({ preventScroll: true });
+  group?.scrollIntoView({ block: "start" });
+}
+
+function advance(x: Character) {
+  if (turnOf(x).outsideTurn) {
+    delete x.ready;
+    if (x.pendingSpell?.stage === "ready") endSpellEffect(x, x.pendingSpell.spellId);
+    startOwnTurnEffects(x);
+    newTurn(x);
+    for (const p of attackProfiles(x)) p.start?.(x);
+  } else {
+    for (const p of attackProfiles(x)) p.end?.(x);
+    endOwnTurnEffects(x);
+    finishTurn(turnMut(x));
+  }
+}
+
+function changeTurn(c: Character, label: string, mut: (x: Character) => void) {
+  const store = useStore.getState();
+  if (store.chars[c.id] !== c) return;
+  store.update(c.id, mut);
+  withUndo(c, label);
+}
+
+export function TurnBar({ c, resume }: { c: Character; resume: () => void }) {
+  const [fix, setFix] = useState<Spending>();
+  const [checkRage, setCheckRage] = useState(false);
+  const [previous, setPrevious] = useState<{ before: Character; after: Character }>();
+  const t = turnOf(c);
+  function next(event?: "idle" | "attacked" | "damaged") {
+    if (c.pendingAttack) return resume();
+    if (c.pendingSpell && ["attack", "damage", "explode"].includes(c.pendingSpell.stage)) {
+      jump("battle-spells");
+      return useStore.getState().notify({ text: "Завершите бросок заклинания до конца хода." });
+    }
+    const st = useStore.getState();
+    if (st.chars[c.id] !== c) return;
+    if (needsRageEvent(c) && !event) return setCheckRage(true);
+    setCheckRage(false);
+    st.update(c.id, x => {
+      if (event && event !== "idle") warrior(x)[event] = true;
+      advance(x);
+    });
+    // The persistent undo below belongs to the turn. A transient reminder
+    // across the header would conceal the roll mode for the first reaction.
+    if (t.outsideTurn) withUndo(c, "Начался ваш ход");
+    setPrevious({ before: c, after: useStore.getState().chars[c.id] });
+    window.scrollTo(0, 0);
+  }
+  function open(key: Spending) {
+    if (key === "reaction") {
+      const bard = document.querySelector<HTMLElement>("[data-act^='cutting-words']");
+      if (!t.outsideTurn && !t.reaction && bard) bard.scrollIntoView({ block: "center" });
+      else jump("combat-reactions");
+    } else if (c.pendingAttack && t[key]) resume();
+    else if (t[key]) setFix(key);
+    else jump(key === "bonus" ? "combat-bonus" : "combat-attacks");
+  }
+  return <>
+    <div className="play-budget" aria-label={t.outsideTurn ? "Чужой ход" : "Ваш ход"}>
+      {(["action", "bonus", "reaction"] as const).map(k => {
+        const extra = k === "action" ? t.extraActions : undefined;
+        const reason = economyReason(c, k);
+        const spent = t[k];
+        return <button key={k} type="button" className="play-mark" data-kind={k} data-spent={!!reason}
+          title={spent ? spentLabel(spent) : reason ?? undefined}
+          aria-label={eco[k][1] + (spent ? " · " + spentLabel(spent) : reason ? " · " + reason : " · свободно")}
+          onClick={() => open(k)}>
+          <span><b aria-hidden="true">{eco[k][0]}</b> {eco[k][1]}{extra ? " +" + extra : ""}</span>
+          {spent && <small>{spentLabel(spent)}</small>}
+        </button>;
+      })}
+      <button type="button" className="play-next" onClick={() => next()}>
+        {t.outsideTurn ? "Следующий ход" : "Завершить ход"} <span aria-hidden="true">»</span>
+      </button>
+    </div>
+    {t.outsideTurn && <div className="play-outside">
+      <span>Чужой ход · {t.reaction ? "реакция потрачена" : "доступны реакции"}</span>
+      {previous && JSON.stringify(c.turn) === JSON.stringify(previous.after.turn) &&
+        <button className="ghost" type="button" onClick={() => {
+          useStore.getState().update(c.id, x => undoChanges(x, previous.before, previous.after));
+          setPrevious(undefined);
+          useStore.getState().dismissNotice();
+        }}>Отменить переход</button>}
+    </div>}
+    {checkRage && <Modal open title="Сохранить ярость?" art="feature:rage" onClose={() => setCheckRage(false)}>
+      <div className="aa-form">
+        <p>Если с прошлого хода вы атаковали противника или получили урон, отметьте событие.</p>
+        <button className="secondary" onClick={() => next("attacked")}>Атаковал врага</button>
+        <button className="secondary" onClick={() => next("damaged")}>Получил урон</button>
+        <button className="primary" onClick={() => next("idle")}>Закончить ход и ярость</button>
+      </div>
+    </Modal>}
+    {fix && <Modal open title={eco[fix][1]} onClose={() => setFix(undefined)}
+      footer={<button type="button" className="primary" onClick={() => {
+        changeTurn(c, "Отметка снята", x => {
+          if (fix === "action") delete x.ready;
+          releaseAction(turnMut(x), fix);
+        });
+        setFix(undefined);
+      }}>Освободить</button>}>
+      <strong>{spentLabel(t[fix] ?? "")}</strong>
+      <p>Снимется отметка и сбросятся оставшиеся попытки. Потраченные ресурсы сохранятся.</p>
+    </Modal>}
+  </>;
+}
+
+function ReadyForm({ c, sheet, close }: Hero & { close: () => void }) {
+  const [trigger, setTrigger] = useState("");
+  const [response, setResponse] = useState("");
+  const [uid, setUid] = useState("");
+  const attack = sheet.attacks.find(a => a.uid === uid);
+  const answer = attack ? "Атака · " + attack.name : response.trim();
+  const reason = economyReason(c, "action") ?? (c.ready || c.pendingSpell?.stage === "ready" ? "Ответ уже подготовлен" : null);
+  return <>
+    <label>Какое событие вы заметите?
+      <input value={trigger} maxLength={250} onChange={e => setTrigger(e.target.value)} placeholder="Противник подходит к двери" />
+    </label>
+    <label>Действие в ответ
+      <select value={uid} onChange={e => setUid(e.target.value)}>
+        <option value="">Действие или перемещение</option>
+        {sheet.attacks.map(a => <option key={a.uid} value={a.uid}>Атака · {a.name}</option>)}
+      </select>
+    </label>
+    {!attack && <label>Ваш ответ
+      <input value={response} maxLength={250} onChange={e => setResponse(e.target.value)} />
+    </label>}
+    <p className="muted">Подготовка заклинания доступна в его карточке. Нужна концентрация.</p>
+    {reason && <p className="warn-box">{reason}</p>}
+    <button type="button" className="primary" disabled={!trigger.trim() || !answer || !!reason} onClick={() => {
+      changeTurn(c, "Подготовлено · " + answer, x => {
+        spendEconomy(turnMut(x), "action", "Подготовка");
+        x.ready = { trigger: trigger.trim(), response: answer, attackId: attack?.uid };
+      });
+      close();
+    }}>● Подготовить действие</button>
+  </>;
+}
+
+function Contest({ c, sheet, kind, close }: Hero & { kind: "grapple" | "shove"; close: () => void }) {
+  const title = special(kind).name;
+  const fist = sheet.attacks.find(a => a.uid === "unarmed")!;
+  const plan = quoteAttempt(turnOf(c), sheet, fist, "contest");
+  const why = blockedTurn(c) ?? ("error" in plan ? plan.error : null);
+  const checks = ["Цель в пределах досягаемости", "Цель крупнее не более чем на один размер"];
+  if (kind === "grapple") checks.push("Есть свободная рука");
+  const [allowed, setAllowed] = useState(true);
+  const [push, setPush] = useState(false);
+  const [incapacitated, setIncapacitated] = useState(false);
+  const attempt = () => {
+    if ("error" in plan || !allowed || why) return;
+    const beforeRoll = () => {
+      if (useStore.getState().chars[c.id] !== c) return false;
+      changeTurn(c, title + " · " + plan.payment.label, x => { x.turn = plan.next; });
+    };
+    const outcome = kind === "grapple" ? "схватить цель" : push ? "оттолкнуть на 5 фт" : "сбить с ног";
+    if (incapacitated) {
+      if (beforeRoll() !== false) useStore.getState().notify({ text: "Цель недееспособна. Успех без проверки · " + outcome });
+    } else {
+      rollCheck(title + " · Атлетика", sheet.skills.athletics.calc, {
+        art: "feature:base:" + kind, beforeRoll,
+        context: { character: c, sheet, kind: "check", ability: "str", skillId: "athletics" },
+        note: plan.payment.label + ". Цель выбирает Атлетику или Акробатику. При успехе — " + outcome + ".",
+      });
+    }
+    close();
+  };
+  return <>
+    {kind === "shove" && <label>При успехе
+      <select value={push ? "push" : "prone"} onChange={e => setPush(e.target.value === "push")}>
+        <option value="prone">Сбить с ног</option><option value="push">Оттолкнуть на 5 фт</option>
+      </select>
+    </label>}
+    <label className="row"><input type="checkbox" checked={allowed} onChange={e => setAllowed(e.target.checked)} />
+      {checks.join(" · ")}</label>
+    <label className="row"><input type="checkbox" checked={incapacitated} onChange={e => setIncapacitated(e.target.checked)} />
+      Цель недееспособна</label>
+    {why && <p className="warn-box">{why}</p>}
+    <button type="button" className="primary" disabled={!!why || !allowed} onClick={attempt}>
+      {incapacitated ? "Заменить одну атаку" : "Атлетика · к20 " + formatMod(sheet.skills.athletics.calc.value)}
+    </button>
+  </>;
+}
+
+function Opportunity({ c, sheet, shoot, close }: Hero & { shoot: Shoot; close: () => void }) {
+  const [event, setEvent] = useState("exit");
+  const reason = economyReason(c, "reaction") ?? (event === "exit" ? null : "Обычная провоцированная атака недоступна.");
+  return <>
+    <label>Условие
+      <select value={event} onChange={e => setEvent(e.target.value)}>
+        <option value="exit">Видимый враг выходит из досягаемости</option>
+        <option value="disengage">Отход</option>
+        <option value="teleport">Телепортация</option>
+        <option value="forced">Перемещён без затрат движения, действия или реакции</option>
+        <option value="unseen">Враг не виден</option>
+      </select>
+    </label>
+    {reason && <p className="warn-box">{reason}</p>}
+    <div className="game-group">
+      {sheet.attacks.filter(a => a.melee).map(a =>
+        <GameRow key={a.uid} art={weaponArt(c, a)} title={a.name} detail={a.reach + " фт"}
+          price={"◆ к20 " + formatMod(a.toHit.value)} muted={!!reason}
+          onTap={reason ? undefined : () => { shoot(a, "opportunity"); close(); }} />)}
+    </div>
+  </>;
+}
+
+export function useSpecialActions({ c, sheet, shoot }: Hero & { shoot: Shoot }) {
+  const [show, setShow] = useState<Special>();
+  const [release, setRelease] = useState(false);
+  const close = () => setShow(undefined);
+  const hero = { c, sheet, close };
+  const reaction = economyReason(c, "reaction") ?? (c.profiles?.warrior?.special ? "В этом ходу уже потрачена особая реакция" : null);
+  const ready = c.ready;
+  const melee = sheet.attacks.find(a => a.melee);
+  const trigger = (id: Special) => () => setShow(id);
+  const used = c.turn?.reaction;
+  const reactions = <>
+    {used && <button className="ghost play-release" type="button" onClick={() => setRelease(true)}>
+      ◆ {spentLabel(used)} · Освободить
+    </button>}
+    {ready && <div className="game-group">
+      <GameRow title={ready.response} detail={ready.trigger} meta={reaction ?? "До начала вашего хода"}
+        muted={!!reaction} art="feature:base:ready" price="◆" onTap={() => {
+          if (reaction) return;
+          if (ready.attackId) {
+            const a = sheet.attacks.find(a => a.uid === ready.attackId);
+            if (a) shoot(a, "ready");
+            else useStore.getState().notify({ text: "Верните оружие в руки для ответа." });
+          } else changeTurn(c, ready.response, x => {
+            spendEconomy(turnMut(x), "reaction", ready.response);
+            delete x.ready;
+          });
+        }} />
+      <button type="button" className="ghost" onClick={() =>
+        changeTurn(c, "Подготовка завершена", x => { delete x.ready; })}>Пропустить</button>
+    </div>}
+    {melee && <div className="game-group" data-act="base:opportunity-attack">
+      <GameRow title="Провоцированная атака" art={weaponArt(c, melee)}
+        detail={reaction ?? (["fighter", "rogue"].includes(c.classes[0]?.classId) ? melee.name + " · один удар" : melee.name + " · враг покидает досягаемость")}
+        price={"◆ к20 " + formatMod(melee.toHit.value)} muted={!!reaction}
+        onInfo={trigger("opportunity-attack")} onTap={trigger("opportunity-attack")} />
+    </div>}
+  </>;
+  const base = (["grapple", "shove", "ready"] as const).map(kind => <div key={kind} data-act={"base:" + kind}>
+    <GameRow title={special(kind).name} art={"feature:base:" + kind} onTap={trigger(kind)} onInfo={trigger(kind)}
+      detail={kind === "ready" ? "Действие сейчас, реакция по событию" : "Вместо одной атаки · Атлетика"} />
+  </div>);
+  const dialog = <>
+    {show && <Modal open title={show === "opportunity-attack" ? "Провоцированная атака" : special(show).name}
+      art={"feature:base:" + show} onClose={close} className="play-special">
+      <p>{special(show).desc[0]}</p>
+      {show === "opportunity-attack" ? <Opportunity {...hero} shoot={shoot} /> :
+        show === "ready" ? <ReadyForm {...hero} /> : <Contest {...hero} kind={show} />}
+    </Modal>}
+    {release && <Modal open title="Реакция" onClose={() => setRelease(false)}
+      footer={<button className="primary" type="button" onClick={() => {
+        changeTurn(c, "Реакция освобождена", x => releaseAction(turnMut(x), "reaction"));
+        setRelease(false);
+      }}>Освободить</button>}>
+      <strong>{used}</strong>
+      <p>Потраченные ресурсы сохранятся.</p>
+    </Modal>}
+  </>;
+  return { reactions, base, dialog };
+}

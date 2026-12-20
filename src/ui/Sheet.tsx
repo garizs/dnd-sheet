@@ -1,0 +1,145 @@
+import { useId, useLayoutEffect, useRef, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { IconInfoCircle, IconX } from "@tabler/icons-react";
+import { usePress } from "./press";
+import { Art } from "./Art";
+import "./Sheet.css";
+
+interface Props {
+  open: boolean;
+  title?: ReactNode;
+  subtitle?: ReactNode;
+  art?: string;
+  label?: string;
+  onInfo?: () => void;
+  footer?: ReactNode;
+  className?: string;
+  onClose: () => void;
+  children: ReactNode;
+}
+
+type Layer = { dialog: HTMLDialogElement; close: () => void };
+const layers: Layer[] = [];
+let entries = 0;
+let stepping = false;
+let queue = false;
+const flag = "__sheetLayer";
+
+// The modal stack is also the mobile Back stack. Replacing a draft with a
+// result in the same commit leaves the depth unchanged. Never put data into a URL.
+function syncBackStack() {
+  if (queue || typeof window === "undefined") return;
+  queue = true;
+  queueMicrotask(() => {
+    queue = false;
+    if (stepping) return;
+    try {
+      if (entries > layers.length && history.state?.[flag]) {
+        stepping = true;
+        history.go(layers.length - entries);
+      } else {
+        while (entries < layers.length) {
+          history.pushState({ ...history.state, [flag]: entries + 1 }, "");
+          entries++;
+        }
+      }
+    } catch {
+      // Sandboxed views can disable session history. Escape and close remain usable.
+      stepping = false;
+    }
+  });
+}
+if (typeof window !== "undefined") {
+  window.addEventListener("popstate", event => {
+    const depth = Number(event.state?.[flag]) || 0;
+    const dismiss = !stepping && entries > depth;
+    entries = depth;
+    stepping = false;
+    if (dismiss) layers.at(-1)?.close();
+    syncBackStack();
+  });
+}
+
+function LayerDialog({ onClose, onInfo, title, subtitle, art, footer, label, className, children }: Props) {
+  const explain = usePress(() => onInfo?.(), () => onInfo?.());
+  const ref = useRef<HTMLDialogElement>(null);
+  const close = useRef(onClose);
+  close.current = onClose;
+  const titleId = useId();
+  const pressedOutside = useRef(false);
+  const openAt = useRef(0);
+  useLayoutEffect(() => {
+    const node = ref.current!;
+    const previous = document.activeElement;
+    const layer: Layer = {dialog: node, close: () => close.current()};
+    layers.push(layer);
+    openAt.current = performance.now();
+    node.showModal();
+    syncBackStack();
+
+    const header = node.querySelector<HTMLElement>(".sheet-title")!;
+    const footer = node.querySelector<HTMLElement>(".sheet-footer");
+    function fit() {
+      const view = window.visualViewport;
+      if (!view || view.scale !== 1) return;
+      node.style.setProperty("--sheet-visible", view.height + "px");
+      node.style.setProperty("--sheet-offset", view.offsetTop + "px");
+      // The viewport can stay tall while large text consumes all room for the body.
+      const reserved = header.offsetHeight + (footer?.offsetHeight ?? 0);
+      node.toggleAttribute("data-short", view.height < 400 || view.height - reserved < 200);
+    }
+    fit();
+    const observe = typeof ResizeObserver === "function" ? new ResizeObserver(fit) : undefined;
+    observe?.observe(header);
+    if (footer) observe?.observe(footer);
+    const viewport = window.visualViewport;
+    viewport?.addEventListener("resize", fit);
+    viewport?.addEventListener("scroll", fit);
+    return () => {
+      observe?.disconnect();
+      viewport?.removeEventListener("resize", fit);
+      viewport?.removeEventListener("scroll", fit);
+      const top = layers.at(-1) === layer;
+      layers.splice(layers.indexOf(layer), 1);
+      node.close();
+      syncBackStack();
+      if (top && previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true });
+    };
+  }, []);
+
+  const content = (
+    <dialog ref={ref} className={("sheet-dialog " + (className ?? "")).trim()}
+      aria-modal="true" aria-label={label || (!title ? "Подробности" : undefined)}
+      aria-labelledby={title && !label ? titleId : undefined}
+      onCancel={e => {e.preventDefault(); onClose();}}
+      onPointerDown={e => { pressedOutside.current = e.target === e.currentTarget; e.stopPropagation(); }}
+      onClick={e => {
+        e.stopPropagation();
+        if (e.target === e.currentTarget && pressedOutside.current && performance.now() - openAt.current > 350) onClose();
+        pressedOutside.current = false;
+      }}>
+      <div className="sheet">
+        <header className={"sheet-title" + (art ? " with-art" : "")}>
+          {art && <Art art={art} size={72} />}
+          <div className="sheet-caption">
+            {title && <h2 id={titleId}>{title}</h2>}
+            {subtitle && <div className="sheet-subtitle">{subtitle}</div>}
+          </div>
+          {onInfo && <button type="button" className="ghost roll-info"
+            aria-label={typeof title === "string" ? "Описание. " + title : "Описание"} {...explain}>
+            <IconInfoCircle size={18} aria-hidden />
+          </button>}
+          <button type="button" className="sheet-close ghost" onClick={onClose} aria-label="Закрыть"><IconX size={21} stroke={1.7} /></button>
+        </header>
+        <div className="sheet-body">{children}</div>
+        {footer && <footer className="sheet-footer">{footer}</footer>}
+      </div>
+    </dialog>
+  );
+  return typeof document === "undefined" ? content : createPortal(content, document.body);
+}
+
+/** A native modal owns focus and inertness. Nested help leaves the parent mounted. */
+export function Sheet(props: Props) {
+  return props.open ? <LayerDialog {...props} /> : null;
+}

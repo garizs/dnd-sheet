@@ -1,0 +1,128 @@
+.view, .card, .battle, .book, .pending { min-width:0; overflow-wrap:anywhere; }
+.footer { display:grid; gap:9px; width:100%; min-width:0 }
+.footer > button { width:100% }
+.line, .price, .save, .choices, .cost, .rowFacts, .caption, .filters, .targetChoices { display:flex; gap:8px; align-items:center; flex-wrap:wrap; min-width:0 }
+.line, .save, .caption { justify-content:space-between }
+.stats { display:grid; grid-template-columns:1fr auto auto; grid-template-rows:auto auto; gap:3px 8px; align-items:center; text-align:left; font-size:.82rem; color:var(--text-2); padding:1px; background:none; border:0 }
+.stats svg { grid-column:3; grid-row:1/3 }
+.stats b { font-size:.94rem; color:var(--text); text-align:right }
+.bank { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; border:0; padding:0; background:none; font-size:.81rem; color:var(--text-2); width:100% }
+.bank[data-compact=true] { width:auto; justify-content:flex-end }
+.squares, .pact { display:inline-flex; align-items:center; gap:3px }
+.pact { gap:6px; flex-wrap:wrap; flex-basis:100%; justify-content:flex-end }
+.square { width:11px; height:11px; display:inline-block; border-radius:3px; background:var(--mobile-slot); border:1px solid var(--mobile-slot); }
+.bank[data-compact=false] .square { width:16px; height:16px }
+.square[data-empty] { background:transparent; border-color:var(--mobile-item-outline) }
+.square[data-pact] { border:3px double #bd9bf4; width:16px; height:16px; background:#7542c4 }
+.square[data-pact][data-empty] { background:transparent }
+.rowFacts span { display:inline-flex; align-items:center; gap:4px }
+.filters { gap:5px; margin:7px 0 }
+.filters button { flex:auto; padding-inline:9px; min-height:44px; font-size:.88rem; background:transparent }
+.filters button[aria-pressed=true], .choices button[aria-pressed=true], .cost button[aria-pressed=true] { background:var(--mobile-gold-selection); color:var(--mobile-gold); border-color:var(--mobile-gold) }
+.battle h3, .book h3 { font:700 1.1rem/1.25 var(--mobile-font-title); color:var(--mobile-title-ink); margin:16px 0 9px }
+.battle .line { align-items:baseline }
+.magic { display:grid; gap:10px; min-width:0; color:var(--text); margin:4px 0 26px }
+.magic > .line { min-height:30px }
+.magic > .line > button { color:var(--mobile-gold); padding-inline:5px }
+.total { font-size:1rem; color:var(--text-2) }
+.total b { font-size:1.4rem; color:var(--mobile-positive) }
+.edit { font-size:.78rem; color:var(--accent-text) }
+.bank[data-compact=false] { margin-bottom:6px }
+.book { margin-bottom:5px }
+.book > section { border-top:1px solid var(--border) }
+.book .line { justify-content:space-between; color:var(--text-2) }
+.level, button.level { display:flex; align-items:center; gap:9px; width:100%; padding:3px 0; min-height:53px; background:transparent; color:var(--text-2); border:0; border-radius:0; font-weight:400; font-size:.84rem; text-align:left; flex-wrap:wrap }
+.level b { margin-right:auto; color:var(--mobile-title-ink); font:700 1.08rem/1.25 var(--mobile-font-title) }
+.level span { display:flex; align-items:center; gap:3px }
+.level[aria-expanded=true] { margin-bottom:-2px }
+.book :global(.game-group) { margin-bottom:6px }
+.book :global(.game-row-control):has(small:not(:empty)) { min-width:5.8rem; flex:none; }
+.book :global(.game-row-control) small { padding-inline:6px; color:var(--text-2); max-width:6.3rem; white-space:nowrap }
+.book :global(.game-row-meta) { font-size:.78rem }
+.status { display:block; color:var(--text-2) }
+.check, button.check { background:transparent; border:0; display:grid; place-items:center; padding:5px }
+.check i { display:grid; place-items:center; width:23px; height:23px; border:1px solid var(--mobile-item-outline); color:var(--text-2); border-radius:6px }
+.check[aria-checked=true] i, .check[aria-pressed=true] i { background:var(--mobile-positive); color:#10231f; border-color:transparent }
+.check[aria-disabled=true] i { opacity:.65 }
+.view { font-size:.94rem; line-height:1.43; color:var(--text) }
+.price { color:var(--text-2); font-size:.83rem; font-weight:550; gap:7px 17px; margin:0 0 16px }
+.price > span, .save > span, .warn, .statsCard > div { display:flex; align-items:center; gap:7px; min-width:0 }
+.price :global(.eco), .battle :global(.eco) { font-size:1rem; line-height:1; width:auto; height:auto; display:inline-flex; align-items:center; vertical-align:middle; padding:0; background:none; border:0; min-width:0 }
+.battle :global(.game-row-control) > button { color:var(--text-2); display:grid; place-items:center; padding:0 }
+.battle :global(.game-row-copy) b { font-size:.85rem }
+.power { display:flex; align-items:center; gap:10px; color:var(--spell-ink); margin-block:13px 17px; flex-wrap:wrap }
+.power > svg, .power > strong { flex:none }
+.power > strong { font:700 1.9rem/1.15 var(--mobile-font-title); max-width:100%; letter-spacing:-.02em }
+.power > div { display:grid; gap:1px; flex:1 1 110px; color:var(--text); font-weight:500 }
+.power > div small { font-size:.84rem; color:var(--text-2) }
+.geometry { border:1px solid var(--border); background:var(--mobile-canvas); display:flex; gap:14px; flex-wrap:wrap; align-items:center; min-height:128px; margin:10px 0 16px; border-radius:14px; padding:12px 14px; color:var(--spell-ink) }
+.drawing { flex:0 1 122px; display:grid; place-items:center; min-width:0 }
+.drawing svg { max-width:100%; display:block }
+.target { width:100px; height:100px; border-radius:50%; display:grid; place-items:center; position:relative; border:1px solid color-mix(in srgb, currentColor 48%, transparent); background:color-mix(in srgb, currentColor 9%, transparent) }
+.target::before { content:""; position:absolute; inset:5px; border-radius:50%; border:1px dashed color-mix(in srgb, currentColor 63%, transparent) }
+.dimensions { color:var(--text); font-size:.84rem; font-weight:500; display:grid; min-width:0; gap:4px; flex:1 1 136px }
+.dimensions h3 { font:700 1.18rem/1.22 var(--mobile-font-title); margin:0 0 2px; color:var(--mobile-title-ink) }
+.dimensions > span { display:flex; align-items:center; gap:6px }
+.dimensions svg { flex:none; color:var(--text-2) }
+.condition { color:var(--text-2); font-size:.88rem; margin:6px 0 11px; line-height:1.48 }
+.save { gap:4px; font-size:.92rem }
+.save svg { color:var(--mobile-gold) }
+.warn, .reason { padding:10px 12px; border-radius:10px; background:var(--mobile-gold-selection); color:var(--mobile-gold); font-size:.86rem; font-weight:550; line-height:1.42 }
+.warn { margin:10px 0; align-items:flex-start; gap:9px }
+.warn > svg, .warn > input { flex:none }
+.expand { border-top:1px solid var(--border); margin:0; font-size:.9rem; line-height:1.5; min-width:0 }
+.expand summary { list-style:none; display:flex; align-items:center; gap:8px; min-height:48px; font-weight:550; cursor:pointer; color:var(--mobile-gold) }
+.expand summary::-webkit-details-marker { display:none }
+.expand summary::after { content:""; height:6px; width:6px; display:block; margin-left:auto; margin-right:6px; transform:rotate(45deg); border-bottom:1px solid; border-right:1px solid }
+.expand[open] summary::after { transform:rotate(-135deg) }
+.expand > *:last-child:not(summary) { margin-bottom:10px }
+.expand input:not([type=checkbox]), .search, .extra select, .book input[type=search] { min-height:44px; max-width:100%; width:100% }
+.expand label { margin-block:8px; display:flex; align-items:center; flex-wrap:wrap; gap:6px }
+.expand input[type=checkbox], .pending input[type=checkbox], .warn input { width:20px; height:20px; margin:0; accent-color:var(--mobile-positive) }
+.rules { border-top:1px solid var(--border); padding-top:12px; display:grid; gap:9px }
+.rules h4, .rules p { margin:0 }
+.rules .ac { max-width:5rem }
+.footer button { min-height:44px; font-size:.94rem; white-space:normal; overflow-wrap:anywhere }
+.footer .cost { gap:6px; color:var(--text-2); max-height:22dvh; overflow:auto }
+.footer .cost > button { flex:1 0 66px; color:var(--text); font-size:.87rem; padding:5px; font-weight:600; line-height:1.35 }
+.cost small { color:var(--text-2); font-size:.8rem }
+.footer .reason { max-height:13dvh; overflow:auto }
+.choices, .meta, .pending { margin-block:11px }
+.choices button { flex:1 1 auto; min-height:44px; font-size:.84rem; padding:7px }
+.pending, .meta { display:grid; gap:7px; padding:10px; border:1px solid var(--border); border-radius:12px; background:var(--mobile-surface) }
+.statsCard { display:grid; gap:9px; padding:8px 0 }
+.statsCard > div { gap:11px; color:var(--text-2); font-size:.86rem }
+.statsCard > div:not(:first-child) { border-top:1px solid var(--border); padding-top:16px }
+.statsCard b { display:block; font:700 1.25rem/1.22 var(--mobile-font-title); color:var(--mobile-title-ink) }
+.statsCard strong { color:var(--mobile-slot); font-size:.89rem }
+.statsCard small { color:var(--text-2) }
+.statsCard p { color:var(--text); font-size:.93rem; margin:0; line-height:1.45 }
+.counters { display:flex; align-items:center; flex-wrap:wrap; gap:7px 14px; font-size:.86rem; margin:0 }
+.counters b { font-size:1rem; color:var(--mobile-gold) }
+.filters > input, .filters > select, .extra select, .meta select { min-width:0; max-width:100%; min-height:44px }
+.browser h3 { margin:15px 0 9px; color:var(--mobile-title-ink); font:700 1.13rem/1.2 var(--mobile-font-title) }
+.card :global(.sheet-title.with-art) { background:linear-gradient(100deg,color-mix(in srgb,var(--mobile-slot) 9%,var(--mobile-dialog)),var(--mobile-dialog)) }
+
+.card:has([data-type=fire]) :global(.sheet-title.with-art) { background:linear-gradient(100deg,color-mix(in srgb,var(--mobile-damage-fire) 11%,var(--mobile-dialog)),var(--mobile-dialog)) }
+@media (max-width:360px) {
+  .geometry { padding:9px; gap:9px }
+  .drawing { flex-basis:87px }
+  .target { width:80px; height:80px }
+  .level { gap:5px }
+  .filters button { padding-inline:7px }
+  .rowFacts { gap:4px }
+  .power > strong { font-size:1.62rem }
+  .choices { flex-wrap:wrap }
+}
+.battle > .caption { margin-top:13px }
+.battle :global(.game-row[data-muted] .game-row-price) { opacity:.65 }
+.battle :global(.game-row-price .eco.action), .view :global(.eco.action) { color:var(--mobile-action); font-size:0 }
+.battle :global(.game-row-price .eco.action)::before, .view :global(.eco.action)::before { content:""; border-radius:50%; background:currentColor; width:10px; height:10px }
+.cost[data-mixed] { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)); gap:6px }
+.cost[data-mixed] > small { grid-column:1/-1; display:none }
+.footer .cost[data-mixed] > button { font-size:.83rem; text-wrap:balance; padding:5px 3px }
+.footer > small { color:var(--text-2); font-size:.82rem }
+.sorcery { margin-block: 6px 10px; display: grid; gap: 6px; }
+.sorcery > div:last-of-type { display: flex; flex-wrap: wrap; gap: 5px; }
+.sorcery > div:last-of-type > button { flex: 1 1 150px; display: flex; align-items: center; justify-content: center; gap: 4px; min-block-size: 44px; }
+.sorcery button[data-muted] { opacity: .68; }

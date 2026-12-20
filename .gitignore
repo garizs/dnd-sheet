@@ -1,4 +1,5 @@
 node_modules/
+.bg3-cache/
 dist/
 # copyrighted rulebooks: local use only (name/terminology lookup and rules checks)
 sources/books-raw/

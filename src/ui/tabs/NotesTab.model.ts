@@ -1,0 +1,21 @@
+/** UTF-16 offsets match textarea.selectionStart, including words after emoji. */
+export function occurrences(text: string, value: string): [number, number][] {
+  const q = value.trim();
+  if (!q) return [];
+  const pattern = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "giu");
+  const matches: [number, number][] = [];
+  for (const match of text.matchAll(pattern)) {
+    matches.push([match.index, match.index + match[0].length]);
+  }
+  return matches;
+}
+
+export function noteExcerpt(text: string, start: number, end: number) {
+  const from = Math.max(0, start - 40);
+  const to = Math.min(text.length, end + 64);
+  return {
+    before: (from ? "… " : "") + text.slice(from, start),
+    match: text.slice(start, end),
+    after: text.slice(end, to) + (to < text.length ? " …" : ""),
+  };
+}

@@ -12,6 +12,7 @@ const card: ActCard = {
 
 it("uses only a pact slot for Eldritch Smite even with normal slots left", () => {
   const c = blankCharacter();
+  c.hp.current = 20;
   c.classes = [
     { classId: "wizard", level: 5, subclassId: "evocation", hpRolls: [] },
     { classId: "warlock", level: 5, subclassId: "fiend", hpRolls: [] },

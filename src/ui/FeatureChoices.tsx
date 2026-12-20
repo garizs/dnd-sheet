@@ -1,3 +1,4 @@
+import { IconInfoCircle } from "@tabler/icons-react";
 import { useState } from "react";
 import { catalog as baseCatalog, skillById, type Catalog } from "../data/catalog";
 import { catalogFor } from "../data/personal";
@@ -5,8 +6,9 @@ import type { Character } from "../rules/character";
 import type { Sheet } from "../rules/derive";
 import type { Feature } from "../rules/types";
 import { affinities, divineMagic, featureCount, grantedChoices, matchesGrant, optionRestriction, pickedGrants, type GrantedChoice } from "../rules/featureOptions";
-import { RulesText } from "./common";
-import { SpellPreview } from "./tabs/MagicTab";
+import { GameRow } from "./GameRow";
+import { RulesText, Sheet as Modal } from "./common";
+import { SpellRead } from "./tabs/MagicTab";
 import "./choices.css";
 
 export type EditCharacter = (change: (x: Character) => void) => void;
@@ -47,17 +49,16 @@ function GrantPicker({ grant: g, f, c, sheet, edit }: Props & { grant: GrantedCh
       const on = picked.includes(sp.id);
       const taken = !on && !g.book && (c.spells.some((s) => s.classId === f.class && s.id === sp.id) ||
         sheet.racialSpells.some((s) => s.classId === f.class && s.spellId === sp.id));
-      return <div key={sp.id}>
-        <div className="pick-line">
-          <button className="pick-more" aria-expanded={preview === sp.id} onClick={() => setPreview(preview === sp.id ? "" : sp.id)}>
-            {g.key === divineMagic && affinities[sp.id] && affinities[sp.id] + " · "}{sp.name} <span className="tip">{sp.level ? `${sp.level} ур.` : "заговор"} · {sp.cast} {preview === sp.id ? "▴" : "▾"}</span>
-          </button>
-          <button className="small" disabled={taken || (!on && g.count > 1 && picked.length >= g.count)} aria-pressed={on}
-            aria-label={`${on ? "Убрать" : "Выбрать"} · ${sp.name}`} onClick={() => select(sp.id)}>{taken ? "Уже есть" : on ? "Убрать" : "Выбрать"}</button>
-        </div>
-        {preview === sp.id && caster && <SpellPreview spell={sp} c={c} caster={caster} arcanum={g.arcanum} ritualOnly={g.ritualOnly} />}
-      </div>;
+      const limit = !on && g.count > 1 && picked.length >= g.count;
+      return <GameRow key={sp.id} art={"spell:" + sp.id} title={sp.name}
+        detail={[g.key === divineMagic && affinities[sp.id], sp.level ? sp.level + " ур." : "Заговор", sp.cast].filter(Boolean).join(" · ")}
+        onTap={() => setPreview(sp.id)} onInfo={() => setPreview(sp.id)} muted={!on && (limit || taken)}
+        control={<button className="small" disabled={taken || limit} aria-pressed={on}
+          aria-label={(on ? "Убрать" : "Выбрать") + " · " + sp.name} onClick={() => select(sp.id)}>
+          {taken ? "Уже есть" : on ? "Убрать" : "Выбрать"}
+        </button>} />;
     })}
+    {preview && <SpellRead id={preview} c={c} classId={caster?.classId ?? f.class} onClose={() => setPreview("")} />}
     {!list.length && <div className="tip">{g.book && !query ? "Сначала добавьте заклинания этого уровня в книгу." : "Ничего не найдено"}</div>}
     {list.length > pageSize && <button className="small" onClick={() => setPageSize(pageSize + 12)}>Показать ещё</button>}
   </div>;
@@ -106,17 +107,24 @@ export function FeatureChoices({ f, c, sheet, edit, before }: Props & { f: Featu
         const limit = !on && n > 1 && picked.length >= n;
         const locked = previous.includes(opt.id) && previous.some((id) => !picked.includes(id));
         const spells = f.id === "circle-of-the-land" ? catalog.subclasses.land.spells.filter((s) => s.feature === opt.id) : [];
+        const unavailable = limit || (on ? locked : !!reason);
+        const note = reason ?? (locked && on ? "За уровень можно заменить только один прежний вариант." : limit ? "Сначала освободите место." : undefined);
+        const read = () => setOpen(opt.id);
         return <div key={opt.id} className={on ? "pick-selected" : ""}>
-          <div className="pick-line">
-            <label><input type={n === 1 ? "radio" : "checkbox"} aria-label={shortName(opt)} checked={on}
-              disabled={limit || (on ? locked : !!reason)} onChange={() => toggle(opt.id)} />
-              <span>{shortName(opt)}{reason && <span className="tip">{reason}</span>}</span></label>
-            <button className="small ghost" onClick={() => setOpen(open === opt.id ? "" : opt.id)}
-              aria-expanded={open === opt.id} aria-label={`Описание · ${shortName(opt)}`}>{open === opt.id ? "Скрыть" : "Подробнее"}</button>
-          </div>
-          {open === opt.id && <div className="pick-detail">
-            {spells.length ? spells.map((s) => <div key={s.spell}>{s.level} ур. · {catalog.spells[s.spell].name}</div>) : <RulesText paras={opt.desc} />}
-          </div>}
+          <GameRow art={"feature:" + opt.id} title={shortName(opt)} detail={note}
+            muted={unavailable} onTap={read} onInfo={read} label={"Описание · " + shortName(opt)}
+            control={<>
+              <button type="button" className="game-row-info" aria-label={"Правила · " + shortName(opt)} aria-haspopup="dialog" onClick={read}>
+                <IconInfoCircle size={19} stroke={1.7} aria-hidden />
+              </button>
+              <label className="pick-toggle"><input type={n === 1 ? "radio" : "checkbox"}
+              aria-label={shortName(opt)} checked={on} disabled={unavailable} onChange={() => toggle(opt.id)} /></label></>} />
+          {open === opt.id && <Modal open onClose={() => setOpen("")} title={shortName(opt)} art={"feature:" + opt.id}
+            subtitle={f.name}>
+            {note && <p className="info-box">{note}</p>}
+            {spells.length ? spells.map(s => <div key={s.spell}>{s.level} ур. · {catalog.spells[s.spell].name}</div>)
+              : <RulesText paras={opt.desc} />}
+          </Modal>}
         </div>;
       })}
       {!candidates.length && <div className="tip">Ничего не найдено</div>}

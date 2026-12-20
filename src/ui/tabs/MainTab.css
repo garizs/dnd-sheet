@@ -1,0 +1,190 @@
+.main-tab {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  min-width: 0;
+  font: 400 .9375rem/1.35 var(--mobile-font-body);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  container-type: inline-size;
+}
+
+.main-tab h2 {
+  font: 700 1.1875rem/1.25 var(--mobile-font-title);
+  letter-spacing: -.01em;
+  color: var(--text);
+  margin: 0 0 8px;
+  scroll-margin-block-start: calc(env(safe-area-inset-top) + var(--mobile-header-min, 66px) + 1.5rem);
+}
+
+.main-tab h3 {
+  margin: 0;
+  font: 650 .875rem/1.35 var(--mobile-font-body);
+  color: var(--text-2);
+}
+
+.main-tab .main-info,
+.main-tab .main-check,
+.main-tab .main-jump button,
+button.main-passive {
+  background: transparent;
+  border: 0;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  padding: 0;
+  color: inherit;
+  border-radius: 6px;
+  font-weight: inherit;
+  font-size: inherit;
+}
+
+.main-jump {
+  display: flex;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--border);
+  font-size: .8125rem;
+  color: var(--accent);
+  margin-top: -10px;
+}
+
+.main-jump button { flex: 1 1 auto; }
+.main-tab .main-jump button { padding: 0 4px; }
+.main-tab .main-info { display: grid; place-content: center; color: var(--text-2); }
+.main-tab .main-info:hover, .main-tab .main-jump button:hover { color: var(--accent); background: var(--surface-2); }
+.main-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+.main-head h2 { margin: 0; }
+.main-head select { width: auto; max-width: 100%; min-height: 44px; font-size: .8125rem; background: var(--surface-2); }
+.main-head .main-info { margin: -10px 0; }
+
+.main-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--mobile-radius);
+  padding: 13px;
+}
+
+.main-questions summary { cursor: pointer; color: var(--accent); }
+.main-questions > div {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  padding-top: 8px;
+}
+.main-questions > div + div { margin-top: 8px; border-top: 1px solid var(--border); }
+.main-questions > div > span { flex: 1 1 10rem; }
+.main-questions small { color: var(--text-2); }
+
+.main-overview, .main-abilities {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.main-abilities {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin-top: 9px;
+}
+
+.main-tab .main-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  background: var(--surface);
+  color: var(--text);
+  font-size: .8125rem;
+  line-height: 1.3;
+  font-weight: 400;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  gap: 2px;
+  padding: 4px 2px;
+  min-height: 60px;
+}
+
+.main-stat b { font-size: 1.4375rem; line-height: 1.15; }
+.main-stat-label { font-size: .75rem; color: var(--text-2); }
+.main-overview .main-stat-label { font-size: .71875rem; }
+.main-overview > .main-stat:first-child b { color: var(--accent); }
+.main-abilities .main-stat { background: var(--surface-2); border-color: transparent; min-height: 76px; }
+.main-abilities .main-stat > span:last-child { color: var(--text-2); }
+.main-abilities .main-stat.caster { border-color: var(--accent); }
+.main-stat.caster .main-stat-label { color: var(--accent); font-weight: 700; }
+
+/* The second target shares the initiative tile, never the roll button. */
+.main-initiative { display: flex; align-items: stretch; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+.main-initiative .main-stat { flex: 1; border: 0; min-height: 58px; background: transparent; }
+.main-initiative .main-info { align-self: stretch; }
+.main-overview { grid-template-columns: .84fr 1.43fr .87fr 1fr; }
+
+.main-tab .main-row { display: flex; align-items: stretch; }
+.main-row + .main-row { box-shadow: inset 0 1px var(--border); }
+.main-passive + .main-passive, .main-sense { border-top: 1px solid var(--border); }
+.main-row .main-info { justify-content: end; padding-right: 4px; }
+.main-tab .main-check, button.main-passive, .main-sense {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 2px;
+  text-align: start;
+  border-radius: 0;
+}
+.main-tab .main-check { flex: 1; min-width: 0; }
+.main-check > span:nth-child(2) { flex: 1; }
+.main-tab .main-check b, .main-passive b, .main-sense b {
+  flex: none;
+  color: var(--accent);
+  font-size: 1.0625rem;
+  font-weight: 650;
+}
+button.main-passive { width: 100%; min-height: 48px; }
+
+.main-dot { flex: none; width: 11px; height: 11px; border: 1px solid var(--text-2); border-radius: 50%; }
+.main-dot.prof, .main-dot.expert { background: var(--accent); border-color: var(--accent); }
+.main-dot.half { background: linear-gradient(90deg, var(--accent) 50%, transparent 50%); border-color: var(--accent); }
+.main-dot.expert { box-shadow: inset 0 0 0 2px var(--surface); }
+.main-help, .main-legend { color: var(--text-2); font-size: .78125rem; margin: 6px 0 0; }
+.main-legend { display: flex; gap: 6px 16px; flex-wrap: wrap; }
+.main-legend > span { display: inline-flex; align-items: center; gap: 6px; }
+.main-skill-group { margin-top: 8px; }
+.main-skill-group h3 { padding: 6px 8px; background: var(--surface-2); border-radius: 6px; }
+
+.main-proficiencies {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  gap: 7px 10px;
+  border-top: 1px solid var(--border);
+  align-items: start;
+  padding: 11px 0;
+  color: var(--text-2);
+}
+
+.main-proficiencies:last-child { padding-bottom: 0; }
+.main-proficiencies svg { color: var(--accent); }
+.main-proficiencies ul, .main-proficiencies p { margin: 0; grid-column: 2 / -1; }
+.main-proficiencies ul { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; }
+.main-proficiencies li {
+  max-width: 100%;
+  color: var(--text);
+  background: var(--surface-2);
+  border-radius: 6px;
+  font-size: .875rem;
+  padding: 5px 8px;
+}
+.main-circumstances label { display: flex; gap: 6px; align-items: center; min-height: 44px; font-size: .9375rem; }
+.main-visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@container (width < 24rem) {
+  .main-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .main-abilities { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .main-tab .main-initiative .main-stat-label { font-size: .75rem; }
+}
+@container (width < 18rem) {
+  .main-overview { grid-template-columns: minmax(0, 1fr); }
+  .main-abilities { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .main-panel { padding: 9px; }
+}

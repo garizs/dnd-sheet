@@ -1,14 +1,18 @@
-import { catalogChoiceName, FeatureChoices, type EditCharacter } from "../FeatureChoices";
+import { FeatureChoices, type EditCharacter } from "../FeatureChoices";
 import { featureCount, grantedChoices, optionalFeature, pickedGrants } from "../../rules/featureOptions";
 import { DamageType } from "../DamageType";
 import { AASIMAR, REVELATION, aasimarBonuses, raceSize, revelationChoice } from "../../rules/aasimar";
 import { RevelationPicker } from "../Aasimar";
 import { isTool } from "../../rules/background";
 import { backgroundOf, customOf } from "../../rules/background";
-import { useMemo, useState } from "react";
-import { actCards, ECONOMY_RU, type ActCard, type Economy } from "../../rules/acts";
-import { actsFor, catalogFor } from "../../data/personal";
-import { AbilityLine, ActCardView, CardsBlock, EcoBadge, mainEconomy } from "../Acts";
+import { useEffect, useMemo, useState } from "react";
+import { abilityList } from "../../rules/abilityList";
+import { catalogFor } from "../../data/personal";
+import { abilityProfiles, presentEntries } from "../abilityProfiles";
+import { AbilityInfo } from "../AbilityInfo";
+import { FeaturesTabRows } from "./FeaturesTabRows";
+import { consumeFeature } from "../featureFocus";
+import { RestDialog } from "../Rest";
 import type { Character } from "../../rules/character";
 import { optionalKey, type Sheet } from "../../rules/derive";
 import { ABILITIES, type Feature } from "../../rules/types";
@@ -16,8 +20,6 @@ import { CHOICE_KINDS, choiceKey, type Effect, type EffectOwner } from "../../ru
 import { useStore } from "../../state/store";
 import { Sheet as Modal, RulesText, srcLabel, UntranslatedBadge } from "../common";
 
-/** Features whose title is only a pointer ("Path feature", "Ability Score Improvement") are folded */
-const isStub = (f: Feature) => /improvement-\d$|ability-score-improvement/.test(f.id) || /feature$/i.test(f.en);
 const ABILITY_RU: Record<string, string> = { str: "СИЛ", dex: "ЛОВ", con: "ТЕЛ", int: "ИНТ", wis: "МДР", cha: "ХАР" };
 const BOOK_RU: Record<string, string> = { srd: "SRD", phb: "КИ", xge: "Занатар", tce: "Таша", scag: "ППМ", eepc: "СЗ", vgm: "Воло", mpmm: "Монстры Мультивселенной", mtf: "Морденкайнен", dmg: "РМ" };
 export const bookLabel = (s?: string) => (s ? BOOK_RU[s] ?? s : "");
@@ -59,210 +61,140 @@ export function pendingChoices(owner: { id: string; effects?: Effect[] }, c: Cha
   return (owner.effects ?? []).reduce((s, e, i) => (CHOICE_KINDS.has(e.k) ? s + Math.max(0, (e as { n: number }).n - (c.choices[choiceKey(owner.id, i)] ?? []).length) : s), 0);
 }
 
-export function FeaturesTab({ c, sheet }: { c: Character; sheet: Sheet }) {
+export function FeaturesTab({ c, sheet, onCombat }: { c: Character; sheet: Sheet; onCombat?: (key: string) => void }) {
   const catalog = catalogFor(c);
   const update = useStore((s) => s.update);
-  const [open, setOpen] = useState<{ f: Feature; classId: string } | null>(null);
-  const [traitOpen, setTraitOpen] = useState<string | null>(null);
-  const [featOpen, setFeatOpen] = useState<string | null>(null);
+  const [opened, setOpened] = useState<string | null>(null);
+  const [rest, setRest] = useState<"short" | "long" | null>(null);
+  const [restPicker, setRestPicker] = useState(false);
+  const [bgOpen, setBgOpen] = useState(false);
   const setChoice = (id: string, values: string[]) => update(c.id, (x) => (x.choices[id] = values));
-  const [flt, setFlt] = useState<Filter>("all");
-  const cards = useMemo(() => actCards(c, sheet, actsFor(c)).filter((k) => !k.key.startsWith("base:")), [c, sheet]);
-  const byKey = useMemo(() => {
-    const m = new Map<string, ActCard[]>();
-    for (const k of cards) m.set(k.key, [...(m.get(k.key) ?? []), k]);
-    return m;
-  }, [cards]);
-  const of = (key: string) => byKey.get(key) ?? [];
-
-  const optionIds = new Set(sheet.features.flatMap(({ feature }) => feature.choice?.kind === "feature" || feature.invocations ? c.choices[feature.id] ?? [] : []));
-  const visible = sheet.features.filter(({ feature: f }) => !isStub(f) && (!optionIds.has(f.id) || f.choice || f.effects?.length || grantedChoices(f).length));
-  const byClass = new Map<string, typeof visible>();
-  for (const f of visible) byClass.set(f.classId, [...(byClass.get(f.classId) ?? []), f]);
-
+  const rows = useMemo(() => presentEntries(abilityList(c,sheet),c,sheet), [c,sheet]);
+  const row = rows.find(r => r.cards[0]?.id === opened) ?? rows.find(r => r.key === opened);
+  const feature = sheet.features.find(({feature: f}) => row?.key === f.id)?.feature;
+  const card = row?.cards[0];
   const race = catalog.races[c.raceId];
   const bg = backgroundOf(c);
+  const close = () => setOpened(null);
 
-  return (
-    <>
-      {sheet.toggles.length > 0 && (
-        <div className="card">
-          <h2>Состояния умений</h2>
-          {sheet.toggles.map((t) => (
-            <label key={t.id} className="li row" style={{ margin: 0 }}>
-              <input type="checkbox" checked={!!c.toggles[t.id]} onChange={(e) => update(c.id, (x) => (x.toggles[t.id] = e.target.checked))} />
-              <span className="grow">{t.name} <span className="faint">{t.source}</span></span>
-            </label>
-          ))}
-          <div className="faint">Включите, когда умение активно, и его бонусы учтутся в листе.</div>
+  useEffect(() => {
+    const key = consumeFeature();
+    if (!key) return;
+    if (key === bg?.id || key === "background") return setBgOpen(true);
+    const target = rows.find(x => [key,"trait:" + key,"feat:" + key].includes(x.key));
+    if (target) setOpened(target.key);
+  }, [rows,bg?.id]);
+
+  function need(key: string) {
+    if (key.startsWith("trait:")) {
+      const t = catalog.traits[key.slice(6)];
+      if (!t) return 0;
+      const picked = t.id === REVELATION ? revelationChoice(c,t.options) : c.choices[t.id]?.length;
+      const count = t.profChoice ? Math.max(0,t.profChoice.n - (c.choices[t.id]?.length ?? 0))
+        : (t.options || t.spellOptions) && !picked && !(t.id === REVELATION && sheet.level < 3) ? 1 : 0;
+      return count + pendingChoices(t,c);
+    }
+    if (key.startsWith("feat:")) return pendingChoices({id:key,effects:catalog.feats[key.slice(5)]?.effects},c);
+    const f = catalog.features[key];
+    return f ? missingFeature(f,c) : 0;
+  }
+
+  const background = bg && <>
+    <b>{bg.name}</b>
+    {bg.effects?.length ? <EffectChoices owner={{ id: bg.id, name: bg.name, effects: bg.effects }} c={c} sheet={sheet} /> : null}
+    {customOf(c) ? <div className="lore-text">{customOf(c)?.feature || "Особенность не указана"}</div> : (
+      <><b>{bg.feature.name}</b><RulesText paras={bg.feature.desc} /></>
+    )}
+  </>;
+  const support = (source:string) => {
+    const additional = rows.filter(r => r.sourceOnly && need(r.key) > 0);
+    return <div className="aa-options">
+      {abilityProfiles().map(({Section,classId},index)=>Section && classId && (!source || source===classId) && c.classes.some(e=>e.classId===classId) ?
+        <Section key={index} {...{c,sheet}} group="features"/> : null)}
+      {!source && additional.map(r => <button className="secondary" key={r.key} onClick={() => setOpened(r.key)}>
+        {r.title} · Выбрать ещё {need(r.key)}
+      </button>)}
+      {!source && sheet.toggles.some(t=>t.id!=='bladesong') && <details>
+        <summary>Состояния умений</summary>
+        <p className="aa-note">Отмечайте действующие эффекты. Повторной оплаты нет.</p>
+        {sheet.toggles.filter(t=>t.id!=='bladesong').map(t => <label key={t.id}>
+          <input type="checkbox" checked={!!c.toggles[t.id]} onChange={e => update(c.id,x => (x.toggles[t.id] = e.target.checked))}/>
+          <span>{t.name} <span className="faint">{t.source}</span></span>
+        </label>)}
+      </details>}
+      {c.classes.filter(x => !source || x.classId === source).map(e =>
+        <OptionalFeatures key={e.classId} classId={e.classId} c={c} />)}
+      {(!source || source === "race" || source === "subrace") && race && <details open={!!source || race.id === AASIMAR}>
+        <summary>Раса · {race.name}{c.subraceId && ", " + catalog.subraces[c.subraceId]?.name}</summary>
+        <div className="chips">{raceSummary(c).map(s => <span key={s} className="pill">{s}</span>)}</div>
+        {race.id === AASIMAR && sheet.level < 3 && <div className="tip">На 3-м уровне здесь появится выбор небесного откровения.</div>}
+        <div className="aa-facts">
+          {sheet.senses.map(s => <span key={s.name}>{s.name} {s.range} фт</span>)}
+          {sheet.resists.map(id => <DamageType key={id} type={id}/>)}
+          {Object.entries(sheet.otherSpeeds).map(([mode,n]) => <span key={mode}>
+            {({fly:"Полёт",swim:"Плавание",climb:"Лазание",burrow:"Копание"} as Record<string,string>)[mode] ?? mode} {n} фт
+          </span>)}
         </div>
-      )}
+        {sheet.breath && <div className="aa-note">Оружие дыхания · {sheet.breath.dice.replace("d","к")}
+          {sheet.breath.type && <DamageType type={sheet.breath.type}/>} · спасбросок {ABILITY_RU[sheet.breath.save]} Сл {sheet.breath.dc.value}
+        </div>}
+      </details>}
+      {(!source || source === "background") && bg && <details open={!!source}>
+        <summary>Предыстория · {bg.name}{pendingChoices(bg,c) > 0 && " · Выбрать ещё " + pendingChoices(bg,c)}</summary>
+        {background}
+      </details>}
+    </div>;
+  };
 
-      <FilterBar cards={cards} flt={flt} setFlt={setFlt} />
-      {flt !== "all" && (
-        <div className="card" data-filter={flt}>
-          {(() => {
-            const list = cards.filter((k) => inFilter(k.economy, flt));
-            if (!list.length) return <div className="faint">Нет таких умений.</div>;
-            return list.map((k) => <ActCardView key={k.id} card={k} c={c} sheet={sheet} />);
-          })()}
-        </div>
-      )}
-      {flt === "all" && (<>      {[...byClass.entries()].map(([classId, list]) => (
-        <div className="card" key={classId}>
-          <h2>{catalog.classes[classId]?.name}</h2>
-          {(() => {
-            const sorted = list.sort((a, b) => a.feature.level - b.feature.level);
-            const row = ({ feature: f }: (typeof list)[number]) => {
-              const picked = c.choices[f.id] ?? [];
-              const need = missingFeature(f, c);
-              return (
-                <AbilityLine
-                  key={f.id}
-                  name={f.name}
-                  cards={of(f.id)}
-                  lead={<span className="pill" style={{ marginRight: 6 }}>{f.level}</span>}
-                  onClick={() => setOpen({ f, classId })}
-                  after={
-                    <>
-                      {!f.tr && <UntranslatedBadge tr={false} />}
-                      {picked.length > 0 && <span className="faint" style={{ maxWidth: 90, textAlign: "right" }}>{picked.map((p) => catalogChoiceName(catalog, p)).join(", ")}</span>}
-                      {need > 0 && <span className="pill warn">выбрать</span>}
-                    </>
-                  }
-                />
-              );
-            };
-            const isPassive = (f: Feature) => (mainEconomy(of(f.id)) ?? "passive") === "passive" && missingFeature(f, c) === 0;
-            const active = sorted.filter((x) => !isPassive(x.feature));
-            const passive = sorted.filter((x) => isPassive(x.feature));
-            return (
-              <>
-                <div className="list">{active.map(row)}</div>
-                {passive.length > 0 && (
-                  <details className="act-more">
-                    <summary>Пассивные · {passive.length}</summary>
-                    <div className="list">{passive.map(row)}</div>
-                  </details>
-                )}
-              </>
-            );
-          })()}
-          <OptionalFeatures classId={classId} c={c} />
-        </div>
-      ))}
-
-      <div className="card">
-        <h2>Раса: {race?.name}{c.subraceId ? `, ${catalog.subraces[c.subraceId]?.name}` : ""}</h2>
-        {race && <div className="chips" style={{ marginBottom: 6 }}>{raceSummary(c).map((s) => <span key={s} className="pill">{s}</span>)}</div>}
-        {race?.id === AASIMAR && sheet.level < 3 && <div className="tip">На 3-м уровне здесь появится выбор небесного откровения.</div>}
-        <div className="list">
-          {sheet.traits.filter((t) => !t.parent).map((t) => {
-            const needs = Boolean(t.options || t.spellOptions || t.profChoice);
-            const form = t.id === REVELATION && revelationChoice(c, t.options);
-            const picked = t.id === REVELATION ? (form ? [form] : []) : c.choices[t.id] ?? [];
-            const pending = (needs && !picked.length ? 1 : 0) + pendingChoices(t, c);
-            return (
-              <AbilityLine
-                key={t.id}
-                name={t.name}
-                cards={of(`trait:${t.id}`)}
-                onClick={() => setTraitOpen(t.id)}
-                after={
-                  <>
-                    {picked.length > 0 && <span className="faint" style={{ maxWidth: 110, textAlign: "right" }}>{picked.map((p) => catalog.traits[p]?.name ?? catalog.spells[p]?.name ?? p).join(", ")}</span>}
-                    {pending > 0 && <span className="pill warn">выбрать</span>}
-                  </>
-                }
-              />
-            );
-          })}
-        </div>
-        {(sheet.senses.length > 0 || sheet.resists.length > 0 || Object.keys(sheet.otherSpeeds).length > 0) && (
-          <div className="faint" style={{ marginTop: 6 }}>
-            {sheet.senses.map((s) => `${s.name} ${s.range} фт`).join(", ")}
-            {sheet.resists.length > 0 && ` · сопротивление: ${sheet.resists.map((r) => catalog.ref.damageTypes.find((d) => d.id === r)?.name ?? r).join(", ")}`}
-            {Object.entries(sheet.otherSpeeds).map(([m, v]) => ` · ${({ fly: "полёт", swim: "плавание", climb: "лазание", burrow: "копание" } as Record<string, string>)[m] ?? m} ${v} фт`).join("")}
-          </div>
-        )}
-        {sheet.breath && (
-          <div className="info-box" style={{ marginTop: 8 }}>
-            Оружие дыхания: {sheet.breath.dice.replace("d", "к")} {sheet.breath.type && <DamageType type={sheet.breath.type} />} · спасбросок {ABILITY_RU[sheet.breath.save]} Сл {sheet.breath.dc.value} · бросок на вкладке «Бой».
-          </div>
-        )}
-      </div>
-
-      {sheet.feats.length > 0 && (
-        <div className="card">
-          <h2>Черты</h2>
-          <div className="list">
-            {sheet.feats.map((f) => (
-              <AbilityLine
-                key={f.id}
-                name={f.name}
-                cards={of(`feat:${f.id}`)}
-                onClick={() => setFeatOpen(f.id)}
-                after={pendingChoices({ id: `feat:${f.id}`, effects: f.effects }, c) > 0 ? <span className="pill warn">выбрать</span> : null}
-              />
-            ))}
-          </div>
-        </div>
-      )}
-
-      {bg && (
-        <div className="card">
-          <h2 className="bg-title">Предыстория: {bg.name}</h2>
-          {bg.effects?.length ? <EffectChoices owner={{ id: bg.id, name: bg.name, effects: bg.effects }} c={c} sheet={sheet} /> : null}
-          {customOf(c) ? <div className="lore-text">{customOf(c)?.feature || "Особенность не указана"}</div> : (
-            <><b>{bg.feature.name}</b><RulesText paras={bg.feature.desc} /></>
-          )}
-        </div>
-      )}
-
-      </>)}
-      {open && <FeatureSheet f={open.f} classId={open.classId} c={c} sheet={sheet} cards={of(open.f.id)} onClose={() => setOpen(null)} />}
-      {traitOpen && <TraitSheet id={traitOpen} c={c} sheet={sheet} cards={of(`trait:${traitOpen}`)} onClose={() => setTraitOpen(null)} setChoice={setChoice} />}
-      {featOpen && (
-        <Modal open onClose={() => setFeatOpen(null)} title={catalog.feats[featOpen]?.name}>
-          {catalog.feats[featOpen]?.prereqText && <div className="faint">Требование: {catalog.feats[featOpen].prereqText}</div>}
-          <CardsBlock cards={of(`feat:${featOpen}`)} c={c} sheet={sheet} />
-          {!of(`feat:${featOpen}`).length && <RulesText paras={catalog.feats[featOpen]?.desc} />}
-          <EffectChoices owner={{ id: `feat:${featOpen}`, name: catalog.feats[featOpen]?.name ?? "", effects: catalog.feats[featOpen]?.effects ?? [] }} c={c} sheet={sheet} />
-          <div className="faint">{srcLabel(catalog.feats[featOpen]?.src as string | undefined)}</div>
-        </Modal>
-      )}
-    </>
-  );
-}
-
-type Filter = "all" | "action" | "bonus" | "reaction" | "none" | "passive";
-const FILTERS: { id: Filter; label: string; eco?: Economy }[] = [
-  { id: "all", label: "Все" },
-  { id: "action", label: "Действие", eco: "action" },
-  { id: "bonus", label: "Бонусное", eco: "bonus" },
-  { id: "reaction", label: "Реакция", eco: "reaction" },
-  { id: "none", label: "По условию", eco: "none" },
-  { id: "passive", label: "Пассивные", eco: "passive" },
-];
-const inFilter = (e: Economy, f: Filter) => f === "all" || e === f || (f === "none" && e === "free");
-
-/** "What I can do": counts by economy, tap to see only those cards */
-function FilterBar({ cards, flt, setFlt }: { cards: ActCard[]; flt: Filter; setFlt: (f: Filter) => void }) {
-  return (
-    <div className="feat-filters">
-      <div className="chips" role="tablist" aria-label="Фильтр умений">
-        {FILTERS.map((f) => {
-          const n = f.id === "all" ? cards.length : cards.filter((k) => inFilter(k.economy, f.id)).length;
-          if (f.id !== "all" && !n) return null;
-          return (
-            <button key={f.id} type="button" role="tab" aria-selected={flt === f.id} className={`chip${flt === f.id ? " on" : ""}`} onClick={() => { setFlt(f.id); window.scrollTo({ top: 0 }); }} title={f.eco ? ECONOMY_RU[f.eco] : undefined}>
-              {f.eco && <EcoBadge economy={f.eco} small />} {f.label} <span className="faint">{n}</span>
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
+  const destination = () => {
+    if (!row || !card || row.when === "passive") return;
+    if (row.when === "short" || row.when === "long") {
+      close();
+      return setRest(row.when);
+    }
+    close();
+    onCombat?.(card.on || row.when === "miss" ? "attack" : card.key);
+  };
+  const editable = row && feature && <>
+    <EffectChoices owner={{id:feature.id,name:feature.name,classId:feature.class,effects:feature.effects ?? []}} c={c} sheet={sheet}/>
+    <FeatureChoices f={feature} c={c} sheet={sheet} edit={change => update(c.id,change)}/>
+    {feature.id === "ki" && <div className="aa-options">{rows.filter(r => r.cards.some(k => k.cost && "res" in k.cost && k.cost.res === "ki"))
+      .map(r => <button className="secondary" key={r.cards[0].id} onClick={() => setOpened(r.cards[0].id)}>{r.title}</button>)}</div>}
+  </>;
+  const title = row && <>{row.title} {feature && <UntranslatedBadge tr={feature.tr}/>}</>;
+  const controls = row && row.when !== "passive" && <button className="secondary" onClick={destination}>
+    {row.when === "short" || row.when === "long" ? "К отдыху" : "К бою"}</button>;
+  const feat = row?.key.startsWith("feat:") ? catalog.feats[row.key.slice(5)] : undefined;
+  const extras = <>
+    {editable}
+    {row && feat && <>
+      {feat.prereqText && <div className="aa-note">Требование · {feat.prereqText}</div>}
+      <EffectChoices owner={{id:row.key,name:feat.name,effects:feat.effects ?? []}} c={c} sheet={sheet}/>
+    </>}
+    {row?.key.startsWith("trait:") && <TraitOptions id={row.key.slice(6)} {...{c,sheet,setChoice}}/>}
+  </>;
+  return <>
+    <FeaturesTabRows c={c} sheet={sheet} rows={rows} onRest={() => setRestPicker(true)}
+      onOpen={r => setOpened(r.cards[0]?.id ?? r.key)} pending={need} showSupporting={support}/>
+    {row && (card ?
+      <AbilityInfo {...{c,sheet,title}} cards={row.cards} art={row.art} onClose={close} footer={controls || undefined}>
+        {extras}
+      </AbilityInfo> :
+      <Modal open title={title} art={row.art} onClose={close}
+        subtitle={feature && <>{catalog.classes[feature.class]?.name} · {feature.level} ур. · {srcLabel(feature.src)}</>}>
+        <RulesText paras={feature?.desc ?? feat?.desc ?? catalog.traits[row.key.slice(6)]?.desc}/>
+        {extras}
+        {feat && <div className="aa-note">{srcLabel(feat.src as string | undefined)}</div>}
+      </Modal>)}
+    {bgOpen && <Modal open title="Предыстория" onClose={() => setBgOpen(false)}>{background}</Modal>}
+    {restPicker && <Modal open title="Отдых" onClose={() => setRestPicker(false)}>
+      <div className="aa-form">{(["short","long"] as const).map(kind =>
+        <button className="secondary" key={kind} onClick={() => { setRestPicker(false); setRest(kind); }}>
+          {kind === "short" ? "Короткий отдых" : "Продолжительный отдых"}
+        </button>)}</div>
+    </Modal>}
+    {rest && <RestDialog {...{c,sheet}} kind={rest} onClose={() => setRest(null)}/>}
+  </>;
 }
 
 /** Tasha's optional class features: off by default, the player (and the DM) decides */
@@ -275,37 +207,41 @@ function OptionalFeatures({ classId, c }: { classId: string; c: Character }) {
   const key = optionalKey(classId);
   const on = new Set(c.choices[key] ?? []);
   const cl = clevelOf(c, classId);
-  return (
-    <details style={{ marginTop: 8 }}>
-      <summary className="faint">Необязательные умения класса ({list.filter((f) => on.has(f.id)).length} включено)</summary>
-      <div className="faint" style={{ margin: "4px 0" }}>Из «Котла Таши». Включайте с согласия Мастера; некоторые заменяют обычные умения.</div>
-      <div className="list">
-        {list.map((f) => (
-          <div className="li" key={f.id}>
-            <input
-              type="checkbox"
-              checked={on.has(f.id)}
-              onChange={() => update(c.id, (x) => {
-                const cur = new Set(x.choices[key] ?? []);
-                if (cur.has(f.id)) cur.delete(f.id);
-                else cur.add(f.id);
-                x.choices[key] = [...cur];
-              })}
-            />
-            <span className="grow tap" onClick={() => setInfo(f)} style={{ opacity: f.level > cl ? 0.5 : 1 }}>
-              {f.name} <span className="faint">{f.level} ур.{f.level > cl ? " — ещё не доступно" : ""}</span>
-            </span>
-          </div>
-        ))}
-      </div>
-      {info && (
-        <Modal open onClose={() => setInfo(null)} title={info.name}>
-          <RulesText paras={info.desc} />
-          <div className="faint">{srcLabel(info.src)}</div>
-        </Modal>
-      )}
-    </details>
-  );
+  const replacements: Record<string,string> = {
+    "favored-foe":"Избранный враг", "deft-explorer":"Исследователь природы",
+    "ranger-primal-awareness":"Первозданная осведомлённость", "natures-veil":"Маскировка на виду",
+    "blessed-strikes":"Божественный удар или Могущественное колдовство",
+  };
+  const change = (id:string) => {
+    update(c.id, x => {
+      const ids = new Set(x.choices[key] ?? []);
+      if (ids.has(id)) ids.delete(id);
+      else ids.add(id);
+      x.choices[key] = [...ids];
+    });
+    setInfo(null);
+  };
+  return <details>
+    <summary>Необязательные умения · {catalog.classes[classId]?.name} · {list.filter(f=>on.has(f.id)).length}</summary>
+    <p className="aa-note">Из «Котла Таши». Включайте с согласия мастера.</p>
+    <div className="aa-form">
+      {list.map(f => <button className="secondary" key={f.id} aria-pressed={on.has(f.id)} onClick={() => setInfo(f)}>
+        {f.name} · {f.level} ур. {f.level > cl ? "· нужен уровень" : on.has(f.id) ? "· включено" : ""}
+      </button>)}
+    </div>
+    {info && <Modal open onClose={() => setInfo(null)} title={info.name} art={"feature:" + info.id}
+      subtitle={catalog.classes[classId]?.name + " · " + info.level + " ур."}
+      footer={<button className="primary" disabled={info.level > cl && !on.has(info.id)} onClick={() => change(info.id)}>
+        {on.has(info.id) ? "Отключить умение" : "Включить умение"}
+      </button>}>
+      {replacements[info.id] && <div className="aa-reason">
+        {on.has(info.id) ? "Вернётся" : "Заменит"} «{replacements[info.id]}»
+      </div>}
+      {info.level > cl && <div className="aa-reason">Доступно с {info.level} уровня класса.</div>}
+      <RulesText paras={info.desc}/>
+      <div className="aa-note">{srcLabel(info.src)}</div>
+    </Modal>}
+  </details>;
 }
 
 export function missingFeature(f: Feature, c: Character) {
@@ -392,30 +328,14 @@ export function EffectChoices({ owner, c, sheet, onEdit }: { owner: EffectOwner;
   );
 }
 
-function FeatureSheet({ f, classId, c, sheet, cards, onClose }: { f: Feature; classId: string; c: Character; sheet: Sheet; cards: ActCard[]; onClose: () => void }) {
-  const catalog = catalogFor(c);
-  const update = useStore((s) => s.update);
-  return (
-    <Modal open onClose={onClose} title={<>{f.name} <UntranslatedBadge tr={f.tr} /></>}>
-      <div className="faint">{catalog.classes[classId]?.name} · {f.level} ур. · {srcLabel(f.src)}</div>
-      <CardsBlock cards={cards} c={c} sheet={sheet} />
-      {!cards.length && <RulesText paras={f.desc} />}
-      <EffectChoices owner={{ id: f.id, name: f.name, classId, effects: f.effects ?? [] }} c={c} sheet={sheet} />
-      <FeatureChoices f={f} c={c} sheet={sheet} edit={(change) => update(c.id, change)} />
-    </Modal>
-  );
-}
-
-function TraitSheet({ id, c, sheet, cards, onClose, setChoice }: { id: string; c: Character; sheet: Sheet; cards: ActCard[]; onClose: () => void; setChoice: (id: string, v: string[]) => void }) {
+function TraitOptions({ id, c, sheet, setChoice }: { id: string; c: Character; sheet: Sheet; setChoice: (id: string, v: string[]) => void }) {
   const catalog = catalogFor(c);
   const update = useStore(s => s.update);
   const t = catalog.traits[id];
   const picked = c.choices[id] ?? [];
   const options = t.options?.map((o) => ({ id: o, name: catalog.traits[o]?.name ?? o })) ?? t.spellOptions?.map((o) => ({ id: o, name: catalog.spells[o]?.name ?? o })) ?? [];
   return (
-    <Modal open onClose={onClose} title={t.name}>
-      <CardsBlock cards={cards} c={c} sheet={sheet} />
-      {!cards.length && <RulesText paras={t.desc} />}
+    <>
       <EffectChoices owner={{ id: t.id, name: t.name, effects: t.effects ?? [] }} c={c} sheet={sheet} />
       {t.profChoice && (
         <div style={{ margin: "8px 0" }}>
@@ -443,6 +363,6 @@ function TraitSheet({ id, c, sheet, cards, onClose, setChoice }: { id: string; c
         </>
       )}
       <div className="faint">{srcLabel(t.src as string | undefined)}</div>
-    </Modal>
+    </>
   );
 }

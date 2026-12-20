@@ -1,0 +1,148 @@
+import { useState } from "react";
+import { IconCheck, IconHeart, IconInfoCircle } from "@tabler/icons-react";
+import { dieArt } from "../data/art";
+import type { Character } from "../rules/character";
+import type { Sheet } from "../rules/derive";
+import { formatMod } from "../rules/dice";
+import { ARCANE, diceCount, diceLimit, recoveries, slotsCost, type RestPlan } from "../rules/rest";
+import { Art } from "./Art";
+import { Counter } from "./common";
+
+export const levels = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"];
+interface Props { c: Character; sheet: Sheet; d: RestPlan; set: (d: RestPlan) => void }
+
+export function ChooseSlots({ c, sheet, d, set }: Props) {
+  const [checked, select] = useState<number[][]>([]);
+  const options = recoveries(c, sheet);
+  const source = options.find(r => r.id === d.source);
+  if (!source) return null;
+  const total = slotsCost(d.slots);
+  const day = source.id === ARCANE;
+  const left = source.limit - total;
+  function toggle(i: number, j: number, selected: number[]) {
+    const slots = d.slots.slice();
+    const next = selected.includes(j) ? selected.filter(n => n !== j) : [...selected, j];
+    slots[i] = next.length;
+    const updated = checked.slice();
+    updated[i] = next;
+    select(updated);
+    set({ ...d, slots });
+  }
+  return <div className="rest-recover">
+    {options.length > 1 && <div className="rest-modes">
+      {options.map(opt => <button key={opt.id} onClick={() => { select([]); set({ ...d, source: opt.id, slots: d.slots.map(() => 0) }); }}
+        aria-pressed={source.id === opt.id}>{opt.name}</button>)}
+    </div>}
+    <div className="rest-header">
+      <Art art={"feature:" + source.id.replace(/^act:/, "")} size={46} />
+      <div><h3>{source.name}</h3><small>{day ? "Раз в день" : "Раз до продолжительного отдыха"} в конце короткого отдыха</small></div>
+    </div>
+    {source.used ? <p>{day ? "Сегодня уже использовано. Подтвердите смену дня в игровом времени." : "Использовано до продолжительного отдыха."}</p> : <>
+      <div className="rest-between"><b>Сумма уровней</b><b>{total} из {source.limit}</b></div>
+      <div className="rest-meter">{Array.from({ length: source.limit }, (_, i) => <i key={i} data-paid={i < total}/>)}</div>
+      {sheet.slots.slice(0, 5).map((max, i) => {
+        const available = max - (c.resourceEffects?.createdSlots?.[i] ?? 0);
+        if (available <= 0) return null;
+        const spent = c.slotsUsed[i] ?? 0;
+        const selected = (checked[i] ?? []).filter(j => j < spent).slice(0, d.slots[i]);
+        for (let j = 0; selected.length < d.slots[i] && j < spent; j++) if (!selected.includes(j)) selected.push(j);
+        return <div className="rest-slots" key={i}>
+          <b>{levels[i]} уровень</b>
+          <div>
+            {Array.from({ length: available }, (_, j) => {
+              const full = j >= spent;
+              const paid = selected.includes(j);
+              const over = !paid && i + 1 > left;
+              return <button key={j} aria-label={`${levels[i]} · ячейка ${j + 1}`}
+                title={full ? "Эта ячейка полна" : over ? "Не хватает уровней" : undefined}
+                aria-pressed={paid} disabled={full || over} data-full={full}
+                onClick={() => toggle(i, j, selected)}>
+                <span>{paid && <IconCheck size={17} stroke={2.5} aria-hidden />}</span>
+              </button>;
+            })}
+          </div>
+        </div>;
+      })}
+      <p className="rest-note">{left ? "Выбирайте пустые ячейки. Осталось уровней — " + left + "." : "Достигнут предел. Для замены снимите одну отметку."}</p>
+    </>}
+    <details>
+      <summary><IconInfoCircle size={17}/>Как считается предел</summary>
+      <p>Половина уровня {day ? "волшебника" : "друида"} с округлением вверх. Каждая потраченная ячейка I–V стоит столько, каков её уровень. Даже одна отметка расходует применение целиком.</p>
+    </details>
+  </div>;
+}
+
+export function ShortDice({ c, sheet, d, set }: Props) {
+  const bard = sheet.actVars["cs.bard.song_of_rest_die"] ?? 0;
+  return <details className="rest-healing">
+    <summary><IconHeart size={17} />Восстановить хиты{d.firstDie ? " · к" + d.firstDie : ""}</summary>
+    <p>{c.hp.current}/{sheet.hpMax.value} · Бросок после завершения отдыха. Каждая кость расходуется отдельно.</p>
+    {sheet.hitDice.map(h => <button key={h.die} className="rest-die" disabled={!c.hp.current || h.total <= h.used}
+      aria-pressed={d.firstDie === h.die} onClick={() => set({ ...d, firstDie: d.firstDie === h.die ? undefined : h.die })}>
+      <Art art={dieArt(h.die, "healing")} size={28}/>
+      <span>к{h.die} {formatMod(sheet.mods.con)} ТЕЛ</span>
+      <strong>{h.total - h.used}/{h.total}</strong>
+    </button>)}
+    <label className="rest-between">Песнь отдыха
+      <select value={d.song ?? 0} onChange={e => set({ ...d, song: Number(e.target.value) })}>
+        <option value={0}>Нет</option>
+        {[6, 8, 10, 12].map(n => <option key={n} value={n}>к{n} · {bard === n ? "вы или союзник" : "союзник"}</option>)}
+      </select>
+    </label>
+    {d.song ? <small>Если вы слышали выступление, один раз при первой Кости Хитов прибавьте к{d.song}.</small> : null}
+  </details>;
+}
+
+export function LongDice({ sheet, d, set }: Props) {
+  const used = sheet.hitDice.filter(h => h.used);
+  if (!used.length) return null;
+  const left = diceLimit(sheet) - diceCount(d);
+  return <div className="rest-regain">
+    <div className="rest-between"><h3>Кости Хитов</h3><b>{diceCount(d)} из {diceLimit(sheet)}</b></div>
+    {used.map(h => {
+      const n = d.regain[h.die] ?? 0;
+      const now = h.total - h.used;
+      return <div key={h.die} className="rest-between">
+        <div className="rest-dice-title"><Art art={dieArt(h.die)} size={30}/>
+          <div><b>к{h.die}</b><small>{now}/{h.total} → {now + n}/{h.total}</small></div>
+        </div>
+        <Counter value={n} max={Math.min(h.used, n + left)} onChange={v => set({ ...d, regain: { ...d.regain, [h.die]: v } })} />
+      </div>;
+    })}
+    <p className="rest-note">Общий предел для всех классов — половина уровня героя с округлением вниз, минимум одна кость.</p>
+  </div>;
+}
+
+export function RestChanges({ c, sheet, next, after, long, final = false }: {
+  c: Character; sheet: Sheet; next: Character; after: Sheet; long: boolean; final?: boolean;
+}) {
+  const changes = sheet.resources.filter(r => r.used && !r.unlimited);
+  const rows = changes.flatMap(r => {
+    const to = after.resources.find(row => row.id === r.id);
+    if (!to || (!long && r.id === ARCANE) || (final && to.used >= r.used)) return [];
+    const when = r.id === ARCANE ? "Со сменой игрового дня" : r.id === "ki" ? "Медитация от 30 минут" :
+      r.reset === "long" ? "Продолжительный отдых" : "Короткий отдых";
+    return [{ id: r.id, name: r.name + (r.die ? " · " + r.die.replace("d", "к") : ""), when,
+      from: (r.max - r.used) + "/" + r.max, to: (to.max - to.used) + "/" + to.max }];
+  });
+  if (sheet.pact && c.pactUsed > 0) rows.unshift({ id: "pact-magic", name: "Договор · " + levels[sheet.pact.level - 1],
+    when: "Короткий отдых", from: sheet.pact.count - c.pactUsed + "/" + sheet.pact.count, to: sheet.pact.count + "/" + sheet.pact.count });
+  const slots = sheet.slots.flatMap((max, i) => {
+    const real = max - (c.resourceEffects?.createdSlots?.[i] ?? 0);
+    if (!real || !c.slotsUsed[i] || (final && !long && next.slotsUsed[i] === c.slotsUsed[i])) return [];
+    return [`${levels[i]}  ${real - c.slotsUsed[i]}/${real} → ${real - next.slotsUsed[i]}/${real}`];
+  });
+  return <div className="rest-changes">
+    {long && <div className="rest-between"><b>Хиты</b><strong>{c.hp.current}/{sheet.hpMax.value} → {next.hp.current}/{after.hpMax.value}</strong></div>}
+    {!!c.exhaustion && long && <div className="rest-between"><span>Истощение</span><strong>{c.exhaustion} → {next.exhaustion}</strong></div>}
+    {rows.map(r => <div key={r.id} className="rest-counter">
+      <Art art={"resource:" + r.id} size={32}/>
+      <div><b>{r.name}</b><small>{r.when}</small></div><strong>{r.from} → {r.to}</strong>
+    </div>)}
+    {slots.length > 0 && (long || final || !recoveries(c, sheet).length) &&
+      <div className="rest-counter">
+        <Art art="resource:spell-slot" size={32}/>
+        <div><b>Обычные ячейки</b>{slots.map(line => <small key={line}>{line}</small>)}</div>
+      </div>}
+  </div>;
+}

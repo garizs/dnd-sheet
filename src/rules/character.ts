@@ -22,6 +22,16 @@ export interface CustomBackground {
 }
 
 export interface Character extends CharacterBuild {
+  /** Private sheet state. The table receives only its documented projection. */
+  startingGear?: { uids: string[]; gp: number };
+  companions?: Record<string, import("./companion").CompanionState>;
+  resourceHistory?: import("./resourcesHistory").ResourceEvent[];
+  resourceEffects?: import("./resources").ResourceEffects;
+  pendingAttack?: import("./pendingAttack").PendingAttack;
+  pendingSpell?: import("./pendingSpell").PendingSpell;
+  ready?: { trigger: string; response: string; attackId?: string };
+  vitals?: import("./vitals").VitalState;
+  profiles?: import("./profiles").ProfileStates;
   v: 1;
   id: string;
   /** Present only on an imported game copy. This correlation ID never grants a seat. */
