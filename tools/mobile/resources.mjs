@@ -4,6 +4,12 @@ import { resolve } from "node:path";
 import { readFile } from "node:fs/promises";
 import { assetName, assetRoot } from "./art-source.mjs";
 
+const referenceBard={...bard,name:"Тея",hp:{...bard.hp,current:29},
+  slotsUsed:[0,0,1,0,0,0,0,0,0],concentration:"hypnotic-pattern",concentrationSlot:3,inspiration:true,
+  spells:["vicious-mockery","light","prestidigitation","healing-word","dissonant-whispers","detect-magic",
+    "bane","invisibility","shatter","hypnotic-pattern","dispel-magic"].map(id=>({id,classId:"bard",prepared:true})),
+  vitals:{elapsed:0,cast:1,effects:[{id:"hypnotic-pattern",cast:1,slot:3,remaining:60,target:"other",targetName:"Куб 30 фт",concentration:true}]}};
+
 try {
   await scenario("leo", leo, async ({ page, bar, tab, dialog, close, shot, saved }) => {
     await tab("Умения");
@@ -87,6 +93,7 @@ try {
     const stock = await matchesAsset(pool, filename);
     const prices = page.locator('.res-price[data-resource="bardic-inspiration"]');
     await expect(prices.first()).toBeVisible();
+    await expect(prices.first()).toHaveAccessibleName(/1 · Вдохновение барда/i);
     const price = await matchesAsset(prices.first(), filename);
     expect(price).toEqual(stock);
     await shot("stock");
@@ -99,12 +106,16 @@ try {
     return { stock, price, detail };
   });
 
-  await scenario("RES-01", { ...bard, name:"Тея", concentration:"hypnotic-pattern",concentrationSlot:3,inspiration: true }, async ({page, tab, shot, bar, dialog, saved,close,btn,badge}) => {
+  await scenario("RES-01", referenceBard, async ({page, tab, shot, bar, dialog, saved,close,btn,badge}) => {
     await tab("Бой");
     await badge("lore");
     const pool = bar("bardic-inspiration");
     const img = await matchesAsset(pool, "Bardic_Inspiration_Resource_Icon.png");
     await shot("before");
+    await expect(btn(/^Хиты 29 из 38/)).toBeVisible();
+    await expect(btn(/^Ячейки I 4.4.*II 3.3.*III 1.2/)).toBeVisible();
+    await expect(btn(/^III$/)).toBeVisible();
+    await expect(btn(/^Концентрация.*Гипнотический узор/)).toBeVisible();
     await btn(/^Вдохновить/).tap();
     await dialog.getByLabel("Союзник").fill("Лев");
     await close();
@@ -115,10 +126,15 @@ try {
     await dialog.getByLabel("Цель меня слышит").check();
     const give = dialog.getByRole("button", {name: /Передать к8/});
     await expect(give).toBeDisabled();
+    const price=give.locator('.res-price[data-resource="bardic-inspiration"]');
+    await expect(price).toHaveText("1");
+    await expect(price).toHaveAccessibleName(/1 · Вдохновение барда/i);
+    await matchesAsset(price, "Bardic_Inspiration_Resource_Icon.png");
     await dialog.getByLabel("Расстояние, фт").fill("30");
     await dialog.getByLabel("Уже есть кость вдохновения").check();
     await expect(give).toBeDisabled();
     await dialog.getByLabel("Уже есть кость вдохновения").uncheck();
+    await shot("priced",dialog);
     await give.evaluate(el=>{el.click();el.click();});
     await expect(dialog.getByRole("status")).toContainText("Лев получает к8 на 10 минут");
     await shot("given", dialog);
@@ -179,6 +195,57 @@ try {
     return c.resourceHistory;
   });
 
+  // Same level and spell, three genuinely different payers. A rendered price must never select one.
+  await scenario("RES-03-created", {
+    ...thea, classes:[...thea.classes,career("sorcerer",3,"draconic")],
+    choices:{...thea.choices,"dragon-ancestor":["dragon-ancestor-red---fire-damage"]},
+    slotsUsed:[0,1,0,0,0,0,0,0,0], pactUsed:1,
+    used:{...thea.used,"sorcery-points":3}, resourceEffects:{createdSlots:[0,1,0,0,0,0,0,0,0]},
+  }, async ({ page, tab, dialog, tap, close, shot, saved, reopen, read }) => {
+    await tab("Бой");
+    const sources=[["ordinary","Обычная II 2/3"],["created","Создана II 1/1"],["pact","Договор II 1/2"]];
+    for (const [source] of sources) {
+      const bank=page.locator('.slot-price[data-source="'+source+'"][data-level="2"][data-mode="stock"]').first();
+      await expect(bank).toBeVisible();
+      await expect(bank.locator(".slot-square")).toHaveCount(source==="ordinary"?3:source==="pact"?2:1);
+      await expect(bank.locator("[data-pact]")).toHaveCount(source==="pact"?2:0);
+    }
+    await tap(/^Дребезги/);
+    for (const [source,name] of sources) {
+      const choice=dialog.getByRole("button",{name,exact:true});
+      await expect(choice.locator('.slot-price[data-mode="choice"][data-level="2"]')).toHaveAttribute("data-source",source);
+      await choice.tap();
+      await expect(choice).toHaveAttribute("aria-pressed","true");
+      const states=await dialog.locator('button[aria-pressed]:has(.slot-price[data-mode="choice"][data-level="2"])')
+        .evaluateAll(buttons=>buttons.map(el=>({on:el.getAttribute("aria-pressed")==="true",
+          fill:getComputedStyle(el).backgroundColor,edge:getComputedStyle(el).borderTopColor})));
+      const marked=states.filter(x=>x.on);
+      expect(marked).toHaveLength(1);
+      expect(states.filter(x=>!x.on).every(x=>x.fill!==marked[0].fill && x.edge!==marked[0].edge)).toBe(true);
+      const price=dialog.locator('.slot-price[data-mode="cost"][data-level="2"][data-source="'+source+'"]').first();
+      await expect(price).toBeVisible();
+      await expect(price).toHaveText(name.split(" ").slice(0,2).join(" "));
+      const art=source==="pact"?"Warlock_Spell_Slot_Icon.webp":"Spell_Slot_Icon.png";
+      expect(await matchesAsset(price,art)).toEqual(await matchesAsset(choice,art));
+      expect(await read(source)).toContain(name+", pressed");
+      await shot(source,dialog);
+      const current=await saved();
+      expect([current.slotsUsed[1],current.pactUsed,current.resourceEffects.createdSlots[1]]).toEqual([1,1,1]);
+    }
+    await close();
+    await tap(/^Дребезги/);
+    await tap(/^Создана II 1.1$/,dialog);
+    await tap(/^Наложить и бросить/,dialog);
+    await tap(/^Готово/,dialog);
+    const end=await reopen();
+    expect([end.slotsUsed[1],end.pactUsed,end.resourceEffects.createdSlots[1]]).toEqual([1,1,0]);
+    expect(end.resourceHistory[0].changes).toMatchObject([{id:"created:2",name:"Создана II",from:1,to:0}]);
+    await tab("Бой");
+    await expect(page.locator('.slot-price[data-mode="stock"][data-source="created"]')).toHaveCount(0);
+    await shot("spent");
+    return {sources,history:end.resourceHistory,slots:end.slotsUsed,pact:end.pactUsed};
+  },320,200);
+
   for (const pact of [false, true]) await scenario(pact ? "RES-03-pact" : "RES-03-ordinary", {
     ...thea, slotsUsed:[0,1,0,0,0,0,0,0,0], pactUsed:1,
   }, async ({ page, tab, shot, dialog, close, saved }) => {
@@ -223,7 +290,7 @@ try {
 
   await scenario("RES-04", { ...warlock, pactUsed:3, classes:[career("warlock",13,"fiend")],
     choices:{"mystic-arcanum-6th-level":["circle-of-death"], "mystic-arcanum-7th-level":["finger-of-death"]} },
-    async ({page, tab, dialog, saved, shot, close}) => {
+    async ({page, tab, dialog, saved, shot, close, physical, submit}) => {
       await tab("Бой");
       const arcanum = page.getByRole("button",{name:/^Круг смерти/});
       await arcanum.tap();
@@ -239,14 +306,17 @@ try {
       await expect(dialog).toContainText("арканум");
       await expect(dialog.getByRole("button",{ name:/Наложить/ }).filter({visible:true})).toHaveCount(0);
       await close();
+      await physical();
       await page.getByRole("button",{name:/^Мистический заряд/}).tap();
       await dialog.getByText(/Наложить и бросить/).tap();
       for (let i = 1; i <= 3; ++i) {
+        await submit(6+i);
         await expect(dialog.getByRole("heading").first()).toContainText(i + "/3");
         await expect(dialog.getByText("Промах",{exact:true})).toBeEnabled();
         await shot("ray-" + i,dialog);
         await dialog.getByText("Промах",{exact:true}).tap();
       }
+      await expect(dialog).toHaveCount(0);
       await page.reload();
       await tab("Умения");
       await page.locator(".res-header .res-history button").tap();

@@ -9,10 +9,10 @@ import { available, classDC, cost, DUPLICATE, GUARD, HANDS, handsQuote, oathCard
 import { activeEffects, endSpellEffect, healCharacter, markFeatureConcentration, markFeatureEffect,
   setManualCondition } from "../../rules/vitals";
 import type { AbilityProfile, ProfileActionProps } from "../abilityProfiles";
-import { abilityReason, AbilityPrice, useActInfo } from "../AbilityInfo";
-import { Sheet } from "../common";
-import { GameRow } from "../GameRow";
-import { Art, itemArt } from "../Art";
+import { abilityReason, abilityPrice, useActInfo } from "../AbilityInfo";
+import { ApplyButton, Facts, MechanicCard, MechanicRow, MechanicSummary, SaveDC, weaponEffects, type FactList } from "../library/Mechanics";
+import { SlotPrice } from "../Cost";
+import { itemArt } from "../Art";
 import { applyCard } from "../Acts";
 import { concentrationCheck } from "../VitalsEditor";
 import { repeatPayments, repeatUse } from "../../rules/resources";
@@ -29,8 +29,8 @@ export function PaladinChannel({c,sheet,onClose}: Hero & {onClose:()=>void}) {
     <h3>Клятва паладина</h3>
     {cards.map(k => {
       const why = abilityReason(k,c,sheet);
-      return <GameRow key={k.id} art={actArt(k,c,sheet)} title={k.name} muted={!!why}
-        detail={why || k.area || k.range || k.duration} price={<AbilityPrice card={k}/>}
+      return <MechanicRow kind="ability" key={k.id} art={actArt(k,c,sheet)} title={k.name} reason={why}
+        detail={paladinFacts(k,sheet)} price={abilityPrice(k,c,sheet)}
         onTap={()=>setChoice(k.id)} onInfo={()=>info.showInfo(k)}/>;
     })}
     {card && <Action c={c} sheet={sheet} card={card} onClose={()=>setChoice(undefined)}
@@ -68,11 +68,13 @@ function Hands({c,sheet,card,onClose,onInfo,onDone}: Props) {
     },quote.n)) (onDone ?? onClose)();
   };
   const options = ["Болезнь","Яд",...chosen.filter(v=>v!=="Болезнь" && v!=="Яд")];
-  return <Sheet open className="pal-form" title="Наложение рук" art={actArt(card,c,sheet)} subtitle={"Действие · касание · "+left+" хитов в запасе"}
+  return <MechanicCard kind="ability" mode={abilityReason(card,c,sheet) ? "blocked" : "apply"} open className="pal-form"
+    title="Наложение рук" art={actArt(card,c,sheet)} price={{kind:"stock",left,max:cost(card)?.max,id:HANDS,c,sheet}}
+    detail={[{kind:"price",price:{kind:"action",text:"Действие"}},{kind:"range",text:"Касание"}]}
     onInfo={()=>onInfo(card)} onClose={onClose}
-    footer={<button type="button" className="primary" onClick={submit} disabled={!!reason}>
+    footer={<ApplyButton onClick={submit} disabled={!!reason}>
       {heal ? "Восстановить "+quote.n+" хитов" : "Устранить за "+quote.n}
-    </button>}>
+    </ApplyButton>}>
     <label>Цель касания
       <select value={target} onChange={e=>{setTarget(e.target.value); reset();}}>
         <option value="self">Себя</option><option value="other">Другое существо</option>
@@ -101,8 +103,13 @@ function Hands({c,sheet,card,onClose,onInfo,onDone}: Props) {
       </details>
     </>}
     {!self && <p>Примените результат к союзнику вручную. Ваши хиты не изменятся.</p>}
-    {reason ? <p role="status">{reason}</p> : <p>Останется {quote.after} из {cost(card)?.max}</p>}
-  </Sheet>;
+    <div role="status">
+      {reason ? <Facts items={{kind:"reason",text:reason}}/> : <MechanicSummary
+        effects={heal ? [{kind:"heal",formula:String(quote.n)}] : []}
+        price={{kind:"resource",id:HANDS,n:quote.n,c,sheet}}
+        detail={{kind:"uses",text:"Останется "+quote.after+" из "+cost(card)?.max}}/>}
+    </div>
+  </MechanicCard>;
 }
 
 const range: Record<string,number> = {
@@ -114,6 +121,13 @@ const limits: Record<string,number> = {
   "watchers-mortal-bulwark":60,"treachery-icon":60,"conquest-invincible-conqueror":60,
   "glory-channel-divinity-peerless-athlete":600,"watchers-channel-divinity-watchers-will":60,
 };
+function paladinFacts(card:Props["card"],sheet:Hero["sheet"]): FactList {
+  if (card.key===TURN) return [{kind:"save",brief:true,ability:"МДР",dc:classDC(sheet)},{kind:"range",text:"30 фт"}];
+  if (card.key===ROOTS) return [{kind:"save",brief:true,ability:"СИЛ или ЛОВ",dc:classDC(sheet)},{kind:"range",text:range[ROOTS]+" фт"}];
+  if (card.id===RETALIATE) return [{kind:"save",brief:true,ability:"МДР",dc:classDC(sheet)},{kind:"range",text:range[RETALIATE]+" фт"}];
+  return [card.area && {kind:"area",text:card.area},card.range && {kind:"range",text:card.range},
+    card.duration && {kind:"duration",text:card.duration}];
+}
 function Action(props: Props) {
   const {c,sheet,card,onClose,onInfo,onDone} = props;
   const key = card.key;
@@ -203,15 +217,27 @@ function Action(props: Props) {
       if (check) concentrationCheck(useStore.getState().chars[c.id],check);
     }
   };
-  return <Sheet open className="pal-form" title={card.name} art={actArt(card,c,sheet)} onClose={onClose} onInfo={()=>onInfo(card)}
-    subtitle={[card.economy==="reaction"?"Реакция":card.economy==="bonus"?"Бонусное действие":"Действие",
-      cost(card)?.label,card.duration].filter(Boolean).join(" · ")}
-    footer={<button type="button" className="primary" disabled={!!why} onClick={use}>Применить</button>}>
+  const economy = card.economy==="reaction"?"reaction":card.economy==="bonus"?"bonus":"action";
+  const outcome: FactList = id===SACRED ? null : id===ROOTS ? result && detail
+    : id===RETALIATE ? null : id===TURN ? paladinFacts(card,sheet)
+    : id===NIMBUS ? [{kind:"area",text:"30 фт"},"В начале хода врага"]
+    : id===SENSE ? [{kind:"range",text:"60 фт"},"Кроме полного укрытия",{kind:"duration",text:"До конца следующего хода"}]
+    : id===DUPLICATE ? [{kind:"range",text:distance+" фт"},{kind:"concentration",text:"До минуты"}]
+    : id==="vengeance-avenging-angel" ? [{kind:"speed",text:"Полёт 60 фт"},{kind:"area",text:"Аура 30 фт"},{kind:"save",brief:true,ability:"МДР",dc}]
+    : id==="ancients-elder-champion" ? "В начале хода"
+    : detail === card.duration ? null : detail;
+  return <MechanicCard kind="ability" mode={abilityReason(card,c,sheet) ? "blocked" : "apply"} open className="pal-form"
+    title={card.name} art={actArt(card,c,sheet)} onClose={onClose} onInfo={()=>onInfo(card)}
+    price={!repeats.length && abilityPrice(card,c,sheet)}
+    detail={[{kind:"price",price:{kind:economy,text:economy==="reaction"?"Реакция":economy==="bonus"?"Бонусное действие":"Действие"}},
+      card.duration && id!==DUPLICATE && id!==SENSE && {kind:"duration",text:card.duration}]}
+    footer={<ApplyButton disabled={!!why} onClick={use}>Применить</ApplyButton>}>
     <p>{card.summary}</p>
     {key===SACRED && weapons.map(a=>{
       const item = c.inventory.find(i=>i.uid===a.uid)!;
-      return <GameRow key={a.uid} art={itemArt(item)} title={a.name} selected={weapon===a.uid}
-        detail={"Атака +"+a.toHit.value+" → +"+(a.toHit.value+Math.max(1,sheet.mods.cha))}
+      return <MechanicRow kind="weapon" key={a.uid} art={itemArt(item)} title={a.name} selected={weapon===a.uid}
+        effects={weaponEffects(a)}
+        detail={["Атака",{kind:"attack",bonus:a.toHit.value},"→",{kind:"attack",bonus:a.toHit.value+Math.max(1,sheet.mods.cha)}]}
         onTap={()=>setWeapon(a.uid)}/>;
     })}
     {key==="cleansing-touch" && <>
@@ -232,7 +258,7 @@ function Action(props: Props) {
       <option value="str">СИЛ</option><option value="dex">ЛОВ</option>
     </select></label>}
     {needsSave && <>
-      <p>{id===RETALIATE?"МДР":save==="str"?"СИЛ":"ЛОВ"} · Сл {dc} · исход указывает игрок</p>
+      <p><SaveDC brief ability={id===RETALIATE?"МДР":save==="str"?"СИЛ":"ЛОВ"} dc={dc}/> · исход указывает игрок</p>
       <div className="row">{["fail","success"].map(k=><button type="button" key={k} aria-pressed={result===k}
         className={result===k?"primary":""} onClick={()=>setResult(k)}>{k==="fail"?"Провал":"Успех"}</button>)}</div>
     </>}
@@ -240,12 +266,16 @@ function Action(props: Props) {
       <input type="checkbox" checked={replace} onChange={e=>setReplace(e.target.checked)}/>
       Заменить концентрацию · {old || "Текущий эффект"}
     </label>}
-    {detail && <p>{detail}</p>}
-    {repeats.map(p=><GameRow key={p.id} art={p.art} title={p.label} detail={"Осталось "+p.left}
-      selected={p.id===payment} onTap={()=>setPayment(p.id)}/>)}
-    {!!pool && !repeats.length && <p>Останется {Math.max(0,pool.left-pool.n)} из {pool.max}</p>}
-    {why && <p role="status">{why}</p>}
-  </Sheet>;
+    <MechanicSummary detail={outcome} effects={
+      id===RETALIATE && amount>0 && result ? [{formula:String(result==="fail" ? amount : Math.floor(amount/2)),type:"radiant"}]
+      : id===NIMBUS ? [{formula:"10",type:"radiant"}] : id==="ancients-elder-champion" ? [{formula:"10",kind:"heal"}] : []}/>
+    {repeats.map(p=>p.slot && <button type="button" key={p.id} aria-pressed={p.id===payment}
+      className={p.id===payment?"primary":"secondary"} onClick={()=>setPayment(p.id)}>
+      <SlotPrice slot={p.slot} mode={p.id===payment?"preview":"choice"}/>
+    </button>)}
+    {!!pool && !repeats.length && <Facts items={{kind:"uses",text:"Останется "+Math.max(0,pool.left-pool.n)+" из "+pool.max}}/>}
+    {why && <p role="status"><Facts items={{kind:"reason",text:why}}/></p>}
+  </MechanicCard>;
 }
 
 export default {
@@ -257,27 +287,18 @@ export default {
       sheet.features.some(f=>f.classId==="paladin" && f.feature.id===card.key))),
   Action,
   reason: paladinReason,
-  price: (card,_c,sheet) => {
+  price: (card,c,sheet) => {
     const value = cost(card);
-    if (card.key===SENSE && value) return <span className="aa-price">
-      <Art art="resource:divine-sense" size={18}/>{value.left}/{value.max}
-    </span>;
-    if (card.key!==HANDS || !value) return;
-    const left = available(sheet,HANDS);
-    return <span style={{display:"grid",gap:3}}>
-      <span className="aa-price"><Art art="resource:lay-on-hands" size={18}/>{left}/{value.max}</span>
-      <span style={{height:4,borderRadius:3,background:"var(--line)"}} aria-hidden>
-        <span style={{display:"block",height:"100%",width:(left/value.max*100)+"%",background:"currentColor"}}/>
-      </span>
-    </span>;
+    if ((card.key===HANDS || card.key===SENSE) && value?.max)
+      return {kind:"stock",id:value.res,left:available(sheet,value.res),max:value.max,c,sheet};
   },
   row: (entry,c,sheet) => {
     const card = entry.cards[0];
     if (card.key===HANDS) return card.id.endsWith("#1") ? {hideInCombat:true}
-      : {title:"Наложение рук",detail:"Касание · "+available(sheet,HANDS)+" из "+cost(card)?.max+" хитов"};
+      : {title:"Наложение рук",detail:[{kind:"range",text:"Касание"},"Лечение или очищение"]};
     if (card.key===SENSE && !cost(card)?.max) return {detail:paladinReason(card,c,sheet) || "Нет применений"};
-    if (card.key===GUARD) return {title:"Защита",detail:"Щит · союзник в 5 фт · помеха атакующему"};
+    if (card.key===GUARD) return {title:"Защита",detail:["Щит",{kind:"target",text:"Союзник в 5 фт"},"Помеха атакующему"]};
     if (card.id===GUIDE || card.key===INSPIRE || card.key===SOUL || card.id===UNDYING+"#0") return {hideInCombat:true};
-    if (card.key===TURN) return {detail:"МДР · Сл "+classDC(sheet)+" · 30 фт"};
+    if (card.key===TURN || card.key===ROOTS || card.id===RETALIATE) return {detail:paladinFacts(card,sheet)};
   },
 } satisfies AbilityProfile;

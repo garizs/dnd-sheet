@@ -3,7 +3,7 @@ import { repeatPayments, repeatUse, applyDivineIntervention, type RepeatPayment 
 import { isCompanionState, defender, deflectAttack } from "../rules/companion";
 import { economyReason, spendEconomy, turnMut } from "../rules/turn";
 import { usePoints } from "../rules/abilityUse";
-import { add, dice, flat, rollDie } from "../rules/dice";
+import { add, dice, flat, formatDice, rollDie } from "../rules/dice";
 import { rollDamage } from "./roll";
 import type { Character } from "../rules/character";
 import type { Sheet } from "../rules/derive";
@@ -11,9 +11,10 @@ import type { ActCard } from "../rules/acts";
 import { actArt } from "../rules/abilityList";
 import { useStore } from "../state/store";
 import { tableActs } from "../table/bridge";
-import { Sheet as Modal } from "./common";
-import { GameRow } from "./GameRow";
-import { AbilityPrice, abilityReason } from "./AbilityInfo";
+import { ApplyButton, EconomyMark, EffectsPreview, Facts, MechanicCard, MechanicRow } from "./library/Mechanics";
+import { alternativePrice } from "./abilityModel";
+import { Balance } from "./Cost";
+import { abilityPrice, abilityReason } from "./AbilityInfo";
 
 type Props = {
   c:Character; sheet: Sheet; card: ActCard; onClose:()=>void; onInfo:(card:ActCard)=>void;
@@ -37,14 +38,13 @@ export function ChoosePayment({c,sheet,card,onClose,onInfo}:Props) {
       onClose();
     } else setError("Выбранный способ оплаты уже недоступен.");
   };
-  return <Modal open onClose={onClose} title={card.name} art={actArt(card,c,sheet)} subtitle="Выберите способ применения">
+  return <MechanicCard open kind="ability" mode="choose" reason={error} onClose={onClose} title={card.name} art={actArt(card,c,sheet)} subtitle="Выберите способ применения">
     <div className="aa-rule">
       <span>{card.summary}</span>
-      <div className="game-group">{list.map(p => <GameRow key={p.id} art={p.art} title={p.label}
+      <div className="game-group">{list.map(p => <MechanicRow kind="choice" key={p.id} art={p.art} title={p.label} price={alternativePrice(p,c,sheet)}
         detail={p.count ? "Останется " + (p.left-p.count) : undefined} onInfo={()=>onInfo(card)} onTap={()=>pay(p)}/>)}</div>
-      {error && <b className="aa-reason">{error}</b>}
     </div>
-  </Modal>;
+  </MechanicCard>;
 }
 
 export function HealingLight({c,sheet,card,onClose,onInfo}:Props) {
@@ -66,29 +66,29 @@ export function HealingLight({c,sheet,card,onClose,onInfo}:Props) {
     },card.name + " · вручную " + n + "к6");
     if (ok) setDone(true);
   };
-  return <Modal open onClose={onClose} title={card.name} art={actArt(card,c,sheet)} subtitle="Бонусное действие · 60 фт"
-    footer={done ? <button className="secondary" onClick={onClose}>Готово</button> :
-      <button className="primary" disabled={!available} onClick={pay}>Отметить вручную · ▲ и {n}к6</button>}>
+  return <MechanicCard open kind="ability" mode={done?"result":"apply"} effects={[{kind:"heal",formula:n+"к6"}]} detail={{kind:"range",text:"60 фт"}} onClose={onClose} title={card.name} art={actArt(card,c,sheet)} subtitle="Бонусное действие"
+    footer={done ? <ApplyButton intent="secondary" onClick={onClose}>Готово</ApplyButton> :
+      <ApplyButton  disabled={!available} onClick={pay} price={{kind:"all",prices:[{kind:"bonus",text:""},{kind:"resource",id:res,n,c,sheet}]}}>Отметить вручную</ApplyButton>}>
     <div className="aa-form">
       <div className="aa-line">
-        <b>До {max}к6 за одно лечение</b>
+        <span>До {max} костей за одно лечение</span>
         <button className="ghost small" onClick={()=>onInfo(card)}>Правило</button>
       </div>
       {done ? <>
-        <b>Осталось {left}к6</b>
+        <div>Осталось <Balance left={left} max={card.cost.max} die={6}/></div>
         <p>Бросьте {n}к6 за столом. Союзник восстанавливает столько же хитов.</p>
       </> : <>
         <label>Расстояние до цели, фт<input inputMode="numeric" value={range} onChange={e=>setRange(e.target.value)}/></label>
         <label><input type="checkbox" checked={seen} onChange={e=>setSeen(e.target.checked)}/>Я вижу цель</label>
         <div className="aa-line" role="group" aria-label="Число костей">
-          {Array.from({length:Math.min(left,max)},(_,i)=><button key={i} className="secondary"
-            aria-pressed={n === i+1} onClick={()=>setN(i+1)}>{i+1}к6</button>)}
+          {Array.from({length:Math.min(left,max)},(_,i)=><ApplyButton key={i} intent="secondary"
+            aria-pressed={n === i+1} onClick={()=>setN(i+1)} aria-label={i+1+"к6"}><EffectsPreview parts={[{kind:"heal",formula:i+1+"к6"}]}/></ApplyButton>)}
         </div>
-        <b>Останется {left-n} из {card.cost.max}</b>
+        <div>Останется <Balance left={left} delta={-n} max={card.cost.max} die={6}/></div>
         <div className="aa-note">Отметьте бонусное действие и кости одним нажатием. Бросок проводится за столом.</div>
       </>}
     </div>
-  </Modal>;
+  </MechanicCard>;
 }
 
 export function Intervention({c,sheet,card,onClose,onInfo}:Props) {
@@ -102,21 +102,21 @@ export function Intervention({c,sheet,card,onClose,onInfo}:Props) {
       if (outcome) setResult({success:outcome==="success",face});
     },card.name);
   };
-  return <Modal open onClose={onClose} title={card.name} art={actArt(card,c,sheet)} subtitle="Действие"
-    footer={result ? <button className="secondary" onClick={onClose}>Готово</button> :
-      <button className="primary" disabled={!!abilityReason(card,c,sheet)} onClick={invoke}>
-        Подтвердить просьбу · <AbilityPrice card={card}/>
-      </button>}>
+  return <MechanicCard open kind="ability" mode={result?"result":"apply"} onClose={onClose} title={card.name} art={actArt(card,c,sheet)} subtitle="Действие"
+    footer={result ? <ApplyButton intent="secondary" onClick={onClose}>Готово</ApplyButton> :
+      <ApplyButton  disabled={!!abilityReason(card,c,sheet)} price={abilityPrice(card,c,sheet)} onClick={invoke}>
+        Подтвердить просьбу
+      </ApplyButton>}>
     <div className="aa-form">
       <button className="ghost" onClick={()=>onInfo(card)}>Правило</button>
       {level >= 20 ? "Успех без броска" : "Успех при результате к100 не выше " + level}
       {result ? <>
-        {level < 20 && <b>к100 · {result.face}</b>}
+        {level < 20 && <Facts items={{kind:"die",die:100,text:"к100 · "+result.face}}/>}
         <div>{result.success ? "Божество вмешалось. Эффект определяет мастер. Следующая просьба через 7 дней." :
           "Вмешательства нет. Повторите после продолжительного отдыха."}</div>
       </> : "Опишите мастеру, о чём вы просите божество."}
     </div>
-  </Modal>;
+  </MechanicCard>;
 }
 
 export function DefenderReaction({c,sheet,card,onClose,onInfo}:Props) {
@@ -136,14 +136,16 @@ export function DefenderReaction({c,sheet,card,onClose,onInfo}:Props) {
       });
     }
   };
-  return <Modal open onClose={onClose} title="Отражение атаки" art={actArt(card,c,sheet)} subtitle="Реакция стального защитника"
-    footer={who.reaction ? <button className="secondary" onClick={onClose}>Готово</button>
-      : <button className="primary" disabled={!possible} onClick={perform}>Потратить реакцию защитника</button>}>
+  const improved=c.classes.some(cl=>cl.classId==="artificer" && cl.level>=15);
+  return <MechanicCard open kind="companion" mode={who.reaction?"result":"apply"}
+    effects={improved ? [{kind:"damage",type:"force",formula:formatDice(add(dice(1,4),flat(sheet.mods.int))),label:"Улучшенный защитник"}]:undefined} onClose={onClose} title="Отражение атаки" art={actArt(card,c,sheet)} subtitle="Реакция стального защитника"
+    footer={who.reaction ? <ApplyButton intent="secondary" onClick={onClose}>Готово</ApplyButton>
+      : <ApplyButton  disabled={!possible} onClick={perform}>Потратить реакцию защитника</ApplyButton>}>
     <div className="aa-form">
-      <b>{who.name} · {who.hp}/{who.max} · КД {who.ac}</b>
+      <Facts items={[who.name,{kind:"price",price:{kind:"stock",left:who.hp,max:who.max}},{kind:"armor",text:"КД "+who.ac}]}/>
       <div className="aa-line">
-        <span>◆ героя · {c.turn?.reaction || "свободна"}</span>
-        <span>◆ защитника · {who.reaction || "свободна"}</span>
+        <span><EconomyMark kind="reaction" spent={!!c.turn?.reaction}/> героя · {c.turn?.reaction || "свободна"}</span>
+        <span><EconomyMark kind="reaction" spent={!!who.reaction}/> защитника · {who.reaction || "свободна"}</span>
       </div>
       {who.reaction ? <p>Защитник создаёт помеху на одну атаку. Его реакция вернётся в начале следующего хода защитника.</p> : <>
         <label>От защитника до атакующего, фт<input value={range} inputMode="numeric" onChange={e=>setRange(e.target.value)}/></label>
@@ -153,5 +155,5 @@ export function DefenderReaction({c,sheet,card,onClose,onInfo}:Props) {
       </>}
       <button className="ghost" onClick={()=>onInfo(card)}>Правило</button>
     </div>
-  </Modal>;
+  </MechanicCard>;
 }

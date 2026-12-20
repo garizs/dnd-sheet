@@ -103,7 +103,41 @@ async function inventory({ p, tap, loc, report, check, close, dialog, decode, sn
       expect(title.startsWith(row.name), id).toBe(true);
       expect(width, id).toBeGreaterThanOrEqual(40);
       expect(width, id).toBeLessThanOrEqual(44);
-      if (gearLabels[id]) expect(detail, id).toContain(gearLabels[id]);
+      const hint = gearLabels[id];
+      if (typeof hint === "string") expect(detail, id).toContain(hint);
+      else if (hint) {
+        const visible = detail.replace(/\s+/g, " ");
+        switch (hint.kind) {
+          case "scale":
+            expect(visible, id).toContain("КД +1");
+            expect(visible, id).toContain("Сопротивление " + hint.resistance);
+            break;
+          case "scroll":
+            expect(visible, id).toContain("Сл " + hint.dc);
+            expect(visible, id).toContain("+" + hint.bonus);
+            break;
+          case "whip":
+            expect(visible, id).toContain("Парящий кнут");
+            expect(visible, id).toContain(hint.formula);
+            expect(visible, id).toContain("силовое поле");
+            expect(visible, id).toContain("+" + hint.bonus);
+            break;
+          case "horn":
+            expect(visible, id).toContain(hint.count + "к4 + " + hint.count);
+            expect(visible, id).toContain("Берсерки");
+            if (hint.requirement) expect(visible, id).toContain(hint.requirement);
+            break;
+          case "reaction":
+            expect(visible, id).toContain("Реакция");
+            expect(visible, id).toContain(hint.description);
+            break;
+          case "regeneration":
+            expect(visible, id).toContain(String(hint.amount));
+            expect(visible, id).toContain("Лечение");
+            expect(visible, id).toContain(hint.when);
+            break;
+        }
+      }
       if (id.startsWith("barding-")) expect(detail, id).toContain("Для животного");
       if (file) {
         expect(error, id).toBeUndefined();

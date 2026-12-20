@@ -2,7 +2,9 @@ import { useRef, useState } from "react";
 import { catalogFor } from "../../data/personal";
 import { newId, type Character, type InvItem } from "../../rules/character";
 import { inventoryName, itemBase } from "../../rules/derive";
-import { Art, itemArt } from "../Art";
+import { itemArt } from "../Art";
+import { ApplyButton, EffectsPreview, MechanicRow } from "../library/Mechanics";
+import { formatDice, parseDice } from "../../rules/dice";
 import { replacing, unitWeight } from "../../rules/itemGear";
 import { holder, linked } from "../../rules/profiles/artificer";
 import { isolateCopy } from "../../rules/attune";
@@ -190,10 +192,8 @@ export function ItemEditor({ c, item: existing, preset, onClose, onCancel = onCl
       </label>}
       {weapon && <div className="faint">Владение, дистанция и свойства хвата берутся от основы.</div>}
     </>}
-    {base && <div className="item-base-line">
-      <Art art={item ? itemArt(item) : `item:${base.id}`} size={42} />
-      <div><strong>{title ?? base.name}</strong><div className="faint">Основа · {base.name}</div></div>
-    </div>}
+    {base && <MechanicRow kind={weapon ? "weapon" : "item"} size={42} title={title ?? base.name}
+      art={item ? itemArt(item) : `item:${base.id}`} detail={{kind:"source",text:`Основа · ${base.name}`}} />}
     <label>Название<input name="title" value={name ?? originalName} maxLength={128} placeholder={base?.name ?? "Медальон бабушки"} onChange={e => setName(e.target.value)} /></label>
     {existing && existing.qty > 1 && <label className="row"><input type="checkbox" checked={split} onChange={e => setSplit(e.target.checked)} />Выделить один из {existing.qty} экземпляров</label>}
     {canEquip && <label className="row"><input type="checkbox" checked={equipped} onChange={e => setEquipped(e.target.checked)} />Надето или в руках</label>}
@@ -259,12 +259,15 @@ export function ItemEditor({ c, item: existing, preset, onClose, onCancel = onCl
     {(item?.custom || (!item && !base)) && <label>Описание<textarea maxLength={2048} value={description} onChange={e => setDescription(e.target.value)} /></label>}
     <label>Уникальный эффект<textarea maxLength={2048} placeholder="Что происходит и при каком условии" value={effect} onChange={e => setEffect(e.target.value)} /></label>
     <label>Кубы эффекта<input name="effectDice" maxLength={48} placeholder="Например, 2к6 + 1" value={effectDice} onChange={e => setEffectDice(e.target.value)} /></label>
+    {validItemDice(effectDice) && <EffectsPreview parts={[
+      {kind:"other", formula:formatDice(parseDice(itemFormula(effectDice))), label:"Вручную"},
+    ]} />}
     <div className="faint">Эффект разыгрывается вручную. Бросайте его кубы из карточки вещи{weapon && " или рядом с атакой в «Бою»"}.</div>
     <div className="item-save">
       {error && rowError == null && <div className="bad-box" role="alert">{error}</div>}
       <div className="row">
-        <button type="button" onClick={onCancel}>Отмена</button>
-        <button className="primary grow" type="submit">{existing ? "Сохранить" : "Добавить"}</button>
+        <ApplyButton type="button" intent="secondary" onClick={onCancel}>Отмена</ApplyButton>
+        <ApplyButton className="grow" type="submit">{existing ? "Сохранить" : "Добавить"}</ApplyButton>
       </div>
     </div>
   </form>;

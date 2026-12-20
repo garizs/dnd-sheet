@@ -4,9 +4,16 @@ import { actCards } from "../../rules/acts";
 import { hitCards } from "../../rules/attempt";
 import { blankCharacter } from "../../rules/character";
 import { derive } from "../../rules/derive";
-import { criticalDice, maximum, minimum, rollExpr } from "../../rules/dice";
+import { criticalDice, flat, maximum, minimum, parseDice, rollExpr } from "../../rules/dice";
 import { validPendingAttack, type PendingAttack } from "../../rules/pendingAttack";
-import { damagePlan } from "./attackDamage";
+import { damagePlan, hitEffects } from "./attackDamage";
+
+it("presents the same typed parts for normal and critical riders and keeps their fixed modifiers", () => {
+  const payment = hitEffects(parseDice("2d6+4"), "cold");
+  expect(payment.effects).toEqual([{ kind:"damage", type:"cold", formula:"2к6 + 4" }]);
+  expect(payment.criticalEffects).toEqual([{ kind:"damage", type:"cold", formula:"4к6 + 4" }]);
+  expect(hitEffects(flat(3),"fire")).toMatchObject({effects:[{formula:"3"}],criticalEffects:undefined});
+});
 
 function setup() {
   const c = blankCharacter();

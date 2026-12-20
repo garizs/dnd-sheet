@@ -37,7 +37,7 @@ try {
     assert.match(await l(".item-dice-list").innerText(),/2к6/);
     await snap("ignited"); await close(); await tab("Бой");
     await faces([20,11],[8,4],[6,4],[6,4]);
-    await tap(l('[data-attack="flame-tongue"] .game-row-main'));
+    await tap(l('[data-attack="flame-tongue"] .game-row-main[aria-label^="Атака"]'));
     await rolled(h,"attack"); await tap(l("dialog .hit")); await rolled(h,"fire");
     assert.deepEqual((await state()).log[0].faces.map(f=>f.d),[8,6,6]);
     await tap("Готово");
@@ -52,6 +52,9 @@ try {
   },async h=>{
     const {tap,l,open,close,state,faces,tab,snap,active,page}=h;
     await open("p"); await tap(l(".gear-use .gear-buttons button").first());
+    assert.equal(await active().locator("[data-effect=heal]").getAttribute("data-formula"),"2к4 + 2");
+    assert.equal(await active().locator(".res-balance").innerText(),"2 → 1");
+    await snap("potion-price");
     await faces([4,2],[4,3]);
     const confirm=active().locator(".sheet-footer .primary");
     const pos=await confirm.boundingBox();
@@ -77,7 +80,11 @@ try {
       if (d20===1) await enter();
       await open("w");
       await tap(l(".gear-use button").first());
+      const missiles=active().locator('[data-effect=damage][data-damage-type=force]');
+      assert.equal(await missiles.getAttribute("data-times"),"3");
       await active().locator("select").selectOption("2");
+      assert.equal(await missiles.getAttribute("data-times"),"4");
+      assert.equal(await active().locator(".res-balance").innerText(),"2/7 → 0/7");
       await snap("confirm-"+d20);
       await faces([20,d20],[4,3]);
       await tap("Выпустить снаряды");
@@ -91,7 +98,10 @@ try {
         assert.equal(c.used["gear:charges:w"],7);
         await tap("Готово");
         await tap(l(".gear-use button").first());
-        assert.match(await active().innerText(),/исчерпаны/); await snap("blocked");
+        assert.match(await active().innerText(),/исчерпаны/);
+        assert.equal(await active().getAttribute("data-mode"),"blocked");
+        assert.ok(await active().locator(".sheet-footer .primary").isDisabled());
+        await snap("blocked");
         await tap("Отмена"); await tap(l(".gear-use button").last());
         await faces([6,4]); await tap("Подтвердить рассвет"); await rolled(h,"dawn");
         assert.equal((await state()).used["gear:charges:w"],2);

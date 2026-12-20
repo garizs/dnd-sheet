@@ -1,3 +1,4 @@
+import { ApplyButton, Facts } from "../library/Mechanics";
 import { BardAfterSpell } from "../profiles/bard.profile";
 import { useState } from "react";
 import type { SpellDraft } from "../../rules/spellAction";
@@ -97,7 +98,7 @@ export function SpellAfter({ c, sheet, roll }: Hero & { roll: RollResult }) {
       <p>Выберите до {max} костей урона. Новые результаты обязательны.</p>
       {physical && left ? <>
         {manual.map((die,i) => <div key={i} className={styles.physicalPair}>
-          <b>к{die.sides}</b>
+          <Facts items={{kind:"die",die:die.sides}} />
           {(["before","after"] as const).map(key => <label key={key}>{key === "before" ? "Было" : "Стало"}
             <input aria-label={(key === "before" ? "Исходная грань " : "Новая грань ") + (i+1)} inputMode="numeric"
               value={die[key]} maxLength={4} onChange={e => setManual(manual.map((v,n) => n === i ? {...v, [key]:e.target.value} : v))}/>
@@ -105,7 +106,7 @@ export function SpellAfter({ c, sheet, roll }: Hero & { roll: RollResult }) {
           <button className="ghost" aria-label={"Убрать кость " + (i+1)} onClick={() => setManual(manual.filter((_,n) => n !== i))}>×</button>
         </div>)}
         {manual.length < max && <div className={styles.choices}>{left.map(([sides]) => <button key={sides} onClick={() =>
-          setManual([...manual, {sides, before:"", after:""}])}>Добавить к{sides}</button>)}</div>}
+          setManual([...manual, {sides, before:"", after:""}])}>Добавить <Facts items={{kind:"die",die:sides}} /></button>)}</div>}
         {entered ? <p>Новый итог {roll.total + entered.delta}</p> : !!manual.length && <p>Сверьте грани с исходной суммой и размером костей.</p>}
       </> : <div className={styles.reroll}>{roll.faces?.map((f, i) => <button key={i} aria-pressed={selected.includes(i)}
         disabled={!selected.includes(i) && selected.length >= max}
@@ -113,9 +114,9 @@ export function SpellAfter({ c, sheet, roll }: Hero & { roll: RollResult }) {
         {f.v}</button>)}</div>}
       {add > 0 && pts > 0 && <select aria-label="Источник единицы" value={pool} onChange={e => setFrom(e.target.value)}>
         <option value={sorcery}>Класс · {pts}</option><option value={adept}>Адепт · {add}</option></select>}
-      <button className="secondary" disabled={(physical ? !entered : !selected.length) || pts + add < 1} onClick={() => change("empowered")}>{physical ? "Принять" : "Перебросить"} · 1 единица</button>
-      <button className="ghost" onClick={() => { show(false); choose([]); setManual([]); }}>Отменить переброс</button>
+      <ApplyButton intent="secondary" price={{kind:"resource",id:pool,c,sheet}} aria-label={(physical ? "Принять" : "Перебросить") + " · 1 единица"} disabled={(physical ? !entered : !selected.length) || pts + add < 1} onClick={() => change("empowered")}>{physical ? "Принять" : "Перебросить"}</ApplyButton>
+      <ApplyButton intent="secondary" onClick={() => { show(false); choose([]); setManual([]); }}>Отменить переброс</ApplyButton>
     </div>}
-    {surge && <button onClick={() => change("power-surge")}>Всплеск мощи</button>}
+    {surge && <ApplyButton intent="secondary" aria-label="Всплеск мощи" onClick={() => change("power-surge")}>Всплеск мощи</ApplyButton>}
   </div>;
 }

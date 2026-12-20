@@ -1,6 +1,6 @@
 import { runeOf } from "../../rules/profiles/fighter";
 import { fighter, warrior } from "../../rules/profiles/warrior";
-import { GameRow } from "../GameRow";
+import { MechanicRow } from "../library/Mechanics";
 import type { GearProfile } from "../gearProfiles";
 import { change, Confirmation } from "./WarriorControls";
 
@@ -29,7 +29,7 @@ export default {
       <div className="game-group">{known.map(({ feature }) => {
         const prev = c.inventory.find(i => i.uid === c.profiles?.warrior?.runes?.[feature.id]);
         const selected = current === feature.id;
-        return <GameRow key={feature.id} art={"feature:" + feature.id} title={feature.name}
+        return <MechanicRow kind="choice" key={feature.id} art={"feature:" + feature.id} title={feature.name}
           detail={selected ? (feature.id === "rune-fire" ? "С вами · двойное мастерство с инструментами" : "С вами") :
             prev ? "Перенести на этот предмет" : "Нанести"} selected={selected}
           onTap={() => change(c, "Резчик рун", x => {

@@ -45,7 +45,7 @@ async function check(name, ids, hero, fn, { width = 430, height = 932, record = 
   const report = { name, ids, hero:hero.name, viewport: [width, height], browser: browser.version(), classes: hero.classes, errors, observations: [], actions: [] };
   const loc = s => page.locator(s);
   const btn = name => page.getByRole("button", { name, exact: typeof name === "string" });
-  const row = id => loc('.game-row-main:has([data-art="spell:' + id + '"])').first();
+  const row = id => loc('[data-kind="spell"] > .game-row-main:has([data-art="spell:' + id + '"])').first();
   const tap = async t => {
     const b = typeof t === "string" ? btn(t) : t;
     report.actions.push(await b.getAttribute("aria-label") || await b.innerText());
@@ -276,7 +276,7 @@ try {
       if(await button.count()) await tap(button);
     };
     await prepare();
-    const selected = loc('.rest-modal .game-row-main:has([data-art="spell:fireball"])');
+    const selected = loc('.rest-modal [data-kind="spell"] > .game-row-main:has([data-art="spell:fireball"])');
     expect(await selected.locator("img").first().getAttribute("src")).toBe(src);
     await tap(selected);
     await snap("preview");
@@ -669,7 +669,13 @@ try {
   });
   for (const level of [2,3]) await check("source-"+level,[level===2?"sorcerer-08":"magic-14"],{...sorc("draconic",3),base:{...nara.base,int:13},classes:[career("sorcerer","draconic",3),career("wizard","evocation",level)],
     spells:[...ready("sorcerer","fire-bolt"),...spellsOf("fire-bolt")]},async({page,loc,row,tap,faces,snap,close,reload})=>{
-    await expect(loc('.game-row-main:has([data-art="spell:fire-bolt"])')).toHaveCount(1);
+    await expect(loc('[data-kind="spell"] > .game-row-main:has([data-art="spell:fire-bolt"])')).toHaveCount(1);
+    const stats=page.getByRole("button",{name:"Показатели магии"});
+    await expect(stats).toContainText("Чародей · ХАР");await expect(stats).toContainText("+7");
+    await expect(row("fire-bolt")).toContainText("Чародей · ХАР");await expect(row("fire-bolt")).toContainText("+7");
+    await tap(stats);await tap(dialog(page).getByRole("button",{name:"Сводка · Волшебник · ИНТ"}));await tap("Готово");
+    await expect(stats).toContainText("Волшебник · ИНТ");await expect(stats).toContainText("+5");
+    await expect(row("fire-bolt")).toContainText("Чародей · ХАР");await expect(row("fire-bolt")).toContainText("+7");await snap("stats-wizard");
     await tap(row("fire-bolt")); await expect(dialog(page)).toContainText("+7"); await snap("sorcerer");
     await tap("Волшебник · ИНТ"); await expect(dialog(page)).toContainText("+5");await snap("wizard");await close();
     expect((await snap("cancel")).history).toHaveLength(0);
@@ -743,7 +749,7 @@ try {
     const key="bladesinging-bladesong";
     await expect(btn("КД 13")).toBeVisible();await snap("before");
     await tap(action(page,key));await snap("price");await tap(primary(page));await reload();
-    await expect(btn("КД 16")).toBeVisible();await expect(btn(/Скорость 40 фт/)).toBeAttached();
+    await expect(btn("КД 16")).toBeVisible();await expect(btn(/^Скорость, фт\s*40$/)).toBeAttached();
     const active=await snap("active");expect(active.toggles.bladesong).toBe(true);expect(active.used[key]).toBe(1);
     await tap(btn(/Атака Двуручный меч/).first());await snap("attack");await tap("Промах");await reload();
     await expect(btn("КД 13")).toBeVisible();expect((await snap("ended")).toggles.bladesong).toBeFalsy();
@@ -885,7 +891,7 @@ try {
     await expect(btn("КД 13")).toBeVisible();expect((await snap("single")).turn.reaction).toBeTruthy();
   });
   await check("illusion",["wizard-18"],wizard("illusion",2,{spells:spellsOf("light","fire-bolt","minor-illusion","magic-missile")}),async({page,btn,row,tap,tab,loc,snap,reload,close})=>{
-    await expect(loc('.game-row-main:has([data-art="spell:minor-illusion"])')).toHaveCount(1);
+    await expect(loc('[data-kind="spell"] > .game-row-main:has([data-art="spell:minor-illusion"])')).toHaveCount(1);
     await tab("Магия");await tap("Добавить заклинания");await page.getByLabel("Поиск заклинаний").fill("Луч холода");
     await expect(dialog(page)).toContainText("Заговоры 2/3");await snap("choice");await tap("Выбрать: Луч холода");
     await expect(dialog(page)).toContainText("Заговоры 3/3");await snap("plus");await close();await reload();
@@ -1282,9 +1288,10 @@ try {
       expect(end.slotsUsed[3]).toBe(psionic?0:1);
       if(!psionic)expect(end.concentration).toBe(id);
       expect(end.turn.action).toBe(next);
-      const giftRow=loc('.game-row-main:has([data-art="spell:'+id+'"])');
+      const giftRow=loc('[data-kind="spell"] > .game-row-main:has([data-art="spell:'+id+'"])');
       const original=row(psionic?"summon-aberration":"summon-construct");
       await expect(giftRow).toHaveCount(1);await expect(original).toHaveCount(0);
+      if (!psionic) await expect(loc('[data-kind="effect"] .effect-read:has([data-art="spell:polymorph"])')).toHaveCount(1);
       await tap("Меню");await tap(modal.getByRole("button",{name:/Повысить уровень/}));
       for(let i=0;i<4&&!await page.getByLabel("Поиск заклинаний").count();i++){
         const cha=modal.locator(".chip").filter({hasText:/^ХАР/});
@@ -1307,6 +1314,22 @@ try {
     expect(result.history[0].groups.map(g=>[g.type,g.total])).toEqual([["bludgeoning",9],["cold",12]]);
     await reload();const end=await snap("reopen");expect(end.history).toHaveLength(1);expect(end.slotsUsed[3]).toBe(1);
   },{width:320,height:740});
+  await check("hex-ability",["magic-17"],leveled(warlock,5),async({page,loc,row,tap,btn,snap,reload,close})=>{
+    await tap(row("hex"));const group=dialog(page).getByRole("group",{name:"Характеристика Сглаза"});
+    await expect(group.getByRole("button")).toHaveCount(6);await expect(group.getByRole("button",{name:"СИЛ"})).toHaveAttribute("aria-pressed","true");
+    await tap(group.getByRole("button",{name:"ХАР"}));await close();
+    const cancel=await snap("cancel");expect(cancel.concentration).toBeFalsy();expect(cancel.pactUsed||0).toBe(0);
+    await tap(row("hex"));await page.getByPlaceholder("Имя или метка").fill("Огр");await tap(group.getByRole("button",{name:"МДР"}));await snap("choice");
+    await tap("Наложить «Сглаз»");await reload();
+    const effect=loc(".effect-read").filter({hasText:"Сглаз"});await expect(effect).toContainText("Огр · МДР");
+    const r=await snap("active");expect(r.vitals.effects.find(e=>e.id==="hex")).toMatchObject({hexAbility:"wis",targetName:"Огр"});
+    await nextTurn(tap);await tap(effect);await expect(dialog(page)).toContainText("Помеха к проверкам МДР");await snap("read");
+    await tap(dialog(page).locator("summary").filter({hasText:"Перенести отметку"}));await tap(dialog(page).getByRole("checkbox"));
+    await page.getByLabel("Новая цель").fill("Тролль");await tap("Перенести без ячейки");await close();await reload();
+    await expect(effect).toContainText("Тролль · МДР");
+    const moved=await snap("moved");expect(moved.pactUsed).toBe(1);
+    expect(moved.vitals.effects.find(e=>e.id==="hex")).toMatchObject({hexAbility:"wis",targetName:"Тролль"});
+  });
 } finally {
   await browser.close();
   if (results.some(r => r.status !== "passed")) process.exitCode = 1;

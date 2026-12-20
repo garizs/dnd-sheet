@@ -6,6 +6,7 @@ import { allocation, channelCards, clericLevel, duplicate, emptyPatient, flare, 
 import { divineState, gameTime } from "../../rules/profiles/divineState";
 import { healCharacter, markFeatureConcentration, markFeatureEffect } from "../../rules/vitals";
 import { ResourceBar } from "../Resources";
+import { SlotSquare } from "../Cost";
 import { Confirm, Target } from "./divineAction";
 import { crText } from "../../rules/profiles/beast";
 import type { ProfileActionProps } from "../abilityProfiles";
@@ -20,11 +21,10 @@ export function TurnUndead(props: ProfileActionProps) {
     (saved ? "Успех, без эффекта" : cr <= max ? "Уничтожена" : "Изгнана до минуты"));
   const name = title(card);
   const blocked = reason(c, sheet, "action", { [channel]: 1 });
-  return <ActionModal {...props} blocked={blocked} button="Применить за 1 канал" onAccept={() => {
+  return <ActionModal {...props} detail={["Нежить",{kind:"range",text:"30 фт"},card.save && {kind:"save",ability:"МДР",dc:card.save.dc}]} blocked={blocked} button="Применить" actionLabel="Применить за 1 канал" onAccept={() => {
     const report = ["Нежить в 30 фт · МДР против " + card.save?.dc, ...outcomes];
     if (commit(c, sheet, name, "action", { [channel]: 1 }, undefined, report)) onClose();
   }}>
-    <strong>Нежить в 30 фт · МДР против {card.save?.dc}</strong>
     <p>При провале цель изгнана на 1 минуту или до получения урона. {max >= 0 && "При ПО до " + crText(max) + " включительно уничтожена."}</p>
     {targets.map((t, i) => <div className="divine-stack" key={i}>
       <strong>{outcomes[i]}</strong>
@@ -53,9 +53,8 @@ function Preservation(props: ProfileActionProps) {
       if (self?.grant) healCharacter(x, sheet, self.grant);
     }, details)) onClose();
   };
-  return <ActionModal {...props} blocked={problem} onAccept={accept} button="Применить за 1 канал"
-    status={"Распределено " + total + " из " + max}>
-    <strong>До {max} хитов · 30 фт</strong>
+  return <ActionModal {...props} blocked={problem} onAccept={accept} button="Применить" actionLabel="Применить за 1 канал"
+    status={"Распределено " + total + " из " + max} detail={["До "+max+" хитов",{kind:"range",text:"30 фт"}]}>
     <p>Каждой цели можно вернуть хиты до половины максимума. Сверьте хиты союзников и отметьте лечение у получателей.</p>
     {rows.map((row, i) => {
       const p = draft[i];
@@ -94,7 +93,7 @@ function Harness(props: ProfileActionProps) {
   const levels = ["—", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"];
   const costs = { [channel]:1, [recovery]:1 };
   const blocked = reason(c, sheet, "bonus", costs) || (!recoverSlot(c, sheet, level) ? "Выберите потраченную ячейку" : null);
-  return <ActionModal {...props} blocked={blocked} button="Подтвердить восстановление · ▲" onAccept={() => {
+  return <ActionModal {...props} blocked={blocked} button="Подтвердить восстановление" actionLabel="Подтвердить восстановление · ▲" onAccept={() => {
     if (!blocked && commit(c, sheet, title(card), "bonus", costs, x => { x.slotsUsed[level-1]--; },
       ["Возвращена ячейка " + levels[level] + " · 1 канал и 1 применение"])) onClose();
   }}>
@@ -105,9 +104,9 @@ function Harness(props: ProfileActionProps) {
       <span>{levels[i+1]}</span>
       {Array.from({length:max},(_,n) => {
         const used = n >= max-(c.slotsUsed[i] ?? 0);
-        return <button key={n} className="divine-slot" aria-label={levels[i+1] + " · ячейка " + (n+1)}
+        return <button key={n} className="divine-cell" aria-label={levels[i+1] + " · ячейка " + (n+1)}
           disabled={!used || !recoverSlot(c,sheet,i+1)} aria-pressed={level === i+1 && n === max-1}
-          onClick={() => select(i+1)}>{used ? "□" : "■"}</button>;
+          onClick={() => select(i+1)}><SlotSquare empty={used}/></button>;
       })}
     </div>)}
   </ActionModal>;
@@ -157,7 +156,7 @@ function DomainAction(props: ProfileActionProps) {
       if (key === flare) lines.push("Помеха на бросок атаки · до объявления исхода");
     }, lines)) onClose();
   };
-  return <ActionModal {...props} blocked={blocked} onAccept={accept} button={key === flare ? "Создать помеху · ◆" : "Применить за 1 канал"}>
+  return <ActionModal {...props} blocked={blocked} onAccept={accept} button={key===flare?"Создать помеху":"Применить"} actionLabel={key===flare?"Создать помеху · ◆":"Применить за 1 канал"}>
     <p>{card.summary}</p>
     {key === knowledge && <label>Навык на 10 минут
       <select value={skill} onChange={e => select(e.target.value)}>

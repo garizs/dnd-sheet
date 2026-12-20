@@ -7,8 +7,8 @@ import { available, classDC, cost, distributionReason, oathCards } from "../../r
 import { economyReason } from "../../rules/turn";
 import { endSpellEffect } from "../../rules/vitals";
 import { useStore } from "../../state/store";
-import { GameRow } from "../GameRow";
-import { useActInfo, AbilityPrice } from "../AbilityInfo";
+import { ApplyButton, EffectsPreview, Facts, MechanicRow, SaveDC } from "../library/Mechanics";
+import { useActInfo, abilityPrice } from "../AbilityInfo";
 import type { AfterRollProps } from "./index";
 import { change, confirm, type Hero } from "./paladinActions";
 
@@ -35,8 +35,11 @@ export function Distribution({c}: Pick<Hero,"c">) {
     });
   };
   return <div className="pal-form">
-    <h3>Впечатляющий удар · {pool.first} + {pool.second} + {pool.total-pool.first-pool.second} = {pool.total}</h3>
-    <p>До 30 фт. Союзники отмечают временные хиты вручную. Для себя укажите «Себе».</p>
+    <h3>Впечатляющий удар</h3>
+    <EffectsPreview mode="result" parts={[{kind:"temp",dice:[8,8],total:pool.total,
+      formula:pool.first+" + "+pool.second+" + "+(pool.total-pool.first-pool.second)}]}/>
+    <Facts items={{kind:"range",text:"До 30 фт"}}/>
+    <p>Союзники отмечают временные хиты вручную. Для себя укажите «Себе».</p>
     {grants.map((row,i)=>{
       const edit = (patch: Partial<typeof row>)=>setGrants(grants.map((r,j)=>j===i?{...r,...patch}:r));
       return <div key={i}>
@@ -53,7 +56,7 @@ export function Distribution({c}: Pick<Hero,"c">) {
     <div className="row">
     <button type="button" disabled={left<=0 || grants.length>=pool.total}
       onClick={()=>setGrants([...grants,{target:"",amount:"",distance:""}])}>Добавить цель</button>
-    <button type="button" disabled={!!error} className="primary" onClick={submit}>Распределить {pool.total-left}</button>
+    <ApplyButton disabled={!!error} onClick={submit}>Распределить {pool.total-left}</ApplyButton>
     </div>
   </div>;
 }
@@ -85,9 +88,11 @@ function Inspire({c,sheet,roll}: AfterRollProps) {
       <label>Первый к8<input inputMode="numeric" value={first} onChange={e=>setFirst(e.target.value)}/></label>
       <label>Второй к8<input inputMode="numeric" value={second} onChange={e=>setSecond(e.target.value)}/></label>
     </div>}
-    <GameRow art={actArt(card,c,sheet)} title="Впечатляющий удар" muted={!!reason || invalid}
-      onTap={apply} onInfo={()=>info.showInfo(card)} price={<AbilityPrice card={card}/>}
-      detail={reason || (invalid ? "Нужны две грани от 1 до 8" : "Бонусное действие · 2к8 + "+level+" временных хитов")}/>
+    <MechanicRow kind="ability" art={actArt(card,c,sheet)} title="Впечатляющий удар"
+      onTap={apply} onInfo={()=>info.showInfo(card)} price={abilityPrice(card,c,sheet)}
+      effects={[{kind:"temp",formula:"2к8 + "+level}]}
+      detail={{kind:"price",price:{kind:"bonus",text:"Бонусное действие"}}}
+      reason={reason || (invalid ? "Нужны две грани от 1 до 8" : "")}/>
     {info.dialog}
   </>;
 }
@@ -104,11 +109,11 @@ export function WrathResult({c,sheet}: Hero) {
     });
   };
   return <div className="pal-form">
-    <h3>Гневная кара · спасбросок МДР Сл {dc}</h3>
+    <h3>Гневная кара · <SaveDC brief ability="МДР" dc={dc}/></h3>
     <label>Имя цели, если известно<input maxLength={80} value={name} onChange={e=>setName(e.target.value)}/></label>
     <div className="row">
-      <button onClick={()=>save(false)}>Провал · испуг</button>
-      <button onClick={()=>save(true)}>Успех · завершить</button>
+      <ApplyButton intent="secondary" onClick={()=>save(false)}>Провал · испуг</ApplyButton>
+      <ApplyButton intent="secondary" onClick={()=>save(true)}>Успех · завершить</ApplyButton>
     </div>
   </div>;
 }
@@ -129,8 +134,9 @@ export function AfterRoll(props: AfterRollProps) {
         x=>{profile(x).guidedRoll=roll.id;})) onBonus(10,card.name);
     };
     return <>
-      <GameRow art={actArt(card,c,sheet)} title={card.name} detail={ready ? "Атака "+roll.total+" → "+(roll.total+10) : "Канал потрачен"}
-        price={<AbilityPrice card={card}/>} onTap={apply} muted={!ready} onInfo={()=>info.showInfo(card)}/>
+      <MechanicRow kind="ability" art={actArt(card,c,sheet)} title={card.name}
+        detail={ready && {kind:"check",text:"Атака "+roll.total+" → "+(roll.total+10)}} reason={ready ? null : "Канал потрачен"}
+        price={abilityPrice(card,c,sheet)} onTap={apply} onInfo={()=>info.showInfo(card)}/>
       {info.dialog}
     </>;
   }

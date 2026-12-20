@@ -18,8 +18,14 @@ import { economyReason, spendEconomy, turnMut } from "../rules/turn";
 import { undoChanges } from "../rules/undo";
 import { useStore } from "../state/store";
 import { useTable } from "../table/bridge";
-import { Art } from "./Art";
-import { Sheet as Modal, useExplain } from "./common";
+import { ApplyButton, EconomyMark, MechanicCard, MechanicRow } from "./library/Mechanics";
+import { DamageType } from "./DamageType";
+import { Balance } from "./Cost";
+import { revival } from "../rules/combat";
+import { STRENGTH } from "../rules/profiles/fighter";
+import { UNDYING } from "../rules/profiles/paladin";
+import { shapeCastingBlocked } from "../rules/spellAction";
+import { useExplain } from "./common";
 import { rollCheck } from "./roll";
 
 type Props = {
@@ -113,11 +119,11 @@ function ByType({ c, sheet, onDone, onClose, onDampen, dampen }: Pick<Props, "c"
   const preview = damagePreview(c, sheet, total);
   const summary = [ward.absorbed ? "Преграда −" + ward.absorbed : "",
     ...amounts.map(p => `${damageTypeById[p.type]?.name} ${p.raw} → ${p.amount}`)].filter(Boolean).join(" · ");
-  return <Modal open title="Урон по типам" onClose={onClose}
+  return <MechanicCard kind="action" mode="edit" open title="Урон по типам" onClose={onClose}
     subtitle="Один источник до сопротивления"
     footer={<div className="vital-stack">
       {nature && <label className="vital-check"><input type="checkbox" checked={dampen} disabled={!applicable && !dampen}
-        onChange={e => onDampen(e.target.checked)} />◆ Сдерживание стихий</label>}
+        onChange={e => onDampen(e.target.checked)} /><EconomyMark kind="reaction"/> Сдерживание стихий</label>}
       {valid && <span role="status">{summary} · Врем. {c.hp.temp} → {preview.result.temp} · Хиты {c.hp.current} → {preview.result.current}</span>}
       {!!ward.available && ward.kinds.length > 1 && <label className="vital-hit-row">Сначала поглотить
         <select value={first} onChange={e => setFirst(e.target.value)}>
@@ -125,8 +131,8 @@ function ByType({ c, sheet, onDone, onClose, onDampen, dampen }: Pick<Props, "c"
           {ward.kinds.map(key => <option key={key} value={key}>{damageTypeById[key].name}</option>)}
         </select>
       </label>}
-      <button className="primary" disabled={!valid || ward.choose || (dampen && !applicable) || !Number.isSafeInteger(total)}
-        onClick={() => onDone(total, summary, ward.absorbed)}>{valid && !total ? ward.absorbed ? "Принять на преграду" : "Урона нет" : "Принять урон · " + total}</button>
+      <ApplyButton disabled={!valid || ward.choose || (dampen && !applicable) || !Number.isSafeInteger(total)}
+        onClick={() => onDone(total, summary, ward.absorbed)}>{valid && !total ? ward.absorbed ? "Принять на преграду" : "Урона нет" : "Принять урон · " + total}</ApplyButton>
     </div>}>
     <p>Сложите части одного попадания. Для нескольких типов согласуйте распределение снижения с мастером.</p>
     {Object.entries(damageTypeById).map(([id, info]) => {
@@ -135,9 +141,8 @@ function ByType({ c, sheet, onDone, onClose, onDampen, dampen }: Pick<Props, "c"
       const { flags: auto, sources } = protection(c, sheet, id);
       return <div className="vital-type" key={id}>
         {values.map((v, i) => <div key={i} className="vital-hit-row">
-          {i === 0 && <Art art={"damage:" + id} size={30} />}
           <span className="vital-hit-name">
-            {i ? <small>Часть {i + 1}</small> : <>{info.name}
+            {i ? <small>Часть {i + 1}</small> : <><DamageType type={id}/>
               {sources.length > 0 && <small>{sources.join(" · ")}</small>}
               {applied && <b>{applied.raw} → {applied.amount}</b>}</>}
           </span>
@@ -156,7 +161,7 @@ function ByType({ c, sheet, onDone, onClose, onDampen, dampen }: Pick<Props, "c"
         </div>}
       </div>;
     })}
-  </Modal>;
+  </MechanicCard>;
 }
 
 export function VitalsEditor({ c, sheet, onSpell, onAct, incoming, explainSave }: Props & { incoming?: { amount: number; dodge?: boolean } }) {
@@ -283,12 +288,17 @@ export function VitalsEditor({ c, sheet, onSpell, onAct, incoming, explainSave }
   const actReactions = sheet.features.filter(f => ["deflect-missiles", "slow-fall", "uncanny-dodge", "superior-hunters-defense-uncanny-dodge"].includes(f.feature.id));
   const reactionBlocked = economyReason(c, "reaction");
   return <div className="vital-editor">
-    {form && <strong>{form.name} · Хиты героя {c.hp.current}/{max}</strong>}
+    {form && <strong>{form.name} · Хиты героя <Balance left={c.hp.current} max={max}/></strong>}
     {!onTable && !dead(c) && <div className="vital-defenses">
-      {reactions && onSpell && reactions.map(l => <button key={l.spell.id} disabled={!!reactionBlocked} title={reactionBlocked || undefined}
-        onClick={() => onSpell(l.spell.id)}><Art art={"spell:" + l.spell.id} size={24} />{l.spell.name} <span>◆</span><small>I+</small></button>)}
-      {onAct && actReactions.map(({ feature: f }) => <button key={f.id} disabled={!!reactionBlocked} title={reactionBlocked || undefined}
-        onClick={() => f.id.endsWith("uncanny-dodge") ? setDodge(!dodge) : onAct(f.id)}><Art art={"feature:" + f.id} size={24} />{f.name} <span>◆</span></button>)}
+      {reactions && onSpell && reactions.map(l => {
+        const blocked = reactionBlocked || shapeCastingBlocked(c,sheet,l);
+        return <MechanicRow kind="spell" key={l.spell.id} art={"spell:"+l.spell.id} title={l.spell.name}
+          price={{kind:"all",prices:[{kind:"reaction",text:""},{kind:"slot",level:l.spell.level,minimum:true}]}}
+          reason={blocked} disabled={!!blocked} onTap={() => onSpell(l.spell.id)}/>;
+      })}
+      {onAct && actReactions.map(({ feature: f }) => <MechanicRow kind="ability" key={f.id}
+        art={"feature:"+f.id} title={f.name} price={{kind:"reaction",text:""}} reason={reactionBlocked} disabled={!!reactionBlocked}
+        selected={f.id.endsWith("uncanny-dodge") ? dodge : undefined} onTap={() => f.id.endsWith("uncanny-dodge") ? setDodge(!dodge) : onAct(f.id)}/>)}
     </div>}
     {getSpellEffect(c, "shield") && <p>КД {sheet.ac.value} уже действует для этого попадания. Если это промах или «Волшебная стрела», урона нет. Натуральная 20 всё равно попадает.</p>}
     <div className="vital-editor-top">
@@ -312,10 +322,10 @@ export function VitalsEditor({ c, sheet, onSpell, onAct, incoming, explainSave }
           e.preventDefault();
           if (!e.repeat && !dead(c) && !waiting) submit("damage");
         }} />
-      <button className="danger" disabled={dead(c) || !!waiting || dodge && (!visible || !!reactionBlocked)}
-        onClick={() => submit("damage")}>{dodge ? "Применить " + Math.floor(n / 2) + " урона" : "Урон"}</button>
-      <button className="secondary" disabled={dead(c) || !!waiting} onClick={() => submit("heal")}>Лечение</button>
-      <button className="secondary" disabled={dead(c) || !!waiting} onClick={() => submit("temp")}>Врем.</button>
+      <ApplyButton intent="danger" disabled={dead(c) || !!waiting || dodge && (!visible || !!reactionBlocked)}
+        onClick={() => submit("damage")}>{dodge ? "Применить " + Math.floor(n / 2) + " урона" : "Урон"}</ApplyButton>
+      <ApplyButton intent="secondary" disabled={dead(c) || !!waiting} onClick={() => submit("heal")}>Лечение</ApplyButton>
+      <ApplyButton intent="secondary" disabled={dead(c) || !!waiting} onClick={() => submit("temp")}>Врем.</ApplyButton>
     </div>
     {(!c.hp.current || canUseGrave(sheet, false)) && !dead(c) && <label className="vital-check"><input type="checkbox" checked={critical} onChange={e => crit(e.target.checked)} />Критическое попадание</label>}
     {error && <span role="alert">{error}</span>}
@@ -335,7 +345,7 @@ export function VitalsEditor({ c, sheet, onSpell, onAct, incoming, explainSave }
     }} />}
     {replace && <TempChoice c={c} amount={replace} seconds={Number(minutes) * 60} onClose={() => askReplace(undefined)}
       onChoose={yes => { if (yes) newTemp(replace); else { askReplace(undefined); setAmount(""); } }} />}
-    {bastion && <Modal open title="Защита от урона" onClose={() => { setBastion(undefined); setDampen(false); }}>
+    {bastion && <MechanicCard kind="ability" mode="choose" open title="Защита от урона" onClose={() => { setBastion(undefined); setDampen(false); }}>
       <BastionChoice c={c} amount={bastion.n} onResult={(count, faces, after) => {
         if (c !== useStore.getState().chars[c.id]) return;
         const summary = [bastion.summary, "Бастион закона · " + faces.join(" + ") + " · урон " + bastion.n + " → " + after].filter(Boolean).join(" · ");
@@ -345,12 +355,12 @@ export function VitalsEditor({ c, sheet, onSpell, onAct, incoming, explainSave }
         const next = useStore.getState().chars[c.id];
         if (next) damage(after, summary, undefined, bastion.absorbed, true, next);
       }} />
-      <button className="secondary" onClick={() => {
+      <ApplyButton intent="secondary" onClick={() => {
         setBastion(undefined);
         damage(bastion.n, bastion.summary, undefined, bastion.absorbed, true);
-      }}>Без бастиона · получить {bastion.n}</button>
-    </Modal>}
-    {decision && trial && <Modal open title="Хиты упадут до нуля" onClose={() => { decide(undefined); setDampen(false); }}>
+      }}>Без бастиона · получить {bastion.n}</ApplyButton>
+    </MechanicCard>}
+    {decision && trial && <MechanicCard kind="action" mode="choose" open title="Хиты упадут до нуля" onClose={() => { decide(undefined); setDampen(false); }}>
       <p>{c.hp.current} → 0 · Урон {decision.n}</p>
       <div className="vital-stack">
         {!trial.instant && trial.base.current > 0 && !dodge && !dampen && canRescue(c, sheet) &&
@@ -360,23 +370,24 @@ export function VitalsEditor({ c, sheet, onSpell, onAct, incoming, explainSave }
         {trial.samurai && !dodge && !dampen && <>
           <p>Потратьте реакцию и одно применение до продолжительного отдыха. Начнётся целый дополнительный ход.
             Если к его концу останется 0 хитов, вы потеряете сознание. При трёх провалах смерть наступает сразу.</p>
-          <button className="primary" onClick={() => damage(decision.n, "Стойкость перед смертью", { samurai:true }, decision.absorbed)}>
-            <Art art="feature:samurai-strength-before-death" size={27} /> ◆ Стойкость перед смертью
-          </button>
+          <MechanicRow kind="ability" title="Стойкость перед смертью" label="◆ Стойкость перед смертью" art={"feature:"+STRENGTH}
+            price={{kind:"all",prices:[{kind:"reaction",text:""},{kind:"resource",id:STRENGTH,c,sheet}]}}
+            onTap={() => damage(decision.n,"Стойкость перед смертью",{samurai:true},decision.absorbed)}/>
         </>}
         {trial.rekindle && <>
           <p>Если дух в пределах 120 фт, после потери сознания вы встаёте с половиной хитов. Дух исчезает, концентрация прерывается.</p>
-          <button className="primary" onClick={() => damage(decision.n, "Огненное возрождение", { rekindle: true }, decision.absorbed)}>
-            <Art art="feature:wildfire-blazing-revival" size={27}/> Огненное возрождение · {Math.floor(max / 2)}/{max}
-          </button>
+          <MechanicRow kind="ability" title="Огненное возрождение" label={"Огненное возрождение · "+Math.floor(max/2)+"/"+max}
+            art={"feature:"+revival} effects={[{kind:"heal",formula:String(Math.floor(max/2))}]}
+            price={{kind:"resource",id:revival,c,sheet}} onTap={() => damage(decision.n,"Огненное возрождение",{rekindle:true},decision.absorbed)}/>
         </>}
-        {trial.sentinel && <button className="primary" onClick={() => damage(decision.n, "Бессмертный страж", { sentinel: true }, decision.absorbed)}>
-          Бессмертный страж · оставить 1 хит
-        </button>}
-        {trial.orc && <button className="primary" onClick={() => damage(decision.n, decision.summary, { endurance: true }, decision.absorbed)}>
-          Непоколебимая стойкость · оставить 1 хит
-        </button>}
-        {trial.dc && <button className="primary" onClick={() => {
+        {trial.sentinel && <MechanicRow kind="ability" title="Бессмертный страж" label="Бессмертный страж · оставить 1 хит"
+          art={"feature:"+UNDYING} price={{kind:"resource",id:UNDYING,c,sheet}} detail="Оставить 1 хит"
+          onTap={() => damage(decision.n,"Бессмертный страж",{sentinel:true},decision.absorbed)}/>}
+        {trial.orc && <MechanicRow kind="ability" title="Непоколебимая стойкость" label="Непоколебимая стойкость · оставить 1 хит"
+          art="feature:trait:relentless-endurance" price={{kind:"resource",id:"relentless-endurance",c,sheet}} detail="Оставить 1 хит"
+          onTap={() => damage(decision.n,decision.summary,{endurance:true},decision.absorbed)}/>}
+        {trial.dc && <MechanicRow kind="ability" art="feature:relentless-rage" title="Непреклонная ярость"
+          label={"Непреклонная ярость · ТЕЛ, Сл "+trial.dc} detail={{kind:"save",ability:"ТЕЛ",dc:trial.dc}} onTap={() => {
           const dc = trial.dc!;
           rollCheck("Непреклонная ярость · ТЕЛ, Сл " + dc, sheet.saves.con.calc, {
             art: "feature:relentless-rage",
@@ -384,10 +395,10 @@ export function VitalsEditor({ c, sheet, onSpell, onAct, incoming, explainSave }
             context: { character: c, sheet, kind: "save", ability: "con" },
             onResult: result => damage(decision.n, decision.summary, { relentlessRoll: result.total }, decision.absorbed),
           });
-        }}>Непреклонная ярость · ТЕЛ, Сл {trial.dc}</button>}
-        <button className="secondary" onClick={() => damage(decision.n, decision.summary, {}, decision.absorbed)}>Принять урон</button>
+        }}/>}
+        <ApplyButton intent="secondary" onClick={() => damage(decision.n, decision.summary, {}, decision.absorbed)}>Принять урон</ApplyButton>
       </div>
-    </Modal>}
+    </MechanicCard>}
     {!!c.vitals?.events?.length && <details className="vital-history">
       <summary>История хитов и состояний</summary>
       <ol>{c.vitals.events.map((e, i) => <li key={i}><b>{e.label}</b><span>{e.changes.join(" · ")}</span></li>)}</ol>
@@ -409,15 +420,15 @@ export function TempChoice({ c, amount, seconds, onClose, onChoose }: {
   c: Character; amount: number; seconds?: number; onClose: () => void; onChoose: (replace: boolean) => void;
 }) {
   const format = (sec?: number) => sec ? effectTime(sec) : "До продолжительного отдыха";
-  return <Modal open title="Временные хиты" onClose={onClose}>
+  return <MechanicCard kind="effect" mode="choose" open title="Временные хиты" onClose={onClose}>
     <p>Действует только один источник.</p>
     <div className="vital-stack">
-      <button className="secondary" onClick={() => onChoose(false)}>
+      <ApplyButton intent="secondary" onClick={() => onChoose(false)}>
         Оставить {c.hp.temp}<small>{format(c.vitals?.tempSeconds)}</small>
-      </button>
-      <button className="primary" onClick={() => onChoose(true)}>
+      </ApplyButton>
+      <ApplyButton onClick={() => onChoose(true)}>
         Заменить на {amount}<small>{format(seconds)}</small>
-      </button>
+      </ApplyButton>
     </div>
-  </Modal>;
+  </MechanicCard>;
 }

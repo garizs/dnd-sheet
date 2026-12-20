@@ -81,6 +81,7 @@ try {
     }
     await tap(/^Вдохновение · Тея/,d);
     await d.getByLabel("Если бросили сами, укажите грань").fill("3");
+    if(type==="attack")await expect(d.locator('[data-fact="save"][data-save-ability="ТЕЛ"][data-dc="15"]')).toContainText(/ТЕЛ.*15/);
     if(type==="check") {
       await d.getByLabel(/Повторная грань/).fill("7");
       await tap(/^Частица потенциала · выбрать из двух/,d);
@@ -88,7 +89,7 @@ try {
     } else await tap(/^Добавить грань/,d);
     const after=await saved();
     if(type==="save")expect(after.hp.temp).toBe(7);
-    if(type==="attack")await expect(d).toContainText(/ТЕЛ Сл 15/);
+    if(type==="attack")await expect(d).toContainText(/ТЕЛ Сл 15, при провале 3 звуком/);
     expect(after.resourceEffects?.ally).toBeFalsy();
     expect(after.inspiration).toBe(true);
     await shot("resolved",d);

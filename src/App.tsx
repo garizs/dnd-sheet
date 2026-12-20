@@ -2,8 +2,8 @@ import { RollDialog } from "./ui/RollDialog";
 import { OfflineStatus, Credits } from "./ui/OfflineStatus";
 import { RollResourceControls } from "./ui/Resources";
 import { IconChevronDown, IconDice5, IconDotsVertical } from "@tabler/icons-react";
-import { Art } from "./ui/Art";
-import { DamageBreakdown } from "./ui/DamageType";
+import { RollHistoryEntry } from "./ui/library/Outcomes";
+import { ApplyButton, MechanicCard } from "./ui/library/Mechanics";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useCurrent, useStore } from "./state/store";
 import { derive } from "./rules/derive";
@@ -373,7 +373,7 @@ function CharacterView({ local, openTable }: { local: Character; openTable: bool
       </nav>
       {sessionOpen && table?.Session && <table.Session c={c} sheet={sheet} close={() => setSessionOpen(false)} showMap={enter} />}
       {levelUp && !local.supplement && <LevelUp c={local} onEdit={()=>setEdit(true)} onFeatures={()=>setTab("features")} before={c === local ? sheet : derive(local)} onClose={() => setLevelUp(false)} />}
-      <Modal open={modeOpen} title="Следующий к20" onClose={()=>showMode(false)}
+      <MechanicCard kind="roll" mode="choose" open={modeOpen} title="Следующий к20" onClose={()=>showMode(false)}
         footer={<button className="primary" onClick={()=>showMode(false)}>Готово</button>}>
         <div className="mode-selection">
           {(["normal","advantage","disadvantage"] as const).map((key,i)=>
@@ -385,7 +385,7 @@ function CharacterView({ local, openTable }: { local: Character; openTable: bool
           onChange={e=>useStore.setState({physicalDice:e.target.checked})}/>Физические кости</label>}
         <div className="faint">Преимущество или помеха действуют до следующего броска к20.</div>
         <RollResourceControls c={c}/>
-      </Modal>
+      </MechanicCard>
       <CharacterMenu c={c} open={menu} combat={tab==="combat"} onTable={()=>{setMenu(false);setSessionOpen(true)}} onLevel={() => { setMenu(false); setLevelUp(true); }} onClose={() => setMenu(false)} onEdit={() => { setMenu(false); setEdit(true); }} />
       <DiceTray open={diceOpen} onClose={() => setDiceOpen(false)} />
     </>
@@ -474,7 +474,7 @@ function DiceTray({ open, onClose }: { open: boolean; onClose: () => void }) {
     }
   };
   return (
-    <Modal open={open} onClose={onClose} title="Кубы" className="dice-tray">
+    <MechanicCard mode="apply" kind="roll" open={open} onClose={onClose} title="Кубы" className="dice-tray">
       <div className="grid4" style={{ marginBottom: 10 }}>
         {[4, 6, 8, 10, 12, 20, 100].map((d) => (
           <button key={d} onClick={() => roll(`1d${d}`)}>к{d}</button>
@@ -490,7 +490,7 @@ function DiceTray({ open, onClose }: { open: boolean; onClose: () => void }) {
             e.preventDefault();
             if (!e.repeat) roll(expr);
           }} />
-        <button className="primary" onClick={() => roll(expr)}>Бросить</button>
+        <ApplyButton onClick={() => roll(expr)}>Бросить</ApplyButton>
       </div>
       {err && <div className="bad-box" role="alert" style={{ marginTop: 8 }}>{err}</div>}
       <label className="row dice-animate" style={{ marginTop: 10 }}>
@@ -499,20 +499,8 @@ function DiceTray({ open, onClose }: { open: boolean; onClose: () => void }) {
       <h3 style={{ margin: "14px 0 6px" }}>История</h3>
       <div className="list dice-history">
         {history.length === 0 && <div className="faint">Пока пусто</div>}
-        {history.slice(0, 30).map((r) => (
-          <div className="li" key={r.id}>
-            {r.art && <Art art={r.art} size={32}/>}
-            <span className="grow">
-              {r.label}
-              <div className="faint">{r.dice}</div>
-              <DamageBreakdown roll={r} history />
-              {r.forcedHit && <div className="faint">{r.forcedHit} · попадание</div>}
-              {r.verdict && <div className="faint">{r.verdict}</div>}
-            </span>
-            <span className="val" style={{ color: r.crit ? "var(--good)" : r.fumble ? "var(--bad)" : undefined }}>{r.total}</span>
-          </div>
-        ))}
+        {history.slice(0, 30).map(r => <RollHistoryEntry key={r.id} roll={r}/>)}
       </div>
-    </Modal>
+    </MechanicCard>
   );
 }

@@ -2,8 +2,10 @@ import { useState } from "react";
 import { PaladinChannel } from "./profiles/paladin.profile";
 import { usePress } from "./press";
 import { IconChevronDown, IconHistory, IconMoon } from "@tabler/icons-react";
-import { REVELATION } from "../rules/aasimar";
-import { dieArt, fileForArt } from "../data/art";
+import { Balance, ResourceScale, missingChoice, resourceArt } from "./Cost";
+import { slotGroup } from "../rules/resourcesSlot";
+export { ResourcePrice, resourceArt } from "./Cost";
+import { fileForArt } from "../data/art";
 import { catalogFor } from "../data/personal";
 import type { Character } from "../rules/character";
 import { derive, type Sheet, type Resource } from "../rules/derive";
@@ -16,64 +18,14 @@ import {
 import { economyBlocked, economyReason, turnOf } from "../rules/turn";
 import { type GiftRoll, giftBonus, spendCombatGift, validGiftFace } from "../rules/resourcesGift";
 import { blockedTurn, effectTime } from "../rules/vitals";
-import { useCurrent, useStore } from "../state/store";
+import { useStore } from "../state/store";
 import { tableActs } from "../table/bridge";
-import { Sheet as Modal } from "./common";
-import { Art, itemArt } from "./Art";
+import { ApplyButton, EconomyMark, Facts, MechanicCard, MechanicRow, SaveDC } from "./library/Mechanics";
+import { Art } from "./Art";
 import "./Resources.css";
 
 type Props = { c: Character; sheet: Sheet };
 const remaining = (r: Resource) => Math.max(0, r.max - r.used);
-const slotId = (id: string) => id === "pact" || id.startsWith("slot:") || id.startsWith("created:");
-const missingChoice = (id: string) => id === REVELATION ? "Выберите откровение" :
-  id === "breath-weapon" ? "Выберите предка" : "";
-
-export function resourceArt(id: string, c?: Character, sheet?: Sheet): string {
-  if (id === "pact") return "resource:pact-magic";
-  if (slotId(id)) return "resource:spell-slot";
-  if (id === "ally") return "resource:" + BARD;
-  if (id === "whispers") return "feature:soulknife-psionic-power#2";
-  if (id.startsWith("hd:")) return dieArt(Number(id.slice(3)));
-  if (id.startsWith("gear:charges:")) {
-    const item = c?.inventory.find(it => it.uid === id.slice("gear:charges:".length));
-    return item ? itemArt(item) : "";
-  }
-  if (id === REVELATION) {
-    const form = c?.choices[REVELATION]?.[0];
-    return form ? "resource:" + REVELATION + "/" + form : "";
-  }
-  if (id === "breath-weapon") {
-    const breath = sheet?.breath ?? (c ? derive(c).breath : undefined);
-    return breath?.type ? "resource:" + id + "/" + breath.type + "/" + breath.area.type : "";
-  }
-  if (id.startsWith("act:mystic-arcanum-")) {
-    const spell = (sheet ?? (c ? derive(c) : undefined))?.racialSpells.find(rs => rs.resourceId === id);
-    if (spell) return "spell:" + spell.spellId;
-  }
-  return "resource:" + id;
-}
-
-/** The drop measures a unit. The reference card uses the original Monk Ki illustration. */
-function Marker({ art, ki, filled = true }: { art: string; ki: boolean; filled?: boolean }) {
-  return <span className={"res-marker" + (filled ? "" : " res-spent")} aria-hidden="true">
-    {ki ? <svg width="15" height="19" viewBox="0 0 16 20" focusable="false">
-      <path fill={filled ? "currentColor" : "none"} fillRule="evenodd" stroke="currentColor" strokeWidth="1.2"
-        d="M8 1C6 5 1 9 1 13a7 6.25 0 0 0 14 0C15 9 10 5 8 1Z"/>
-      {filled && <path fill="var(--mobile-canvas)" d="M8 9C7 11 5.3 12 5.3 14a2.7 2.7 0 0 0 5.4 0C10.7 12 9 11 8 9Z"/>}
-    </svg> : art && <Art art={art} size={18}/>}
-  </span>;
-}
-
-export function ResourcePrice({ id, n = 1, c, sheet }: { id: string; n?: number; c?: Character; sheet?: Sheet }) {
-  const active = useCurrent();
-  const owner = c ?? active ?? undefined;
-  const art = resourceArt(id, owner, sheet);
-  const name = sheet?.resources.find(r => r.id === id)?.name ?? (id === "ki" ? "ци" : id === BARD ? "вдохновение барда" : undefined);
-  if (!art) return <span>{missingChoice(id) || [n, name].filter(Boolean).join(" · ")}</span>;
-  return <span className="res-price" data-resource={id} aria-label={name ? n + " · " + name : undefined}>
-    {n}<Marker art={art} ki={id === "ki"}/>
-  </span>;
-}
 
 function resetText(r: Resource) {
   if (r.unlimited) return "Без ограничений";
@@ -84,27 +36,6 @@ function resetText(r: Resource) {
   if (r.id === WARD) return "Ограждение I и выше · до продолжительного отдыха";
   if (r.id === SURGE) return "После продолжительного отдыха остаётся один. Короткий возвращает один при пустом запасе.";
   return r.reset === "short" ? "Короткий или продолжительный отдых" : "Продолжительный отдых";
-}
-
-function Scale({ r, art, full = false }: { r: Resource; art: string; full?: boolean }) {
-  const left = remaining(r);
-  if (r.unlimited) return <span className="res-count"><Art art={art} size={18}/>Без ограничений</span>;
-  const pool = ["lay-on-hands", WARD].includes(r.id);
-  const units = !pool && r.max <= 6;
-  const bars = !pool && !units && r.max <= 100;
-  return <>
-    {r.die && <b className="res-die">{r.die}</b>}
-    {units ? <span className="res-marks" aria-hidden="true">{Array.from({ length: r.max }, (_, i) =>
-      <Marker key={i} art={art} ki={r.id === "ki"} filled={i < left}/>)}</span> :
-      <span className="res-marks"><Marker art={art} ki={r.id === "ki"}/></span>}
-    {pool && <span className="res-continuous" aria-hidden="true"><i style={{width: (r.max ? left / r.max * 100 : 0) + "%"}}/></span>}
-    {bars && <span className={"res-bands" + (full ? " res-all" : "")} aria-hidden="true">
-      {Array.from({ length: Math.ceil(r.max / 5) }, (_, group) =>
-        <span className="res-band" key={group}>{Array.from({ length: Math.min(5, r.max - group * 5) }, (_, i) =>
-          <i key={i} className={group * 5 + i < left ? "res-available" : undefined}/>)}</span>)}
-    </span>}
-    <b className="res-count">{left}/{r.max}</b>
-  </>;
 }
 
 function sourceName(c: Character, sheet: Sheet, r: Resource) {
@@ -130,7 +61,7 @@ function sourceName(c: Character, sheet: Sheet, r: Resource) {
 }
 
 function changeMatches(row: string, id?: string) {
-  return !id || row === id || (id === "slots" && slotId(row));
+  return !id || row === id || (id === "slots" && !!slotGroup(row));
 }
 
 export function ResourceHistory({ c, id }: { c: Character; id?: string }) {
@@ -145,11 +76,11 @@ export function ResourceHistory({ c, id }: { c: Character; id?: string }) {
       {entry.changes.map(change => {
         const delta = change.to - change.from;
         const art = resourceArt(change.id, c);
-        return <div className="res-change" key={change.id} data-resource={change.id}>
+        return <div className="res-change" key={change.id} data-resource={change.id} data-source={slotGroup(change.id)}>
           {art && fileForArt(art) && <Art art={art} size={17}/>}
           <span>{change.name}</span>
           <b>{delta > 0 ? "+" : "−"}{Math.abs(delta)}</b>
-          <span>{change.from} → {change.to}</span>
+          <Balance left={change.from} delta={delta}/>
         </div>;
       })}
       <time>{new Date(entry.at).toLocaleString("ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</time>
@@ -177,25 +108,25 @@ function ManualAdjustment({ c, sheet, r }: Props & { r: Resource }) {
     setEditing(false);
     setReason("");
   };
-  if (!editing) return <button type="button" className="secondary" onClick={() => {
+  if (!editing) return <ApplyButton type="button" intent="secondary" onClick={() => {
     setInput(String(remaining(r)));
     setError("");
     setEditing(true);
-  }}>Исправить остаток вручную</button>;
+  }}>Исправить остаток вручную</ApplyButton>;
   return <div className="res-adjust">
     <label>Осталось
       <input type="text" inputMode="numeric" value={input} onChange={e => setInput(e.target.value)} aria-invalid={!!invalid}/>
     </label>
     <div className="res-steps">
-      <button className="secondary" aria-label="Уменьшить остаток" disabled={!!invalid || !Number(input)} onClick={() => setInput(String(Number(input) - 1))}>−</button>
-      <button className="secondary" aria-label="Увеличить остаток" disabled={!!invalid || Number(input) >= r.max} onClick={() => setInput(String(Number(input) + 1))}>+</button>
+      <ApplyButton intent="secondary" aria-label="Уменьшить остаток" disabled={!!invalid || !Number(input)} onClick={() => setInput(String(Number(input) - 1))}>−</ApplyButton>
+      <ApplyButton intent="secondary" aria-label="Увеличить остаток" disabled={!!invalid || Number(input) >= r.max} onClick={() => setInput(String(Number(input) + 1))}>+</ApplyButton>
     </div>
     <label>Причина поправки
       <input value={reason} maxLength={120} onChange={e => setReason(e.target.value)}/>
     </label>
     {(invalid || error) && <span role="alert">{invalid || error}</span>}
-    <button className="primary" onClick={save} disabled={!!invalid || Number(input) === remaining(r)}>Сохранить</button>
-    <button className="ghost" onClick={() => setEditing(false)}>Отмена</button>
+    <ApplyButton onClick={save} disabled={!!invalid || Number(input) === remaining(r)}>Сохранить</ApplyButton>
+    <ApplyButton intent="secondary" onClick={() => setEditing(false)}>Отмена</ApplyButton>
   </div>;
 }
 
@@ -215,48 +146,48 @@ function ResourceDetails({ c, sheet, r, art, onClose }: Props & { r: Resource; a
     if (!ok) useStore.getState().notify({ text: "Сверьте кости и бонусное действие." });
   };
   return <div className="res-details" data-resource={r.id}>
-    <div className="res-summary"><Scale r={r} art={art} full/></div>
+    <div className="res-summary">{uncast ? "Не создана" : <ResourceScale r={r} art={art} full/>}</div>
     {!r.unlimited && <span>{resetText(r)}</span>}
     {r.note && r.id !== SURGE && <span>{r.note}</span>}
     {uncast && <span>Защита ещё не создана. Наложите заклинание школы Ограждения.</span>}
     {r.id === WARD && !uncast && !remaining(r) && <span>Защита истощена. Следующее Ограждение восстановит по 2 хита за уровень заклинания.</span>}
-    {r.id === SURGE && !connected && <button className="secondary" disabled={!r.used}
+    {r.id === SURGE && !connected && <ApplyButton intent="secondary" disabled={!r.used}
       onClick={() => {
         if (tableActs()) return;
         useStore.getState().update(c.id, x => { addPowerSurge(x, sheet); }, "Прервано или рассеяно заклинание");
-      }}>После успешного прерывания или рассеивания · +1</button>}
+      }}>После успешного прерывания или рассеивания · +1</ApplyButton>}
     {!!waiting && <div className="res-roll">
       <span>Помощь получена. Осталось {Math.ceil(Number(waiting) / 86400)} дн.</span>
-      {!connected && (!calendar ? <button className="secondary" onClick={() => setCalendar(true)}>Сверить календарь с мастером</button> :
+      {!connected && (!calendar ? <ApplyButton intent="secondary" onClick={() => setCalendar(true)}>Сверить календарь с мастером</ApplyButton> :
         <>
           <span>В игре прошло 7 дней с момента последней помощи?</span>
-          <button className="primary" onClick={() => {
+          <ApplyButton onClick={() => {
             if (tableActs()) return;
             useStore.getState().update(c.id, x => {
               if (!x.resourceEffects || x.resourceEffects.interventionUntil !== c.resourceEffects?.interventionUntil) return;
               delete x.resourceEffects.interventionUntil;
               delete x.used[INTERVENTION];
             }, "Прошло 7 дней · подтверждено с мастером");
-          }}>Да, вернуть применение</button>
-          <button className="ghost" onClick={() => setCalendar(false)}>Отмена</button>
+          }}>Да, вернуть применение</ApplyButton>
+          <ApplyButton intent="secondary" onClick={() => setCalendar(false)}>Отмена</ApplyButton>
         </>)}
     </div>}
     {r.id === BARD && c.resourceEffects?.granted?.filter(g => g.expires > (c.vitals?.elapsed ?? 0)).map(g =>
       <details className="res-secondary" key={g.target}>
-        <summary>{g.target} · к{g.die} · {effectTime(g.expires - (c.vitals?.elapsed ?? 0))}</summary>
-        {g.mote && <span><Art art={"feature:"+MOTE} size={20}/>Частица потенциала</span>}
+        <summary>{g.target} · <Facts items={{kind:"die", die:g.die}}/> · <Facts items={{kind:"duration", text:effectTime(g.expires - (c.vitals?.elapsed ?? 0))}}/></summary>
+        {g.mote && <MechanicRow kind="effect" art={"feature:"+MOTE} size={20} title="Частица потенциала"/>}
         <p>Если союзник уже потратил кость, снимите отметку. Ваше применение останется потраченным.</p>
-        <button className="secondary" onClick={()=>useStore.getState().update(c.id,x=>{
+        <ApplyButton intent="secondary" onClick={()=>useStore.getState().update(c.id,x=>{
           if (x.resourceEffects?.granted) x.resourceEffects.granted = x.resourceEffects.granted.filter(a=>
             a.target!==g.target || a.expires!==g.expires);
-        })}>Союзник потратил кость</button>
+        })}>Союзник потратил кость</ApplyButton>
       </details>)}
     {r.id === PORTENT && !connected && <PortentOptions c={c} sheet={sheet} r={r}/>}
     {!connected && (r.id === "channel-divinity" || r.id === "channel-divinity-paladin") &&
       c.classes.some(x => x.classId === "paladin" && x.level >= 3) &&
       <PaladinChannel c={c} sheet={sheet} onClose={onClose}/>}
     {recovery && !connected && <>
-      <button className="primary" disabled={!r.used || !remaining(recovery) || !!reason} onClick={recover}>▲ Вернуть одну кость</button>
+      <ApplyButton disabled={!r.used || !remaining(recovery) || !!reason} onClick={recover}><EconomyMark kind="bonus"/> Вернуть одну кость</ApplyButton>
       <span>{!remaining(recovery) ? "Снова после короткого отдыха" : !r.used ? "Все кости доступны" : reason || "Раз между отдыхами"}</span>
     </>}
     <ResourceHistory c={c} id={r.id}/>
@@ -267,7 +198,8 @@ function ResourceDetails({ c, sheet, r, art, onClose }: Props & { r: Resource; a
   </div>;
 }
 
-export function ResourceBar({ c, sheet, id, compact = false, detail = false }: Props & {id: string; compact?: boolean; detail?: boolean}) {
+export function ResourceBar({ c, sheet, id, compact = false, detail = false, hideName = false }:
+  Props & {id: string; compact?: boolean; detail?: boolean; hideName?: boolean}) {
   const [open, setOpen] = useState(false);
   const r = sheet.resources.find(row => row.id === id);
   if (!r) return null;
@@ -277,7 +209,7 @@ export function ResourceBar({ c, sheet, id, compact = false, detail = false }: P
   const source = sourceName(c, sheet, r);
   const uncast = id === WARD && !c.resourceEffects?.ward;
   const count = uncast ? "Не создана" : r.unlimited ? "Без ограничений" : (remaining(r) + " из " + r.max);
-  const label = [r.name, source, r.die, count, state, resetText(r), "Учёт и история"].filter(Boolean).join(" · ");
+  const label = [r.name, source, r.die, count, !r.unlimited && state, !r.unlimited && resetText(r), "Учёт и история"].filter(Boolean).join(" · ");
   const compactName: Record<string, string> = {
     "channel-divinity": "Канал", "channel-divinity-paladin": "Канал",
     "psi-warrior-psionic-dice": "Пси-воин", "soulknife-psionic-dice": "Клинок душ",
@@ -286,14 +218,14 @@ export function ResourceBar({ c, sheet, id, compact = false, detail = false }: P
   return <>
     <button type="button" className={"res-bar" + (compact ? " res-compact" : "")} data-resource={id}
       aria-label={label} onClick={() => setOpen(true)}>
-      <span>{compact ? compactName[id] ?? r.name : r.name}</span>
+      {!hideName && <span>{compact ? compactName[id] ?? r.name : r.name}</span>}
       {uncast ? <span className="res-count"><Art art={art} size={18}/>Не создана</span> :
-        <span className="res-scale"><Scale art={art} r={r}/></span>}
+        <ResourceScale art={art} r={r}/>}
       {detail && <small>{[source, !r.unlimited && resetText(r)].filter(Boolean).join(" · ")}</small>}
     </button>
-    {open && <Modal open onClose={() => setOpen(false)} title={r.name} subtitle={source} art={art}>
+    {open && <MechanicCard kind="resource" mode="edit" open onClose={() => setOpen(false)} title={r.name} subtitle={source} art={art}>
       <ResourceDetails c={c} sheet={sheet} r={r} art={art} onClose={() => setOpen(false)}/>
-    </Modal>}
+    </MechanicCard>}
   </>;
 }
 
@@ -347,17 +279,17 @@ function PortentOptions({ c, sheet, r }: Props & { r: Resource }) {
       <div className="res-faces">{values.map((v, i) =>
         <label key={i}>к20 №{i + 1}<input inputMode="numeric" maxLength={2} value={v}
           onChange={e => setValues(values.map((s, j) => i === j ? e.target.value : s))}/></label>)}</div>
-      <button className="secondary" onClick={() => setValues(values.map(() => String(rollDie(20))))}>Бросить {r.max}к20</button>
-      <button className="primary" onClick={save} disabled={!values.every(s => /^(?:[1-9]|1[0-9]|20)$/.test(s))}>Записать грани</button>
+      <ApplyButton intent="secondary" onClick={() => setValues(values.map(() => String(rollDie(20))))}>Бросить {r.max}к20</ApplyButton>
+      <ApplyButton onClick={save} disabled={!values.every(s => /^(?:[1-9]|1[0-9]|20)$/.test(s))}>Записать грани</ApplyButton>
       {error && <span role="alert">{error}</span>}
     </> : <>
       <span>{blocked ? "Уже в этот ход" : "Заменить следующий к20 до броска"}</span>
       <div className="res-faces">{portents.map((p, index) => {
         const chosen = typeof pending === "object" && pending.index === index;
-        return <button className="secondary" key={index} aria-pressed={chosen}
+        return <ApplyButton intent="secondary" key={index} aria-pressed={chosen}
           disabled={p.spent || blocked} onClick={() => setPending(c, chosen ? undefined : { index, face: p.face })}>
           №{index + 1} · {p.face}{p.spent ? " · потрачено" : chosen ? " · выбрано" : ""}
-        </button>;
+        </ApplyButton>;
       })}</div>
     </>}
   </div>;
@@ -391,8 +323,8 @@ function GiftOutcome({c}: {c:Character}) {
   };
   return <div className="res-ally">
     <span>{gift.source} · {result.before} + {result.face} = {result.before + result.face}. Какой исход объявил мастер?</span>
-    <button className="secondary" onClick={()=>settle(false)}>Успех · потратить кость</button>
-    <button className="secondary" onClick={()=>settle(true)}>Провал · сохранить кость до прежнего срока</button>
+    <ApplyButton intent="secondary" onClick={()=>settle(false)}>Успех · потратить кость</ApplyButton>
+    <ApplyButton intent="secondary" onClick={()=>settle(true)}>Провал · сохранить кость до прежнего срока</ApplyButton>
   </div>;
 }
 
@@ -407,13 +339,13 @@ function CombatDefence({c,gift}:{c:Character;gift:AllyGift}) {
       <input inputMode="numeric" maxLength={2} value={manual} onChange={e=>change(e.target.value)}/>
     </label>
     {reason && <span>{reason}</span>}
-    <button className="secondary" disabled={!!reason || (!!manual && !validGiftFace(gift,Number(manual)))} onClick={()=>{
+    <ApplyButton intent="secondary" disabled={!!reason || (!!manual && !validGiftFace(gift,Number(manual)))} onClick={()=>{
       const face=Number(manual)||rollDie(gift.die);
       let ok=false;
       useStore.getState().update(c.id,x=>{ok=spendCombatGift(x,gift,face);},
         "Боевое вдохновение · КД "+ac+" + "+face+" = "+(ac+face)+" против одной атаки");
       if(ok) useStore.getState().notify({text:"КД "+(ac+face)+" против этой атаки · реакция потрачена"});
-    }}>{manual ? "Защититься" : "Бросить к"+gift.die} · реакция</button>
+    }}>{manual ? "Защититься" : "Бросить к"+gift.die} · <span aria-hidden="true"><EconomyMark kind="reaction"/></span> реакция</ApplyButton>
   </details>;
 }
 
@@ -440,7 +372,7 @@ function ReceiveGift({ c }: { c: Character }) {
     }, "Вдохновение от союзника");
   };
   if (ally && left > 0) return <>
-    <span>От союзника · {ally.source} · к{ally.die} · {effectTime(left)}</span>
+    <span>От союзника · {ally.source} · <Facts items={{kind:"die",die:ally.die}}/> · <Facts items={{kind:"duration",text:effectTime(left)}}/></span>
     <GiftOutcome c={c}/>
     {ally.valor && <CombatDefence c={c} gift={ally}/>}
     {ally.mote && <span>Частица потенциала · Сл {ally.mote.dc} · ХАР {ally.mote.charisma}</span>}
@@ -449,7 +381,7 @@ function ReceiveGift({ c }: { c: Character }) {
     <summary><Art art={"resource:" + BARD} size={18}/>Получить кость союзника</summary>
     <label>Кто вдохновил<input value={source} maxLength={100} onChange={e => setSource(e.target.value)}/></label>
     <div className="res-faces">{INSPIRATION_DICE.map(n =>
-      <button className="secondary" key={n} onClick={() => setDie(n)} aria-pressed={n === die}>к{n}</button>)}</div>
+      <ApplyButton intent="secondary" key={n} onClick={() => setDie(n)} aria-pressed={n === die}><Facts items={{kind:"die",die:n}}/></ApplyButton>)}</div>
     {die >= 8 && <label><input type="checkbox" checked={origin==="eloquence"} onChange={e=>setOrigin(e.target.checked?"eloquence":"")}/>
       Коллегия красноречия 6+ · кость сохраняется при провале</label>}
     <label><input type="checkbox" checked={origin==="valor"} onChange={e=>setOrigin(e.target.checked?"valor":"")}/>
@@ -460,7 +392,7 @@ function ReceiveGift({ c }: { c: Character }) {
       <label>Сл барда<input inputMode="numeric" maxLength={2} value={dc} onChange={e=>setDC(e.target.value)}/></label>
       <label>Модификатор ХАР барда<input maxLength={3} value={cha} onChange={e=>setCha(e.target.value.replace("−","-"))}/></label>
     </div>}
-    <button className="primary" disabled={!valid} onClick={confirm}>Получить к{die} · 10 минут</button>
+    <ApplyButton disabled={!valid} onClick={confirm}>Получить к{die} · 10 минут</ApplyButton>
   </details>;
 }
 
@@ -470,12 +402,13 @@ export function RollResourceControls({ c }: { c: Character }) {
   const sheet = derive(c);
   const portent = sheet.resources.find(r => r.id === PORTENT);
   return <div className="res-roll">
-    {c.inspiration && <button type="button" className="secondary" aria-pressed={pending === "inspiration"}
+    {c.inspiration && <ApplyButton type="button" intent="secondary" aria-pressed={pending === "inspiration"}
       onClick={() => setPending(c, pending === "inspiration" ? undefined : "inspiration")}>
       <Art art="resource:inspiration" size={20}/>От мастера · преимущество
-    </button>}
+    </ApplyButton>}
     {portent && <>
-      <span className="res-title"><Art art="resource:divination-portent" size={24}/>Знамение</span>
+      <MechanicRow kind="resource" size={24} art="resource:divination-portent" title="Знамение"
+        price={{kind:"stock",left:remaining(portent),max:portent.max}}/>
       <PortentOptions c={c} sheet={sheet} r={portent}/>
     </>}
     {pending && <div role="status">
@@ -511,32 +444,32 @@ export function AllyInspiration({ c, total, onBonus, applied, kind="check" }: {
     else useStore.getState().notify({ text: "Эта кость уже недоступна." });
   };
   return <div className="res-ally">
-    <button className="secondary" aria-expanded={open} {...press}>
+    <ApplyButton intent="secondary" aria-expanded={open} {...press}>
       <Art art={"resource:" + BARD} size={22}/>{label}
-    </button>
-    <Modal open={info} onClose={()=>setInfo(false)} art={"resource:" + BARD} title={label}>
+    </ApplyButton>
+    <MechanicCard kind="resource" mode="read" open={info} onClose={()=>setInfo(false)} art={"resource:" + BARD} title={label}>
       <p>Добавьте кость к атаке, проверке или спасброску после к20, до объявления исхода.
         Осталось {effectTime(gift.expires - (c.vitals?.elapsed ?? 0))}.</p>
       {gift.unfailing && <p>При провале кость можно использовать для другого броска до прежнего срока.</p>}
-    </Modal>
+    </MechanicCard>
     {open && <>
       <span>Добавьте к{gift.die} к результату {total} до объявления исхода. Осталось {effectTime(gift.expires - (c.vitals?.elapsed ?? 0))}.</span>
-      {gift.mote && kind==="attack" && <span>Частица потенциала · цель и выбранные существа в пределах 5 фт от неё совершают спасбросок ТЕЛ Сл {gift.mote.dc}. При провале урон звуком равен грани.</span>}
+      {gift.mote && kind==="attack" && <span>Частица потенциала · цель и выбранные существа в пределах 5 фт от неё совершают <SaveDC ability="ТЕЛ" dc={gift.mote.dc}/>. При провале урон звуком равен грани.</span>}
       {gift.mote && kind==="save" && <span>Частица потенциала · временные хиты по грани с модификатором ХАР барда ({gift.mote.charisma}), минимум 1. Больший прежний запас сохранится.</span>}
-      {pair ? <div className="res-faces">{pair.map((n,i)=><button key={i} className="secondary" onClick={()=>spend(n)}>Выбрать {n} · итог {total+n}</button>)}</div> : <>
+      {pair ? <div className="res-faces">{pair.map((n,i)=><ApplyButton key={i} intent="secondary" onClick={()=>spend(n)}>Выбрать {n} · итог {total+n}</ApplyButton>)}</div> : <>
       <label>Если бросили сами, укажите грань
         <input inputMode="numeric" value={manual} maxLength={2} onChange={e => setManual(e.target.value)}/>
       </label>
       {gift.mote && kind==="check" && <>
         <label>Повторная грань частицы, если бросили сами<input inputMode="numeric" maxLength={2} value={second} onChange={e=>setSecond(e.target.value)}/></label>
-        <button className="secondary" disabled={!ok} onClick={()=>setPair([Number(manual)||rollDie(gift.die),Number(second)||rollDie(gift.die)])}>
-          <Art art={"feature:"+MOTE} size={22}/>Частица потенциала · выбрать из двух</button>
+        <ApplyButton intent="secondary" disabled={!ok} onClick={()=>setPair([Number(manual)||rollDie(gift.die),Number(second)||rollDie(gift.die)])}>
+          <Art art={"feature:"+MOTE} size={22}/>Частица потенциала · выбрать из двух</ApplyButton>
       </>}
-      <button className="primary" onClick={()=>spend()} disabled={!ok}>
+      <ApplyButton onClick={()=>spend()} disabled={!ok}>
         {manual ? "Добавить грань" : "Бросить и добавить к" + gift.die}
-      </button>
+      </ApplyButton>
       </>}
-      <button className="ghost" onClick={() => setOpen(false)}>Не применять</button>
+      <ApplyButton intent="secondary" onClick={() => setOpen(false)}>Не применять</ApplyButton>
     </>}
   </div>;
 }

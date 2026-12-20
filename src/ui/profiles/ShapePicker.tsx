@@ -8,10 +8,10 @@ import { effectTime } from "../../rules/vitals";
 import { beasts, crText, costOfForm, druid, duration, formLimit, moon, movement, takeBody, wild,
   type Beast, type EquipmentMode } from "../../rules/profiles/beast";
 import { Art, itemArt } from "../Art";
-import { ResourceBar, ResourcePrice } from "../Resources";
+import { ResourceBar } from "../Resources";
 import type { ProfileActionProps } from "../abilityProfiles";
-import { Sheet as Modal } from "../common";
-import { ActionModal, commit, Confirm, glyph, reason, Target } from "./divineAction";
+import { MechanicCard, MechanicRow, Facts, EconomyMark } from "../library/Mechanics";
+import { ActionModal, actionPrice, commit, Confirm, reason, Target } from "./divineAction";
 
 export const combatShape = "moon-combat-wild-shape";
 export const elemental = "moon-elemental-wild-shape";
@@ -38,11 +38,11 @@ export function ShapePicker(props: ProfileActionProps) {
       || Number(!!b.elemental) - Number(!!a.elemental) || a.name.localeCompare(b.name, "ru"));
   const back = () => { select(undefined); mark(false); };
   return <>
-    <Modal open title={label} art={"feature:" + card.key} onClose={onClose} className="divine-modal"
+    <MechanicCard kind="ability" mode="choose" open title={label} art={"feature:" + card.key} onClose={onClose} className="divine-modal"
       footer={<button className="secondary" onClick={() => select({ ...manual })}>Вручную с мастером</button>}>
       <div className="divine-stack">
         <div className="divine-head">
-          <strong>До {effectTime(duration(c))}</strong>
+          <Facts items={{kind:"duration",text:"До "+effectTime(duration(c))}}/>
           <ResourceBar c={c} sheet={sheet} id={wild} compact/>
         </div>
         <input aria-label="Поиск облика" placeholder="Найти зверя" value={search} onChange={e => find(e.target.value)}/>
@@ -50,17 +50,15 @@ export function ShapePicker(props: ProfileActionProps) {
         {options.map(b => {
           const needs = costOfForm(b);
           const why = formLimit(c, b) || reason(c, sheet, "none", { [wild]: needs }) || (!known.includes(b.id) && !b.elemental ? "Не видели" : null);
-          return <button className="divine-choice" data-shape={b.id} key={b.id} onClick={() => { select(b); mark(!!b.elemental || known.includes(b.id)); }}>
-            {fileForArt("beast:" + b.id) && <Art art={"beast:" + b.id}/>}
-            <span><b>{b.name}</b><small>ПО {crText(b.cr)} · {b.hp} хитов · КД {b.ac}</small>
-              <small>{movement(b)}</small>
-              {why && <small>{why}</small>}
-            </span>
-            {!unlimited && <ResourcePrice c={c} sheet={sheet} id={wild} n={needs}/>}
-          </button>;
+          return <div key={b.id} data-shape={b.id}>
+            <MechanicRow kind="choice" title={b.name} art={"beast:"+b.id}
+              detail={["ПО "+crText(b.cr),b.hp+" хитов",{kind:"armor",text:"КД "+b.ac},{kind:"speed",text:movement(b)}]}
+              price={!unlimited && {kind:"resource",id:wild,n:needs,c,sheet}} reason={why}
+              onTap={() => { select(b); mark(!!b.elemental || known.includes(b.id)); }}/>
+          </div>;
         })}
       </div>
-    </Modal>
+    </MechanicCard>
     {chosen && (() => {
       const cost = costOfForm(chosen);
       const manual = !chosen.id;
@@ -77,7 +75,9 @@ export function ShapePicker(props: ProfileActionProps) {
           x => takeBody(x, { ...chosen, name: chosen.name.trim() }, modes))) onClose();
       };
       return <ActionModal {...props} bare onClose={back} name={manual ? "Вручную с мастером" : chosen.name}
-        button={<>{chosen.id === "dire-wolf" ? "Стать волком" : "Принять облик"} · {glyph[economy]} · {unlimited ? "Без ограничений" : cost} <Art art="resource:wild-shape" size={18}/></>}
+        button={chosen.id === "dire-wolf" ? "Стать волком" : "Принять облик"}
+        actionLabel={(chosen.id === "dire-wolf" ? "Стать волком" : "Принять облик")+" · "+(economy==="bonus"?"▲":"●")+" · "+(unlimited?"Без ограничений":cost)}
+        price={actionPrice(c,sheet,economy,{[wild]:cost})}
         onAccept={accept} blocked={blocked}>
         {manual ? <>
           <Target text="Название" value={chosen.name} change={name => select({ ...chosen, name })}/>
@@ -89,15 +89,16 @@ export function ShapePicker(props: ProfileActionProps) {
           <p>Уточните вид, ПО, ограничения и действия у мастера. Вручную учитываются КД, хиты и ТЕЛ. Атаки и перемещение отмечайте отдельно.</p>
         </> : <div className="divine-center">
           {fileForArt("beast:" + chosen.id) && <Art art={"beast:" + chosen.id} size={88}/>}
-          <b>КД {sheet.ac.value} → {projected?.ac.value} · Хиты тела {chosen.hp}/{chosen.hp}</b>
-          <span>{movement(chosen)}</span>
-          <span>СИЛ {chosen.scores.str} · ЛОВ {chosen.scores.dex} · ТЕЛ {chosen.scores.con}</span>
-          <span>{chosen.hd.replace("d", "к")} · до {effectTime(duration(c))}</span>
+          <Facts items={[{kind:"armor",text:"КД "+sheet.ac.value+" → "+projected?.ac.value},
+            "Хиты тела",{kind:"price",price:{kind:"stock",left:chosen.hp,max:chosen.hp}}]}/>
+          <Facts items={{kind:"speed",text:movement(chosen)}}/>
+          <Facts items={["СИЛ "+chosen.scores.str,"ЛОВ "+chosen.scores.dex,"ТЕЛ "+chosen.scores.con]}/>
+          <Facts items={[{kind:"die",die:Number(chosen.hd.split("d")[1]),text:chosen.hd.replace("d", "к")},{kind:"duration",text:"до "+effectTime(duration(c))}]}/>
         </div>}
         {!chosen.elemental && <Confirm checked={seen} toggle={mark}>Видели зверя · согласовано с мастером</Confirm>}
         <div className="divine-line">
-          <button disabled={!!economyReason(c, "action")} aria-pressed={economy === "action"} onClick={() => time("action")}>● Действие</button>
-          {moon(c) && <button disabled={!!economyReason(c, "bonus")} aria-pressed={economy === "bonus"} onClick={() => time("bonus")}>▲ Бонус</button>}
+          <button disabled={!!economyReason(c, "action")} aria-pressed={economy === "action"} onClick={() => time("action")}><EconomyMark kind="action"/> Действие</button>
+          {moon(c) && <button disabled={!!economyReason(c, "bonus")} aria-pressed={economy === "bonus"} onClick={() => time("bonus")}><EconomyMark kind="bonus"/> Бонус</button>}
         </div>
         {c.inventory.filter(item => item.equipped).map(it => <label key={it.uid}>
           <span className="divine-line"><Art art={itemArt(it)} size={25}/>{inventoryName(it, catalogFor(c))}</span>

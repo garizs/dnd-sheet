@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { catalogFor } from "../../data/personal";
 import { BEAST } from "../../rules/companion";
-import { add, dice, flat, formatMod } from "../../rules/dice";
-import { currentTarget, designate, planar, prey, rangerEvent, slayer, slayerReady, spendRanger, tireless, veil } from "../../rules/profiles/ranger";
+import { add, dice, flat, formatDice, formatMod } from "../../rules/dice";
+import { currentTarget, designate, planar, prey, rangerEvent, rangerLevel, slayer, slayerReady, spendRanger, tireless, veil } from "../../rules/profiles/ranger";
 import { acceptFlurry, flurry, offerFlurry, quickOrder, startSeries, volley, whirlwind } from "../../rules/profiles/ranger";
 import { ammoFor } from "../../rules/itemGear";
 import { economyReason, markOnce, spendEconomy, turnMut } from "../../rules/turn";
@@ -10,8 +10,8 @@ import { replaceTemp } from "../../rules/vitals";
 import { useStore } from "../../state/store";
 import type { AbilityProfile, ProfileActionProps } from "../abilityProfiles";
 import type { AfterRollProps } from "../AfterRollAbilities";
-import { GameRow } from "../GameRow";
-import { Sheet as Modal } from "../common";
+import { ApplyButton, MechanicCard, MechanicRow, SaveDC, weaponEffects, type EffectPart, type Price } from "../library/Mechanics";
+import { abilityPrice } from "../abilityModel";
 import { rollDamage } from "../roll";
 import { CompanionDialog } from "./Companion";
 import { EquipmentMeasure } from "./EquipmentMeasure";
@@ -22,8 +22,8 @@ const nemesis="monster-slayer-magic-users-nemesis";
 function AfterRoll({c,sheet,onBonus,kind,total}:AfterRollProps){
   const update=useStore(s=>s.update);
   if(kind!=="attack"||!slayerReady(c)) return null;
-  return <GameRow title="Убийца врагов" art={"feature:"+slayer}
-    detail={`К попаданию · ${total} → ${total+sheet.mods.wis}`} price={formatMod(sheet.mods.wis)}
+  return <MechanicRow kind="ability" title="Убийца врагов" art={"feature:"+slayer}
+    detail={`К попаданию · ${total} → ${total+sheet.mods.wis}`} effects={[{kind:"other",formula:formatMod(sheet.mods.wis)}]}
     onTap={()=>{
       let paid=false;
       update(c.id,x=>{
@@ -48,10 +48,13 @@ function Multiattack({c,sheet,card,onClose}:ProfileActionProps) {
   const shortage=ammo&&!ammo.options.some(i=>i.uid==="repeating:"+uid)&&ammo.options.reduce((sum,i)=>sum+i.qty,0)<targets.length;
   const reason=!uid?"Наденьте подходящее оружие.":!visible?"Подтвердите расположение целей.":
     !targets.length?"Укажите цели.":shortage?"Не хватает боеприпасов на каждую цель.":startSeries(structuredClone(c),sheet,kind,uid,targets);
-  return <Modal open onClose={onClose} title={title} art={"feature:"+kind}
-    footer={<button disabled={!!reason} className="primary" onClick={()=>{
+  const weapon=weapons.find(a=>a.uid===uid);
+  return <MechanicCard kind="ability" mode={reason?"blocked":"choose"} open onClose={onClose} title={title} art={"feature:"+kind}
+    price={{kind:"action",text:"Действие"}} reason={reason}
+    effects={weapon && weaponEffects(weapon)} detail={weapon && {kind:"attack",bonus:weapon.toHit.value}}
+    footer={<ApplyButton intent="primary" disabled={!!reason} onClick={()=>{
       update(c.id,x=>{startSeries(x,sheet,kind,uid,targets);},title);onClose();
-    }}>Выбрать цели · {targets.length}</button>}>
+    }}>Выбрать цели · {targets.length}</ApplyButton>}>
     <div className="aa-form">
       <label>Оружие<select value={uid} onChange={e=>select(e.target.value)}>
         {weapons.map(a=><option key={a.uid} value={a.uid}>{a.name}</option>)}
@@ -63,9 +66,8 @@ function Multiattack({c,sheet,card,onClose}:ProfileActionProps) {
       <label><input type="checkbox" checked={visible} onChange={e=>see(e.target.checked)}/>
         {ranged?"Вижу точку в пределах дистанции оружия. Все цели в 10 фт от неё.":"Все цели в пределах 5 фт от меня."}</label>
       <p>По одному броску выбранным оружием на каждую цель. Первый бросок займёт действие.</p>
-      {reason&&<p>{reason}</p>}
     </div>
-  </Modal>;
+  </MechanicCard>;
 }
 
 function Action({c,sheet,card,onClose}:ProfileActionProps) {
@@ -78,12 +80,12 @@ function Action({c,sheet,card,onClose}:ProfileActionProps) {
   const key=card.key;
   if(key===BEAST||key===quickOrder)return <CompanionDialog c={c} sheet={sheet} id={BEAST} accelerated={key===quickOrder} onClose={onClose}/>;
   if(key===volley||key===whirlwind)return <Multiattack c={c} sheet={sheet} card={card} onClose={onClose} onInfo={()=>{}}/>;
-  if(key===flurry)return <Modal open onClose={onClose} title={card.name} art={"feature:"+key}>
+  if(key===flurry)return <MechanicCard kind="ability" mode={offerFlurry(c)?"apply":"blocked"} open onClose={onClose} title={card.name} art={"feature:"+key}>
     <p>После промаха оружием в свой ход можно провести ещё одну атаку в рамках того же действия.</p>
-    <button className="primary" disabled={!offerFlurry(c)} onClick={()=>{
+    <ApplyButton intent="primary" disabled={!offerFlurry(c)} onClick={()=>{
       update(c.id,x=>{acceptFlurry(x);},"Охотничья ярость");onClose();
-    }}>Добавить атаку</button>
-  </Modal>;
+    }}>Добавить атаку</ApplyButton>
+  </MechanicCard>;
   const title=catalogFor(c).features[key]?.name??card.name;
   const art="feature:"+key;
   const pool=sheet.resources.find(k=>k.id===key);
@@ -97,7 +99,7 @@ function Action({c,sheet,card,onClose}:ProfileActionProps) {
     if(blocked)return;
     if(key===tireless){
       onClose();
-      rollDamage(title,add(dice(1,8),flat(sheet.mods.wis)),{art,verdict:v=>`Временные хиты · ${Math.max(1,v)}`,onResult:v=>{
+      rollDamage(title,add(dice(1,8),flat(sheet.mods.wis)),{art,effectKind:"temp",verdict:v=>`Временные хиты · ${Math.max(1,v)}`,onResult:v=>{
         update(c.id,x=>{if(spendRanger(x,sheet,key)&&(!x.hp.temp||confirm))replaceTemp(x,Math.max(1,v.total));},title);
       }});
       return;
@@ -113,28 +115,37 @@ function Action({c,sheet,card,onClose}:ProfileActionProps) {
     },title+(target?" · "+name:""));
     onClose();
   }
-  return <Modal open title={title} art={art} onClose={onClose} subtitle={pool?(pool.max-pool.used)+"/"+pool.max:undefined}
-    footer={<button className="primary" disabled={!!blocked} onClick={act}>{target?"Подтвердить цель":"Применить"}</button>}>
+  const effects:EffectPart[]|undefined=key===tireless
+    ? [{kind:"temp",formula:formatDice(add(dice(1,8),flat(sheet.mods.wis))),note:"Минимум 1"}]
+    : key===prey ? [{kind:"other",formula:"1к6",conditional:true,note:"Первое попадание в каждый ход"}]
+    : key===planar ? [{type:"force",formula:rangerLevel(c)>=11?"2к8":"1к8",conditional:true,note:"Следующее попадание в этот ход"}]
+    : undefined;
+  const cost=abilityPrice(card,c,sheet);
+  const economy:Price=card.economy==="action"?{kind:"action",text:"Действие"}:card.economy==="reaction"?
+    {kind:"reaction",text:"Реакция"}:{kind:"bonus",text:"Бонусное действие"};
+  return <MechanicCard kind="ability" mode={blocked?"blocked":"apply"} open title={title} art={art} onClose={onClose}
+    price={cost ? {kind:"all",prices:[economy,cost]} : economy} effects={effects} reason={blocked}
+    detail={[pool&&{kind:"price",price:{kind:"stock",left:pool.max-pool.used,max:pool.max}},
+      target&&{kind:"range",text:max+" фт"},key===veil&&{kind:"duration",text:"До начала вашего следующего хода"}]}
+    footer={<ApplyButton intent="primary" disabled={!!blocked} onClick={act}>{target?"Подтвердить цель":"Применить"}</ApplyButton>}>
     <div className="aa-form">
       {target&&<>
         <label>Цель<input value={name} maxLength={90} onChange={e=>setName(e.target.value)}/></label>
         <label>Расстояние, фт<input value={distance} inputMode="numeric" type="number" min={0} onChange={e=>set(e.target.value)}/></label>
         <label><input type="checkbox" checked={visible} onChange={e=>see(e.target.checked)}/>Вижу цель</label>
-        {key===nemesis&&<label>Заклинание или телепортация · МДР против {dc}<select value={result} onChange={e=>answer(e.target.value)}>
+        {key===nemesis&&<label>Заклинание или телепортация · <SaveDC ability="МДР" dc={dc}/><select aria-label={"Заклинание или телепортация · МДР против "+dc} value={result} onChange={e=>answer(e.target.value)}>
           <option value="">Исход пока неизвестен</option><option>Провал · прервано</option><option>Успех · не прервано</option>
         </select></label>}
         {key===sense&&<label>Иммунитеты, сопротивления и уязвимости<input value={result} maxLength={135} onChange={e=>answer(e.target.value)}/></label>}
       </>}
       {key===tireless&&<>
-        <p>Временные хиты · 1к8 {formatMod(sheet.mods.wis)}, минимум 1</p>
         {!!c.hp.temp&&<label><input type="checkbox" checked={confirm} onChange={e=>ask(e.target.checked)}/>Заменить нынешние {c.hp.temp} временных хитов</label>}
       </>}
-      {key===veil&&<p>Невидимость до начала вашего следующего хода.</p>}
+      {key===veil&&<p>Становитесь невидимым.</p>}
       {key===planar&&<p>Следующее попадание в этот ход нанесёт весь урон силовым полем.</p>}
-      {key===prey&&<p>Первое попадание в каждый ход · +1к6 до отдыха или смены добычи.</p>}
-      {blocked&&<p>{blocked}</p>}
+      {key===prey&&<p>Действует до отдыха или смены добычи.</p>}
     </div>
-  </Modal>;
+  </MechanicCard>;
 }
 
 export default {

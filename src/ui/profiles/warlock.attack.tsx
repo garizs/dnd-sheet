@@ -2,10 +2,12 @@ import type { AttackProfile, AttackRider } from "../attackProfiles";
 import { SMITE, onlyThirst, pactSmite } from "../../rules/profiles/warlockPact";
 import { markOnce, turnMut } from "../../rules/turn";
 import { ChainFamiliar } from "./warlockPact";
-import { WRATH, CURSE, ENTROPIC, onPatronTurnEnd, patronAttack, patronAttackRolled, patronHit, wrathAvailable } from "../../rules/profiles/warlock";
+import { PATRONS, WRATH, CURSE, ENTROPIC, onPatronTurnEnd, patronAttack, patronAttackRolled, patronHit, wrathAvailable } from "../../rules/profiles/warlock";
 import { ownPowers, profile } from "../../rules/profiles/powers";
 import { useStore } from "../../state/store";
-import { Art } from "../Art";
+import { MechanicRow } from "../library/Mechanics";
+import { dice, flat } from "../../rules/dice";
+import { hitEffects } from "../tabs/attackDamage";
 
 export default {
   classId:"warlock",
@@ -15,13 +17,12 @@ export default {
     const enemy = p.ward?.target || curse;
     if (!enemy) return null;
     return <div className="power-list">
-      <button className="secondary" aria-pressed={p.weaponTarget===enemy} disabled={!!c.pendingAttack}
-        onClick={()=>useStore.getState().update(c.id,x=>{
+      <MechanicRow kind="choice" art={"feature:"+(curse?CURSE:ENTROPIC)}
+        selected={p.weaponTarget===enemy} muted={!!c.pendingAttack}
+        title={p.weaponTarget===enemy ? "Цель · " + enemy + (curse?" · крит 19–20":" · преимущество") : "Атаковать оружием · " + enemy}
+        onTap={c.pendingAttack ? undefined : ()=>useStore.getState().update(c.id,x=>{
           if (!x.pendingAttack) ownPowers(x).weaponTarget = p.weaponTarget===enemy?undefined:enemy;
-        })}>
-        <Art art={"feature:"+(curse?CURSE:ENTROPIC)} size={22}/>
-        {p.weaponTarget===enemy ? "Цель · " + enemy + (curse?" · крит 19–20":" · преимущество") : "Атаковать оружием · " + enemy}
-      </button>
+        })}/>
     </div>;
   },
   end:onPatronTurnEnd,
@@ -43,14 +44,16 @@ export default {
       markOnce(turnMut(c),profile(c).blade===a.uid ? "attack:pact-weapon" : "attack:other-weapon");
   },
   riders({c,a,sheet}) {
+    const genie=profile(c).genie;
     const offers:AttackRider[]=patronAttack(c,profile(c).weaponTarget ?? "").riders.map(r=>({
-      ...r,apply(x) { if (!wrathAvailable(x)) return "Сверьте ход и наличие сосуда в руках."; },
+      ...r,...(genie && r.id === WRATH ? {...hitEffects(flat(sheet.prof.value),PATRONS[genie].type),sub:undefined} : {}),
+      apply(x) { if (!wrathAvailable(x)) return "Сверьте ход и наличие сосуда в руках."; },
     }));
     if (sheet.pact && a.uid===profile(c).blade && sheet.features.some(f=>f.feature.id===SMITE)) {
       const reason=c.turn?.once?.[SMITE] ? "Уже в этот ход" : c.pactUsed>=sheet.pact.count ? "Нет ячейки договора" : undefined;
       const level=sheet.pact.level;
       offers.push({id:SMITE,art:"feature:"+SMITE,label:"Мистическая кара",
-        sub:(level+1)+"к8 силовым полем · Договор "+["","I","II","III","IV","V"][level],
+        ...hitEffects(dice(level+1,8),"force"), price:{kind:"slot",source:"pact",level},
         disabled:!!reason,reason,apply(x,damage) {
           if (x.pactUsed!==c.pactUsed || !pactSmite(x,sheet,a.uid,damage))
             return "Проверьте оружие договора и доступные ячейки.";

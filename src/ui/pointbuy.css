@@ -18,7 +18,11 @@
 .pb-base > b { font-size: 21px; }
 .pb-price { align-self: start; font-size: 13px; }
 .pb-final { text-align: right; font-size: 13px; }
-.pb-final .pill { padding: 2px 5px; }
+.pb-final { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:6px; }
+.pb-final .main-stat { min-width:3.1rem; }
+.pb-final .tip { flex:1 1 4.25rem; }
+.pb-costs summary { min-height:44px; }
+.pb-budget { overflow-wrap:anywhere; }
 .ability-methods { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .ability-methods button { flex: 1 1 105px; min-height: 44px; font-size: .8125rem; padding: 6px; }
 .ability-methods button.on { color: var(--accent-text); background: var(--accent-bg); }
@@ -31,13 +35,13 @@
   .pb-price, .pb-final { text-align: left; }
   .pb-name { hyphens: auto; }
   .pb-base > b { font-size: 1rem; }
-  .pb-final .pill { font-size: .8125rem; }
+  .pb-final { justify-content:flex-start; }
+  .pointbuy .pb-budget { position:static; }
   .pb-control { margin-block: 6px; }
   .pb-costs > div { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
 .editor-score-name { width: 110px; }
 .editor-score-result { margin-left: auto; display: flex; align-items: center; gap: 6px; }
-.editor-score-result .pill { min-width: 36px; justify-content: center; }
 @media (max-width: 399px) {
   .list .editor-score { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 6px; }
   .editor-score-name { width: auto; overflow-wrap: anywhere; }

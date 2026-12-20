@@ -2,6 +2,7 @@ import type { Character } from "./character";
 import { derive, type Sheet } from "./derive";
 import { gearCounter } from "./itemGear";
 import { interventionRemaining } from "./resourcesBase";
+import { slotKey, slotName } from "./resourcesSlot";
 
 type Change = { id: string; name: string; from: number; to: number };
 export interface ResourceEvent {
@@ -10,7 +11,6 @@ export interface ResourceEvent {
   changes: Change[];
 }
 
-const LEVELS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"];
 const value = (n?: number) => Math.max(0, n ?? 0);
 const labelOf = (before: Character, after: Character) => {
   for (const key of ["action", "bonus", "reaction"] as const) {
@@ -27,10 +27,12 @@ function counters(c: Character, sheet: Sheet) {
   for (const row of sheet.hitDice) add("hd:" + row.die, "Кости хитов к" + row.die, row.total - row.used);
   for (let i = 0; i < 9; i++) {
     const extra = c.resourceEffects?.createdSlots?.[i] ?? 0;
-    add("slot:" + (i + 1), "Обычная " + LEVELS[i], (sheet.slots[i] ?? 0) - extra - (c.slotsUsed[i] ?? 0));
-    add("created:" + (i + 1), "Созданная " + LEVELS[i], extra);
+    const normal = {source:"spell" as const, level:i + 1};
+    const created = {...normal, created:true};
+    add(slotKey(normal), slotName(normal), (sheet.slots[i] ?? 0) - extra - (c.slotsUsed[i] ?? 0));
+    add(slotKey(created), slotName(created), extra);
   }
-  if (sheet.pact) add("pact", "Договор " + LEVELS[sheet.pact.level - 1], sheet.pact.count - c.pactUsed);
+  if (sheet.pact) add("pact", slotName({source:"pact",level:sheet.pact.level}), sheet.pact.count - c.pactUsed);
   add("inspiration", "Вдохновение мастера", Number(c.inspiration));
   add("whispers", "Психический шёпот · первое применение", Number(!c.resourceEffects?.whispers));
   const gift = c.resourceEffects?.ally;

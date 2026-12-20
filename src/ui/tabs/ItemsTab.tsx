@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { holder, linked } from "../../rules/profiles/artificer";
-import { IconInfoCircle, IconSearch, IconWeight } from "@tabler/icons-react";
+import { IconInfoCircle, IconSearch } from "@tabler/icons-react";
 import { catalogFor } from "../../data/personal";
 import { attuneLimit } from "../../rules/attune";
 import type { Character, InvItem } from "../../rules/character";
@@ -9,14 +9,13 @@ import { searchRank } from "../../rules/itemCatalog";
 import { formatWeight, recoverArrows, replacing, unitWeight } from "../../rules/itemGear";
 import { useStore } from "../../state/store";
 import { useTable } from "../../table/bridge";
-import { Art, itemArt } from "../Art";
-import { Sheet as Modal } from "../common";
-import { GameRow } from "../GameRow";
+import { itemArt } from "../Art";
+import { ApplyButton, MechanicCard, MechanicPrice, MechanicRow } from "../library/Mechanics";
 import { gearProfiles } from "../gearProfiles";
 import { GearStep } from "../StartingGear";
 import { ItemCatalog } from "./ItemCatalog";
 import { ItemBond, ItemInfo, SwapGear } from "./ItemInfo";
-import { equipGear, equippable, ItemEffectLine } from "./ItemVisual";
+import { equipGear, equippable, itemView } from "./ItemVisual";
 import "./ItemsTab.css";
 
 export { ItemInfo } from "./ItemInfo";
@@ -124,18 +123,19 @@ export function ItemsTab({ c, sheet, battle }: Props) {
     const links=linked(c,it.uid);
     const onOpen = () => open("info", it.uid);
     return <div key={it.uid} className="gear-entry" data-gear-uid={it.uid}>
-      <GameRow art={itemArt(it)} size={featured ? 44 : 40}
+      <MechanicRow kind={base?.weapon ? "weapon" : "item"} art={itemArt(it)} size={featured ? 44 : 40}
         className={`li item-line${featured ? " gear-highlight" : ""}`}
-        title={<span className="grow">{name}{it.qty > 1 && <span className="item-qty"> ×{it.qty}</span>}</span>}
-        detail={<ItemEffectLine c={c} item={it} base={base} />}
-        meta={featured || magic || links.length || wearer || ground ? <>
-          {ground&&<span>На земле · вес не учитывается</span>}
-          {wearer&&<span>У союзника · {wearer}</span>}
-          {links.map(i=><span key={i.id}>{cat.features[i.id]?.name}{i.charges!==undefined?" · "+i.charges+" зар.":""}</span>)}
-          {featured && <span>{base.name}{mass != null && <><IconWeight size={14} /> {formatWeight(mass)} фнт</>}</span>}
-          {magic && <span className="item-rarity" data-rarity={magic.rarity}>{magic.rarityName}</span>}
-        </> : undefined}
-        onTap={onOpen} onInfo={onOpen} control={!battle && !wearer && (held || magic?.attune) ? <>
+        title={it.qty > 1 ? `${name} ×${it.qty}` : name}
+        {...itemView(c, it, base)}
+        meta={[
+          ground && "На земле · вес не учитывается",
+          wearer && `У союзника · ${wearer}`,
+          ...links.map(i => `${cat.features[i.id]?.name}${i.charges !== undefined ? " · " + i.charges + " зар." : ""}`),
+          featured && base.name,
+          featured && mass != null && {kind: "weight", text: `${formatWeight(mass)} фнт`},
+          magic && {kind: "rarity", rarity: magic.rarity, text: magic.rarityName},
+        ]}
+        hideInfo onTap={onOpen} onInfo={onOpen} control={!battle && !wearer && (held || magic?.attune) ? <>
           {magic?.attune && <button type="button" className="gear-bond-button" aria-pressed={it.attuned} disabled={locked}
             aria-label={`${it.attuned ? "Настроен" : "Настроить"} · ${name}`}
             onClick={() => open("bond", it.uid)}>{it.attuned ? "Настроен" : "Настроить"}</button>}
@@ -144,7 +144,7 @@ export function ItemsTab({ c, sheet, battle }: Props) {
               title={ground?"Подобрать и надеть":"Надето / в руках"} aria-label={`${ground?"Подобрать и надеть":"Надето или в руках"} · ${name}`}
               onChange={() => !it.equipped && replacing(c, it) ? open("swap", it.uid) : toggle(it)} />
           </label>}
-        </> : <></>} />
+        </> : undefined} />
     </div>;
   }
 
@@ -156,7 +156,7 @@ export function ItemsTab({ c, sheet, battle }: Props) {
         </button>
         <button className="stat" onClick={() => open("bond")}>
           <span>Настройка <IconInfoCircle size={14} aria-hidden /></span>
-          <b>{sheet.attuned}/{attuneLimit(c)}</b><small>предметы</small>
+          <b><MechanicPrice value={{kind:"stock", left:sheet.attuned, max:attuneLimit(c)}} /></b><small>предметы</small>
         </button>
         <button className="stat" onClick={toMoney}><span>Золото</span><b>{c.money.gp}</b><small>зм</small></button>
       </div>
@@ -180,8 +180,8 @@ export function ItemsTab({ c, sheet, battle }: Props) {
         <button className="secondary gear-start-button" onClick={() => open("start")}>Стартовое снаряжение</button>}
     </section>)}
     {!battle && <>
-      {arrows > 0 && !connected && <button className="secondary" onClick={() => open("arrows")}>
-        <Art art="item:arrow" size={30} /> Поиск стрел · потрачено {arrows}</button>}
+      {arrows > 0 && !connected && <MechanicRow kind="action" art="item:arrow" title="Поиск стрел"
+        detail={`потрачено ${arrows}`} price={{kind:"time",text:"1 мин"}} onTap={() => open("arrows")} />}
       {arrowResult && <p role="status">{arrowResult}</p>}
       {!query && gearProfiles(c).map(({ classId, Section }) => Section && <Section key={classId} c={c} sheet={sheet} />)}
       <section className="game-group gear-money" ref={money}>
@@ -199,28 +199,29 @@ export function ItemsTab({ c, sheet, battle }: Props) {
     {layer === "info" && <ItemInfo c={c} uid={uid} sheet={sheet} onClose={close} battle={battle} />}
     {layer === "swap" && item && <SwapGear c={c} item={item} onClose={close} onApply={() => toggle(item)} />}
     {layer === "bond" && <ItemBond c={c} sheet={sheet} item={item} onClose={close} />}
-    {layer === "weight" && <Modal open title="Вес снаряжения" onClose={close}
+    {layer === "weight" && <MechanicCard kind="stat" mode="read" open title="Вес снаряжения" onClose={close}
       subtitle={`${formatWeight(total)} из ${capacity} фнт · СИЛ ${sheet.scores.str.value} × 15`}>
       {overflow && <p className="gear-warning">Перегруз на {formatWeight(total - capacity)} фнт</p>}
       {c.inventory.map(i => {
         const mass = unitWeight(i, cat);
-        return <div className="gear-component" key={i.uid}><Art art={itemArt(i)} size={32} />
-          <span>{inventoryName(i, cat)} ×{i.qty}</span><strong>{holder(c,i.uid)??(c.profiles?.divine?.ground?.includes(i.uid)?"На земле":mass == null ? "Не учтён" : `${formatWeight(mass * i.qty)} фнт`)}</strong>
-        </div>;
+        const elsewhere = holder(c,i.uid) ?? (c.profiles?.divine?.ground?.includes(i.uid) ? "На земле" : undefined);
+        return <MechanicRow kind="item" className="gear-component" key={i.uid} art={itemArt(i)} size={32}
+          title={`${inventoryName(i, cat)} ×${i.qty}`}
+          detail={elsewhere ?? (mass == null ? "Не учтён" : {kind:"weight", text: `${formatWeight(mass * i.qty)} фнт`})} />;
       })}
-    </Modal>}
-    {layer === "start" && <Modal open title="Стартовое снаряжение" onClose={close}
-      footer={<button className="primary" disabled={!ready} onClick={() => { take.current?.(); close(); }}>Взять</button>}>
+    </MechanicCard>}
+    {layer === "start" && <MechanicCard kind="item" mode="choose" open title="Стартовое снаряжение" onClose={close}
+      footer={<ApplyButton disabled={!ready} onClick={() => { take.current?.(); close(); }}>Взять</ApplyButton>}>
       <GearStep c={c} sheet={sheet} upd={fn => update(c.id, fn)} initialGold={c.money.gp} takeRef={take} onReady={setReady} packed />
-    </Modal>}
-    {layer === "arrows" && <Modal open title="Поиск стрел" onClose={close} art="item:arrow"
-      footer={<><button className="secondary" onClick={close}>Отмена</button>
-        <button className="primary" onClick={() => {
+    </MechanicCard>}
+    {layer === "arrows" && <MechanicCard kind="action" mode="apply" price={{kind:"time",text:"1 мин"}} open title="Поиск стрел" onClose={close} art="item:arrow"
+      footer={<><ApplyButton intent="secondary" onClick={close}>Отмена</ApplyButton>
+        <ApplyButton onClick={() => {
           update(c.id, x => { recoverArrows(x); }, "Поиск стрел");
           setArrowResult(`Возвращено стрел · ${Math.floor(arrows / 2)}`);
           close();
-        }}>Минута прошла</button></>}>
+        }}>Минута прошла</ApplyButton></>}>
       После боя потратьте минуту на поиски. Из {arrows} потраченных обычных стрел можно вернуть {Math.floor(arrows / 2)}.
-    </Modal>}
+    </MechanicCard>}
   </div>;
 }

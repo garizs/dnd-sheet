@@ -6,9 +6,9 @@ test("creation skips subraces and offers both ability distributions", async ({ p
   await page.goto("/");
   await page.getByRole("button", { name: "+ Новый персонаж" }).click();
   const next = () => page.locator(".wiz-footer button", { hasText: /^Далее$/ }).click();
-  await page.locator(".choice .nm", { hasText: /^Плут$/ }).click();
+  await page.locator(".choice .game-row-title", { hasText: /^Плут$/ }).click();
   await next();
-  await page.locator(".choice .nm", { hasText: "Аасимар Мультивселенной" }).click();
+  await page.locator(".choice .game-row-title", { hasText: "Аасимар Мультивселенной" }).click();
   await expectNoOverflow(page, "расы");
   await next();
   await expect(page.locator(".wiz-step-title")).toHaveText("Характеристики");

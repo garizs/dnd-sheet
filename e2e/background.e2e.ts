@@ -59,7 +59,7 @@ for (const name of ["Варвар", "Бард", "Жрец", "Друид", "Во�
     const errors = watchErrors(page);
     await page.goto("/");
     await page.getByRole("button", { name: "+ Новый персонаж" }).click();
-    await page.locator(".choice .nm").filter({ hasText: new RegExp(`^${name}$`) }).click();
+    await page.locator(".choice .game-row-title").filter({ hasText: new RegExp(`^${name}$`) }).click();
     for (let i = 0; i < 16 && await step(page) !== "Готово!"; i++) await next(page);
     await page.getByText("Начать играть", { exact: true }).click();
     await expect(page.locator(".topbar")).toContainText(name);
@@ -81,7 +81,7 @@ test("a book background can be customized on a narrow phone without losing the p
   for (let i = 0; i < 8 && await step(page) !== "Предыстория"; i++) await next(page);
   const search = page.getByLabel("Поиск предыстории");
   await search.fill("Мудрец");
-  await page.locator(".choice .nm", { hasText: "Мудрец" }).click();
+  await page.locator(".choice .game-row-title", { hasText: "Мудрец" }).click();
   await page.getByRole("button", { name: "Изменить «Мудрец»" }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Название предыстории").fill("Архивариус");
@@ -91,7 +91,7 @@ test("a book background can be customized on a narrow phone without losing the p
   await expect(dialog.getByLabel("Особенность предыстории")).toHaveValue(/Воинское звание/);
   expect(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
   await dialog.getByRole("button", { name: "Сохранить" }).click();
-  await page.locator(".choice .nm", { hasText: "Мудрец" }).click();
+  await page.locator(".choice .game-row-title", { hasText: "Мудрец" }).click();
   expect((await current(page)).backgroundId).toBe("sage");
   await page.getByText("Вернуться к своей предыстории").click();
   await expect(dialog.getByLabel("Название предыстории")).toHaveValue("Архивариус");

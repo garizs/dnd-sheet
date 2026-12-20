@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { actCards } from "../../rules/acts";
 import { actsFor } from "../../data/personal";
-import { add, dice, formatMod } from "../../rules/dice";
+import { add, dice } from "../../rules/dice";
 import {
   ASSASSIN, BLADE, DUEL, GHOST, REND, VEIL, INSIGHT, REFLEXES, SCOUT, SECOND, SNEAK, STEADY, SUDDEN, WAILS,
   freeHands, has, insightTarget, marked, markValue, mindBlade, secondBladeReason, sneakDice, suddenReason,
@@ -9,11 +9,10 @@ import {
 import { economyReason, markOnce, turnMut, turnOf } from "../../rules/turn";
 import { useStore } from "../../state/store";
 import { useActInfo } from "../AbilityInfo";
-import { GameRow } from "../GameRow";
-import { Art } from "../Art";
-import { Sheet as Modal } from "../common";
+import { ApplyButton, MechanicCard, MechanicRow, weaponEffects } from "../library/Mechanics";
+import { hitEffects } from "../tabs/attackDamage";
 import { finishTurn } from "../../rules/attempt";
-import type { AttackProfile, HitContext } from "../attackProfiles";
+import { RiderField, type AttackProfile, type HitContext } from "../attackProfiles";
 
 const isExtra = ({payment}:HitContext) => payment.from==="bonus" && payment.label===SUDDEN;
 const eligibleExtra = (ctx:HitContext) => isExtra(ctx) && turnOf(ctx.c).once?.[SNEAK];
@@ -43,16 +42,16 @@ export function OtherTurn({ c }: { c: import("../../rules/character").Character 
     <button type="button" className="ghost" disabled={!!c.pendingAttack} onClick={()=>setOpen(true)}>
       {other?"Ход · "+other+" · сменить участника":"Чей ход"}
     </button>
-    {open && <Modal open title="Чужой ход" onClose={()=>setOpen(false)}
-      footer={<button className="primary" disabled={!name.trim() || !!c.pendingAttack} onClick={change}>
-        {other?"Начать другой чужой ход":"Указать участника"}</button>}>
+    {open && <MechanicCard kind="action" mode="choose" open title="Чужой ход" onClose={()=>setOpen(false)}
+      footer={<ApplyButton  disabled={!name.trim() || !!c.pendingAttack} onClick={change}>
+        {other?"Начать другой чужой ход":"Указать участника"}</ApplyButton>}>
       <div className="aa-form">
         <label>{other?"Следующий участник":"Сейчас ходит"}<input maxLength={48} value={name}
           onChange={e=>setName(e.currentTarget.value)}/></label>
         <small>{other && c.classes.some(cl => cl.classId === "rogue") ? "Скрытая атака снова станет доступна." : "Описание текущего хода сохранится до его конца."}
           {" "}Ваша реакция восстановится в начале вашего хода.</small>
       </div>
-    </Modal>}
+    </MechanicCard>}
   </>;
 }
 
@@ -73,12 +72,9 @@ export default {
     const second=initiative?.stage==="second";
     const effect=c.vitals?.features?.find(f=>f.id===GHOST);
     return <>
-      {has(sheet,REFLEXES) && initiative && <div className="aa-compact">
-        <Art art={"feature:"+REFLEXES} size={32}/>
-        <span>{(first ? "Первый ход" : second ? "Второй ход" : "Инициатива")+" · "+(initiative.initiative-(second ? 10 : 0))}
-          {first && !initiative.surprised && <small>Следующий ход при {initiative.initiative-10}</small>}
-          {first && initiative.surprised && <small>Врасплох · второго хода нет</small>}</span>
-      </div>}
+      {has(sheet,REFLEXES) && initiative && <MechanicRow kind="feature"
+        art={"feature:"+REFLEXES} title={(first ? "Первый ход" : second ? "Второй ход" : "Инициатива")+" · "+(initiative.initiative-(second ? 10 : 0))}
+        detail={first && (initiative.surprised ? "Врасплох · второго хода нет":"Следующий ход при "+(initiative.initiative-10))}/>}
       {effect && <small>Призрачная походка · полёт 10 фт · атаки по вам с помехой</small>}
       {has(sheet,ASSASSIN) && <details className="aa-base">
         <summary>Ликвидация</summary>
@@ -118,9 +114,9 @@ export default {
           const why=i ? secondBladeReason(c,sheet) : freeHands(sheet) ? economyReason(c,"action") : "Нет свободной руки";
           const open=()=>read(BLADE+"#"+i);
           return <div key={key} data-blade={key}>
-            <GameRow title={attack.name} art={"feature:"+BLADE+"#"+i}
-              detail={why ?? "к20 "+formatMod(attack.toHit.value)+" · "+attack.damageParts.join(" ")+" психического"}
-              price={<span className={"aa-symbol "+(i?"bonus":"action")}>{i?"▲":"●"}</span>} muted={!!why}
+            <MechanicRow kind="weapon" title={attack.name} art={"feature:"+BLADE+"#"+i}
+              detail={[{kind:"attack",bonus:attack.toHit.value},{kind:"range",text:attack.range}]}
+              effects={weaponEffects(attack)} reason={why} price={{kind:i?"bonus":"action",text:""}}
               onTap={why?open:()=>shoot(attack,i?"bonus":"attack")} onInfo={open}/>
           </div>;
         })}
@@ -129,10 +125,10 @@ export default {
         {!blocked && <select aria-label="Оружие внезапного удара" value={a.uid} onChange={e=>setUid(e.currentTarget.value)}>
           {sheet.attacks.map(a=><option key={a.uid} value={a.uid}>{a.name}</option>)}
         </select>}
-        <GameRow title={SUDDEN} art={"feature:"+SCOUT} muted={!!blocked}
-          detail={blocked ?? "Повтор Скрытой атаки только по другой цели"}
+        <MechanicRow kind="ability" title={SUDDEN} art={"feature:"+SCOUT} muted={!!blocked}
+          reason={blocked} detail={!blocked && "Повтор Скрытой атаки только по другой цели"}
           onTap={blocked ? ()=>read(SCOUT+"#0") : ()=>shoot(a,"bonus")} onInfo={()=>read(SCOUT+"#0")}
-          price={<span className="aa-symbol bonus">▲</span>}/>
+          price={{kind:"bonus",text:""}}/>
       </div>}
       {info.dialog}
     </>;
@@ -166,13 +162,13 @@ export default {
     const initial=inputs.sneakTarget ?? (sight || "");
     if (initial) inputs.sneakTarget=initial;
     return {...rider, label:duel?"Лихая удаль · "+rider.label:rider.label,
-      sub:duel ? "В 5 фт от меня только цель" : sight ? "Проницательный бой · "+target+" или другой враг рядом с целью" : rider.sub,
-      control:<>
-        {<label className="aa-inline">Цель{scout ? "" : " · необязательно"}
-          <input placeholder="Имя или метка" maxLength={48} defaultValue={initial}
-            onChange={e=>{inputs.sneakTarget=e.currentTarget.value;}}/></label>}
+      detail:duel ? "В 5 фт от меня только цель" : sight ? "Проницательный бой · "+target+" или другой враг рядом с целью" : rider.detail,
+      control:<RiderField>{()=><>
+        <label className="aa-inline">Цель{scout ? "" : " · необязательно"}
+          <input placeholder="Имя или метка" maxLength={48} defaultValue={inputs.sneakTarget}
+            onChange={e=>{inputs.sneakTarget=e.currentTarget.value;}}/></label>
         {eligibleExtra(ctx) && <small>Первая цель · {marked(c,"sneak-target")}. Для повторной добавки выберите другую.</small>}
-      </>};
+      </>}</RiderField>};
   },
   riders:ctx=>{
     const {c,sheet,a,showInfo}=ctx;
@@ -181,7 +177,7 @@ export default {
     if (!(base?.props.includes("finesse") || base?.range==="ranged")) return [];
     const card=actCards(c,sheet,actsFor(c)).find(k=>k.key===SNEAK)!;
     const n=sneakDice(sheet);
-    return [{id:idScout,label:"Скрытая атака +"+n+"к6",art:"feature:sneak-attack/"+(a.melee?"melee":"ranged"),
+    return [{id:idScout,label:"Скрытая атака",...hitEffects(dice(n,6),a.damageType),art:"feature:sneak-attack/"+(a.melee?"melee":"ranged"),
       onInfo:()=>showInfo?.(card), apply:(draft,damage)=>{
         if (turnOf(draft).once?.[SCOUT]) return "Повторная добавка уже использована";
         markOnce(turnMut(draft),SCOUT);

@@ -6,6 +6,7 @@ import { inventoryName, type Sheet } from "../rules/derive";
 import { gearItem } from "../rules/itemGear";
 import type { StartItem } from "../rules/types";
 import { Art, itemArt } from "./Art";
+import { ApplyButton, MechanicPrice, MechanicRow } from "./library/Mechanics";
 import "./StartingGear.css";
 
 type GearStepProps = {
@@ -82,11 +83,10 @@ export function GearStep({ c, sheet, initialGold, packed, upd, takeRef, onReset,
 
   if (has) return <div className="gear-start">
     <p>Снаряжение уже получено. Управлять им можно во вкладке «Вещи».</p>
-    {onReset && <button className="secondary" onClick={onReset}>Выбрать заново</button>}
-    <div className="game-group">{c.inventory.map(it => <div className="gear-given" key={it.uid}>
-      <Art art={itemArt(it)} size={36} /><span>{inventoryName(it, cat)}{it.qty > 1 && ` ×${it.qty}`}</span>
-      {it.equipped && <small>Надето</small>}
-    </div>)}</div>
+    {onReset && <ApplyButton intent="secondary" onClick={onReset}>Выбрать заново</ApplyButton>}
+    <div className="game-group">{c.inventory.map(it => <MechanicRow kind="item" key={it.uid}
+      art={itemArt(it)} size={36} title={inventoryName(it,cat) + (it.qty > 1 ? ` ×${it.qty}` : "")}
+      detail={it.equipped && {kind:"positive",text:"Надето"}} />)}</div>
   </div>;
 
   return <div className="gear-start">
@@ -115,10 +115,9 @@ export function GearStep({ c, sheet, initialGold, packed, upd, takeRef, onReset,
       </div>)}
     </fieldset>)}
     <h3>Также получите</h3>
-    <div className="game-group">{given.map((it, i) => <div className="gear-given" key={i}>
-      <Art art={`item:${it.id}`} size={34} /><span>{label(it)}</span>
-    </div>)}
-      {!!bg?.gold && <div className="gear-given"><b>{bg.gold} зм</b><span>{bg.name}</span></div>}
+    <div className="game-group">{given.map((it,i)=><MechanicRow kind="item" key={i}
+      art={`item:${it.id}`} size={34} title={label(it)} />)}
+      {!!bg?.gold && <div className="gear-given"><MechanicPrice value={{kind:"money",text:`${bg.gold} зм`}} /><span>{bg.name}</span></div>}
     </div>
     <p className="faint">Подходящие доспех и оружие будут надеты. {packed ? "Набор можно распаковать из карточки." : "Содержимое наборов попадёт в рюкзак отдельными вещами."}</p>
     {!ready && <p role="alert">Не хватает вариантов выбора. {missing.join(", ")}</p>}

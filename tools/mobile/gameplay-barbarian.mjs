@@ -69,6 +69,10 @@ export async function barbarianChecks(run) {
     await face(.51);await tap(".roll .hit");
     const near=(await snap("melee-damage")).history[0];expect(near.total).toBe(10);expect(near.formula).toMatch(/1к6\s*\+\s*6/);
     await close();await tap(btn(/^Метнуть/));
+    await tap('[data-attack="javelin"] .game-row-info');
+    await expect(loc('dialog[open][data-kind="weapon"] [data-formula="1к6 + 4"]')).toHaveCount(1);
+    await expect(loc('dialog[open][data-kind="weapon"] [data-formula="1к6 + 6"]')).toHaveCount(0);
+    await snap("thrown-info");await close();
     await expect(loc(spear)).toContainText(/1к6\s*\+\s*4/); await tap(spear);
     expect((await snap("thrown")).history[0].faces).toHaveLength(1);
     await face(.51);await tap(".roll .hit");const far=(await snap("thrown-damage")).history[0];
@@ -222,13 +226,14 @@ export async function barbarianChecks(run) {
       await close();if(i===1){await tap(axe);await tap(".roll .miss");await tap(".play-next");await tap(".play-next");await reload();}
     }
   });
-  await report(run,15,rune(undefined,6,rage),async({tap,btn,snap,face,loc,page,close,reload})=>{
+  await report(run,15,rune(undefined,6,rage),async({tap,btn,snap,face,loc,page,close,reload,resume})=>{
     for(const i of [1,2]){
       await face(.51,.51);await tap(axe);
       const choice=loc(".roll .game-row-main").filter({hasText:"Древние защитники"});
       if(i===1){
         await tap(choice);
         await page.getByLabel("Первый противник, по которому попали").fill("А");
+        await resume();await expect(page.getByLabel("Первый противник, по которому попали")).toHaveValue("А");
       }else await expect(choice).toHaveCount(0);
       await tap(".roll .hit");const damage=await snap("hit-"+i);expect(damage.warrior.ancestors).toBe("А");
       await close();

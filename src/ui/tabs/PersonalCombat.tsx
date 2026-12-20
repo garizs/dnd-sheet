@@ -3,8 +3,10 @@ import type { Character } from "../../rules/character";
 import { attemptsLeft, sunAttack } from "../../rules/attempt";
 import { DivineGroups } from "../profiles/cleric";
 import { BeastActions } from "../profiles/druid";
-import type { AttackInfo, Sheet } from "../../rules/derive";
+import type { Sheet } from "../../rules/derive";
 import { formatMod } from "../../rules/dice";
+import { ApplyButton, EconomyMark, MechanicCard, MechanicRow, weaponEffects } from "../library/Mechanics";
+import { PassiveScore } from "../library/StatScore";
 import { primaryResource } from "../../rules/resources";
 import { turnOf } from "../../rules/turn";
 import { undoChanges } from "../../rules/undo";
@@ -15,12 +17,12 @@ import { Effects } from "../Effects";
 import { attackProfiles, WeaponShoot } from "../attackProfiles";
 import { ResourceBar, ResourcePanel } from "../Resources";
 import { Vitals } from "../Vitals";
-import { Sheet as Modal, plural, useExplain } from "../common";
+import { plural, useExplain } from "../common";
 import { BattleSpells, MagicStats } from "./BattleSpells";
 import { ItemInfo } from "./ItemsTab";
 import { TurnBar, useSpecialActions } from "./TurnBar";
-import { AttackRow, WeaponDice, Weapons } from "./Weapons";
-import { useWeaponAttack, weaponArt } from "./useWeaponAttack";
+import { AttackRow, Weapons } from "./Weapons";
+import { useWeaponAttack, weaponArt, type WeaponInfo } from "./useWeaponAttack";
 
 type Hero = { c: Character; sheet: Sheet };
 
@@ -31,20 +33,22 @@ function CombatStats({ c, sheet }: Hero) {
   return <section id="combat-stats" tabIndex={-1}>
     <h2 className="game-heading">Показатели в бою</h2>
     <div className="game-group play-stats">
-      {sheet.dcs.map((d, i) => <button key={i} type="button"
-        onClick={() => setExplain({ title: d.name, calc: d.calc })}>
-        <span>{d.name} <small>{d.source}</small></span> <b>Сл {d.calc.value}</b>
-      </button>)}
-      <button type="button" onClick={() => setExplain({ title: "Скорость", calc: sheet.speed })}>
-        Скорость <b>{sheet.speed.value} фт</b>
-      </button>
-      <button type="button" aria-pressed={c.inspiration} onClick={() => st(c.id, x => { x.inspiration = !x.inspiration; })}>
-        Вдохновение игрока <b>{c.inspiration ? "Есть" : "Нет"}</b>
-      </button>
-      {!!sheet.resources.length && <button type="button" onClick={() => setPanel(true)}>Все запасы <b>›</b></button>}
+      {sheet.dcs.map((d, i) => {
+        const owner = sheet.features.find(f => f.feature.name === d.source);
+        const trait = sheet.traits.find(t => t.name === d.source);
+        const art = owner ? "feature:" + owner.feature.id : trait ? "feature:trait:" + trait.id : "die:D20";
+        return <MechanicRow key={i} kind="stat" title={d.name} art={art} source={d.source}
+          price={{ kind:"label", text:"Сл " + d.calc.value }} onTap={() => setExplain({ title: d.name, calc: d.calc })} />;
+      })}
+      <PassiveScore label="Скорость, фт" value={sheet.speed.value}
+        onTap={() => setExplain({ title: "Скорость", calc: sheet.speed })} />
+      <MechanicRow kind="choice" art="resource:inspiration" title="Вдохновение игрока" selected={c.inspiration}
+        price={{ kind:"label", text:c.inspiration ? "Есть" : "Нет" }}
+        onTap={() => st(c.id, x => { x.inspiration = !x.inspiration; })} />
+      {!!sheet.resources.length && <button type="button" className="play-stocks" onClick={() => setPanel(true)}>Все запасы <b>›</b></button>}
     </div>
     {node}
-    {panel && <Modal open title="Запасы" onClose={() => setPanel(false)}><ResourcePanel c={c} sheet={sheet} /></Modal>}
+    {panel && <MechanicCard kind="resource" mode="edit" open title="Запасы" onClose={() => setPanel(false)}><ResourcePanel c={c} sheet={sheet} /></MechanicCard>}
   </section>;
 }
 
@@ -61,7 +65,7 @@ function groupOrder(first: string, outside: boolean) {
 }
 
 export function PersonalCombat({ c, sheet, onItems }: Hero & { onItems?: () => void }) {
-  const [weaponInfo, setWeaponInfo] = useState<AttackInfo & { reason?: string }>();
+  const [weaponInfo, setWeaponInfo] = useState<WeaponInfo>();
   const [series, setSeries] = useState<{ before: Character; after: Character }>();
   const [spell, setSpell] = useState<string>();
   const [act, setAct] = useState<string>();
@@ -101,7 +105,7 @@ export function PersonalCombat({ c, sheet, onItems }: Hero & { onItems?: () => v
     } : undefined;
   const actions = { ...hero, onAttack: attack, pending: !!pending };
   const armed = { ...hero, weapons, onItems,
-    onInfo: (a: AttackInfo, reason?: string) => setWeaponInfo({ ...a, reason }) };
+    onInfo: (a: WeaponInfo, reason?: string) => setWeaponInfo({ ...a, reason }) };
   const bases = <>{unarmed && <AttackRow {...armed} a={unarmed} thrown={false} long={false} />}{special.base}</>;
   const closeSpell = () => setSpell(undefined);
   const reactions = <BattleSpells {...hero} group="reaction" openSpell={spell} onClose={closeSpell} />;
@@ -115,7 +119,7 @@ export function PersonalCombat({ c, sheet, onItems }: Hero & { onItems?: () => v
       <CombatActions group="bonus" {...actions} />
     </div>,
     reaction: <section key="reaction" id="combat-reactions" className={bard ? "play-opportunity" : undefined} tabIndex={-1} aria-label="Реакции">
-      {!bard && <h2 className="game-heading"><span className="play-diamond" aria-hidden>◆</span> Реакции</h2>}
+      {!bard && <h2 className="game-heading"><EconomyMark kind="reaction" /> Реакции</h2>}
       {first === "artificer" && reactions}
       <CombatActions group="reaction" {...actions} openKey={act} onClose={() => setAct(undefined)} />
       {first !== "artificer" && reactions}
@@ -133,18 +137,17 @@ export function PersonalCombat({ c, sheet, onItems }: Hero & { onItems?: () => v
     {beast && <div id="combat-attacks" tabIndex={-1}><BeastActions {...hero} /></div>}
     <DivineGroups {...hero} />
     {attackProfiles(c).map(({ classId, Status }) => Status && <Status key={classId} {...hero} shoot={weapons.shoot} />)}
-    {form && t.revelation && <div className="play-state">
-      {form.name} · {t.revelation.rounds} {plural(t.revelation.rounds, ["раунд", "раунда", "раундов"])}
-      {sheet.otherSpeeds.fly != null && " · Полёт " + sheet.otherSpeeds.fly + " фт"}
-    </div>}
+    {form && t.revelation && <MechanicRow kind="effect" className="play-state" art={"feature:trait:" + form.id}
+      title={form.name + " · " + t.revelation.rounds + " " + plural(t.revelation.rounds, ["раунд", "раунда", "раундов"])}
+      detail={sheet.otherSpeeds.fly != null && {kind:"speed",text:"Полёт " + sheet.otherSpeeds.fly + " фт"}} />}
     {pending && <div className="play-pending">
-      <button type="button" className="primary" onClick={weapons.resume}>
+      <ApplyButton onClick={weapons.resume}>
         {pending.damage ? "Продолжить бросок урона" : "Продолжить атаку · " + pending.last.total}
-      </button>
+      </ApplyButton>
       {!pending.damage && !sheet.attacks.some(a => a.uid === pending.uid) &&
-        <button type="button" className="ghost" onClick={() => weapons.miss(pending.last.id)}>
+        <ApplyButton intent="secondary" onClick={() => weapons.miss(pending.last.id)}>
           Промах
-        </button>}
+        </ApplyButton>}
     </div>}
     {groupOrder(first, !!t.outsideTurn).map(group => groups[group as keyof typeof groups])}
     {first !== "paladin" ? groups.action : <CombatActions group="action" show="base" {...actions} baseActions={special.base} />}
@@ -153,15 +156,14 @@ export function PersonalCombat({ c, sheet, onItems }: Hero & { onItems?: () => v
     {weapons.dialog}
     {special.dialog}
     {weaponInfo && (!c.inventory.some(i => i.uid === weaponInfo.uid) ?
-      <Modal open title={weaponInfo.name} art={weaponArt(c, weaponInfo)} onClose={() => setWeaponInfo(undefined)}>
-        {weaponInfo.reason && <p className="warn-box">{weaponInfo.reason}</p>}
-        <h3>На попадание · к20 {formatMod(weaponInfo.toHit.value)}</h3>
+      <MechanicCard open kind="weapon" mode={weaponInfo.reason ? "blocked" : "read"} title={weaponInfo.name}
+        art={weaponArt(c, weaponInfo)} reason={weaponInfo.reason} onClose={() => setWeaponInfo(undefined)}
+        effects={weaponEffects(weaponInfo)} detail={{ kind:"attack", bonus:weaponInfo.toHit.value }}>
         {weaponInfo.toHit.parts.map((p, i) => <p key={i}>{p.label} <b>{formatMod(p.value)}</b></p>)}
-        <h3>Урон</h3>
-        <WeaponDice a={weaponInfo} />
         <p>{weaponInfo.damageParts.join(" ")}</p>
         {weaponInfo.notes.map((n, i) => <p key={i}>{n}</p>)}
-      </Modal>
-      : <ItemInfo {...hero} uid={weaponInfo.uid} reason={weaponInfo.reason} onClose={() => setWeaponInfo(undefined)} battle />)}
+      </MechanicCard>
+      : <ItemInfo {...hero} uid={weaponInfo.uid} offhand={weaponInfo.offhand} thrown={!weaponInfo.melee && !!weaponInfo.ranged}
+        reason={weaponInfo.reason} onClose={() => setWeaponInfo(undefined)} battle />)}
   </div></WeaponShoot.Provider>;
 }

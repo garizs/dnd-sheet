@@ -147,6 +147,7 @@ export type DamageGroup = { label: string; expr: DiceExpr; type?: string };
 
 export function rollDamage(label: string, expr: DiceExpr, opts: RollOptions & {
   damageType?: string;
+  effectKind?: "damage" | "heal" | "temp" | "other";
   extraDamage?: DamageGroup[];
   crit?: boolean;
   criticalExtra?: DiceExpr;
@@ -169,6 +170,7 @@ export function rollDamage(label: string, expr: DiceExpr, opts: RollOptions & {
     flat: groups.reduce((sum, g) => sum + g.expr.flat, 0),
   } : base;
   const damageType = mixed ? undefined : opts.damageType;
+  const effectKind = opts.effectKind ?? (damageType === "healing" ? "heal" : undefined);
   const finish = (r: ExprRoll) => {
     const sum = (t: ExprRoll["terms"][number]) => t.sign * t.rolls.reduce((a, b) => a + b, 0);
     const details: string[] = [];
@@ -184,12 +186,13 @@ export function rollDamage(label: string, expr: DiceExpr, opts: RollOptions & {
     useStore.getState().pushRoll({
       label, ...presentation(opts, r.total),
       groups: mixed ? groups.map((g,i)=>({
-        label: g.label, type: g.type, flat:g.expr.flat,
+        label: g.label, type: g.type, flat:g.expr.flat, formula:formatDice(g.expr),
         count:g.expr.dice.reduce((n,t)=>n+Math.abs(t.n),0), total:Number(parts[i].value),
       })) : undefined,
       faces: r.terms.flatMap((t) => t.rolls.map((v) => ({ d: t.d, v, negative: t.sign < 0 }))),
       dice: mixed ? details.join(" · ") : exprDiceText(r) || formatDice(expr),
       formula: mixed ? undefined : formatDice(base),
+      effectKind,
       parts,
       total: r.total,
       crit: opts.crit,
@@ -222,7 +225,9 @@ export function rollDamage(label: string, expr: DiceExpr, opts: RollOptions & {
       submit: total => {
         if (useStore.getState().currentId !== current.currentId || opts.beforeRoll?.() === false) return;
         useStore.getState().pushRoll({ label, ...presentation(opts, total), total,
-          dice: "Физический бросок · " + formula, parts:[], crit:opts.crit, damageType, note:opts.note });
+          dice: "Физический бросок · " + formula, formula, parts:[], crit:opts.crit, damageType, effectKind,
+          declared: mixed ? groups.map(g => ({formula:formatDice(g.expr),type:g.type,label:g.label})) : undefined,
+          note:opts.note });
         opts.onResult?.({kind:"physical",total});
       } } });
     return;

@@ -5,7 +5,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
 const baseURL = process.env.BASE_URL || "http://127.0.0.1:5374";
-const root = resolve("test-results/mobile/martial");
+const root = resolve(process.env.MARTIAL_PROBE ? "test-results/mobile/martial-probe" : "test-results/mobile/martial");
 export async function suite(cases) {
   await mkdir(root, {recursive:true});
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });

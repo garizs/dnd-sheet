@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { actArt } from "../../rules/abilityList";
+import { actArt, actEffects } from "../../rules/abilityList";
 import { actCards, ECONOMY_RU } from "../../rules/acts";
 import { actsFor } from "../../data/personal";
 import { usePoints } from "../../rules/abilityUse";
 import { markHit, replaceD20 } from "../../state/adjustRoll";
 import { LUCK, PSI, REND, VEIL } from "../../rules/rogueActs";
-import { useActInfo } from "../AbilityInfo";
+import { abilityPrice, useActInfo } from "../AbilityInfo";
 import { calc } from "../../rules/derive";
 import { formatMod } from "../../rules/dice";
 import {
@@ -17,10 +17,9 @@ import { endSpellEffect, getSpellEffect, markFeatureEffect } from "../../rules/v
 import { useStore } from "../../state/store";
 import type { AbilityProfile, ProfileActionProps } from "../abilityProfiles";
 import type { AfterRollProps } from "../AfterRollAbilities";
-import { Sheet as Modal } from "../common";
+import { ApplyButton, Facts, MechanicCard, MechanicRow, SaveDC } from "../library/Mechanics";
 import { rollCheck, rollDamage } from "../roll";
 import { requestUncannyDodge } from "../Vitals";
-import { GameRow } from "../GameRow";
 
 const tools="thieves-tools";
 const options:Record<string,string[]> = {
@@ -87,7 +86,7 @@ function RogueAction({c,sheet,card,onClose,onInfo}:ProfileActionProps) {
      targets && (!name.trim() || id===HELP && !enemy.trim()) ? "Укажите участников." :
      check && id!==STEADY && !flag ? "Подтвердите условие приёма." : "");
   const title=vanished ? "Завершить эффект руки" : ghost ? "Прекратить походку" : create ? "Создать безделушку" :
-    question ? "Задать вопрос" : second ? "Урон · "+card.dice?.text :
+    question ? "Задать вопрос" : second ? "Урон" :
       id===HELP ? "Помочь союзнику" : id===INSIGHT ? "Подтвердить исход" : id===STEADY ? "Прицелиться" :
         id===GHOST ? "Начать походку" : pick || card.name;
   const detail=id===HELP ? name.trim()+" против "+enemy.trim()+" · "+dist+" фт" : id===MAGIC_HAND ? dist+" фт" :
@@ -135,19 +134,21 @@ function RogueAction({c,sheet,card,onClose,onInfo}:ProfileActionProps) {
       +wis>+cha?"Проницательный бой · "+name.trim()+" · 1 минута":"Неудача. Прежняя цель сохранена."});
     onClose();
   };
-  return <Modal open title={card.name} art={art} onClose={onClose} onInfo={()=>onInfo(card)}
+  return <MechanicCard kind="ability" mode={options[id]?"choose":"apply"} open title={card.name} art={art}
+    effects={actEffects(card)} reason={message || blocked} price={ghost || vanished ? undefined : token ? {kind:"quantity",text:"1 безделушка"} : abilityPrice(card,c,sheet)} onClose={onClose} onInfo={()=>onInfo(card)}
     subtitle={second?"После Скрытой атаки":ECONOMY_RU[card.economy]} footer={
-    <button className="primary" disabled={!!blocked} onClick={execute}>
-      {title}{bonus && !vanished ? " · к20 "+formatMod(bonus.value) : ""}</button>}>
+    <ApplyButton  disabled={!!blocked} onClick={execute} aria-label={second ? title+" · "+card.dice?.text : undefined}
+      price={bonus && !vanished ? {kind:"attack",bonus:bonus.value} : undefined}>
+      {title}</ApplyButton>}>
     <div className="aa-form">
       {!options[id] && <span>{summary[id] ?? card.summary}</span>}
-      {options[id] && <div className="aa-line">{options[id].map((o,i)=><button key={o} className="secondary" aria-pressed={choice===i}
-        onClick={()=>setChoice(i)}>{o}</button>)}</div>}
+      {options[id] && <div className="aa-line">{options[id].map((o,i)=><ApplyButton key={o} intent="secondary" aria-pressed={choice===i}
+        onClick={()=>setChoice(i)}>{o}</ApplyButton>)}</div>}
       {id===HANDS && <small>Активация магического предмета сюда не входит.</small>}
       {id===MAGIC_HAND && enabled && <small>Волшебная рука активна. Дальше 30 фт она исчезнет.</small>}
       {useTool && <small>Воровские инструменты · Ловкость {formatMod(sheet.mods.dex)}{trained ?
         c.expertise.includes(tools) ? " · двойное мастерство" : " · мастерство" : " · без владения"}</small>}
-      {second && opponent && <b>Первая цель · {opponent}</b>}
+      {second && opponent && <Facts items={{kind:"target",text:"Первая цель · "+opponent}}/>}
       {targets && <label>{label(id)}<input value={name} maxLength={48} onChange={e=>setName(e.currentTarget.value)}/></label>}
       {id===HELP && <label>Цель атаки<input value={enemy} maxLength={48} onChange={e=>setEnemy(e.currentTarget.value)}/></label>}
       {distance && <label>{second ? "Между целями, фт" : "Расстояние, фт"}<input type="number" inputMode="numeric" value={dist}
@@ -160,9 +161,8 @@ function RogueAction({c,sheet,card,onClose,onInfo}:ProfileActionProps) {
         <option value="">{question?"Выберите безделушку":"Применение · "+cost?.left+" осталось"}</option>
         {tokens.map(t=><option key={t.uid} value={t.uid}>Уничтожить · {t.custom?.name}</option>)}
       </select></label>}
-      {(blocked || message) && <div className="aa-reason">{message || blocked}</div>}
     </div>
-  </Modal>;
+  </MechanicCard>;
 }
 
 function SoulAction({c,sheet,card,onClose,onInfo}:ProfileActionProps) {
@@ -197,21 +197,21 @@ function SoulAction({c,sheet,card,onClose,onInfo}:ProfileActionProps) {
     },active?"Снять завесу":card.name);
     if (done) onClose();
   };
-  return <Modal open title={card.name} art={actArt(card,c,sheet)} onClose={onClose} onInfo={()=>onInfo(card)}
+  return <MechanicCard kind="ability" mode={rend?"choose":"apply"} open title={card.name} reason={disabled}
+    price={active ? undefined : free ? abilityPrice(card,c,sheet) : {kind:"resource",id:PSI,n:die,c,sheet}} art={actArt(card,c,sheet)} onClose={onClose} onInfo={()=>onInfo(card)}
     subtitle={rend?"После урона психическим клинком":active?"Без действия":"Действие"}
-    footer={<button className="primary" disabled={!!disabled || rend && saved===undefined} onClick={use}>
+    footer={<ApplyButton  disabled={!!disabled || rend && saved===undefined} onClick={use}>
       {active?"Снять без действия":free?"Применить без траты костей":"Потратить "+die+(die>1?" кости":" кость")}
-    </button>}>
+    </ApplyButton>}>
     <div className="aa-form">
       <span>{card.summary}</span>
       {rend && <>
-        <b>Спасбросок цели · МДР {card.save?.dc}</b>
-        <div className="aa-line">{[true,false].map(ok=><button key={String(ok)} className="secondary"
-          aria-pressed={saved===ok} onClick={()=>setSaved(ok)}>{ok?"Успех":"Провал"}</button>)}</div>
+        {card.save && <SaveDC brief ability="МДР" dc={card.save.dc}/>}
+        <div className="aa-line">{[true,false].map(ok=><ApplyButton key={String(ok)} intent="secondary"
+          aria-pressed={saved===ok} onClick={()=>setSaved(ok)}>{ok?"Успех":"Провал"}</ApplyButton>)}</div>
       </>}
-      {disabled && <div className="aa-reason">{disabled}</div>}
     </div>
-  </Modal>;
+  </MechanicCard>;
 }
 
 function RogueFollow({c,sheet,purpose,total,kind,face,skillId,applied}:AfterRollProps) {
@@ -222,13 +222,13 @@ function RogueFollow({c,sheet,purpose,total,kind,face,skillId,applied}:AfterRoll
   const info=useActInfo(c,sheet);
   const update=useStore(s=>s.update);
   if (purpose==="initiative" && has(sheet,REFLEXES)) return <div className="aa-follow">
-    <b>Воровские рефлексы</b>
+    <MechanicRow kind="feature" title="Воровские рефлексы" art={"feature:"+REFLEXES}/>
     <label className="aa-check"><input type="checkbox" checked={surprised} disabled={done}
       onChange={()=>setSurprised(!surprised)}/>Меня застигли врасплох</label>
-    <button className="secondary" disabled={done} onClick={()=>{
+    <ApplyButton intent="secondary" disabled={done} onClick={()=>{
       update(c.id,x=>{(x.profiles ??= {}).rogue={stage:"first",initiative:total,surprised};},"Первый раунд");
       setDone(true);
-    }}>{done?"Первый раунд":"Отметить ходы"} · {total}{surprised?"":" и "+(total-10)}</button>
+    }}>{done?"Первый раунд":"Отметить ходы"} · {total}{surprised?"":" и "+(total-10)}</ApplyButton>
   </div>;
   const trained=skillId && (["prof","expert"].includes(sheet.skills[skillId]?.prof) || sheet.profs.has(skillId));
   const reliable=kind==="check" && trained && face && face<10 && has(sheet,"reliable-talent");
@@ -244,13 +244,13 @@ function RogueFollow({c,sheet,purpose,total,kind,face,skillId,applied}:AfterRoll
     if (changed) update(c.id,x=>{usePoints(x,sheet,cost.res,1)},"Удача");
   };
   return <>
-    {reliable && <button className="secondary" disabled={applied?.includes("Надёжный талант")}
-      onClick={()=>replaceD20(roll.id,10,"Надёжный талант")}>Надёжный талант · считать {face} за 10</button>}
+    {reliable && <ApplyButton intent="secondary" disabled={applied?.includes("Надёжный талант")}
+      onClick={()=>replaceD20(roll.id,10,"Надёжный талант")}>Надёжный талант · считать {face} за 10</ApplyButton>}
     {luck && <div className="aa-follow">
-      <GameRow title="Удача" art={actArt(luck,c,sheet)} muted={!left} selected={declared} onInfo={()=>info.showInfo(luck)}
+      <MechanicRow kind="ability" title="Удача" price={abilityPrice(luck,c,sheet)} art={actArt(luck,c,sheet)} muted={!left} selected={declared} onInfo={()=>info.showInfo(luck)}
         detail={left ? attack?"После промаха в пределах дистанции":"После провала проверки":"До короткого отдыха"}
         onTap={()=>left?setDeclared(!declared):info.showInfo(luck)}/>
-      {declared && <button className="primary" onClick={use}>{attack?"Промах · превратить в попадание":"Провал · заменить к20 на 20"}</button>}
+      {declared && <ApplyButton  onClick={use}>{attack?"Промах · превратить в попадание":"Провал · заменить к20 на 20"}</ApplyButton>}
     </div>}
     {info.dialog}
   </>;
@@ -259,6 +259,15 @@ function RogueFollow({c,sheet,purpose,total,kind,face,skillId,applied}:AfterRoll
 export default {
   classId:"rogue",
   handles:card=>[CUNNING,DODGE,HANDS,HELP,INSIGHT,MAGIC_HAND,SCOUT,STEADY,WAILS,SOULS,GHOST,BLADE,REND,VEIL].includes(card.key),
+  price:(card,c,sheet)=>{
+    if (card.key===VEIL && c.vitals?.features?.some(f=>f.id===VEIL)) return {kind:"free",text:"Без действия"};
+    if (card.key===GHOST && c.vitals?.features?.some(f=>f.id===GHOST)) return {kind:"bonus",text:""};
+    if (card.key===SOULS && card.economy==="action" ||
+        [GHOST,WAILS].includes(card.key) && card.cost && "res" in card.cost && !card.cost.left && soulTokens(c).length)
+      return {kind:"quantity",text:"1 безделушка"};
+    if ([VEIL,REND].includes(card.key) && card.cost && "res" in card.cost && !card.cost.left)
+      return {kind:"resource",id:PSI,n:card.key===VEIL?1:3,c,sheet};
+  },
   row:(entry,c)=>{
     if (entry.key===REND) return {when:"free",hideInCombat:!turnOf(c).once?.["rend-ready"]};
     if (entry.key===VEIL && c.vitals?.features?.some(f=>f.id===VEIL)) return {when:"free",title:"Снять завесу",detail:"Без действия"};

@@ -3,7 +3,7 @@ import { abilitySlot, slotId } from "@garizs/dnd-core/actions";
 export { canPayResources } from "@garizs/dnd-core/actions";
 import { spendResource } from "@garizs/dnd-core/resources";
 import { damageTypeById } from "../data/catalog";
-import { DamageType, damageId } from "./DamageType";
+import { damageId } from "./DamageType";
 // Ability cards (BG3-style): economy icon, cost, range, big numbers, a plain summary, the book text
 // folded below. Plus "Использовать": spend the resource and the action / bonus / reaction, roll the
 // dice, offer "Отменить".
@@ -19,13 +19,15 @@ import { AASIMAR, REVELATION, revelationAction } from "../rules/aasimar";
 import { useStore } from "../state/store";
 import { currentActor, tableActs, type TableActRequest } from "../table/bridge";
 import { abilityAim } from "../table/abilityAim";
-import { RulesText, Sheet as Modal, srcLabel } from "./common";
+import { RulesText, srcLabel } from "./common";
 import { rollDamage } from "./roll";
 import { actGuidance, requiresManual } from "../rules/manualActs";
 import { ManualAct } from "./ManualAct";
 
-import { Art } from "./Art";
-import { actArt } from "../rules/abilityList";
+import { ApplyButton, EconomyMark, MechanicCard, MechanicRow, MechanicSummary } from "./library/Mechanics";
+import { abilityPrice, abilityEffects } from "./abilityModel";
+import { Balance } from "./Cost";
+import { actArt, actFacts, actEffects } from "../rules/abilityList";
 import { martialArtsRestriction, payInvocation, invocationMinimum, invocationStatus } from "../rules/abilityUse";
 import { availableResourceSlots as availableSlots, spendResourceSlot as spendSlot } from "../rules/resources";
 import { markFeatureEffect } from "../rules/vitals";
@@ -34,6 +36,7 @@ export { CombatActions } from "./CombatActions";
 export const ECO_ICON: Record<Economy, string> = { action: "●", bonus: "▲", reaction: "◆", free: "✦", none: "✦", passive: "◌" };
 
 export function EcoBadge({ economy, small }: { economy: Economy; small?: boolean }) {
+  if (economy === "action" || economy === "bonus" || economy === "reaction") return <EconomyMark kind={economy}/>;
   return (
     <span className={`eco ${economy}${small ? " small" : ""}`} title={ECONOMY_RU[economy]} aria-label={ECONOMY_RU[economy]}>
       {ECO_ICON[economy]}
@@ -244,36 +247,12 @@ export function rollCardDice(c: Character, sheet: Sheet, card: ActCard, note?: s
     }
   };
   rollDamage(`${KIND_LABEL[d.kind]}: ${d.label}${d.type ? ` (${damageTypeById[d.type]?.name ?? d.type})` : ""}`, d.expr, {
-    art:actArt(card,c,sheet), subtitle:card.name, damageType: damageId(d.type), note: [d.text, note].filter(Boolean).join(" · "), onResult,
+    art:actArt(card,c,sheet), subtitle:card.name, damageType: damageId(d.type), effectKind:d.kind==="reduce" || d.kind==="check" ? "other" : d.kind, note, onResult,
   });
 }
 
-function Meta({ card }: { card: ActCard }) {
-  const bits: ReactNode[] = [];
-  if (card.range) bits.push(<span key="r">↔ {card.range}</span>);
-  if (card.area) bits.push(<span key="a">◎ {card.area}</span>);
-  if (card.duration) bits.push(<span key="d">⏱ {card.duration}</span>);
-  const limit = tableActs() ? tableActLimit(card) : card.perTurn;
-  if (limit) bits.push(<span key="p">{limit === 1 ? "раз в ход" : `${limit} раза в ход`}</span>);
-  if (!bits.length) return null;
-  return <div className="act-meta">{bits}</div>;
-}
-
 export function Stats({ card }: { card: ActCard }) {
-  // a bare "Сл" always says which save it is
-  const list = card.stats.map((s) => (card.save && s.label === "Сл" ? { ...s, label: `Сл · спас ${abilityShort(card.save.ability)}` } : s));
-  if (card.save && !list.some((s) => /^Сл/.test(s.label))) list.unshift({ label: `Сл · спас ${abilityShort(card.save.ability)}`, value: String(card.save.dc) });
-  if (!list.length) return null;
-  return (
-    <div className="act-stats">
-      {list.slice(0, 3).map((s, i) => (
-        <div className="act-stat" key={i}>
-          <div className="v">{s.value}</div>
-          <div className="l">{s.label}</div>
-        </div>
-      ))}
-    </div>
-  );
+  return <MechanicSummary effects={actEffects(card)} detail={actFacts(card,true)}/>;
 }
 
 /** The connected table tracks payment for all cards. A card that only
@@ -290,7 +269,7 @@ export function ActCardView({ card, c, sheet, showUse = true, bookOpen = false, 
   const choice = guide?.mode === "choice";
   const basic = choice && card.cost && "res" in card.cost ? card.cost.label : null;
   const why = blocked(card, c, sheet);
-  const cost = costText(card);
+  const cost = card.cost;
   const once = card.perTurn ? usedThisTurn(turnOf(c), card.key) >= card.perTurn : false;
   // "on hit" abilities are picked as chips in the attack roll, a separate button would do nothing useful
   const usable = showUse && !manual && card.economy !== "passive" && !card.on && !inert(card);
@@ -303,15 +282,14 @@ export function ActCardView({ card, c, sheet, showUse = true, bookOpen = false, 
           <b className="act-name">{card.name}</b>
           <div className="faint">{ECONOMY_RU[card.economy]} · {card.source}</div>
         </div>
-        {cost && <span className={`pill ${why ? "bad" : "accent"} act-cost`}>{cost}</span>}
+        {cost && "res" in cost && !manual && <Balance left={cost.left} max={cost.max} unlimited={cost.unlimited}/>}
       </div>
       {guide && <div className="warn-box"><strong>{manual ? "Вручную. " : "Проверьте. "}</strong>{guide.hint}</div>}
-      {card.when && <div className="act-when">{card.economy === "reaction" ? "Когда: " : "Условие: "}{card.when}</div>}
-      <Meta card={card} />
-      <Stats card={card} />
+      <MechanicSummary effects={abilityEffects(card,sheet)}
+        detail={actFacts(tableActs() ? {...card,perTurn:tableActLimit(card) ?? undefined} : card,true)}
+        price={!manual && abilityPrice(card,c,sheet)}/>
       {manual && card.cost && "res" in card.cost && (guide.showCost || card.cost.n > 1) && <div>Расход по карточке · {card.cost.label}</div>}
-      {manual && card.dice && <div>Основа броска · {card.dice.text}. Итог определите по описанию.</div>}
-      {!manual && card.dice?.type && <div>{card.dice.text} <DamageType type={damageId(card.dice.type) ?? card.dice.type} /></div>}
+      {manual && card.dice && <div>Итог определите по описанию.</div>}
       <div className="act-summary">{card.summary}</div>
       {basic && <div className="act-why">{basic}</div>}
       {usable && manualEffect(card) && <div className="act-why">Стол спишет стоимость. Эффект примените вместе с мастером.</div>}
@@ -320,9 +298,9 @@ export function ActCardView({ card, c, sheet, showUse = true, bookOpen = false, 
           {why && <span className="faint grow">{why}</span>}
           {!why && once && <span className="faint grow">уже было в этом ходу</span>}
           {!why && !once && <span className="grow" />}
-          <button className={map ? "small" : "primary small"} disabled={!!why} onClick={() => applyCard(c, sheet, card)}>{choice ? (basic ? "Базовый вариант" : "Дать атаку") : "Использовать"}</button>
-          {map && <button className="primary small" data-testid="ability-pick" disabled={!!why}
-            onClick={() => applyCard(c, sheet, card, true)}>{choice ? "Базовый на карте" : "На карте"}</button>}
+          <ApplyButton className="small" intent={map?"secondary":"primary"} disabled={!!why} onClick={() => applyCard(c, sheet, card)}>{choice ? (basic ? "Базовый вариант" : "Дать атаку") : "Использовать"}</ApplyButton>
+          {map && <ApplyButton className="small" data-testid="ability-pick" disabled={!!why}
+            onClick={() => applyCard(c, sheet, card, true)}>{choice ? "Базовый на карте" : "На карте"}</ApplyButton>}
         </div>
       )}
       {showUse && guide && (manual || basic) && <ManualAct {...{ card, c, sheet, guide }} />}
@@ -345,44 +323,29 @@ export function ActRow({ card, c, sheet }: { card: ActCard; c: Character; sheet:
   const review = guide && guide.mode !== "check";
   const map = tableActs() && abilityAim(card, sheet);
   const why = review ? null : blocked(card, c, sheet);
-  const cost = costText(card);
   const once = card.perTurn ? usedThisTurn(turnOf(c), card.key) >= card.perTurn : false;
-  const statLine = [
-    card.save ? `Сл ${card.save.dc} ${abilityShort(card.save.ability)}` : null,
-    ...card.stats.filter((s) => !(card.save && /^Сл/.test(s.label))).map((s) => `${s.value} ${s.label}`),
-    card.range,
-  ].filter(Boolean).slice(0, 3).join(" · ");
+  const openRule = () => setOpen(true);
+  const special = card.on || inert(card);
+  const control = review ?
+    <ApplyButton intent="secondary" aria-haspopup="dialog" onClick={openRule}>
+      {guide.mode === "manual" ? "Вручную" : "Выбрать"}
+    </ApplyButton> : special ? undefined :
+    map ? <ApplyButton data-testid="ability-pick" disabled={!!why} title={why ?? undefined}
+      onClick={() => applyCard(c, sheet, card, true)}>На карте</ApplyButton>
+      : <ApplyButton disabled={!!why} title={why ?? (once ? "уже было в этом ходу" : undefined)}
+        onClick={() => applyCard(c, sheet, card)}>{once && !why ? "Ещё раз" : "Исп."}</ApplyButton>;
   return (
     <>
-      <div className={`li act-row ${card.economy}${why ? " off" : ""}`} data-act={card.key}>
-        <Art art={actArt(card,c,sheet)} />
-        <span className="grow tap" style={{ minWidth: 0, cursor: "pointer" }} onClick={() => setOpen(true)}
-          role="button" tabIndex={0} aria-haspopup="dialog"
-          onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpen(true); } }}>
-          <b>{card.name}</b> {cost && <span className={`pill ${why ? "bad" : "accent"}`}>{cost}</span>}
-          {statLine && !(guide?.mode === "manual" && card.dice) && <div className="act-line">{statLine}</div>}
-          {why ? <div className="act-why">{why}</div> : <div className="faint act-short">{card.when ? `${card.when}. ` : ""}{card.summary}</div>}
-          {guide && <div className="act-why">{guide.hint}</div>}
-          {!guide && !why && !inert(card) && !card.on && manualEffect(card) && <div className="act-why">Эффект вручную</div>}
-        </span>
-        {review ? (
-          <button className="small" aria-haspopup="dialog" onClick={() => setOpen(true)}>{guide.mode === "manual" ? "Вручную" : "Выбрать"}</button>
-        ) : card.on ? (
-          <span className="pill act-onhit-pill" title="Выбирается в броске атаки после попадания">при попадании</span>
-        ) : inert(card) ? (
-          <span className="pill act-onhit-pill" title="Ничего не тратит: применяйте, когда выполнено условие">по условию</span>
-        ) : map ? (
-          <button className="small" data-testid="ability-pick" disabled={!!why} title={why ?? undefined}
-            onClick={() => applyCard(c, sheet, card, true)}>На карте</button>
-        ) : (
-          <button className="small" disabled={!!why} title={why ?? (once ? "уже было в этом ходу" : undefined)} onClick={() => applyCard(c, sheet, card)}>
-            {once && !why ? "Ещё раз" : "Исп."}
-          </button>
-        )}
+      <div data-act={card.key}>
+        <MechanicRow kind="ability" title={card.name} art={actArt(card,c,sheet)}
+          effects={abilityEffects(card,sheet)} detail={actFacts(card)} reason={why}
+          meta={[guide?.hint,card.on ? "При попадании" : inert(card) ? "По условию" : null,
+            !guide && !why && !inert(card) && !card.on && manualEffect(card) && "Эффект вручную"]}
+          price={review?undefined:abilityPrice(card,c,sheet)} onTap={openRule} onInfo={openRule} hideInfo control={control}/>
       </div>
-      <Modal open={open} onClose={() => setOpen(false)} title={card.name}>
+      <MechanicCard kind="ability" mode="read" open={open} onClose={() => setOpen(false)} title={card.name}>
         <ActCardView card={card} c={c} sheet={sheet} />
-      </Modal>
+      </MechanicCard>
     </>
   );
 }
@@ -397,18 +360,15 @@ export const mainEconomy = (cards: ActCard[]): Economy | null =>
 export function AbilityLine({ name, cards, lead, after, onClick }: { name: string; cards: ActCard[]; lead?: ReactNode; after?: ReactNode; onClick: () => void }) {
   const eco = mainEconomy(cards);
   const first = cards.find((k) => k.economy === eco) ?? cards[0];
-  const cost = first ? costText(first) : null;
-  return (
-    <div className={`li tap act-row ${eco ?? ""}`} onClick={onClick} data-ability={first?.key}>
-      {eco ? <EcoBadge economy={eco} small /> : <span className="eco small passive">·</span>}
-      <span className="grow" style={{ minWidth: 0 }}>
-        {lead}
-        <b>{name}</b> {cost && <span className="pill accent">{cost}</span>}
-        {first && <div className="faint act-short">{cards.length > 1 ? cards.map((k) => k.name).join(" · ") : first.summary}</div>}
-      </span>
-      {after}
-    </div>
-  );
+  const k = first?.cost;
+  return <div data-ability={first?.key}>
+    {lead}
+    <MechanicRow kind="feature" title={name} art={first ? "feature:"+first.id : ""}
+      effects={first && cards.length===1 ? actEffects(first) : undefined}
+      detail={cards.length>1 ? cards.map(k=>k.name) : first ? actFacts(first) : undefined}
+      price={k && ("res" in k ? {kind:"resource",id:k.res,n:k.n} : {kind:"slot",level:k.slot,minimum:true})}
+      onTap={onClick} hideInfo control={after}/>
+  </div>;
 }
 
 /** Cards on top of a feature / trait / feat sheet; the book text shows once, under the last card */

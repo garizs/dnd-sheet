@@ -1,31 +1,34 @@
 import { useRef, useState } from "react";
-import { IconArrowUpRight, IconHandStop, IconShieldCheck, IconSword, IconWeight } from "@tabler/icons-react";
+import { ApplyButton, EffectsPreview, Facts, MechanicCard, MechanicPrice, MechanicRow, MechanicSummary } from "../library/Mechanics";
+import { aimed, offHandAttack } from "../../rules/attempt";
+import { profileWeapon } from "../attackProfiles";
+import { gearLabels } from "../../data/gear-labels";
 import { catalogFor } from "../../data/personal";
 import type { AttuneChoice } from "../../rules/attune";
 import type { Character, InvItem } from "../../rules/character";
 import { derive, inventoryName, itemBase, type AttackInfo, type Sheet } from "../../rules/derive";
-import { formatMod } from "../../rules/dice";
+import { formatDice, formatMod, parseDice } from "../../rules/dice";
 import { ITEM_EFFECTS } from "../../rules/itemEffects";
 import { ammoFor, canUseBoth, formatWeight, offHandReason, packageSize, removeGear, replacing,
   selectAmmo, setGrip, setOffHand, unitWeight, unpackOne, wandId } from "../../rules/itemGear";
 import type { Equipment } from "../../rules/types";
 import { useStore } from "../../state/store";
 import { useTable } from "../../table/bridge";
-import { Art, itemArt } from "../Art";
+import { itemArt } from "../Art";
 import { AttuneDialog } from "../Attune";
 import { gearProfiles } from "../gearProfiles";
 import { holder, linked } from "../../rules/profiles/artificer";
-import { Breakdown, Counter, RulesText, Sheet as Modal, srcLabel, UntranslatedBadge } from "../common";
+import { Breakdown, Counter, RulesText, srcLabel, UntranslatedBadge } from "../common";
 import { RestDialog } from "../Rest";
 import { ItemEditor } from "./ItemEditor";
 import { ItemUse } from "./ItemUse";
-import { armorText, Cost, DamagePreview, equipGear, equippable, weaponBonus, previewGear } from "./ItemVisual";
+import { armorText, baseCost, DamagePreview, equipGear, equippable, weaponBonus, previewGear, variantView } from "./ItemVisual";
 
 type Hero = { c: Character; sheet: Sheet };
 type ItemProps = Hero & { item: InvItem };
-type WeaponProps = ItemProps & { base: Equipment; attack: AttackInfo; battle?: boolean };
+type WeaponProps = ItemProps & { base: Equipment; attack: AttackInfo; battle?: boolean; offhand?: boolean };
 
-function WeaponInfo({ c, item, base, attack, battle }: WeaponProps) {
+function WeaponInfo({ c, item, base, attack, battle, offhand }: WeaponProps) {
   const cat = catalogFor(c);
   const table = useTable();
   const update = useStore(s => s.update);
@@ -40,20 +43,17 @@ function WeaponInfo({ c, item, base, attack, battle }: WeaponProps) {
   const damage = item.stats?.damageBonus ?? bonus;
   const properties = weapon.props.filter(p => !["thrown", "ammunition", "monk"].includes(p));
   return <>
-    <div className="gear-status">
-      <span className={attack.proficient ? "gear-positive" : undefined}><IconShieldCheck size={17} />
-        {attack.proficient ? "Есть владение" : "Нет владения"}</span>
-      <span><IconHandStop size={17} />{!item.equipped ? "В рюкзаке" : item.twoHanded ? "В двух руках" : item.offHand ? "Во второй руке" : "В руке"}</span>
-    </div>
+    <Facts items={[
+      {kind:"proficiency", text: attack.proficient ? "Есть владение" : "Нет владения"},
+      {kind:"grip", text: !item.equipped ? "В рюкзаке" : item.twoHanded ? "В двух руках" : item.offHand || offhand ? "Во второй руке" : "В руке"},
+    ]} />
     {!attack.proficient && <p className="faint">Бонус мастерства к атаке не добавляется.</p>}
     {weapon.dice ? <DamagePreview attack={attack} name={c.name} /> :
       <p>При попадании сеть опутывает существо Большого размера или меньше. Прямого урона нет.</p>}
-    <div className="gear-reach">
-      {!!attack.reach && <div><IconSword size={17} /> Ближний бой <b>{attack.reach} фт</b></div>}
-      {attack.ranged && <div><IconArrowUpRight size={18} />{attack.melee ? "Метание" : "Стрельба"}
-        <b>{[attack.ranged.normal, attack.ranged.long].filter(Boolean).join(" / ")} фт</b>
-      </div>}
-    </div>
+    <Facts items={[
+      !!attack.reach && {kind:"range", text: `Ближний бой · ${attack.reach} фт`},
+      attack.ranged && {kind:"range", text: `${weapon.range === "melee" ? "Метание" : "Стрельба"} · ${[attack.ranged.normal, attack.ranged.long].filter(Boolean).join(" / ")} фт`},
+    ]} />
     {properties.length > 0 && <div className="gear-traits">
       {properties.map(p => <button key={p} className="ghost" onClick={() => setProp(p)}>{cat.ref.weaponProps[p]?.name ?? p}</button>)}
     </div>}
@@ -62,7 +62,8 @@ function WeaponInfo({ c, item, base, attack, battle }: WeaponProps) {
         checked={!!item.twoHanded && !twoHandIssue} onChange={e => {
           const v = e.target.checked;
           update(c.id, x => { setGrip(x, item.uid, v); });
-        }} />Держать двумя руками · {weapon.twoHanded.replaceAll("d", "к")}</label>
+        }} />Держать двумя руками
+        <EffectsPreview parts={[{formula:formatDice(parseDice(weapon.twoHanded)),type:attack.damageType}]} /></label>
       {twoHandIssue && <p className="faint">{twoHandIssue}</p>}
     </>}
     {weapon.range === "melee" && weapon.props.includes("light") && (!battle || item.offHand || !offHandIssue) && <>
@@ -71,22 +72,22 @@ function WeaponInfo({ c, item, base, attack, battle }: WeaponProps) {
           const v = e.target.checked;
           update(c.id, x => { setOffHand(x, item.uid, v); });
         }} />Во второй руке</label>
-      <p className="faint">{offHandIssue ?? "После атаки первым оружием можно за ▲ атаковать вторым."}</p>
+      <Facts items={offHandIssue ?? ["После атаки первым оружием", {kind:"price", price:{kind:"bonus",text:"Атака вторым оружием"}}]} />
     </>}
-    {ammo && <div className="gear-ammo">
-      <Art art={ammo.selected ? itemArt(ammo.selected) : `item:${ammo.id}`} size={32} />
-      {ammo.options.length > 1 ? <label>Боеприпас<select disabled={table?.fighting} value={ammo.selected?.uid} onChange={e => {
+    {ammo && <MechanicRow kind="item" className="gear-ammo"
+      art={ammo.selected ? itemArt(ammo.selected) : `item:${ammo.id}`} size={32}
+      title={ammo.options.length > 1 ? "Боеприпас" : `${ammo.name} ×${ammo.qty}`}
+      reason={!ammo.qty ? "Пополните запас для выстрела" : undefined}
+      control={ammo.options.length > 1 ? <select aria-label="Боеприпас" disabled={table?.fighting} value={ammo.selected?.uid} onChange={e => {
         const id = e.target.value;
         update(c.id, x => selectAmmo(x, item.uid, id));
-      }}>{ammo.options.map(i => <option value={i.uid} key={i.uid}>{inventoryName(i, cat)} ×{i.qty}</option>)}</select></label>
-      : <span>{ammo.name} ×{ammo.qty}{!ammo.qty && " · пополните запас для выстрела"}</span>}
-    </div>}
+      }}>{ammo.options.map(i => <option value={i.uid} key={i.uid}>{inventoryName(i, cat)} ×{i.qty}</option>)}</select> : undefined} />}
     {(hit !== 0 || damage !== 0 || bonus !== 0) && <div className="gear-bonus-detail">
       Чары оружия · атака {formatMod(hit)}, урон {formatMod(damage)}
     </div>}
-    {info && <Modal open title={info.name} onClose={() => setProp(undefined)}>
+    {info && <MechanicCard kind="feature" mode="read" open title={info.name} onClose={() => setProp(undefined)}>
       <RulesText paras={info.desc} />
-    </Modal>}
+    </MechanicCard>}
   </>;
 }
 
@@ -98,9 +99,10 @@ function ArmorInfo({ c, sheet, item, base }: ItemProps & { base: Equipment }) {
   const mithral = item.magicId === "mithral-armor";
   const types = { light: "Лёгкий", medium: "Средний", heavy: "Тяжёлый", shield: "Щит" };
   return <div className="gear-armor">
-    <div className="gear-status"><strong>{types[armor.cat]}</strong> · {trained ? "Есть владение" : "Нет владения"}</div>
-    <p>{armorText(armor)}</p>
-    <strong>КД сейчас {sheet.ac.value} → {preview.ac.value} {item.equipped ? "после снятия" : "после надевания"}</strong>
+    <Facts items={[types[armor.cat], {kind:"proficiency",text:trained ? "Есть владение" : "Нет владения"},
+      {kind:"armor", text:armorText(armor)},
+      {kind:"armor", text:`КД сейчас ${sheet.ac.value} → ${preview.ac.value} ${item.equipped ? "после снятия" : "после надевания"}`},
+    ]} />
     <details><summary>Расчёт КД</summary><Breakdown calc={preview.ac} /></details>
     {!mithral && !!armor.str && <p>Требуется СИЛ {armor.str}.</p>}
     {!mithral && armor.stealth && <p>Помеха на Скрытность.</p>}
@@ -122,17 +124,17 @@ export function SwapGear({ c, item, onClose, onApply }: {
 }) {
   const cat = catalogFor(c);
   const old = replacing(c, item);
-  return <Modal open title="Заменить экипировку?" art={itemArt(item)} onClose={onClose}
-    footer={<><button className="secondary" onClick={onClose}>Отмена</button>
-      <button className="primary" onClick={onApply}>Заменить</button></>}>
+  return <MechanicCard kind="item" mode="choose" open title="Заменить экипировку?" art={itemArt(item)} onClose={onClose}
+    footer={<><ApplyButton intent="secondary" onClick={onClose}>Отмена</ApplyButton>
+      <ApplyButton onClick={onApply}>Заменить</ApplyButton></>}>
     {old && <p>Снимется «{inventoryName(old, cat)}».</p>}
     <p>Будет надето «{inventoryName(item, cat)}».</p>
-  </Modal>;
+  </MechanicCard>;
 }
 
-type InfoProps = { c: Character; uid: string; onClose: () => void; battle?: boolean; sheet?: Sheet; returnLabel?: string; reason?: string };
+type InfoProps = { c: Character; uid: string; onClose: () => void; battle?: boolean; sheet?: Sheet; returnLabel?: string; thrown?: boolean; offhand?: boolean; reason?: string };
 
-export function ItemInfo({ c, uid, onClose, battle, sheet: supplied, returnLabel, reason }: InfoProps) {
+export function ItemInfo({ c, uid, onClose, battle, sheet: supplied, returnLabel, thrown = false, offhand = false, reason }: InfoProps) {
   const cat = catalogFor(c);
   const table = useTable();
   const update = useStore(s => s.update);
@@ -159,7 +161,10 @@ export function ItemInfo({ c, uid, onClose, battle, sheet: supplied, returnLabel
   const weapon = base?.weapon;
   const personal = !table?.project;
   const locked = !!table?.fighting;
-  const attack = weapon && (sheet.attacks.find(a => a.uid === uid) ?? previewGear(c, item, true).attacks.find(a => a.uid === uid));
+  const held = weapon && ((offhand ? offHandAttack(c, sheet, uid) : undefined) ?? sheet.attacks.find(a => a.uid === uid));
+  const calculated = !held && weapon ? previewGear(c, item, true) : sheet;
+  const liveAttack = held || (weapon && calculated.attacks.find(a => a.uid === uid));
+  const attack = liveAttack && profileWeapon(c, calculated, aimed(liveAttack, calculated, thrown));
   const armor = base?.armor;
   const showBond = magic?.attune;
   const returnTo = returnLabel ?? (battle ? "Вернуться в бой" : "");
@@ -168,10 +173,10 @@ export function ItemInfo({ c, uid, onClose, battle, sheet: supplied, returnLabel
     setLayer(undefined);
   };
   const wear = !canEquip || battle ? null :
-    <button className="primary" disabled={locked} onClick={() => {
+    <ApplyButton disabled={locked} onClick={() => {
       if (!item.equipped && replacing(c, item)) setLayer("replace");
       else use();
-    }}>{ground?isHold?"Подобрать и взять в руку":"Подобрать и надеть":isHold ? item.equipped ? "Убрать" : "Взять в руку" : item.equipped ? "Снять" : "Надеть"}</button>;
+    }}>{ground?isHold?"Подобрать и взять в руку":"Подобрать и надеть":isHold ? item.equipped ? "Убрать" : "Взять в руку" : item.equipped ? "Снять" : "Надеть"}</ApplyButton>;
   const subtitle = weapon ? (stats?.magical ?? !!magic) ? "Магическое оружие" : "Оружие" :
     armor ? armor.cat === "shield" ? "Щит" : "Доспех" : magic ? "Магический предмет" : item.custom ? "Своя вещь" : "Снаряжение";
   const setItem = (mut: (it: InvItem) => void) => update(c.id, x => {
@@ -179,13 +184,14 @@ export function ItemInfo({ c, uid, onClose, battle, sheet: supplied, returnLabel
     if (found) mut(found);
   });
   const closeLayer = () => setLayer(undefined);
-  return <Modal open className="item-card" art={itemArt(item)} title={name}
-    subtitle={<>{subtitle}{magic && <span className="item-rarity" data-rarity={magic.rarity}> · {magic.rarityName}</span>}</>}
+  return <MechanicCard kind={weapon ? "weapon" : "item"} mode={reason ? "blocked" : "read"} open reason={reason} className="item-card" art={itemArt(item)} title={name}
+    subtitle={<Facts items={[subtitle, magic && {kind:"rarity", rarity:magic.rarity, text:magic.rarityName}]} />}
     onClose={onClose} footer={wear || returnTo ? <>
-      {returnTo && <button className="secondary" onClick={onClose}>{returnTo}</button>}{wear}
+      {returnTo && <ApplyButton intent="secondary" onClick={onClose}>{returnTo}</ApplyButton>}{wear}
     </> : undefined}>
-    {reason && <p className="warn-box">{reason}</p>}
-    {attack && base && <WeaponInfo c={c} item={item} sheet={sheet} attack={attack} base={base} battle={battle} />}
+    {magic && Object.hasOwn(gearLabels, magic.id) && typeof gearLabels[magic.id] !== "string" &&
+      <MechanicSummary {...variantView(gearLabels[magic.id])} />}
+    {attack && base && <WeaponInfo c={c} item={item} offhand={offhand} sheet={sheet} attack={attack} base={base} battle={battle} />}
     {armor && !wearer && <ArmorInfo c={c} sheet={sheet} item={item} base={base} />}
     {c.profiles?.divine?.forge===uid&&<div className="gear-effect">
       <strong>Благословение кузницы · {weapon?"+1 к атаке и урону":"+1 к КД"}</strong>
@@ -193,7 +199,7 @@ export function ItemInfo({ c, uid, onClose, battle, sheet: supplied, returnLabel
     {showBond && <div className="gear-bond">
       {magic.id === "hammer-of-thunderbolts" && <p>Бонус +1 к атаке и урону действует отдельно. Настройка для особых свойств.</p>}
       {!active && <p>{!item.equipped && !item.attuned ? "Нужно надеть и настроить." : !item.equipped ? "Нужно надеть." : "Нужна настройка."}</p>}
-      <button className="secondary" disabled={locked} onClick={() => setLayer("attune")}>{item.attuned ? "Настроен · прекратить связь" : "Настроить"}</button>
+      <ApplyButton intent="secondary" disabled={locked} onClick={() => setLayer("attune")}>{item.attuned ? "Настроен · прекратить связь" : "Настроить"}</ApplyButton>
     </div>}
     {effect && <div className="gear-effect">
       <strong>{active ? "Учтено в расчёте" : "Свойство предмета"}</strong>
@@ -204,23 +210,24 @@ export function ItemInfo({ c, uid, onClose, battle, sheet: supplied, returnLabel
     {gearProfiles(c).map(({ classId, Item }) => Item && <Item key={classId} c={c} sheet={sheet} item={item} />)}
     {stats?.acBonus != null && <div>Бонус к КД {formatMod(stats.acBonus)}</div>}
     {cat.ref.abilities.map(a => stats?.abilityBonuses?.[a.id] ? <div key={a.id}>{a.name} +{stats.abilityBonuses[a.id]}</div> : null)}
-    <div className="gear-basis">
-      {base && <span>{weapon && <IconSword size={16} />}{base.name}</span>}
-      <span><IconWeight size={16} />{mass != null ? `${formatWeight(mass)} фнт` : "Вес не учтён"}</span>
-    </div>
+    <div className="gear-basis"><Facts items={[
+      base && {kind:"source", text:base.name},
+      {kind:"weight", text:mass != null ? `${formatWeight(mass)} фнт` : "Вес не учтён"},
+    ]} /></div>
     {base?.cat === "tools" && <p>{sheet.profs.has(base.id) ? "Есть владение инструментом" : "Нет владения инструментом"}</p>}
-    {base?.cost && !battle && <div className="faint">Цена основы · <Cost base={base} />{packageSize(base.id) > 1 && ` за ${packageSize(base.id)} шт.`}</div>}
+    {base?.cost && !battle && <div className="faint">Цена основы · <MechanicPrice value={baseCost(base)!} />{packageSize(base.id) > 1 && ` за ${packageSize(base.id)} шт.`}</div>}
     {!battle && <>
       <div className="gear-quantity"><span>Количество</span>
         <Counter value={item.qty} min={1} onChange={n => setItem(i => { i.qty = n; })} />
       </div>
       {base?.contents && <>
         <h3>Содержимое набора</h3>
-        {base.contents.map(p => <div className="gear-component" key={p.id}><Art art={`item:${p.id}`} size={30} />{cat.equipment[p.id]?.name ?? p.id} ×{p.qty}</div>)}
-        <button className="secondary" disabled={locked} onClick={() => {
+        {base.contents.map(p => <MechanicRow kind="item" className="gear-component" key={p.id} size={30}
+          art={`item:${p.id}`} title={`${cat.equipment[p.id]?.name ?? p.id} ×${p.qty}`} />)}
+        <ApplyButton intent="secondary" disabled={locked} onClick={() => {
           update(c.id, x => unpackOne(x, uid));
           onClose();
-        }}>Распаковать один</button>
+        }}>Распаковать один</ApplyButton>
       </>}
     </>}
     {magic && <details open={!effect && !weapon && !armor && magic.id !== wandId && !magic.id.startsWith("potion-of-healing")}>
@@ -241,27 +248,27 @@ export function ItemInfo({ c, uid, onClose, battle, sheet: supplied, returnLabel
         onChange={e => writeNotes(c.id, e.target.value, uid)} /></label>
       {!personal && <p className="faint">Заметку видите только вы. Редактор характеристик будет доступен после отключения.</p>}
       <div className="gear-buttons">
-        {personal && <button className="secondary" onClick={() => setLayer("edit")}>Изменить предмет</button>}
-        <button className="danger" disabled={locked && (item.equipped || item.attuned)} onClick={() => setLayer("delete")}>Удалить</button>
+        {personal && <ApplyButton intent="secondary" onClick={() => setLayer("edit")}>Изменить предмет</ApplyButton>}
+        <ApplyButton intent="danger" disabled={locked && (item.equipped || item.attuned)} onClick={() => setLayer("delete")}>Удалить</ApplyButton>
       </div>
     </>}
-    {layer === "edit" && personal && <Modal open title="Изменить предмет" onClose={closeLayer}>
+    {layer === "edit" && personal && <MechanicCard kind="item" mode="edit" open title="Изменить предмет" onClose={closeLayer}>
       <ItemEditor c={c} item={item} onClose={closeLayer} />
-    </Modal>}
-    {layer === "delete" && <Modal open title={`Удалить «${name}»?`} onClose={closeLayer}
-      footer={<><button className="secondary" onClick={closeLayer}>Отмена</button>
-        <button className="danger" disabled={locked && (item.equipped || item.attuned)} onClick={() => {
+    </MechanicCard>}
+    {layer === "delete" && <MechanicCard kind="item" mode="apply" open title={`Удалить «${name}»?`} onClose={closeLayer}
+      footer={<><ApplyButton intent="secondary" onClick={closeLayer}>Отмена</ApplyButton>
+        <ApplyButton intent="danger" disabled={locked && (item.equipped || item.attuned)} onClick={() => {
           update(c.id, x => removeGear(x, uid)); onClose();
-        }}>Удалить</button></>}>
+        }}>Удалить</ApplyButton></>}>
       Количество · {item.qty}. {notes && "Личная заметка будет удалена вместе с предметом."}
       {linked(c,uid).length>0&&<p>Инфузия на этой вещи прекратится.</p>}
       {c.profiles?.artificer?.stored?.uid===uid&&<p>Запись заклинания исчезнет.</p>}
-    </Modal>}
+    </MechanicCard>}
     {layer === "attune" && <ItemBond c={c} sheet={sheet} item={item} onClose={closeLayer} />}
     {layer === "replace" && <SwapGear c={c} item={item} onClose={closeLayer} onApply={use} />}
-    {layer === "inspect" && <Modal open title={name} onClose={closeLayer}>
+    {layer === "inspect" && <MechanicCard kind="stat" mode="read" open title={name} onClose={closeLayer}>
       <h3>Класс Доспеха</h3><Breakdown calc={sheet.ac} />
       {effect?.mods.some(m => m.k === "save") && <><h3>Спасбросок Ловкости</h3><Breakdown calc={sheet.saves.dex.calc} signed /></>}
-    </Modal>}
-  </Modal>;
+    </MechanicCard>}
+  </MechanicCard>;
 }

@@ -18,6 +18,9 @@
   color:var(--text); text-align:left; line-height:1.28; border-radius:inherit;
 }
 .game-row-main:not(:last-child) { padding-right:0 }
+.game-row[data-without-art] .game-row-main { grid-template-columns:minmax(0,1fr) auto }
+.game-row[data-without-art] .game-row-main .game-row-copy { grid-column:1; }
+.game-row[data-without-art] .game-row-main .game-row-price { grid-row:1; grid-column:2; }
 .game-row-main > .game-art {
   background:var(--mobile-item-bed); border-radius:11px;
   box-shadow:inset 0 0 0 1px var(--mobile-item-outline);

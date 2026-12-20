@@ -3,7 +3,6 @@ import { actsFor } from "../../data/personal";
 import { actCards } from "../../rules/acts";
 import { druid, wild } from "../../rules/profiles/beast";
 import { divineState, gameTime } from "../../rules/profiles/divineState";
-import { economyReason } from "../../rules/turn";
 import { effectTime, healCharacter, replaceTemp } from "../../rules/vitals";
 import { formatMod, parseDice, rollDie } from "../../rules/dice";
 import { useStore } from "../../state/store";
@@ -12,9 +11,9 @@ import { TempChoice } from "../VitalsEditor";
 import { useActInfo } from "../AbilityInfo";
 import type { ProfileActionProps } from "../abilityProfiles";
 import { rollCheck, rollDamage } from "../roll";
-import { GameRow } from "../GameRow";
-import { Sheet as Modal } from "../common";
-import { ActionModal, commit, Confirm, reason, report, Target, type Owner } from "./divineAction";
+import { ApplyButton, MechanicCard, MechanicRow, EffectsPreview, type EffectPart } from "../library/Mechanics";
+import { Balance } from "../Cost";
+import { ActionModal, actionPrice, commit, Confirm, reason, report, Target, type Owner } from "./divineAction";
 
 export const fire = "wildfire-summon-wildfire-spirit", star = "stars-starry-form", map = "stars-star-map";
 export const symbiosis = "spores-symbiotic-entity", halo = "spores-halo-of-spores", omen = "stars-cosmic-omen";
@@ -82,7 +81,14 @@ export function CircleAction(props: ProfileActionProps) {
     } else if (record(true)) onClose();
   };
   if (key === dreams) return <Dreams {...props}/>;
-  return <ActionModal {...props} button={button} blocked={blocked} onAccept={accept}>
+  const effects: EffectPart[] = key === fire ? [{formula:"2к6",type:"fire",note:"При провале"}]
+    : key === halo ? [{formula:haloDice(c),type:"necrotic"}] : temp ? [{kind:"temp",formula:String(temp)}] : [];
+  return <ActionModal {...props} actionLabel={button} blocked={blocked} onAccept={accept} effects={effects}
+    price={actionPrice(c,sheet,card.economy,costs)}
+    detail={key === fire ? [{kind:"armor",text:"КД 13"},(10+5*level)+" хитов",{kind:"duration",text:"1 час"},{kind:"save",ability:"ЛОВ",dc}]
+      : key === halo ? {kind:"save",ability:"ТЕЛ",dc} : key === symbiosis ? {kind:"duration",text:"До 10 минут или потери временных хитов"} : null}
+    button={key===star?"Принять форму":key===symbiosis?"Пробудить споры":key===halo?(saved?"Успех цели":"Провал цели"):
+      key===omen?"Применить знамение":key===fire?"Призвать духа":"Призвать тотем"}>
     <p>{card.summary}</p>
     {key === star && <>
       <div className="divine-line">{(["dragon","archer","chalice"] as const).map(k =>
@@ -90,13 +96,10 @@ export function CircleAction(props: ProfileActionProps) {
       <p>{choice==="dragon" ? "Проверки ИНТ, МДР и концентрации · грань ниже 10 можно заменить на 10." :
         choice==="archer" ? "Атака заклинанием на 60 фт сразу и в следующие ходы за ▲." : "Дополнительное лечение при расходе ячейки на лечение."}</p>
     </>}
-    {key === symbiosis && <b>{temp} временных хитов · до 10 минут или их потери</b>}
-    {key === fire && <><b>КД 13 · хиты {10+5*level} · 1 час</b>
-      <strong>Провал ЛОВ против {dc} · 2к6 огнём</strong>
+    {key === fire && <>
       <Confirm checked={visible} toggle={check}>Видимое свободное место до 30 фт</Confirm>
     </>}
     {key === halo && <>
-      <b>ТЕЛ против {dc} · {haloDice(c)} некротического урона</b>
       <Confirm checked={visible} toggle={check}>Видимая цель входит в 10 фт или начинает там ход</Confirm>
       <Confirm checked={saved} toggle={save}>Успешный спасбросок цели</Confirm>
     </>}
@@ -110,8 +113,8 @@ export function CircleAction(props: ProfileActionProps) {
       </>}
     </>}
     {key === omen && <>
-      {sign ? <strong>{sign % 2 ? "Горе · −1к6" : "Благо · +1к6"}</strong> :
-        <button onClick={() => selectSign(rollDie(6))}>Определить знак после отдыха</button>}
+      {sign ? <EffectsPreview parts={[{formula:sign%2?"−1к6":"+1к6",label:sign%2?"Горе":"Благо"}]}/> :
+        <ApplyButton intent="secondary" onClick={() => selectSign(rollDie(6))}>Определить знак после отдыха</ApplyButton>}
       <Confirm checked={visible} toggle={check}>Видимое существо бросает к20 в 30 фт</Confirm>
     </>}
     {replace && <TempChoice c={c} amount={temp} onClose={() => ask(false)} onChoose={yes => {
@@ -136,17 +139,18 @@ function Dreams(props: ProfileActionProps) {
       onResult:r => { report(c, card.name, name.trim()+" · лечение "+r.total+" и "+spent+" временных хитов"); onClose(); },
     });
   };
-  return <ActionModal {...props} button={"Бросить " + spent + "к6"} blocked={blocked} onAccept={apply}>
+  return <ActionModal {...props} actionLabel={"Бросить " + spent + "к6"} button="Бросить" price={null} blocked={blocked} onAccept={apply}
+    effects={spent ? [{formula:spent+"к6",kind:"heal"},{formula:String(spent),kind:"temp"}] : undefined}>
     <p>Вручную с мастером · до {limit}к6 за раз. Каждый шаг меняет только выбранный счётчик.</p>
     <Target text="Получатель" value={name} change={set}/>
     <Confirm checked={visible} toggle={check}>Видна цель в 120 фт</Confirm>
     <ResourceBar id={dreams} c={c} sheet={sheet}/>
-    <button disabled={!visible || !name.trim() || !!reason(c,sheet,"bonus")} onClick={() => {
+    <ApplyButton intent="secondary" aria-label="Отметить только бонусное действие" price={{kind:"bonus",text:""}} disabled={!visible || !name.trim() || !!reason(c,sheet,"bonus")} onClick={() => {
       if (commit(c, sheet, card.name, "bonus", {})) action(true);
-    }}>Отметить только бонусное действие</button>
-    <button disabled={!paid || spent >= limit || !!reason(c,sheet,"none",{ [dreams]:1 })} onClick={() => {
+    }}>Отметить только бонусное действие</ApplyButton>
+    <ApplyButton intent="secondary" price={{kind:"resource",id:dreams,c,sheet}} aria-label={"Потратить к6 · "+spent+"/"+limit} disabled={!paid || spent >= limit || !!reason(c,sheet,"none",{ [dreams]:1 })} onClick={() => {
       if (commit(c, sheet, card.name + " · " + name, "none", { [dreams]:1 })) count(spent+1);
-    }}>Потратить к6 · {spent}/{limit}</button>
+    }}>Потратить к6 · <Balance left={spent} max={limit}/></ApplyButton>
   </ActionModal>;
 }
 
@@ -167,6 +171,8 @@ export function CircleStatus({ c, sheet }: Owner) {
   const changeable = d.stars?.change && level >= 10 && !c.turn?.action && !c.turn?.bonus && !c.turn?.attacks && !c.turn?.outsideTurn;
   const chalice = d.healing === "chalice";
   const healName = chalice ? "Чаша" : "Дух единорога";
+  const rolled = (level>=10 ? "2к8" : "1к8")+" "+formatMod(sheet.mods.wis);
+  const healingParts:EffectPart[] = [{kind:"heal",formula:chalice ? rolled : String(level)}];
   const healArt = chalice ? "feature:" + star : "feature:" + shepherd;
   const finishHealing = () => { choose(false); include(false); name(""); check(false); };
   const healed = (amount: number) => {
@@ -195,69 +201,77 @@ export function CircleStatus({ c, sheet }: Owner) {
     else if (pay()) { set(false); if (command === "Телепортация") damage(false); }
   };
   return <div className="game-group">
-    {d.spirit && <GameRow art={"feature:"+fire} title={"Дух огня · " + d.spirit.hp + "/" + d.spirit.max + " · КД 13"}
-      detail={(d.spirit.order || "Уклонение") + " · " + effectTime(d.spirit.expires-now)}
-      price="▲ Приказ" onTap={() => set(true)} onInfo={() => info(fire)}/>}
-    {open && d.spirit && <Modal open title="Дух дикого огня" art={"feature:"+fire} onClose={() => set(false)}>
+    {d.spirit && <MechanicRow kind="companion" art={"feature:"+fire} title="Дух огня"
+      detail={[{kind:"price",price:{kind:"stock",left:d.spirit.hp,max:d.spirit.max}},{kind:"armor",text:"КД 13"},
+        d.spirit.order || "Уклонение",{kind:"duration",text:effectTime(d.spirit.expires-now)}]}
+      price={{kind:"bonus",text:"Приказ"}} onTap={() => set(true)} onInfo={() => info(fire)}/>}
+    {open && d.spirit && <MechanicCard kind="companion" mode="apply" open title="Дух дикого огня" art={"feature:"+fire} onClose={() => set(false)}>
       <div className="divine-stack">
-        <b>Хиты {d.spirit.hp}/{d.spirit.max} · {d.spirit.order || "Уклонение"}</b>
+        <b>Хиты <Balance left={d.spirit.hp} max={d.spirit.max}/> · {d.spirit.order || "Уклонение"}</b>
         <label>Урон духу<input value={amount} onChange={e => change(e.target.value)} inputMode="numeric"/></label>
-        <button disabled={!/^\d+$/.test(amount) || +amount <= 0} onClick={() => {
+        <ApplyButton intent="danger" disabled={!/^\d+$/.test(amount) || +amount <= 0} onClick={() => {
           useStore.getState().update(c.id, x => {
             const s = divineState(x);
             if (s.spirit && (s.spirit.hp -= +amount) <= 0) delete s.spirit;
           }, "Урон духу");
           change("");set(false);
-        }}>Применить урон духу</button>
+        }}>Применить урон духу</ApplyButton>
         <p>Ходит сразу после вас. Без приказа уклоняется, пока вы дееспособны.</p>
-        {bonus && <small>{bonus}</small>}
-        <button disabled={!!bonus} onClick={() => order("Огненное семя")}>▲ Огненное семя · к20 {formatMod(atk.value)}</button>
-        <button disabled={!!bonus} onClick={() => order("Телепортация")}>▲ Телепортация · 15 фт</button>
-        <button disabled={!!bonus} onClick={() => order("Помощь")}>▲ Помощь</button>
+        <MechanicRow kind="companion" title="Огненное семя" art={"feature:"+fire} label={"▲ Огненное семя · к20 "+formatMod(atk.value)}
+          reason={bonus} effects={[{type:"fire",formula:"1к6 "+formatMod(sheet.prof.value)}]} detail={{kind:"range",text:"60 фт"}}
+          price={{kind:"all",prices:[{kind:"bonus",text:""},{kind:"attack",bonus:atk.value}]}} onTap={() => !bonus && order("Огненное семя")}/>
+        <MechanicRow kind="companion" title="Телепортация" art={"feature:"+fire} label="▲ Телепортация · 15 фт"
+          reason={bonus} effects={[{type:"fire",formula:"1к6 "+formatMod(sheet.prof.value)}]}
+          detail={[{kind:"range",text:"15 фт"},dc && {kind:"save",ability:"ЛОВ",dc:dc.dc.value}]}
+          price={{kind:"bonus",text:""}} onTap={() => !bonus && order("Телепортация")}/>
+        <ApplyButton intent="secondary" aria-label="▲ Помощь" price={{kind:"bonus",text:""}} disabled={!!bonus}
+          onClick={() => order("Помощь")}>Помощь</ApplyButton>
       </div>
-    </Modal>}
-    {d.symbiosis && <GameRow art={"feature:"+symbiosis} title="Симбиотическая сущность" detail={"Ореол " + haloDice(c) + " · " + effectTime(d.symbiosis-now)} onInfo={() => info(symbiosis)}/>}
-    {d.stars && <GameRow art={"feature:"+star} title={"Звёздная форма · "+names[d.stars.type]} detail={effectTime(d.stars.expires-now)}
+    </MechanicCard>}
+    {d.symbiosis && <MechanicRow kind="effect" art={"feature:"+symbiosis} title="Симбиотическая сущность"
+      effects={[{formula:haloDice(c),type:"necrotic",label:"Ореол"}]} detail={{kind:"duration",text:effectTime(d.symbiosis-now)}} onInfo={() => info(symbiosis)}/>}
+    {d.stars && <MechanicRow kind="effect" art={"feature:"+star} title={"Звёздная форма · "+names[d.stars.type]} detail={{kind:"duration",text:effectTime(d.stars.expires-now)}}
       price={changeable ? "Сменить" : undefined} onTap={changeable ? () => selectStar(true) : () => info(star)}
       onInfo={() => info(star)}/>}
-    {d.stars && changeable && switching && <Modal open title="Сменить созвездие" art="feature:stars-twinkling-constellations" onClose={() => selectStar(false)}>
+    {d.stars && changeable && switching && <MechanicCard kind="ability" mode="choose" open title="Сменить созвездие" art="feature:stars-twinkling-constellations" onClose={() => selectStar(false)}>
       <div className="divine-stack"><p>В начале хода · без расхода облика и бонусного действия</p>
-        {(["dragon","archer","chalice"] as const).map(type => <button key={type} disabled={type === d.stars?.type} onClick={() => {
+        {(["dragon","archer","chalice"] as const).map(type => <ApplyButton intent="secondary" key={type} disabled={type === d.stars?.type} onClick={() => {
           if (commit(c,sheet,"Созвездие · " + names[type],"none",{},x => {
             const state = divineState(x);
             if (state.stars) state.stars = {type,expires:state.stars.expires};
           })) selectStar(false);
-        }}>{names[type]}</button>)}
+        }}>{names[type]}</ApplyButton>)}
       </div>
-    </Modal>}
-    {d.healing && <GameRow art={healArt} title={healName} detail={chalice ? "Дополнительное лечение в 30 фт" : "Всем выбранным в ауре"}
-      price={chalice ? (level >= 10 ? "2к8" : "1к8") + " " + formatMod(sheet.mods.wis) : "+" + level}
+    </MechanicCard>}
+    {d.healing && <MechanicRow kind="ability" art={healArt} title={healName} detail={chalice ? "Дополнительное лечение в 30 фт" : "Всем выбранным в ауре"}
+      effects={healingParts}
       onTap={() => choose(true)} onInfo={() => info(chalice ? star : shepherd)}/>}
-    {d.healing && healing && <Modal open title={healName} art={healArt} onClose={finishHealing}>
+    {d.healing && healing && <MechanicCard kind="ability" mode="apply" open effects={healingParts} title={healName} art={healArt} onClose={finishHealing}>
       <div className="divine-stack">
         <Confirm checked={near} toggle={check}>{chalice ? "Цель в 30 фт" : "Все выбранные в ауре духа"}</Confirm>
         <Confirm checked={own} toggle={value => { include(value); if (chalice && value) name(""); }}>{chalice ? "Лечить себя" : "Включить себя"}</Confirm>
         {(!chalice || !own) && <Target text={chalice ? "Цель" : "Союзники"} value={target} change={name}/>}
-        <button className="primary" disabled={!near || !own && !target.trim()} onClick={() => {
+        <ApplyButton disabled={!near || !own && !target.trim()} onClick={() => {
           if (!chalice) return healed(level);
           rollDamage(healName,{...parseDice(level>=10?"2d8":"1d8"),flat:sheet.mods.wis},
             {art:healArt,damageType:"healing",onResult:r=>healed(r.total)});
-        }}>{chalice ? "Бросить и применить" : "Применить лечение · +" + level}</button>
+        }}>{chalice ? "Бросить и применить" : "Применить лечение · +" + level}</ApplyButton>
       </div>
-    </Modal>}
-    {d.stars?.type === "archer" && <GameRow art={"feature:"+star} title="Лучник" price={d.stars.initial ? "Сразу" : "▲"}
-      detail={"60 фт · к20 " + formatMod(atk.value)} muted={!d.stars.initial && !!bonus} onInfo={() => info(star)} onTap={() => {
+    </MechanicCard>}
+    {d.stars?.type === "archer" && <MechanicRow kind="ability" art={"feature:"+star} title="Лучник"
+      price={{kind:"all",prices:[d.stars.initial ? {kind:"free",text:"Сразу"} : {kind:"bonus",text:""},{kind:"attack",bonus:atk.value}]}}
+      effects={[{formula:rolled,type:"radiant"}]} detail={{kind:"range",text:"60 фт"}} reason={!d.stars.initial ? bonus : null} onInfo={() => info(star)} onTap={() => {
         rollCheck("Лучник",atk,{ art:"feature:"+star, context:{ character:c,sheet,kind:"attack" },
           beforeRoll:()=>commit(c,sheet,"Лучник",d.stars?.initial ? "none" : "bonus",{}, x => { delete divineState(x).stars!.initial; }),
           onHit:{label:"Урон",run:crit => { rollDamage("Лучник",{ ...parseDice(level>=10?"2d8":"1d8"),flat:sheet.mods.wis },{crit,damageType:"radiant"}); }}, onMiss:()=>{} });
       }}/>}
-    {d.totem?.type === "Ястреб" && <GameRow art={"feature:"+shepherd+"#1"} title="Дух ястреба"
-      detail={reason(c,sheet,"reaction") || "Преимущество на атаку цели в ауре"} price="◆"
-      muted={!!reason(c,sheet,"reaction")} onInfo={() => info(shepherd)}
+    {d.totem?.type === "Ястреб" && <MechanicRow kind="ability" art={"feature:"+shepherd+"#1"} title="Дух ястреба"
+      detail="Преимущество на атаку цели в ауре" price={{kind:"reaction",text:""}}
+      reason={reason(c,sheet,"reaction")} onInfo={() => info(shepherd)}
       onTap={() => commit(c,sheet,"Дух ястреба","reaction",{},undefined,["Атака совершается с преимуществом"])}/>}
-    {d.totem && <GameRow art={"feature:"+shepherd} title={"Переместить тотем · " + d.totem.type}
-      detail={economyReason(c,"bonus") || "До 60 фт · " + effectTime(d.totem.expires-now)} price="▲"
-      muted={!!bonus} onInfo={() => info(shepherd)} onTap={() => commit(c,sheet,"Переместить тотем","bonus",{},undefined,
+    {d.totem && <MechanicRow kind="ability" art={"feature:"+shepherd} title={"Переместить тотем · " + d.totem.type}
+      detail={[{kind:"range",text:"До 60 фт"},{kind:"duration",text:effectTime(d.totem.expires-now)}]} price={{kind:"bonus",text:""}}
+      reason={bonus} onInfo={() => info(shepherd)} onTap={() => commit(c,sheet,"Переместить тотем","bonus",{},undefined,
         ["Дух перемещён · " + d.totem!.type + " · радиус 30 фт"])}/>}
     {dialog}
   </div>;

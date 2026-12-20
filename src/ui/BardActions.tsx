@@ -1,4 +1,3 @@
-import { dieArt } from "../data/art";
 import { useState } from "react";
 import { applyBardInspiration, applyCuttingWords, BARD, INFECTIOUS } from "../rules/resources";
 import { rollDie } from "../rules/dice";
@@ -10,10 +9,9 @@ import type { Sheet } from "../rules/derive";
 import type { ActCard } from "../rules/acts";
 import { useStore } from "../state/store";
 import { tableActs } from "../table/bridge";
-import { Sheet as Modal } from "./common";
+import { ApplyButton, Facts, MechanicCard } from "./library/Mechanics";
 import { abilityReason } from "./AbilityInfo";
-import { ResourcePrice } from "./Resources";
-import { Art } from "./Art";
+import { Balance } from "./Cost";
 
 interface Props { c:Character; sheet: Sheet; card: ActCard; onClose:()=>void; onInfo:(card: ActCard)=>void }
 const triggers = {attack:"Атака",check:"Проверка",damage:"Урон",save:"Спасбросок"};
@@ -36,6 +34,7 @@ export function BardAction({ c,sheet,card,onClose,onInfo }:Props) {
   const infectious = card.key === INFECTIOUS;
   const previous = c.resourceEffects?.granted?.filter(g=>g.expires>(c.vitals?.elapsed??0)) ?? [];
   const words = card.key === "cutting-words";
+  const stock = sheet.resources.find(r => r.id === (infectious ? INFECTIOUS : BARD));
   const die = Number(sheet.resources.find(r => r.id === BARD)?.die?.slice(1));
   const reason = abilityReason(card,c,sheet);
   const inRange = /^\d+$/.test(range) && Number(range) <= 60;
@@ -62,15 +61,16 @@ export function BardAction({ c,sheet,card,onClose,onInfo }:Props) {
     if (ok) setDone({face});
     else setMessage("Проверьте цель, время и остаток вдохновения.");
   };
-  return <Modal open art={actArt(card,c,sheet)} title={words || infectious ? card.name : "Вдохновить"}
+  return <MechanicCard kind="ability" mode={done ? "result" : reason ? "blocked" : "apply"} open art={actArt(card,c,sheet)} title={words || infectious ? card.name : "Вдохновить"}
     subtitle={words ? "Реакция до объявления исхода" : infectious ? "Реакция · 10 минут" : "Бонусное действие · 10 минут"} onClose={onClose}
-    footer={done ? <button className="secondary" onClick={onClose}>Готово</button> :
-      <button className="primary" disabled={!eligible} onClick={confirm}>
-        {words ? "Вычесть к" + die : "Передать к" + die} · <ResourcePrice c={c} sheet={sheet} id={infectious?INFECTIOUS:BARD}/>
-      </button>}>
+    footer={done ? <ApplyButton intent="secondary" onClick={onClose}>Готово</ApplyButton> :
+      <ApplyButton disabled={!eligible} onClick={confirm} price={{kind:"resource",c,sheet,id:infectious?INFECTIOUS:BARD}}>
+        {words ? "Вычесть к" + die : "Передать к" + die}
+      </ApplyButton>}>
     <div className="aa-form">
       <div className="aa-line">
-        <Art art={dieArt(die)} size={30}/><b>Вдохновение барда · к{die}</b>
+        <b>Вдохновение барда · <Facts items={{kind:"die",die}}/></b>
+        {stock && <Balance left={stock.max-stock.used} max={stock.max} id={stock.id} c={c} sheet={sheet}/>}
         <button className="ghost small" onClick={()=>onInfo(card)}>Правило</button>
       </div>
       {done ? (words ? <>
@@ -115,5 +115,5 @@ export function BardAction({ c,sheet,card,onClose,onInfo }:Props) {
         {(message || locked) && <span className="aa-reason" role="status">{message || locked}</span>}
       </>}
     </div>
-  </Modal>;
+  </MechanicCard>;
 }

@@ -43,7 +43,7 @@ try {
     await tab("Бой");
     const activate=()=>page.locator('[data-act="moon-combat-wild-shape"] .game-row-main').first().tap();
     const choose=async()=>{await activate();await page.locator('[data-shape="air-elemental"]').tap();};
-    const commit=btn(/^Принять облик · ▲ · 2/,d);
+    const commit=btn(level===10 ? /^Принять облик · ▲ · 2/ : /^Принять облик · ▲ · Без ограничений/,d);
     if(level===10) {
       await choose();await expect(commit).toBeDisabled();await shot("one",d);
       await tap(/^Закрыть/,d);

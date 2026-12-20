@@ -1,0 +1,21 @@
+.mechanic-status-group {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:flex-start;
+  width:100%;
+  min-width:0;
+  min-height:44px;
+  gap:.25rem .4rem;
+  padding:6px 0;
+  border:0;
+  background:transparent;
+  text-align:start;
+  overflow-wrap:anywhere;
+  color:var(--mobile-ink);
+  font-size:var(--mobile-caption);
+}
+.mechanic-status-group .mechanic-status { display:inline-flex; align-items:center; gap:5px; min-width:0; }
+.mechanic-status-group [data-status="blocked"] .game-art { filter:grayscale(1); opacity:.55; }
+.mechanic-status-group > .mechanic-facts { min-width:0; }
+.mechanic-status-group strong { font-weight:650; }

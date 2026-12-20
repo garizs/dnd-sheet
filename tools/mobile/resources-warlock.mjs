@@ -54,7 +54,7 @@ try{
 
   await scenario("warlock-09",hero("archfey"),async({tab,tap,dialog:d,saved,shot,next,reopen,rest})=>{
     await tab("Бой");await tap(/^Фейская внешность/);
-    await expect(d).toContainText("МДР Сл 15");
+    await expect(d.locator('[data-fact="save"][data-save-ability="МДР"][data-dc="15"]')).toContainText(/МДР.*15/);
     await d.getByLabel("Цель",{exact:true}).fill("Огр");
     await tap(/^Испуг/,d);await tap(/^Провал МДР/,d);
     await shot("cube",d);await tap(/^Применить/,d);
@@ -114,7 +114,7 @@ try{
       const c=await saved();expect(c.hp.current).toBe(0);expect(c.deathSaves.fail).toBe(1);
       return {hp:c.hp,saves:c.deathSaves,used:c.used};
     }
-    await d.getByLabel(/Отринув смерть/).fill("4");await tap(/^Вернуть 1к8/,d);
+    await d.getByRole("textbox",{name:"Отринув смерть · своя грань к8"}).fill("4");await tap(/^Вернуть 1к8/,d);
     const c=await reopen();expect(used(c,DEFY)).toBe(1);
     expect(c.hp.current).toBe(6);expect(c.deathSaves).toEqual({ok:0,fail:0});await shot("alive");
     expect(used(await rest(),DEFY)).toBe(1);

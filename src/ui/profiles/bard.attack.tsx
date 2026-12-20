@@ -5,10 +5,10 @@ import { BARD } from "../../rules/resources";
 import { BATTLE_MAGIC, FLOURISH, WHISPERS, flourishHit, flourishNames,
   inspirationDie, whisperDice, whisperHit } from "../../rules/profiles/bard";
 import { getLevel, profile, profileEvent, trained } from "../../rules/profiles/powers";
-import { rollDie } from "../../rules/dice";
+import { dice, rollDie } from "../../rules/dice";
 import { NumberField, TargetField, validDie } from "./powers";
-import { Art } from "../Art";
-import { ResourcePrice } from "../Resources";
+import { ApplyButton, EffectsPreview, Facts, MechanicRow } from "../library/Mechanics";
+import { hitEffects } from "../tabs/attackDamage";
 
 function FlourishControl({options, ctx}: {options:ReturnType<typeof optionsFor>;ctx:HitContext}) {
   const {c,sheet} = ctx;
@@ -24,13 +24,14 @@ function FlourishControl({options, ctx}: {options:ReturnType<typeof optionsFor>;
       {flourishNames.map((label,i)=><option key={i} value={i}>{label}</option>)}
     </select></label>
     {trained(c,"swords",14) && <div className="power-part">
-      <button className="secondary" aria-pressed={state.master} onClick={()=>update({master:true,manual:""})}>
-        Мастерское · к6 без затрат</button>
-      <button className="secondary" aria-pressed={!state.master} disabled={!hasDie(ctx)}
+      <ApplyButton intent="secondary" aria-pressed={state.master} onClick={()=>update({master:true,manual:""})}>
+        Мастерское · <Facts items={{kind:"die",die:6}}/> без затрат</ApplyButton>
+      <ApplyButton intent="secondary" price={{kind:"resource",id:BARD,c,sheet}} aria-pressed={!state.master} disabled={!hasDie(ctx)}
         onClick={()=>update({master:false,manual:""})}>
-        Вдохновение · к{inspirationDie(sheet)} <ResourcePrice c={c} sheet={sheet} n={1} id={BARD}/>
-      </button>
+        Вдохновение · <Facts items={{kind:"die",die:inspirationDie(sheet)}}/>
+      </ApplyButton>
     </div>}
+    {trained(c,"swords",14) && <EffectsPreview parts={[{formula:"1к"+sides,type:ctx.a.damageType,kind:"damage"}]}/>}
     <NumberField label={"Грань к"+sides+", если бросили сами"} value={state.manual} set={manual=>update({manual})} max={sides}/>
     {!validDie(state.manual,sides) && <span role="alert">Укажите число от 1 до {sides}</span>}
     {state.type===0 ? <small>Одна грань к урону и КД до начала вашего следующего хода.</small> :
@@ -58,10 +59,11 @@ function bardRiders(ctx:HitContext):AttackRider[] {
   return [{
     id, label:swords ? "Цветение клинков" : "Психические клинки",
     art:"feature:"+id+(swords ? "#1" : ""),
-    sub:swords ? "к"+inspirationDie(sheet)+(master ? " или к6 без затрат" : "") :
-      whisperDice(getLevel(c,"bard")) + "к6 психического урона",
+    ...(swords ? {sub:master ? "Вдохновение или мастерское цветение" : "Одна грань к урону и эффекту",
+      effects:master ? undefined : [{formula:"1к"+inspirationDie(sheet),type:a.damageType,kind:"damage" as const}]} :
+      hitEffects(dice(whisperDice(getLevel(c,"bard")),6),"psychic")),
     disabled:!!reason, reason,
-    price:master ? undefined : <ResourcePrice id={BARD} c={c} sheet={sheet} n={1}/>,
+    price:master ? {kind:"choose"} : {kind:"resource",id:BARD,c,sheet},
     control:swords ? <FlourishControl ctx={ctx} options={options}/> : undefined,
     apply(draft,damage) {
       if (whispers) {
@@ -90,9 +92,8 @@ export default {
   After({c,sheet,shoot}) {
     if (!available(c)) return null;
     return <div className="power-list">{sheet.attacks.filter(a=>a.uid!=="unarmed").map(a=>
-      <button className="secondary" key={a.uid} onClick={()=>shoot(a,"bonus")}>
-        <Art art={"feature:"+BATTLE_MAGIC} size={24}/>▲ Боевая магия · {a.name}
-      </button>)}</div>;
+      <MechanicRow kind="ability" title={"Боевая магия · " + a.name} key={a.uid} art={"feature:"+BATTLE_MAGIC}
+        price={{kind:"bonus",text:""}} onTap={()=>shoot(a,"bonus")}/>)}</div>;
   },
   attempt(c,{payment,a}) {
     if (trained(c,"swords",3) && payment.from==="action" && !c.turn?.outsideTurn)

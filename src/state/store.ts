@@ -32,7 +32,10 @@ export type RollRider = {
   choice?: string;
   fullRow?: boolean;
   onInfo?: () => void;
-  price?: React.ReactNode;
+  price?: import("../ui/library/model").Price | null | false;
+  detail?: import("../ui/library/model").FactList;
+  effects?: readonly import("../ui/library/model").EffectPart[];
+  criticalEffects?: readonly import("../ui/library/model").EffectPart[];
   control?: React.ReactNode;
 };
 
@@ -57,6 +60,9 @@ export interface RollResult {
   parts: RollPart[];
   total: number;
   damageType?: string;
+  effectKind?: "damage" | "heal" | "temp" | "other";
+  /** A physical total does not determine the subtotal for either damage type. */
+  declared?: {formula:string; type?:string; label:string}[];
   crit?: boolean;
   fumble?: boolean;
   note?: string;
@@ -79,7 +85,7 @@ export interface RollResult {
   skillId?: string;
   picked?: string[];
   applied?: string[];
-  groups?: { label: string; type?: string; count: number; total: number; flat: number }[];
+  groups?: { label: string; type?: string; count: number; total: number; flat: number; formula?:string }[];
   onInfo?: () => void;
   onMiss?: () => void | boolean;
   onDismiss?: (r: RollResult, picked: string[]) => void;

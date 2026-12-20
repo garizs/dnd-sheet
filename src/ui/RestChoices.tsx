@@ -7,6 +7,8 @@ import { formatMod } from "../rules/dice";
 import { ARCANE, diceCount, diceLimit, recoveries, slotsCost, type RestPlan } from "../rules/rest";
 import { Art } from "./Art";
 import { Counter } from "./common";
+import { Balance, SlotPrice, SlotSquare, resourceArt } from "./Cost";
+import { MechanicRow, EffectsPreview } from "./library/Mechanics";
 
 export const levels = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"];
 interface Props { c: Character; sheet: Sheet; d: RestPlan; set: (d: RestPlan) => void }
@@ -57,7 +59,7 @@ export function ChooseSlots({ c, sheet, d, set }: Props) {
                 title={full ? "Эта ячейка полна" : over ? "Не хватает уровней" : undefined}
                 aria-pressed={paid} disabled={full || over} data-full={full}
                 onClick={() => toggle(i, j, selected)}>
-                <span>{paid && <IconCheck size={17} stroke={2.5} aria-hidden />}</span>
+                <SlotSquare empty={!full && !paid}/>{paid && <IconCheck size={17} stroke={2.5} aria-hidden />}
               </button>;
             })}
           </div>
@@ -79,9 +81,8 @@ export function ShortDice({ c, sheet, d, set }: Props) {
     <p>{c.vitals?.form && c.vitals.form.remaining > d.minutes * 60 ? c.vitals.form.name + " · " + c.vitals.form.current + "/" + c.vitals.form.max : c.hp.current + "/" + sheet.hpMax.value} · Бросок после завершения отдыха. Каждая кость расходуется отдельно.</p>
     {sheet.hitDice.map(h => <button key={h.die} className="rest-die" disabled={!c.hp.current || h.total <= h.used}
       aria-pressed={d.firstDie === h.die} onClick={() => set({ ...d, firstDie: d.firstDie === h.die ? undefined : h.die })}>
-      <Art art={dieArt(h.die, "healing")} size={28}/>
-      <span>к{h.die} {formatMod(sheet.mods.con)} ТЕЛ</span>
-      <strong>{h.total - h.used}/{h.total}</strong>
+      <EffectsPreview parts={[{kind:"heal", formula:"к" + h.die + " " + formatMod(sheet.mods.con) + " ТЕЛ"}]}/>
+      <strong><Balance left={h.total-h.used} max={h.total}/></strong>
     </button>)}
     <label className="rest-between">Песнь отдыха
       <select value={d.song ?? 0} onChange={e => set({ ...d, song: Number(e.target.value) })}>
@@ -104,7 +105,7 @@ export function LongDice({ sheet, d, set }: Props) {
       const now = h.total - h.used;
       return <div key={h.die} className="rest-between">
         <div className="rest-dice-title"><Art art={dieArt(h.die)} size={30}/>
-          <div><b>к{h.die}</b><small>{now}/{h.total} → {now + n}/{h.total}</small></div>
+          <div><b>к{h.die}</b><small><Balance left={now} max={h.total} delta={n}/></small></div>
         </div>
         <Counter value={n} max={Math.min(h.used, n + left)} onChange={v => set({ ...d, regain: { ...d.regain, [h.die]: v } })} />
       </div>;
@@ -122,27 +123,31 @@ export function RestChanges({ c, sheet, next, after, long, final = false }: {
     if (!to || (!long && r.id === ARCANE) || (final && to.used >= r.used)) return [];
     const when = r.id === ARCANE ? "Со сменой игрового дня" : r.id === "ki" ? "Медитация от 30 минут" :
       r.reset === "long" ? "Продолжительный отдых" : "Короткий отдых";
-    return [{ id: r.id, name: r.name + (r.die ? " · " + r.die.replace("d", "к") : ""), when,
-      from: (r.max - r.used) + "/" + r.max, to: (to.max - to.used) + "/" + to.max }];
+    return [{id:r.id, name:r.name, die:r.die?.replace("d","к"), when, left:r.max-r.used, max:r.max, next:to.max-to.used}];
   });
-  if (sheet.pact && c.pactUsed > 0) rows.unshift({ id: "pact-magic", name: "Договор · " + levels[sheet.pact.level - 1],
-    when: "Короткий отдых", from: sheet.pact.count - c.pactUsed + "/" + sheet.pact.count, to: sheet.pact.count + "/" + sheet.pact.count });
   const slots = sheet.slots.flatMap((max, i) => {
     const real = max - (c.resourceEffects?.createdSlots?.[i] ?? 0);
     if (!real || !c.slotsUsed[i] || (final && !long && next.slotsUsed[i] === c.slotsUsed[i])) return [];
-    return [`${levels[i]}  ${real - c.slotsUsed[i]}/${real} → ${real - next.slotsUsed[i]}/${real}`];
+    return [{level:i+1, left:real-c.slotsUsed[i], max:real, delta:c.slotsUsed[i]-next.slotsUsed[i]}];
   });
   return <div className="rest-changes">
     {long && <div className="rest-between"><b>Хиты</b><strong>{c.hp.current}/{sheet.hpMax.value} → {next.hp.current}/{after.hpMax.value}</strong></div>}
     {!!c.exhaustion && long && <div className="rest-between"><span>Истощение</span><strong>{c.exhaustion} → {next.exhaustion}</strong></div>}
-    {rows.map(r => <div key={r.id} className="rest-counter">
-      <Art art={"resource:" + r.id} size={32}/>
-      <div><b>{r.name}</b><small>{r.when}</small></div><strong>{r.from} → {r.to}</strong>
-    </div>)}
+    {sheet.pact && c.pactUsed > 0 && <div className="rest-counter">
+      <div><SlotPrice mode="cost" slot={{source:"pact",level:sheet.pact.level}}/><small>Короткий отдых</small></div>
+      <strong><Balance left={sheet.pact.count-c.pactUsed} max={sheet.pact.count} delta={c.pactUsed-next.pactUsed}/></strong>
+    </div>}
+    {rows.map(r => <MechanicRow key={r.id} kind="resource" className="rest-counter"
+      art={resourceArt(r.id,c,sheet)} size={32} title={r.name} detail={r.when}
+      price={{kind:"stock", left:r.left, max:r.max, delta:r.next-r.left, die:r.die}}/>)}
     {slots.length > 0 && (long || final || !recoveries(c, sheet).length) &&
       <div className="rest-counter">
-        <Art art="resource:spell-slot" size={32}/>
-        <div><b>Обычные ячейки</b>{slots.map(line => <small key={line}>{line}</small>)}</div>
+        <div><b>Обычные ячейки</b>
+          {slots.map(slot=><small className="rest-recovered" key={slot.level}>
+            <SlotPrice slot={{source:"spell",level:slot.level}} mode="cost" compact/>
+            <Balance {...slot}/>
+          </small>)}
+        </div>
       </div>}
   </div>;
 }

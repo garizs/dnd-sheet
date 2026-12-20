@@ -114,12 +114,12 @@ try{
     await h.growth();await h.fight();await h.faces([20,10]);
     await h.tap(h.match(/Инициатива/),"Инициатива");await h.roll("initiative");
     assert.equal((await h.state()).log[0].total,17);await h.tap("Готово");
-    assert.match(await h.body(),/40 фт/);await h.snap("first-turn");
+    assert.equal(await h.l('[data-score="passive"]').filter({hasText:"Скорость, фт"}).locator("b").innerText(),"40");await h.snap("first-turn");
     for(let i=0;i<3;i++){
       await h.shot("longbow",13,"hit"+i);const d=await h.damage("damage"+i);
       assert.equal(count(d,8),i===2?2:1);
     }
-    await h.next();assert.match(await h.body(),/30 фт/);assert.match(await h.body(),/2 из 2/);
+    await h.next();assert.equal(await h.l('[data-score="passive"]').filter({hasText:"Скорость, фт"}).locator("b").innerText(),"30");assert.match(await h.body(),/2 из 2/);
     await h.verify("ambush",s=>assert.ok(!s.profiles.ranger.first));
     await h.enter(ranger("gloom-stalker"));await h.fight();await h.faces([20,8]);
     await h.tap(h.match(/Инициатива/),"Инициатива");await h.roll("new-fight");await h.tap("Готово");
@@ -148,7 +148,9 @@ try{
     await h.close();await h.snap("no-shot");assert.equal((await h.state()).turn.attacks,undefined);
     assert.ok((await h.state()).turn.action);
     await h.enter(ranger("beast-master"));await h.fight();await command();
-    await h.snap("wolf");assert.match(await h.dialog(),/Укус · к20 \+7/);
+    await h.snap("wolf");const bite=h.btn("Укус · к20 +7",h.active());
+    assert.equal(await bite.locator("[data-fact=attack] b").innerText(),"+7");
+    assert.equal(await bite.locator("[data-damage-type=piercing]").count(),1);
     await h.faces([20,12]);await h.tap(h.match(/Укус · к20/,h.active()),"Укус");
     await h.roll("bite");assert.equal((await h.state()).log[0].total,19);
     await h.damage("bite-dmg");

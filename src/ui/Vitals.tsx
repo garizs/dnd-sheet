@@ -10,7 +10,10 @@ import { useStore } from "../state/store";
 import { useTable } from "../table/bridge";
 import { fileForArt } from "../data/art";
 import { Art } from "./Art";
-import { usePress, Sheet as Modal, useExplain } from "./common";
+import { usePress, useExplain } from "./common";
+import { ApplyButton, Facts, MechanicCard, MechanicPrice } from "./library/Mechanics";
+import { Balance } from "./Cost";
+import { formBlocksMagic } from "../rules/spellAction";
 import { ConditionsDialog } from "./Effects";
 import { RestDialog } from "./Rest";
 import { ClearTemp, damageEvent, VitalsEditor } from "./VitalsEditor";
@@ -39,7 +42,7 @@ export function ArmorInfo({ c, sheet, onClose }: Base & { onClose: () => void })
   const art = shield ? "spell:shield" : mage ? "spell:mage-armor" : undefined;
   const [attack, setAttack] = useState("");
   const [critical, setCritical] = useState(false);
-  return <Modal open onClose={onClose} art={art}
+  return <MechanicCard kind="stat" mode="read" open onClose={onClose} art={art}
     title={shield ? "Щит" : mage ? "Доспехи мага" : "Защита"}
     subtitle={shield ? "До начала вашего следующего хода" : mage ? effectTime(armor.remaining) : "Расчёт защиты"}
     footer={<button className="secondary" onClick={onClose}>Вернуться</button>}>
@@ -55,7 +58,7 @@ export function ArmorInfo({ c, sheet, onClose }: Base & { onClose: () => void })
       {(/^\d+$/.test(attack) || critical) && <b>{critical ? "Критическое попадание" : +attack < sheet.ac.value ? "Промах" : "Попадание"}</b>}
       <p>Натуральная 1 всегда означает промах.</p>
     </details>
-  </Modal>;
+  </MechanicCard>;
 }
 
 function DeathPanel({ c, sheet }: Base) {
@@ -114,21 +117,21 @@ function DeathPanel({ c, sheet }: Base) {
       </div>;
     })}
     {!fallen && <div className="vital-stack">
-      <button className="primary" onClick={roll} disabled={stable || rolled || c.deathSaves.fail >= 3}>
-        <Art art="die:D20" size={23} /> Спасбросок от смерти к20
-      </button>
+      <ApplyButton aria-label="Спасбросок от смерти к20" price={{kind:"die",die:20}} onClick={roll} disabled={stable || rolled || c.deathSaves.fail >= 3}>
+        Спасбросок от смерти
+      </ApplyButton>
       {rolled && !stable && <small>Следующая проверка в начале вашего хода</small>}
-      {!stable && <button className="secondary" disabled={c.deathSaves.fail >= 3}
-        onClick={() => update(c.id, stabilize, "Стабилизация")}>Стабилизировать</button>}
+      {!stable && <ApplyButton intent="secondary" disabled={c.deathSaves.fail >= 3}
+        onClick={() => update(c.id, stabilize, "Стабилизация")}>Стабилизировать</ApplyButton>}
       {stable && !table?.project && (seconds === undefined ?
-        <button className="secondary" onClick={() => {
+        <ApplyButton intent="secondary" aria-label="Когда вернётся 1 хит · к4 ч" price={{kind:"die",die:4,text:"к4 ч"}} onClick={() => {
           const face = rollDie(4);
           update(c.id, x => { (x.vitals ??= {}).stableSeconds = face * 3600; }, "Стабилизация");
           useStore.getState().pushRoll({ label: "До возвращения 1 хита · часов", dice: "к4", total: face, faces: [{ d: 4, v: face }], parts: [{ label: "к4", value: face }] });
-        }}>Когда вернётся 1 хит · к4 ч</button> :
-        <button className="secondary" disabled={!!seconds} onClick={() => update(c.id, x => { healCharacter(x, sheet, 1); }, "Возвращён 1 хит")}>
+        }}>Когда вернётся 1 хит</ApplyButton> :
+        <ApplyButton intent="secondary" disabled={!!seconds} onClick={() => update(c.id, x => { healCharacter(x, sheet, 1); }, "Возвращён 1 хит")}>
           {seconds ? "До восстановления · " + effectTime(seconds) : "Подтвердить возвращение 1 хита"}
-        </button>)}
+        </ApplyButton>)}
     </div>}
   </div>;
 }
@@ -161,7 +164,7 @@ export function Vitals({ c, sheet, side, onSpell, onAct }: Props) {
   return <>
     <div className="vital-actions">
       <button className="vital-initiative" {...initiative}>
-        <Art art="die:D20" size={20} />{table?.focusInitiative ? "К инициативе" : "Инициатива"}<b>к20 {formatMod(sheet.initiative.value)}</b>
+        {table?.focusInitiative ? "К инициативе" : "Инициатива"}<b><MechanicPrice value={{kind:"die",die:20,text:"к20 "+formatMod(sheet.initiative.value)}}/></b>
       </button>
       <button onClick={() => view("conditions")}>Состояния</button>
       <button onClick={() => view("rest")}>Отдых</button>
@@ -171,7 +174,7 @@ export function Vitals({ c, sheet, side, onSpell, onAct }: Props) {
         <div className="vital-health">
           <button className="vital-hp" aria-label={`Хиты ${hp} из ${max}`} aria-expanded={editor}
             onClick={() => { setIncoming(undefined); setEditor(!editor); }}>
-            <IconHeart size={17} aria-hidden /><b>{hp}</b>/{max}
+            <IconHeart size={17} aria-hidden /><Balance left={hp} max={max}/>
           </button>
           <button className="vital-ac" data-magic={affected} aria-label={"КД " + sheet.ac.value} onClick={() => view("armor")}>
             <IconShield size={16} aria-hidden />КД {sheet.ac.value} <IconChevronDown size={14} aria-hidden />
@@ -180,8 +183,9 @@ export function Vitals({ c, sheet, side, onSpell, onAct }: Props) {
         </div>
         {form ? <div className="vital-side vital-beast">
           {form.id && fileForArt("beast:" + form.id) && <Art art={"beast:" + form.id} size={42} />}
-          <span><strong>{form.name}</strong><small>До {effectTime(form.remaining)}</small>
-          <small>{c.name} {c.hp.current}/{sheet.hpMax.value}</small></span>
+          <span><strong>{form.name}</strong><small><Facts items={{kind:"duration",text:"До "+effectTime(form.remaining)}}/></small>
+          <small>{c.name} <Balance left={c.hp.current} max={sheet.hpMax.value}/></small>
+          {formBlocksMagic(c,sheet) && <small className="vital-form-blocked">Заклинания недоступны</small>}</span>
         </div> : side && <div className="vital-side">{side}</div>}
       </div>
       {c.hp.temp > 0 && <div className="vital-extra">

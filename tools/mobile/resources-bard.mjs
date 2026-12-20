@@ -119,6 +119,10 @@ try{
       await submit(12);
       await tap(/^Цветение клинков/,d);
       await testDie(d,face);
+      if (n===14) {
+        await expect(d.locator('[data-effect="damage"][data-formula="1к6"]')).toBeVisible();
+        await expect(d.locator('[data-effect="damage"][data-formula="1к10"]')).toHaveCount(0);
+      }
       await shot("selection",d);
       await waitForTap(btn(/^Попал/,d));
       await expect(d).toContainText("1к8 + "+(face+2));

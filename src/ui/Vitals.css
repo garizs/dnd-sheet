@@ -37,13 +37,10 @@
   gap:6px;
 }
 .vital-editor button,.vital-death button,.vital-type button,.vital-stack button {min-height:44px;line-height:1.25}
-.vital-editor button {padding:7px;font-size:.875rem}
+.vital-editor button:not(.game-row-main) {padding:7px;font-size:.875rem}
 .vital-editor-top {justify-content:space-between;font-weight:600;flex-wrap:wrap}
 .vital-editor-top .ghost {padding-inline:0;display:flex;align-items:center;gap:6px;color:var(--mobile-gold)}
-.vital-defenses {flex-wrap:wrap}
-.vital-defenses button {display:inline-flex;align-items:center;gap:6px;text-align:start}
-.vital-defenses span {color:var(--mobile-reaction)}
-.vital-defenses small {color:var(--mobile-slot)}
+.vital-defenses {display:grid;grid-template-columns:minmax(0,1fr)}
 .vital-entry {flex-wrap:wrap}
 .vital-entry input,.vital-hit-row input {
   min-width:60px;
@@ -105,16 +102,18 @@
 .vital-hit-row .ghost {width:44px;margin:0}
 .vital-type .vital-resists label {font-size:.8125rem}
 .effect-fatigue .small {min-width:44px;min-height:44px}
+.effect-fatigue .game-row {flex-wrap:wrap}
+.effect-fatigue .game-row-main {flex-basis:11.5rem}
+.effect-fatigue .game-row-control {margin-inline-start:auto;flex:none}
 @media (max-width:370px) {
   .vital-type .vital-hit-row {gap:4px}
   .vital-type .vital-hit-row input {width:55px;min-width:0}
   .vital-hit-name {font-size:.8125rem}
-  .effect-fatigue .game-row {flex-wrap:wrap}
-  .effect-fatigue .game-row-control {margin-inline-start:auto}
 }
 .vital-side.vital-beast { display:flex; gap:6px; align-items:center; justify-content:flex-end; line-height:1.2; }
-.vital-beast span {display:grid;min-width:0; overflow-wrap:anywhere; font-size:14px;}
+.vital-beast > span:not(.game-art) {display:grid;min-width:0; overflow-wrap:anywhere; font-size:.875rem;}
 .vital-beast small { font-size:12px; }
+.vital-beast .vital-form-blocked {color:var(--mobile-gold);line-height:1.25}
 @media(max-width:360px){ .vital-beast strong {font-size:13px} .vital-beast img {max-width:29px;object-fit:contain} }
 @container personal (max-width:22.5rem) {
   .vital-actions { display:grid; grid-template-columns:minmax(0,1.48fr) minmax(0,1fr); }

@@ -1,3 +1,5 @@
+import type { Ability } from "./types";
+
 /** Only data can survive closing a roll. Callbacks are rebuilt from the active character. */
 export interface SpellDraft {
   spellId: string;
@@ -7,6 +9,7 @@ export interface SpellDraft {
   slot: number;
   target: "self" | "other";
   targets?: string[];
+  hexAbility?: Ability;
   ready?: string;
   ritual?: boolean;
   extendedCast?: boolean;
@@ -86,6 +89,7 @@ export function isPendingSpell(data: unknown): data is PendingSpell {
   const p = data as PendingSpell;
   return [p.spellId, p.classId, p.access, p.source].every(text) && num(p.slot, 9) &&
     [p.element, p.ready, p.meta].every(v => v === undefined || text(v)) &&
+    (p.hexAbility === undefined || p.spellId === "hex" && ["str","dex","con","int","wis","cha"].includes(p.hexAbility)) &&
     (p.divine === undefined || ["wrath", "card"].includes(p.divine)) &&
     (p.special === undefined || ["psionic", "eyes"].includes(p.special)) &&
     [p.sculpt, p.protected, p.metamagicUsed].every(v => v === undefined || strings(v)) &&

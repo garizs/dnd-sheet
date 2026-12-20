@@ -1,13 +1,15 @@
 import { displayProficiencies } from "../../rules/displayProficiencies";
 import { blockedTurn } from "../../rules/vitals";
 import { useId, useRef, useState, type ReactNode } from "react";
-import { Info, Languages, Shield, Swords, Wrench } from "lucide-react";
+import { Languages, Shield, Swords, Wrench } from "lucide-react";
 import type { Character } from "../../rules/character";
-import { abilityShort, type Calc, type ProfLevel, type Sheet } from "../../rules/derive";
+import { abilityShort, type Calc, type Sheet } from "../../rules/derive";
 import { ABILITIES, type Ability } from "../../rules/types";
 import { catalogFor } from "../../data/personal";
 import { formatMod } from "../../rules/dice";
-import { Breakdown, Hint, Sheet as Modal, RulesText, usePress } from "../common";
+import { Facts, MechanicCard } from "../library/Mechanics";
+import { Breakdown, Hint, RulesText } from "../common";
+import { InfoButton, CheckRow, PassiveScore, ProficiencyMark, StatScore, proficiencyNames } from "../library/StatScore";
 import { Art } from "../Art";
 import { rollCheck } from "../roll";
 import { useStore } from "../../state/store";
@@ -22,7 +24,6 @@ import "./MainTab.css";
 
 const FULL: Record<Ability, string> = { str: "Сила", dex: "Ловкость", con: "Телосложение", int: "Интеллект", wis: "Мудрость", cha: "Харизма" };
 const SPEEDS: Record<string, string> = { fly: "Полёт", swim: "Плавание", climb: "Лазание", burrow: "Копание" };
-const PROF = { none: "Без владения", half: "Половина", prof: "Владение", expert: "Компетентность" };
 const PASSIVE = { perception: "Внимательность", insight: "Проницательность", investigation: "Анализ" };
 const PASSIVE_IDS = Object.keys(PASSIVE) as PassiveId[];
 const proficiencySections = [
@@ -36,44 +37,6 @@ type MainProps = {
   onFeatures: () => void;
   onMagic: () => void;
 };
-
-function InfoButton({ label, onClick }: { label: string; onClick: () => void }) {
-  return <button className="main-info" aria-label={"Разбор · " + label} onClick={onClick} type="button">
-    <Info size={17} aria-hidden />
-  </button>;
-}
-
-type Press = { label: string; tap: () => void; info: () => void };
-function StatTile({ label, value, sub, tap, info, magic }: Press & { value: string; sub?: string; magic?: string }) {
-  const press = usePress(tap, info);
-  return (
-    <button type="button" className={"main-stat" + (magic ? " caster" : "")} {...press}>
-      <span className="main-stat-label">{label}</span>
-      <b>{value}</b>
-      {sub && <span>{sub}</span>}
-      {magic && <span className="main-visually-hidden">{magic}</span>}
-    </button>
-  );
-}
-
-function Dot({ prof }: { prof: ProfLevel }) {
-  return <span aria-hidden className={"main-dot " + prof} />;
-}
-
-function RowRoll({ label, value, tap, info, prof, note }: Press & { value: number; prof: ProfLevel; note?: string }) {
-  const press = usePress(tap, info);
-  return (
-    <div className="main-row">
-      <button type="button" className="li tap main-check" {...press}>
-        <Dot prof={prof} />
-        <span>{label}{note && <small className="main-roll-note">{note}</small>}</span>
-        <b>{formatMod(value)}</b>
-        <span className="main-visually-hidden">{PROF[prof]}</span>
-      </button>
-      <InfoButton label={label} onClick={info} />
-    </div>
-  );
-}
 
 function Questions({ c, sheet, onEdit, onFeatures, onMagic }: MainProps) {
   const table = useTable();
@@ -181,15 +144,15 @@ export function MainTab(props: MainProps) {
       </nav>
 
       <div className="main-overview">
-        <StatTile label="КД" value={String(sheet.ac.value)} tap={armorInfo} info={armorInfo} />
+        <StatScore label="КД" value={sheet.ac.value} onTap={armorInfo} onInfo={armorInfo} />
         <div className="main-initiative">
-          <StatTile label="Инициатива" value={formatMod(sheet.initiative.value)} tap={initiative} info={initiativeInfo} />
+          <StatScore label="Инициатива" value={sheet.initiative.value} signed onTap={initiative} onInfo={initiativeInfo} />
           <InfoButton label="Инициатива" onClick={initiativeInfo} />
         </div>
-        <StatTile label="Скорость" value={String(sheet.speed.value)} tap={speedInfo} info={speedInfo} />
-        <StatTile label="Мастерство" value={formatMod(sheet.prof.value)} tap={proficiencyInfo} info={proficiencyInfo} />
+        <StatScore label="Скорость" value={sheet.speed.value} onTap={speedInfo} onInfo={speedInfo} />
+        <StatScore label="Мастерство" value={sheet.prof.value} signed onTap={proficiencyInfo} onInfo={proficiencyInfo} />
       </div>
-      {otherSpeeds && <button className="secondary main-extra-speeds" onClick={speedInfo}>{otherSpeeds}</button>}
+      {otherSpeeds && <button className="secondary main-extra-speeds" onClick={speedInfo}><Facts items={{kind:"speed",text:otherSpeeds}}/></button>}
       <ConditionsSummary c={c} sheet={sheet} />
       {armor && <ArmorInfo c={c} sheet={sheet} onClose={() => setArmor(false)} />}
       {sheet.warnings.filter(w => w.level === "warn").map((w, i) => <div key={i} className="warn-box">{w.text}</div>)}
@@ -200,12 +163,12 @@ export function MainTab(props: MainProps) {
           <InfoButton label="Характеристики" onClick={() => setAbilityMenu(true)} />
         </div>
         <div className="main-abilities">
-          {ABILITIES.map(a => <StatTile key={a} label={abilityShort(a)}
-            value={formatMod(sheet.mods[a])} sub={String(sheet.scores[a].value)}
-            magic={sources(a) ? "Магия · " + sources(a) : undefined}
-            tap={() => rollCheck("Проверка: " + FULL[a], sheet.checkBonus[a], {
+          {ABILITIES.map(a => <StatScore key={a} label={abilityShort(a)}
+            value={sheet.mods[a]} signed base={sheet.scores[a].value}
+            source={sources(a)}
+            onTap={() => rollCheck("Проверка: " + FULL[a], sheet.checkBonus[a], {
               context: { character: c, sheet, kind: "check", ability: a }, onInfo: () => statDetails(a),
-            })} info={() => statDetails(a)} />)}
+            })} onInfo={() => statDetails(a)} />)}
         </div>
         {advantage("str") && <div className="main-roll-note">СИЛ · {advantage("str")}</div>}
       </section>
@@ -220,12 +183,12 @@ export function MainTab(props: MainProps) {
             {advantage(a) && <p>{advantage(a)}</p>}
             {danger && <p>Чувство опасности даёт преимущество против видимого эффекта. Ослепление, глухота или недееспособность исключают его.</p>}
           </>);
-          const row = <RowRoll key={a} prof={save.prof ? "prof" : "none"} label={FULL[a]} value={save.calc.value} note={advantage(a)}
-            tap={() => rollCheck(title, save.calc, {
+          const row = <CheckRow key={a} prof={save.prof ? "prof" : "none"} label={FULL[a]} value={save.calc.value} note={advantage(a)}
+            onTap={() => rollCheck(title, save.calc, {
               context: { character: c, sheet, kind: "save", ability: a }, onInfo: info,
               advantage: danger && visibleDanger && !dangerBlock ? "Чувство опасности" : undefined,
               onResult: danger ? () => setVisibleDanger(false) : undefined,
-            })} info={info} />;
+            })} onInfo={info} />;
           if (!danger) return row;
           return <div key={a}>{row}
             <label className="main-danger-sense">
@@ -247,7 +210,7 @@ export function MainTab(props: MainProps) {
             <option value="sheet">Как в листе</option>
           </select>
         </div>
-        {legend.length > 0 && <div className="main-legend">{legend.map(p => <span key={p}><Dot prof={p} />{PROF[p]}</span>)}</div>}
+        {legend.length > 0 && <div className="main-legend">{legend.map(p => <span key={p}><ProficiencyMark prof={p} />{proficiencyNames[p]}</span>)}</div>}
         {(strong ? order : ABILITIES).map(a => {
           const group = skills.filter(s => sheet.skills[s.id]?.ability === a).sort((x, y) => x.name.localeCompare(y.name, "ru"));
           return group.length ? <div className="main-skill-group" key={a}>
@@ -256,8 +219,8 @@ export function MainTab(props: MainProps) {
             {group.map(s => {
               const sk = sheet.skills[s.id];
               const info = () => explain(s.name, sk.calc, true, <RulesText paras={s.desc} />);
-              return <RowRoll key={s.id} prof={sk.prof} label={s.name} value={sk.calc.value} info={info} note={advantage(a)}
-                tap={() => s.id === "survival" && c.classes.some(k => k.classId === "ranger")
+              return <CheckRow key={s.id} prof={sk.prof} label={s.name} value={sk.calc.value} onInfo={info} note={advantage(a)}
+                onTap={() => s.id === "survival" && c.classes.some(k => k.classId === "ranger")
                   ? setTracking(true)
                   : rollCheck(s.name + " (" + abilityShort(a) + ")", sk.calc, {
                   context: { character: c, sheet, kind: "check", ability: a, skillId: s.id }, onInfo: info,
@@ -270,14 +233,11 @@ export function MainTab(props: MainProps) {
       <section className="main-panel">
         <h2 ref={passiveTitle} tabIndex={-1}>Пассивные значения</h2>
         {PASSIVE_IDS.map(id => (
-          <button type="button" className="main-passive" key={id} onClick={() => setDetails({
+          <PassiveScore key={id} label={PASSIVE[id]} value={passiveCheck(c, sheet, id).result.value} onTap={() => setDetails({
             title: "Пассивная проверка · " + PASSIVE[id], body: <PassiveDetails id={id} c={c} sheet={sheet} />,
-          })}>
-            <span>{PASSIVE[id]}</span>
-            <b>{passiveCheck(c, sheet, id).result.value}</b>
-          </button>
+          })} />
         ))}
-        {sheet.senses.map(s => <div className="main-sense" key={s.name}><span>{s.name}</span><b>{s.range} фт</b></div>)}
+        {sheet.senses.map(s => <div className="main-sense" key={s.name}><span>{s.name}</span><Facts items={{kind:"range",text:s.range+" фт"}}/></div>)}
         <p className="main-help">10 + бонус проверки. Мастер сравнивает с ним Сл, когда вы не бросаете кубы.</p>
       </section>
 
@@ -296,14 +256,12 @@ export function MainTab(props: MainProps) {
       </section>
 
       {tracking && <TrackingCheck c={c} sheet={sheet} onClose={() => setTracking(false)} />}
-      <Modal open={abilityMenu} onClose={() => setAbilityMenu(false)} title="Расчёт характеристик">
-        {ABILITIES.map(a => <button key={a} type="button" className="main-passive" onClick={() => statDetails(a)}>
-          <span>{FULL[a]}</span><b>{formatMod(sheet.mods[a])}</b>
-        </button>)}
-      </Modal>
-      <Modal open={!!details} onClose={() => setDetails(undefined)} title={details?.title}>
+      <MechanicCard kind="stat" mode="choose" open={abilityMenu} onClose={() => setAbilityMenu(false)} title="Расчёт характеристик">
+        {ABILITIES.map(a => <PassiveScore key={a} label={FULL[a]} value={sheet.mods[a]} signed onTap={() => statDetails(a)} />)}
+      </MechanicCard>
+      <MechanicCard kind="stat" mode="read" open={!!details} onClose={() => setDetails(undefined)} title={details?.title}>
         {details?.body}
-      </Modal>
+      </MechanicCard>
     </div>
   );
 }

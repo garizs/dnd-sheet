@@ -9,10 +9,9 @@ import type { Equipment, MagicItem } from "../../rules/types";
 import { useStore } from "../../state/store";
 import { useTable } from "../../table/bridge";
 import { itemArt } from "../Art";
-import { Sheet as Modal } from "../common";
-import { GameRow } from "../GameRow";
+import { ApplyButton, MechanicCard, MechanicRow } from "../library/Mechanics";
 import { ItemEditor } from "./ItemEditor";
-import { Cost, ItemEffectLine } from "./ItemVisual";
+import { baseCost, itemView } from "./ItemVisual";
 
 const rarityOrder = ["Common", "Uncommon", "Rare", "Very Rare", "Legendary", "Artifact", "Varies"];
 const rarityRU: Record<string, string> = { Common: "Обычные", Uncommon: "Необычные", Rare: "Редкие", "Very Rare": "Очень редкие", Legendary: "Легендарные", Artifact: "Артефакты", Varies: "Разные" };
@@ -39,7 +38,7 @@ function PlainItem({ c, onClose }: { c: Character; onClose: () => void }) {
     <label>Вес, фнт<input inputMode="decimal" value={custom.weight} onChange={e => setCustom({ ...custom, weight: e.target.value })} /></label>
     <div className="faint">За столом можно добавить простую вещь. Личные характеристики доступны после отключения.</div>
     {error && <p role="alert">{error}</p>}
-    <button className="primary" type="submit">Добавить</button>
+    <ApplyButton type="submit">Добавить</ApplyButton>
   </form>;
 }
 
@@ -84,20 +83,25 @@ export function ItemCatalog({ c, onClose, onSaved }: { c: Character; onClose: ()
       setAdded(a => ({ name, count: a?.name === name ? a.count + 1 : 1 }));
     };
     const configure = () => edit ? setPreset(fresh()) : add();
-    return <GameRow key={(eq ?? m)!.id} className={`catalog-item li tap${edit ? " preset-name" : ""}`}
-      art={itemArt(sample)} title={<>{title}{qty > 1 && ` ×${qty}`}</>} onTap={configure}
+    const view = itemView(c, sample, base);
+    const cost = eq && !m && baseCost(eq);
+    return <MechanicRow kind={base?.weapon ? "weapon" : "item"} key={(eq ?? m)!.id} className={`catalog-item li tap${edit ? " preset-name" : ""}`}
+      art={itemArt(sample)} title={qty > 1 ? `${title} ×${qty}` : title} onTap={configure}
       label={edit ? `Изменить «${title}»` : options ? `Выбрать основу «${title}»` : `Добавить «${title}»`}
-      detail={<><ItemEffectLine c={c} item={sample} base={base} />
-        {eq?.cost && !m && <span className="item-cost"><Cost base={eq} />{mass != null && ` · ${formatWeight(mass * qty)} фнт`}</span>}
-        {m && !eq && <span className="item-rarity" data-rarity={m.rarity}>{m.rarityName}
-          {m.attune && " · настройка"}{m.minLevel > level && ` · обычно с ${m.minLevel} ур.`}</span>}
-      </>}
+      {...view}
+      detail={[...(view.detail ?? []),
+        cost && { kind: "price", price: cost },
+        cost && mass != null && { kind: "weight", text: `${formatWeight(mass * qty)} фнт` },
+        m && !eq && { kind: "rarity", rarity: m.rarity, text: m.rarityName },
+        m && !eq && m.attune && "настройка",
+        m && !eq && m.minLevel > level && `обычно с ${m.minLevel} ур.`,
+      ]}
       meta={edit ? "Изменить" : options ? "Выбрать основу" : undefined}
-      control={<button type="button" className="preset-add" onClick={add}
-        aria-label={options ? `Основа для «${title}»` : `Сразу добавить «${title}»`}>{options ? "›" : "+"}</button>} />;
+      control={<ApplyButton intent="secondary" type="button" className="preset-add" onClick={add}
+        aria-label={options ? `Основа для «${title}»` : `Сразу добавить «${title}»`}>{options ? "›" : "+"}</ApplyButton>} />;
   }
 
-  return <Modal open onClose={onClose} className="item-catalog" title="Добавить вещь">
+  return <MechanicCard kind="item" mode={tab === "custom" ? "edit" : "choose"} open onClose={onClose} className="item-catalog" title="Добавить вещь">
     <div className="item-catalog-filters">
       <div className="seg">
         {([["gear", "Снаряжение"], ["magic", "Магические"], ["custom", "Своё"]] as const).map(([key, label]) =>
@@ -124,12 +128,12 @@ export function ItemCatalog({ c, onClose, onSaved }: { c: Character; onClose: ()
         }}>Сбросить</button></p>}
         {gear.map(e => row(e))}{magic.map(m => row(undefined, m))}
       </div>}
-    {pick && <Modal open title={`${pick.name} · основа`} art={`item:${pick.id}`} className="item-catalog"
+    {pick && <MechanicCard kind="item" mode="choose" open title={`${pick.name} · основа`} art={`item:${pick.id}`} className="item-catalog"
       onClose={() => setPick(undefined)}>
       <div className="catalog-results">{magicOptions(cat, pick)?.map(e => row(e, pick))}</div>
-    </Modal>}
-    {preset && !connected && <Modal open title="Параметры оружия" onClose={() => setPreset(undefined)}>
+    </MechanicCard>}
+    {preset && !connected && <MechanicCard kind="weapon" mode="edit" open title="Параметры оружия" onClose={() => setPreset(undefined)}>
       <ItemEditor c={c} preset={preset} onClose={onClose} onSaved={onSaved} onCancel={() => setPreset(undefined)} />
-    </Modal>}
-  </Modal>;
+    </MechanicCard>}
+  </MechanicCard>;
 }

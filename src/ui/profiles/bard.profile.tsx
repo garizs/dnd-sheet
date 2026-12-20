@@ -1,6 +1,6 @@
 import { useContext, useState } from "react";
 import type { AbilityProfile, ProfileActionProps } from "../abilityProfiles";
-import { BARD, INFECTIOUS, availableResourceSlots } from "../../rules/resources";
+import { BARD, INFECTIOUS, availableResourceSlots, type ResourceSlot } from "../../rules/resources";
 import { BardAction } from "../BardActions";
 import { BATTLE_MAGIC, CREATION, MANTLE, WORDS, WHISPERS, FLOURISH, bardAction, mantleHp, creationSize,
   inspirationDie, canUseCreation } from "../../rules/profiles/bard";
@@ -11,24 +11,24 @@ import { rollDie } from "../../rules/dice";
 import { useStore, type RollResult } from "../../state/store";
 import { personalAttack } from "../tabs/useWeaponAttack";
 import { WeaponShoot } from "../attackProfiles";
-import { ResourcePrice } from "../Resources";
-import { Art } from "../Art";
+import { ApplyButton, Facts, MechanicRow, MechanicSummary } from "../library/Mechanics";
+import { Balance, SlotPrice } from "../Cost";
 import { Activity, distanceOK, NumberField, PowerForm, TargetField, usePowerChange, validDie } from "./powers";
 
 const emptyTarget = () => ({name:"",range:"",see:false,move:false});
 const sizeNames = ["Средний или меньше","Большой","Огромный"];
-const roman = ["","I","II","III","IV","V","VI","VII","VIII","IX"];
 export function BardAfterSpell({ c,sheet,roll }:Pick<ProfileActionProps,"c"|"sheet">&{roll:RollResult}) {
   const shoot=useContext(WeaponShoot) ?? personalAttack(c,sheet).shoot;
   if (roll.spellAfter?.classId!=="bard" || !profile(c).battleMagic || roll.followUp ||
       economyReason(c,"bonus") || c.pendingSpell || c.pendingAttack) return null;
   return <div className="power-list">{sheet.attacks.filter(a=>a.uid!=="unarmed").map(a=>
-    <button key={a.uid} className="secondary" onClick={()=>{
+    <MechanicRow key={a.uid} kind="ability" art={"feature:"+BATTLE_MAGIC} title={"Боевая магия · "+a.name}
+      price={{kind:"bonus",text:""}} onTap={()=>{
       const store = useStore.getState();
       if (store.lastRoll?.id!==roll.id || store.chars[c.id]!==c) return;
       store.clearRoll();
       shoot(a,"bonus");
-    }}><Art art={"feature:"+BATTLE_MAGIC} size={24}/>▲ Боевая магия · {a.name}</button>)}</div>;
+    }}/>)}</div>;
 }
 
 function Action(props:ProfileActionProps) {
@@ -37,7 +37,7 @@ function Action(props:ProfileActionProps) {
   const [face,setFace] = useState("");
   const [size,setSize] = useState(0);
   const [gold,setGold] = useState("");
-  const [payment,setPayment] = useState<number>();
+  const [payment,setPayment] = useState<ResourceSlot>();
   const {result,error,apply} = usePowerChange(c);
   const level = getLevel(c,"bard");
   const die = inspirationDie(sheet);
@@ -47,7 +47,8 @@ function Action(props:ProfileActionProps) {
   const slots = availableResourceSlots(c,sheet,2);
   const paid = create && (!!c.used[CREATION] || card.id.endsWith("#1"));
   const current = profile(c).creation;
-  const price = payment == null ? undefined : slots[payment];
+  const price = paid && payment ? slots.find(s => payment.level===s.level && payment.source===s.source &&
+    payment.created===s.created && payment.left===s.left) : undefined;
   const setTarget = (index:number, patch:Partial<ReturnType<typeof emptyTarget>>) =>
     setTargets(targets.map((t,i)=>i===index ? {...t,...patch} : t));
   const first = targets[0];
@@ -60,7 +61,8 @@ function Action(props:ProfileActionProps) {
     (targets.some(t=>t.range && !distanceOK(t.range,range)) && "До " + range + " фт") ||
     (new Set(group.filter(t=>t.name).map(t=>t.name.toLowerCase())).size < group.filter(t=>t.name).length && "Выбрана одна и та же цель") ||
     (create && gold && !canUseCreation(level,size,Number(gold)) && (level < 14 ? "Предел · " + level*20 + " зм" : "Проверьте цену")) ||
-    (!create && !words && own?.move && economyReason(c,"reaction")) || (paid && !slots.length && "Нет ячейки II или выше");
+    (!create && !words && own?.move && economyReason(c,"reaction")) || (paid && !slots.length && "Нет ячейки II или выше") ||
+    (paid && payment && !price && "Остаток изменился. Выберите ячейку снова.");
   const enabled = !errors && targets.every(t=>t.name.trim() && t.see && distanceOK(t.range,range)) &&
     (create ? /^\d+$/.test(gold) && (!paid || !!price) : !words || validDie(face,die));
   const confirm = () => enabled && apply(card.name,x=>bardAction(x,sheet,create ?
@@ -69,12 +71,13 @@ function Action(props:ProfileActionProps) {
     {key:MANTLE,targets:group}));
   const title = create ? "Создать" : words ? "Вычесть " + (face || "к"+die) : "Вдохновить · " + group.length;
   return <PowerForm {...props} result={result} note={error || errors || undefined}
-    enabled={!!enabled} confirm={confirm} label={<>{title} · {paid ? "ячейка II+" :
-      <ResourcePrice c={c} sheet={sheet} id={create ? CREATION : BARD} n={1}/>}</>}>
-    {words ? <span>Следующий спасбросок до начала вашего хода · −к{die}</span> : create ?
+    enabled={!!enabled} confirm={confirm} label={title}
+    price={paid ? (price ? {kind:"slot",source:price.source==="pact"?"pact":"ordinary",created:price.created,level:price.level,compact:false} :
+      {kind:"slot",level:2,minimum:true}) : {kind:"resource",c,sheet,id:create ? CREATION : BARD}}>
+    {words ? <Facts items={["Следующий спасбросок до начала вашего хода", {kind:"die",die,text:"−к"+die}]}/> : create ?
       <span>Максимальный размер · {["Средний","Большой","Огромный"][creationSize(level)]}
         {level<14 && " · до "+(20*level)+" зм"} · {sheet.prof.value} ч</span> :
-      <span>{mantleHp(level)} временных хитов каждому · до {max} целей в 60 фт</span>}
+      <MechanicSummary effects={[{kind:"temp",formula:String(mantleHp(level))}]} detail={[{kind:"target",text:"До "+max+" целей"},{kind:"range",text:"60 фт"}]}/>}
     {targets.map((t,i)=><div className="power-form" key={i}>
       <div className="power-part">
         <TargetField label={create ? "Немагический предмет" : words ? "Цель" : "Цель "+(i+1)} value={t.name} set={name=>setTarget(i,{name})}/>
@@ -98,15 +101,14 @@ function Action(props:ProfileActionProps) {
       {exists && <span>Предыдущий предмет «{current.name}» исчезнет.</span>}
       {paid && <>
         <b>Повтор · выберите ячейку II или выше</b>
-        {slots.map((s,i)=><button key={i} className="secondary" aria-pressed={i===payment} onClick={()=>setPayment(i)}>
-          <Art art={s.source==="pact"?"resource:pact-magic":"resource:spell-slot"} size={22}/>
-          {s.source==="pact"?"Договор":s.created?"Созданная":"Обычная"} {roman[s.level]} · {s.left}
-        </button>)}
+        {slots.map(s=><ApplyButton key={s.source+s.level+!!s.created} intent="secondary" aria-pressed={s===price} onClick={()=>setPayment(s)}>
+          <SlotPrice slot={s} mode="choice"/>
+        </ApplyButton>)}
       </>}
     </> : <>
-      <button className="secondary" disabled={group.length>=max} onClick={()=>setTargets([...targets,emptyTarget()])}>
-        Добавить цель · {group.length}/{max}</button>
-      {own && !!c.hp.temp && <span>Ваши временные хиты заменятся · {c.hp.temp} → {mantleHp(level)}</span>}
+      <ApplyButton intent="secondary" disabled={group.length>=max} onClick={()=>setTargets([...targets,emptyTarget()])}>
+        Добавить цель · <Balance left={group.length} max={max}/></ApplyButton>
+      {own && !!c.hp.temp && <span>Ваши временные хиты заменятся · <Balance left={c.hp.temp} delta={mantleHp(level)-c.hp.temp}/></span>}
     </>}
   </PowerForm>;
 }
@@ -120,17 +122,19 @@ export const Section: NonNullable<AbilityProfile["Section"]> = ({ c, group }) =>
   if (!p.unsettled && !p.flourish && !(left && left>0) && !p.events?.some(e=>keys.includes(e.key))) return null;
   return <div className="power-list">
     {p.unsettled && <>
-      <div className="power-status"><Art art={"feature:"+WORDS} size={28}/>{p.unsettled.target} · −{p.unsettled.face} к следующему спасброску</div>
-      <button className="secondary" onClick={()=>useStore.getState().update(c.id,x=>{
+      <MechanicRow kind="effect" art={"feature:"+WORDS} size={28} title={p.unsettled.target}
+        detail={"−"+p.unsettled.face+" к следующему спасброску"}/>
+      <ApplyButton intent="secondary" onClick={()=>useStore.getState().update(c.id,x=>{
         if (x.profiles?.powers?.unsettled) {
           profileEvent(x,WORDS,"Тревожащие слова",x.profiles.powers.unsettled.target+" · штраф применён");
           delete x.profiles.powers.unsettled;
         }
-      },"Тревожащие слова · спасбросок сделан")}>Спасбросок сделан · снять штраф</button>
+      },"Тревожащие слова · спасбросок сделан")}>Спасбросок сделан · снять штраф</ApplyButton>
     </>}
-    {gift && left!=null && left>0 && <div className="power-status">
-      <Art art={"feature:"+CREATION+"#0"} size={30}/>{gift.name} · {gift.cost} зм · {effectTime(left)}</div>}
-    {!!p.flourish && <div className="power-status"><Art art={"feature:"+FLOURISH+"#1"} size={28}/>КД +{p.flourish} до начала вашего следующего хода</div>}
+    {gift && left!=null && left>0 && <MechanicRow kind="item" art={"feature:"+CREATION+"#0"} size={30}
+      title={gift.name} price={{kind:"money",text:gift.cost+" зм"}} detail={{kind:"duration",text:effectTime(left)}}/>}
+    {!!p.flourish && <MechanicRow kind="effect" art={"feature:"+FLOURISH+"#1"} size={28}
+      title={"КД +"+p.flourish} detail="До начала вашего следующего хода"/>}
     <Activity c={c} keys={keys}/>
   </div>;
 };
@@ -140,6 +144,9 @@ export default {
   handles:card=>[WORDS,CREATION,MANTLE,INFECTIOUS].includes(card.key),
   Action: props=>props.card.key===INFECTIOUS ? <BardAction {...props}/> : <Action {...props}/>,
   Section,
+  price(card,c) {
+    if (card.key===CREATION && (c.used[CREATION] || card.id.endsWith("#1"))) return {kind:"slot",level:2,minimum:true};
+  },
   reason(card,c,sheet) {
     if (card.key === INFECTIOUS && !c.resourceEffects?.granted?.some(g=>g.expires>(c.vitals?.elapsed??0)))
       return "Сначала передайте кость союзнику";

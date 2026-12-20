@@ -32,10 +32,12 @@ const power=async(h,title)=>h.tap(h.match(title,h.active()),String(title));
 try{
   await run(1,"Меч Руны, удержание, попадание и промах",tinker(),async h=>{
     await h.tab("Умения");await h.tap(h.exact("Инфузирование предмета"),"Инфузирование предмета");
-    assert.match(await h.dialog(),/Изучено 6\/6 · На предметах 3\/3/);
+    assert.match((await h.dialog()).replace(/\s+/g," "),/Изучено 6\/6 · На предметах 3\/3/);
     assert.equal(await h.active().locator("input[type=checkbox]").count(),0);await h.snap("known");await h.close();
     await h.fight();await h.snap("main");const sword=h.l('[data-attack="longsword"] .game-row-main');
-    assert.match(await h.body(),/39\s*\/52/);assert.match(await h.body(),/Проблеск гениальности\s*\+4 до исхода · 4\/4/);
+    assert.match(await h.body(),/39\s*\/52/);const flash=h.l(".game-row-main").filter({hasText:"Проблеск гениальности"}).first();
+    assert.match(await flash.innerText(),/Проблеск гениальности\s*\+4 до исхода/);
+    assert.equal(await flash.locator(".res-balance").first().innerText(),"4/4");
     for(const label of ["Длинный меч","Стальной защитник · Приказ","Щит","Проблеск гениальности"]){
       const box=await h.exact(label).boundingBox();assert.ok(box&&box.y+box.height<=(await h.l(".bottomnav").boundingBox()).y);
     }
@@ -112,7 +114,8 @@ try{
   await run(10,"Создание и активация Огнемёта",tinker("artillerist",5),async h=>{
     await h.growth();await h.fight();await h.act(gun);await h.active().getByLabel("Свободная поверхность").check();
     await h.tap("Создать · без ячейки");
-    await h.snap("placed");assert.match(await h.dialog(),/КД 18.*25\/25/);assert.match(await h.dialog(),/Достигнут предел/);
+    await h.snap("placed");assert.match(await h.dialog(),/КД 18\s*25\/25/);
+    assert.equal(await h.active().locator('[data-effect=damage][data-damage-type=fire]').first().getAttribute("data-formula"),"2к8");assert.match(await h.dialog(),/Достигнут предел/);
     await h.active().getByLabel("До пушки").fill("61");assert.ok(await h.match(/Активировать/,h.active()).isDisabled());
     await h.active().getByLabel("До пушки").fill("55");await h.faces([8,3],[8,4]);
     await power(h,/Активировать/);await h.roll("fire");assert.match(await h.dialog(),/ЛОВ против 15/);
@@ -134,7 +137,7 @@ try{
     await h.tap("Создать · за ячейку");await h.snap("two");
     assert.equal(guns(await h.state()).length,2);await h.faces([8,5]);
     await power(h,/Активировать · бонусное/);await h.roll("temp");assert.equal((await h.state()).hp.temp,9);await h.tap("Готово");
-    await h.active().locator("select").first().selectOption("0");await h.snap("second");
+    await h.active().locator("select").first().selectOption("0");await h.wait();await h.snap("second");
     await h.faces([8,3],[8,4],[8,5]);await power(h,/Активировать вторую/);await h.roll("another");
     assert.equal((await h.state()).log[0].total,12);await h.tap("Готово");
     assert.ok(await h.match(/Активировать/,h.active()).isDisabled());
@@ -175,7 +178,7 @@ try{
     await h.tap(h.exact("Защитное поле"),"Защитное поле");await h.tap("Получить хиты · бонусное действие");assert.equal((await h.state()).hp.temp,9);
     await h.rest();await expand(h,"Модель особого доспеха");await select(h,"Модель","infiltrator");await h.finish("switched");
     await h.verify("armor",s=>{assert.equal(links(s)[0].part,"armor");assert.equal(s.used["defensive-field"],1);assert.equal(s.hp.temp,0);});
-    assert.match(await h.body(),/Метатель молний/);assert.match(await h.body(),/35 фт/);
+    assert.match(await h.body(),/Метатель молний/);assert.equal(await h.l('[data-score="passive"]').filter({hasText:"Скорость, фт"}).locator("b").innerText(),"35");
     assert.equal(await h.l(".game-row-main").filter({hasText:"Защитное поле"}).count(),0);
     await apply(h,enhance);assert.match(await h.dialog(),/1\/5/);await h.snap("parts");await h.close();
     const missing=structuredClone(suit);missing.inventory=missing.inventory.filter(i=>i.baseId!=="smiths-tools");

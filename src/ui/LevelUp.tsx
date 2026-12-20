@@ -1,6 +1,7 @@
 import { useSubclassAccess } from "./SubclassAccess";
-import { Art } from "./Art";
-import { GameRow } from "./GameRow";
+import { ApplyButton, Facts, MechanicCard, MechanicRow } from "./library/Mechanics";
+import { ProficiencyMark } from "./library/StatScore";
+import { Balance } from "./Cost";
 import { useTable } from "../table/bridge";
 import { requestFeature } from "./featureFocus";
 import { GrowthFeature, GrowthRows } from "./LevelUpSummary";
@@ -18,10 +19,10 @@ import { spellSelectionStatus, subclassSpellAccess } from "../rules/spellselecti
 import { ABILITIES } from "../rules/types";
 import { useStore } from "../state/store";
 import { AsiEditor, subclassLevel } from "./Editor";
-import { choiceName, FeatureChoices, type EditCharacter } from "./FeatureChoices";
+import { choiceName, FeatureChoices, spellChoice, type EditCharacter } from "./FeatureChoices";
 import { REVELATION, revelationChoice } from "../rules/aasimar";
 import { RevelationPicker } from "./Aasimar";
-import { RulesText, Sheet } from "./common";
+import { RulesText } from "./common";
 import { EffectChoices, missingFeature, pendingChoices } from "./tabs/FeaturesTab";
 import { SpellBrowser, SpellRead } from "./tabs/MagicTab";
 import "./levelup.css";
@@ -42,9 +43,9 @@ interface Props {
 }
 export function LevelUp(props: Props) {
   const linked = !!useTable()?.project;
-  if (linked || props.c.supplement || props.before.level >= 20) return <Sheet open title="Повышение уровня" onClose={props.onClose}>
+  if (linked || props.c.supplement || props.before.level >= 20) return <MechanicCard kind="class" mode="blocked" open title="Повышение уровня" onClose={props.onClose}>
     {props.before.level >= 20 ? "Уже достигнут 20 уровень." : "Завершите сеанс и измените личный лист."}
-  </Sheet>;
+  </MechanicCard>;
   return <LevelDraft key={props.c.id} {...props} />;
 }
 
@@ -141,7 +142,7 @@ function LevelDraft({ c: current, before: active, onClose, onEdit, onFeatures }:
   };
   const blocked = stage === "review" ? steps.find((s) => reason[s]) : undefined;
   const scoreChanges = ABILITIES.map((a) => before.scores[a].value !== sheet.scores[a].value &&
-    <div key={a}><span>{abilityNames[a]}</span><b>{before.scores[a].value} ({formatMod(before.mods[a])}) → {sheet.scores[a].value} ({formatMod(sheet.mods[a])})</b></div>);
+    <div key={a}><span>{abilityNames[a]}</span><Facts items={before.scores[a].value+" ("+formatMod(before.mods[a])+") → "+sheet.scores[a].value+" ("+formatMod(sheet.mods[a])+")"}/></div>);
 
   const go = (target: Stage) => {
     setStage(target);
@@ -209,22 +210,22 @@ function LevelDraft({ c: current, before: active, onClose, onEdit, onFeatures }:
   };
   if (stage === "spells" && caster && !changed.length) return <SpellBrowser c={draft} caster={caster} before={c} onEdit={edit}
     onClose={() => go(steps[pos - 1])} onDone={() => go(steps[pos + 1])} />;
-  const footer = changed.length ? <button className="primary" onClick={refresh}>Пересчитать</button> : <>
+  const footer = changed.length ? <ApplyButton onClick={refresh}>Пересчитать</ApplyButton> : <>
     <button onClick={pos ? () => go(steps[pos - 1]) : onClose}>{pos ? "Назад" : "Отмена"}</button>
-    <button className="primary grow" disabled={!!reason[stage]} onClick={finish}>
+    <ApplyButton className="grow" disabled={!!reason[stage]} onClick={finish}>
       {blocked ? titles[blocked] : stage === "review" ? "Повысить уровень" : "Далее"}
-    </button>
+    </ApplyButton>
   </>;
   return (
-    <Sheet key={stage} open onClose={onClose} title={(c.name || "Герой") + " · " + cls.name + " " + (old?.level ?? 0) + "\u00a0→\u00a0" + e.level}
+    <MechanicCard kind="class" mode={changed.length?"blocked":stage==="review"?"apply":"choose"} key={stage} open onClose={onClose} title={(c.name || "Герой") + " · " + cls.name + " " + (old?.level ?? 0) + "\u00a0→\u00a0" + e.level}
       subtitle={draft.classes.length > 1 ? "Уровень героя " + before.level + " → " + sheet.level : undefined} art={"badge:" + (e.subclassId || cls.id)}
       footer={footer}>
       <div className="level-up" data-step={stage}>
-        {confirmChange && <Sheet open title="Изменить выбор?" onClose={() => setConfirmChange(undefined)}
+        {confirmChange && <MechanicCard kind="choice" mode="apply" open title="Изменить выбор?" onClose={() => setConfirmChange(undefined)}
           footer={<><button onClick={() => setConfirmChange(undefined)}>Отмена</button>
-            <button className="primary" onClick={() => { confirmChange.accept(); setConfirmChange(undefined); }}>Изменить</button></>}>
+            <ApplyButton onClick={() => { confirmChange.accept(); setConfirmChange(undefined); }}>Изменить</ApplyButton></>}>
           {confirmChange.text}
-        </Sheet>}
+        </MechanicCard>}
         {changed.length > 0 && <div className="warn-box" role="alert">Изменился исходный лист · {changed.join(", ")}. Повышение приостановлено.</div>}
         {warning && <div role="status" className="info-box">{warning}</div>}
         <div>
@@ -248,20 +249,21 @@ function LevelDraft({ c: current, before: active, onClose, onEdit, onFeatures }:
             <p className="tip">Согласуйте с Мастером. Для первого уровня нового класса нужны характеристики каждого класса героя.</p>
             <div className="game-group">{catalog.classList.filter(v => !c.classes.some(entry => entry.classId === v.id)).map(v => {
               const why = cannotAddClass(c, before, v.id);
-              return <GameRow key={v.id} art={"badge:" + v.id} title={v.name} detail={why ? "Нужно " + why : "Можно добавить"}
-                muted={!!why} onTap={why ? undefined : () => chooseClass(v.id)} />;
+              return <MechanicRow kind="class" key={v.id} art={"badge:" + v.id} title={v.name}
+                detail={!why && (e.classId===v.id?"Новый класс · 1":"Можно добавить")} reason={why ? "Нужно "+why : undefined}
+                price={{kind:"die",die:v.hitDie}} selected={e.classId===v.id} onTap={why ? undefined : () => chooseClass(v.id)} />;
             })}</div>
           </details>
           {!old && <p className="tip">Мультиклассирование согласуйте с Мастером. Умения и доступные заклинания зависят от уровня каждого класса.</p>}
-          <div className="head"><b>Максимум хитов</b><span className="pill accent">{before.hpMax.value} → {sheet.hpMax.value}</span></div>
+          <div className="head"><b>Максимум хитов</b><Balance left={before.hpMax.value} delta={sheet.hpMax.value-before.hpMax.value}/></div>
           {c.hp.maxOverride != null ? <div className="warn-box">Максимум хитов задан вручную в редакторе.
             {onEdit && <button className="small" onClick={() => { onClose(); onEdit(); }}>В редактор без повышения</button>}</div> : <>
             <div className="row">
               <button className={roll == null ? "grow primary" : "grow"} onClick={() => edit((x) => { x.classes[index].hpRolls[e.level - 1] = null; })}>Среднее · {cls.hitDie / 2 + 1}</button>
-              <button className={roll != null ? "grow primary" : "grow"} onClick={() => {
+              <ApplyButton className="grow" intent={roll!=null?"primary":"secondary"} price={{kind:"die",die:cls.hitDie}} onClick={() => {
                 const result = rollDie(cls.hitDie);
                 edit((x) => { x.hpMethod = "rolled"; x.classes[index].hpRolls[e.level - 1] = result; });
-              }}>{roll != null ? `к${cls.hitDie} · выпало ${roll}` : `Бросить к${cls.hitDie}`}</button>
+              }}>{roll != null ? `Выпало ${roll} · ещё раз` : "Бросить "}</ApplyButton>
             </div>
             <div className="tip">Добавляется модификатор Телосложения ({formatMod(sheet.mods.con)}). Минимальная прибавка за уровень — 1 хит.</div>
           </>}
@@ -273,8 +275,8 @@ function LevelDraft({ c: current, before: active, onClose, onEdit, onFeatures }:
             </select>
           </label>}
           {chooseSub && <div className="game-group">{subclasses.map(id =>
-            <GameRow key={id} art={"badge:" + id} title={catalog.subclasses[id].name}
-              detail={catalog.subclasses[id].source?.toUpperCase()} selected={e.subclassId === id} onTap={() => switchSub(id)} />
+            <MechanicRow kind="class" key={id} art={"badge:" + id} title={catalog.subclasses[id].name}
+              source={catalog.subclasses[id].source?.toUpperCase()} price={e.subclassId===id && {kind:"selected"}} selected={e.subclassId === id} onTap={() => switchSub(id)} />
           )}</div>}
           {chooseSub && sub && <div className="up-desc"><RulesText paras={sub.desc} /></div>}
           <GrowthRows c={draft} before={before} sheet={sheet} group="preview" />
@@ -282,9 +284,15 @@ function LevelDraft({ c: current, before: active, onClose, onEdit, onFeatures }:
           {optional.length > 0 && <details className="pick-detail">
             <summary>Варианты из «Котла Таши» · {optional.length}</summary>
             <p className="tip">Включайте с согласия Мастера. Некоторые умения заменяют обычные.</p>
-            {optional.map((f) => <div key={f.id}><label className="pick-line"><input type="checkbox" checked={enabled.includes(f.id)}
-              onChange={() => edit((x) => { x.choices[optKey] = enabled.includes(f.id) ? enabled.filter((id) => id !== f.id) : [...enabled, f.id]; })} /><Art art={"feature:" + f.id} size={36} /> {f.name}</label>
-              <RulesText paras={f.desc} /></div>)}
+            {optional.map(f=>{
+              const checked = enabled.includes(f.id);
+              const toggle = () => edit(x=>{ x.choices[optKey] = checked ? enabled.filter(id=>id!==f.id) : [...enabled,f.id]; });
+              return <div key={f.id}>
+                <MechanicRow kind="choice" art={"feature:"+f.id} title={f.name} selected={checked} onTap={toggle}
+                  control={<label className="pick-toggle"><input type="checkbox" aria-label={f.name} checked={checked} onChange={toggle}/></label>}/>
+                <RulesText paras={f.desc}/>
+              </div>;
+            })}
           </details>}
         </> : <div className="tip">{cls.name} · {e.level}{sub && " · " + sub.name}</div>}
         {stage === "asi" && <>
@@ -302,9 +310,10 @@ function LevelDraft({ c: current, before: active, onClose, onEdit, onFeatures }:
             <RevelationPicker c={draft} upd={edit} />
           </div>}
           {skillCount > 0 && <section>
-            <h3>Навык нового класса · {extraSkills.length}/{skillCount}</h3>
+            <h3>Навык нового класса · <Balance left={extraSkills.length} max={skillCount}/></h3>
             {skillOptions.map((s) => <label key={s.id} className="pick-line">
               <input type="radio" name="multiclass-skill" checked={extraSkills.includes(s.id)} onChange={() => edit((x) => { x.skills = [...c.skills, s.id]; })} />
+              <ProficiencyMark prof={sheet.skills[s.id]?.prof ?? "none"}/>
               <span>{s.name}<span className="tip">{s.desc?.[0]}</span></span></label>)}
           </section>}
           {features.map((f) => {
@@ -324,9 +333,9 @@ function LevelDraft({ c: current, before: active, onClose, onEdit, onFeatures }:
         </section>)}
         {stage === "review" && <>
           <GrowthRows c={draft} before={before} sheet={sheet} group="numbers" onEdit={() => go("level")} />
-          {revelation && form && <GameRow title={sheet.traits.find(t => t.id === form)?.name} art={"feature:trait:" + form}
-            detail={revelation.name} onTap={() => go("features")} price="Изменить" />}
-          {feat && <GameRow title={feat.name} art={"feature:feat:" + feat.id} onTap={() => go("asi")} price="Изменить" />}
+          {revelation && form && <MechanicRow kind="feature" title={sheet.traits.find(t => t.id === form)?.name ?? revelation.name} art={"feature:trait:" + form}
+            detail={revelation.name} onTap={() => go("features")} price={{kind:"next",text:"Изменить"}} />}
+          {feat && <MechanicRow kind="feature" title={feat.name} art={"feature:feat:" + feat.id} onTap={() => go("asi")} price={{kind:"next",text:"Изменить"}} />}
           {gained.length > 0 && <div><h3>Умения</h3>
             {[...automatic, ...features, ...bookPicks].map(f => <GrowthFeature key={f.id} c={draft} f={f}
               onEdit={features.includes(f) ? () => go("features") : bookPicks.includes(f) ? () => go("book") : undefined} />)}
@@ -335,21 +344,21 @@ function LevelDraft({ c: current, before: active, onClose, onEdit, onFeatures }:
           <GrowthRows c={draft} before={before} sheet={sheet} group="resources" />
           {oldSpells.length > 0 && <div className="warn-box">Убраны при замене · {oldSpells.map(s => choiceName(s.id)).join(", ")}. При отмене сохранятся.</div>}
           {newSpells.length > 0 && <div><h3>Выбранные заклинания</h3>
-            {newSpells.map(s => <GameRow key={s.id} title={choiceName(s.id)} art={"spell:" + s.id}
-              detail={!catalog.spells[s.id]?.level ? "Заговор" : !caster?.prepared ? "Изучено" : s.prepared ? "Подготовлено" : "В книге · не подготовлено"}
+            {newSpells.map(s => <MechanicRow kind="spell" key={s.id}
+              {...spellChoice(draft,sheet,s.id,cls.id,!catalog.spells[s.id]?.level ? undefined : !caster?.prepared ? "Изучено" : s.prepared ? "Подготовлено" : "В книге · не подготовлено")}
               onInfo={() => setSpellId(s.id)} onTap={() => setSpellId(s.id)}
               control={<button className="small" onClick={() => go("spells")}>Изменить</button>} />)}
           </div>}
           {newGranted.length > 0 && <div><h3>{access.expanded.size ? "Добавлено в список класса" :
             caster?.known != null ? "Сверх лимита известных" : "Всегда подготовлены"}</h3>
-            {newGranted.map(id => <GameRow key={id} title={choiceName(id)} art={"spell:" + id}
-              detail={access.name} onTap={() => setSpellId(id)} />)}
+            {newGranted.map(id => <MechanicRow kind="spell" key={id}
+              {...spellChoice(draft,sheet,id,cls.id,access.name)} onTap={() => setSpellId(id)} />)}
           </div>}
           {spellId && <SpellRead c={draft} id={spellId} classId={cls.id} onClose={() => setSpellId("")} />}
           <div className="tip">Потерянные хиты и потраченные ресурсы сохранятся. До подтверждения можно вернуться назад или закрыть окно без сохранения.</div>
         </>}
-        {reason[stage] && <div className="info-box" role="status">{reason[stage]}</div>}
+        {reason[stage] && <div className="info-box" role="status"><Facts items={{kind:"reason",text:reason[stage]}}/></div>}
       </div>
-    </Sheet>
+    </MechanicCard>
   );
 }

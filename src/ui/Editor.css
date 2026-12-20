@@ -64,3 +64,8 @@
   .hero-editor .ability-methods button { flex-basis: 100%; }
   .hero-editor .pb-budget { position: static; }
 }
+.hero-editor #edit-classes .li > .game-row { flex:1 0 100%; min-width:0 }
+.hero-editor #edit-skills .chip { display:inline-flex; align-items:center; gap:6px; }
+.hero-editor .editor-score-result .main-stat { min-width:3.4rem }
+.hero-editor .editor-rolls del > .mechanic-price { text-decoration:line-through }
+.hero-editor .editor-rolls del .mechanic-die { text-decoration:line-through }

@@ -236,17 +236,33 @@ export const magic = {
   },
 
   async "MX-14"({ tap, dialog, capture, saved, close, rest, button }) {
-    const name = /^Трясина разума /;
+    const name = /^Трясина разума/;
     const key = "act:eldritch-invocation-mire-the-mind";
+    const cost = async (scope, uses, slots) => {
+      await expect(scope.locator('[data-resource="' + key + '"]').first()).toBeVisible();
+      const pact = scope.locator('[data-source="pact"][data-level="3"]').first();
+      await expect(pact).toContainText("Договор III");
+      const stocks = scope.locator('[data-price="stock"]');
+      if (scope === dialog) {
+        await expect(scope).toContainText("Трясина разума");
+        await expect(stocks).toHaveText([uses + "/1", slots + "/2"]);
+        await expect(scope).toContainText("долгий отдых");
+      } else {
+        await expect(scope).toContainText(/Замедление.*Воззвание.*Договор/s);
+        await expect(stocks).toHaveText([uses + "/1", slots + "/2"]);
+      }
+    };
+    await cost(button(name), 1, 0);
     await tap(name);
     await expect(dialog).toContainText("Нет ячейки договора");
-    await expect(dialog).toContainText("Договор 3 ур. · 0/2");
+    await expect(dialog).toContainText("Договор III 0/2");
+    await expect(dialog).toContainText("Осталось 1/1");
     await capture("empty-pact");
     await close();
     expect((await saved()).slotsUsed[2]).toBe(0);
     await rest();
     await tap(name);
-    await expect(dialog).toContainText("Трясина разума · Договор III · 2/2");
+    await cost(dialog, 1, 2);
     await expect(dialog).toContainText("Спасбросок МДР");
     await expect(dialog).toContainText("Сложность 16");
     await capture("slow");
@@ -261,11 +277,11 @@ export const magic = {
     expect([paid.used[key], paid.slotsUsed[2]]).toEqual([1, 0]);
     expect(paid.turn.action).toBe("Замедление");
     expect(paid.concentration).toBe("slow");
-    await expect(button(name)).toContainText("Замедление · Воззвание 0/1 · Договор III 1/2");
+    await cost(button(name), 0, 1);
     await capture("dual-cost");
     await rest();
     expect((await saved()).pactUsed).toBe(0);
-    await expect(button(name)).toContainText("Замедление · Воззвание 0/1 · Договор III 2/2");
+    await cost(button(name), 0, 2);
     await tap(name);
     await expect(dialog).toContainText("Осталось 0/1");
     await expect(dialog.getByText("Воззвание 0/1 · восстановится после продолжительного отдыха")).toBeVisible();
@@ -275,7 +291,7 @@ export const magic = {
     expect((await saved()).used[key]).toBe(1);
     await rest("long");
     expect((await saved()).used[key] ?? 0).toBe(0);
-    await expect(button(name)).toContainText("Замедление · Воззвание 1/1 · Договор III 2/2");
+    await cost(button(name), 1, 2);
   },
 
   async "MX-17"({ page, hero, dialog, button, tap, capture, history, saved, steps }) {

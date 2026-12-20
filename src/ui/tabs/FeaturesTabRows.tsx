@@ -3,12 +3,13 @@ import type { Character } from "../../rules/character";
 import type { Sheet } from "../../rules/derive";
 import { catalogFor } from "../../data/personal";
 import { backgroundOf } from "../../rules/background";
-import { abilityMatches, timing, economySymbol, type AbilityEntry, type AbilityFilter, type Timing } from "../../rules/abilityList";
+import { abilityMatches, timing, type AbilityEntry, type AbilityFilter, type Timing } from "../../rules/abilityList";
 import { abilityCalculation } from "../../rules/abilityUse";
 import { Art } from "../Art";
-import { GameRow } from "../GameRow";
+import { EconomyMark, EffectsPreview, Facts, MechanicRow } from "../library/Mechanics";
+import { displayedPrice } from "../abilityProfiles";
 import { Sheet as Modal, usePress } from "../common";
-import { AbilityPrice, abilityReason } from "../AbilityInfo";
+import { abilityReason } from "../AbilityInfo";
 import { ResourceHeader } from "../Resources";
 
 const filters: Record<AbilityFilter,string> = {
@@ -17,19 +18,19 @@ const filters: Record<AbilityFilter,string> = {
 };
 
 function heading(moment: Timing) {
-  const sign = ["action","bonus","reaction"].includes(moment) ? economySymbol(moment as "action"|"bonus"|"reaction") : "";
   return <h2 className="game-heading">
-    {sign && <span aria-hidden className={"aa-symbol " + moment}>{sign}</span>}{timing[moment]}
+    {(moment==="action" || moment==="bonus" || moment==="reaction") && <EconomyMark kind={moment}/>}{timing[moment]}
   </h2>;
 }
 
 function Passive({row,open,sheet,need}: {row: AbilityEntry; open: () => void; sheet:Sheet; need:number}) {
   const calc = abilityCalculation(row.key,sheet);
   const press = usePress(open,open);
-  return <button className="aa-tile" data-ability={row.key} {...press}>
+  return <button className="aa-tile" data-mechanic="passive" data-kind="feature" data-ability={row.key} {...press}>
     <Art art={row.art} size={42}/>
     <b>{row.title}</b>
-    <span className={calc?.reason ? "aa-unmet" : ""}>{calc?.reason || row.detail}</span>
+    {row.effects?.length && !calc?.reason ? <EffectsPreview parts={row.effects}/> : null}
+    <Facts items={calc?.reason ? {kind:"warning",text:calc.reason} : row.detail}/>
     {need > 0 && <span className="aa-unmet">Выбрать ещё {need}</span>}
   </button>;
 }
@@ -94,13 +95,13 @@ export function FeaturesTabRows({ c, sheet, rows, pending, onRest, onOpen, showS
           const feature = catalog.features[row.key];
           const owner = feature && feature.name !== row.title && row.key !== "open-hand-technique" && !row.key.startsWith("bardic-inspiration-") ? feature.name : undefined;
           if (when === "passive") return <Passive key={id} {...{row, open, sheet, need}}/>;
-          const unavailable = abilityReason(card,c,sheet);
+          const unavailable = row.reason ?? abilityReason(card,c,sheet);
           return <div key={id} data-ability={row.key} data-variant={card.id}>
-            <GameRow title={row.title} art={row.art} detail={row.detail}
-              meta={need ? <span className="aa-mark">Выбрать ещё {need}</span> : owner}
+            <MechanicRow kind={row.source==="base"?"action":"ability"} title={row.title} art={row.art}
+              effects={row.effects} detail={row.detail} reason={row.reason}
+              meta={need ? {kind:"warning",text:"Выбрать ещё "+need} : owner}
               muted={!!unavailable} onTap={open} onInfo={open}
-              price={card.cost && row.key !== "arcane-recovery" ? <AbilityPrice card={card}/> : <span aria-hidden className="aa-chevron">›</span>}
-              control={<></>}/>
+              price={displayedPrice(card,c,sheet) ?? {kind:"next"}} hideInfo/>
           </div>;
         })}
       </div>

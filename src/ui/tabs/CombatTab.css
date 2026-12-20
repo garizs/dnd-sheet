@@ -133,11 +133,7 @@
 }
 .play-mark { flex: 0 1 auto; display: grid; align-content: center; text-align: start; }
 .play-mark + .play-mark { margin-left: 5px; }
-.play-mark b, .play-dot, .play-diamond { font-family: system-ui, sans-serif; font-weight: 400; font-size: .82em; }
-.play-mark[data-kind=action] b, .play-dot, .play-left { color: var(--mobile-action); }
-.play-mark[data-kind=bonus] b { color: var(--mobile-bonus); }
-.play-mark[data-kind=reaction] b, .play-diamond { color: var(--mobile-reaction); }
-.play-mark[data-spent=true], .play-mark[data-spent=true] b { color: var(--mobile-secondary); }
+.play-mark[data-spent=true] { color: var(--mobile-secondary); }
 .play-mark small { max-width: 6rem; display: block; line-height: 1.2; font-size: .75rem; margin-top: 3px; }
 .play-budget .play-next {
   margin-inline-start: auto;
@@ -161,7 +157,7 @@
   padding: 0;
   color: var(--mobile-reaction);
 }
-.play-outside button.ghost { min-height: var(--mobile-target); padding: 0 4px; font-size: inherit; }
+.play-outside button.secondary { min-height: var(--mobile-target); padding: 0 4px; font-size: inherit; }
 .play-pending button.primary { width: 100%; }
 .play-left {
   display: inline-flex;
@@ -182,26 +178,8 @@
 .play-left > span:last-of-type { margin-inline-end: 5px; }
 .play-left > span[data-paid=true] { background: transparent; }
 .play-attack + .play-attack { border-block-start: 1px solid var(--mobile-line); }
-.play-hit, .play-range, .play-modes, .play-modes button.ghost,
-.play-damage, .play-type, .play-long { display: inline-flex; align-items: center; }
-.play-hit { gap: 5px; color: var(--mobile-gold); font-size: var(--mobile-name); }
-.play-type { gap: 2px; flex-wrap: wrap; }
-.play-type b { white-space: nowrap; }
-.play-type b { letter-spacing: -.015em; }
-.play-dot { font-size: .69em; }
-.play-mark b { font-size: .92em; }
+.play-modes, .play-modes button.ghost, .play-long { display: inline-flex; align-items: center; }
 .play-weapons .game-row-main { padding-block: 10px; }
-.play-type-label { font-weight: 500; }
-.play-damage {
-  flex-wrap: wrap;
-  gap: 2px 6px;
-  font-variant-numeric: tabular-nums;
-  font-size: var(--mobile-caption);
-  line-height: 1.35;
-}
-.play-range { gap: 4px; font-size: var(--mobile-caption); }
-.play-range svg { flex: none; }
-.play-reason { display: block; font-size: var(--mobile-caption); }
 .play-modes { width: 100%; flex-wrap: wrap; justify-content: space-between; }
 .play-modes:empty, .play-magic:empty, #combat-bonus:empty { display: none; }
 .play-modes button.ghost, .play-item-effect, .play-release {
@@ -226,7 +204,7 @@
 .play-sneak small { display: block; color: var(--mobile-secondary); }
 #combat-bonus > .res-bar { margin-block: 8px; }
 #combat-reactions:not(:has(.game-row, .play-release)) { display: none; }
-.play-stats button {
+.play-stocks {
   width: 100%;
   display: flex;
   align-items: center;
@@ -239,13 +217,10 @@
   border: none;
   min-height: var(--mobile-target);
 }
-.play-stats b { white-space: nowrap; color: var(--mobile-gold); }
-.play-stats small { display: block; color: var(--mobile-secondary); }
-.play-stats button + button { border-block-start: 1px solid var(--mobile-line); }
+.play-stocks b { color: var(--mobile-gold); }
+.play-stats > * + * { border-block-start: 1px solid var(--mobile-line); }
 @media (max-width: 370px) {
   .play-budget .play-next { flex: 1 0 100%; }
   .play-budget .play-mark { flex: 1 1 auto; text-align: center; }
   .play-mark + .play-mark { margin-left: 0; }
-  .play-range { line-height: 1.25; }
-  .play-hit { gap: 2px; }
 }

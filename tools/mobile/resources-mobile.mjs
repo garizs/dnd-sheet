@@ -59,7 +59,7 @@ async function scenario(name, profile, run, width = 430, zoom = 100) {
     await page.screenshot({ path: resolve(target, file + ".png") });
     await writeFile(resolve(target, file + ".aria.txt"), await root.ariaSnapshot());
     shots.push(file + ".png");
-    const overflow = await root.locator(".res-bar, .res-header, .res-summary, .res-history, .res-price, .res-portent, .res-adjust, .res-details, .power-form, .power-list")
+    const overflow = await root.locator(".res-bar, .res-header, .res-summary, .res-history, .res-price, .res-portent, .res-adjust, .res-details, .power-form, .power-list, .res-scale, .res-balance, .slot-price, .slot-squares")
       .evaluateAll(els => els.filter(e => e.clientWidth && (e.scrollWidth > e.clientWidth + 2 ||
         e.getBoundingClientRect().right > innerWidth + 1 || e.getBoundingClientRect().left < -1)).map(e => e.className));
     expect(overflow).toEqual([]);

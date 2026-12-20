@@ -47,8 +47,8 @@ record("UI-09","attack",dialog.hero,"430×932",ui,[
   ["attack",single(dialog.attack,/^heading,/)],["attack",single(dialog.attack,/^На попадание$/)],
   ["attack",single(dialog.attack,/^Итог /)],["attack",single(dialog.attack,/^Атака \d+/)],
   ["operate",dialog.operate.at(-1)],["help",single(dialog.help,/^heading,/)],
-  ["help",single(dialog.help,/^При попадании$/)],["help",single(dialog.help,/^Сл /)],
-  ["help",single(dialog.help,/^Спасбросок /)],["exitHelp",dialog.exitHelp.at(-1)],
+  ["help",single(dialog.help,/^При попадании$/)],
+  ["help",single(dialog.help,/^Спасбросок ТЕЛ Сложность 14$/)],["exitHelp",dialog.exitHelp.at(-1)],
   ["states.returned.active",active("returned")],["exitAttack",dialog.exitAttack.at(-1)],
   ["states.closed.active",active("closed")],
 ],["result","inner","returned","closed"].map(k=>"control/reader/"+k+".png"),["ui","action"]);

@@ -95,54 +95,9 @@ button.res-bar,
 .res-change > span:not(.game-art):first-of-type, .res-change .game-art + span { flex: 1 1 80px; }
 .res-change > span:last-child { color: var(--mobile-secondary); }
 .res-change > b { color: var(--mobile-positive); margin-inline-start: auto; }
-.res-bar,
-.res-price,
-.res-details { --res-color: var(--mobile-gold, var(--accent)); }
-[data-resource="ki"] { --res-color: var(--mobile-ki, #62ddcd); }
+.res-bar, .res-details { --res-color: var(--mobile-gold, var(--accent)); }
 button.res-compact { justify-content: flex-end; font-size: var(--mobile-body, .9375rem); gap: 2px 7px; }
-.res-marks, .res-count, .res-price, .res-marker, .res-band, .res-bands, .res-faces, .res-steps {
-  display: inline-flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 4px;
-  flex-wrap: wrap;
-  vertical-align: middle;
-  max-width: 100%;
-}
-.res-marker { flex: none; line-height: 1; }
-.res-scale { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px 9px; min-width: 0; max-width: 100%; }
-.res-bar[data-resource="lay-on-hands"] .res-scale, .res-bar[data-resource="abjuration-arcane-ward"] .res-scale { flex: 1 1 140px; }
-.res-marker svg { color: var(--mobile-ki, #62ddcd); }
-.res-marker.res-spent svg { color: color-mix(in srgb, var(--mobile-ki) 63%, transparent); }
-.res-spent .game-art img {
-  filter: grayscale(1) brightness(.48) drop-shadow(0 0 1px #cadcf5);
-  opacity: .68;
-}
-.res-count, .res-price, .res-die { color: var(--res-color); font-weight: 700; font-variant-numeric: tabular-nums; }
-.res-die { color: var(--mobile-ink); }
-.res-price { flex-wrap: nowrap; font-size: var(--mobile-name, 1.0625rem); }
-.res-price [data-art] { background: none; border: 0; }
-button.primary .res-price {
-  color: var(--res-color);
-  background: var(--mobile-effects);
-  padding: 1px 5px;
-  border-radius: 5px;
-}
-.res-bands { gap: 6px; }
-.res-band { gap: 2px; flex-wrap: nowrap; }
-.res-band i {
-  height: 14px;
-  width: 6px;
-  flex: none;
-  border: 1px solid color-mix(in srgb, var(--res-color) 65%, transparent);
-  border-radius: 2px;
-}
-.res-band .res-available { background: var(--res-color); }
-.res-compact .res-bands { display: none; }
-.res-bands.res-all { flex-basis: 100%; margin-block: 5px; }
-.res-bands.res-all i { width: 10px; height: 19px; }
-.res-continuous { min-width: 60px; flex: 1; height: 8px; background: var(--mobile-line); border-radius: 4px; overflow: hidden; }
-.res-continuous > i { display: block; height: 100%; background: var(--res-color); }
+.res-faces, .res-steps { align-items: center; flex-wrap: wrap; max-width: 100%; }
 .res-secondary > summary::after { content: ""; margin-inline-start: auto; border: solid currentColor; border-width: 0 1px 1px 0; width: 6px; height: 6px; transform: rotate(45deg); }
 .res-secondary[open] > summary::after { transform: rotate(225deg); }
 .res-roll, .res-ally, .res-portent, .res-adjust { padding-block: 8px; }

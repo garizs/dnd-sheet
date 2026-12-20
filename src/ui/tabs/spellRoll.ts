@@ -14,8 +14,11 @@ import { elements, featureCastingSheet, type FeatureCasting, spellSequence, type
 import { getSpellEffect } from "../../rules/vitals";
 import type { SavedSpellRoll } from "../../rules/pendingSpell";
 import { useStore, type RollResult } from "../../state/store";
-import { rollCheck, rollDamage } from "../roll";
+import { rollCheck, rollDamage, type DamageGroup } from "../roll";
 import type { ReadRequest } from "./SpellView";
+
+const effectKind = ({kind}:SpellEffect): RollResult["effectKind"] => kind === "heal" || kind === "temp" ? kind :
+  kind === "damage" || kind === "rider" ? "damage" : "other";
 
 type Read = (request: ReadRequest) => void;
 
@@ -124,14 +127,14 @@ export function resolveSpell(c: Character, d: SpellDraft, read?: Read, resume?: 
     const next = n < beams || isKnife;
     if (!e) { remember(c); onInfo?.(); return; }
     const stage: PendingSpell = { ...p, stage: "damage", last: undefined };
-    const extraDamage = hasHex ? [{ label: "Сглаз · некротический", expr: dice(1, 6) }] : [];
+    const extraDamage: DamageGroup[] = hasHex ? [{ label: "Сглаз · " + damageTypeById.necrotic.name, type:"necrotic", expr:dice(1,6) }] : [];
     if (p.stage !== "damage" && c.classes.some(k => k.classId === "warlock")) {
       useStore.getState().update(c.id, x => {
         extraDamage.push(...patronHit(x, d.targets?.[n - 1]?.trim() ?? "", extra, sp.id));
       }, "Попадание · " + sp.name);
     }
     const opts = {
-      ...common, subtitle: [info(p), extra.includes("eldritch-invocation-repelling-blast") && "Оттолкнуть до 10 фт"].filter(Boolean).join(" · "), maxDice: d.overchannel, crit, damageType: e.type ?? undefined, extraDamage,
+      ...common, subtitle: [info(p), extra.includes("eldritch-invocation-repelling-blast") && "Оттолкнуть до 10 фт"].filter(Boolean).join(" · "), maxDice: d.overchannel, crit, damageType: e.type ?? undefined, effectKind: effectKind(e), extraDamage,
       note: sp.id === "chaos-bolt" ? manualSpellStep(r) : undefined,
       next: next ? { label: isKnife ? "Взрыв · ЛОВ" : sp.id === "steel-wind-strike" || d.meta === "twinned" ? "Следующая цель" : "Следующий луч", run: () => {
         const last = useStore.getState().chars[c.id]?.pendingSpell?.last;
@@ -197,7 +200,7 @@ export function resolveSpell(c: Character, d: SpellDraft, read?: Read, resume?: 
   else if (castOutcome(r) === "attack") attack(spellSequence(d, "attack"));
   else if (castOutcome(r) === "roll" && first) {
     const extraDamage = r.effects.slice(1).map(e => ({ label: damageTypeById[e.type ?? ""]?.name ?? labelEffect(e), type: e.type ?? undefined, expr: e.expr }));
-    rollDamage(sp.name, first.expr, { ...common, damageType: first.type ?? undefined, maxDice: d.overchannel || divineMaximum(c,d), extraDamage,
+    rollDamage(sp.name, first.expr, { ...common, damageType: first.type ?? undefined, effectKind: effectKind(first), maxDice: d.overchannel || divineMaximum(c,d), extraDamage,
       note: [!extraDamage.length && labelEffect(first), save].filter(Boolean).join(" · "), verdict: total => spellVerdict(r, d, total, half) });
   } else if (sp.id === "counterspell" && d.triggerLevel != null && d.triggerLevel > d.slot && r.ability) {
     const dc = 10 + d.triggerLevel;
@@ -209,5 +212,5 @@ export function resolveSpell(c: Character, d: SpellDraft, read?: Read, resume?: 
 }
 
 export const manualEffect = (r: SpellResult, e: SpellEffect, crit = false) => rollDamage(r.spell.name + " · " + labelEffect(e), e.expr, {
-  crit, art: "spell:" + r.spell.id, damageType: e.type ?? undefined, note: formatDice(e.expr) + (e.note ? " · " + e.note : ""),
+  crit, art: "spell:" + r.spell.id, damageType: e.type ?? undefined, effectKind: effectKind(e), note: formatDice(e.expr) + (e.note ? " · " + e.note : ""),
 });

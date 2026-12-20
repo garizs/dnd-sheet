@@ -12,6 +12,7 @@ import { formatDice, maximum, minimum } from "../../src/rules/dice";
 import { castLocalSpell } from "../../src/rules/spellAction";
 import { actualSpell, areaShape, castOutcome, castSeconds, manualSpellStep, rangeLabel, spellPayments } from "../../src/rules/spellPlan";
 import { canRitualCast } from "../../src/rules/spellcasting";
+import { spellMechanics } from "../../src/ui/tabs/spellMechanics";
 import { spellForDraft, resolveSpell } from "../../src/ui/tabs/spellRoll";
 import { useStore } from "../../src/state/store";
 
@@ -63,6 +64,44 @@ function verifyFormula(s, r, level, slot, context) {
     return;
   }
   checkedFormulas++;
+}
+// Exercise the same measured effect in all three representations. Conditions and
+// separate phases must survive projection even when a compact row wraps.
+const presentations = {row:0,book:0,card:0,parts:0,times:0,conditional:0,additive:0,separate:0};
+const simultaneous = new Set(["ice-storm","flame-strike","meteor-swarm"]);
+function verifyPresentation(r,context) {
+  for (const mode of ["row","book","card"]) {
+    const x = spellMechanics(r,mode);
+    const rest = mode === "card" ? x.separate : x.meta.filter(f=>f.kind==="effects").flatMap(f=>f.parts);
+    const shown = [...x.effects,...rest];
+    assert.equal(shown.length,r.effects.length,context+" parts in "+mode);
+    assert.equal(x.effects.length,simultaneous.has(r.spell.id)?r.effects.length:Math.min(1,r.effects.length),context+" additive");
+    for (const [i,e] of r.effects.entries()) {
+      const expected = e.kind === "pool" || e.kind === "hpmax" ? "other" : e.kind === "rider" ? "damage" : e.kind;
+      const p=shown[i];
+      assert.equal(p.formula,formatDice(e.expr),context+" formula");
+      assert.equal(p.times ?? 1,e.count,context+" multi-hit count");
+      assert.equal(p.type,e.type,context+" damage type");
+      assert.equal(p.kind,expected,context+" effect");
+      if (i>=x.effects.length || e.kind==="rider") assert.ok(p.conditional,context+" condition");
+      if (mode==="card") {
+        presentations.parts++;
+        if (p.times) presentations.times++;
+        if (p.conditional) presentations.conditional++;
+      }
+    }
+    if (mode==="card") {
+      if (x.effects.length>1)presentations.additive++;
+      if (rest.length)presentations.separate++;
+    } else {
+      const facts=[...x.meta,...x.detail];
+      assert.ok(facts.some(f=>f.kind==="range" && f.text===rangeLabel(r.spell)),context+" range");
+      if (r.attack) assert.ok(facts.some(f=>f.kind==="attack" && f.bonus===r.attack.value),context+" hit");
+      if (r.save && (mode==="book" || r.effects[0]?.kind==="damage"))
+        assert.ok(facts.some(f=>f.kind==="save" && f.dc===r.save.dc.value),context+" save");
+    }
+    presentations[mode]++;
+  }
 }
 const paths = {attack:0,roll:0,effect:0};
 function runOne(c, sheet, spell, access, draft, preview, context) {
@@ -162,13 +201,14 @@ it("checks all personal spell payments, timing and resolved dice against each pr
           const r=spellForDraft(sp,c,sheet,d);
           assert.ok(r.effects.every(e=>e.count>0&&Number.isFinite(minimum(e.expr))&&Number.isFinite(maximum(e.expr))),context);
           verifyFormula(sp,r,level,d.slot,context);
+          verifyPresentation(r,context);
           const detail=runOne(c,sheet,sp,access,d,r,context);
           row.steps.push({...detail,level,classId});
         }
       } catch(e) { failures.push([context,String(e.message).slice(0,140)]); }
     }
   }
-  const summary={groups,checkedFormulas,usableRows:rows.filter(r=>r.steps.length).length,unique:seen.size,areas:catalog.spellList.filter(s=>s.aoe).length,
+  const summary={groups,presentations,checkedFormulas,usableRows:rows.filter(r=>r.steps.length).length,unique:seen.size,areas:catalog.spellList.filter(s=>s.aoe).length,
     sources:catalog.spellList.reduce((n,s)=>n+s.classes.length,0),paths,confirmed:Object.values(paths).reduce((a,b)=>a+b,0),
     rituals:rows.flatMap(r=>r.steps).filter(s=>s.ritual).length,failures};
   if(full) {
@@ -182,5 +222,6 @@ it("checks all personal spell payments, timing and resolved dice against each pr
     assert.deepEqual(groups,{action:362,bonus:38,reaction:6,passive:70,choice:1});
     assert.equal(seen.size,477);
     assert.equal(summary.areas,114);
+    for(const mode of ["row","book","card"]) assert.equal(presentations[mode],summary.confirmed);
   }
 },120000);

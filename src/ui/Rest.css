@@ -26,11 +26,11 @@
   width:44px;height:44px;padding:0;display:grid;place-items:center;
   background:var(--mobile-effects);border:1px solid var(--mobile-line);border-radius:10px;
 }
-.rest-slots button span {display:grid;place-items:center;width:22px;height:22px;border-radius:5px;border:1px solid var(--mobile-slot)}
+.rest-slots button .slot-square {grid-area:1/1;width:22px;height:22px;border-radius:5px;border-color:var(--mobile-slot)}
+.rest-slots button > svg {grid-area:1/1;color:#1b312c;z-index:1}
 .rest-slots button[data-full=true] {background:none;border-color:transparent;opacity:.55}
-.rest-slots button[data-full=true] span {background:var(--mobile-slot)}
 .rest-slots button[aria-pressed=true] {border-color:var(--mobile-positive);background:#91dfbe12}
-.rest-slots button[aria-pressed=true] span {background:var(--mobile-positive);color:#1b312c;border-color:transparent}
+.rest-slots button[aria-pressed=true] .slot-square {background:var(--mobile-positive);color:#1b312c;border-color:transparent}
 .rest-modal details {border-top:1px solid var(--mobile-line)}
 .rest-modal details > summary {
   display:flex;align-items:center;gap:8px;min-height:48px;list-style:none;
@@ -49,6 +49,11 @@
 .rest-check input {width:20px;height:20px;accent-color:var(--mobile-positive)}
 .rest-counter {border-top:1px solid var(--mobile-line);padding:9px 0;font-size:.875rem}
 .rest-counter > div {flex:1}
+.rest-counter.game-row {padding:0}
+.rest-counter .game-row-main {padding-inline:0;}
+.rest-counter .game-row-price {max-width:100%;font-size:.875rem;color:var(--mobile-positive)}
+.rest-changes .rest-recovered {display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
+.rest-counter .res-balance {max-width:100%;overflow-wrap:anywhere;white-space:normal}
 .rest-counter strong {font-size:.875rem;text-align:right;color:var(--mobile-positive)}
 .rest-modal button.rest-die {width:100%;font-size:.875rem;min-height:48px;margin-bottom:6px;text-align:left;padding:7px 10px}
 .rest-modal button.rest-die strong {margin-left:auto}

@@ -12,13 +12,13 @@ import { absorb, balance, checkWild, create, favored, grantBastion, restoreBalan
 import { useStore } from "../../state/store";
 import { AbilityInfo } from "../AbilityInfo";
 import { PowerReroll } from "../tabs/SpellPower";
-import { GameRow } from "../GameRow";
+import { ApplyButton, EffectsPreview, Facts, MechanicCard, MechanicPrice, MechanicRow, type Price } from "../library/Mechanics";
 import { Art } from "../Art";
 import type { AfterRollProps } from "../AfterRollAbilities";
 import type { AbilityProfile, ProfileActionProps } from "../abilityProfiles";
-import { Sheet as Modal } from "../common";
+import { Balance, SlotPrice } from "../Cost";
 import { rollDamage } from "../roll";
-import { ResourceBar, ResourcePrice } from "../Resources";
+import { ResourceBar } from "../Resources";
 import type { Hero } from "../tabs/SpellView";
 import styles from "../tabs/Spells.module.css";
 
@@ -52,22 +52,25 @@ function Convert({ c, sheet, action, close }: Hero & { action: string; close: ()
       (gain ? absorbSorcererSlot(x, sheet, slot) : createSorcererSlot(x, sheet, level)))) close();
     else report("Запасы изменились. Проверьте цену.");
   };
-  return <Modal open title={name} art={"feature:" + action} subtitle="▲ Бонусное действие" onClose={close}
-    footer={<button className="primary" disabled={!!reason} onClick={apply}>{name}{!gain ? " " + numeral(level) : slot && " · +" + amount}</button>}>
+  const payment: Price = gain ? (slot ? {kind:"slot",source:slot.source === "pact" ? "pact" : "ordinary",level:slot.level,created:slot.created,compact:false} : "Выберите ячейку")
+    : {kind:"resource",id:sorcery,n:price,c,sheet};
+  return <MechanicCard kind="resource" mode={reason ? "blocked" : "apply"} open title={name} art={"feature:" + action}
+    price={{kind:"all",prices:[{kind:"bonus",text:"Бонусное действие"},payment]}} onClose={close}
+    footer={<ApplyButton disabled={!!reason} onClick={apply}>{name}{!gain ? " " + numeral(level) : slot && " · +" + amount}</ApplyButton>}>
     <div className="aa-form">
       <ResourceBar c={c} sheet={sheet} id={sorcery}/>
       <div className={styles.choices}>
         {gain ? choices.map((s,i) => <button key={i} aria-pressed={i === selected} onClick={() => select(i)}>
-          {s.created ? "Создана" : s.source === "pact" ? "Договор" : "Обычная"} {numeral(s.level)} · {s.left} → {s.left - 1}
+          <SlotPrice slot={s} mode="preview" />
         </button>) : CREATE_COST.map((cost, n) => n > 0 && <button key={n} aria-pressed={level === n} disabled={cost > available}
-          onClick={() => pick(n)}>{numeral(n)} <ResourcePrice id={sorcery} n={cost}/></button>)}
+          aria-label={numeral(n) + " · " + cost + " ед."} onClick={() => pick(n)}><SlotPrice slot={{source:"spell",level:n}} mode="cost" compact /> <MechanicPrice value={{kind:"resource",id:sorcery,n:cost,c,sheet}} /></button>)}
       </div>
-      {!reason && <b>Чародейство · {available} → {available + amount} из {points.max}</b>}
+      {!reason && <b>Чародейство · <Balance left={available} delta={amount} /> из {points.max}</b>}
       {!gain && <p>Добавится отдельная ячейка {numeral(level)} до продолжительного отдыха. Единицы черты использовать нельзя.</p>}
       {!!lost && <p className={styles.warn}>Потеря при обмене · {lost}</p>}
       {(reason || error) && <p className="aa-reason">{reason || error}</p>}
     </div>
-  </Modal>;
+  </MechanicCard>;
 }
 
 export const sorceryFirst = (c: Character) => c.classes[0]?.classId === "sorcerer" && !turnOf(c).outsideTurn;
@@ -78,10 +81,10 @@ export function SorceryBar({ c, sheet }: Hero) {
   if (!points) return null;
   return <div className={styles.sorcery}>
     <ResourceBar c={c} sheet={sheet} id={sorcery} />
-    <div>{[create, absorb].map((key, i) => <button key={key} className="secondary"
+    <div>{[create, absorb].map((key, i) => <ApplyButton key={key} intent="secondary"
       aria-label={i ? conversion : creation}
       data-muted={!!sorcererReason(c, sheet, key) || undefined} title={sorcererReason(c, sheet, key) ?? undefined} onClick={() => show(key)}>
-      <Art art={"feature:" + key} size={27} /><span>{i ? conversion : creation}<small style={{display:"block", color:"var(--text-2)"}}>▲ {i ? "Ячейка" : "2–7 ед."}</small></span></button>)}</div>
+      <Art art={"feature:" + key} size={27} /><span>{i ? conversion : creation}<small><MechanicPrice value={{kind:"bonus",text:i ? "Ячейка" : CREATE_COST[1] + "–" + CREATE_COST[5] + " ед."}} /></small></span></ApplyButton>)}</div>
     {open && <Convert c={c} sheet={sheet} action={open} close={() => show(undefined)}/>}
   </div>;
 }
@@ -105,28 +108,32 @@ function Action({ c, sheet, card, onClose, onInfo }: ProfileActionProps) {
     if (!ward) useStore.getState().setRollMode("normal");
     onClose();
   };
-  return <Modal open onClose={onClose} title={card.name} art={"feature:" + key}
-    footer={<button className="primary" disabled={!!why || (ward ? count > points || other && !target.trim() : !confirm)} onClick={accept}>
-      {ward ? "● Защитить · " + count + "к8" : "◆ Восстановить баланс · обычный к20"}
-    </button>}>
+  return <MechanicCard kind="ability" open mode={why ? "blocked" : "apply"} onClose={onClose} title={card.name} art={"feature:" + key}
+    price={{kind:"all",prices:[
+      ward ? {kind:"action",text:"Действие"} : {kind:"reaction",text:"Реакция"},
+      {kind:"resource",id:ward ? sorcery : balance,n:ward ? count : 1,c,sheet}
+    ]}} effects={ward ? [{formula:count + "к8",kind:"other",label:"Защита"}] : undefined}
+    footer={<ApplyButton disabled={!!why || (ward ? count > points || other && !target.trim() : !confirm)} onClick={accept}>
+      {ward ? "Защитить" : "Восстановить баланс · обычный к20"}
+    </ApplyButton>}>
     <div className="aa-form">
-      {!ward && <div className={styles.line}><ResourcePrice id={balance} c={c} sheet={sheet} />Остаток {availablePoints(sheet,balance)} · реакция</div>}
+      {!ward && <div className={styles.line}>Остаток <Balance left={availablePoints(sheet,balance)} /></div>}
       {ward ? <>
         <div className={styles.choices}>
           <button aria-pressed={!other} onClick={() => setOther(false)}>На себя</button>
           <button aria-pressed={other} onClick={() => setOther(true)}>Союзник в 30 фт</button>
         </div>
         {other && <input aria-label="Имя союзника" value={target} maxLength={85} onChange={e => edit(e.target.value)}/>}
-        <p>Чародейство · {points} → {Math.max(0,points-count)}. Число защитных костей</p>
-        <div className={styles.choices}>{[1,2,3,4,5].map(n => <button key={n} aria-pressed={count === n} disabled={n > points} onClick={() => select(n)}>{n}к8</button>)}</div>
-        {active && <p>Новая защита заменит прежнюю, остаток {active.dice}к8.</p>}
+        <p>Чародейство · <Balance left={points} delta={-count} />. Число защитных костей</p>
+        <div className={styles.choices}>{[1,2,3,4,5].map(n => <button key={n} aria-pressed={count === n} disabled={n > points} onClick={() => select(n)} aria-label={n + "к8"}><Facts items={{kind:"die",die:8,text:n + "к8"}} /></button>)}</div>
+        {active && <p>Новая защита заменит прежнюю, остаток <Facts items={{kind:"die",die:8,text:active.dice + "к8"}} />.</p>}
       </> : <label><input type="checkbox" checked={confirm} onChange={e => check(e.target.checked)}/>
         Видимое существо в 60 фт собирается бросить к20 с помехой или преимуществом. Его бросок станет обычным.
       </label>}
       {why && <p className="aa-reason">{why}</p>}
       <button className="ghost" onClick={() => onInfo(card)}>Правило умения</button>
     </div>
-  </Modal>;
+  </MechanicCard>;
 }
 
 function AfterRoll({ c, sheet, kind, total, onBonus, applied }: AfterRollProps) {
@@ -147,11 +154,12 @@ function AfterRoll({ c, sheet, kind, total, onBonus, applied }: AfterRollProps) 
     show(false);
   };
   return <>
-    <GameRow size={32} art={"feature:" + favored} title={name} detail={faces ? "2к4 · " + faces.join(" + ") : reason ?? (kind === "save" ? "При провале" : "При промахе") + " · 2к4"}
-      muted={!!reason} onTap={() => show(!open)} />
-    {open && <button className="secondary" disabled={!!reason || !!faces || applied?.some(s => s.startsWith(name))} onClick={pay}>
-      Подтвердить неудачу · {total} + 2к4
-    </button>}
+    <MechanicRow kind="ability" size={32} art={"feature:" + favored} title={name} reason={reason}
+      effects={[{kind:"other",formula:"2к4"}]} detail={faces ? faces.join(" + ") : kind === "save" ? "При провале" : "При промахе"}
+      price={{kind:"resource",id:favored,c,sheet}} onTap={() => show(!open)} />
+    {open && <ApplyButton intent="secondary" disabled={!!reason || !!faces || applied?.some(s => s.startsWith(name))} onClick={pay}>
+      Подтвердить неудачу · {total} + <EffectsPreview parts={[{kind:"other",formula:"2к4"}]} />
+    </ApplyButton>}
   </>;
 }
 
@@ -167,7 +175,7 @@ function WildEvent({ c, sheet }: Hero) {
     if (why) return;
     show(false);
     rollDamage("Волна дикой магии · " + name, dice(1, 20), {
-      art: "feature:" + wild, beforeRoll: () => update(c, "Проверка волны", x => checkWild(x, sheet)),
+      effectKind:"other", art: "feature:" + wild, beforeRoll: () => update(c, "Проверка волны", x => checkWild(x, sheet)),
       verdict: n => n === 1 ? "Волна · бросьте к100" : "Волна не возникла",
       onResult: r => {
         if (r.total !== 1) return;
@@ -176,27 +184,28 @@ function WildEvent({ c, sheet }: Hero) {
     });
   };
   const surgeRoll = () => rollDamage("Волна дикой магии · эффект", dice(1, 100), {
-    art: "feature:" + wild, verdict: n => wildSurgeRule(c,n) ?? "Сверьте грань с таблицей и запишите эффект",
+    effectKind:"other", art: "feature:" + wild, verdict: n => wildSurgeRule(c,n) ?? "Сверьте грань с таблицей и запишите эффект",
     onResult: r => useStore.getState().update(c.id, x => { arcana(x).wildSurge = { face: r.total, effect: wildSurgeRule(x,r.total) ?? "Запишите эффект" }; }),
   });
   return <>
-    <GameRow art={"feature:" + wild} title="Волна дикой магии"
-      detail={surge ? (surge.face ? "к100 · " + surge.face + " · " : "") + surge.effect : why || name + " · по просьбе Мастера"}
+    <MechanicRow kind="ability" art={"feature:" + wild} title="Волна дикой магии"
+      detail={surge ? [surge.face ? {kind:"die",die:100,text:"к100 · " + surge.face} : null,surge.effect] :
+        [{kind:"die",die:20},why || name + " · по просьбе Мастера"]}
       onTap={() => { setText(surge?.face && surge.effect !== "Запишите эффект" ? surge.effect : ""); show(true); }}/>
-    {open && <Modal open title="Волна дикой магии" art={"feature:" + wild} onClose={() => show(false)}>
+    {open && <MechanicCard kind="ability" mode={why && !surge ? "blocked" : surge?.face ? "edit" : "apply"} open title="Волна дикой магии" art={"feature:" + wild} onClose={() => show(false)}>
       <div className="aa-form">
         <p>После заклинания «{name}» бросайте к20 только по просьбе Мастера. Заклинание Волны действует полный срок без метамагии и без концентрации.</p>
-        {!surge ? <button className="primary" disabled={!!why} onClick={roll}>{why || "По просьбе Мастера · к20"}</button>
-          : !surge.face ? <button className="primary" onClick={() => {show(false); surgeRoll();}}>Определить эффект · к100</button> : <>
+        {!surge ? <ApplyButton disabled={!!why} onClick={roll}>{why || <>По просьбе Мастера · <Facts items={{kind:"die",die:20}} /></>}</ApplyButton>
+          : !surge.face ? <ApplyButton onClick={() => {show(false); surgeRoll();}}>Определить эффект · <Facts items={{kind:"die",die:100}} /></ApplyButton> : <>
           <p>{wildSurgeRule(c,surge.face)}</p>
           <label>к100 · {surge.face}<input aria-label="Эффект Волны" value={text} maxLength={250} onChange={e => setText(e.target.value)}/></label>
-          <button className="primary" disabled={!text.trim()} onClick={() => {
+          <ApplyButton disabled={!text.trim()} onClick={() => {
             useStore.getState().update(c.id,x => { arcana(x).wildSurge = { face: surge.face, effect: text.trim() }; }, "Волна · " + text.trim());
             show(false);
-          }}>Записать эффект</button>
+          }}>Записать эффект</ApplyButton>
         </>}
       </div>
-    </Modal>}
+    </MechanicCard>}
   </>;
 }
 
@@ -217,9 +226,9 @@ export default {
     const ward = c.profiles?.arcana?.bastion;
     return <>
       <WildEvent c={c} sheet={sheet}/>
-      {ward && <GameRow art={"feature:" + blast} title={"Бастион закона · " + ward.dice + "к8"}
+      {ward && <MechanicRow kind="effect" placement="status" art={"feature:" + blast} title="Бастион закона" effects={[{kind:"other",formula:ward.dice+"к8"}]}
         detail={ward.target === "self" ? "На себе · выбрать кости при уроне" : ward.target + " · учёт вручную"}
-        control={ward.target !== "self" && <button onClick={() => update(c, "Потрачена кость бастиона", x => spendBastion(x, 1))}>−1к8</button>}/>}
+        control={ward.target !== "self" && <ApplyButton intent="secondary" onClick={() => update(c, "Потрачена кость бастиона", x => spendBastion(x, 1))}><Facts items={{kind:"die",die:8,text:"−1к8"}} /></ApplyButton>}/>}
       {turnOf(c).once?.[wild] && !c.profiles?.arcana?.wildSpell && <small>Волна уже проверялась в этот ход</small>}
     </>;
   },

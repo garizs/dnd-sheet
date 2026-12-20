@@ -9,6 +9,7 @@ import { actCards, type ActCard } from "./acts";
 import { blockedTurn } from "./vitals";
 import { rangerInitiative } from "./profiles/ranger";
 import { trained } from "./profiles/powers";
+import { slotArt, slotKey, slotName } from "./resourcesSlot";
 
 export { primaryResource, normalizeChannelUses, resourceReset, applyRestResources, INTERVENTION,
   interventionRemaining, SURGE, WARD } from "./resourcesBase";
@@ -373,11 +374,8 @@ export function repeatPayments(c: Character, sheet: Sheet, id: string, card?: Ac
   const minimum = repeatSlots[id];
   if (!minimum) return [];
   return availableResourceSlots(c, sheet, minimum).filter(s => minimum !== 5 || s.level === 5).map(slot => {
-    const pact = slot.source === "pact";
-    const name = pact ? "Договор" : slot.created ? "Созданная" : "Обычная";
-    const label = name + " " + ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"][slot.level];
-    return { id: pact ? "pact" : (slot.created ? "created:" : "slot:") + slot.level,
-      label, art: pact ? "resource:pact-magic" : "resource:spell-slot", count: 1, left: slot.left, slot };
+    const id = slotKey(slot);
+    return { id, label: slotName(slot), art: slotArt(id), count: 1, left: slot.left, slot };
   });
 }
 

@@ -1,13 +1,20 @@
 import type { ActCard } from "../../rules/acts";
 import { damageTypeById } from "../../data/catalog";
 import { abilityShort, type AttackInfo, type Sheet } from "../../rules/derive";
-import { criticalDice, dice, formatDice, parseDice } from "../../rules/dice";
+import { criticalDice, dice, formatDice, parseDice, type DiceExpr } from "../../rules/dice";
 import type { PaidDamage } from "../../rules/pendingAttack";
-import { damageId } from "../DamageType";
+import { damageId } from "../library/damage";
 
 /** Keep the label, type and formula together through the hit decision. */
 export function guaranteed(part: AttackInfo["extra"][number]) {
   return !part.when || part.when === "Улучшенная божественная кара, каждое попадание";
+}
+
+/** Same dice and fixed modifiers as the actual hit. Only the rolled part is
+ * doubled on a critical hit. Flat costs and damage remain unchanged. */
+export function hitEffects(expr: DiceExpr, type?: string | null) {
+  const part = (crit: boolean) => ({ kind: "damage" as const, type, formula: formatDice(criticalDice(expr, crit)) });
+  return { effects: [part(false)], criticalEffects: expr.dice.length ? [part(true)] : undefined };
 }
 
 /** Only selected conditional components reach the damage roll. Typed groups

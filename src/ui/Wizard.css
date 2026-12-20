@@ -3,9 +3,9 @@
 .wiz .game-row.choice { padding: 0; align-items: stretch; gap: 0; }
 .wiz .game-row.choice.on { background: var(--accent-bg); border: 1px solid var(--accent); }
 .wiz .choice.on .game-row-main[aria-pressed=true] { box-shadow: none; background: transparent; }
-.wiz .choice .nm { font: 700 1.0625rem/1.25 var(--mobile-font-title); }
-.wiz .choice .chips { flex-wrap: wrap; }
-.wiz .choice .tg, .wiz .choice .chips .pill { font-size: .8125rem; }
+.wiz .choice .game-row-title { font: 700 1.0625rem/1.25 var(--mobile-font-title); }
+.wiz .choice .mechanic-facts { font-size: .8125rem; }
+.wiz .wiz-skill-preview { display:flex; gap:8px; align-items:center; margin-bottom:5px; }
 .wiz .choice, .wiz .card { overflow-wrap: anywhere; }
 .wiz .wiz-footer .inner { max-width: 30rem; gap: 6px; flex-wrap: wrap; }
 .wiz .wiz-footer .preview { min-width: 0; font-size: .8125rem; flex: 1 1 7rem; white-space: normal; display: block; overflow-wrap: anywhere; }
@@ -17,7 +17,6 @@
   .wiz .wiz-footer button { flex: 1 1 auto; }
 }
 
-.wiz .picked-mark { margin-left: 6px; color: var(--accent); vertical-align: middle; }
 .wiz button.chip { min-height: 44px; white-space: normal; overflow-wrap: anywhere; max-width: 100%; }
 
 .wiz .wiz-footer .inner:has(>button:nth-of-type(3)) .preview { order: -1; flex-basis: 100%; }
@@ -32,6 +31,7 @@
 .wiz .content .head { flex-wrap: wrap; }
 .wiz .content .head h2 { hyphens: auto; }
 .wiz .content :is(.tip,.info-box,label) { font-size: .8125rem; hyphens: auto; }
+.wiz .ability-row { grid-template-columns:minmax(0,1fr) 72px minmax(3.25rem, auto); }
 .wiz .ability-row > span { hyphens: auto; }
 .wiz .ability-methods button { flex-basis: 8.5rem; }
 .wiz .wiz-footer .preview { text-wrap: pretty; }
@@ -55,7 +55,7 @@
   .wiz .content .card.row .grow { flex-basis: 100%; }
   .wiz .content h2 { font-size: 1rem; hyphens: auto; }
   .wiz .content .grid2 { grid-template-columns: minmax(0,1fr); }
-  .wiz .choice .nm { hyphens: auto; }
+  .wiz .choice .game-row-title { hyphens: auto; }
   .wiz .choice .game-row-main { align-items: flex-start; }
   .wiz .choice .game-art, .wiz .choice .game-row-info { align-self: flex-start; }
   .wiz .choice .game-art { margin-top: 4px; }

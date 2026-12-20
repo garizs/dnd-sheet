@@ -1,9 +1,8 @@
 import { useId, useState } from "react";
-import { IconArrowsHorizontal, IconBolt, IconCube, IconFocus2, IconHandStop, IconHourglass, IconUser, IconUserCheck } from "@tabler/icons-react";
+import { IconArrowsHorizontal, IconFocus2, IconHandStop, IconUser } from "@tabler/icons-react";
 import { actualSpell, areaShape, durationLabel, rangeLabel } from "../../rules/spellPlan";
 import type { SpellResult } from "../../rules/spellcalc";
-import { formatMod } from "../../rules/dice";
-import { Art } from "../Art";
+import { AttackBonus, Facts } from "../library/Mechanics";
 import styles from "./Spells.module.css";
 
 /** Dimensions are drawn in local coordinates. No global ids collide with a nested read-only card. */
@@ -83,7 +82,6 @@ export function SpellGeometry({ r, meta }: { r: SpellResult; meta?: string }) {
   const touch = s.range === "Касание";
   const Sign = touch ? IconHandStop : self ? IconUser : r.attack ? IconFocus2 : IconArrowsHorizontal;
   const heading = area?.name ?? (touch || self ? s.range : r.attack ? (s.attack === "melee" ? "Рукопашная атака" : "Дальняя атака") : "Дистанция");
-  const instant = /^Мгновенн/.test(s.dur);
   return <>
     {s.id === "wall-of-fire" && <div className={styles.choices}>
       <button aria-pressed={!ring} onClick={() => setRing(false)}>Стена</button>
@@ -94,14 +92,14 @@ export function SpellGeometry({ r, meta }: { r: SpellResult; meta?: string }) {
         : <span className={styles.target}><Sign size={42} stroke={1.75} aria-hidden /></span>}</div>
       <div className={styles.dimensions}>
         <h3>{heading}</h3>
-        {area?.dimensions.map(d => <span key={d}><IconCube size={15} aria-hidden />{d}</span>)}
-        {touch && s.id === "fly" && <span><IconUserCheck size={15} aria-hidden />Согласная цель</span>}
-        {touch && s.id === "light" && <span>Один предмет</span>}
-        {self && area && <span><IconUser size={15} aria-hidden />От вас</span>}
-        {!self && !touch && <span><IconArrowsHorizontal size={16} aria-hidden />{area && "Дистанция "}{rangeLabel(s)}</span>}
-        {r.attack && <span><Art art="die:D20" size={16} />{formatMod(r.attack.value)} к попаданию</span>}
-        {s.conc && <span><Art art="condition:concentration" size={16} />Концентрация</span>}
-        <span>{instant ? <IconBolt size={16} aria-hidden /> : <IconHourglass size={16} aria-hidden />}{durationLabel(s)}</span>
+        {area?.dimensions.map(d => <Facts key={d} items={{kind:"area",text:d}} />)}
+        {touch && s.id === "fly" && <Facts items={{kind:"target",text:"Согласная цель"}} />}
+        {touch && s.id === "light" && <Facts items={{kind:"target",text:"Один предмет"}} />}
+        {self && area && <Facts items={{kind:"target",text:"От вас"}} />}
+        {!self && !touch && <Facts items={{kind:"range",text:(area ? "Дистанция " : "") + rangeLabel(s)}} />}
+        {r.attack && <span><AttackBonus bonus={r.attack.value} /> к попаданию</span>}
+        {s.conc && <Facts items={{kind:"concentration",text:"Концентрация"}} />}
+        <Facts items={{kind:"duration",text:durationLabel(s)}} />
       </div>
     </div>
   </>;

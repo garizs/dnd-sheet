@@ -7,15 +7,28 @@ import { undoChanges } from "../../rules/undo";
 import { spendResources } from "../../rules/resources";
 import { divineState } from "../../rules/profiles/divineState";
 import { useStore } from "../../state/store";
-import { GameRow } from "../GameRow";
-import { ResourcePrice } from "../Resources";
-import { Sheet as Modal } from "../common";
+import { channelCards, recovery } from "../../rules/profiles/cleric";
+import { channel } from "../../rules/divineSpells";
+import { ApplyButton, MechanicCard, MechanicRow, type EffectPart, type FactList, type Price } from "../library/Mechanics";
 import { useActInfo } from "../AbilityInfo";
 import type { ProfileActionProps } from "../abilityProfiles";
 import "./divine.css";
 
 export type Owner = { c: Character; sheet: Sheet };
-export const glyph = { action: "●", bonus: "▲", reaction: "◆", none: "", free: "", passive: "" };
+/** Both the action group and the opened card use the same resource owners. */
+export function channelCost(key: string): Record<string, number> {
+  return key === recovery ? { [channel]:1, [recovery]:1 } : { [channel]:1 };
+}
+export function actionPrice(c: Character, sheet: Sheet, economy: Economy, costs: Record<string,number>): Price | null {
+  const prices: Price[] = [];
+  if (economy === "action" || economy === "reaction" || economy === "bonus") prices.push({kind:economy,text:""});
+  for (const [id,n] of Object.entries(costs)) if (n > 0) prices.push({kind:"resource",id,n,c,sheet});
+  return prices.length > 1 ? {kind:"all",prices} : prices[0] ?? null;
+}
+export function cardPrice(c: Character, sheet: Sheet, card: ActCard) {
+  const cost = card.cost && "res" in card.cost ? card.cost : undefined;
+  return actionPrice(c,sheet,card.economy,channelCards.includes(card.key) ? channelCost(card.key) : cost ? {[cost.res]:cost.n} : {});
+}
 export const title = (card: ActCard) => card.name.replace(/^Божественный канал:\s*/i, "");
 export const reason = (c: Character, s: Sheet, economy: Economy, prices: Record<string, number> = {}) => {
   const low = Object.entries(prices).flatMap(([id, n]) => {
@@ -44,35 +57,39 @@ export function commit(c: Character, sheet: Sheet, label: string, economy: Econo
 export function report(c: Character, name: string, ...lines: string[]) {
   useStore.getState().update(c.id, x => { divineState(x).last = { name, lines }; }, name);
 }
-export function ActionModal({ card, onClose, onInfo, children, blocked, onAccept, button, name, bare, status }: Pick<ProfileActionProps, "card" | "onClose" | "onInfo"> & {
-  blocked?: string | null; children: ReactNode; onAccept: () => void; button: ReactNode; name?: string; bare?: boolean; status?: ReactNode;
+export function ActionModal({ c, sheet, card, onClose, onInfo, children, blocked, onAccept, button, name, bare, status, price, effects, detail, actionLabel }: ProfileActionProps & {
+  blocked?: string | null; children: ReactNode; onAccept: () => void; button: string; name?: string; bare?: boolean; status?: ReactNode;
+  price?:Price|null; effects?:EffectPart[]; detail?:FactList; actionLabel?:string;
 }) {
-  return <Modal open title={name || title(card)} art={bare ? undefined : "feature:" + card.key} onClose={onClose} className="divine-modal"
+  const cost = price === undefined ? cardPrice(c, sheet, card) : price;
+  return <MechanicCard kind="ability" mode={blocked ? "blocked" : "apply"} open title={name || title(card)} art={bare ? undefined : "feature:" + card.key}
+    effects={effects} detail={detail} onClose={onClose} className="divine-modal"
     footer={<div className="vital-stack">
       {status && <strong>{status}</strong>}
-      {blocked && <small role="alert">{blocked}</small>}
-      <button className="primary" disabled={!!blocked} onClick={onAccept}>{button}</button>
+      <ApplyButton reason={blocked} disabled={!!blocked} onClick={onAccept} price={cost ?? undefined} aria-label={actionLabel ?? button}>{button}</ApplyButton>
     </div>}>
     <div className="divine-stack"><button className="ghost divine-info" onClick={() => onInfo(card)}>Описание умения</button>
       {children}
     </div>
-  </Modal>;
+  </MechanicCard>;
 }
-export function AbilityRow({ card, c, sheet, detail, disabled, onOpen, name, price }: Owner & {
-  card: ActCard; detail: ReactNode; disabled?: string | null; onOpen: () => void; name?: string; price?: ReactNode;
+export function AbilityRow({ card, c, sheet, detail, disabled, onOpen, name, price, effects, compact }: Owner & {
+  card: ActCard; detail?: FactList; disabled?: string | null; onOpen: () => void; name?: string; price?: Price | null; effects?:EffectPart[];
+  compact?:boolean;
 }) {
   const { showInfo, dialog } = useActInfo(c, sheet);
   const [showBlocked, set] = useState(false);
-  const id = card.cost && "res" in card.cost ? card.cost : undefined;
   const info = () => disabled ? set(true) : showInfo(card);
-  return <div data-act={card.key}>
-    <GameRow title={name || title(card)} detail={disabled || detail} muted={!!disabled} art={"feature:" + card.key}
-      price={price ?? <>{glyph[card.economy]} {id && <ResourcePrice c={c} sheet={sheet} id={id.res} n={id.n}/>}</>}
-      onTap={onOpen} onInfo={info}/>
-    {showBlocked && <Modal open title={title(card)} art={"feature:" + card.key} onClose={() => set(false)}>
-      <p role="alert">{disabled}</p><p>{card.summary}</p>
+  const cost = price === undefined ? cardPrice(c,sheet,card) : price;
+  return <div data-act={card.key} className={compact ? undefined : "game-group"}>
+    <MechanicRow kind="ability" placement={compact ? "status" : undefined} size={compact?34:undefined}
+      title={name || title(card)} detail={detail}
+      reason={disabled} effects={effects} art={"feature:" + card.key} price={cost} onTap={onOpen} onInfo={info}/>
+    {showBlocked && <MechanicCard kind="ability" mode="blocked" open title={name || title(card)} art={"feature:" + card.key}
+      reason={disabled} price={cost} effects={effects} detail={detail} onClose={() => set(false)}>
+      <p>{card.summary}</p>
       <button className="secondary" onClick={() => showInfo(card)}>Полное описание</button>
-    </Modal>}
+    </MechanicCard>}
     {dialog}
   </div>;
 }

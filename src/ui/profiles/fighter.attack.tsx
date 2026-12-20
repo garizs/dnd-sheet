@@ -5,7 +5,7 @@ import { actCards, type ActCard } from "../../rules/acts";
 import { usePoints } from "../../rules/abilityUse";
 import { hitCards, quoteAttempt } from "../../rules/attempt";
 import { abilityShort, derive } from "../../rules/derive";
-import { criticalDice, dice, flat, formatDice, formatMod } from "../../rules/dice";
+import { criticalDice, dice, flat, formatDice } from "../../rules/dice";
 import type { PaidDamage } from "../../rules/pendingAttack";
 import {
   ARCHERY, GIANT, GUARDED, MARK, PRECISION, PSI, RAPID, RETALIATE, RIPOSTE, SHOT, STRIKE, SUPERIORITY,
@@ -15,11 +15,11 @@ import {
 import { fighter, warrior } from "../../rules/profiles/warrior";
 import { economyReason, markOnce, spendEconomy, turnMut } from "../../rules/turn";
 import { activeEffects, endSpellEffect, healCharacter, setManualCondition } from "../../rules/vitals";
-import { GameRow } from "../GameRow";
+import { ApplyButton, MechanicRow, MechanicPrice, SaveDC, weaponEffects } from "../library/Mechanics";
+import { hitEffects } from "../tabs/attackDamage";
 import { useActInfo } from "../AbilityInfo";
 import type { AttackProfile, AttackRider, HitContext, Shoot } from "../attackProfiles";
-import { damageId } from "../DamageType";
-import { ResourcePrice } from "../Resources";
+import { damageId } from "../library/damage";
 import { weaponArt, weaponBlock } from "../tabs/useWeaponAttack";
 import { SurgeButton } from "./fighter.profile";
 import { change, Confirmation, Target, type Hero } from "./WarriorControls";
@@ -34,9 +34,9 @@ function Status({ c, sheet }: Hero) {
   const guard = opening && remaining(c, sheet, PSI) > 0;
   return <>
     {opening && <div className="game-group">
-      <GameRow title="Защищённый разум" art={"feature:" + GUARDED}
-        detail={guard ? "Начало хода · снять испуг и очарование" : "Псионические кости закончились"}
-        price={<ResourcePrice id={PSI} n={1} />} muted={!guard}
+      <MechanicRow kind="ability" title="Защищённый разум" art={"feature:" + GUARDED}
+        detail="Начало хода · снять испуг и очарование" reason={guard ? null : "Псионические кости закончились"}
+        price={{kind:"resource", id:PSI, c, sheet}}
         onTap={guard ? () => change(c, "Защищённый разум", x => {
           if (!usePoints(x, sheet, PSI, 1)) return;
           for (const e of activeEffects(x)) if (e.target === "self" && mental.includes(e.condition ?? "")) endSpellEffect(x, e.id);
@@ -45,16 +45,23 @@ function Status({ c, sheet }: Hero) {
           markOnce(turnMut(x), "guarded-mind-paid");
         }) : undefined} />
     </div>}
-    {state.allies && <div className="play-state">{state.allies}
-      <button className="ghost" onClick={() => change(c, "Вдохновляющий всплеск", x => { delete warrior(x).allies; })}>Готово</button></div>}
-    {state.spirit && <div className="play-state">Боевой дух · преимущество на атаки оружием до конца хода</div>}
-    {!!state.giant && <div className="play-state">Мощь великана · {state.giant} раундов · преимущество СИЛ</div>}
-    {state.curse && <div className="play-state">{state.curse} · помеха на следующий спасбросок от вашего заклинания
-      <button className="ghost" onClick={() => change(c, "Мистический удар", x => { delete warrior(x).curse; })}>Спасбросок сделан</button>
-    </div>}
+    {state.allies && <MechanicRow kind="effect" title="Вдохновляющий всплеск"
+      art="feature:purple-dragon-knight-inspiring-surge" detail={state.allies}
+      control={<ApplyButton intent="secondary" onClick={() => change(c, "Вдохновляющий всплеск", x => {
+        delete warrior(x).allies;
+      })}>Готово</ApplyButton>} />}
+    {state.spirit && <MechanicRow kind="effect" art="feature:samurai-fighting-spirit" title="Боевой дух"
+      detail={["Преимущество на атаки оружием", {kind:"duration", text:"до конца хода"}]} />}
+    {!!state.giant && <MechanicRow kind="effect" art={"feature:" + GIANT} title="Мощь великана"
+      detail={[{kind:"duration",text:state.giant + " раундов"}, "Преимущество СИЛ"]} />}
+    {state.curse && <MechanicRow kind="effect" art="feature:eldritch-knight-eldritch-strike" title="Мистический удар"
+      detail={[{kind:"target", text:state.curse}, "Помеха на следующий спасбросок от вашего заклинания"]}
+      control={<ApplyButton intent="secondary" onClick={() => change(c, "Мистический удар", x => {
+        delete warrior(x).curse;
+      })}>Спасбросок сделан</ApplyButton>} />}
     {state.marked && <div className="game-group">
-      <GameRow art={"feature:" + MARK} title={"Непоколебимая метка · " + state.marked}
-        detail="В 5 фт броски атаки по другим с помехой" price={remaining(c, sheet, MARK) + "/" + Math.max(1, sheet.mods.str)} />
+      <MechanicRow kind="effect" art={"feature:" + MARK} title={"Непоколебимая метка · " + state.marked}
+        detail="В 5 фт броски атаки по другим с помехой" price={{kind:"stock", id:MARK, left:remaining(c, sheet, MARK), max:Math.max(1, sheet.mods.str)}} />
       {!state.markExpires && <Confirmation label="Цель ранила другое существо" checked={!!state.wounded}
         set={value => change(c, "Цель метки", x => { warrior(x).wounded = value; })} />}
     </div>}
@@ -74,8 +81,8 @@ function Before({ c, sheet, shoot }: Hero & { shoot: Shoot }) {
   const options = <div className="game-group">{attacks.map(a => {
     const offer = quoteAttempt(t, sheet, a, type);
     const why = weaponBlock(c, a) || ("error" in offer && offer.error);
-    return <GameRow key={a.uid} title={a.name} art={weaponArt(c, a)} detail={why || formatDice(a.damage)}
-      price={"к20 " + formatMod(a.toHit.value)} muted={!!why || !again && !target.trim()}
+    return <MechanicRow kind="weapon" key={a.uid} title={a.name} art={weaponArt(c, a)} effects={weaponEffects(a)}
+      reason={why || undefined} price={{kind:"attack",bonus:a.toHit.value}} muted={!!why || !again && !target.trim()}
       onTap={why || !again && !target.trim() ? undefined : () => shoot(a, type, false, false, target)} />;
   })}</div>;
   return again ? <div className="aa-form" data-rapid="extra">
@@ -99,31 +106,35 @@ function After({ c, sheet, shoot }: Hero & { shoot: Shoot }) {
   const archery = cl.subclassId === "arcane-archer";
   return <>
     {offer && <div className="game-group">
-      {sheet.attacks.filter(a => a.uid !== "unarmed" && (!reprisal || a.melee)).map(a => <GameRow
+      {sheet.attacks.filter(a => a.uid !== "unarmed" && (!reprisal || a.melee)).map(a => <MechanicRow kind="weapon"
         key={a.uid} art={weaponArt(c, a)} title={offer + " · " + a.name}
-        detail={reason || (reprisal ? c.profiles?.warrior?.reprisal + " · преимущество · +" + Math.floor(cl.level / 2) + " к урону" : "После заклинания · один удар")}
-        price={"▲ " + formatMod(a.toHit.value)} muted={!!reason} onTap={reason ? undefined : () => shoot(a, "bonus", false, false, offer)} />)}
+        effects={reprisal ? [...weaponEffects(a), {kind:"damage", type:a.damageType, formula:String(Math.floor(cl.level / 2))}] : weaponEffects(a)}
+        detail={reprisal ? [{kind:"target", text:c.profiles?.warrior?.reprisal ?? ""}, "преимущество"] : "После заклинания · один удар"}
+        reason={reason} price={{kind:"all", prices:[{kind:"bonus",text:""}, {kind:"attack",bonus:a.toHit.value}]}} onTap={reason ? undefined : () => shoot(a, "bonus", false, false, offer)} />)}
     </div>}
     {precision && <details className="aa-base">
       <summary>Варианты атаки · Сл {maneuverDC(c, sheet)}</summary>
       <div className="game-group">
-        <GameRow title="Точная атака" detail={"К следующему попаданию +1к" + die(c)}
-          art={"feature:" + PRECISION} selected={!!c.profiles?.warrior?.precision} price={<ResourcePrice id={SUPERIORITY} n={1} />}
-          muted={!!c.pendingAttack || !remaining(c, sheet, SUPERIORITY)}
+        <MechanicRow kind="ability" title="Точная атака" detail="К следующему попаданию"
+          effects={[{kind:"other", formula:formatDice(dice(1,die(c)))}]}
+          art={"feature:" + PRECISION} selected={!!c.profiles?.warrior?.precision} price={{kind:"resource",id:SUPERIORITY,c,sheet}}
+          reason={c.pendingAttack ? "Завершите атаку" : !remaining(c, sheet, SUPERIORITY) ? "Кости закончились" : undefined}
           onInfo={() => info.showInfo(precision)} onTap={c.pendingAttack || !remaining(c, sheet, SUPERIORITY) ? undefined : () => change(c, precision.name, x => {
             warrior(x).precision = !c.profiles?.warrior?.precision;
           })} />
       </div>
       <div className="play-modes">{(["str", "dex"] as const).map(stat =>
-        <button key={stat} className="secondary" aria-pressed={(c.profiles?.warrior?.maneuverAbility ??
+        <ApplyButton key={stat} intent="secondary" aria-pressed={(c.profiles?.warrior?.maneuverAbility ??
           (sheet.mods.dex > sheet.mods.str ? "dex" : "str")) === stat} onClick={() => change(c, "Сложность приёмов", x => {
           warrior(x).maneuverAbility = stat;
-        })}>{abilityShort(stat)} · Сл {8 + sheet.prof.value + sheet.mods[stat]}</button>)}</div>
+        })}><SaveDC ability={abilityShort(stat)} dc={8 + sheet.prof.value + sheet.mods[stat]} /></ApplyButton>)}</div>
     </details>}
     {archery && <details className="aa-base">
-      <summary>Варианты · Выстрелы {remaining(c, sheet, ARCHERY)}/2</summary>
-      {cards.filter(k => shot(k.key)).map(k => <GameRow key={k.id} title={k.name} art={"feature:" + k.key}
-        detail={c.turn?.once?.[ARCHERY] ? "Уже в этот ход" : k.on ? "При попадании из лука" : "Вместо атаки"}
+      <summary>Варианты · Выстрелы <MechanicPrice value={{kind:"stock",left:remaining(c, sheet, ARCHERY),max:2}} /></summary>
+      {cards.filter(k => shot(k.key)).map(k => <MechanicRow kind="ability" key={k.id} title={k.name} art={"feature:" + k.key}
+        detail={k.on ? "При попадании из лука" : "Вместо атаки"} reason={c.turn?.once?.[ARCHERY] ? "Уже в этот ход" : undefined}
+        price={{kind:"resource",id:ARCHERY,c,sheet}}
+        effects={k.dice?.kind === "damage" ? hitEffects(k.dice.expr, damageId(k.dice.type)).effects : undefined}
         onInfo={() => info.showInfo(k)} />)}
     </details>}
     <SurgeButton c={c} sheet={sheet} />
@@ -155,8 +166,9 @@ function move(ctx: HitContext, card: ActCard): AttackRider {
     economyReason(c, card.economy) ?? undefined;
   return {
     id: card.id, label: card.name, art: "feature:" + card.key,
-    sub: "+1к" + die(c) + " к урону" + (card.save ? " · " + abilityShort(card.save.ability) + " против " + maneuverDC(c, sheet) : ""),
-    price: <ResourcePrice id={SUPERIORITY} n={1} />, choice: "При попадании", fullRow: true,
+    ...(card.dice?.kind === "damage" ? hitEffects(dice(1,die(c)),ctx.a.damageType) : {}),
+    detail: card.save && {kind:"save", ability:abilityShort(card.save.ability), dc:maneuverDC(c,sheet)},
+    price: {kind:"resource",id:SUPERIORITY,c,sheet}, choice: "При попадании", fullRow: true,
     onInfo: () => ctx.showInfo?.(card), control: trip ? <Size inputs={inputs} /> : undefined,
     reason, disabled: !!reason,
     apply(x, d) {
@@ -177,8 +189,11 @@ function magicShot(ctx: HitContext, card: ActCard): AttackRider {
   const reason = c.turn?.once?.[ARCHERY] ? "Уже в этот ход" : !remaining(c, sheet, ARCHERY) ? "До короткого отдыха" : undefined;
   return {
     id: card.id, label: card.name, art: "feature:" + card.key, choice: SHOT, fullRow: true,
-    sub: [card.dice?.text, card.area, card.save && abilityShort(card.save.ability) + " против " + card.save.dc].filter(Boolean).join(" · "),
-    onInfo: () => ctx.showInfo?.(card), disabled: !!reason, reason, price: <ResourcePrice id={ARCHERY} n={1} />,
+    ...(card.dice?.kind === "damage" ? hitEffects(card.dice.expr,damageId(card.dice.type)) : {}),
+    detail:[card.area && {kind:"area",text:card.area}, card.save && {
+      kind:"save",ability:abilityShort(card.save.ability),dc:card.save.dc,
+    }],
+    onInfo: () => ctx.showInfo?.(card), disabled: !!reason, reason, price: {kind:"resource",id:ARCHERY,c,sheet},
     apply(x, d) {
       if (x.turn?.once?.[ARCHERY] || !remaining(x, sheet, ARCHERY)) return "Магический выстрел больше недоступен.";
       useShot(x);
@@ -202,7 +217,7 @@ function riders(ctx: HitContext): AttackRider[] {
     if (shot(card.key) && payment.from === "action" && bow(sheet, a)) result.push(magicShot(ctx, card));
     if (card.key === MARK && a.melee) {
       result.push({
-        id: card.id, label: "Непоколебимая метка", art: "feature:" + MARK, sub: "Без расхода · до конца следующего хода",
+        id: card.id, label: "Непоколебимая метка", art: "feature:" + MARK, price:{kind:"free"}, detail:{kind:"duration",text:"до конца следующего хода"},
         onInfo: () => ctx.showInfo?.(card), control: <Named inputs={ctx.inputs} field="mark" />,
         apply(x, d) {
           const name = ctx.inputs.mark?.trim();
@@ -219,7 +234,7 @@ function riders(ctx: HitContext): AttackRider[] {
   if (cl.subclassId === "eldritch-knight" && cl.level >= 10 && a.uid !== "unarmed") {
     const key = "eldritch-knight-eldritch-strike";
     result.push({
-      id: key, art: "feature:" + key, label: "Мистический удар", sub: "Помеха на следующий спасбросок",
+      id: key, art: "feature:" + key, label: "Мистический удар", detail: "Помеха на следующий спасбросок",
       control: <Named inputs={ctx.inputs} field="curse" />,
       apply(x, d) {
         const name = ctx.inputs.curse?.trim();
@@ -234,7 +249,7 @@ function riders(ctx: HitContext): AttackRider[] {
   if (c.profiles?.warrior?.giant && !c.turn?.outsideTurn && !c.turn?.once?.[GIANT]) {
     const n = cl.level >= 18 ? 10 : cl.level >= 10 ? 8 : 6;
     result.push({
-      id: GIANT, art: "feature:" + GIANT, label: "Мощь великана", sub: "+1к" + n + " · раз в ваш ход",
+      id: GIANT, art: "feature:" + GIANT, label: "Мощь великана", detail:"Раз в ваш ход", ...hitEffects(dice(1,n),a.damageType),
       apply(x, d) {
         if (x.turn?.once?.[GIANT] || !x.profiles?.warrior?.giant) return "Мощь великана уже недоступна.";
         markOnce(turnMut(x), GIANT); extraWeaponDie(d, n, "Мощь великана");

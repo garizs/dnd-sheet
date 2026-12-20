@@ -91,7 +91,9 @@ for(const [oath,id] of [["glory","glory-living-legend"],["watchers","watchers-mo
     await enter(ada(oath,20));await tap(act(id));await apply();
     const first=await snap("first");expect(first.used[id]).toBe(1);expect(first.slotsUsed[4]).toBe(0);
     await next();await tap(act(id));await expect(button(modal,"Применить")).toBeDisabled();
-    await tap(modal.getByText("Обычная V",{exact:true}));await snap("price");await apply();await again();
+    const slot=modal.locator('.slot-price[data-source="ordinary"][data-level="5"]');
+    await expect(slot).toContainText("Обычная V");await tap(slot);
+    await expect(slot).toHaveAttribute("data-mode","preview");await snap("price");await apply();await again();
     const repeat=await snap("second");expect(repeat.slotsUsed[4]).toBe(1);expect(repeat.used[id]).toBe(1);
     expect(effect(repeat,id).remaining).toBe(60);
   });
@@ -106,7 +108,7 @@ check("redemption",async({page,enter,tap,btn,snap,rest,again,hide})=>{
   await enter(ada("redemption",20));await action(page,"Эмиссар искупления");
   const target=page.getByLabel("Существо",{exact:true});
   await target.fill("Огр");await page.getByLabel("Урон после сопротивления").fill("11");
-  await expect(page.getByText(/5 излучением/).first()).toBeVisible();await snap("reflected");
+  await expect(page.locator('.pal-form [data-damage-type="radiant"][data-formula="5"]')).toBeVisible();await snap("reflected");
   await tap(btn(/Атаковал, применил/));await hide();await again();await action(page,"Эмиссар искупления");
   await target.fill("Огр");await expect(page.getByText(/против этой цели не действуют/)).toBeVisible();
   expect((await snap("exempt")).profiles.paladin.exempt.targets).toEqual(["Огр"]);

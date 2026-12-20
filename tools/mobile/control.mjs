@@ -179,6 +179,7 @@ for(const motion of ["reduce","no-preference"]){
       await expect(stun).toHaveAttribute("aria-pressed","true");
       check17(await capture("back"));
       await page.setViewportSize({width:430,height:310});
+      await expect(roll).toHaveAttribute("data-short","");
       const distance=await roll.locator(".sheet").evaluate(n=>{n.scrollTo(0,n.scrollHeight);return n.scrollTop;});
       assert.ok(distance>0);
       await info.tap(); await expect(dialog).toHaveCount(2);

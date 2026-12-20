@@ -6,6 +6,7 @@ import { Art } from "./Art";
 import "./Sheet.css";
 
 interface Props {
+  presentation?: {kind: string; mode: string};
   open: boolean;
   title?: ReactNode;
   subtitle?: ReactNode;
@@ -25,11 +26,11 @@ const layers: Layer[] = [];
 // actions or a counter that is still in the same dialog.
 let releaseGuard: (() => void) | undefined;
 function protectTap(e: ReactMouseEvent<HTMLDialogElement>) {
-  if (e.detail === 0 || e.button !== 0) return;
+  if (e.detail === 0 || e.button !== 0 || !e.isTrusted) return;
   const {currentTarget: origin, clientX, clientY} = e;
   releaseGuard?.();
   const guard = (next: MouseEvent) => {
-    if (origin.open || next.button !== 0 || next.type === "click" && next.detail === 0) return;
+    if (origin.open || !next.isTrusted || next.button !== 0 || next.type === "click" && next.detail === 0) return;
     if (Math.hypot(next.clientX - clientX, next.clientY - clientY) > 12) {
       remove();
       return;
@@ -95,7 +96,7 @@ if (typeof window !== "undefined") {
   if (entries) syncBackStack();
 }
 
-function LayerDialog({ onClose, onInfo, title, subtitle, art, footer, label, className, children }: Props) {
+function LayerDialog({ onClose, onInfo, title, subtitle, art, footer, label, className, children, presentation }: Props) {
   const explain = usePress(() => onInfo?.(), () => onInfo?.());
   const infoButton = useRef<HTMLButtonElement>(null);
   const captionPress = usePress(() => {}, () => {
@@ -107,6 +108,7 @@ function LayerDialog({ onClose, onInfo, title, subtitle, art, footer, label, cla
   close.current = onClose;
   const titleId = useId();
   const pressedOutside = useRef(false);
+  const pressedHere = useRef(false);
   const openAt = useRef(0);
   useLayoutEffect(() => {
     const node = ref.current!;
@@ -149,9 +151,19 @@ function LayerDialog({ onClose, onInfo, title, subtitle, art, footer, label, cla
 
   const content = (
     <dialog ref={ref} className={("sheet-dialog " + (className ?? "")).trim()}
+      data-mechanic={presentation && "card"} data-kind={presentation?.kind} data-mode={presentation?.mode}
       aria-modal="true" aria-label={label || (!title ? "Подробности" : undefined)}
       aria-labelledby={title && !label ? titleId : undefined}
-      onClickCapture={protectTap}
+      onPointerDownCapture={e => {
+        // A hold can open this sheet under a finger still touching the old layer.
+        // Its eventual release is not a tap that started in this sheet.
+        pressedHere.current = e.target instanceof Element && e.target.closest("dialog") === e.currentTarget;
+      }}
+      onPointerCancelCapture={() => { pressedHere.current = false; }}
+      onClickCapture={e => {
+        if (pressedHere.current) protectTap(e);
+        pressedHere.current = false;
+      }}
       onCancel={e => {e.preventDefault(); onClose();}}
       onPointerDown={e => { pressedOutside.current = e.target === e.currentTarget; e.stopPropagation(); }}
       onClick={e => {

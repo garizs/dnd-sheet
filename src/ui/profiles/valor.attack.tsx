@@ -25,7 +25,8 @@ export default {
     const gift=c.resourceEffects?.ally;
     if (!gift?.valor || a.uid==="unarmed") return [];
     return [{
-      id:VALOR,label:"Боевое вдохновение",art:"feature:"+VALOR,sub:gift.source+" · к"+gift.die+" к урону",
+      id:VALOR,label:"Боевое вдохновение",art:"feature:"+VALOR,sub:gift.source,price:{kind:"resource",id:"ally",c},
+      effects:[{kind:"damage",formula:"1к"+gift.die,type:a.damageType}],
       control:<CombatDie inputs={inputs} sides={gift.die}/>,
       apply(draft,damage) {
         if (!validDie(inputs.valor??"",gift.die)) return "Укажите грань от 1 до "+gift.die;

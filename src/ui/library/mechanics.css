@@ -1,0 +1,67 @@
+.mechanic-voice { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; white-space:nowrap; }
+.mechanic-attack, .mechanic-die, .mechanic-price, .mechanic-line, .mechanic-facts, .mechanic-fact, .mechanic-formula,
+.mechanic-part, .mechanic-part .item-dice-type {
+  display:inline-flex; flex-wrap:wrap; align-items:center; max-width:100%; min-width:0; gap:3px 5px;
+  overflow-wrap:anywhere; font-variant-numeric:tabular-nums; vertical-align:middle;
+}
+.mechanic-line, .mechanic-facts { gap:3px 8px; line-height:1.34; }
+.mechanic-fact { gap:4px; }
+.mechanic-fact svg { flex:none; }
+.mechanic-facts [data-rarity=Uncommon] {color:var(--mobile-positive)}
+.mechanic-facts [data-rarity=Rare] {color:var(--mobile-slot)}
+.mechanic-facts [data-rarity="Very Rare"] {color:var(--mobile-reaction)}
+.mechanic-facts :is([data-rarity=Legendary],[data-rarity=Artifact]) {color:var(--mobile-bonus)}
+.game-row[data-placement=status] .game-row-main { min-height:44px; padding:0; gap:6px; }
+.game-row[data-placement=status] .game-row-copy {gap:2px}
+.game-row[data-placement=status] .game-row-title {font-size:.9rem}
+.game-row[data-placement=status] .game-row-price {font-size:.9rem}
+.mechanic-attack { color:var(--mobile-gold); font-weight:650; gap:3px; }
+.mechanic-save { font-weight:600; color:var(--text-2); }
+.mechanic-price { font-weight:650; line-height:1.25; gap:3px 5px; }
+.game-row-price > .mechanic-price { justify-content:flex-end; }
+.mechanic-economy { font:500 .87em/1.2 system-ui,sans-serif; color:var(--mobile-action); }
+.mechanic-economy[data-economy=bonus]{color:var(--mobile-bonus)}
+.mechanic-economy[data-economy=reaction]{color:var(--mobile-reaction)}
+.game-heading > .mechanic-economy:only-child {margin-inline-end:.2em}
+.mechanic-economy[data-spent], .mechanic-fact[data-fact=source] { color:var(--text-2) }
+.mechanic-fact[data-fact=positive], .mechanic-price[data-price=selected]{color:var(--mobile-positive)}
+.mechanic-fact[data-fact=reason], .mechanic-fact[data-fact=warning], .mechanic-blocked {
+  color:var(--mobile-gold); font-size:var(--mobile-caption); line-height:1.4;
+}
+.mechanic-effects {
+  display:inline-flex; flex-wrap:wrap; gap:2px 7px; max-width:100%; min-width:0;
+  line-height:1.34; vertical-align:middle; font-variant-numeric:tabular-nums;
+}
+.mechanic-effects[data-mode=row] { font-size:var(--mobile-caption); }
+.mechanic-effects:not([data-mode=row]) { display:grid; grid-template-columns:minmax(0,1fr); width:100%; gap:0; }
+.mechanic-part { gap:2px 4px; color:var(--text); }
+.mechanic-part .item-dice-type { gap:3px; font-weight:530; }
+.mechanic-part > b { min-width:0; letter-spacing:-.012em; line-height:1.3; }
+.mechanic-part .play-type-label { font-weight:520; }
+.mechanic-part-note, .mechanic-caption { width:100%; color:var(--text-2); font-size:var(--mobile-caption); }
+.mechanic-effects:not([data-mode=row]) > .mechanic-part {
+  display:flex; min-height:36px; padding-block:5px; width:100%; gap:4px 8px;
+}
+.mechanic-effects:not([data-mode=row]) > .mechanic-part + .mechanic-part { border-top:1px solid var(--border); }
+.mechanic-effects[data-mode=card] > .mechanic-part { min-height:46px; }
+.mechanic-effects[data-mode=card] > .mechanic-part > b { font-size:1.15rem; }
+.mechanic-effects[data-mode=card] .item-dice-type { margin-inline-start:auto; font-size:.9rem; }
+.mechanic-formula { color:var(--text-2); gap:3px; }
+.mechanic-effects:is([data-mode=history],[data-mode=result]) .mechanic-part > b { margin-inline-start:auto; }
+.mechanic-summary { display:grid; grid-template-columns:minmax(0,1fr); justify-items:start; gap:8px; margin-block:0 12px; }
+.mechanic-summary > .mechanic-price { color:var(--mobile-title-ink); }
+.mechanic-summary > .mechanic-facts { font-size:.9rem; line-height:1.43; }
+button[data-mechanic=apply] { min-height:44px; max-width:100%; white-space:normal; overflow-wrap:anywhere; flex-wrap:wrap; }
+button[data-mechanic=apply] > .mechanic-price { margin-inline-start:6px; }
+button.primary .mechanic-economy, button.primary .mechanic-attack,
+button.primary .mechanic-part, button.primary .mechanic-price .slot-price,
+button.primary .mechanic-price .res-balance[data-resource] {
+  background:var(--mobile-effects); padding:2px 5px; border-radius:5px;
+}
+button.primary .mechanic-economy {display:inline-grid;place-items:center;min-height:1.3em;min-width:1.3em;}
+button.primary .mechanic-price .slot-price {color:var(--mobile-slot)}
+@media (max-width:360px) {
+  .mechanic-line, .mechanic-facts {gap:3px 6px}
+  .mechanic-effects[data-mode=row] .mechanic-part { gap:2px; }
+}
+@media (max-width:23rem) { .game-row-price > .mechanic-price {justify-content:flex-start;} }

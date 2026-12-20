@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { IconInfoCircle } from "@tabler/icons-react";
 import { actsFor, catalogFor } from "../../data/personal";
 import { useStore, type RollResult } from "../../state/store";
 import { replaceD20 } from "../../state/adjustRoll";
@@ -7,10 +6,8 @@ import { availablePoints, sorcery, adept, pointsCost } from "../../rules/spellAc
 import { spendResources } from "../../rules/resources";
 import { rollDie } from "../../rules/dice";
 import { featureCards } from "../../rules/acts";
-import { usePress } from "../press";
 import { AbilityInfo } from "../AbilityInfo";
-import { Art } from "../Art";
-import { ResourcePrice } from "../Resources";
+import { ApplyButton, MechanicRow } from "../library/Mechanics";
 import type { Hero } from "./SpellView";
 import styles from "./Spells.module.css";
 
@@ -21,20 +18,14 @@ export function SpellPower({ c, sheet, id, name, price, resource, selected, reas
 }) {
   const [open, show] = useState(false);
   const explain = () => show(true);
-  const press = usePress(onClick, explain);
   const feature = catalogFor(c).features[id];
   const cards = open && feature ? featureCards(feature, "sorcerer", c, sheet, actsFor(c)) : [];
-  return <div className={styles.spellPower}>
-    <button type="button" {...press} aria-pressed={selected} disabled={!!reason}>
-      <Art art={"feature:" + id} size={29} />
-      <span>{name}{reason && <small>{reason}</small>}</span>
-      <ResourcePrice id={resource} n={price} c={c} sheet={sheet} />
-    </button>
-    <button type="button" className="ghost" aria-label={"Описание. " + name} onClick={explain}>
-      <IconInfoCircle size={19} aria-hidden />
-    </button>
+  return <>
+    <MechanicRow kind="ability" title={name} art={"feature:" + id}
+      reason={reason} disabled={!!reason} onInfo={explain} onTap={onClick} selected={selected}
+      price={{kind:"resource",id:resource,n:price,c,sheet}} />
     {cards.length > 0 && <AbilityInfo c={c} sheet={sheet} cards={cards} onClose={() => show(false)} />}
-  </div>;
+  </>;
 }
 
 export function PowerReroll({c, sheet, roll, seeking}: Hero & {roll: RollResult; seeking?: boolean}) {
@@ -75,9 +66,9 @@ export function PowerReroll({c, sheet, roll, seeking}: Hero & {roll: RollResult;
           {[0,1,2].map(i => <option key={i} value={i} disabled={i > bonus || price - i > points}>Класс {price - i} · Адепт {i}</option>)}
         </select>
       </label>}
-      <button className="primary" disabled={!eligible} onClick={confirm}>
+      <ApplyButton disabled={!eligible} onClick={confirm}>
         {seeking ? "Промах" : "Провал"} · перебросить к20
-      </button>
+      </ApplyButton>
     </div>}
   </>;
 }

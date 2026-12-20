@@ -2,14 +2,13 @@ import { useState } from "react";
 import { BASE_ACTIONS } from "../../rules/acts";
 import { finishTurn, quoteAttempt, releaseAction, type AttemptType } from "../../rules/attempt";
 import type { Character } from "../../rules/character";
-import { type AttackInfo, type Sheet } from "../../rules/derive";
 import { formatMod } from "../../rules/dice";
+import { type AttackInfo, type Sheet } from "../../rules/derive";
 import { economyReason, newTurn, spendEconomy, spentLabel, turnMut, turnOf } from "../../rules/turn";
 import { undoChanges } from "../../rules/undo";
 import { blockedTurn, endIncapacitatedFeatures, endOwnTurnEffects, endSpellEffect, startOwnTurnEffects } from "../../rules/vitals";
 import { useStore } from "../../state/store";
-import { Sheet as Modal } from "../common";
-import { GameRow } from "../GameRow";
+import { ApplyButton, Facts, EconomyMark, MechanicCard, MechanicRow, weaponEffects } from "../library/Mechanics";
 import { attackProfiles } from "../attackProfiles";
 import { extraTurn, resumeTurn } from "../../rules/profiles/fighter";
 import { needsRageEvent } from "../../rules/profiles/barbarian";
@@ -21,9 +20,7 @@ type Hero = { c: Character; sheet: Sheet };
 type Spending = "action" | "bonus" | "reaction";
 type Special = "opportunity-attack" | "grapple" | "shove" | "ready";
 type Shoot = (attack: AttackInfo, type: AttemptType) => void;
-const eco = {
-  action: ["●", "Действие"], bonus: ["▲", "Бонус"], reaction: ["◆", "Реакция"],
-};
+const eco = { action: "Действие", bonus: "Бонус", reaction: "Реакция" };
 const special = (id: Special) => BASE_ACTIONS.find(b => b.id === id)!;
 
 function jump(id: string) {
@@ -94,7 +91,7 @@ export function TurnBar({ c, resume, undoFlurry }: { c: Character; resume: () =>
     else jump(key === "bonus" ? "combat-bonus" : "combat-attacks");
   }
   return <>
-    {extraTurn(c) && <div className="play-state">Дополнительный ход · Стойкость перед смертью</div>}
+    {extraTurn(c) && <MechanicRow kind="effect" art="feature:samurai-strength-before-death" title="Стойкость перед смертью" detail="Дополнительный ход" />}
     <div className="play-budget" aria-label={t.outsideTurn ? "Чужой ход" : "Ваш ход"}>
       {(["action", "bonus", "reaction"] as const).map(k => {
         const extra = k === "action" ? t.extraActions : undefined;
@@ -102,47 +99,47 @@ export function TurnBar({ c, resume, undoFlurry }: { c: Character; resume: () =>
         const spent = t[k];
         return <button key={k} type="button" className="play-mark" data-kind={k} data-spent={!!reason}
           title={spent ? spentLabel(spent) : reason ?? undefined}
-          aria-label={eco[k][1] + (spent ? " · " + spentLabel(spent) : reason ? " · " + reason : " · свободно")}
+          aria-label={eco[k] + (spent ? " · " + spentLabel(spent) : reason ? " · " + reason : " · свободно")}
           onClick={() => open(k)}>
-          <span><b aria-hidden="true">{eco[k][0]}</b> {eco[k][1]}{extra ? " +" + extra : ""}</span>
+          <span><EconomyMark kind={k} spent={!!reason} /> {eco[k]}{extra ? " +" + extra : ""}</span>
           {spent && <small>{spentLabel(spent)}</small>}
         </button>;
       })}
-      <button type="button" className="play-next" onClick={() => next()}>
+      <ApplyButton intent="secondary" className="play-next" onClick={() => next()}>
         {t.outsideTurn ? "Следующий ход" : extraTurn(c) ? "Продолжить прерванный ход" : "Завершить ход"} <span aria-hidden="true">»</span>
-      </button>
+      </ApplyButton>
     </div>
     {t.outsideTurn && <div className="play-outside">
       <span>Чужой ход · {t.reaction ? "реакция потрачена" : "доступны реакции"}</span>
       {previous && JSON.stringify(c.turn) === JSON.stringify(previous.after.turn) &&
-        <button className="ghost" type="button" onClick={() => {
+        <ApplyButton intent="secondary" onClick={() => {
           useStore.getState().update(c.id, x => undoChanges(x, previous.before, previous.after));
           setPrevious(undefined);
           useStore.getState().dismissNotice();
-        }}>Отменить переход</button>}
+        }}>Отменить переход</ApplyButton>}
     </div>}
-    {checkRage && <Modal open title="Сохранить ярость?" art="feature:rage" onClose={() => setCheckRage(false)}>
+    {checkRage && <MechanicCard kind="effect" mode="choose" open title="Сохранить ярость?" art="feature:rage" onClose={() => setCheckRage(false)}>
       <div className="aa-form">
         <p>Если с прошлого хода вы атаковали противника или получили урон, отметьте событие.</p>
-        <button className="secondary" onClick={() => next("attacked")}>Атаковал врага</button>
-        <button className="secondary" onClick={() => next("damaged")}>Получил урон</button>
-        <button className="primary" onClick={() => next("idle")}>Закончить ход и ярость</button>
+        <ApplyButton intent="secondary" onClick={() => next("attacked")}>Атаковал врага</ApplyButton>
+        <ApplyButton intent="secondary" onClick={() => next("damaged")}>Получил урон</ApplyButton>
+        <ApplyButton onClick={() => next("idle")}>Закончить ход и ярость</ApplyButton>
       </div>
-    </Modal>}
-    {fix && <Modal open title={eco[fix][1]} onClose={() => setFix(undefined)}
-      footer={<button type="button" className="primary" onClick={() => {
+    </MechanicCard>}
+    {fix && <MechanicCard kind="action" mode="edit" open title={eco[fix]} onClose={() => setFix(undefined)}
+      footer={<ApplyButton onClick={() => {
         changeTurn(c, "Отметка снята", x => {
           if (fix === "action") delete x.ready;
           releaseAction(turnMut(x), fix);
         });
         setFix(undefined);
-      }}>Освободить</button>}>
+      }}>Освободить</ApplyButton>}>
       <strong>{spentLabel(t[fix] ?? "")}</strong>
       <p>Снимется отметка и сбросятся оставшиеся попытки. Потраченные ресурсы сохранятся.</p>
-      {fix === "bonus" && undoFlurry && <button className="secondary" onClick={() => {
+      {fix === "bonus" && undoFlurry && <ApplyButton intent="secondary" onClick={() => {
         undoFlurry(); setFix(undefined);
-      }}>Отменить Шквал и вернуть 1 ци</button>}
-    </Modal>}
+      }}>Отменить Шквал и вернуть 1 ци</ApplyButton>}
+    </MechanicCard>}
   </>;
 }
 
@@ -167,14 +164,13 @@ function ReadyForm({ c, sheet, close }: Hero & { close: () => void }) {
       <input value={response} maxLength={250} onChange={e => setResponse(e.target.value)} />
     </label>}
     <p className="muted">Подготовка заклинания доступна в его карточке. Нужна концентрация.</p>
-    {reason && <p className="warn-box">{reason}</p>}
-    <button type="button" className="primary" disabled={!trigger.trim() || !answer || !!reason} onClick={() => {
+    <ApplyButton reason={reason} disabled={!trigger.trim() || !answer || !!reason} onClick={() => {
       changeTurn(c, "Подготовлено · " + answer, x => {
         spendEconomy(turnMut(x), "action", "Подготовка");
         x.ready = { trigger: trigger.trim(), response: answer, attackId: attack?.uid };
       });
       close();
-    }}>● Подготовить действие</button>
+    }}><EconomyMark kind="action" /> Подготовить действие</ApplyButton>
   </>;
 }
 
@@ -216,10 +212,9 @@ function Contest({ c, sheet, kind, close }: Hero & { kind: "grapple" | "shove"; 
       {checks.join(" · ")}</label>
     <label className="row"><input type="checkbox" checked={incapacitated} onChange={e => setIncapacitated(e.target.checked)} />
       Цель недееспособна</label>
-    {why && <p className="warn-box">{why}</p>}
-    <button type="button" className="primary" disabled={!!why || !allowed} onClick={attempt}>
-      {incapacitated ? "Заменить одну атаку" : "Атлетика · к20 " + formatMod(sheet.skills.athletics.calc.value)}
-    </button>
+    <ApplyButton reason={why} disabled={!!why || !allowed} onClick={attempt}>
+      {incapacitated ? "Заменить одну атаку" : <Facts items={{kind:"check",text:"Атлетика · к20 " + formatMod(sheet.skills.athletics.calc.value)}} />}
+    </ApplyButton>
   </>;
 }
 
@@ -239,8 +234,9 @@ function Opportunity({ c, sheet, shoot, close }: Hero & { shoot: Shoot; close: (
     {reason && <p className="warn-box">{reason}</p>}
     <div className="game-group">
       {sheet.attacks.filter(a => a.melee).map(a =>
-        <GameRow key={a.uid} art={weaponArt(c, a)} title={a.name} detail={a.reach + " фт"}
-          price={"◆ к20 " + formatMod(a.toHit.value)} muted={!!reason}
+        <MechanicRow kind="weapon" key={a.uid} art={weaponArt(c, a)} title={a.name}
+          detail={{kind:"range",text:(a.reach || 5) + "\u00a0фт"}} effects={weaponEffects(a)}
+          price={{kind:"all",prices:[{kind:"reaction",text:""},{kind:"attack",bonus:a.toHit.value}]}} muted={!!reason}
           onTap={reason ? undefined : () => { shoot(a, "opportunity"); close(); }} />)}
     </div>
   </>;
@@ -258,11 +254,11 @@ export function useSpecialActions({ c, sheet, shoot }: Hero & { shoot: Shoot }) 
   const used = c.turn?.reaction;
   const reactions = <>
     {used && <button className="ghost play-release" type="button" onClick={() => setRelease(true)}>
-      ◆ {spentLabel(used)} · Освободить
+      <EconomyMark kind="reaction" spent /> {spentLabel(used)} · Освободить
     </button>}
     {ready && <div className="game-group">
-      <GameRow title={ready.response} detail={ready.trigger} meta={reaction ?? "До начала вашего хода"}
-        muted={!!reaction} art="feature:base:ready" price="◆" onTap={() => {
+      <MechanicRow kind="action" title={ready.response} detail={ready.trigger} meta={{kind:"duration",text:"До начала вашего хода"}}
+        reason={reaction} art="feature:base:ready" price={{kind:"reaction",text:""}} onTap={() => {
           if (reaction) return;
           if (ready.attackId) {
             const a = sheet.attacks.find(a => a.uid === ready.attackId);
@@ -273,35 +269,35 @@ export function useSpecialActions({ c, sheet, shoot }: Hero & { shoot: Shoot }) 
             delete x.ready;
           });
         }} />
-      <button type="button" className="ghost" onClick={() =>
-        changeTurn(c, "Подготовка завершена", x => { delete x.ready; })}>Пропустить</button>
+      <ApplyButton intent="secondary" onClick={() =>
+        changeTurn(c, "Подготовка завершена", x => { delete x.ready; })}>Пропустить</ApplyButton>
     </div>}
     {melee && <div className="game-group" data-act="base:opportunity-attack">
-      <GameRow title="Провоцированная атака" art={weaponArt(c, melee)}
+      <MechanicRow kind="action" title="Провоцированная атака" art={weaponArt(c, melee)}
         detail={reaction ?? (["fighter", "rogue"].includes(c.classes[0]?.classId) ? melee.name + " · один удар" : melee.name + " · враг покидает досягаемость")}
-        price={"◆ к20 " + formatMod(melee.toHit.value)} muted={!!reaction}
+        price={{kind:"all",prices:[{kind:"reaction",text:""},{kind:"attack",bonus:melee.toHit.value}]}} muted={!!reaction}
         onInfo={trigger("opportunity-attack")} onTap={trigger("opportunity-attack")} />
     </div>}
   </>;
   const base = (["grapple", "shove", "ready"] as const).map(kind => <div key={kind} data-act={"base:" + kind}>
-    <GameRow title={special(kind).name} art={"feature:base:" + kind} onTap={trigger(kind)} onInfo={trigger(kind)}
+    <MechanicRow kind="action" title={special(kind).name} art={"feature:base:" + kind} onTap={trigger(kind)} onInfo={trigger(kind)}
       detail={kind === "ready" ? "Действие сейчас, реакция по событию" : "Вместо одной атаки · Атлетика"} />
   </div>);
   const dialog = <>
-    {show && <Modal open title={show === "opportunity-attack" ? "Провоцированная атака" : special(show).name}
+    {show && <MechanicCard kind="action" mode="choose" open title={show === "opportunity-attack" ? "Провоцированная атака" : special(show).name}
       art={"feature:base:" + show} onClose={close} className="play-special">
       <p>{special(show).desc[0]}</p>
       {show === "opportunity-attack" ? <Opportunity {...hero} shoot={shoot} /> :
         show === "ready" ? <ReadyForm {...hero} /> : <Contest {...hero} kind={show} />}
-    </Modal>}
-    {release && <Modal open title="Реакция" onClose={() => setRelease(false)}
-      footer={<button className="primary" type="button" onClick={() => {
+    </MechanicCard>}
+    {release && <MechanicCard kind="action" mode="edit" open title="Реакция" onClose={() => setRelease(false)}
+      footer={<ApplyButton type="button" onClick={() => {
         changeTurn(c, "Реакция освобождена", x => releaseAction(turnMut(x), "reaction"));
         setRelease(false);
-      }}>Освободить</button>}>
+      }}>Освободить</ApplyButton>}>
       <strong>{used}</strong>
       <p>Потраченные ресурсы сохранятся.</p>
-    </Modal>}
+    </MechanicCard>}
   </>;
   return { reactions, base, dialog };
 }

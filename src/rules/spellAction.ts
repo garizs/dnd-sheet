@@ -16,7 +16,7 @@ import { advanceTime, endSpellEffect, getSpellEffect, markSpellEffect } from "./
 import { applyWizardCast, spendResources } from "./resources";
 import type { PendingSpell, SpellDraft } from "./pendingSpell";
 import { catalogFor } from "../data/personal";
-import type { Ability, Spell } from "./types";
+import { ABILITIES, type Ability, type Spell } from "./types";
 
 export type { SpellDraft, PendingSpell } from "./pendingSpell";
 
@@ -117,9 +117,13 @@ export function featureCastingSheet(sheet: Sheet, f: FeatureCasting) {
   return { ...sheet, casting: [caster, ...sheet.casting.filter(k => k.classId !== f.classId)] };
 }
 
+export function formBlocksMagic(c: Character, sheet: Sheet) {
+  return !!c.vitals?.form && !sheet.features.some(f => f.feature.id === "beast-spells");
+}
+
 export function shapeCastingBlocked(c: Character, sheet: Sheet, l: ListedSpell, s = l.spell) {
   if (c.vitals?.form) {
-    if (l.classId !== "druid" || !sheet.features.some(f => f.feature.id === "beast-spells"))
+    if (l.classId !== "druid" || formBlocksMagic(c, sheet))
       return "В этом облике нельзя накладывать заклинания.";
     const arch = sheet.features.some(f => f.feature.id === "archdruid");
     if (s.comp.some(v => v === "М" || v === "M") && (!arch || needsMaterials(s, l.classId)))
@@ -130,6 +134,8 @@ export function shapeCastingBlocked(c: Character, sheet: Sheet, l: ListedSpell, 
 
 export function spellGate(c: Character, sheet: Sheet, l: ListedSpell, d: SpellDraft, finishing = false, table = false, feature?: FeatureCasting) {
   const s = effectiveComponents(actualSpell(l.spell, d.slot, d.meta), d);
+  if (d.hexAbility !== undefined && (s.id !== "hex" || !ABILITIES.includes(d.hexAbility)))
+    return "Выберите характеристику для помехи.";
   const arcane = arcaneGate(c, sheet, s, d);
   if (arcane) return arcane;
   if (isBookBlocked(c, s.id, d.classId, !!d.ritual)) return "Книги теней нет при вас.";
@@ -189,6 +195,7 @@ function effect(c: Character, d: SpellDraft) {
   const applied = getSpellEffect(c, d.spellId);
   if (!applied) return;
   applied.classId = d.classId;
+  if (d.spellId === "hex") applied.hexAbility = d.hexAbility ?? "str";
   if (d.special === "eyes") applied.detail = "Вижу сквозь свою тьму";
   if (d.meta === "twinned") applied.detail = "Удвоенное · " + d.targets?.join(", ");
   if (d.storm) applied.storm = true;

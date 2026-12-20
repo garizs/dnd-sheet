@@ -6,7 +6,9 @@ import { attuneLimit } from "../../rules/attune";
 import { artKnown, artLevel, artLimit, artSub, infused, needsLink, type Infusion } from "../../rules/profiles/artificer";
 import { alchemy, applyEquipmentRest, availableStoredSpells, canStore, elixirLimit, infusionProblem, infusionSlots,
   resistances, rescue, smithTools, vessels, toolsForWork, focusItems, type EquipmentPlan } from "../../rules/profiles/equipmentRest";
-import { Art, itemArt } from "../Art";
+import { itemArt } from "../Art";
+import { ApplyButton, MechanicRow } from "../library/Mechanics";
+import { Balance } from "../Cost";
 import { damageName } from "../tabs/ItemVisual";
 
 const partNames={armor:"Панцирь",boots:"Сапоги",helmet:"Шлем",weapon:"Оружие"};
@@ -68,13 +70,13 @@ export function EquipmentRest({c,sheet,kind,plan={},setPlan}:Props) {
       </>:<p>Для смены модели нужны инструменты кузнеца.</p>}
     </details>}
     {long&&<details className="gear-attune">
-      <summary>Инфузии · {infused(draft).length}/{limit.max} на предметах</summary>
-      <p>Известно {known.length}/{limit.known} · настройка {preview.attuned}/{attuneLimit(c)} · КД {sheet.ac.value} → {preview.ac.value}</p>
+      <summary>Инфузии · <Balance left={infused(draft).length} max={limit.max}/> на предметах</summary>
+      <p>Известно <Balance left={known.length} max={limit.known}/> · настройка <Balance left={preview.attuned} max={attuneLimit(c)}/> · КД {sheet.ac.value} → {preview.ac.value}</p>
       {limit.extra>0&&<p>Два дополнительных места только для частей особого доспеха.</p>}
       {discarded.map(i=><p key={i.id}>Прекратится · {infusionName(c,i)}</p>)}
-      {remaining.map((i,n)=><button key={n} className="bond-choice" onClick={()=>edit({infusions:remaining.filter((_,k)=>k!==n)})}>
-        <Art art={"feature:"+i.id} size={34}/><span>{infusionName(draft,i)}{i.linked?" · настройка":""}<small>Отменить выбор</small></span>
-      </button>)}
+      {remaining.map((i,n)=><MechanicRow kind="choice" key={n} className="bond-choice" selected
+        art={"feature:"+i.id} size={34} title={infusionName(draft,i)} detail={[i.linked&&"Настройка","Отменить выбор"]}
+        onTap={()=>edit({infusions:remaining.filter((_,k)=>k!==n)})} />)}
       {known.length?<label>Известная инфузия<select value={id} onChange={e=>{pick(e.target.value);setMsg("");setAttune(false);}}>
         <option value="">Выберите инфузию</option>
         {known.map(key=><option key={key} value={key} disabled={remaining.some(i=>i.id===key)}>{cat.features[key]?.name}</option>)}
@@ -83,8 +85,8 @@ export function EquipmentRest({c,sheet,kind,plan={},setPlan}:Props) {
         <p>{cat.features[id]?.desc?.[0]}</p>
         {prior&&<p>При добавлении прекратится · {infusionName(draft,prior)}</p>}
         {link&&<>
-          <button aria-pressed={!attune} onClick={()=>setAttune(false)}>Позже</button>
-          <button aria-pressed={attune} disabled={!room&&!prior?.linked} onClick={()=>setAttune(true)}>Настроиться сейчас</button>
+          <ApplyButton intent="secondary" aria-pressed={!attune} onClick={()=>setAttune(false)}>Позже</ApplyButton>
+          <ApplyButton intent="secondary" aria-pressed={attune} disabled={!room&&!prior?.linked} onClick={()=>setAttune(true)}>Настроиться сейчас</ApplyButton>
           {!room&&!prior?.linked&&<p>Все места настройки заняты.</p>}
         </>}
         {id==="infusion-resistant-armor"&&<label>Сопротивление<select value={res} onChange={e=>setRes(e.target.value)}>
@@ -94,10 +96,9 @@ export function EquipmentRest({c,sheet,kind,plan={},setPlan}:Props) {
         {draft.inventory.flatMap(item=>infusionSlots(draft,item).map(part=>{
           const selection={uid:item.uid,id,part,linked:link&&attune,resistance:id==="infusion-resistant-armor"?res:undefined};
           const reason=infusionProblem(draft,selection);
-          return <button key={item.uid+"-"+part} className="bond-choice" disabled={!!reason} onClick={()=>add(selection)}>
-            <Art art={itemArt(item)} size={32}/><span>{instanceName(draft,item)}{part?" · "+partNames[part]:""}
-              {reason&&<small>{reason}</small>}</span>
-          </button>;
+          return <MechanicRow kind="choice" key={item.uid+"-"+part} className="bond-choice"
+            disabled={!!reason} reason={reason} onTap={()=>add(selection)} art={itemArt(item)} size={32}
+            title={instanceName(draft,item)+(part?" · "+partNames[part]:"")} />;
         }))}
       </>}
       {msg&&<p role="alert">{msg}</p>}
@@ -119,8 +120,8 @@ export function EquipmentRest({c,sheet,kind,plan={},setPlan}:Props) {
         <option value="">Выберите заклинание</option>
         {availableStoredSpells(c).map(s=><option key={s.id} value={s.id}>{s.level} · {s.name}</option>)}
       </select></label>
-      <button disabled={!store||!spell} onClick={()=>edit({store:{uid:store,spell}})}>Записать при завершении · {Math.max(2,sheet.mods.int*2)} выпусков</button>
-      {plan.store&&<p>{cat.spells[plan.store.spell]?.name} заменит прежнюю запись. <button onClick={()=>edit({store:undefined})}>Отменить запись</button></p>}
+      <ApplyButton intent="secondary" price={{kind:"quantity",text:Math.max(2,sheet.mods.int*2)+" выпусков"}} disabled={!store||!spell} onClick={()=>edit({store:{uid:store,spell}})}>Записать при завершении</ApplyButton>
+      {plan.store&&<p>{cat.spells[plan.store.spell]?.name} заменит прежнюю запись. <ApplyButton intent="secondary" onClick={()=>edit({store:undefined})}>Отменить запись</ApplyButton></p>}
     </details>}
     {level>=3&&<details className="gear-attune">
       <summary>Подходящий инструмент</summary>
@@ -145,8 +146,7 @@ export function EquipmentRest({c,sheet,kind,plan={},setPlan}:Props) {
 export function EquipmentRescue({c,onChoose}:{c:Character;sheet:Sheet;onChoose:(pay:(x:Character)=>boolean)=>void}) {
   return <details className="gear-attune"><summary>Душа изобретения · 1 хит</summary>
     <p>Выберите инфузию для прекращения. Предмет останется у носителя.</p>
-    {infused(c).map(i=><button className="bond-choice" key={i.id} onClick={()=>onChoose(x=>rescue(x,i.uid,i.id))}>
-      <Art art={"feature:"+i.id} size={36}/><span>{infusionName(c,i)}</span>
-    </button>)}
+    {infused(c).map(i=><MechanicRow kind="choice" className="bond-choice" key={i.id}
+      onTap={()=>onChoose(x=>rescue(x,i.uid,i.id))} art={"feature:"+i.id} size={36} title={infusionName(c,i)} />)}
   </details>;
 }

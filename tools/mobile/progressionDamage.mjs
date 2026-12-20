@@ -91,7 +91,9 @@ async function inspect(node) {
       id: img.closest("[data-art]").dataset.art, source: new URL(img.currentSrc).pathname.split("/").pop(),
       size: img.naturalWidth, box: rect(img.getBoundingClientRect()),
     }));
-    const badge = el.matches("[data-damage-type]") ? el : el.querySelector("[data-damage-type]");
+    const badge = el;
+    const mode = el.closest('[data-mechanic="effects"]').dataset.mode;
+    const preview = mode === "row" || mode === "card";
     const short = badge.querySelector(".play-type-label");
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     const pieces = [];
@@ -106,9 +108,10 @@ async function inspect(node) {
     return {
       id: badge.dataset.damageType, text: el.innerText.replace(/\s+/g, " ").trim(),
       label: short?.innerText ?? badge.querySelector(".item-dice-type")?.innerText ?? badge.innerText,
-      title: short?.getAttribute("aria-label"), formula: (el.matches(".play-type,.item-dice-line") ?
-        el.querySelector("b") : el.querySelector(":scope > span + span"))?.innerText,
-      amount: el.matches(".play-type,.item-dice-line") ? undefined : el.querySelector(":scope > b")?.innerText,
+      title: (short ?? badge.querySelector(".item-dice-type"))?.getAttribute("aria-label"),
+      formula: el.querySelector(preview ? ":scope > b" : ".mechanic-formula")?.innerText,
+      amount: preview ? undefined : el.querySelector(":scope > b")?.innerText,
+      mode, data: { ...el.dataset },
       color: "#" + rgb.map(n => Number(n).toString(16).padStart(2, "0")).join(""),
       pieces, images,
     };
@@ -138,13 +141,20 @@ function contrast(pixels, viewport, record) {
 function verify(record, expected, viewport, mode, view) {
   const t = types.get(expected.id);
   assert.equal(record.id, t.id);
+  assert.equal(record.mode, view);
+  assert.equal(record.data.effect, "damage");
+  assert.equal(record.data.formula, expected.formula.replace(/^\+/, ""));
+  assert.equal(record.data.conditional, undefined);
+  assert.equal(record.title, t.name);
   assert.equal(record.color, t[mode], t.id + " · " + mode);
   if (view === "row") {
-    assert.equal(record.title, t.name);
     assert(record.label === t.name || (/^.{3,}\.$/.test(record.label) && t.name.startsWith(record.label.slice(0, -1))), record.label);
   } else assert.equal(record.label.trim(), t.name);
   assert.equal(record.formula.trim(), expected.formula);
-  if (view === "result" || view === "history") assert.equal(Number(record.amount), expected.total);
+  if (view === "result" || view === "history") {
+    assert.equal(Number(record.amount), expected.total);
+    assert.equal(Number(record.data.total), expected.total);
+  }
   const required = [["damage:" + t.id, t.icon], ["die:" + t.die.slice(0, -4), t.die]];
   for (const [id, file] of required) {
     const image = record.images.find(img => img.id === id);
@@ -188,8 +198,9 @@ async function run(job) {
     steps.push(await node.getAttribute("aria-label") || await node.innerText());
     await node.tap();
   };
-  const visible = { row: ".play-attack[data-attack='" + key + "'] .play-type",
-    card: ".item-dice-line", result: ".damage-group", history: ".dice-history .li:first-child .history-type" };
+  const part = mode => '[data-mechanic="effects"][data-mode="' + mode + '"] [data-effect]';
+  const visible = { row: '[data-attack="' + key + '"] [data-mechanic="row"] ' + part("row"),
+    card: ".item-dice-list " + part("card"), result: part("result"), history: ".dice-history .li:first-child " + part("history") };
   const vision = type => session.send("Emulation.setEmulatedVisionDeficiency", { type });
   const capture = async (view, terms) => {
     const group = (view === "row" ? page : modal).locator(visible[view]);

@@ -6,7 +6,6 @@ import { divineState } from "../rules/profiles/divineState";
 import { forgeItems } from "../rules/profiles/divineState";
 import { useEffect, useRef, useState } from "react";
 import { IconBook, IconClock, IconCoffee, IconHourglass, IconMoon } from "@tabler/icons-react";
-import { dieArt } from "../data/art";
 import { catalogFor } from "../data/personal";
 import type { Character } from "../rules/character";
 import { derive, type Sheet } from "../rules/derive";
@@ -20,9 +19,9 @@ import { getPreparation } from "../rules/spellPreparation";
 import { activeEffects, advanceTime, effectTime } from "../rules/vitals";
 import { useStore } from "../state/store";
 import { useTable } from "../table/bridge";
-import { Art } from "./Art";
+import { Balance } from "./Cost";
 import { RestAttune } from "./Attune";
-import { Sheet as Modal } from "./common";
+import { MechanicCard, ApplyButton, EffectsPreview } from "./library/Mechanics";
 import { ChooseSlots, LongDice, RestChanges, ShortDice } from "./RestChoices";
 import { RestPreparation } from "./tabs/SpellBook";
 import "./Rest.css";
@@ -37,7 +36,7 @@ interface Props {
 interface Result {
   before: Character;
   ended: string[];
-  rolls: string[];
+  rolls: NonNullable<ReturnType<typeof spendDie>>[];
 }
 export function RestDialog(props: Props) {
   if (!props.kind) return null;
@@ -54,7 +53,8 @@ function spendDie(x: Character, die: number, song?: number) {
   const dice = `к${die} · ${face} ${formatMod(sheet.mods.con)} ТЕЛ` + (song ? ` + Песнь отдыха к${song} · ${extra}` : "");
   const faces = [{ d: die, v: face }, ...(song ? [{ d: song, v: extra }] : [])];
   const parts = [{ label: "к" + die, value: face }, { label: "ТЕЛ", value: sheet.mods.con }, ...(song ? [{ label: "Песнь отдыха", value: extra }] : [])];
-  return { label, dice, total: healed, faces, parts, note: `Восстановлено хитов · ${healed}` };
+  const formula = "к" + die + " " + formatMod(sheet.mods.con) + (song ? " + к" + song : "");
+  return { label, dice, total: healed, faces, parts, effectKind:"heal" as const, formula, note: `Восстановлено хитов · ${healed}` };
 }
 
 function RestContent({ c, sheet, kind, attune, onClose, prepare }: Props) {
@@ -126,7 +126,7 @@ function RestContent({ c, sheet, kind, attune, onClose, prepare }: Props) {
       if (!next.concentration) delete x.concentrationSlot;
     }, title);
     if (rolled) useStore.getState().pushRoll(rolled);
-    show({ before: c, ended, rolls: rolled ? [rolled.dice + " · +" + rolled.total] : [] });
+    show({ before: c, ended, rolls: rolled ? [rolled] : [] });
   }
   function another(die: number) {
     if (!result || c !== useStore.getState().chars[c.id]) return;
@@ -135,28 +135,30 @@ function RestContent({ c, sheet, kind, attune, onClose, prepare }: Props) {
     if (!rolled) return;
     update(c.id, cur => Object.assign(cur, x), rolled.label);
     useStore.getState().pushRoll(rolled);
-    show({ ...result, rolls: [...result.rolls, rolled.dice + " · +" + rolled.total] });
+    show({ ...result, rolls: [...result.rolls, rolled] });
   }
 
-  if (result) return <Modal open title={title} onClose={onClose} className="rest-modal"
+  if (result) return <MechanicCard open kind="resource" mode="result" title={title} onClose={onClose} className="rest-modal"
     footer={<button className="primary" onClick={onClose}>Готово</button>}>
     <h3>Восстановлено</h3>
     <RestChanges c={result.before} sheet={derive(result.before)} next={c} after={sheet} long={long} final />
     {!long && <p>Хиты {result.before.hp.current} → {c.hp.current}/{sheet.hpMax.value}</p>}
-    {result.rolls.map((line, i) => <div className="rest-roll" key={i}>{line}</div>)}
+    {result.rolls.map((line,i) => <div className="rest-roll" key={i}>
+      <EffectsPreview mode="result" parts={[{kind:"heal", formula:line.formula,total:line.total,note:line.dice}]}/>
+    </div>)}
     {d.attune && !long && <p>{d.attune.mode === "attune" ? "Предмет настроен" : "Настройка прекращена"}</p>}
     {long && c.profiles?.divine?.omen && <p>Космическое знамение · {c.profiles.divine.omen} · {c.profiles.divine.omen % 2 ? "Горе" : "Благо"}</p>}
     {blessing && <p>Благословение кузницы · {blessing.name} · {blessing.bonus}</p>}
     {long && d.prepare && <p>Подготовлено {prep.count}/{prep.limit} · {prep.minutes} мин</p>}
-    {long && sheet.hitDice.map(h => <p key={h.die}>Кости Хитов к{h.die} · {h.total - h.used}/{h.total}</p>)}
+    {long && sheet.hitDice.map(h => <p key={h.die}>Кости Хитов к{h.die} · <Balance left={h.total-h.used} max={h.total}/></p>)}
     {result.ended.length > 0 && <><h3>Завершилось</h3><p>{result.ended.join(" · ")}</p></>}
     {!long && !!c.hp.current && (c.vitals?.form ? c.vitals.form.current < c.vitals.form.max : c.hp.current < sheet.hpMax.value) &&
-      sheet.hitDice.filter(h => h.used < h.total).map(h => <button key={h.die} className="rest-die" onClick={() => another(h.die)}>
-        <Art art={dieArt(h.die, "healing")} size={28}/>
-        {result.rolls.length ? "Ещё кость" : "Восстановить хиты"} · к{h.die} {formatMod(sheet.mods.con)}
-        <strong>{h.total - h.used}/{h.total}</strong>
-      </button>)}
-  </Modal>;
+      sheet.hitDice.filter(h => h.used < h.total).map(h => <ApplyButton intent="secondary" key={h.die} className="rest-die" onClick={() => another(h.die)}>
+        {result.rolls.length ? "Ещё кость" : "Восстановить хиты"}
+        <EffectsPreview parts={[{kind:"heal",formula:"к" + h.die + " " + formatMod(sheet.mods.con)}]}/>
+        <strong><Balance left={h.total-h.used} max={h.total}/></strong>
+      </ApplyButton>)}
+  </MechanicCard>;
 
   const switchMode = (mode: RestPlan["kind"]) => {
     if (mode !== d.kind) {
@@ -182,11 +184,11 @@ function RestContent({ c, sheet, kind, attune, onClose, prepare }: Props) {
     onClose();
   };
 
-  return <Modal open title="Отдых" onClose={onClose} className="rest-modal"
+  return <MechanicCard open kind="resource" mode="choose" title="Отдых" onClose={onClose} className="rest-modal"
     footer={<div className="vital-stack">
       {long && d.prepare && <div className="rest-between"><b>Подготовлено {prep.count}/{prep.limit}</b><span>{prep.minutes} мин</span></div>}
       {(blocked || review) && <small role="alert">{blocked || review}</small>}
-      <button className="primary" disabled={!!blocked} onClick={finish}>{review ? "Подтвердить пересмотр" : label}</button>
+      <ApplyButton disabled={!!blocked} onClick={finish}>{review ? "Подтвердить пересмотр" : label}</ApplyButton>
     </div>}>
     <div className="rest-modes">
       <button aria-pressed={!long} onClick={() => switchMode("short")}><IconCoffee size={17}/>Короткий</button>
@@ -239,14 +241,14 @@ function RestContent({ c, sheet, kind, attune, onClose, prepare }: Props) {
         <button className="secondary" onClick={() => { interrupt(true); timePanel(true); }}>Отдых прерван</button>
       </div>}
     </details>
-    {time && <Modal open title={interrupted ? "Отдых прерван" : "Игровое время"} onClose={() => timePanel(false)} className="rest-modal"
-      footer={<button className="primary" disabled={!elapsedValid} onClick={advance}>Учесть время без отдыха</button>}>
+    {time && <MechanicCard open kind="effect" mode="edit" title={interrupted ? "Отдых прерван" : "Игровое время"} onClose={() => timePanel(false)} className="rest-modal"
+      footer={<ApplyButton disabled={!elapsedValid} onClick={advance}>Учесть время без отдыха</ApplyButton>}>
       <p>{interrupted ? "После срыва отдых нужно начать заново. " : ""}Учитывается только прошедшее время. Запасы и хиты не вернутся.</p>
       <label className="rest-between">Прошло минут<input inputMode="numeric" value={elapsed} onChange={e => setElapsed(e.target.value)} /></label>
       {expires && (payable ? <label className="rest-check"><input type="checkbox" checked={extend} onChange={e => renew(e.target.checked)} />
         Продлить облик «{form.name}» · использований {extensions}
       </label> : <p>«{form.name}» закончится. Для продления не хватает применений.</p>)}
       <label className="rest-check"><input type="checkbox" checked={newDay} onChange={e => changeDay(e.target.checked)} />Мастер подтвердил новый игровой день</label>
-    </Modal>}
-  </Modal>;
+    </MechanicCard>}
+  </MechanicCard>;
 }

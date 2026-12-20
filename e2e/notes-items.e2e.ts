@@ -51,7 +51,7 @@ test("private notes and an enchanted weapon survive reload and can be used in co
   const attack = page.locator(".play-attack").filter({ has: page.getByRole("button", { name: /^Атака Светоч/ }) });
   await expect(attack).toContainText("2к6 + 1к4 + 4");
   await expect(attack).toContainText("Сияние против нежити");
-  await expect(attack.locator(".play-hit")).toHaveText("+6");
+  await expect(attack.locator("[data-fact=attack] b")).toHaveText("+6");
   await button("Об атаке · Светоч").click();
   await expect(page.getByRole("dialog")).toContainText("Магическое оружие");
   await closeSheet(page);
@@ -183,7 +183,7 @@ test("a preset dagger opens as a draft and rolls both damage types on a hit", as
   await tab(page, "Бой");
   const attack = page.locator(".play-attack").filter({ hasText: "Кинжал" });
   await expect(attack).toContainText(/1к4 \+ 3\s*кол(?:\.|ющий).*3к6\s*псих(?:\.|ическая энергия)/);
-  await expect(attack.locator(".play-hit")).toHaveText("+5");
+  await expect(attack.locator("[data-fact=attack] b")).toHaveText("+5");
   await attack.getByRole("button", {name:/^Атака Кинжал/}).click();
   const hit = await waitRoll(page);
   if (!await hit.locator(".hit").count()) {
@@ -232,7 +232,7 @@ test("magic catalogue bases open before adding and keep their preset bonuses", a
   await expect(page.locator(".item-line")).toHaveCount(1);
   await tab(page, "Бой");
   const attack = page.locator(".play-attack").filter({ hasText: "Кинжал +1" });
-  await expect(attack.locator(".play-hit")).toHaveText("+6");
+  await expect(attack.locator("[data-fact=attack] b")).toHaveText("+6");
   await expect(attack).toContainText("1к4 + 4");
 });
 

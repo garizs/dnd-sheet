@@ -1,0 +1,154 @@
+import { renderToStaticMarkup as render } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { blankCharacter } from "../rules/character";
+import { derive, type Resource } from "../rules/derive";
+import { BARD, WARD } from "../rules/resources";
+import { REVELATION } from "../rules/aasimar";
+import { Balance, ResourcePrice, ResourceScale, SlotPrice, SlotSquare, resourceArt, slotName, type PriceSlot } from "./Cost";
+import { MechanicPrice } from "./library/Mechanics";
+
+function hero(classId:string, level:number) {
+  const c = blankCharacter();
+  c.classes = [{classId,level,subclassId:null,hpRolls:[]}];
+  c.base.cha = 18;
+  return c;
+}
+
+const visible = (markup: string) => markup.replace(/<[^>]+>/g,"");
+const scale = (r: Resource) => render(<ResourceScale r={r} art={resourceArt(r.id)} full/>);
+
+describe("Единое представление цены и остатка", () => {
+  it("сохраняет ноль, отличает отсутствие предела, вычитание и восполнение", () => {
+    expect(visible(render(<Balance left={0} max={5}/>))).toBe("0/5");
+    expect(visible(render(<Balance left={0} max={0}/>))).toBe("0/0");
+    expect(visible(render(<Balance left={0} unlimited/>))).toBe("Без ограничений");
+    expect(visible(render(<Balance left={2} delta={-1}/>))).toBe("2 → 1");
+    expect(visible(render(<Balance left={2} max={4} delta={2}/>))).toBe("2/4 → 4/4");
+    expect(visible(render(<Balance left={-1} max={4} delta={7}/>))).toBe("0/4 → 4/4");
+    expect(visible(render(<Balance left={NaN}/>))).toBe("—");
+  });
+
+  it("берёт одну и ту же иллюстрацию вдохновения в цене, быстром счётчике и на шкале. Размер кости отдельный", () => {
+    const c = hero("bard",5);
+    c.used[BARD]=3;
+    const sheet = derive(c);
+    const resource = sheet.resources.find(r=>r.id===BARD)!;
+    const bar = scale(resource);
+    const price = render(<MechanicPrice value={{kind:"resource",id:BARD,c,sheet}}/>);
+    const stock = render(<MechanicPrice value={{kind:"stock",id:BARD,left:1,max:4,die:8,c,sheet}}/>);
+    for (const state of [price,bar,stock]) expect(state).toContain('data-art="resource:bardic-inspiration"');
+    expect(price).toContain("1 · "+resource.name);
+    expect(bar.match(/res-marker res-spent/g)).toHaveLength(3);
+    for (const state of [bar,stock]) {
+      expect(state).toContain("к8");
+      expect(state).toContain("1/4");
+    }
+  });
+
+  it("заменяет каплей каждую единицу ци и группирует большой запас пятёрками", () => {
+    const c = hero("monk",5);
+    c.used.ki=3;
+    const sheet = derive(c);
+    const resource = sheet.resources.find(r=>r.id==="ki")!;
+    const price = render(<ResourcePrice id="ki" n={2} c={c} sheet={sheet}/>);
+    expect(price).toContain("<svg");
+    expect(price).not.toContain("data-art=");
+    const bar = scale(resource);
+    expect(bar.match(/<svg/g)).toHaveLength(5);
+    expect(bar.match(/res-spent/g)).toHaveLength(3);
+    const grouped = scale({...resource,max:20});
+    expect(grouped.match(/class="res-band"/g)).toHaveLength(4);
+    expect(grouped.match(/class="res-available"/g)).toHaveLength(17);
+    expect(grouped).toContain("17/20");
+  });
+
+  it("показывает реальную долю запаса хитов в обеих плотностях и не дублирует число", () => {
+    for (const id of [WARD, "lay-on-hands"]) {
+      const full = scale({id,name:id,max:20,used:15,reset:"long"});
+      const stock = render(<Balance id={id} left={5} max={20}/>);
+      for (const state of [full,stock]) {
+        expect(state).toContain("width:25%");
+        expect(state.match(/5\/20/g)).toHaveLength(1);
+        expect(state).not.toContain("res-band");
+      }
+    }
+  });
+
+  it("безлимитный Дикий облик не показывает фиктивное 0/0", () => {
+    const c=hero("druid",20);
+    const sheet=derive(c);
+    const r=sheet.resources.find(r=>r.id==="wild-shape")!;
+    const price=render(<ResourcePrice c={c} sheet={sheet} id={r.id} n={2}/>);
+    for (const state of [price,scale(r)]) expect(visible(state)).toBe("Без ограничений");
+  });
+
+  it("не рисует чужую вещь или родословную при отсутствии данных", () => {
+    const c=hero("fighter",1);
+    expect(resourceArt("gear:charges:removed",c)).toBe("");
+    expect(render(<ResourcePrice c={c} id={REVELATION}/>)).toContain("Выберите откровение");
+    expect(render(<ResourcePrice c={c} id="breath-weapon"/>)).toContain("Выберите предка");
+    expect(render(<Balance c={c} left={1} id="gear:charges:removed"/>)).not.toContain("data-art");
+  });
+});
+
+describe("Ячейки и особые источники одного уровня", () => {
+  const spell:PriceSlot={source:"spell",level:2,left:2,max:3};
+  const pact:PriceSlot={source:"pact",level:2,left:1,max:2};
+  const created:PriceSlot={...spell,created:true,left:1,max:1};
+  it("для общей, созданной и договора однозначно показывает источник, название и остаток", () => {
+    for (const [slot,source,name,id] of [
+      [spell,"ordinary","Обычная II","slot:2"],
+      [pact,"pact","Договор II","pact"],
+      [created,"created","Создана II","created:2"],
+    ] as const) {
+      expect(slotName(slot)).toBe(name);
+      for (const mode of ["choice","stock","preview","cost"] as const) {
+        const html=render(<SlotPrice mode={mode} slot={slot}/>);
+        expect(html).toContain('data-source="'+source+'"');
+        expect(html).toContain('data-resource="'+id+'"');
+        expect(html).toContain('data-level="2"');
+        expect(html).toContain('data-mode="'+mode+'"');
+        if (mode!=="stock") expect(html).toContain(name);
+        if (mode==="cost") expect(html).not.toContain("res-balance");
+        if (mode==="preview") expect(html).toContain(slot.left+"/"+slot.max+" → "+(slot.left!-1)+"/"+slot.max);
+      }
+    }
+  });
+  it("сохраняет одинарную и двойную границу, занятые ячейки и точное доступное имя", () => {
+    const row = render(<SlotPrice slot={spell} mode="stock" compact/>);
+    const other = render(<SlotPrice slot={pact} mode="stock"/>);
+    expect(row.match(/class="slot-square"/g)).toHaveLength(3);
+    expect(row.match(/data-empty="true"/g)).toHaveLength(1);
+    expect(row).toContain('aria-label="Ячейки II 2/3"');
+    expect(row).not.toContain("data-pact");
+    expect(other.match(/data-pact="true"/g)).toHaveLength(2);
+    expect(other).toContain('data-art="resource:pact-magic"');
+    expect(other).toContain("1/2");
+    expect(other).toContain(render(<SlotSquare empty pact/>));
+  });
+  it("мастерство без бесконечного счётчика и личное применение фирменного заклинания без обычной ячейки", () => {
+    const mastery = render(<SlotPrice mode="choice" slot={{kind:"mastery",id:"mastery",level:2,left:Infinity}}/>);
+    const signature = render(<SlotPrice mode="choice" slot={{kind:"signature",id:"signature-spell:fireball",level:3,left:0,max:1}}/>);
+    expect(visible(mastery)).toBe("Мастерство II");
+    expect(mastery).toContain('data-art="feature:spell-mastery"');
+    expect(signature).toContain("Фирменное III");
+    expect(signature).toContain("0/1");
+    expect(signature).toContain('data-art="resource:signature-spell:fireball"');
+    expect(signature).not.toContain("resource:spell-slot");
+  });
+  it("оплата канала и особого применения одновременно, требование минимального круга", () => {
+    const c=hero("cleric",6);
+    const sheet=derive(c);
+    const two=render(<MechanicPrice value={{kind:"all",prices:[
+      {kind:"resource",id:"channel-divinity",c,sheet},
+      {kind:"resource",id:"cleric-harness-divine-power",c,sheet},
+    ]}}/>);
+    expect(two.match(/class="res-price"/g)).toHaveLength(2);
+    expect(two).toContain('data-resource="channel-divinity"');
+    expect(two).toContain('data-resource="cleric-harness-divine-power"');
+    const minimum=render(<MechanicPrice value={{kind:"slot",level:2,minimum:true}}/>);
+    expect(minimum).toContain("II+");
+    const pactCost=render(<MechanicPrice value={{kind:"slot",source:"pact",level:2}}/>);
+    expect(pactCost).toContain("Договор II");
+  });
+});

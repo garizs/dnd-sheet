@@ -36,13 +36,13 @@ test("choosing: halfling rogue with recommended picks", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "+ Новый персонаж" }).click();
   // class info sheet shows the level path
-  const rogue = page.locator(".choice", { has: page.locator(".nm", { hasText: /^Плут$/ }) });
+  const rogue = page.locator(".choice", { has: page.locator(".game-row-title", { hasText: /^Плут$/ }) });
   await rogue.getByRole("button", { name: /Подробнее/ }).click();
   await expect(page.locator(".sheet .timeline .lvl")).toHaveCount(20);
   await page.locator(".sheet").getByRole("button", { name: /Выбрать: Плут/ }).click();
   await next(page);
   await expect(stepTitle(page)).toHaveText("Раса");
-  await page.locator(".choice", { has: page.locator(".nm", { hasText: /^Полурослик$/ }) }).click();
+  await page.locator(".choice", { has: page.locator(".game-row-title", { hasText: /^Полурослик$/ }) }).click();
   await next(page);
   await expect(stepTitle(page)).toContainText("разновидность");
   await page.locator(".choice .game-row-main").first().click();

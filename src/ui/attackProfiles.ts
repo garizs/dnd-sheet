@@ -1,4 +1,4 @@
-import { createContext, type ComponentType } from "react";
+import { createContext, type ComponentType, type ReactNode } from "react";
 import type { ActCard } from "../rules/acts";
 import type { AttemptType, Payment } from "../rules/attempt";
 import type { RollMode } from "../rules/dice";
@@ -24,6 +24,11 @@ export type AttackRider = NonNullable<RollResult["riders"]>[number] & {
    * Return a message to reject ALL changes, including the other riders. */
   apply: (draft: Character, damage: PaidDamage, picked: string[]) => string | void;
 };
+/** The roll stores its rider nodes once. Read uncontrolled field defaults at
+ * mount time, including when a choice is deselected and selected again. */
+export function RiderField({ children }: { children: () => ReactNode }) {
+  return children();
+}
 export type Shoot = (a: AttackInfo, type?: AttemptType, thrown?: boolean, long?: boolean, label?: string) => void;
 /** The combat screen owns the detail dialogs, even for attacks started from a
  * prompt that unmounts as soon as the player chooses their weapon. */

@@ -10,6 +10,7 @@ import { leo, mira, bard, thea, warlock } from "./profiles.mjs";
 import { barbarianChecks } from "./gameplay-barbarian.mjs";
 import { fighterChecks } from "./gameplay-fighter.mjs";
 import { pathChecks } from "./gameplay-paths.mjs";
+import { ranger, mark, preferred } from "./equipment-cases.mjs";
 
 // Optional isolated Vite process for long recordings during concurrent edits.
 // Keep the app's own configuration, disabling the development page refresh only.
@@ -70,7 +71,8 @@ async function run(name, ids, initial, procedure, width = 430, height = 932, mot
     const { state } = JSON.parse(localStorage.getItem("dnd-sheet-v1"));
     const ch = state.chars[state.currentId];
     return { id:ch.id, turn:ch.turn, used:ch.used, inspiration:ch.inspiration, nextRoll:ch.resourceEffects?.pending, spending:ch.resourceHistory, hp:ch.hp, pendingAttack:ch.pendingAttack, toggles:ch.toggles,
-      warrior:ch.profiles?.warrior, exhaustion:ch.exhaustion, death:ch.deathSaves, inventory:ch.inventory,
+      warrior:ch.profiles?.warrior, ranger:ch.profiles?.ranger, ally:ch.resourceEffects?.ally,
+      exhaustion:ch.exhaustion, death:ch.deathSaves, inventory:ch.inventory,
       classes:ch.classes, asi:ch.asi, choices:ch.choices,
       slotsUsed:ch.slotsUsed, pactUsed:ch.pactUsed, concentration:ch.concentration,
       effects:ch.vitals, history:state.history, conditions:ch.conditions };
@@ -82,7 +84,30 @@ async function run(name, ids, initial, procedure, width = 430, height = 932, mot
     });
     await page.screenshot({path:resolve(path,tag+".png")});
     const now = await state();
-    log.observations.push({tag,note,state:now,file:tag+".png",taps:log.taps.length});
+    // Record actual, visible mechanics alongside the resulting save. Hidden
+    // grouped actions and the sheet behind an open dialog do not count.
+    const mechanics=await page.evaluate(()=>{
+      const root=[...document.querySelectorAll("dialog[open]")].at(-1)??document.querySelector(".personal-combat");
+      if(!root)return;
+      const visible=e=>e.getClientRects().length>0;
+      const take=(selector,key)=>[...new Set([...root.querySelectorAll(selector)].filter(visible).map(e=>e.dataset[key]))];
+      const targets=[...root.querySelectorAll("button[data-mechanic=apply],button.game-row-info,button.game-row-main,.play-budget button")].filter(visible);
+      const dimensions=targets.map(b=>b.getBoundingClientRect());
+      return {
+        card:root.dataset.mode && [root.dataset.kind,root.dataset.mode],
+        rows:take("[data-mechanic=row]","kind"),
+        facts:take("[data-fact]","fact"),
+        prices:take("[data-price]","price"),
+        effects:take("[data-effect]","effect"),
+        types:take("[data-damage-type]","damageType"),
+        targets:targets.length,
+        minSize:targets.length ? Math.min(...dimensions.map(b=>Math.min(b.width,b.height))) : undefined,
+        nested:root.querySelectorAll("button button").length,
+      };
+    });
+    log.observations.push({tag,note,state:now,mechanics,file:tag+".png",taps:log.taps.length});
+    if(mechanics)expect(mechanics.nested,tag+" nested buttons").toBe(0);
+    if(mechanics?.targets)expect(mechanics.minSize,tag+" touch target").toBeGreaterThanOrEqual(43.99);
     await expectNoOverflow(page,tag);
     await expectNoGarbage(page,tag);
     return now;
@@ -105,11 +130,24 @@ async function run(name, ids, initial, procedure, width = 430, height = 932, mot
   };
   const reload = async () => { await page.reload(); await enter(); };
   const close = () => tap(loc("dialog[open] button[aria-label='Закрыть']").last(), "Закрыть");
+  const resume = async () => {
+    const before = await snap("selection");
+    await close();
+    await reload();
+    await tap(btn(/^Продолжить атаку/));
+    const after = await snap("returned");
+    expect(after.history).toEqual(before.history);
+    expect(after.turn).toEqual(before.turn);
+    expect(after.pendingAttack.last.id).toBe(before.pendingAttack.last.id);
+    expect(after.used).toEqual(before.used);
+    expect(after.inventory).toEqual(before.inventory);
+    return after;
+  };
   const dagger = loc('[data-attack="psy"] .game-row-main');
   try {
     await seedCharacter(page, initial);
     await enter();
-    await procedure({ page, loc, btn, tap, hold, state, snap, face, reload, close, dagger, log });
+    await procedure({ page, loc, btn, tap, hold, state, snap, face, reload, close, resume, dagger, log });
     expect(log.errors).toEqual([]);
     await rm(resolve(path, "failure.png"), {force:true});
     log.status = "passed";
@@ -139,6 +177,12 @@ try {
     await expect(loc(".vital-ac")).toContainText("КД 17");
     const controls = loc("#combat-bonus [data-act]");
     await expect(controls).toHaveCount(4);
+    const weapon=loc('[data-attack="psy"] [data-mechanic="row"][data-kind="weapon"]');
+    await expect(weapon.locator('[data-fact="attack"] b')).toHaveText("+6");
+    await expect(weapon.locator('[data-effect="damage"][data-damage-type="piercing"]')).toHaveAttribute("data-formula","1к6 + 3");
+    await expect(weapon.locator('[data-effect="damage"][data-damage-type="psychic"]')).toHaveAttribute("data-formula","3к6");
+    await expect(weapon.locator('[data-fact="range"]')).toContainText(/5\s*фт/);
+    await expect(loc(".play-budget [data-economy]")).toHaveCount(3);
     const initial = await snap("opening","Две атаки, четыре бонусных действия и нижняя навигация");
     expect(initial.used.ki).toBe(2);
     const bottom = await loc(".bottomnav").boundingBox();
@@ -366,7 +410,7 @@ try {
     await hold(series);await close();await snap("before");
     for(const i of [1,2]){await tap(dagger);await tap(".roll .miss");}
     await expect(loc(".play-left")).toContainText("0 из 2");
-    await expect(loc(".play-attack .play-reason")).toHaveCount(0);
+    await expect(loc('.play-attack [data-fact="reason"]')).toHaveCount(0);
     const last=await loc("#combat-bonus [data-act]").last().boundingBox();
     const bottom=await loc(".bottomnav").boundingBox();
     expect(last.y+last.height).toBeLessThanOrEqual(bottom.y);
@@ -572,6 +616,11 @@ try {
       await tap('[data-attack="blade"] .game-row-main');
       await tap(loc(".roll-rider .game-row-main").filter({hasText:"Божественная кара"}));
       await tap(btn(/Обычная II ·/));
+      await expect(loc('.smite-choices [data-source="ordinary"][data-level="2"]')).toHaveCount(1);
+      await expect(loc('.smite-picker [data-damage-type="radiant"]')).toHaveAttribute("data-formula","3к8");
+      const smite=loc(".roll-rider .game-row-main").filter({hasText:"Божественная кара"});
+      await tap(smite);await tap(smite);
+      await expect(btn(/Обычная II ·/)).toHaveAttribute("aria-pressed","true");
       await snap("draft");
       await close();
       await reload();
@@ -592,7 +641,7 @@ try {
       expect(after.slotsUsed[1]).toBe(hit?2:1);
     });
   }
-  await run("rogue",["combat-19"],combatant("rogue","thief"),async ({loc,tap,btn,snap,reload,face,close})=>{
+  await run("rogue",["combat-19"],combatant("rogue","thief"),async ({loc,tap,btn,snap,reload,face,close,resume})=>{
     await face(.51);
     const sneak = loc(".roll-rider .game-row-main").filter({hasText:"Скрытая атака"});
     await tap('[data-attack="blade"] .game-row-main');
@@ -608,9 +657,14 @@ try {
     await tap(loc("dialog[open] button.game-row-main").first());
     await tap(sneak);
     await loc('dialog[open] input[placeholder="Имя или метка"]').fill("Орк");
+    await tap(sneak);await tap(sneak);
+    await expect(loc('dialog[open] input[placeholder="Имя или метка"]')).toHaveValue("Орк");
+    await resume();
+    await expect(loc('dialog[open] input[placeholder="Имя или метка"]')).toHaveValue("Орк");
     await snap("again");
     await tap(".roll .hit");
     const again = await snap("other");
+    expect(again.history[0].note).toContain("Орк");
     expect(again.turn.once["sneak-attack"]).toBe(1);
     expect(again.turn.reaction).toBeTruthy();
     expect(again.history[0].faces.filter(f=>f.d===6)).toHaveLength(3);
@@ -625,6 +679,24 @@ try {
     expect(refused.history).toEqual(used.history);
   });
   const thief=combatant("rogue","thief","shortsword");
+  await run("offhand",["combat-19"],{...thief,inventory:[...thief.inventory,
+    {...thief.inventory[0],uid:"knife",baseId:"dagger"}]},async ({loc,tap,snap,reload,close})=>{
+    await tap('[data-attack="blade"] .game-row-main');await tap(".roll .miss");
+    await expect(loc('.play-hand [data-damage-type="piercing"]')).toHaveAttribute("data-formula","1к4");
+    const first=await snap("choice");
+    await tap(".play-hand .game-row-info");
+    const card=loc('dialog[open][data-kind="weapon"] [data-formula="1к4"]');
+    await expect(card).toHaveCount(1);
+    expect((await snap("weapon")).turn).toEqual(first.turn);await close();
+    await tap(".play-hand .game-row-main");await tap(".roll button[aria-label='Описание броска']");
+    await expect(card).toHaveCount(1);
+    await snap("roll-info");await close();await tap(".roll .hit");
+    const paid=await snap("paid");
+    expect(paid.history[0]).toMatchObject({attackId:"knife",formula:"1к4",damageType:"piercing",total:3,
+      parts:[{label:"1к4",value:3}],faces:[{d:4,v:3}]});
+    expect(paid.turn.attacks).toBe(1);expect(paid.turn.bonus).toBeTruthy();
+    await reload();expect((await snap("saved")).turn).toEqual(paid.turn);
+  });
   await run("rogue-repeat",["combat-19"],{...thief,inventory:[...thief.inventory,
     {...thief.inventory[0],uid:"knife",baseId:"dagger",offHand:true}]},async ({loc,tap,btn,snap,reload,close})=>{
     const sneak=loc(".roll-rider .game-row-main").filter({hasText:"Скрытая атака"});
@@ -639,6 +711,86 @@ try {
     await tap(".roll .hit");
     const second=await snap("cost");expect(second.history[0].faces.map(f=>f.d)).toEqual([4]);
     expect(second.turn.once["sneak-attack"]).toBe(1);expect(second.turn.bonus).toBeTruthy();expect(second.turn.reaction).toBeFalsy();
+  });
+  const rider=(loc,hasText)=>loc(".roll-rider .game-row-main").filter({hasText});
+  const paid=async({tap,snap,reload})=>{
+    await tap(".roll .hit");
+    const result=await snap("damage");
+    expect(result.history).toHaveLength(2);
+    expect(result.turn.attacks).toBe(1);
+    expect(result.pendingAttack).toBeUndefined();
+    await reload();
+    const after=await snap("paid");
+    expect(after.history).toEqual(result.history);
+    expect(after.used).toEqual(result.used);
+    return after;
+  };
+  await run("draft-palm",["combat-03"],{...leo,classes:[{...leo.classes[0],level:17}],used:{ki:14}},async ui=>{
+    const {tap,loc,page,resume}=ui;
+    await tap('[data-attack="unarmed"] .game-row-main');
+    await tap(rider(loc,"Дрожащая ладонь"));
+    const target=page.getByLabel("Цель Дрожащей ладони");
+    await target.fill("Огр");
+    await tap(rider(loc,"Дрожащая ладонь"));await tap(rider(loc,"Дрожащая ладонь"));await expect(target).toHaveValue("Огр");
+    await resume();await expect(target).toHaveValue("Огр");
+    const after=await paid(ui);
+    expect(after.effects.features.find(f=>f.id==="quivering-palm").detail).toBe("Огр");
+    expect(after.used.ki).toBe(17);
+  });
+  const swords=combatant("bard","swords");
+  await run("draft-flourish",["combat-03"],swords,async ui=>{
+    const {tap,loc,page,resume}=ui;
+    await tap('[data-attack="blade"] .game-row-main');
+    await tap(rider(loc,"Цветение клинков"));
+    const style=page.getByLabel(/^Цветение/),face=page.getByLabel(/Грань к8, если/),other=page.getByLabel(/Вторая цель в 5/);
+    await style.selectOption("1");await face.fill("4");await other.fill("Гоблин");
+    await resume();await expect(style).toHaveValue("1");await expect(face).toHaveValue("4");await expect(other).toHaveValue("Гоблин");
+    const after=await paid(ui);
+    expect(after.history[0].note).toContain("Гоблин · 4 урона");
+    expect(after.used["bardic-inspiration"]).toBe(1);
+  });
+  const gift={source:"Лира",die:8,expires:600,valor:true};
+  await run("draft-valor",["combat-03"],{...leo,resourceEffects:{ally:gift}},async ui=>{
+    const {tap,loc,page,resume,dagger}=ui;
+    await tap(dagger);await tap(rider(loc,"Боевое вдохновение"));
+    const face=page.getByLabel(/Грань к8, если/);
+    await face.fill("5");const pending=await resume();
+    await expect(face).toHaveValue("5");expect(pending.ally).toMatchObject(gift);
+    const after=await paid(ui);
+    expect(after.ally).toBeUndefined();
+    expect(after.history[0].groups.find(g=>g.label.includes("Боевое вдохновение")).flat).toBe(5);
+  });
+  const bow='[data-attack="longbow"] .game-row-main';
+  await run("draft-foe",["combat-03"],ranger("hunter",5,[preferred],mark()),async ui=>{
+    const {tap,loc,page,resume}=ui;
+    await tap(bow);await tap(rider(loc,"Предпочтительный противник"));
+    const target=page.getByLabel("Цель отметки"),replace=page.getByLabel(/Завершить «Метка/);
+    await target.fill("Орк");await replace.check();
+    await tap(rider(loc,"Предпочтительный противник"));await tap(rider(loc,"Предпочтительный противник"));
+    await expect(target).toHaveValue("Орк");await expect(replace).toBeChecked();
+    const before=await resume();expect(before.concentration).toBe("hunters-mark");
+    await expect(target).toHaveValue("Орк");await expect(replace).toBeChecked();
+    const after=await paid(ui);
+    expect(after.concentration).toBe("feature:"+preferred);expect(after.used[preferred]).toBe(1);
+    expect(after.inventory.find(i=>i.uid==="arrow").qty).toBe(11);
+  });
+  await run("draft-fey",["combat-03"],ranger("fey-wanderer"),async ui=>{
+    const {tap,loc,page,resume}=ui;
+    await tap(bow);await tap(rider(loc,"Ужасающие удары"));
+    const first=page.getByLabel(/Первое применение к этой цели/);
+    await first.check();await tap(rider(loc,"Ужасающие удары"));await tap(rider(loc,"Ужасающие удары"));
+    await expect(first).toBeChecked();await resume();await expect(first).toBeChecked();
+    const after=await paid(ui);
+    expect(after.history[0].faces.filter(f=>f.d===4)).toHaveLength(1);
+  });
+  await run("draft-swarm",["combat-03"],ranger("swarmkeeper"),async ui=>{
+    const {tap,loc,page,resume}=ui;
+    await tap(bow);await tap(rider(loc,"Сдвинуть цель"));
+    const save=page.getByLabel(/СИЛ против 14/);
+    await save.selectOption("failed");await tap(rider(loc,"Урон роя"));await tap(rider(loc,"Сдвинуть цель"));
+    await expect(save).toHaveValue("failed");await resume();await expect(save).toHaveValue("failed");
+    const after=await paid(ui);
+    expect(after.ranger.moved).toContain("15 фт");
   });
   for (const ch of [bard, thea]) {
     await run(ch===bard?"bard":"multiclass",["REF-14","combat-20"],ch,async({page,loc,btn,tap,snap,reload,face,close})=>{

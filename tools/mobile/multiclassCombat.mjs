@@ -144,7 +144,8 @@ export const combat = {
     await physical(ui);
     const dagger = /^Атака Кинжал/;
     await attack(ui, dagger);
-    await tap(/^Скрытая атака \+2к6/, dialog);
+    await expect(button(/^Скрытая атака /, dialog).locator('[data-conditional="true"][data-formula="2к6"][data-damage-type="piercing"]')).toBeVisible();
+    await tap(/^Скрытая атака /, dialog);
     await capture("sneak");
     await damage(ui, "1к6 + 2к6 + 4", 14);
     await attack(ui, dagger);
@@ -296,7 +297,7 @@ export const combat = {
     await type(dialog.getByRole("textbox", { name: "Цель 1" }), "Огр");
     await tap("Наложить «Метка охотника»", dialog);
     const bow = /^Атака Длинный лук/;
-    const mark = /^Метка охотника Огр · \+1к6/;
+    const mark = /^Метка охотника 1к6 колющий Огр/;
     for (let n = 0; n < 4; n++) {
       if (n === 2) {
         await tap(/^Всплеск действий/);
@@ -305,6 +306,7 @@ export const combat = {
       await attack(ui, bow);
       await expect(dialog).toContainText("Атака " + (1 + n % 2) + " из 2");
       await expect(button(mark, dialog)).toHaveCount(1);
+      await expect(button(mark, dialog).locator('[data-conditional="true"][data-formula="1к6"][data-damage-type="piercing"]')).toBeVisible();
       const marked = n % 2 === 0;
       if (marked) await tap(mark, dialog);
       await expect(button(mark, dialog)).toHaveAttribute("aria-pressed", String(marked));
@@ -330,7 +332,7 @@ export const combat = {
     expect(next.vitals.effects.filter(e => e.concentration)).toMatchObject([{ id: "hunters-mark", targetName: "Орк" }]);
     if (await dialog.isVisible()) await ui.close();
     await attack(ui, bow);
-    await expect(button(/^Метка охотника Орк · \+1к6/, dialog)).toBeVisible();
+    await expect(button(/^Метка охотника 1к6 колющий Орк/, dialog)).toBeVisible();
     await expect(button(mark, dialog)).toHaveCount(0);
     await capture("new-target");
     await tap("Промах", dialog);

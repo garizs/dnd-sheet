@@ -1,75 +1,13 @@
-.effect-row,.effect-summary {
-  --fx-ink:var(--mobile-secondary);
-  display:flex;
-  align-items:stretch;
-  width:100%;
-  margin:6px 0 0;
-  padding:0;
-  color:var(--mobile-ink);
-  background:var(--mobile-effects);
-  border:1px solid color-mix(in srgb,var(--mobile-slot) 26%,var(--mobile-effects));
-  border-radius:12px;
+.effect-summary {margin-top:6px}
+.effect-row {background:var(--mobile-effects);padding:4px 8px}
+.effect-row .effect-stop, .effect-row .effect-dismiss {
+  min-width:44px; min-height:44px; padding:6px; background:none; color:var(--mobile-secondary);
+  border:0; border-inline-start:1px solid var(--mobile-line);
 }
-.effect-row button {
-  background:none;
-  border:0;
-  color:var(--fx-ink);
-  min-height:44px;
-  padding:0;
-}
-.effect-row .effect-read {
-  display:flex;
-  align-items:center;
-  gap:10px;
-  flex:1;
-  min-width:0;
-  text-align:left;
-  padding:8px 12px;
-  min-height:52px;
-}
-.effect-row .game-art,.effect-row svg { flex-shrink:0 }
-.effect-row .game-art {
-  border-radius:10px;
-  background:var(--mobile-item-bed);
-  border:1px solid var(--mobile-item-outline);
-}
-.effect-text {
-  min-width:0;
-  flex:1;
-  display:grid;
-  gap:2px;
-  text-align:start;
-  font-size:.9375rem;
-  line-height:1.15;
-  overflow-wrap:anywhere;
-}
-.effect-text small {font-size:.75rem}
-.effect-text b {color:var(--mobile-ink)}
-.effect-row strong {font-size:.875rem;color:var(--mobile-slot);max-width:33%;overflow-wrap:anywhere}
-.effect-row .effect-stop,.effect-row .effect-dismiss {
-  min-width:46px;
-  align-self:stretch;
-  border-radius:0 12px 12px 0;
-  border-inline-start:1px solid var(--mobile-line);
-}
-.effect-row .effect-dismiss {max-width:28%;padding:0 8px;color:var(--mobile-action);font-size:.8125rem}
-.effect-summary {
-  gap:4px 12px;
-  padding:7px 10px;
-  flex-wrap:wrap;
-  align-items:center;
-  min-height:44px;
-  font-size:var(--mobile-caption);
-}
-.effect-summary strong {margin-left:auto;color:var(--mobile-secondary)}
-.effect-summary span {display:flex;align-items:center;gap:4px}
+.effect-row .effect-dismiss {font-size:.8125rem}
 .effect-fatigue {margin:8px 0}
 .effect-origin {display:grid;gap:5px;color:var(--mobile-secondary)}
 .effect-origin input {width:100%;min-height:44px}
 .effect-choices,.effect-confirm {display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .effect-choices button,.effect-confirm button {flex:1;min-height:44px}
 .effect-confirm b {width:100%}
-@media (max-width:360px) {
-  .effect-row .effect-read {gap:6px;padding:7px}
-  .effect-row strong {font-size:.8125rem}
-}

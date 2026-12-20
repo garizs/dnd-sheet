@@ -1,6 +1,6 @@
 import { DruidChoice, faces } from "./druidChoices";
 import { replaceD20 } from "../roll";
-import { Art, itemArt } from "../Art";
+import { itemArt } from "../Art";
 import type { AfterRollProps } from "./index";
 
 export function AfterRoll({ c, sheet, roll, onBonus }: AfterRollProps) {
@@ -9,20 +9,21 @@ export function AfterRoll({ c, sheet, roll, onBonus }: AfterRollProps) {
   if (spirit && !spirit.enhanced && spell && !roll.followUp && roll.faces?.length &&
     (roll.damageType === "fire" || catalogFor(c).spells[spell.spellId]?.heal) &&
     sheet.features.some(k => k.feature.id === "wildfire-enhanced-bond") && !roll.applied?.includes("Усиленная связь")) {
-    return <button className="secondary" onClick={() => {
+    return <MechanicRow kind="ability" art="feature:wildfire-enhanced-bond" title="Усиленная связь" label="Усиленная связь · +1к8"
+      effects={[catalogFor(c).spells[spell.spellId]?.heal ? {formula:"1к8",kind:"heal"} : {formula:"1к8",type:"fire"}]} onTap={() => {
       if (useStore.getState().lastRoll?.id !== roll.id) return;
       if (commit(c,sheet,"Усиленная связь","none",{},x => {
         const summoned = divineState(x).spirit;
         if (summoned) summoned.enhanced = true;
       })) onBonus(rollDie(8),"Усиленная связь");
-    }}><Art art="feature:wildfire-enhanced-bond" size={28}/> Усиленная связь · +1к8</button>;
+    }}/>;
   }
   const stars = c.profiles?.divine?.stars;
   if (stars?.type !== "dragon" || !roll.face || roll.face >= 10) return null;
   if (roll.purpose !== "concentration" && !(roll.contextKind === "check" && (roll.ability === "int" || roll.ability === "wis"))) return null;
-  return <button className="secondary" onClick={() => replaceD20(roll.id, 10, "Дракон")}>
-    <Art art="feature:stars-starry-form" size={28}/>Дракон · заменить {roll.face} на 10
-  </button>;
+  return <MechanicRow kind="ability" title="Дракон" art="feature:stars-starry-form"
+    label={"Дракон · заменить " + roll.face + " на 10"} detail={{kind:"die",die:20,text:"заменить " + roll.face + " на 10"}}
+    onTap={() => replaceD20(roll.id, 10, "Дракон")}/>;
 }
 
 import { useState } from "react";
@@ -35,9 +36,9 @@ import { divineState } from "../../rules/profiles/divineState";
 import { formatDice, formatMod, parseDice, rollDie } from "../../rules/dice";
 import { effectTime, healCharacter } from "../../rules/vitals";
 import { useStore } from "../../state/store";
-import { ResourceBar, ResourcePrice } from "../Resources";
-import { GameRow } from "../GameRow";
-import { Sheet as Modal } from "../common";
+import { ResourceBar } from "../Resources";
+import { Balance, SlotPrice } from "../Cost";
+import { ApplyButton, MechanicCard, MechanicRow, type Price, type EffectPart, type FactList } from "../library/Mechanics";
 import { useActInfo } from "../AbilityInfo";
 import { rollCheck, rollDamage } from "../roll";
 import { AbilityRow, ActionModal, commit, Confirm, reason, type Owner } from "./divineAction";
@@ -61,20 +62,21 @@ export function MoonHeal({ c, sheet, card, onClose, onInfo }: ProfileActionProps
         onResult: r => enter(r.total), onInfo: () => onInfo(card) });
     } else if (commit(c, sheet, name + " · +" + heal, "none", {}, x => healCharacter(x, sheet, heal))) onClose();
   }
-  return <ActionModal {...{ card, onClose, onInfo, name, blocked }} onAccept={run}
+  return <ActionModal {...{ c, sheet, card, onClose, onInfo, name, blocked }} onAccept={run} price={null}
+    effects={[{kind:"heal",formula:level+"к8",total:heal}]}
     button={heal == null ? "Бросить " + level + "к8" : "Внести " + heal + " хитов"}>
     <p>Вручную с мастером. Отметки меняют только выбранный счётчик.</p>
-    <strong>{form?.name} · {form?.current}/{form?.max}</strong>
-    <button disabled={!form || !!reason(c, sheet, "bonus")} onClick={() => {
+    <strong>{form?.name} · {form && <Balance left={form.current} max={form.max}/>}</strong>
+    <ApplyButton intent="secondary" disabled={!form || !!reason(c, sheet, "bonus")} aria-label="Отметить только бонусное действие" price={bonus ? {kind:"selected"} : {kind:"bonus",text:""}} onClick={() => {
       if (commit(c, sheet, name, "bonus", {})) mark(true);
-    }}>{bonus ? "▲ Отмечено" : "Отметить только бонусное действие"}</button>
+    }}>{bonus ? "Отмечено" : "Отметить только бонусное действие"}</ApplyButton>
     <div className="divine-line">{sheet.slots.map((max, i) => !!max && <button key={i} aria-pressed={level === i + 1}
-      onClick={() => set(i + 1)} disabled={slot || (c.slotsUsed[i] ?? 0) >= max}>{levels[i]}<small> {(max - (c.slotsUsed[i] ?? 0))}/{max}</small></button>)}</div>
-    <button disabled={!form || !bonus || slot || !left} onClick={() => {
+      onClick={() => set(i + 1)} disabled={slot || (c.slotsUsed[i] ?? 0) >= max}><SlotPrice mode="choice" compact slot={{source:"spell",level:i+1,left:max-(c.slotsUsed[i]??0),max}}/></button>)}</div>
+    <ApplyButton intent="secondary" disabled={!form || !bonus || slot || !left} aria-label={"Отметить ячейку " + levels[level - 1]} onClick={() => {
       if (commit(c, sheet, name + " · " + levels[level - 1], "none", {}, x => {
         x.slotsUsed[level - 1] = (x.slotsUsed[level - 1] ?? 0) + 1;
       })) confirm(true);
-    }}>{slot ? "Ячейка " + levels[level - 1] + " отмечена" : "Отметить ячейку " + levels[level - 1] + " · " + left + " → " + (left - 1)}</button>
+    }}>{slot ? "Ячейка отмечена" : "Отметить ячейку"} <SlotPrice mode={slot ? "cost" : "preview"} compact slot={{source:"spell",level,left}}/></ApplyButton>
     {heal != null && form && <b>Хиты тела {form.current} → {Math.min(form.current + heal, form.max)}</b>}
   </ActionModal>;
 }
@@ -82,6 +84,12 @@ export function MoonHeal({ c, sheet, card, onClose, onInfo }: ProfileActionProps
 const saveText = (a: BeastAttack) => a.dc ? "Цель бросает " + ({ str: "СИЛ", dex: "ЛОВ", con: "ТЕЛ", wis: "МДР" }[a.dc.ability] ?? a.dc.ability) +
   " против " + a.dc.value + (a.dc.prone ? " · при провале сбита с ног" : "") : "";
 const damageText = (a: BeastAttack) => a.damage.map(e => formatDice(parseDice(e.dice))).join(" + ");
+const attackEffects = (a: BeastAttack):EffectPart[] => a.damage.map(d=>({formula:formatDice(parseDice(d.dice)),type:d.type}));
+const attackDetails = (a: BeastAttack):FactList => [
+  {kind:"range",text:a.reach+" фт"},
+  a.dc && {kind:"save",ability:a.dc.ability,dc:a.dc.value},
+  a.dc?.prone && "При провале цель сбита с ног",
+];
 const attackArt = (a: BeastAttack) => "beastact:" + a.id;
 export function BeastActions({ c, sheet, reaction }: Owner & { reaction?: boolean }) {
   const [pack, tactic] = useState(false);
@@ -101,6 +109,12 @@ export function BeastActions({ c, sheet, reaction }: Owner & { reaction?: boolea
   const magical = moon(c) && (druid(c)?.level ?? 0) >= 6;
   const left = sheet.resources.find(r => r.id === wild);
   const extendLabel = left?.unlimited ? "Продлить без ограничений" : "Продлить за 1 использование";
+  function attackPrice(a: BeastAttack):Price {
+    const prices:Price[]=[];
+    if (!count(a)) prices.push({kind:type,text:""});
+    if (a.bonus != null) prices.push({kind:"attack",bonus:a.bonus});
+    return {kind:"all",prices};
+  }
   const cast = c.concentration && catalogFor(c).spells[c.concentration]?.name;
   const damage = (a: BeastAttack, crit: boolean) => {
     const hit = a.damage[0];
@@ -136,26 +150,31 @@ export function BeastActions({ c, sheet, reaction }: Owner & { reaction?: boolea
     });
   }
   return <section className="divine-group divine-body">
-    {!reaction && <div className="divine-head"><h2>Дикий облик</h2><ResourceBar c={c} sheet={sheet} id={wild} compact/></div>}
+    {!reaction && <div className="divine-head"><h2>Дикий облик</h2><ResourceBar c={c} sheet={sheet} id={wild} compact hideName/></div>}
+    <div className="game-group divine-body-controls">
     {attacks.map((a, i) => {
       const blocked = reason(c, sheet, count(a) ? "none" : type);
-      return <GameRow key={a.id + i} title={reaction ? "Атака по возможности" : a.name}
-        art={attackArt(a)} onInfo={() => explain(a)} onTap={() => strike(a)} muted={!!blocked}
-        detail={blocked || (a.multi ? a.multi.map(m => m.name + " ×" + m.n).join(" · ") :
-          [reaction ? a.name : "", count(a) ? "Осталось " + count(a) : "", a.reach + " фт", damageText(a) || saveText(a)].filter(Boolean).join(" · "))}
-        price={<>{reaction ? "◆" : count(a) ? "" : "●"} {a.bonus != null && "к20 " + formatMod(a.bonus)}</>}/>;
+      return <MechanicRow kind="weapon" placement="status" size={34} key={a.id + i} title={reaction ? "Атака по возможности" : a.name}
+        art={attackArt(a)} onInfo={() => explain(a)} onTap={() => strike(a)} reason={blocked} effects={attackEffects(a)}
+        detail={a.multi ? a.multi.map(m => m.name + " ×" + m.n) :
+          [reaction && a.name, count(a)>0 && "Осталось " + count(a), !reaction && { kind:"range",text:a.reach + " фт" },
+            a.bonus==null && a.dc && {kind:"save",ability:a.dc.ability,dc:a.dc.value}]}
+        price={attackPrice(a)}/>;
     })}
 
     {!reaction && !b && <p>Действия облика и перемещение согласуйте с мастером.</p>}
     {!reaction && shape && <>
-      <AbilityRow c={c} sheet={sheet} card={shape} name="Вернуться" detail={c.name + " · " + c.hp.current + "/" + sheet.hpMax.value}
-        price="▲" disabled={reason(c, sheet, "bonus")} onOpen={() => edit("return")}/>
-      {heal && <AbilityRow c={c} sheet={sheet} card={heal} name="Лечение ячейкой" detail="1к8 за уровень ячейки"
-        price={<>▲ <span className="divine-slot">■</span> I+</>}
+      <AbilityRow compact c={c} sheet={sheet} card={shape} name="Вернуться" detail={[c.name,{kind:"price",price:{kind:"stock",left:c.hp.current,max:sheet.hpMax.value}}]}
+        price={{kind:"bonus",text:""}} disabled={reason(c, sheet, "bonus")} onOpen={() => edit("return")}/>
+      {heal && <AbilityRow compact c={c} sheet={sheet} card={heal} name="Лечение ячейкой" effects={[{kind:"heal",formula:"1к8",note:"за уровень ячейки"}]}
+        price={{kind:"all",prices:[{kind:"bonus",text:""},{kind:"slot",level:1,source:"ordinary",minimum:true,compact:true}]}}
         disabled={reason(c, sheet, "bonus") || (form.current === form.max ? "Хиты тела полны" : null)} onOpen={() => edit("heal")}/>}
+    </>}
+    </div>
+    {!reaction && shape && <>
       {open === "heal" && heal && <MoonHeal c={c} sheet={sheet} card={heal} onClose={close} onInfo={showInfo}/>}
-      {open === "return" && <ActionModal card={shape} onClose={close} onInfo={showInfo} name="Вернуться" blocked={reason(c, sheet, "bonus")}
-        button="Вернуться · ▲" onAccept={() => {
+      {open === "return" && <ActionModal c={c} sheet={sheet} card={shape} onClose={close} onInfo={showInfo} name="Вернуться" blocked={reason(c, sheet, "bonus")}
+        button="Вернуться" actionLabel="Вернуться · ▲" price={{kind:"bonus",text:""}} onAccept={() => {
           if (commit(c, sheet, "Вернуться", "bonus", {}, x => { if (x.vitals) delete x.vitals.form; })) close();
         }}><p>{form.name} → {c.name} · {c.hp.current}/{sheet.hpMax.value}</p>
         {cast && <p>Концентрация сохраняется · {cast}</p>}
@@ -168,24 +187,23 @@ export function BeastActions({ c, sheet, reaction }: Owner & { reaction?: boolea
           {c.inventory.filter(it => it.equipped && it.baseId && catalogFor(c).equipment[it.baseId]?.weapon).map(it =>
             <span key={it.uid}>{inventoryName(it, catalogFor(c))} · Нужны руки</span>)}
           <button className="secondary" disabled={!!reason(c, sheet, "bonus") && !!reason(c, sheet, "action")} onClick={() => edit("shape")}>Сменить облик</button>
-          <button disabled={!left?.unlimited && (!left || left.used >= left.max)}
-            onClick={() => edit("extend")}>{extendLabel}</button>
+          <ApplyButton intent="secondary" disabled={!left?.unlimited && (!left || left.used >= left.max)}
+            onClick={() => edit("extend")} aria-label={extendLabel} price={{kind:"resource",id:wild,c,sheet}}>Продлить</ApplyButton>
         </div>
       </details></div>
-      {open === "extend" && <ActionModal card={shape} onClose={close} onInfo={showInfo} name="Продлить облик"
-        blocked={reason(c, sheet, "none", { [wild]: 1 })} button={extendLabel} onAccept={() => {
+      {open === "extend" && <ActionModal c={c} sheet={sheet} card={shape} onClose={close} onInfo={showInfo} name="Продлить облик"
+        blocked={reason(c, sheet, "none", { [wild]: 1 })} button="Продлить" actionLabel={extendLabel} price={{kind:"resource",id:wild,c,sheet}} onAccept={() => {
           if (commit(c, sheet, "Продлить · " + form.name, "none", { [wild]: 1 }, x => {
             if (x.vitals?.form) x.vitals.form.remaining += duration(x);
           })) close();
         }}><p>{effectTime(form.remaining)} → {effectTime(form.remaining + duration(c))} · Хиты тела сохраняются.</p></ActionModal>}
       {open === "shape" && <ShapePicker card={shape} c={c} sheet={sheet} onClose={close} onInfo={showInfo}/>}
     </>}
-    {info && <Modal open title={info.name} art={attackArt(info)} onClose={() => explain(undefined)}>
-      <p>{form.name} · {info.reach} фт {info.bonus != null && "· к20 " + formatMod(info.bonus)} · {damageText(info)}</p>
-      <p>{saveText(info)}</p>
+    {info && <MechanicCard kind="weapon" mode="read" open title={info.name} art={attackArt(info)} onClose={() => explain(undefined)}
+      effects={attackEffects(info)} price={attackPrice(info)} detail={attackDetails(info)} source={form.name}>
       {b?.pack && <p>Тактика стаи. Преимущество, если дееспособный союзник находится в 5 фт от цели.</p>}
       {magical && <p>Атака считается магической при преодолении сопротивления и иммунитета.</p>}
-    </Modal>}
+    </MechanicCard>}
     {dialog}
   </section>;
 }
@@ -202,21 +220,19 @@ export function DruidGroup({ c, sheet }: Owner) {
   const secondary = moon(c) && !!reason(c, sheet, "bonus");
   const unavailable = reason(c, sheet, secondary ? "action" : card.economy, { [wild]: 1 });
   return <section className="divine-group">
-    <div className="divine-head"><h2>Дикий облик</h2><ResourceBar c={c} sheet={sheet} id={wild} compact/></div>
+    <div className="divine-head"><h2>Дикий облик</h2><ResourceBar c={c} sheet={sheet} id={wild} compact hideName/></div>
     <AbilityRow c={c} sheet={sheet} card={card} name={secondary ? "Дикий облик" : moon(c) ? "Боевой дикий облик" : "Дикий облик"}
       detail={"До " + effectTime(duration(c))} disabled={unavailable}
-      price={sheet.resources.some(r => r.id === wild && r.unlimited)
-        ? <>{secondary || !moon(c) ? "●" : "▲"} <Art art="resource:wild-shape" size={18}/></>
-        : secondary ? <>● <ResourcePrice c={c} sheet={sheet} id={wild}/></> : undefined}
+      price={{kind:"all",prices:[{kind:secondary || !moon(c) ? "action" : "bonus",text:""},{kind:"resource",id:wild,c,sheet}]}}
       onOpen={() => edit(true)} />
     {thousand && <AbilityRow c={c} sheet={sheet} card={thousand}
-      detail="Смена обличья · без ячейки" price="●" disabled={reason(c,sheet,"action")} onOpen={() => alter(true)}/>}
+      detail="Смена обличья · без ячейки" price={{kind:"action",text:""}} disabled={reason(c,sheet,"action")} onOpen={() => alter(true)}/>}
     {self && thousand && <DruidChoice c={c} sheet={sheet} card={thousand} onClose={() => alter(false)} onInfo={showInfo}/>}
     {c.inventory.filter(item => c.profiles?.divine?.ground?.includes(item.uid)).map(item => {
       const label = "Подобрать · " + inventoryName(item, catalogFor(c));
       const unavailable = reason(c, sheet, "free");
-      return <GameRow key={item.uid} title={label} art={itemArt(item)}
-        detail={unavailable || "На земле · надеть можно во «Вещах»"} muted={!!unavailable} onTap={() => {
+      return <MechanicRow kind="item" key={item.uid} title={label} art={itemArt(item)}
+        detail="На земле · надеть можно во «Вещах»" reason={unavailable} price={{kind:"free"}} onTap={() => {
           commit(c, sheet, label, "free", {}, x => {
             const d = x.profiles?.divine;
             if (d) d.ground = d.ground?.filter(uid => uid !== item.uid);

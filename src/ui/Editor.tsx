@@ -7,15 +7,17 @@ import { BackgroundActions } from "./CustomBackground";
 import { backgroundOf, customOf } from "../rules/background";
 import { useMemo, useRef, useState } from "react";
 import { STANDARD_ARRAY, totalLevel, type AsiChoice, type Character } from "../rules/character";
-import { derive, mod } from "../rules/derive";
+import { derive } from "../rules/derive";
 import { Art } from "./Art";
-import { dieArt } from "../data/art";
+import { ApplyButton, Facts, MechanicPrice, MechanicRow } from "./library/Mechanics";
+import { StatScore, ProficiencyMark } from "./library/StatScore";
+import { growthFacts } from "./LevelUpSummary";
 import { assignGroup, expiredBuild, finishEditing, rollAbilityGroup, type AssignedGroup } from "./Editor.model";
 import "./Editor.css";
 import { defaultSubrace } from "../rules/choices";
 import { ABILITIES, type Ability } from "../rules/types";
 import { catalog } from "../data/catalog";
-import { formatMod, rollDie } from "../rules/dice";
+import { rollDie } from "../rules/dice";
 import { useStore } from "../state/store";
 import { Counter, RulesText } from "./common";
 import { bookLabel } from "./tabs/FeaturesTab";
@@ -141,7 +143,7 @@ export function Editor({ c: source, fresh = false, onDone }: { c: Character; fre
             .map(([id, name]) => <button type="button" key={id} onClick={() => jump(id)}>{name}</button>)}</nav>
         </details>
         {firstChange && <div className="editor-summary" role="status">
-          {firstChange.label} {firstChange.from} → {firstChange.to}
+          {firstChange.label} <Facts items={growthFacts(firstChange)}/>
         </div>}
         {blocked && <button className="secondary" onClick={() => jump("abilities")}>
           {pointBuyInvalid ? "Проверьте покупку характеристик" : "Введите значения от 1 до 30"}
@@ -239,7 +241,9 @@ export function Editor({ c: source, fresh = false, onDone }: { c: Character; fre
             const subLv = subclassLevel(e.classId);
             return (
               <div key={i} className="li" style={{ flexWrap: "wrap" }}>
-                <Art art={"badge:" + (e.subclassId || e.classId)} size={38} />
+                <MechanicRow kind="class" title={cls.name+" · "+e.level} art={"badge:"+(e.subclassId || e.classId)} size={38}
+                  detail={i ? "Спасброски даёт первый класс" : "Первый класс · спасброски " + cls.saves.map(s => SHORT[s]).join(", ")}
+                  price={{kind:"die",die:cls.hitDie,text:"Кость Хитов к"+cls.hitDie}}/>
                 <select aria-label={"Класс " + (i + 1)} className="editor-career" value={e.classId} onChange={(ev) => upd((x) => { x.classes[i] = { classId: ev.target.value, subclassId: null, level: x.classes[i].level, hpRolls: [] }; })}>
                   {catalog.classList.map((k) => <option key={k.id} value={k.id} disabled={k.id !== e.classId && c.classes.some((y) => y.classId === k.id)}>{k.name}</option>)}
                 </select>
@@ -259,7 +263,6 @@ export function Editor({ c: source, fresh = false, onDone }: { c: Character; fre
                 ) : (
                   <span className="faint">Подкласс выбирается на {subLv} уровне.</span>
                 )}
-                <span className="faint">Кость Хитов к{cls.hitDie} · {i ? "спасброски даёт первый класс" : "первый класс, спасброски " + cls.saves.map(s => SHORT[s]).join(", ")}</span>
               </div>
             );
           })}
@@ -267,13 +270,13 @@ export function Editor({ c: source, fresh = false, onDone }: { c: Character; fre
             <details style={{ marginTop: 8 }}>
               <summary className="faint">+ Мультикласс</summary>
               <div className="faint" style={{ margin: "6px 0" }}>Нужно значение 13 в основных характеристиках и старого, и нового класса (Книга игрока, «Мультиклассирование»).</div>
-              <div className="chips">
+              <div className="game-group">
                 {catalog.classList.filter((k) => !c.classes.some((e) => e.classId === k.id)).map((k) => {
                   const why = cannotAddClass(c, sheet, k.id);
                   return (
-                    <button key={k.id} disabled={!!why} className="chip" onClick={() => upd((x) => x.classes.push({ classId: k.id, subclassId: null, level: 1, hpRolls: [] }))}>
-                      <Art art={"badge:" + k.id} size={30} /> {k.name}{why && " · нужно " + why}
-                    </button>
+                    <MechanicRow kind="class" key={k.id} art={"badge:"+k.id} title={k.name} label={k.name}
+                      price={{kind:"die",die:k.hitDie}} reason={why ? "Нужно "+why : undefined}
+                      onTap={why ? undefined : () => upd(x=>x.classes.push({classId:k.id,subclassId:null,level:1,hpRolls:[]}))}/>
                   );
                 })}
               </div>
@@ -301,7 +304,7 @@ export function Editor({ c: source, fresh = false, onDone }: { c: Character; fre
           {method === "pointbuy" && <PointBuy c={c} upd={upd} sheet={sheet} />}
           {method === "roll" && (
             <div style={{ marginBottom: 8 }}>
-              <button onClick={rollStats}>Бросить 4к6 × 6</button>
+              <ApplyButton intent="secondary" onClick={rollStats} price={{kind:"die",die:6,text:"4к6 × 6"}}>Бросить </ApplyButton>
               {rolled && (
                 <ol className="editor-rolls">
                   {rolled.map(({ faces, dropped, value }, i) => {
@@ -309,7 +312,8 @@ export function Editor({ c: source, fresh = false, onDone }: { c: Character; fre
                     return <li key={i}>
                       <small>№{i + 1}</small>
                       {faces.map((face, j) => <span key={j} className={"face" + (j === dropped ? " excluded" : "")}>
-                        <Art art={dieArt(6)} size={18} /> {j === dropped ? <del>{face}</del> : face}
+                        {j===dropped ? <del><MechanicPrice value={{kind:"die",die:6,text:String(face)}}/></del>
+                          : <MechanicPrice value={{kind:"die",die:6,text:String(face)}}/>}
                       </span>)}
                       <b> = {value}</b>{owner && <span>{SHORT[owner]}</span>}
                     </li>;
@@ -363,9 +367,8 @@ export function Editor({ c: source, fresh = false, onDone }: { c: Character; fre
                     <Counter value={c.base[a]} min={1} max={30} onChange={(v) => upd((x) => (x.base[a] = v))} />
                   )}
                   <div className="editor-score-result">
-                    <span className="faint">итог</span>
-                    <b>{final}</b>
-                    <span className="pill">{formatMod(mod(final))}</span>
+                    <StatScore label="Итог" value={sheet.mods[a]} signed base={final}
+                      source={sheet.casting.filter(v=>v.ability===a).map(v=>v.className).join(", ")}/>
                   </div>
                 </div>
               );
@@ -419,7 +422,7 @@ export function Editor({ c: source, fresh = false, onDone }: { c: Character; fre
               const fromClass = first?.skillChoice?.from.includes(s.id);
               return (
                 <button aria-pressed={on} disabled={fixed} key={s.id} className={`chip${on ? " on" : ""}`} style={{ opacity: fixed ? 0.7 : 1, fontWeight: fromClass ? 600 : 400 }} onClick={() => !fixed && toggleSkill(s.id)}>
-                  {s.name}{fixed ? " ✓" : ""}
+                  <ProficiencyMark prof={sheet.skills[s.id].prof}/> {s.name}{fixed ? " ✓" : ""}
                 </button>
               );
             })}
@@ -458,7 +461,7 @@ export function Editor({ c: source, fresh = false, onDone }: { c: Character; fre
             if (!levels.length) return null;
             return (
               <div key={ci} style={{ marginTop: 8 }}>
-                <div className="faint">{catalog.classes[e.classId].name} (к{d})</div>
+                <div className="faint">{catalog.classes[e.classId].name} <Facts items={{kind:"die",die:d}}/></div>
                 <div className="row wrap">
                   {levels.map((lvl) => (
                     <div key={lvl} style={{ width: 64 }}>
@@ -474,7 +477,7 @@ export function Editor({ c: source, fresh = false, onDone }: { c: Character; fre
                       />
                     </div>
                   ))}
-                  <button className="small" onClick={() => upd((x) => { for (const lvl of levels) x.classes[ci].hpRolls[lvl - 1] = rollDie(d); })}>Бросить все</button>
+                  <ApplyButton intent="secondary" className="small" onClick={() => upd((x) => { for (const lvl of levels) x.classes[ci].hpRolls[lvl - 1] = rollDie(d); })}>Бросить все</ApplyButton>
                 </div>
               </div>
             );
@@ -511,7 +514,7 @@ export function AsiEditor({ label, value, scores, onChange }: { label: string; v
       {kind === "asi" ? (
         <div className="chips">
           {ABILITIES.map((a) => (
-            <button key={a} className={`chip${abilities[a] ? " on" : ""}`} disabled={!abilities[a] && (spent >= 2 || scores[a].value >= 20)} onClick={() => {
+            <button key={a} aria-pressed={!!abilities[a]} className={`chip${abilities[a] ? " on" : ""}`} disabled={!abilities[a] && (spent >= 2 || scores[a].value >= 20)} onClick={() => {
               const cur = abilities[a] ?? 0;
               const next = { ...abilities };
               if (cur && (cur === 2 || spent >= 2 || scores[a].value >= 20)) delete next[a];
@@ -521,7 +524,9 @@ export function AsiEditor({ label, value, scores, onChange }: { label: string; v
               {SHORT[a]}{abilities[a] ? ` +${abilities[a]}` : ""}
             </button>
           ))}
-          <span className="faint">Распределено {spent} из 2</span>
+          <Facts items={[{kind:"uses",text:"Распределено "+spent+" из 2"},
+            spent===2 && {kind:"reason",text:"Чтобы изменить выбор, снимите одно из улучшений."},
+            ...ABILITIES.filter(a=>scores[a].value>=20 && !abilities[a]).map(a=>({kind:"reason" as const,text:SHORT[a]+" · достигнут предел 20"}))]}/>
         </div>
       ) : (
         <>
@@ -536,7 +541,7 @@ export function AsiEditor({ label, value, scores, onChange }: { label: string; v
               );
             })}
           </select>
-          {value?.kind === "feat" && catalog.feats[value.featId] && <div className="feat-description"><Art art={"feature:feat:" + value.featId} /><RulesText paras={catalog.feats[value.featId].desc} /></div>}
+          {value?.kind === "feat" && catalog.feats[value.featId] && <div className="feat-description"><MechanicRow kind="feature" title={catalog.feats[value.featId].name} art={"feature:feat:" + value.featId} price={{kind:"selected"}}/><RulesText paras={catalog.feats[value.featId].desc} /></div>}
           {value?.kind === "feat" && catalog.feats[value.featId]?.prereqText && <div className="faint">Требование: {catalog.feats[value.featId].prereqText}</div>}
         </>
       )}

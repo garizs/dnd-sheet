@@ -5,8 +5,8 @@ import { derive, type SpellcastingInfo } from "../../rules/derive";
 import type { Spell } from "../../rules/types";
 import { catalogFor } from "../../data/personal";
 import { useStore } from "../../state/store";
-import { Sheet as Modal } from "../common";
-import { GameRow } from "../GameRow";
+import { Balance } from "../Cost";
+import { ApplyButton, MechanicCard, MechanicRow } from "../library/Mechanics";
 import { RestDialog } from "../Rest";
 import { affinities, divineLevel, divineMagic, divineSpell } from "../../rules/featureOptions";
 import { canReplaceCantrip, classGrantedSpellIds, preparesFromList, selectableSpell, spellSelectionBlocked, spellSelectionStatus, subclassSpellAccess } from "../../rules/spellselection";
@@ -44,7 +44,7 @@ export function MagicTab({ c, sheet }: Hero) {
   return <section className={styles.magic}>
     <div className={styles.caption}>
       <h2 className="game-heading">{mixedPrep ? "Заклинания" : wizard ? "Книга заклинаний" : prep.limit ? "Подготовка заклинаний" : "Известные заклинания"}</h2>
-      {!!prep.limit && !mixedPrep && <span className={styles.total}><b>{prep.count}</b> / {prep.limit}</span>}
+      {!!prep.limit && !mixedPrep && <span className={styles.total}><Balance left={prep.count} max={prep.limit} /></span>}
     </div>
     {!!prep.limit && <div className={styles.line}><small>Подготовлено без заговоров</small>
       <button className="ghost" onClick={() => setRest("long")}><IconMoon size={16} aria-hidden /> Подготовка</button></div>}
@@ -52,9 +52,9 @@ export function MagicTab({ c, sheet }: Hero) {
       const status = spellSelectionStatus(c, k);
       const secrets = k.classId === "bard" ? bardSecrets(c,sheet) : undefined;
       return <div className={styles.line} key={k.classId}><b>{k.className}</b>
-        {!!status.cantrips.limit && <span>Заговоры {status.cantrips.count}/{status.cantrips.limit}</span>}
-        {status.prepared && <span>Подготовлено {status.prepared.count}/{status.prepared.limit}</span>}
-        {status.known && <span>Известно {status.known.count + (secrets?.known ?? 0)}/{status.known.limit + (secrets?.places ?? 0)}</span>}
+        {!!status.cantrips.limit && <span>Заговоры <Balance left={status.cantrips.count} max={status.cantrips.limit ?? undefined} /></span>}
+        {status.prepared && <span>Подготовлено <Balance left={status.prepared.count} max={status.prepared.limit ?? undefined} /></span>}
+        {status.known && <span>Известно <Balance left={status.known.count + (secrets?.known ?? 0)} max={status.known.limit + (secrets?.places ?? 0)} /></span>}
         {!!secrets?.bonus && <span>+ {secrets.bonus} {secrets.bonus === 1 ? "дополнительная тайна" : "дополнительные тайны"}</span>}</div>;
     })}
     {!bridge?.Spell && <PendingAction c={c} sheet={sheet} read={read} />}
@@ -62,10 +62,10 @@ export function MagicTab({ c, sheet }: Hero) {
     <div className={styles.caption}><h2 className="game-heading">{hasSlots ? "Ячейки" : "Показатели"}</h2>
       <MagicStats c={c} sheet={sheet} /></div>
     <SlotBank c={c} sheet={sheet} />
-    {hasSlots && <div className="game-group"><GameRow art={recovery ? "resource:arcane-recovery" : sheet.pact ? "resource:pact-magic" : "resource:spell-slot"}
+    {hasSlots && <div className="game-group"><MechanicRow kind="resource" art={recovery ? "resource:arcane-recovery" : sheet.pact ? "resource:pact-magic" : "resource:spell-slot"}
       title={recovery ? "Короткий отдых и восстановление" : "Короткий отдых"} size={32}
       detail={recovery && recovery.used >= recovery.max ? "Восстановление уже использовано" : undefined} onTap={() => setRest("short")} /></div>}
-    {concentration && <div className="game-group"><GameRow art={"spell:" + concentration.id} title={<>Концентрация: <b>{concentration.name}</b></>}
+    {concentration && <div className="game-group"><MechanicRow kind="effect" placement="status" art={"spell:" + concentration.id} title={"Концентрация: " + concentration.name}
       onTap={() => read({ id: concentration.id, slot: c.concentrationSlot })}
       control={<button className="ghost" aria-label="Прервать концентрацию" onClick={() => useStore.getState().update(c.id, x => endSpellEffect(x, concentration.id))}><IconX size={18} /></button>} /></div>}
     {casters.map(k => <button key={k.classId} className="secondary" onClick={() => setBrowse(k)}>
@@ -162,7 +162,7 @@ export function SpellBrowser({ caster, c, onClose, onEdit, before, onDone }: {
   const open = openId && catalog.spells[openId];
   const asEntry = (s: Spell): ListedSpell => ({ spell: s, classId, prepared: !!mine.get(s.id)?.prepared, always: access.always.has(s.id) || granted.has(s.id) });
   const show = (s: Spell, help = false) => { setMessage(""); setReading(help); setOpenId(s.id); };
-  const counter = (name: string, v: { count: number; limit: number | null } | null) => v && <span>{name} {v.count}{v.limit != null && "/" + v.limit}</span>;
+  const counter = (name: string, v: { count: number; limit: number | null } | null) => v && <span>{name} <Balance left={v.count} max={v.limit ?? undefined} /></span>;
   const independent = c.created && !before && !onEdit;
   const skipPrep = independent && preparesFromList(classId);
   const locked = (s: Spell) => !!(skipPrep && s.level || independent && selected(s));
@@ -173,7 +173,7 @@ export function SpellBrowser({ caster, c, onClose, onEdit, before, onDone }: {
     toggle(s);
   };
   const detail = open && asEntry(open);
-  return <Modal open onClose={onClose} title={"Заклинания · " + caster.className} className={styles.browser}
+  return <MechanicCard kind="spell" mode="choose" open onClose={onClose} title={"Заклинания · " + caster.className} className={styles.browser}
     subtitle={before && [c.name, caster.className + " " + (before.classes.find(k => k.classId === classId)?.level ?? 0) + " → " + c.classes.find(k => k.classId === classId)?.level].filter(Boolean).join(" · ")}
     footer={<div className={styles.footer}>{message && <div role="alert" className={styles.reason}>{message}</div>}
       {onDone ? <div className={styles.line}><button onClick={onClose}>Назад</button>
@@ -229,7 +229,7 @@ export function SpellBrowser({ caster, c, onClose, onEdit, before, onDone }: {
           return <SpellRow c={c} sheet={previewSheet} key={s.id} l={asEntry(s)} onTap={() => show(s)} onInfo={() => show(s, true)}
             status={access.expanded.has(s.id) ? "Расширенный список · занимает место известного" :
               grantedNow ? "Всегда · " + (access.name ?? "умение") : undefined}
-            control={grantedNow ? <small>Всегда</small> : <button aria-label={(checked ? "Убрать" : "Выбрать") + ": " + s.name}
+            price={grantedNow ? "Всегда" : null} control={grantedNow ? undefined : <button aria-label={(checked ? "Убрать" : "Выбрать") + ": " + s.name}
               aria-pressed={checked} className={styles.check} onClick={() => picking(s)} aria-disabled={!!blocked} title={blocked ?? undefined}>
               <i>{checked ? <IconCheck size={17} /> : <IconPlus size={17} />}</i>
             </button>} />;
@@ -239,12 +239,12 @@ export function SpellBrowser({ caster, c, onClose, onEdit, before, onDone }: {
     {open && detail && <SpellCard c={c} sheet={previewSheet} l={detail} mode="read" onClose={() => { setOpenId(null); setMessage(""); }}
       footer={reading ? undefined : <>
         {(reason(open) || message) && <p role="status" className={styles.reason}>{message || reason(open)}</p>}
-        <button className="primary" disabled={!!reason(open)} onClick={() => picking(open)}>
+        <ApplyButton disabled={!!reason(open)} onClick={() => picking(open)}>
           {selected(open) ? before && status.known && prior.has(open.id) ? "Заменить" : "Убрать" :
             replacement && !replacement.to ? catalog.spells[replacement.from].name + " → " + open.name :
-            classId === "wizard" && open.level ? "Добавить в книгу" : "Выбрать"}</button>
+            classId === "wizard" && open.level ? "Добавить в книгу" : "Выбрать"}</ApplyButton>
         {!independent && !before && classId === "wizard" && !!open.level && mine.has(open.id) &&
-          <button onClick={() => toggle(open, true)}>{mine.get(open.id)?.prepared ? "Снять с подготовки" : "Подготовить из книги"}</button>}
+          <ApplyButton intent="secondary" onClick={() => toggle(open, true)}>{mine.get(open.id)?.prepared ? "Снять с подготовки" : "Подготовить из книги"}</ApplyButton>}
       </>} />}
-  </Modal>;
+  </MechanicCard>;
 }

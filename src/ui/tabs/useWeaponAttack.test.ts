@@ -2,6 +2,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { blankCharacter, type Character } from "../../rules/character";
 import { derive } from "../../rules/derive";
 import { useStore } from "../../state/store";
+import { normalizeCharacter, parseCharacterImport } from "../../state/saves";
 import { personalAttack } from "./useWeaponAttack";
 
 const initial = useStore.getState();
@@ -57,6 +58,61 @@ it("combat-03/04: allows reading and restoring the exact die, then charges once 
   expect(state().history).toHaveLength(2);
   expect(latest().total).toBe(19);
   expect(latest().note).toContain("ТЕЛ против Сл 14");
+});
+
+it("restores a named technique from a save and never charges a stale callback or a second tap", () => {
+  const { shoot, punch } = setup(c => { c.classes[0].level = 17; c.used.ki = 14; });
+  shoot(punch);
+  const palm = "quivering-palm#0";
+  const roll = latest();
+  expect(roll.riders?.map(k => k.id)).toContain(palm);
+  roll.onDismiss!(roll, [palm]);
+  const old = actor();
+  expect(parseCharacterImport(JSON.stringify(old)).characters[0].pendingAttack?.inputs).toBeUndefined();
+  const stored = { ...old, pendingAttack: { ...old.pendingAttack!, inputs: { palmTarget: "Огр" } } };
+  const hero = parseCharacterImport(JSON.stringify(stored)).characters[0];
+  useStore.setState({ chars: { [hero.id]:hero }, lastRoll:null });
+  personalAttack(hero, derive(hero)).resume();
+  expect(latest()).toMatchObject({ id:roll.id, total:roll.total, picked:[palm] });
+  expect(roll.onMiss!()).toBe(false);
+  expect(roll.followUp!.run(false,[palm])).toBe(false);
+  expect(actor().used.ki).toBe(14);
+  const confirm = latest().followUp!;
+  confirm.run(false,[palm]);
+  expect(confirm.run(false,[palm])).toBe(false);
+  expect(actor().used.ki).toBe(17);
+  expect(actor().vitals?.features?.filter(f=>f.id==="quivering-palm")).toMatchObject([{ detail:"Огр" }]);
+  expect(actor().turn!.attacks).toBe(1);
+  expect(actor().pendingAttack).toBeUndefined();
+  expect(state().history).toHaveLength(2);
+});
+
+it("rejects invalid saved inputs at import and on storage load, including invalid payment sources", () => {
+  const { shoot, dagger } = setup();
+  shoot(dagger);
+  const flourish = { type:1, master:false, other:"Орк", manual:"4", follow:false };
+  const smite = { source:"spell", level:2, undead:false };
+  const record = (patch:object) => ({ ...actor(), pendingAttack:{ ...actor().pendingAttack!, ...patch } });
+  const inputs = { flourish, huge:true, mark:"Зомби", firstFey:true, swarmSave:"passed", valor:"" };
+  const saved = JSON.stringify(record({ inputs, smite }));
+  expect(parseCharacterImport(saved).characters[0].pendingAttack).toMatchObject({ inputs, smite });
+  const invalidInputs = [
+    null, [], { notAField:true }, { huge:"true" }, { mark:7 }, { foe:"я".repeat(91) },
+    { sneakTarget:"я".repeat(49) }, { ancestor:"я".repeat(81) }, { valor:"123456" },
+    { replaceConcentration:1 }, { firstFey:0 }, { swarmSave:"auto" }, { flourish:[] },
+    ...[{ type:3 }, { type:.5 }, { master:1 }, { other:[] }, { follow:"yes" }, { manual:7 }, { extra:1 }]
+      .map(update => ({ flourish:{ ...flourish, ...update } })),
+  ];
+  const invalid = [
+    ...invalidInputs.map(inputs => ({ inputs })),
+    ...[{ source:"other" }, { level:0 }, { source:"pact", created:true }].map(s=>({ smite:{ ...smite, ...s } })),
+  ];
+  for (const patch of invalid) {
+    expect(()=>normalizeCharacter(record(patch))).toThrow(/pendingAttack/);
+    expect(()=>parseCharacterImport(JSON.stringify(record(patch)))).toThrow(/pendingAttack/);
+  }
+  expect(actor().turn?.attacks).toBe(1);
+  expect(actor().used.ki).toBe(2);
 });
 
 it("combat-04: discards unpaid choices on a miss and rejects a delayed success", () => {

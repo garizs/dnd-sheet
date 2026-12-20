@@ -1,11 +1,11 @@
 import { paladinImmunity } from "../rules/profiles/paladin";
 import { LightningAgain } from "./profiles/LightningAgain";
 import { useState } from "react";
-import { IconChevronRight, IconX } from "@tabler/icons-react";
+import { IconX } from "@tabler/icons-react";
 import { conditionById } from "../data/catalog";
 import { catalogFor } from "../data/personal";
 import type { Character } from "../rules/character";
-import type { Sheet } from "../rules/derive";
+import { abilityShort, type Sheet } from "../rules/derive";
 import { setExhaustion } from "../rules/combat";
 import { economyReason, spendEconomy, turnMut } from "../rules/turn";
 import {
@@ -13,9 +13,9 @@ import {
 } from "../rules/vitals";
 import { useStore } from "../state/store";
 import { useTable } from "../table/bridge";
-import { Art } from "./Art";
-import { Counter, RulesText, Sheet as Modal } from "./common";
-import { GameRow } from "./GameRow";
+import { Counter, RulesText } from "./common";
+import { ApplyButton, MechanicCard, MechanicRow, type Fact } from "./library/Mechanics";
+import { StatusGroup } from "./library/StatusGroup";
 import { MoveMark, SpellRead } from "./tabs/SpellCard";
 import "./Effects.css";
 
@@ -84,30 +84,30 @@ export function ConditionsDialog({ c, sheet, onClose }: Props & { onClose: () =>
         const immunity = conditionImmunity(c, sheet, cd.id);
         if (immunity) desc.push(active && immunity === "Бездумная ярость" ? "Подавлено до конца ярости" : immunity + " · иммунитет");
         const needsSource = ["charmed", "frightened"].includes(cd.id);
-        return <GameRow key={cd.id} art={linked.length ? "spell:" + linked[0].id : "condition:" + cd.id}
+        return <MechanicRow kind="effect" key={cd.id} art={linked.length ? "spell:" + linked[0].id : "condition:" + cd.id}
           title={cd.name} label={cd.name} muted={!!immunity} detail={desc.join(" · ") || undefined}
-          price={active ? "✓" : undefined} selected={active}
+          price={active && {kind:"selected"}} selected={active}
           onTap={() => linked.length || (!active && needsSource) ? openInfo(cd.id) : change(cd.id, !active)}
           onInfo={() => openInfo(cd.id)} infoLabel={"О состоянии «" + cd.name + "»"} />;
       })}
     </div>;
   };
-  return <Modal open title="Состояния" onClose={onClose} subtitle={`Скорость ${sheet.speed.value} фт · Хиты ${Math.min(c.hp.current, sheet.hpMax.value)}/${sheet.hpMax.value}`}>
+  return <MechanicCard kind="effect" mode="edit" open title="Состояния" onClose={onClose} subtitle={`Скорость ${sheet.speed.value} фт · Хиты ${Math.min(c.hp.current, sheet.hpMax.value)}/${sheet.hpMax.value}`}>
     {table?.project && <p role="status">Состояния отмечает мастер. Положение лёжа меняется на панели хода.</p>}
     {group(true)}
     <div className="game-group effect-fatigue">
-      <GameRow art="condition:exhaustion" title="Истощение" detail={exhaustion[c.exhaustion]} onTap={() => openInfo("exhaustion")}
+      <MechanicRow kind="effect" art="condition:exhaustion" title="Истощение" detail={exhaustion[c.exhaustion]} onTap={() => openInfo("exhaustion")}
         onInfo={() => openInfo("exhaustion")} control={table?.project ? <b>{c.exhaustion}/6</b> :
           <Counter value={c.exhaustion} max={6} onChange={n => n === 6 ? setConfirmDeath(true) : changeLevel(n)} />} />
     </div>
     {confirmDeath && <div className="effect-confirm">
       <b>Шестой уровень истощения приводит к смерти.</b>
-      <button className="danger" onClick={() => changeLevel(6)}>Подтвердить 6-й уровень</button>
-      <button onClick={() => setConfirmDeath(false)}>Отмена</button>
+      <ApplyButton intent="danger" onClick={() => changeLevel(6)}>Подтвердить 6-й уровень</ApplyButton>
+      <ApplyButton intent="secondary" onClick={() => setConfirmDeath(false)}>Отмена</ApplyButton>
     </div>}
     <h2 className="game-heading">Остальные состояния</h2>
     {group(false)}
-    {reading && <Modal open title={conditionName(reading)} art={"condition:" + reading} onClose={() => read(undefined)}>
+    {reading && <MechanicCard kind="effect" mode="read" open title={conditionName(reading)} art={"condition:" + reading} onClose={() => read(undefined)}>
       {effects.map(e => <p key={e.id}>{cat.spells[e.id]?.name} · {effectTime(e.remaining)}</p>)}
       {reading === "exhaustion" && <ol>{exhaustion.slice(1).map((name, i) =>
         <li key={i}>{i < c.exhaustion ? <b>{name}</b> : name}</li>)}</ol>}
@@ -118,12 +118,12 @@ export function ConditionsDialog({ c, sheet, onClose }: Props & { onClose: () =>
           <input value={source} placeholder="Имя существа или эффекта" maxLength={96} onChange={e => setSource(e.target.value)} />
         </label>
         <div className="effect-choices">
-          {manual && <button className="secondary" onClick={() => { change(reading, false); read(undefined); }}>Снять ручную отметку</button>}
-          <button className="primary" disabled={!!conditionImmunity(c, sheet, reading)} onClick={() => { change(reading, true, source); read(undefined); }}>{manual ? "Сохранить источник" : "Отметить вручную"}</button>
+          {manual && <ApplyButton intent="secondary" onClick={() => { change(reading, false); read(undefined); }}>Снять ручную отметку</ApplyButton>}
+          <ApplyButton disabled={!!conditionImmunity(c, sheet, reading)} onClick={() => { change(reading, true, source); read(undefined); }}>{manual ? "Сохранить источник" : "Отметить вручную"}</ApplyButton>
         </div>
       </>}
-    </Modal>}
-  </Modal>;
+    </MechanicCard>}
+  </MechanicCard>;
 }
 
 export function ConditionsSummary({ c, sheet }: Props) {
@@ -131,11 +131,13 @@ export function ConditionsSummary({ c, sheet }: Props) {
   const active = [...c.conditions, ...(c.exhaustion ? ["exhaustion"] : [])];
   if (!active.length && !open) return null;
   return <>
-    <button className="effect-summary" onClick={() => setOpen(true)} aria-label="Действующие состояния">
-      {active.map(id => <span key={id}><Art art={"condition:" + id} size={25} />{conditionName(id)}{id === "exhaustion" ? " " + c.exhaustion :
-        conditionImmunity(c, sheet, id) === "Бездумная ярость" ? " · подавлено до конца ярости" : ""}</span>)}
-      <strong>Скорость {sheet.speed.value} фт</strong>
-    </button>
+    <StatusGroup className="effect-summary" label="Действующие состояния" showNames onTap={() => setOpen(true)}
+      states={active.map(id => {
+        const suppressed = conditionImmunity(c, sheet, id) === "Бездумная ярость";
+        return {art:"condition:"+id, title:conditionName(id)+(id === "exhaustion" ? " "+c.exhaustion :
+          suppressed ? " · подавлено до конца ярости" : ""), reason:suppressed ? "Бездумная ярость" : undefined};
+      })}
+      detail={{kind:"speed",text:"Скорость "+sheet.speed.value+" фт"}}/>
     {open && <ConditionsDialog c={c} sheet={sheet} onClose={() => setOpen(false)} />}
   </>;
 }
@@ -146,6 +148,7 @@ function temporaryArt(id: string) {
   return "feature:" + (perTarget ? base : id);
 }
 function modifier(e: SpellEffect) {
+  if (e.id === "hex" && e.hexAbility) return [e.targetName, abilityShort(e.hexAbility)].filter(Boolean).join(" · ");
   if (e.detail) return e.detail;
   if (e.id === "call-lightning") return e.storm ? "Гроза" : "";
   if (e.target === "other") return e.targetName || "Другая цель";
@@ -186,53 +189,50 @@ export function Effects({ c, sheet, concentration = false, onSpell }: Props & {
   };
   return <>
     {!concentration && <ConditionsSummary c={c} sheet={sheet} />}
-    {effects.map(e => {
+    {!!effects.length && <div className="game-group">{effects.map(e => {
       const name = e.featureName ?? cat.spells[e.id]?.name ?? e.id;
       const pending = c.pendingSpell?.spellId === e.id && ["ready", "casting"].includes(c.pendingSpell.stage);
       const duration = pending ? c.pendingSpell?.stage === "ready" ? "Подготовлено" : "Наложение" :
         e.id === "shield" ? "До начала вашего хода" : effectTime(e.remaining);
-      const title = concentration ? "Концентрация" : name;
       const repeat = e.id === "spiritual-weapon" && onSpell;
-      return <div className="effect-row" key={e.id}>
-        <button type="button" className="effect-read" onClick={() => repeat ? onSpell("repeat:" + e.id) : setRead(e)}>
-          <Art art={e.featureName ? e.id : "spell:" + e.id} size={34} />
-          <span className="effect-text">
-            {concentration ? <><small>{title} · {duration}</small><b>{name}</b></> :
-              <><b>{name}</b><small>{duration}</small></>}
-          </span>
-          {modifier(e) && (e.id !== "web" || e.targetName) && <strong>{modifier(e)}</strong>}
-          <IconChevronRight size={16} aria-hidden />
-        </button>
-        {concentration && <button className="effect-stop" aria-label={"Прервать концентрацию · " + name} onClick={() => end(e)}><IconX size={18} aria-hidden /></button>}
-        {e.id === "mage-armor" && !table?.project && <button className="effect-dismiss" disabled={!!economyReason(c, "action")}
-          title={economyReason(c, "action") ?? "Действие"} onClick={() => end(e)}>● Снять</button>}
-      </div>;
-    })}
+      const target = modifier(e);
+      const facts:Fact[] = [concentration ? {kind:"concentration",text:"Концентрация · "+duration} : {kind:"duration",text:duration}];
+      const shortTarget = target && e.target==="other" && e.id!=="web" && target.length < 14;
+      if (!shortTarget && target && (e.id !== "web" || e.targetName)) {
+        const kind = e.target === "other" ? "target" : e.id === "fly" ? "speed" : ["mage-armor","shield","shield-of-faith","haste"].includes(e.id) ? "armor" : "note";
+        facts.push({kind,text:target});
+      }
+      const stop = concentration ? <button className="effect-stop" aria-label={"Прервать концентрацию · " + name}
+        onClick={() => end(e)}><IconX size={18} aria-hidden /></button> :
+        e.id === "mage-armor" && !table?.project ? <ApplyButton className="effect-dismiss" intent="secondary" disabled={!!economyReason(c, "action")}
+          price={{kind:"action",text:""}} title={economyReason(c, "action") ?? "Действие"} onClick={() => end(e)}>Снять</ApplyButton> : null;
+      return <MechanicRow key={e.id} kind="effect" placement="status" className="effect-row" mainClassName="effect-read"
+        label={concentration ? ["Концентрация",duration,name,target].filter(Boolean).join(" · ") : undefined}
+        title={name} art={e.featureName ? e.id : "spell:"+e.id} size={34} detail={facts} price={{kind:"next",text:shortTarget?target:undefined}}
+        onTap={() => repeat ? onSpell("repeat:"+e.id) : setRead(e)} onInfo={() => setRead(e)}
+        hideInfo control={stop}/>;
+    })}</div>}
     {effects.filter(e => e.id === "call-lightning" && e.concentration && c.pendingSpell?.spellId !== e.id)
       .map(e => <LightningAgain key={e.id} c={c} sheet={sheet} effect={e}/>)}
-    {features.map(f => <div className="effect-row" key={f.id}>
-      <button className="effect-read" onClick={() => setFeature(f.id)}>
-        <Art art={temporaryArt(f.id)} size={34} />
-        <span className="effect-text"><b>{f.name}</b><small>{f.remaining === 0 ? "До конца хода" : f.remaining === 6 ? "До начала вашего хода" : effectTime(f.remaining)}</small></span>
-        {f.detail && <strong>{f.detail}</strong>}
-        <IconChevronRight size={16} aria-hidden />
-      </button>
-    </div>)}
-    {selected && <Modal open title={selected.name} art={temporaryArt(selected.id)} onClose={() => setFeature(undefined)}>
+    {!!features.length && <div className="game-group">{features.map(f => <MechanicRow key={f.id} kind="effect" placement="status" className="effect-row" mainClassName="effect-read"
+      art={temporaryArt(f.id)} title={f.name} size={34}
+      detail={[{kind:"duration",text:f.remaining===0?"До конца хода":f.remaining===6?"До начала вашего хода":effectTime(f.remaining)},f.detail]}
+      price={{kind:"next"}} onTap={() => setFeature(f.id)} onInfo={() => setFeature(f.id)} hideInfo/>)}</div>}
+    {selected && <MechanicCard kind="effect" mode="read" open title={selected.name} art={temporaryArt(selected.id)} onClose={() => setFeature(undefined)}>
       {selected.detail && <p>{selected.detail}</p>}
       <RulesText paras={cat.features[selected.id.split("#")[0]]?.desc} />
       {(selected.id.startsWith("spores-fungal-infestation#") || selected.id === "wild-companion") &&
-        <button className="secondary" onClick={() => {
+        <ApplyButton intent="secondary" onClick={() => {
           update(c.id, x => {
             if (x.vitals?.features) x.vitals.features = x.vitals.features.filter(e => e.id !== selected.id);
           }, "Завершено · " + selected.name);
           setFeature(undefined);
-        }}>Отметить исчезновение</button>}
-    </Modal>}
-    {read?.featureName && <Modal open title={read.featureName} art={read.id} subtitle={effectTime(read.remaining)} onClose={() => setRead(undefined)}>
+        }}>Отметить исчезновение</ApplyButton>}
+    </MechanicCard>}
+    {read?.featureName && <MechanicCard kind="effect" mode="read" open title={read.featureName} art={read.id} subtitle={effectTime(read.remaining)} onClose={() => setRead(undefined)}>
       {read.detail && <p>{read.detail}</p>}
       <RulesText paras={cat.features[read.id.replace(/^feature:/, "").split("#")[0]]?.desc}/>
-    </Modal>}
+    </MechanicCard>}
     {read && !read.featureName && <SpellRead c={c} id={read.id} slot={read.slot} classId={read.classId} onClose={() => setRead(undefined)}
       footer={read.id === "hex" || read.id === "hunters-mark" ? <MoveMark c={c} id={read.id} /> : undefined} />}
   </>;

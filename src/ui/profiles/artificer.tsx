@@ -7,7 +7,8 @@ import { artLevel } from "../../rules/profiles/artificer";
 import { runeActive } from "../../rules/profiles/fighter";
 import type { Ability } from "../../rules/types";
 import { Art } from "../Art";
-import { Breakdown, Sheet as Modal } from "../common";
+import { Breakdown } from "../common";
+import { ApplyButton, MechanicCard } from "../library/Mechanics";
 import { rollCheck } from "../roll";
 
 export function ToolChecks({c,sheet}:{c:Character;sheet:Sheet}) {
@@ -33,8 +34,8 @@ export function ToolChecks({c,sheet}:{c:Character;sheet:Sheet}) {
   }
   return <>
     <button className="secondary" onClick={()=>setOpen(true)}>Проверка инструментами</button>
-    {open&&<Modal open onClose={()=>setOpen(false)} title="Проверка инструментами"
-      footer={<button className="primary" onClick={roll}>Бросить к20 {formatMod(scores.value)}</button>}>
+    {open&&<MechanicCard kind="roll" mode="apply" open onClose={()=>setOpen(false)} title="Проверка инструментами"
+      footer={<ApplyButton onClick={roll} price={{kind:"attack",bonus:scores.value}} aria-label={"Бросить к20 "+formatMod(scores.value)}>Бросить</ApplyButton>}>
       <label><Art art={"item:"+tool} size={36}/> Инструмент
         <select value={tool} onChange={e=>setTool(e.target.value)}>
           {tools.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}
@@ -45,6 +46,6 @@ export function ToolChecks({c,sheet}:{c:Character;sheet:Sheet}) {
       </select></label>
       {!prof&&<p>Владения нет, бонус мастерства не применяется.</p>}
       <Breakdown calc={scores} signed/>
-    </Modal>}
+    </MechanicCard>}
   </>;
 }

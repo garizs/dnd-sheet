@@ -52,10 +52,24 @@ try {
   await run("Отмена черновика, два способа добавить и расчёт у монаха",["gear-17","gear-02"],simple,async h=>{
     const {page,l,snap,close,tap,state,tab,hold,faces}=h;
     await page.setViewportSize({width:390,height:844});
+    const physical=["piercing","1к4"];
+    const psychic=["psychic","3к6"];
+    const calculated=[["piercing","1к6 + 3"],psychic];
+    const proof=h.log.mechanics=[];
+    const expectParts=async (stage,scope,mode,expected)=>{
+      const parts=await scope.locator(`[data-mechanic=effects][data-mode="${mode}"] [data-effect=damage]`).evaluateAll(nodes=>
+        nodes.map(el=>({type:el.dataset.damageType,formula:el.dataset.formula,total:el.dataset.total,
+          die:el.querySelector('[data-art^="die:"]')?.dataset.art,typeSign:el.querySelector('[data-art^="damage:"]')?.dataset.art,
+          visible:el.getBoundingClientRect().height>0})));
+      assert.deepEqual(parts.map(p=>[p.type,p.formula]),expected,stage);
+      assert.ok(parts.every(p=>p.visible&&p.die&&p.typeSign==="damage:"+p.type),stage);
+      proof.push({stage,mode,parts});
+    };
     await tap("+ Добавить");
     const query=page.getByLabel("Поиск в каталоге");
     await query.fill("кинжал");
     const edit=l(".catalog-item.preset-name .game-row-main").first();
+    await expectParts("Каталог",edit,"row",[physical]);
     await tap(edit);
     await l("[name=title]").fill("Отмена");
     await tap("Отмена");
@@ -69,6 +83,7 @@ try {
     await l("[name=extra-0]").fill("3d6"); await l("[name=type-0]").selectOption("psychic");
     await tap("Без бонуса");
     assert.match(await l(".item-preview").innerText(),/7–27/);
+    await expectParts("Редактор",h.active(),"card",calculated);
     await snap("preview");
     await tap("Добавить");
     const [blade]=(await state()).inventory;
@@ -77,14 +92,21 @@ try {
     assert.equal(blade.stats.dice,undefined);
     assert.equal(blade.baseId,"dagger");
     assert.equal((await state()).inventory.length,1);
+    await expectParts("Вещи",h.row(blade.uid),"row",[physical,psychic]);
     await snap("added");
+    await h.open(blade.uid);
+    await expectParts("Карточка из вещей",h.active(),"card",calculated);
+    await snap("from-bag");
+    await close();
     await tap("+ Добавить"); await query.fill("dagger"); await tap("Сразу добавить «Кинжал»");
     await snap("ordinary"); await close();
     const inventory=(await state()).inventory;
     assert.equal(inventory.length,2); assert.ok(!inventory[1].stats);
     await tab("Бой");
     const attack=l(`[data-attack="${blade.uid}"] .game-row-main`);
+    await expectParts("Бой",attack,"row",calculated);
     await hold(attack);
+    await expectParts("Карточка из боя",h.active(),"card",calculated);
     assert.match(await l(".item-card").innerText(),/7–27/);
     await snap("held");
     assert.equal((await state()).turn?.attacks??0,0);
@@ -98,6 +120,8 @@ try {
     await page.waitForTimeout(860);
     await snap("damage");
     assert.equal((await state()).log[0].total,19);
+    await expectParts("Итог",h.active(),"result",calculated);
+    assert.deepEqual(proof.at(-1).parts.map(p=>Number(p.total)),[7,12]);
   });
 
   await run("Установить, снять и прекратить связь через короткий отдых",["gear-03","gear-21"],{

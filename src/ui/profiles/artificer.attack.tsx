@@ -4,7 +4,7 @@ import { dice } from "../../rules/dice";
 import { artLevel, artSub, artisan, gauntlet, launcher, steel, sharpener, linked, holder } from "../../rules/profiles/artificer";
 import { useStore } from "../../state/store";
 import type { AttackProfile } from "../attackProfiles";
-import { GameRow } from "../GameRow";
+import { MechanicRow } from "../library/Mechanics";
 import { rollDamage } from "../roll";
 import { ItemInfo } from "../tabs/ItemInfo";
 import { useState } from "react";
@@ -35,13 +35,13 @@ export default {
     const item=stored&&stored.left>0&&c.inventory.find(i=>i.uid===stored.uid);
     const armor=c.inventory.find(i=>i.equipped&&linked(c,i.uid).some(a=>a.id===sharpener)&&c.concentration);
     return <>
-      {n&&<GameRow title="Магическая встряска · лечение" detail={n+"к6 · цель в 30 фт"} art={joltArt}
-        onTap={()=>rollDamage("Магическая встряска · лечение",dice(n,6),{art:joltArt,onResult:()=>update(c.id,x=>{delete artisan(x).healing;})})}/>}
-      {item&&<GameRow title={instanceName(c,item)} art={"spell:"+stored.spell}
+      {n&&<MechanicRow kind="roll" title="Магическая встряска · лечение" effects={[{kind:"heal",formula:n+"к6"}]} detail={{kind:"range",text:"Цель в 30 фт"}} art={joltArt}
+        onTap={()=>rollDamage("Магическая встряска · лечение",dice(n,6),{art:joltArt,effectKind:"heal",onResult:()=>update(c.id,x=>{delete artisan(x).healing;})})}/>}
+      {item&&<MechanicRow kind="item" title={instanceName(c,item)} art={"spell:"+stored.spell}
         detail={catalogFor(c).spells[stored.spell]?.name+" · "+(holder(c,item.uid)??c.name)}
-        price={stored.left+"/"+stored.max} onTap={()=>set(item.uid)} onInfo={()=>set(item.uid)}/>}
-      {armor&&<GameRow title="Усилитель разума" art={"feature:"+sharpener} detail={instanceName(c,armor)+" · провал концентрации"}
-        price={(linked(c,armor.uid).find(i=>i.id===sharpener)?.charges??0)+"/4"} onTap={()=>set(armor.uid)} onInfo={()=>set(armor.uid)}/>}
+        price={{kind:"stock",left:stored.left,max:stored.max}} onTap={()=>set(item.uid)} onInfo={()=>set(item.uid)}/>}
+      {armor&&<MechanicRow kind="item" title="Усилитель разума" art={"feature:"+sharpener} detail={instanceName(c,armor)+" · провал концентрации"}
+        price={{kind:"stock",left:linked(c,armor.uid).find(i=>i.id===sharpener)?.charges??0,max:4}} onTap={()=>set(armor.uid)} onInfo={()=>set(armor.uid)}/>}
       {selected&&<ItemInfo c={c} sheet={sheet} battle uid={selected} onClose={()=>set("")}/>}
     </>;
   },

@@ -3,7 +3,8 @@ import type { Character } from "../../rules/character";
 import { calc, type Sheet } from "../../rules/derive";
 import { formatMod } from "../../rules/dice";
 import { marks, rangerHas } from "../../rules/profiles/ranger";
-import { Breakdown, Sheet as Modal } from "../common";
+import { Breakdown } from "../common";
+import { ApplyButton, MechanicCard } from "../library/Mechanics";
 import { rollCheck } from "../roll";
 
 export function TrackingCheck({c,sheet,onClose}:{c:Character;sheet:Sheet;onClose:()=>void}) {
@@ -26,8 +27,8 @@ export function TrackingCheck({c,sheet,onClose}:{c:Character;sheet:Sheet;onClose
       context:{character:c,sheet,kind:"check",skillId:"survival",ability:"wis"},
     });
   }
-  return <Modal open onClose={onClose} title="Выживание" subtitle="Проверка Мудрости"
-    footer={<button className="primary" onClick={roll}>Бросить к20 {formatMod(bonus.value)}</button>}>
+  return <MechanicCard kind="roll" mode="apply" open onClose={onClose} title="Выживание" subtitle="Проверка Мудрости"
+    footer={<ApplyButton onClick={roll} price={{kind:"attack",bonus:bonus.value}} aria-label={"Бросить к20 "+formatMod(bonus.value)}>Бросить</ApplyButton>}>
     {favored&&<label className="gear-check"><input type="checkbox" checked={enemy} onChange={e=>setEnemy(e.target.checked)}/>
       Выслеживаю избранного врага{enemies?" · "+enemies:""}</label>}
     {canDouble&&<label className="gear-check"><input type="checkbox" checked={terrain} onChange={e=>setTerrain(e.target.checked)}/>
@@ -36,5 +37,5 @@ export function TrackingCheck({c,sheet,onClose}:{c:Character;sheet:Sheet;onClose
       Ищу отмеченную цель · {mark}</label>}
     {advantage&&<p className="gear-positive">Преимущество · {advantage}</p>}
     <Breakdown calc={bonus} signed/>
-  </Modal>;
+  </MechanicCard>;
 }

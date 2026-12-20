@@ -8,8 +8,8 @@ import { awakened, knowsFeature } from "../../rules/profiles/caster";
 import { draconicType, specialSource, tempest } from "../../rules/profiles/arcaneSpells";
 import { economyReason, turnOf } from "../../rules/turn";
 import type { Hero } from "./SpellView";
-import { Art } from "../Art";
-import { ResourcePrice } from "../Resources";
+import { Balance } from "../Cost";
+import { EconomyMark, EffectsPreview, MechanicRow } from "../library/Mechanics";
 import styles from "./Spells.module.css";
 
 export function TargetNames({ max, title, names, setNames, exclude }: {
@@ -22,7 +22,7 @@ export function TargetNames({ max, title, names, setNames, exclude }: {
   const self = exclude && [exclude, "я", "себя"].some(v => norm(v) === norm(clean));
   const duplicate = values.some(v => norm(v) === norm(clean));
   return <>
-    <div className={styles.line}><span>{title} · {values.length}/{max}</span></div>
+    <div className={styles.line}><span>{title} · <Balance left={values.length} max={max} /></span></div>
     <div className={styles.choices}>{values.map(value => <button key={value} onClick={() => setNames(values.filter(v => v !== value))}>{value} ×</button>)}</div>
     <div className={styles.line}><input aria-label={title} placeholder="Имя или метка" value={name} maxLength={48} onChange={e => edit(e.target.value)} />
       <button disabled={!!self || duplicate || !clean || values.length >= max} onClick={() => { setNames([...values, clean]); edit(""); }}>Добавить цель</button></div>
@@ -43,26 +43,29 @@ export function ArcaneChoices({ c, sheet, draft: d, patch }: Hero & { draft: Spe
   const canFly = knows(tempest) && !!s.level && !turnOf(c).outsideTurn;
   const blocked = !!economyReason(c, "bonus") || d.meta === "quickened" || !!d.ready || spellEconomy(s.cast).economy === "bonus";
   if (d.repeat) return null;
-  if (d.ritual) return wizard && knows(awakened) ? <label className={styles.line}>
-    <input type="checkbox" checked={!!d.book} disabled={!!c.used[awakened]} onChange={e => patch({ book: e.target.checked })} />
-    <Art art={"feature:" + awakened} size={28} />
-    Пробуждённая книга заклинаний в руках · {c.used[awakened] ? "0/1 до долгого отдыха" : "1/1 · убрать 10 минут"}
-  </label> : null;
+  if (d.ritual) return wizard && knows(awakened) ? <MechanicRow kind="ability" art={"feature:" + awakened}
+    title="Пробуждённая книга заклинаний в руках" price={{kind:"stock",left:c.used[awakened] ? 0 : 1,max:1}}
+    detail={c.used[awakened] ? "До долгого отдыха" : "Убрать 10 минут"} muted={!!c.used[awakened]}
+    control={<label className={styles.check}><input aria-label="Пробуждённая книга заклинаний в руках" type="checkbox" checked={!!d.book}
+      disabled={!!c.used[awakened]} onChange={e => patch({ book:e.target.checked })} /></label>} /> : null;
   return <>
     {special && <div className={styles.choices}>
       <button aria-pressed={!d.special} onClick={() => patch({ special: undefined })}>За ячейку</button>
-      <button aria-pressed={d.special === special} disabled={s.level > available} onClick={() => patch({ special })}>
-        <Art art={"feature:" + (special === "eyes" ? "shadow-magic-eyes-of-the-dark" : "aberrant-mind-psionic-sorcery")} size={26}/>
-        {special === "eyes" ? "Глаза тьмы" : "Псионическое чародейство"} <ResourcePrice id={sorcery} n={s.level}/></button>
+      <MechanicRow kind="ability" art={"feature:" + (special === "eyes" ? "shadow-magic-eyes-of-the-dark" : "aberrant-mind-psionic-sorcery")}
+        title={special === "eyes" ? "Глаза тьмы" : "Псионическое чародейство"}
+        price={{kind:"resource",id:sorcery,n:s.level,c,sheet}}
+        selected={d.special === special} disabled={s.level > available} reason={s.level > available ? "Не хватает единиц" : undefined}
+        onTap={() => patch({special})} />
       {d.special && <small>{special === "eyes" ? "Вижу сквозь свою тьму" : "Без слов и жестов. Нужны только расходуемые материалы."}</small>}
     </div>}
-    {type && <label className={styles.line}>
-      <input type="checkbox" checked={!!d.resist} disabled={!available} onChange={e => patch({ resist: e.target.checked })} />
-      Родство со стихией · сопротивление урону {damageForms[type]} на 1 ч <ResourcePrice id={sorcery} />
-    </label>}
-    {!!cost && <small>Чародейство · {available} → {Math.max(0, available - cost)}</small>}
+    {type && <MechanicRow kind="ability" art="feature:elemental-affinity" title="Родство со стихией"
+      detail={[{kind:"damageType",type,text:"Сопротивление урону " + damageForms[type]},{kind:"duration",text:"1 ч"}]}
+      price={{kind:"resource",id:sorcery,c,sheet}} muted={!available}
+      control={<label className={styles.check}><input type="checkbox" aria-label={"Родство со стихией · сопротивление урону " + damageForms[type]}
+        checked={!!d.resist} disabled={!available} onChange={e => patch({resist:e.target.checked})} /></label>} />}
+    {!!cost && <small>Чародейство · <Balance left={available} delta={-cost} /></small>}
     {canFly && <div className={styles.choices}>
-      <span>▲ Бурная магия · полёт без провоцированных атак</span>
+      <span><EconomyMark kind="bonus" /> Бурная магия · полёт без провоцированных атак</span>
       {[5, 10].map(n => <button key={n} disabled={blocked && !d.tempest} aria-pressed={d.tempest === n}
         onClick={() => patch({ tempest: d.tempest === n ? undefined : n })}>{n} фт</button>)}
       {blocked && <small>Нужно свободное бонусное действие</small>}
@@ -73,7 +76,7 @@ export function ArcaneChoices({ c, sheet, draft: d, patch }: Hero & { draft: Spe
     </label>}
     {wizard && !!s.dmg?.length && !!d.slot && d.slot <= 5 && knows("overchannel") &&
       <label className={styles.line}><input type="checkbox" checked={!!d.overchannel} onChange={e => patch({ overchannel: e.target.checked })}/>
-        <span>Перегрузка · максимум урона<br/>{overload > 1 ? "Герою " + overload * d.slot + "к12 некротической энергией без защиты" : "Впервые за день · без вреда"}</span>
+        <span>Перегрузка · максимум урона<br/>{overload > 1 ? <>Герою <EffectsPreview parts={[{formula:overload * d.slot + "к12",type:"necrotic"}]} /> без защиты</> : "Впервые за день · без вреда"}</span>
       </label>}
     {s.school === "evocation" && !!s.save && knows("sculpt-spells") && <details className={styles.expand}>
       <summary>Построение заклинаний{d.sculpt?.length ? " · " + d.sculpt.length : ""}</summary>

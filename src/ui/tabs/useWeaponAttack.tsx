@@ -1,14 +1,13 @@
 import { useState } from "react";
 import { actsFor } from "../../data/personal";
-import { damageTypeById } from "../../data/catalog";
 import { actCards, type ActCard } from "../../rules/acts";
 import { actArt } from "../../rules/abilityList";
 import { aimed, hitCards, offHandAttack, quoteAttempt, sunAttack, sunBolt, type AttemptType, type Payment } from "../../rules/attempt";
 import type { Character } from "../../rules/character";
 import { divineSmiteDice } from "../../rules/combat";
 import { availableResourceSlots, spendResourceSlot, type ResourceSlot as SlotChoice } from "../../rules/resources";
-import { derive, type AttackInfo, type Sheet } from "../../rules/derive";
-import { add, criticalDice, flat, formatDice, formatMod } from "../../rules/dice";
+import { abilityShort, derive, type AttackInfo, type Sheet } from "../../rules/derive";
+import { add, criticalDice, flat, formatDice, formatMod, parseDice } from "../../rules/dice";
 import { ammoFor, spendAmmo } from "../../rules/itemGear";
 import type { PendingAttack } from "../../rules/pendingAttack";
 import { warrior } from "../../rules/profiles/warrior";
@@ -19,17 +18,16 @@ import { useStore, type RollResult } from "../../state/store";
 import { tableActs } from "../../table/bridge";
 import { palmName, useActInfo } from "../AbilityInfo";
 import { blocked, canPayResources, spendCost } from "../Acts";
-import { Art, itemArt } from "../Art";
-import { ResourcePrice } from "../Resources";
+import { itemArt } from "../Art";
+import { SlotPrice, slotName } from "../Cost";
+import { damageId } from "../library/damage";
+import { EffectsPreview } from "../library/Mechanics";
 import { attackProfiles, profileWeapon, type HitContext } from "../attackProfiles";
 import { rollCheck, rollDamage } from "../roll";
-import { damagePlan, guaranteed } from "./attackDamage";
+import { damagePlan, guaranteed, hitEffects } from "./attackDamage";
 
 type Rider = NonNullable<RollResult["riders"]>[number];
 type Smite = NonNullable<PendingAttack["smite"]>;
-
-const romans = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"];
-const slotName = (slot: SlotChoice) => (slot.created ? "Создана " : slot.source === "pact" ? "Договор " : "Обычная ") + romans[slot.level];
 
 export function weaponArt(c: Character, a: AttackInfo) {
   if (a.uid === sunBolt) return "feature:" + sunBolt + "#0";
@@ -48,7 +46,7 @@ function smiteDice(k: ActCard, slot: SlotChoice, undead: boolean) {
     dice: { ...k.dice, expr, text: formatDice(expr) } };
 }
 
-function SmitePrice({ slots, selected, change }: { slots: SlotChoice[]; selected?: Smite; change: (value: Smite) => void }) {
+function SmitePrice({ slots, selected, change }: { slots: SlotChoice[]; selected: () => Smite | undefined; change: (value: Smite) => void }) {
   const [pick, setPick] = useState(selected);
   const critical = useStore(s => s.lastRoll?.crit);
   const slot = slots.find(s => s.level === pick?.level && s.source === pick.source && !!s.created === !!pick.created);
@@ -59,16 +57,17 @@ function SmitePrice({ slots, selected, change }: { slots: SlotChoice[]; selected
   };
   return <div className="smite-picker">
     <div className="smite-choices">
-      {slots.map(s => <button key={slotName(s)} type="button" aria-pressed={s === slot}
+      {slots.map(s => <button key={slotName(s)} type="button" aria-label={slotName(s) + " · " + s.left} aria-pressed={s === slot}
         onClick={() => choose(s, !!pick?.undead)}>
-        <Art art={s.source === "pact" ? "resource:pact-magic" : "resource:spell-slot"} size={18} />
-        {slotName(s)} · {s.left}
+        <SlotPrice slot={s} mode="choice" />
       </button>)}
     </div>
     {slot && <>
       <label className="row"><input type="checkbox" checked={!!pick?.undead}
         onChange={e => choose(slot, e.target.checked)} />Нежить или исчадие</label>
-      <strong>+{formatDice(criticalDice(divineSmiteDice(slot.level, pick?.undead), critical))} излучением{critical && " · крит ×2"}</strong>
+      <EffectsPreview parts={[{ kind:"damage", type:"radiant",
+        formula:formatDice(criticalDice(divineSmiteDice(slot.level, pick?.undead), critical)),
+        note:critical ? "крит ×2" : undefined }]} />
     </>}
   </div>;
 }
@@ -118,7 +117,7 @@ function sneakRiders(riders: Rider[], mode: PendingAttack["mode"], ctx: HitConte
     const value: Rider = {
       ...r, disabled: r.disabled || mode === "disadvantage",
       reason: r.reason ?? (mode === "disadvantage" ? "Помеха исключает Скрытую атаку" : undefined),
-      sub: mode === "advantage" ? "Преимущество" : "Другой дееспособный враг цели в 5 фт от неё",
+      detail: mode === "advantage" ? "Преимущество" : "Другой дееспособный враг цели в 5 фт от неё",
     };
     return attackProfiles(ctx.c).reduce((current, p) => p.sneakOptions?.(current, mode, ctx) ?? current, value);
   });
@@ -127,12 +126,13 @@ function sneakRiders(riders: Rider[], mode: PendingAttack["mode"], ctx: HitConte
 /** Mutations only happen on acceptance of an attempt or its outcome. The
  * persisted object contains plain roll data. Callbacks and prices are rebuilt
  * against the selected hero, never taken from roll history. */
-export function useWeaponAttack(c: Character, sheet: Sheet, info: (a: AttackInfo) => void) {
+export type WeaponInfo = AttackInfo & { reason?: string; offhand?: boolean };
+export function useWeaponAttack(c: Character, sheet: Sheet, info: (a: WeaponInfo) => void) {
   const { showInfo, dialog } = useActInfo(c, sheet);
   return { ...personalAttack(c, sheet, info, showInfo), dialog };
 }
 
-export function personalAttack(c: Character, sheet: Sheet, info?: (a: AttackInfo) => void, showInfo?: (card: ActCard) => void) {
+export function personalAttack(c: Character, sheet: Sheet, info?: (a: WeaponInfo) => void, showInfo?: (card: ActCard) => void) {
   const current = () => {
     const st = useStore.getState();
     return st.currentId === c.id && !tableActs() ? st.chars[c.id] : undefined;
@@ -192,25 +192,30 @@ export function personalAttack(c: Character, sheet: Sheet, info?: (a: AttackInfo
         (k.perTurn && usedThisTurn(turnOf(actor), k.key) >= k.perTurn ? "Уже применено в этом ходу" : undefined);
       const disabled = !!why && !saved?.last.picked?.includes(k.id);
       const choice = open ? "При попадании" : undefined;
-      const sub = k.key === "stunning-strike" || open || k.key === "divine-smite" ? undefined
-        : [k.dice?.text, k.when].filter(Boolean).join(" · ");
+      const damage = k.dice?.kind === "damage" && k.key !== "divine-smite" ? k.dice : undefined;
+      const preview = damage && hitEffects(damage.expr,
+        damageId(damage.type) ?? (k.key === "sneak-attack" ? a.damageType : undefined));
+      const save = !open && k.key !== "stunning-strike" && k.save;
       return {
-        id: k.id, label: open ? palmName(k) :
-          k.key === "sneak-attack" ? k.name + " +" + k.dice?.text : k.name,
+        id: k.id, label: open ? palmName(k) : k.name,
         art: actArt(k, actor, s, !a.melee), onInfo: showInfo && (() => showInfo(k)), choice,
-        disabled, reason: why, sub, critOnly: /^критическ/i.test(k.when ?? ""),
-        price: cost && "res" in cost && !cost.unlimited ? <ResourcePrice id={cost.res} n={cost.n} c={actor} sheet={s} /> : undefined,
+        disabled, reason: why, ...preview,
+        detail: open || k.key==="stunning-strike" || k.key==="divine-smite" ? undefined : [
+          save && { kind:"save", ability:abilityShort(save.ability), dc:save.dc }, k.when,
+        ],
+        critOnly: /^критическ/i.test(k.when ?? ""),
+        price: cost && "res" in cost ? { kind:"resource", id:cost.res, n:cost.n, c:actor, sheet:s } : undefined,
         control: k.key === "divine-smite" && slots.length > 0
-          ? <SmitePrice slots={slots} selected={smite} change={value => { smite = value; }} /> : undefined,
+          ? <SmitePrice slots={slots} selected={() => smite} change={value => { smite = value; }} /> : undefined,
       };
     });
     riders.push(...custom);
     extra.forEach((part, i) => riders.push({
       id: "extra:" + i, label: part.when!, art: "damage:" + part.type,
-      sub: `+${part.dice} · ${damageTypeById[part.type]?.name ?? part.type}`,
+      ...hitEffects(parseDice(part.dice), part.type),
     }));
     return {
-      art, subtitle: "На попадание", riders: sneakRiders(riders, saved?.mode ?? "normal", ctx), onInfo: info && (() => info(a)),
+      art, subtitle: "На попадание", riders: sneakRiders(riders, saved?.mode ?? "normal", ctx), onInfo: info && (() => info({ ...a, offhand: payment.from === "offhand" })),
       remember: (r: RollResult, mode: PendingAttack["mode"], thrown: boolean, long: boolean) => {
         acceptedId = r.id;
         const ammo = ammoFor(actor, a.uid);
@@ -221,14 +226,16 @@ export function personalAttack(c: Character, sheet: Sheet, info?: (a: AttackInfo
           useStore.setState({ lastRoll: { ...r, riders: sneakRiders(riders, mode, ctx) } });
       },
       onDismiss: (r: RollResult, picked: string[]) => {
-        if (!valid()) return;
+        if (!valid() || r.id !== acceptedId) return;
+        // Only a fresh decision reconstructed from this snapshot may resolve it.
+        acceptedId = undefined;
         update(x => {
           x.pendingAttack!.last = snapshot(r, picked);
           x.pendingAttack!.smite = smite;
           x.pendingAttack!.inputs = snapshotInputs();
         });
       },
-      onMiss: () => miss(acceptedId),
+      onMiss: () => valid() ? miss(acceptedId) : false,
       followUp: {
         label: "Урон",
         run(crit: boolean, picked: string[]) {

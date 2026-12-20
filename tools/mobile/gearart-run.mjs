@@ -67,7 +67,7 @@ export async function run(scenarios, {root = process.env.GEAR_BUILD || "dist"} =
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || undefined});
   const port = Number(process.env.GEAR_PORT);
   const server = port ? null : await preview({build:{outDir:resolve(root)}, preview:{host:"127.0.0.1",port:0,open:false}});
-  const baseURL = "http://127.0.0.1:" + (port || server.httpServer.address().port);
+  const baseURL = (port===5174 ? "http://localhost:" : "http://127.0.0.1:") + (port || server.httpServer.address().port);
   const sha = execFileSync("git", ["rev-parse","HEAD"], {encoding:"utf8"}).trim();
   const requested = process.argv.slice(2);
   const ids = requested.length ? requested : Object.keys(scenarios);

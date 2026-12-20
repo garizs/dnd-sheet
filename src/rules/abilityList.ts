@@ -1,5 +1,5 @@
 import { abilityShort, type Sheet } from "./derive";
-import { damageTypeById } from "../data/catalog";
+import type { EffectPart, Fact, FactList } from "../ui/library/model";
 import type { Character } from "./character";
 import type { ActCard, Economy } from "./acts";
 import { actCards } from "./acts";
@@ -20,7 +20,9 @@ export interface AbilityEntry {
   cards: ActCard[];
   key: string;
   title: string;
-  detail: string;
+  detail: FactList;
+  effects?: readonly EffectPart[];
+  reason?: string | null;
   source: string;
   art: string;
   when: Timing;
@@ -74,21 +76,60 @@ const plain: Record<string, string> = {
   "base:use-object": "Взаимодействие с предметом",
 };
 
-export function actResult(card: ActCard) {
-  const first = card.stats[0]?.value;
-  if (card.key === "trait:breath-weapon" && card.save) return [
-    card.area,card.dice?.text,damageTypeById[card.dice?.type ?? ""]?.name,abilityShort(card.save.ability) + " " + card.save.dc,
-  ].filter(Boolean).join(" · ");
-  if (plain[card.key]) return plain[card.key];
-  if (card.id === "deflect-missiles#0") return "Снизить урон снаряда на " + first;
-  if (card.key === "slow-fall") return "Снизить урон от падения на " + first;
-  if (card.key === "unarmored-movement-1") return first + " к скорости";
-  if (card.key === "arcane-recovery") return "Раз в день, до " + first + " ур. ячеек";
-  if (card.key.startsWith("bardic-inspiration-d")) return "Слышит · 60 фт · 10 минут";
-  if (card.dice) return [card.dice.text, card.dice.type, card.range].filter(Boolean).join(" · ");
-  if (first) return card.stats[0].label + " " + first;
-  const firstSentence = card.summary.split(/[.!?] /)[0];
-  return [card.when, firstSentence, card.range, card.duration].find(v => v && v.length < 80) || card.source;
+/** Keep the expression, the damage type and the conditions separate all the
+ * way to the card. A save or additional cost never implies a second hit. */
+export function actEffects(card:ActCard): EffectPart[] {
+  const d = card.dice;
+  if (!d) return [];
+  const kind = d.kind === "check" || d.kind === "reduce" ? "other" : d.kind;
+  return [{formula:d.text, type:d.type, kind, additive:card.key==="sneak-attack" || undefined,
+    label:kind === "other" && d.label !== card.name ? d.label : undefined}];
+}
+
+function statFact({label,value}:ActCard["stats"][number]): Fact {
+  if (label === "атака" && Number.isInteger(Number(value))) return {kind:"attack",bonus:Number(value)};
+  if (label === "КД") return {kind:"armor",text:label+" "+value};
+  if (label === "скорость") return {kind:"speed",text:value};
+  if (/^\d+к\d+/.test(value)) return {kind:"effects",parts:[{formula:value,label,kind:"other"}]};
+  if (/^к\d+$/.test(value)) return {kind:"die",die:Number(value.slice(1)),text:label+" "+value};
+  return label + " " + value;
+}
+
+/** Rule metadata always comes from the same resolved card as its price. */
+export function actFacts(card:ActCard, full=false): Fact[] {
+  const facts:Fact[]=[];
+  const plainText = plain[card.key];
+  if (card.save) facts.push({kind:"save",ability:abilityShort(card.save.ability),dc:card.save.dc,brief:full});
+  if (card.key.startsWith("bardic-inspiration-d")) facts.push({kind:"target",text:"Слышит"});
+  if (full) {
+    const when = card.key === "stunning-strike" ? "При попадании в ближнем бою" :
+      card.id === "deflect-missiles#0" ? "Дальнобойная атака оружием" : card.when;
+    if (when) facts.push(when);
+  } else if (plainText) facts.push(plainText);
+  else if (card.key === "slow-fall") facts.push("Снизить урон от падения на " + card.stats[0]?.value);
+  else if (card.key === "unarmored-movement-1") facts.push({kind:"speed",text:card.stats[0]?.value + " к скорости"});
+  else if (card.key === "arcane-recovery") facts.push("Раз в день, до " + card.stats[0]?.value + " ур. ячеек");
+  if (full || !facts.length && !card.dice) {
+    for (const stat of card.stats) {
+      if (card.save && stat.label.startsWith("Сл") || card.dice && stat.value === card.dice.text) continue;
+      if (card.dice?.kind === "reduce" && stat.label === "снижение") continue;
+      if ((card.key==="martial-arts" || card.key==="flurry-of-blows") && stat.label!=="атака") continue;
+      if (card.key==="long-death-touch-of-death" && stat===card.stats[0]) continue;
+      if (!full && facts.length) break;
+      facts.push(statFact(stat));
+    }
+  }
+  if (full || !plainText) {
+    if (card.range) facts.push({kind:"range",text:card.range});
+    if (card.area) facts.push({kind:"area",text:card.area});
+    if (card.duration) facts.push({kind:"duration",text:card.duration});
+  }
+  if (card.perTurn) facts.push({kind:"uses",text:card.perTurn === 1 ? "Раз за ход" : card.perTurn+" за ход"});
+  if (!full && !facts.length && !card.dice) {
+    const sentence=card.summary.split(/[.!?] /)[0];
+    facts.push([card.when,sentence].find(v => v && v.length < 80) || card.source);
+  }
+  return facts;
 }
 
 export function actArt(card: ActCard, c: Character, sheet: Sheet, ranged = false) {
@@ -107,6 +148,20 @@ const order = (key: string) => {
   const n = customOrder.indexOf(key);
   return n < 0 ? customOrder.length : n;
 };
+
+/** The list and a rule reached directly from a roll use the same starting row. */
+export function cardEntry(c: Character, sheet: Sheet, cards:ActCard[], source:string): AbilityEntry {
+  const card=cards[0];
+  const key=card.key;
+  const palm=key==="open-hand-technique" && cards.length>1;
+  return {
+    key,cards,source,sourceOnly:false,when:actTiming(card),
+    title:palm ? "Техники открытой ладони" : key.startsWith("bardic-inspiration-d") ? "Вдохновить" : card.name,
+    art:palm ? "badge:open-hand" : actArt(card,c,sheet),
+    effects:palm ? [] : actEffects(card),
+    detail:palm ? "Попадание ударом «Шквала»" : actFacts(card),
+  };
+}
 
 /** Keep the original ids even if some alternatives are locked by level or choice. */
 export function abilityList(c: Character, sheet: Sheet, cards = actCards(c, sheet, actsFor(c))) {
@@ -133,13 +188,7 @@ export function abilityList(c: Character, sheet: Sheet, cards = actCards(c, shee
   for (const [key, list] of keyed) {
     const combine = key === "deflect-missiles" || key === "open-hand-technique";
     for (const card of combine ? list.slice(0, 1) : list) {
-      const palm = key === "open-hand-technique";
-      entries.push({
-        key, cards: combine ? list : [card], source: source(key), sourceOnly: false, when: actTiming(card),
-        title: palm ? "Техники открытой ладони" : card.key.startsWith("bardic-inspiration-d") ? "Вдохновить" : card.name,
-        art: palm ? "badge:open-hand" : actArt(card, c, sheet),
-        detail: palm ? "Попадание ударом «Шквала»" : actResult(card),
-      });
+      entries.push(cardEntry(c,sheet,combine ? list : [card],source(key)));
     }
   }
   // Some book entries only describe an unlock, progression, or an unmarked rule.

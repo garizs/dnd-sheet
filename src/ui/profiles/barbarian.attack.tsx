@@ -3,16 +3,15 @@ import { actsFor } from "../../data/personal";
 import { actCards } from "../../rules/acts";
 import { usePoints } from "../../rules/abilityUse";
 import { derive } from "../../rules/derive";
-import { criticalDice, add, dice, flat, formatDice, formatMod } from "../../rules/dice";
+import { criticalDice, add, dice, flat, formatDice } from "../../rules/dice";
 import { barbarian, warrior } from "../../rules/profiles/warrior";
 import { barbarianEnd, barbarianStart, endRage, heavyArmor, natural, spikedArmor } from "../../rules/profiles/barbarian";
 import { economyReason, markOnce, spendEconomy, turnMut, turnOf } from "../../rules/turn";
 import { blockedTurn, healCharacter, replaceTemp } from "../../rules/vitals";
 import { useActInfo } from "../AbilityInfo";
-import { GameRow } from "../GameRow";
-import { ResourcePrice } from "../Resources";
+import { ApplyButton, EffectsPreview, MechanicCard, MechanicRow, MechanicSummary, weaponEffects } from "../library/Mechanics";
 import { rollDamage } from "../roll";
-import { Sheet as Modal, plural } from "../common";
+import { plural } from "../common";
 import type { AttackProfile, HitContext, Shoot } from "../attackProfiles";
 import { change, Target, type Hero } from "./WarriorControls";
 import { OtherTurn } from "./rogue.attack";
@@ -37,8 +36,8 @@ function Before({ c, sheet }: Hero) {
   if (!card || turnOf(c).outsideTurn || (state?.first && state.reckless)) return null;
   const why = state?.first ? "Только перед первой атакой" : blockedTurn(c) || (c.pendingAttack ? "Завершите атаку" : null);
   return <div className="game-group" data-act={reckless}>
-    <GameRow title="Безрассудная атака" selected={!!state?.reckless} art={"feature:" + reckless}
-      detail={why || (state?.reckless ? "Выбрано · преимущество вблизи через СИЛ" : "По вам тоже с преимуществом")}
+    <MechanicRow kind="choice" title="Безрассудная атака" selected={!!state?.reckless} art={"feature:" + reckless}
+      reason={why} detail={!why && (state?.reckless ? "Выбрано · преимущество вблизи через СИЛ" : "По вам тоже с преимуществом")}
       onInfo={() => info.showInfo(card)} muted={!!why}
       onTap={why ? () => info.showInfo(card) : () => change(c, card.name, x => { warrior(x).reckless = !state?.reckless; })} />
     {info.dialog}
@@ -52,25 +51,25 @@ function NamedEnemy({ inputs }: Pick<HitContext, "inputs">) {
 const movement = { swim:"Плавание и дыхание под водой", climb:"Лазание по потолку", jump:"Прыжки · + Атлетика раз за ход" };
 function BeastMovement({ c, sheet }: Hero) {
   const mode = c.profiles?.warrior?.movement;
-  if (mode) return <GameRow title="Звериная душа" art={"feature:" + soul}
+  if (mode) return <MechanicRow kind="feature" title="Звериная душа" art={"feature:" + soul}
     detail={movement[mode] + (mode === "jump" ? "" : " · " + sheet.speed.value + " фт")} meta="До следующего отдыха" />;
   return <details className="aa-base"><summary>Звериная душа · выбрать после отдыха</summary>
     <div className="aa-form">{(Object.keys(movement) as (keyof typeof movement)[]).map(id =>
-      <button className="secondary" key={id} onClick={() => change(c, "Звериная душа", x => { warrior(x).movement = id; })}>
-        {movement[id]}</button>)}</div>
+      <ApplyButton intent="secondary" key={id} onClick={() => change(c, "Звериная душа", x => { warrior(x).movement = id; })}>
+        {movement[id]}</ApplyButton>)}</div>
   </details>;
 }
 
 function WildChoice({ c, values }: { c: Hero["c"]; values: number[] }) {
   const duplicate = values[0] === values[1];
-  if (values.length === 1) return <button type="button" className="secondary" onClick={() => wildRoll(c)}>
-    Первая грань · {values[0]}. Ввести вторую к8</button>;
+  if (values.length === 1) return <ApplyButton intent="secondary" onClick={() => wildRoll(c)}>
+    Первая грань · {values[0]}. Ввести вторую к8</ApplyButton>;
   const options = duplicate ? [1,2,3,4,5,6,7,8] : values;
   return <div className="aa-form">
     <b>Всплеск дикости · {values.join(" и ")}{duplicate && " · любой эффект"}</b>
-    {options.map(n => <button className="secondary" type="button" key={n} onClick={() => change(c, "Всплеск дикости · " + n, x => {
+    {options.map(n => <ApplyButton intent="secondary" type="button" key={n} onClick={() => change(c, "Всплеск дикости · " + n, x => {
       const state = warrior(x); state.surge = n; delete state.surgeChoice;
-    })}>{n} · {wildEffect(n)}</button>)}
+    })}>{n} · {wildEffect(n)}</ApplyButton>)}
   </div>;
 }
 
@@ -110,64 +109,68 @@ function Status({ c, sheet }: Hero) {
       <OtherTurn c={c} />}
     {moving && <BeastMovement c={c} sheet={sheet} />}
     <div className="game-group">
-      {ward && <GameRow title={"Душа бури · " + effect} art="feature:storm-herald-storm-soul"
-        detail={"Сопротивление " + (ward === "sea" ? "электричеству · плавание 30 фт, дыхание под водой" :
-          ward === "desert" ? "огню и защита от жары" : "холоду и защита от сильного холода")}
+      {ward && <MechanicRow kind="effect" title={"Душа бури · " + effect} art="feature:storm-herald-storm-soul"
+        detail={[{kind:"damageType", type:ward === "sea" ? "lightning" : ward === "desert" ? "fire" : "cold",
+          text:"Сопротивление " + (ward === "sea" ? "электричеству" : ward === "desert" ? "огню" : "холоду") },
+          ward === "sea" ? "Плавание 30 фт, дыхание под водой" : ward === "desert" ? "Защита от жары" : "Защита от сильного холода"]}
         meta={active && level >= 10 ? "Также выбранным союзникам в ауре, 10 фт" : "Сохраняется вне ярости"}
         onInfo={() => show("storm-herald-storm-soul")} />}
-      {active && state?.hunt && <GameRow title="Зов охоты" art="feature:path-of-the-beast-call-the-hunt"
-        detail={state.hunt.join(", ")} meta="Каждому +1к6 к урону при попадании раз в ход, пока длится ярость"
+      {active && state?.hunt && <MechanicRow kind="effect" title="Зов охоты" art="feature:path-of-the-beast-call-the-hunt"
+        detail={{kind:"target",text:state.hunt.join(", ")}} effects={[{kind:"damage",formula:"1к6",conditional:true}]}
+        meta="Каждому при попадании раз в ход, пока длится ярость"
         onInfo={() => show("path-of-the-beast-call-the-hunt")} />}
       {state?.infected && <div className="aa-form">
-        <b>Заразная ярость · МДР против {8 + sheet.prof.value + sheet.mods.con}</b>
-        <button className="secondary" onClick={() => change(c, "Спасбросок успешен", x => { delete warrior(x).infected; })}>Успех цели</button>
-        <button className="secondary" onClick={() => change(c, "Провал · атака цели", x => { delete warrior(x).infected; })}>Провал · цель атакует за свою реакцию</button>
-        <button className="secondary" onClick={() => rollDamage("Заразная ярость", dice(2, 12), {
+        <MechanicSummary detail={["Заразная ярость", {kind:"save", ability:"МДР", dc:8 + sheet.prof.value + sheet.mods.con}]} />
+        <ApplyButton intent="secondary" onClick={() => change(c, "Спасбросок успешен", x => { delete warrior(x).infected; })}>Успех цели</ApplyButton>
+        <ApplyButton intent="secondary" onClick={() => change(c, "Провал · атака цели", x => { delete warrior(x).infected; })}>Провал · цель атакует за свою реакцию</ApplyButton>
+        <ApplyButton intent="secondary" aria-label="Провал · 2к12 психического урона" onClick={() => rollDamage("Заразная ярость", dice(2, 12), {
           damageType:"psychic", art:"feature:" + infection, beforeRoll:() => change(c, "Заразная ярость", x => { delete warrior(x).infected; }),
-        })}>Провал · 2к12 психического урона</button>
+        })}>Провал · <EffectsPreview parts={[{kind:"damage",type:"psychic",formula:formatDice(dice(2,12))}]} /></ApplyButton>
       </div>}
-      {state?.ended && <GameRow title="Ярость завершена" art="feature:rage" detail={state.ended}
+      {state?.ended && <MechanicRow kind="effect" title="Ярость завершена" art="feature:rage" detail={state.ended}
         onTap={() => change(c, "Ярость завершена", x => { delete warrior(x).ended; })} price="×" size={28} />}
-      {active && <GameRow title={"Ярость · " + rounds + " " + plural(rounds, ["раунд", "раунда", "раундов"])}
+      {active && <MechanicRow kind="effect" title={"Ярость · " + rounds + " " + plural(rounds, ["раунд", "раунда", "раундов"])}
         art="feature:rage" size={36}
         detail={heavyArmor(sheet) ? "Тяжёлый доспех · без базовых преимуществ" :
           "+" + sheet.rageDamage + " вблизи через СИЛ · преимущество на проверки и спасброски СИЛ"}
         meta={[heavyArmor(sheet) ? "" : shield, state?.attacked ? "Враг атакован" : "", state?.damaged ? "Получен урон" : "",
           state?.frenzy ? "Бешенство" : ""].filter(Boolean).join(" · ")} onInfo={() => show("rage")} />}
-      {risk && <GameRow title="По вам с преимуществом" art={"feature:" + reckless} size={26}
+      {risk && <MechanicRow kind="effect" title="По вам с преимуществом" art={"feature:" + reckless} size={26}
         detail="До начала вашего следующего хода" onInfo={() => show(reckless)} />}
       {active && state?.abandonOffer && <div className="aa-form">
         <b>Полное безрассудство · до конца ярости</b>
-        <button className="secondary" onClick={() => abandon(true)}>Взять {hp} временных хитов</button>
-        <button className="ghost" onClick={() => abandon(false)}>{c.hp.temp ? "Оставить прежние · " + c.hp.temp : "Пропустить"}</button>
+        <ApplyButton intent="secondary" onClick={() => abandon(true)}>Взять {hp} временных хитов</ApplyButton>
+        <ApplyButton intent="secondary" onClick={() => abandon(false)}>{c.hp.temp ? "Оставить прежние · " + c.hp.temp : "Пропустить"}</ApplyButton>
       </div>}
       {active && path === "battlerager" && level >= 14 && spikedArmor(c, sheet) && !blockedTurn(c) &&
-        <GameRow title="Возмездие шипами" art="feature:battlerager-spiked-retribution"
-          detail="Если враг в 5 фт попал вблизи, он получает 3 колющего урона" meta="Без траты реакции"
+        <MechanicRow kind="effect" title="Возмездие шипами" art="feature:battlerager-spiked-retribution"
+          detail="Если враг в 5 фт попал вблизи" effects={[{kind:"damage",type:"piercing",formula:"3",conditional:true}]} meta="Без траты реакции"
           onInfo={() => show("battlerager-spiked-retribution")} />}
-      {active && state?.ancestors && <GameRow title={"Древние защитники · " + state.ancestors}
+      {active && state?.ancestors && <MechanicRow kind="effect" title={"Древние защитники · " + state.ancestors}
         detail="До начала хода · атаки по другим с помехой, при попадании у них сопротивление"
         art={"feature:" + ancestor} onInfo={() => show(ancestor)} onTap={() => {
           setTarget(state.ancestors ?? ""); setPanel("target");
         }} />}
       {active && state?.surgeChoice && <WildChoice c={c} values={state.surgeChoice} />}
-      {active && path === "path-of-wild-magic" && !state?.surgeChoice && <GameRow title={state?.surge ? "Всплеск дикости · " + state.surge : "Бросить к8 · Всплеск дикости"}
+      {active && path === "path-of-wild-magic" && !state?.surgeChoice && <MechanicRow kind="effect" title={state?.surge ? "Всплеск дикости · " + state.surge : "Бросить к8 · Всплеск дикости"}
         detail={state?.surge && wildEffect(state.surge)} art={"feature:" + wild}
         onInfo={() => show(wild)} onTap={() => state?.surge ? show(wild) : wildRoll(c)} />}
-      {active && path === "storm-herald" && state?.terrain && <GameRow title={"Аура бури · " + effect}
-        art={"feature:" + storm} detail={state?.tempest ? "При входе в ярость" : why || "10 фт"}
-        muted={!state?.tempest && !!why} price={state?.tempest ? undefined : "▲"} onInfo={() => show(storm)} onTap={() => setPanel("storm")} />}
-      {active && <button type="button" className="ghost" disabled={!!why} onClick={() => change(c, "Завершить ярость", x => {
-        spendEconomy(turnMut(x), "bonus", "Завершить ярость");
-        endRage(x, "stop");
-      })}>▲ Завершить ярость{why && " · " + why}</button>}
+      {active && path === "storm-herald" && state?.terrain && <MechanicRow kind="ability" title={"Аура бури · " + effect}
+        art={"feature:" + storm} detail={state?.tempest ? "При входе в ярость" : {kind:"range",text:"10 фт"}}
+        reason={state?.tempest ? null : why} price={state?.tempest ? undefined : {kind:"bonus",text:""}} onInfo={() => show(storm)} onTap={() => setPanel("storm")} />}
+      {active && <div className="aa-form">
+        <ApplyButton intent="secondary" reason={why} aria-label="▲ Завершить ярость" onClick={() => change(c, "Завершить ярость", x => {
+          spendEconomy(turnMut(x), "bonus", "Завершить ярость");
+          endRage(x, "stop");
+        })} price={{kind:"bonus",text:""}}>Завершить ярость</ApplyButton>
+      </div>}
     </div>
-    {panel === "target" && <Modal open title="Древние защитники" onClose={close} art={"feature:" + ancestor}
-      footer={<button className="primary" disabled={!target.trim()} onClick={() => {
+    {panel === "target" && <MechanicCard kind="effect" mode="edit" open title="Древние защитники" onClose={close} art={"feature:" + ancestor}
+      footer={<ApplyButton disabled={!target.trim()} onClick={() => {
         change(c, "Древние защитники", x => { warrior(x).ancestors = target.trim(); }); close();
-      }}>Сохранить цель</button>}>
+      }}>Сохранить цель</ApplyButton>}>
       <Target value={target} set={setTarget} />
-    </Modal>}
+    </MechanicCard>}
     {panel === "storm" && <StormAction c={c} sheet={sheet} onClose={close} />}
     {info.dialog}
   </>;
@@ -182,9 +185,9 @@ function After({ c, sheet, shoot }: Hero & { shoot: Shoot }) {
   const attacks = spiked ? [natural(sheet, "spikes")] : sheet.attacks.filter(a => a.melee);
   const why = economyReason(c, "bonus") || (spiked && !spikedArmor(c, sheet) ? "Наденьте шипованный доспех" : undefined);
   return <div className="game-group">{attacks.map(a =>
-    <GameRow title={spiked ? a.name : "Бешенство · " + a.name} key={a.uid} art={"feature:" + (spiked ? spikes : "frenzy")}
-      detail={why || formatDice(a.damage) + (spiked ? " колющего" : "") + " · " + (a.reach || 5) + " фт"}
-      muted={!!why} price={"▲ " + formatMod(a.toHit.value)} onTap={why ? undefined : () => shoot(a, "bonus", false, false, spiked ? a.name : "Бешенство")} />)}
+    <MechanicRow kind="weapon" title={spiked ? a.name : "Бешенство · " + a.name} key={a.uid} art={"feature:" + (spiked ? spikes : "frenzy")}
+      detail={{kind:"range", text:(a.reach || 5) + "\u00a0фт"}} effects={weaponEffects(a)}
+      reason={why} price={{kind:"all", prices:[{kind:"bonus",text:""},{kind:"attack",bonus:a.toHit.value}]}} onTap={why ? undefined : () => shoot(a, "bonus", false, false, spiked ? a.name : "Бешенство")} />)}
   </div>;
 }
 
@@ -225,8 +228,8 @@ export default {
       const why = c.profiles.warrior.infected ? "Решите исход предыдущей Заразной ярости" :
         resource.used >= resource.max ? "До продолжительного отдыха" : undefined;
       return [{
-        id: infection, art: "feature:" + infection, label: "Заразная ярость", sub: "МДР цели против " + dc,
-        disabled: !!why, price:<ResourcePrice id={infection} />, reason: why,
+        id: infection, art: "feature:" + infection, label: "Заразная ярость", detail:{kind:"save",ability:"МДР",dc},
+        disabled: !!why, price:{kind:"resource", id:infection,c,sheet}, reason: why,
         onInfo: card && (() => ctx.showInfo?.(card)),
         apply(x, d) {
           if (!x.toggles.rage || x.profiles?.warrior?.infected || !usePoints(x, sheet, infection, 1)) return "Заразная ярость недоступна";
@@ -240,7 +243,7 @@ export default {
       const card = actCards(c, sheet, actsFor(c)).find(k => k.id === ragingStorm + "#1");
       return [{
         id:ragingStorm, label:"Неистовство бури · море", art:"feature:" + ragingStorm + "#1",
-        sub:"Цель в ауре, 10 фт · СИЛ против " + dc, price:"◆", reason:why ?? undefined, disabled:!!why,
+        detail:[{kind:"range",text:"Цель в ауре, 10 фт"},{kind:"save",ability:"СИЛ",dc}], price:{kind:"reaction",text:""}, reason:why ?? undefined, disabled:!!why,
         onInfo:card && (() => ctx.showInfo?.(card)),
         apply(x,d) {
           if (!x.toggles.rage || economyReason(x,"reaction")) return "Неистовство бури недоступно";
@@ -253,7 +256,7 @@ export default {
     const card = actCards(ctx.c, ctx.sheet, actsFor(ctx.c)).find(k => k.key === ancestor);
     const { inputs } = ctx;
     return [{
-      id: ancestor, art: "feature:" + ancestor, label: "Древние защитники", sub: "Первое попадание · указать цель",
+      id: ancestor, art: "feature:" + ancestor, label: "Древние защитники", detail:"Первое попадание · указать цель",
       onInfo: card && (() => ctx.showInfo?.(card)),
       control: <NamedEnemy inputs={inputs} />,
       apply: x => { warrior(x).ancestors = inputs.ancestor?.trim() || "Первая цель"; },

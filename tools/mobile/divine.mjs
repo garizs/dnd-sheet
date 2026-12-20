@@ -345,7 +345,7 @@ await check("rest-17",hero("Веда",[career("druid",5,"moon")],23,{vitals:{for
 });
 
 await check("rest-17-rage",hero("Нор",[career("barbarian",11)],3,{toggles:{rage:true}}),async ({p,$,editor,snap,reload,tap,face})=>{
-  await editor(); await tap("По типам");await p.getByLabel("огонь",{exact:true}).fill("4");await snap("fire");await tap("Принять урон · 4");
+  await editor(); await tap("По типам");await p.locator(".vital-type").getByLabel("огонь",{exact:true}).fill("4");await snap("fire");await tap("Принять урон · 4");
   await face(6);
   await tap(/Непреклонная ярость · ТЕЛ/);
   const final=await snap("rage");await expect($("dialog.roll[open] .total")).toHaveText("10");await expect($(".vital-death")).toHaveCount(0);
@@ -375,8 +375,8 @@ await check("rest-19",hero("Арн",[career("fighter",3),career("wizard",2)],20,
 
 for(const passed of [true,false])await check("rest-21"+(passed?"":"-fail"),{...mira,hp:hp(50,0,50)},async ({p,$,tap,input,editor,snap,reload,face,doneRoll})=>{
   await editor(); await tap("По типам");
-  await p.getByLabel("огонь",{exact:true}).fill("6");
-  await p.getByLabel("холод",{exact:true}).fill("7");
+  await p.locator(".vital-type").getByLabel("огонь",{exact:true}).fill("6");
+  await p.locator(".vital-type").getByLabel("холод",{exact:true}).fill("7");
   await face(passed?13:3);
   await tap("Принять урон · 13");
   const one=await snap("first");
@@ -509,7 +509,7 @@ await check("rest-14-dry",{...mira,hp:hp(13),exhaustion:4},async ({p,rest,finish
 await check("ward",{...mira,classes:[career("wizard",5,"abjuration")],resourceEffects:{ward:true}},async ({p,tap,editor,face,snap,reload})=>{
   await editor();
   await tap("По типам");
-  await p.getByLabel("огонь",{exact:true}).fill("10");
+  await p.locator(".vital-type").getByLabel("огонь",{exact:true}).fill("10");
   await snap("preview");
   await tap("Принять на преграду");
   const now=await snap("absorbed");
@@ -517,7 +517,7 @@ await check("ward",{...mira,classes:[career("wizard",5,"abjuration")],resourceEf
   expect(now.used["abjuration-arcane-ward"]).toBe(10);
   expect(now.history).toHaveLength(0);
   await tap("По типам");
-  await p.getByLabel("огонь",{exact:true}).fill("12");
+  await p.locator(".vital-type").getByLabel("огонь",{exact:true}).fill("12");
   await p.getByLabel("Сопротивление",{exact:true}).check();
   await face(12);
   await tap("Принять урон · 4");

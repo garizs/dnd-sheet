@@ -1,87 +1,79 @@
 import { useState, type ReactNode } from "react";
-import { IconArrowsHorizontal, IconCheck, IconHandStop, IconInfoCircle, IconMoon } from "@tabler/icons-react";
+import { IconInfoCircle, IconMoon } from "@tabler/icons-react";
 import { catalogFor } from "../../data/personal";
-import { abilityShort } from "../../rules/derive";
+import { abilityShort, type SpellcastingInfo } from "../../rules/derive";
 import { computeSpell } from "../../rules/spellcalc";
-import { areaShape, castOutcome, damageForms, formula, labelEffect, numeral, rangeLabel } from "../../rules/spellPlan";
+import { numeral } from "../../rules/spellPlan";
 import type { ListedSpell } from "../../rules/listedSpells";
 import { listedSpells } from "../../rules/listedSpells";
 import { formatMod } from "../../rules/dice";
 import { useStore } from "../../state/store";
 import { useTable } from "../../table/bridge";
-import { Art } from "../Art";
-import { Sheet as Modal } from "../common";
-import { GameRow } from "../GameRow";
-import { damageColor } from "../DamageType";
+import { SlotPrice } from "../Cost";
+import { ApplyButton, MechanicCard, MechanicPrice, MechanicRow, type Price } from "../library/Mechanics";
+import { spellMechanics } from "./spellMechanics";
 import { ResourceHistory } from "../Resources";
 import { rollCheck } from "../roll";
 import type { Hero } from "./SpellView";
 import styles from "./Spells.module.css";
 
-export function SpellRow({ c, sheet, l, onTap, onInfo, control, price, combat, status, muted, label }: Hero & {
-  l: ListedSpell; onTap: () => void; onInfo: () => void; control?: ReactNode; price?: ReactNode;
-  combat?: boolean; status?: ReactNode; muted?: boolean; label?: string;
+export const casterLabel = (k:SpellcastingInfo) => k.className + " · " + abilityShort(k.ability);
+export const differentCastingStats = (casters:SpellcastingInfo[]) => casters.some(caster =>
+  caster.attack.value !== casters[0].attack.value || caster.dc.value !== casters[0].dc.value);
+
+export function SpellRow({ c, sheet, l, onTap, onInfo, control, price, combat, status, muted, label, source }: Hero & {
+  l: ListedSpell; onTap: () => void; onInfo: () => void; control?: ReactNode; price?: Price | null;
+  combat?: boolean; status?: string; source?: string; muted?: boolean; label?: string;
 }) {
   const s = l.spell;
   const r = computeSpell(s, c, sheet, { classId: l.classId, slot: l.fixedSlot });
-  const shape = areaShape(s, r.slot);
-  const e = r.effects[0];
-  const direct = r.effects.length > 1 && castOutcome(r) === "roll" ? r.effects : r.effects.slice(0,1);
-  const effect = e ? direct.map((part, i) => <b key={i} style={{ color: part.kind === "heal" ? "var(--mobile-positive)" : part.type ? damageColor(part.type) : undefined }}>
-    {i > 0 && " + "}{!combat && part.type && <Art art={"damage:" + part.type} size={16} />} {formula(part)}{!combat && " " + (part.kind === "damage" && part.type ? damageForms[part.type] ?? "" : labelEffect(part))}
-  </b>) : s.id === "fly" ? <b>Скорость 60 фт</b> : s.id === "shield" ? <b>+5 КД</b> : s.id === "mage-armor" ? <b>КД 13 + ЛОВ</b> : undefined;
-  const details = <span className={styles.rowFacts}>
-    <span>{s.range === "Касание" ? <IconHandStop size={15} aria-hidden /> : <IconArrowsHorizontal size={15} aria-hidden />}{rangeLabel(s)}</span>
-    {combat && r.save && e?.kind === "damage" && <span>{abilityShort(r.save.ability)} {r.save.dc.value}</span>}
-    {!combat && shape && <span>{shape.dimensions[0]}</span>}
-    {!combat && s.conc && <span><Art art="condition:concentration" size={15} />{s.dur.replace("вплоть ", "").replace(/минут[уы]?/, "мин")}</span>}
-    {!combat && s.ritual && <span>Ритуал</span>}
-  </span>;
-  return <GameRow art={"spell:" + s.id} title={s.name} label={label} muted={muted}
-    detail={combat ? <span className={styles.rowFacts}>{effect}{details}</span> : effect ?? details}
-    meta={combat && status ? <span className={styles.status}>{status}</span> : !combat && (effect || status) ? <>{effect && details}{status && <span className={styles.status}>{status}</span>}</> : undefined}
-    price={price} control={control} onTap={onTap} onInfo={onInfo} />;
+  const { effects, detail, meta } = spellMechanics(r, combat ? "row" : "book");
+  return <MechanicRow kind="spell" art={"spell:" + s.id} title={s.name} label={label} muted={muted}
+    source={source} effects={effects} detail={detail} meta={[...meta,status && {kind:"note",text:status}]}
+    price={price} control={control} onTap={onTap} onInfo={onInfo} hideInfo={!combat && price != null} />;
 }
 
 export function MagicStats({ c, sheet }: Hero) {
   const [open, show] = useState(false);
   const casters = sheet.casting;
-  const caster = casters[0];
+  const [chosen, select] = useState<string>();
+  const caster = casters.find(k => k.classId === chosen) ?? casters[0];
+  const mixed = differentCastingStats(casters);
   if (!caster) return null;
   const known = listedSpells(c, sheet);
   return <>
     <button className={styles.stats} aria-label="Показатели магии" onClick={() => show(true)}>
+      {mixed && <span className={styles.statsSource}>{casterLabel(caster)}</span>}
       <span>Спасбросок цели</span><b>{caster.dc.value}</b><span>Атака магией</span><b>{formatMod(caster.attack.value)}</b><IconInfoCircle size={17} aria-hidden />
     </button>
-    {open && <Modal open title="Кто бросает к20?" onClose={() => show(false)} footer={<button className="secondary" onClick={() => show(false)}>Готово</button>}>
+    {open && <MechanicCard kind="stat" mode="read" open title="Кто бросает к20?" onClose={() => show(false)} footer={<button className="secondary" onClick={() => show(false)}>Готово</button>}>
+      {mixed && <div role="group" aria-label="Источник показателей" className={styles.choices}>
+        {casters.map(k => <button key={k.classId} aria-label={"Сводка · " + casterLabel(k)} aria-pressed={caster.classId === k.classId}
+          onClick={() => select(k.classId)}>{casterLabel(k)}</button>)}
+      </div>}
       {casters.map(k => {
         const spells = known.filter(l => l.classId === k.classId).map(l => l.spell);
         const save = spells.find(s => s.id === "fireball") ?? spells.find(s => s.save);
         const atk = spells.find(s => s.id === "fire-bolt") ?? spells.find(s => s.attack);
         return <section className={styles.statsCard} key={k.classId}>
           {casters.length > 1 && <h3>{k.className} · {abilityShort(k.ability)}</h3>}
-          <div>{save && <Art art={"spell:" + save.id} />}<span>Спасбросок цели<b>Сложность {k.dc.value}</b></span></div>
+          <MechanicRow kind="stat" title="Спасбросок цели" art={save ? "spell:" + save.id : "die:D20"}
+            detail={save?.save ? {kind:"save",ability:abilityShort(save.save.ability),dc:k.dc.value,full:true} : "Сложность " + k.dc.value} />
           <p>{save?.save ? "Заклинание «" + save.name + "» требует спасброска " + abilityShort(save.save.ability) + ". Цель бросает к20 и прибавляет свой бонус." : "Цель бросает к20 и прибавляет свой бонус спасброска."} При результате {k.dc.value} и выше {save?.save?.success === "half" ? "она получает половину урона." : "спасбросок успешен."}</p>
           <strong>{k.dc.parts.map(p => p.value).join(" + ")} = {k.dc.value}</strong>
           <small>{k.dc.parts.map(p => p.label).join(" · ")}</small>
-          <div>{atk && <Art art={"spell:" + atk.id} />}<span>Ваша атака заклинанием<b>к20 {formatMod(k.attack.value)}</b></span></div>
+          <MechanicRow kind="stat" title="Ваша атака заклинанием" art={atk ? "spell:" + atk.id : "die:D20"}
+            detail={{kind:"attack",bonus:k.attack.value}} />
           <p>{atk ? "Для заклинания «" + atk.name + "» к20 бросаете вы." : "Вы бросаете к20 и прибавляете бонус атаки."} Если итог не ниже КД цели, вы попадаете.</p>
           <strong>{k.attack.parts.map(p => p.value).join(" + ")} = {formatMod(k.attack.value)}</strong>
           <small>{k.attack.parts.map(p => p.label).join(" · ")}</small>
-          <button className="secondary" onClick={() => rollCheck("Атака заклинанием · " + k.className, k.attack, {
+          <ApplyButton intent="secondary" onClick={() => rollCheck("Атака заклинанием · " + k.className, k.attack, {
             context: { character: c, sheet, kind: "attack", ability: k.ability }, art: atk && "spell:" + atk.id,
-          })}>Свободный бросок атаки</button>
+          })}>Свободный бросок атаки</ApplyButton>
         </section>;
       })}
-    </Modal>}
+    </MechanicCard>}
   </>;
-}
-
-function Squares({ level, used, max, pact = false }: { level: number; used: number; max: number; pact?: boolean }) {
-  const left = Math.max(0, max - used);
-  return <span className={styles.squares} aria-label={pact ? undefined : "Ячейки " + numeral(level) + " " + left + "/" + max}>
-    {numeral(level)}{Array.from({ length: max }, (_, i) => <i key={i} className={styles.square} data-empty={i >= left || undefined} data-pact={pact || undefined} />)}
-  </span>;
 }
 
 export function SlotBank({ c, sheet, compact = false }: Hero & { compact?: boolean }) {
@@ -107,7 +99,7 @@ export function SlotBank({ c, sheet, compact = false }: Hero & { compact?: boole
     else x.slotsUsed[i] = Math.max(0, Math.min(ordinary[i], (x.slotsUsed[i] ?? 0) + n));
   }, "Ручная правка ячеек");
   const control = (i: number, used: number, max: number, level: number) => <div className={styles.line} key={i}>
-    <b>{i < 0 ? "Договор " : ""}{numeral(level)} · {max - used}/{max}</b>
+    <SlotPrice slot={{source:i < 0 ? "pact" : "spell",level,left:max - used,max}} mode="choice" compact />
     <span><button aria-label={"Потратить · " + (i < 0 ? "Договор" : numeral(level))} disabled={used >= max} onClick={() => change(i, 1)}>−</button>
       <button aria-label={"Вернуть · " + (i < 0 ? "Договор" : numeral(level))} disabled={!used} onClick={() => change(i, -1)}>+</button></span>
   </div>;
@@ -115,13 +107,15 @@ export function SlotBank({ c, sheet, compact = false }: Hero & { compact?: boole
   return <>
     <button className={styles.bank} data-compact={compact} onClick={() => show(true)}>
       {pact && ordinary.some(Boolean) && <b>Общие</b>}
-      {ordinary.map((max, i) => max > 0 && <Squares key={i} level={i + 1} used={c.slotsUsed[i] ?? 0} max={max} />)}
-      {extra.map((max, i) => max > 0 && <span key={"extra" + i}>Создана <Squares level={i + 1} used={0} max={max} /></span>)}
-      {pact && <span className={styles.pact}><Art art="resource:pact-magic" size={21} />Договор
-        <Squares level={pact.level} max={pact.count} used={c.pactUsed} pact /> {pact.count - c.pactUsed}/{pact.count} · короткий отдых</span>}
+      {ordinary.map((max, i) => max > 0 && <SlotPrice key={i} mode="stock" compact={compact}
+        slot={{source:"spell", level:i + 1, max, left:Math.max(0,max - (c.slotsUsed[i] ?? 0))}} />)}
+      {extra.map((max, i) => max > 0 && <SlotPrice key={"extra" + i} mode="stock" compact={compact}
+        slot={{source:"spell",level:i + 1,created:true,max,left:max}} />)}
+      {pact && <span className={styles.pact}><SlotPrice mode="stock" compact={compact}
+        slot={{source:"pact",level:pact.level,max:pact.count,left:pact.count - c.pactUsed}} /> · короткий отдых</span>}
       {!compact && <span className={styles.edit}>Изменить остаток</span>}
     </button>
-    {open && <Modal open title="Ячейки" onClose={() => show(false)}>
+    {open && <MechanicCard kind="resource" mode="edit" open title="Ячейки" onClose={() => show(false)}>
       {entries.length > 1 && <div className={styles.rules}>
         <b>Общие ячейки · уровень заклинателя {entries.map(e => e.value).join(" + ")} = {entries.reduce((sum, e) => sum + e.value, 0)}</b>
         {entries.map(e => <div key={e.classId}>{e.className} {e.level}{e.how && " · " + e.how} → {e.value}. Для изучения до {numeral(e.maxLevel)}</div>)}
@@ -136,8 +130,8 @@ export function SlotBank({ c, sheet, compact = false }: Hero & { compact?: boole
         {c.resourceEffects?.createdSlots?.some(Boolean) && " Созданные пропадают."}
         {sheet.pact && " Договор восстанавливается и после короткого отдыха."}</p>
       <ResourceHistory c={c} id="slots" />
-    </Modal>}
+    </MechanicCard>}
   </>;
 }
 
-export const preparedMark = <IconCheck color="var(--mobile-positive)" size={19} aria-label="Подготовлено" />;
+export const preparedMark = <MechanicPrice value={{kind:"selected"}} />;

@@ -17,7 +17,7 @@ const caster = {
 };
 const card = (page: Page) => page.locator("dialog[open]").last();
 const cast = (page: Page) => card(page).locator(".sheet-footer .primary");
-const spell = (page: Page, id: string) => page.locator('.game-row-main:has([data-art="spell:' + id + '"])');
+const spell = (page: Page, id: string) => page.locator('[data-kind="spell"] > .game-row-main:has([data-art="spell:' + id + '"])');
 const button = (page: Page, name: string) => page.getByRole("button",{name,exact:true});
 const used = (page: Page) => page.locator("[data-empty=true]");
 const spend = async (page: Page) => { await cast(page).tap(); await waitRoll(page); await closeSheet(page); };

@@ -161,12 +161,12 @@ await check("cleric-17",cleric("peace",2),async({p,tap,$,snap,doneRoll,btn,reloa
 for(const replace of [false,true])await check("cleric-19"+(replace?"-replace":""),cleric("twilight",2,{hp:hp(17,8)}),async({p,tap,$,snap,face,doneRoll,btn,reload,input})=>{
   await snap("before");await tap(action($,"twilight-channel-divinity-twilight-sanctuary"));
   await tap(p.getByText("Показываю священный символ"));await tap(spend);await tap("Завершить ход");
-  await tap($(".game-row-main").filter({hasText:"В конце хода · 30 фт"}));await tap(p.getByText("Конец хода в пределах 30 фт"));
+  await tap($(".game-row-main").filter({hasText:/В конце хода.*30 фт/}));await tap(p.getByText("Конец хода в пределах 30 фт"));
   await face(4,6);await tap("Временные хиты · 1к6 + 2");await expect($("dialog.roll[open] .total")).toHaveText("6");await doneRoll();
   await expect(btn(/Заменить на 6/)).toBeVisible();await snap("temp");await tap(replace?/Заменить на 6/:/Оставить 8/);
   const now=await reload();expect(now.used[channel]).toBe(1);expect(now.hp.temp).toBe(replace?6:8);
   if(replace){
-    await input(2);await tap($(".game-row-main").filter({hasText:"В конце хода · 30 фт"}));
+    await input(2);await tap($(".game-row-main").filter({hasText:/В конце хода.*30 фт/}));
     await tap(p.getByText("Конец хода в пределах 30 фт"));await expect(btn("Временные хиты · 1к6 + 2")).toBeDisabled();
     const repeat=await snap("once");expect(repeat.hp.temp).toBe(4);expect(repeat.used[channel]).toBe(1);
   }
@@ -198,7 +198,7 @@ await check("cleric-05",cleric("life",6,blessing),async ctx=>{
 });
 for(const level of [4,3])await check(level===4?"cleric-07":"cleric-07-pal3",cleric("life",6,{classes:[career("cleric",6,"life"),career("paladin",level,"devotion")]}),async({p,$,tap,dialog,rest,finish,snap,reload})=>{
   const oath="channel-divinity-turn-the-unholy";
-  await snap("before");await tap(action($,turn));await expect(dialog()).toContainText("МДР против 16");await snap("cleric");await tap(spend);
+  await snap("before");await tap(action($,turn));await expect(dialog().locator('[data-fact="save"][data-save-ability="МДР"][data-dc="16"]')).toBeVisible();await snap("cleric");await tap(spend);
   const one=await snap("spent");expect(one.used[channel]).toBe(1);await next(tap);await tap(action($,oath));
   await expect(dialog()).toContainText("Сл 14");await snap("paladin");await tap(dialog().getByRole("button",{name:"Применить"}));
   await next(tap);const two=await reload();expect(two.used[channel]).toBe(2);expect(two.used["channel-divinity-paladin"]).toBeFalsy();

@@ -6,8 +6,12 @@ import type { Character } from "../rules/character";
 import type { Sheet } from "../rules/derive";
 import type { Feature } from "../rules/types";
 import { affinities, divineMagic, featureCount, grantedChoices, matchesGrant, optionRestriction, pickedGrants, type GrantedChoice } from "../rules/featureOptions";
-import { GameRow } from "./GameRow";
-import { RulesText, Sheet as Modal } from "./common";
+import { computeSpell } from "../rules/spellcalc";
+import { spellMechanics } from "./tabs/spellMechanics";
+import { MechanicCard, MechanicRow } from "./library/Mechanics";
+import { Balance } from "./Cost";
+import { ProficiencyMark } from "./library/StatScore";
+import { RulesText } from "./common";
 import { SpellRead } from "./tabs/MagicTab";
 import "./choices.css";
 
@@ -24,6 +28,17 @@ export function catalogChoiceName(catalog: Catalog, id: string) {
     catalog.ref.proficiencies[id]?.name ?? id;
 }
 
+/** A spell offered while building a hero, at its printed level, never a casting offer. */
+export function spellChoice(c:Character,sheet:Sheet,id:string,classId:string,source?:string) {
+  const spell = catalogFor(c).spells[id];
+  if (!spell) return {title:choiceName(id), art:"",source};
+  const preview = computeSpell(spell,c,sheet,{classId,slot:spell.level});
+  const {effects,detail,meta} = spellMechanics(preview,"book");
+  return {title:spell.name,art:"spell:"+id,source,effects,detail,meta:[
+    spell.level ? spell.level+" ур." : "Заговор",spell.cast,...meta,
+  ]};
+}
+
 function GrantPicker({ grant: g, f, c, sheet, edit }: Props & { grant: GrantedChoice; f: Feature }) {
   const catalog = catalogFor(c);
   const [query, setQuery] = useState("");
@@ -37,7 +52,7 @@ function GrantPicker({ grant: g, f, c, sheet, edit }: Props & { grant: GrantedCh
     x.choices[g.key] = picked.includes(id) ? picked.filter((v) => v !== id) : g.count === 1 ? [id] : [...picked, id];
   });
   return <div className="granted-spells">
-    <div className="head"><b>{g.title}</b><span className={`pill ${picked.length === g.count ? "good" : "warn"}`}>{picked.length}/{g.count}</span></div>
+    <div className="head"><b>{g.title}</b><span className={`pill ${picked.length === g.count ? "good" : "warn"}`}><Balance left={picked.length} max={g.count}/></span></div>
     {picked.map((id) => <button key={id} className="chip on" onClick={() => select(id)}>{catalog.spells[id].name} ×</button>)}
     {g.key === divineMagic && <p className="tip">Выберите склонность. С повышением уровня можно заменить это заклинание на другое из списка жреца.</p>}
     {g.book && <p className="tip">{f.id === "spell-mastery" ? "Подготовьте выбранное заклинание, чтобы накладывать его без ячейки на базовом уровне." : "Каждое всегда подготовлено и доступно один раз без ячейки до короткого или продолжительного отдыха."}</p>}
@@ -50,9 +65,10 @@ function GrantPicker({ grant: g, f, c, sheet, edit }: Props & { grant: GrantedCh
       const taken = !on && !g.book && (c.spells.some((s) => s.classId === f.class && s.id === sp.id) ||
         sheet.racialSpells.some((s) => s.classId === f.class && s.spellId === sp.id));
       const limit = !on && g.count > 1 && picked.length >= g.count;
-      return <GameRow key={sp.id} art={"spell:" + sp.id} title={sp.name}
-        detail={[g.key === divineMagic && affinities[sp.id], sp.level ? sp.level + " ур." : "Заговор", sp.cast].filter(Boolean).join(" · ")}
-        onTap={() => setPreview(sp.id)} onInfo={() => setPreview(sp.id)} muted={!on && (limit || taken)}
+      return <MechanicRow kind="spell" key={sp.id}
+        {...spellChoice(c,sheet,sp.id,caster?.classId ?? f.class,g.key===divineMagic ? affinities[sp.id] : undefined)}
+        onTap={() => setPreview(sp.id)} onInfo={() => setPreview(sp.id)} selected={on}
+        muted={taken} reason={limit ? "Сначала освободите место." : null}
         control={<button className="small" disabled={taken || limit} aria-pressed={on}
           aria-label={(on ? "Убрать" : "Выбрать") + " · " + sp.name} onClick={() => select(sp.id)}>
           {taken ? "Уже есть" : on ? "Убрать" : "Выбрать"}
@@ -90,13 +106,14 @@ export function FeatureChoices({ f, c, sheet, edit, before }: Props & { f: Featu
     .sort((a, b) => Number(!!a.reason) - Number(!!b.reason));
   return <div className="feature-picks" data-owner={f.id}>
     {n > 0 && <div className="head"><b>{expert ? "Удвоить мастерство" : f.invocations ? "Воззвания" : "Выберите"}</b>
-      <span className={`pill ${picked.length === n ? "good" : "warn"}`}>{picked.length}/{n}</span></div>}
+      <span className={`pill ${picked.length === n ? "good" : "warn"}`}><Balance left={picked.length} max={n}/></span></div>}
     {text ? <label>{f.name}<input value={picked[0] ?? ""} placeholder={f.choice?.kind === "enemy" ? "Например, нежить" : "Например, лес"}
       onChange={(e) => { const value = e.target.value; edit((x) => { x.choices[f.id] = value.trim() ? [value] : []; }); }} /></label>
     : expert ? <>
       <div className="tip">Выберите владения, ещё не получившие удвоенный бонус. Сейчас это +{sheet.prof.value} к проверке сверх обычного владения.</div>
       {expertiseIds.map((id) => <label key={id} className="pick-line"><input type="checkbox" checked={picked.includes(id)}
         disabled={!picked.includes(id) && picked.length >= n} onChange={() => toggle(id)} />
+        <ProficiencyMark prof={picked.includes(id)?"expert":"prof"}/>
         <span>{catalogChoiceName(catalog, id)}<span className="tip">{skillById[id]?.desc?.[0]}</span></span></label>)}
       {expertiseIds.length < n && <p className="warn-box">Сначала добавьте владения навыками.</p>}
     </> : options && <>
@@ -111,7 +128,7 @@ export function FeatureChoices({ f, c, sheet, edit, before }: Props & { f: Featu
         const note = reason ?? (locked && on ? "За уровень можно заменить только один прежний вариант." : limit ? "Сначала освободите место." : undefined);
         const read = () => setOpen(opt.id);
         return <div key={opt.id} className={on ? "pick-selected" : ""}>
-          <GameRow art={"feature:" + opt.id} title={shortName(opt)} detail={note}
+          <MechanicRow kind="choice" art={"feature:" + opt.id} title={shortName(opt)} reason={note} selected={on}
             muted={unavailable} onTap={read} onInfo={read} label={"Описание · " + shortName(opt)}
             control={<>
               <button type="button" className="game-row-info" aria-label={"Правила · " + shortName(opt)} aria-haspopup="dialog" onClick={read}>
@@ -119,12 +136,11 @@ export function FeatureChoices({ f, c, sheet, edit, before }: Props & { f: Featu
               </button>
               <label className="pick-toggle"><input type={n === 1 ? "radio" : "checkbox"}
               aria-label={shortName(opt)} checked={on} disabled={unavailable} onChange={() => toggle(opt.id)} /></label></>} />
-          {open === opt.id && <Modal open onClose={() => setOpen("")} title={shortName(opt)} art={"feature:" + opt.id}
+          {open === opt.id && <MechanicCard kind="feature" mode="read" open reason={note} onClose={() => setOpen("")} title={shortName(opt)} art={"feature:" + opt.id}
             subtitle={f.name}>
-            {note && <p className="info-box">{note}</p>}
-            {spells.length ? spells.map(s => <div key={s.spell}>{s.level} ур. · {catalog.spells[s.spell].name}</div>)
+            {spells.length ? spells.map(s => <MechanicRow kind="spell" key={s.spell} {...spellChoice(c,sheet,s.spell,f.class,"Уровень класса · "+s.level)}/>)
               : <RulesText paras={opt.desc} />}
-          </Modal>}
+          </MechanicCard>}
         </div>;
       })}
       {!candidates.length && <div className="tip">Ничего не найдено</div>}

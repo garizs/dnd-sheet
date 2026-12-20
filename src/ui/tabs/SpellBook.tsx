@@ -1,3 +1,5 @@
+import { ApplyButton } from "../library/Mechanics";
+import { Balance } from "../Cost";
 import { useMemo, useState } from "react";
 import { IconCheck, IconChevronDown, IconChevronUp } from "@tabler/icons-react";
 import type { Character } from "../../rules/character";
@@ -50,20 +52,21 @@ export function SpellBook({ c, sheet, onChange, onRead }: Hero & { onChange?: (s
   const controls = (l: ListedSpell) => canToggle(l)
     ? <button type="button" role="checkbox" aria-checked={l.prepared} aria-label={"Подготовка · " + l.spell.name} className={styles.check} onClick={() => switchPrep(l)}>
       <i>{l.prepared && <IconCheck size={18} stroke={3} aria-hidden />}</i></button>
-    : l.always ? <small>{l.ritualOnly ? "Ритуал" : "Всегда"}</small>
-    : l.prepared && l.prepares && !!l.spell.level ? preparedMark : <small>{l.spell.level && !l.prepares ? "Известно" : ""}</small>;
+    : undefined;
   const cell = (group: ListedSpell[]) => {
     const l = group.find(l => !l.ritualOnly && (l.prepared || l.always)) ?? group.find(l => l.ritualOnly) ?? group[0];
     const status = group.length > 1 ? group.map(g => sheet.casting.find(k => k.classId === g.classId)?.className ?? g.note).join(" · ") :
       l.note ?? (l.prepares && l.spell.level && !l.prepared ? (wizard && l.classId === "wizard" ? "В книге · не подготовлено" : "Не подготовлено") : undefined);
     return <SpellRow key={l.spell.id} c={c} sheet={sheet} l={l} control={controls(l)} status={status}
+      price={canToggle(l) ? null : l.always ? (l.ritualOnly ? "Ритуал" : "Всегда") :
+        l.prepared && l.prepares && !!l.spell.level ? {kind:"selected"} : l.spell.level && !l.prepares ? "Известно" : null}
       onTap={() => { setError(""); inspect({ l, help: false }); }} onInfo={() => { setError(""); inspect({ l, help: true }); }} />;
   };
   if (!list.length) return null;
   return <div className={styles.book}>
     {preparing && counters.sources.length > 1 && <div className={styles.choices}>
       {counters.sources.map(s => <button key={s.classId} aria-pressed={active === s.classId} onClick={() => chooseSource(s.classId)}>
-        {s.name} {s.count}/{s.limit}</button>)}</div>}
+        {s.name} <Balance left={s.count} max={s.limit} /></button>)}</div>}
     {(preparing || entries.length > 24) && <input type="search" placeholder="Название на русском или английском" aria-label="Поиск в книге" value={name} onChange={e => search(e.target.value)} />}
     {preparing && <button type="button" className="secondary" aria-pressed={chosenOnly} onClick={() => showChosen(!chosenOnly)}>Только подготовленные</button>}
     {error && <div role="alert" className={styles.reason}>{error}</div>}
@@ -90,7 +93,7 @@ export function SpellBook({ c, sheet, onChange, onRead }: Hero & { onChange?: (s
       onRead={onRead} onClose={() => { inspect(undefined); setError(""); }}
       footer={!detail.help && canToggle(detail.l) && <>
         {error && <div role="alert" className={styles.reason}>{error}</div>}
-        <button className="primary" onClick={() => switchPrep(detail.l)}>{detail.l.prepared ? "Снять с подготовки" : "Подготовить"}</button>
+        <ApplyButton onClick={() => switchPrep(detail.l)}>{detail.l.prepared ? "Снять с подготовки" : "Подготовить"}</ApplyButton>
       </> || undefined} />}
   </div>;
 }

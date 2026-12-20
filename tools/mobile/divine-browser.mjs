@@ -34,10 +34,20 @@ async function check(id, initial, scenario, width=430, height=932) {
   const text = t => p.getByText(t,{exact:typeof t==="string"});
   const dialog = () => $("dialog[open]").last();
   const log = { id, initial, width, height, browser:browser.version(), steps:[], observations:[], errors };
+  let previousTap;
   const tap = async target => {
     const obj = typeof target === "string" || target instanceof RegExp ? btn(target) : target;
     log.steps.push((await obj.getAttribute("aria-label")) || (await obj.innerText()));
+    // A newly exposed button can occupy the previous dialog's submit position.
+    // Treat intentional sequential taps separately from the doubleTap tests below.
+    const box = await obj.boundingBox();
+    const point = box && {x:box.x+box.width/2,y:box.y+box.height/2};
+    if(previousTap && point && Math.hypot(previousTap.x-point.x,previousTap.y-point.y)<=14){
+      const delay = 300 - (Date.now()-previousTap.at);
+      if(delay>0) await p.waitForTimeout(delay);
+    }
     await obj.tap();
+    previousTap=point && {...point,at:Date.now()};
   };
   const doubleTap = async target => {
     await target.scrollIntoViewIfNeeded();

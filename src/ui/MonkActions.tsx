@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { actArt } from "../rules/abilityList";
+import { actArt,actEffects } from "../rules/abilityList";
 import { actCards, type ActCard } from "../rules/acts";
 import type { Sheet } from "../rules/derive";
 import type { Character } from "../rules/character";
@@ -13,10 +13,9 @@ import {
 } from "../rules/monkActs";
 import { useStore } from "../state/store";
 import { tableActs } from "../table/bridge";
-import { AbilityPrice } from "./AbilityInfo";
+import { abilityPrice } from "./AbilityInfo";
 import { applyCard } from "./Acts";
-import { Sheet as Modal } from "./common";
-import { GameRow } from "./GameRow";
+import { ApplyButton, Facts, MechanicCard, MechanicRow, weaponEffects } from "./library/Mechanics";
 import { rollDamage } from "./roll";
 
 interface Props { c:Character; sheet:Sheet; card:ActCard; onClose:()=>void }
@@ -26,6 +25,7 @@ export function FlurryChoice({c,sheet,card,onClose,strike}:Props & {strike:()=>v
   const [self,setSelf] = useState(true);
   const [end,setEnd] = useState("");
   const [message,setMessage] = useState("");
+  const [rolled,setRolled] = useState<number>();
   const pool = turnOf(c).pool;
   const started = pool?.label === card.name && !!pool.left;
   const mercy = hasFeature(sheet,HEALING);
@@ -43,7 +43,8 @@ export function FlurryChoice({c,sheet,card,onClose,strike}:Props & {strike:()=>v
         const roll = rollExpr(heal.dice.expr);
         const before = x.hp.current;
         confirmed = replaceWithHealing(x,sheet,self,roll.total,end);
-        if (confirmed) setMessage(heal.dice.text + " = " + roll.total + (self ?
+        if (confirmed) setRolled(roll.total);
+        if (confirmed) setMessage(roll.total + (self ?
           " · Хиты " + before + " → " + x.hp.current : " · Лечение союзника"));
       } else if (frenzy) confirmed=chooseFlurryTarget(x,to);
       else confirmed=true;
@@ -54,25 +55,28 @@ export function FlurryChoice({c,sheet,card,onClose,strike}:Props & {strike:()=>v
     onClose();
     strike();
   };
-  return <Modal open title={healing ? "Исцеляющая рука" : card.name}
+  const unarmed=sheet.attacks.find(a=>a.uid==="unarmed");
+  return <MechanicCard open kind="ability" mode={message?"result":"choose"}
+    effects={healing && heal ? actEffects(heal).map(part=>({...part,total:rolled})) : unarmed && weaponEffects(unarmed)}
+    detail={healing ? {kind:"range",text:"Касание"} : unarmed && {kind:"attack",bonus:unarmed.toHit.value}}
+    title={healing ? "Исцеляющая рука" : card.name}
     art={actArt(healing && heal || card,c,sheet)} subtitle={started ? "Серия оплачена" : "Бонусное действие"} onClose={onClose}
-    footer={message ? <button className="secondary" onClick={onClose}>Готово</button>
-      : <button className="primary" disabled={invalid} onClick={decide}>
-        {healing ? "Исцелить" : "Бросить к20"} {!started && <AbilityPrice card={card}/>}
-      </button>}>
+    footer={message ? <ApplyButton intent="secondary" onClick={onClose}>Готово</ApplyButton>
+      : <ApplyButton  disabled={invalid} price={!started && abilityPrice(card,c,sheet)} onClick={decide}>
+        {healing ? "Исцелить" : "Бросить к20"}
+      </ApplyButton>}>
     <div className="aa-form">
       {message ? <b role="status">{message}</b> : <>
         {mercy && <>
           <div className="aa-line">
-            <button className="secondary" aria-pressed={!healing} onClick={()=>setHealing(false)}>Ударить</button>
-            <button className="secondary" disabled={!healingLeft(c)} aria-pressed={healing} onClick={()=>setHealing(true)}>Исцелить</button>
+            <ApplyButton intent="secondary" aria-pressed={!healing} onClick={()=>setHealing(false)}>Ударить</ApplyButton>
+            <ApplyButton intent="secondary" disabled={!healingLeft(c)} aria-pressed={healing} onClick={()=>setHealing(true)}>Исцелить</ApplyButton>
           </div>
           {healing && heal ? <>
-            <b>{heal.dice?.text} хитов · касание</b>
             <span>Заменяет один удар без дополнительного расхода ци.</span>
             <div className="aa-line">
-              <button className="secondary" aria-pressed={self} onClick={()=>setSelf(true)}>Себя</button>
-              <button className="secondary" aria-pressed={!self} onClick={()=>setSelf(false)}>Союзника</button>
+              <ApplyButton intent="secondary" aria-pressed={self} onClick={()=>setSelf(true)}>Себя</ApplyButton>
+              <ApplyButton intent="secondary" aria-pressed={!self} onClick={()=>setSelf(false)}>Союзника</ApplyButton>
             </div>
             {monkLevel(c) >= 6 && <label>Также снять
               <select value={end} onChange={e=>setEnd(e.target.value)}>
@@ -93,7 +97,7 @@ export function FlurryChoice({c,sheet,card,onClose,strike}:Props & {strike:()=>v
         </>}
       </>}
     </div>
-  </Modal>;
+  </MechanicCard>;
 }
 
 export function TouchOfDeath({c,sheet,card,onClose}:Props) {
@@ -101,17 +105,18 @@ export function TouchOfDeath({c,sheet,card,onClose}:Props) {
   const [distance,setDistance] = useState("");
   const value = Number(card.stats[0].value);
   const allowed = zero && /^\d+$/.test(distance) && Number(distance)<=5;
-  return <Modal open onClose={onClose} title={card.name} art={actArt(card,c,sheet)} subtitle="При снижении хитов цели до 0"
+  return <MechanicCard open kind="ability" mode="choose" effects={[{kind:"temp",formula:String(value)}]}
+    detail={{kind:"range",text:"5 фт"}} onClose={onClose} title={card.name} art={actArt(card,c,sheet)} subtitle="При снижении хитов цели до 0"
     footer={<>
-      <button className="secondary" onClick={onClose}>Сохранить {c.hp.temp}</button>
-      <button className="primary" disabled={!allowed} onClick={()=>{
+      <ApplyButton intent="secondary" onClick={onClose}>Сохранить {c.hp.temp}</ApplyButton>
+      <ApplyButton  disabled={!allowed} onClick={()=>{
         if (!allowed || tableActs()) return;
         useStore.getState().update(c.id,x=>{
           x.hp.temp=value;
           if (x.vitals) delete x.vitals.tempSeconds;
         },card.name);
         onClose();
-      }}>Заменить на {value}</button>
+      }}>Заменить на {value}</ApplyButton>
     </>}>
     <div className="aa-form">
       <label><input type="checkbox" checked={zero} onChange={e=>setZero(e.target.checked)}/>Я довёл хиты цели до 0</label>
@@ -119,13 +124,15 @@ export function TouchOfDeath({c,sheet,card,onClose}:Props) {
       {Number(distance)>5 ? <span className="aa-reason">Цель должна быть в пределах 5 фт.</span>
         : <span>Было {c.hp.temp} временных хитов. Новые {value} заменят их.</span>}
     </div>
-  </Modal>;
+  </MechanicCard>;
 }
 
 export function AstralArms({c,sheet,card,onClose}:Props) {
   const [targets,setTargets] = useState("");
-  return <Modal open onClose={onClose} title={card.name} art={actArt(card,c,sheet)} subtitle="Бонусное действие · 10 минут"
-    footer={<button className="primary" onClick={()=>{
+  return <MechanicCard kind="ability" mode="apply" open onClose={onClose}
+    effects={actEffects(card)} detail={[card.save && {kind:"save",ability:"ЛОВ",dc:card.save.dc,brief:true},
+      {kind:"duration",text:"10 минут"}, {kind:"area",text:"10 фт"}]} title={card.name} art={actArt(card,c,sheet)} subtitle="Бонусное действие"
+    footer={<ApplyButton  price={abilityPrice(card,c,sheet)} onClick={()=>{
       if (tableActs()) return;
       if (applyCard(c,sheet,card,undefined,{quiet:true,
         effect:x=>markFeatureEffect(x,ASTRAL,card.name,600,"+5 фт · сила от МДР"),
@@ -135,13 +142,13 @@ export function AstralArms({c,sheet,card,onClose}:Props) {
           });
         },
       })) onClose();
-    }}>Призвать руки · <AbilityPrice card={card}/></button>}>
+    }}>Призвать руки</ApplyButton>}>
     <div className="aa-form">
       <label>Видимые цели в 10 фт<input value={targets} placeholder="Можно без целей" onChange={e=>setTargets(e.target.value)}/></label>
-      <span>Спасбросок ЛОВ Сл {card.save?.dc}. При провале {card.dice?.text} силовым полем, при успехе 0.</span>
+      <span>При успешном спасброске цель не получает урона.</span>
       <span>Руки исчезнут через 10 минут или при недееспособности.</span>
     </div>
-  </Modal>;
+  </MechanicCard>;
 }
 
 export function Parry({c,sheet}:Pick<Props,"c"|"sheet">) {
@@ -151,19 +158,19 @@ export function Parry({c,sheet}:Pick<Props,"c"|"sheet">) {
   const weapons=parryOptions(sheet);
   const active=t.once["agile-parry"] && weapons.some(w=>w.item.uid===c.choices["kensei-melee"]?.[0]);
   return <div className="game-group" data-act="agile-parry">
-    <GameRow art={"feature:"+KENSEI+"#0"} title="Ловкое парирование"
-      detail={active ? "+2 КД · до начала вашего хода" : "Нужно рукопашное оружие кенсэя"} muted={!weapons.length} onTap={()=>setOpen(true)}/>
-    {open && <Modal open onClose={()=>setOpen(false)} title="Ловкое парирование" art={"feature:"+KENSEI+"#0"}>
+    <MechanicRow kind="ability" art={"feature:"+KENSEI+"#0"} title="Ловкое парирование"
+      detail={active ? [{kind:"armor",text:"+2 КД"},{kind:"duration",text:"До начала вашего хода"}] : "Нужно рукопашное оружие кенсэя"} muted={!weapons.length} onTap={()=>setOpen(true)}/>
+    {open && <MechanicCard kind="ability" mode={active?"read":"choose"} open onClose={()=>setOpen(false)} title="Ловкое парирование" art={"feature:"+KENSEI+"#0"}>
       <div className="aa-form">
         <div>После безоружного удара в действии «Атака» вы получаете +2 к КД, пока держите выбранное рукопашное оружие кенсэя и дееспособны.</div>
-        {active ? <b>Учтено · КД {sheet.ac.value}</b> : weapons.length ? weapons.map(({item,base})=>
-          <button className="primary" key={item.uid} onClick={()=>{
+        {active ? <Facts items={["Учтено",{kind:"armor",text:"КД "+sheet.ac.value}]}/> : weapons.length ? weapons.map(({item,base})=>
+          <ApplyButton  key={item.uid} onClick={()=>{
             if (tableActs()) return;
             useStore.getState().update(c.id,x=>{enableParry(x,sheet,item.uid);},"Ловкое парирование");
             setOpen(false);
-          }}>{item.stats?.name || base?.name} · +2 КД</button>) : "Нет подходящего оружия в руке."}
+          }}>{item.stats?.name || base?.name} <Facts items={{kind:"armor",text:"+2 КД"}}/></ApplyButton>) : "Нет подходящего оружия в руке."}
       </div>
-    </Modal>}
+    </MechanicCard>}
   </div>;
 }
 
@@ -200,19 +207,20 @@ export function ClosePalm({c,card,onClose}:Props) {
     } else rollDamage("Дрожащая ладонь · "+palm.detail,card.dice.expr,{art,damageType:"necrotic",
       note:"Успешный спасбросок Телосложения",beforeRoll:()=>clear(false),onResult:onClose});
   };
-  return <Modal open onClose={onClose} art={art} title={card.name}
-    footer={palm ? <button className="primary" disabled={!!blocked} onClick={end}>
-      {success===undefined ? "Оборвать вибрации" : success ? "Нанести 10к10" : "Снизить хиты цели до 0"}</button> : null}>
+  return <MechanicCard kind="ability" mode={palm?"apply":"blocked"} open onClose={onClose} art={art}
+    effects={palm && success!==false ? actEffects(card).map(part=>({...part,conditional:true,note:"При успехе спасброска"})) : undefined}
+    detail={palm && card.save ? {kind:"save",ability:"ТЕЛ",dc:card.save.dc,brief:true} : undefined} title={card.name}
+    footer={palm ? <ApplyButton  disabled={!!blocked} onClick={end}>
+      {success===undefined ? "Оборвать вибрации" : success ? "Нанести 10к10" : "Снизить хиты цели до 0"}</ApplyButton> : null}>
     {!palm ? <p>Поставьте метку за 3 ци при попадании безоружным ударом.</p> :
       <div className="aa-form">
-        <b>{palm.detail} · до {rest} дн.</b>
-        <button className="secondary" onClick={()=>{if(clear(true))onClose()}}>Снять без вреда · бесплатно</button>
+        <Facts items={[palm.detail,{kind:"duration",text:"до "+rest+" дн."}]}/>
+        <ApplyButton intent="secondary" onClick={()=>{if(clear(true))onClose()}}>Снять без вреда · бесплатно</ApplyButton>
         <label><input type="checkbox" checked={same} onChange={()=>setSame(!same)}/>Цель на одном плане со мной</label>
-        <span>Спасбросок Телосложения · Сл {card.save?.dc}</span>
-        <div className="aa-line">{[false,true].map(ok=><button key={String(ok)} className="secondary" disabled={!same || !!why}
-          aria-pressed={success===ok} onClick={()=>setSuccess(ok)}>{ok?"Успех":"Провал"}</button>)}</div>
-        <small>Провал уменьшает хиты до 0. При успехе цель получает 10к10 некротического урона.</small>
+        <div className="aa-line">{[false,true].map(ok=><ApplyButton key={String(ok)} intent="secondary" disabled={!same || !!why}
+          aria-pressed={success===ok} onClick={()=>setSuccess(ok)}>{ok?"Успех":"Провал"}</ApplyButton>)}</div>
+        <small>Провал уменьшает хиты до 0. При успехе цель получает некротический урон.</small>
         {(message||why) && <p className="aa-reason">{message||why}</p>}
       </div>}
-  </Modal>;
+  </MechanicCard>;
 }

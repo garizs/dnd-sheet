@@ -4,7 +4,7 @@ import type { Sheet } from "../../rules/derive";
 import { rollD20 } from "../../rules/dice";
 import { useStore } from "../../state/store";
 import type { AfterRollProps } from "../AfterRollAbilities";
-import { GameRow } from "../GameRow";
+import { ApplyButton, MechanicRow, type Price } from "../library/Mechanics";
 import { replaceD20 } from "../roll";
 
 export type Hero = { c: Character; sheet: Sheet };
@@ -30,8 +30,8 @@ export function Confirmation({ label, checked, set }: { label: string; checked: 
 }
 
 /** Failed saves are reported by the player. The new face is compulsory, even on a lower result. */
-export function SaveAgain({ c, applied, total, label, art, detail, pay }: AfterRollProps & {
-  label: string; art: string; detail: string; pay: (x: Character) => boolean;
+export function SaveAgain({ c, applied, total, label, art, detail, pay, price }: AfterRollProps & {
+  label: string; art: string; detail: string; price?: Price; pay: (x: Character) => boolean;
 }) {
   const roll = useStore(s => s.lastRoll);
   const physical = useStore(s => s.physicalDice);
@@ -39,17 +39,17 @@ export function SaveAgain({ c, applied, total, label, art, detail, pay }: AfterR
   const [face, setFace] = useState(0);
   if (!roll || applied?.includes(label) || (roll.dc != null && total >= roll.dc)) return null;
   return <div className="aa-form">
-    <GameRow title={label} art={art} detail={"При провале · " + detail}
+    <MechanicRow kind="ability" title={label} art={art} detail={["При провале", detail]} price={price}
       onTap={() => setDeclared(!declared)} selected={declared} />
     {declared && <>
       <p>Спасбросок {total} провален. Новый итог останется, даже если он ниже.</p>
       {physical && <Positive label="Новая грань к20" value={face} set={setFace} />}
-      <button type="button" className="secondary" disabled={physical && !(face > 0 && face <= 20)} onClick={() => {
+      <ApplyButton intent="secondary" disabled={physical && !(face > 0 && face <= 20)} onClick={() => {
         if (useStore.getState().lastRoll?.id !== roll.id) return;
         let paid = false;
         if (change(c, label, x => { paid = pay(x); }) && paid)
           replaceD20(roll.id, physical ? face : rollD20(0, "normal").kept, label);
-      }}>Перебросить</button>
+      }}>Перебросить</ApplyButton>
     </>}
   </div>;
 }

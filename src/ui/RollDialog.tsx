@@ -3,17 +3,14 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { IconArrowRight, IconInfoCircle } from "@tabler/icons-react";
 import { useCurrent, useStore, type PhysicalPrompt, type RollResult, type RollRider } from "../state/store";
 import { derive } from "../rules/derive";
-import { formatMod } from "../rules/dice";
 import { Art } from "./Art";
-import { DiceRow, prefersReducedMotion } from "./Dice";
-import { Sheet } from "./common";
-import { DamageBreakdown, damageId, damageLabel } from "./DamageType";
-import { GameRow } from "./GameRow";
+import { prefersReducedMotion } from "./Dice";
+import { RollOutcome } from "./library/Outcomes";
+import { ApplyButton, MechanicCard, MechanicRow } from "./library/Mechanics";
 import { usePress } from "./press";
 import { AfterRollAbilities } from "./AfterRollAbilities";
 import { SpellAfter } from "./tabs/SpellAfter";
 import { ProfileResponses } from "./profiles";
-import "./RollDialog.css";
 
 function PhysicalEntry({ request }: { request: PhysicalPrompt }) {
   const [input, setInput] = useState("");
@@ -30,9 +27,9 @@ function PhysicalEntry({ request }: { request: PhysicalPrompt }) {
     cancel();
     request.submit(Number(input));
   }
-  return <Sheet open title="Физический бросок" subtitle={request.label} onClose={cancel}
+  return <MechanicCard kind="roll" mode="edit" open title="Физический бросок" subtitle={request.label} onClose={cancel}
       footer={<><button type="button" className="secondary" onClick={cancel}>Отмена</button>
-        <button type="button" className="primary" onClick={apply}>Подтвердить</button></>}>
+        <ApplyButton onClick={apply}>Подтвердить</ApplyButton></>}>
     <p>{request.formula}</p>
     <label>{request.face ? "Оставленная грань к20" : "Итог с модификаторами"} · {request.min}–{request.max}
       <input ref={field} type="text" inputMode={request.min < 0 ? "text" : "numeric"} value={input}
@@ -40,7 +37,7 @@ function PhysicalEntry({ request }: { request: PhysicalPrompt }) {
         onKeyDown={event => { if(event.key==="Enter") { event.preventDefault(); apply(); } }} />
     </label>
     {error && <div role="alert" className="bad-box">Введите целое число от {request.min} до {request.max}.</div>}
-  </Sheet>;
+  </MechanicCard>;
 }
 
 function Technique({ rider, picked, choose }: { rider:RollRider; picked:boolean; choose:()=>void }) {
@@ -55,7 +52,7 @@ function Technique({ rider, picked, choose }: { rider:RollRider; picked:boolean;
   </div>;
 }
 
-function RiderChoices({riders,picked,select,onEdit}: {riders:RollRider[]; picked:string[]; select:(ids:string[])=>void; onEdit:()=>void}) {
+function RiderChoices({riders,picked,select,onEdit,crit}: {riders:RollRider[]; crit?:boolean; picked:string[]; select:(ids:string[])=>void; onEdit:()=>void}) {
   function toggle(r:RollRider) {
     if (r.disabled) return;
     onEdit();
@@ -63,6 +60,10 @@ function RiderChoices({riders,picked,select,onEdit}: {riders:RollRider[]; picked
     else select([...picked.filter(id=>!r.choice || riders.find(x=>x.id===id)?.choice!==r.choice),r.id]);
   }
   const choices=[...new Set(riders.filter(x=>!x.fullRow).map(x=>x.choice).filter(Boolean))];
+  const terms = (r:RollRider) => {
+    const parts = crit && r.criticalEffects ? r.criticalEffects : r.effects;
+    return picked.includes(r.id) ? parts : parts?.map(p=>({...p, conditional:true}));
+  };
   return <div className="riders" onChangeCapture={onEdit}>
     {choices.map(choice=><section key={choice}>
       <h3>{choice}</h3>
@@ -73,52 +74,11 @@ function RiderChoices({riders,picked,select,onEdit}: {riders:RollRider[]; picked
     </section>)}
     {riders.filter(r=>!r.choice || r.fullRow).map(r=><div className="roll-rider" key={r.id}>
       {r.fullRow && r.choice && riders.find(item=>item.choice===r.choice)===r && <h3>{r.choice}</h3>}
-      <GameRow className={"rider"+(picked.includes(r.id)?" on":"")} art={r.art??""} title={r.label}
-        detail={r.reason ?? r.sub} size={32} price={r.price} muted={r.disabled} selected={picked.includes(r.id)}
+      <MechanicRow kind="ability" className={"rider"+(picked.includes(r.id)?" on":"")} art={r.art??""} title={r.label}
+        detail={r.reason ?? r.detail ?? r.sub} effects={terms(r)} size={32} price={r.price} muted={r.disabled} selected={picked.includes(r.id)}
         onTap={()=>toggle(r)} onInfo={r.onInfo} />
       {picked.includes(r.id) && r.control}
     </div>)}
-  </div>;
-}
-
-function RollBody({roll, animate, landed, land}: {
-  roll:RollResult; animate:boolean; landed:boolean; land:()=>void;
-}) {
-  const {faces,damageType,parts,total,groups} = roll;
-  const isCheck=!!roll.contextKind || !!roll.followUp || !!parts[0]?.label.startsWith("к20");
-  const attack=!!roll.followUp || roll.contextKind==="attack";
-  const physical=roll.dice.startsWith("Физический");
-  const hasMany=(faces?.length ?? 0)>2;
-  const faceTotal=faces?.reduce((sum,f)=>f.dropped ? sum : sum+(f.negative ? -f.v : f.v),0);
-  const bonus=isCheck && typeof parts[0]?.value==="number" ? total-parts[0].value :
-    faces?.length && faceTotal!==undefined && faceTotal!==total ? total-faceTotal : null;
-  const tones=groups?.flatMap(group=>Array<string | undefined>(group.count).fill(group.type ?? damageId(group.label)));
-  // The dialog already announces the name. The live region only announces the final values.
-  const resultText=["Итог " + total + (damageType ? " · " + damageLabel(damageType) : ""),
-    ...groups?.map(g=>(g.type ? damageLabel(g.type) : g.label) + " " + g.total) ?? [], roll.verdict].filter(Boolean).join(". ");
-  return <div className="box">
-    <div className={"result-board"+(hasMany?" many":"")} aria-hidden="true">
-      {!!faces?.length && <DiceRow faces={faces} animate={animate} tones={tones} defaultType={damageType}
-        crit={attack && roll.crit} fumble={attack && roll.fumble} onLanded={land} />}
-      {!faces?.length && <span className="result-formula">{physical && isCheck ? parts[0]?.value : roll.dice}</span>}
-      {bonus!==null && <b className="result-bonus">{formatMod(bonus)}</b>}
-      <div className="result-sum"><span>=</span><b className={"total" + (landed ? "" : " counting")}>{landed ? total : "…"}</b></div>
-    </div>
-    <div role="status" aria-atomic="true" className="sr-only">{landed && resultText}</div>
-    {landed && <>
-      {attack && roll.crit && <div className="roll-critical">Критическое попадание</div>}
-      {attack && roll.fumble && <div className="roll-fumble">Естественная 1 · промах</div>}
-      {physical && isCheck && <div className="faint">{roll.dice}</div>}
-      {isCheck ? <div className="roll-components">
-        {parts.slice(1).map((p,i)=><span key={i}>{p.label} <b>{typeof p.value==="number"?formatMod(p.value):p.value}</b></span>)}
-      </div> : <DamageBreakdown roll={roll} />}
-      {roll.verdict && <div className="roll-verdict">{roll.verdict}</div>}
-      {roll.note && <div className="roll-note">{roll.note}</div>}
-      {(!isCheck || (faces?.length ?? 0)>1) && !physical && <details className="result-details">
-        <summary>Разбор броска</summary><div>{roll.dice}</div>
-        {!groups && parts.map((p,i)=><div className="result-detail" key={i}><span>{p.label}</span><b>{p.value}</b></div>)}
-      </details>}
-    </>}
   </div>;
 }
 
@@ -154,25 +114,25 @@ function Result({r}: {r:RollResult}) {
   }
   const dismiss=()=>finish(()=>r.onDismiss?.(r,picked));
   const bonus = (value:number,source:string,intent?: "apply" | "undo") => applyRollBonus(r.id, value, source, intent);
-  return <Sheet open className="roll" title={title} art={r.art} subtitle={r.subtitle ?? (r.followUp?"На попадание":"Результат")}
+  return <MechanicCard kind="roll" mode="result" open className="roll" title={title} art={r.art} subtitle={r.subtitle ?? (r.followUp?"На попадание":"Результат")}
     onClose={dismiss} onInfo={r.onInfo} footer={r.followUp ?
       <>
-        {!r.forcedHit && <button className="secondary miss" disabled={!landed} onClick={()=>finish(r.onMiss)}>Промах</button>}
-        {!r.fumble && <button className="primary hit" disabled={!landed} onClick={()=>finish(()=>r.followUp!.run(!!r.crit,picked))}>
+        {!r.forcedHit && <ApplyButton intent="secondary" className="miss" disabled={!landed} onClick={()=>finish(r.onMiss)}>Промах</ApplyButton>}
+        {!r.fumble && <ApplyButton className="hit" disabled={!landed} onClick={()=>finish(()=>r.followUp!.run(!!r.crit,picked))}>
           {r.crit?"Крит":"Попал"} <IconArrowRight size={17} aria-hidden /> {r.followUp.label}
-        </button>}
+        </ApplyButton>}
       </> : r.next ?
-        <button className="primary" disabled={!landed} onClick={()=>finish(r.next!.run)}>{r.next.label}</button> :
+        <ApplyButton disabled={!landed} onClick={()=>finish(r.next!.run)}>{r.next.label}</ApplyButton> :
         <button className="secondary" disabled={!landed} onClick={dismiss}>Готово</button>}>
-    <RollBody roll={r} animate={animate} landed={landed} land={()=>setLanded(true)}/>
+    <RollOutcome roll={r} animate={animate} landed={landed} land={()=>setLanded(true)}/>
     {landed && c && sheet && r.spellAfter && <SpellAfter c={c} sheet={sheet} roll={r}/>}
     {landed && c && sheet && <ProfileResponses c={c} sheet={sheet} roll={r} onBonus={bonus}/>}
     {landed && c && sheet && r.contextKind && <AfterRollAbilities c={c} sheet={sheet}
       purpose={r.purpose} dc={r.dc} ability={r.ability} face={r.face ?? r.faces?.find(f => !f.dropped)?.v} attackId={r.attackId}
       kind={r.contextKind} skillId={r.skillId} total={r.total} applied={r.applied} onBonus={bonus}/>}
-    {landed && !r.fumble && riders?.length ? <RiderChoices riders={riders} picked={picked} select={select} onEdit={()=>setMessage("")}/> : null}
+    {landed && !r.fumble && riders?.length ? <RiderChoices crit={r.crit} riders={riders} picked={picked} select={select} onEdit={()=>setMessage("")}/> : null}
     {message && <div className="bad-box" role="alert">{message}</div>}
-  </Sheet>;
+  </MechanicCard>;
 }
 
 export function RollDialog() {

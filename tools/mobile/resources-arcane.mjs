@@ -9,6 +9,7 @@ const spells=known(["eldritch-blast","minor-illusion","prestidigitation","hex","
 const book={"pact-boon":[tome],[tome]:["light","guidance","mage-hand"]};
 const mark={concentration:"hex",concentrationSlot:3,pactUsed:1,
   vitals:{elapsed:3600,cast:1,effects:[{id:"hex",cast:1,slot:3,remaining:25200,target:"other",targetName:"Огр",concentration:true}]}};
+const firstTurn={...mark,vitals:{elapsed:600,cast:1,effects:[{...mark.vitals.effects[0],remaining:28200,hexAbility:"str"}]}};
 const ren={...warlock,name:"Рен",classes:[career("warlock",5,"fiend")],spells,choices:{...book,"eldritch-invocations":[agony,repel,secrets],[secrets]:["alarm","identify"]},
   inventory:[item("dagger",null,1,{equipped:true}),item("leather-armor",null,1,{equipped:true})],hp:{...warlock.hp,current:38}};
 const used=(c,id)=>c.used[id]??0;
@@ -19,9 +20,31 @@ const targets=async(d,list)=>{
   for(const [i,v] of list.entries()) await d.getByLabel("Цель "+(i+1),{exact:true}).fill(v);
 };
 try{
-  for(const hit of [true,false])await scenario(hit?"warlock-01":"warlock-01-miss",{...ren,...mark},
+  for(const hit of [true,false])await scenario(hit?"warlock-01":"warlock-01-miss",{...ren,...firstTurn,base:{...ren.base,wis:9},hp:{...ren.hp,current:28}},
     async({page,tab,dialog:d,btn,tap,physical,submit,shot,saved,reopen})=>{
       await tab("Бой");await shot("start");
+      await expect(btn(/^Хиты 28 из 38/)).toBeVisible();
+      await expect(btn(/^Договор III 1.2/)).toBeVisible();
+      await expect(btn(/^Концентрация.*7 ч 50 мин.*Сглаз.*Огр/)).toBeVisible();
+      await expect(btn(/^Концентрация.*Сглаз/)).toContainText("СИЛ");
+      const reaction=btn(/^Адское возмездие/);
+      await expect(reaction).toContainText("III");
+      await expect(reaction.locator('[data-fact="save"][data-save-ability="ЛОВ"][data-dc="15"]')).toContainText(/ЛОВ.*15/);
+      const edge=await btn(/^Мистический заряд/).evaluate(el=>{
+        const lower=document.querySelector(".bottomnav").getBoundingClientRect().top;
+        const range=document.createRange();range.selectNodeContents(el);
+        const cursor=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+        const rows=[];
+        while(cursor.nextNode()){
+          if(!cursor.currentNode.textContent.trim())continue;
+          range.selectNodeContents(cursor.currentNode);
+          const rect=range.getBoundingClientRect();
+          rows.push({text:cursor.currentNode.textContent,y:rect.y,bottom:rect.bottom});
+        }
+        return {lower,bottom:el.getBoundingClientRect().bottom,lastInk:Math.max(...rows.map(r=>r.bottom)),rows};
+      });
+      expect(edge.lastInk,"Мистический заряд полностью виден над вкладками").toBeLessThanOrEqual(edge.lower);
+      const first=await saved();
       await physical();await tap(/^Мистический заряд/);await targets(d,["Огр","Тролль"]);
       await tap(/^Наложить/,d);await submit(20);
       await expect(btn(/^Крит/,d)).toBeVisible();
@@ -47,7 +70,7 @@ try{
       expect(c.profiles.powers.events.filter(e=>e.title==="Отталкивающий заряд")).toHaveLength(1);
       expect(c.turn.spells).toHaveLength(1);expect(c.pactUsed).toBe(1);
       expect(c.concentration).toBe("hex");expect(c.pendingSpell).toBeFalsy();
-      return {first:{face:20,total:19},second:hit?11:"miss",after:capture(c)};
+      return {before:{...capture(first),hp:first.hp,known:first.spells,edge},first:{face:20,total:19},second:hit?11:"miss",after:capture(c)};
     });
 
   await scenario("warlock-02",{...ren,classes:[career("warlock",9,"fiend")]},async(ctx)=>{

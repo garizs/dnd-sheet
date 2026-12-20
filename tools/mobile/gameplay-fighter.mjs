@@ -70,8 +70,13 @@ export async function fighterChecks(run) {
     await tap(surge);await tap(confirm);expect((await snap("second")).used["action-surge"]).toBe(2);
   },"RES-10");
   for(const hp of [31,41])await run("fighter-04"+(hp===41?"-cap":""),["fighter-04"],
-    rada(undefined,5,{hp:{current:hp,temp:0,maxOverride:null}}),async({tap,face,snap,reload,close})=>{
-      await tap(wind);await snap("preview");await close();
+    rada(undefined,5,{hp:{current:hp,temp:0,maxOverride:null}}),async({tap,face,snap,reload,close,loc})=>{
+      await expect(loc(wind).locator('[data-effect="heal"]')).toHaveAttribute("data-formula","1к10 + 5");
+      await expect(loc(wind).locator('[data-resource="second-wind"]').first()).toContainText("1/1");
+      await tap(wind);await snap("preview");
+      const sheet=loc('dialog[open][data-mechanic="card"][data-kind="ability"][data-mode="apply"]');
+      await expect(sheet.locator('[data-effect="heal"]')).toHaveAttribute("data-formula","1к10 + 5");
+      await expect(sheet.locator('button[data-mechanic="apply"]')).toBeEnabled();await close();
       expect((await snap("cancel")).used["second-wind"]||0).toBe(0);
       await face(.55);await tap(wind);await tap(confirm);const after=await snap("rolled");
       expect(after.history[0].total).toBe(11);expect(after.turn.bonus).toBeTruthy();
@@ -114,6 +119,8 @@ export async function fighterChecks(run) {
     expect(aim.history[0].total).toBe(16);expect(aim.used["superiority-dice"]).toBe(1);
     await expect(loc(trip)).toContainText("Уже применена");
     await tap(".roll .miss");await tap(sword);await tap(trip);await snap("trip");
+    await expect(loc(trip).locator('[data-fact="save"]')).toContainText("15");
+    await expect(loc(trip).locator('[data-damage-type="slashing"]')).toHaveAttribute("data-formula","1к8");
     await tap(".roll .hit");const after=await snap("damage");
     expect(after.history[0].note).toContain("СИЛ против 15");expect(after.history[0].groups).toHaveLength(2);
     await reload();expect((await snap("paid")).used["superiority-dice"]).toBe(2);
@@ -164,7 +171,9 @@ export async function fighterChecks(run) {
     await page.getByLabel("В 30 фт, видит и слышит вас").check();await expect(btn("Получить +1 действие")).toBeDisabled();await snap("no-ally-reaction");
     await page.getByLabel("Свободна реакция союзника").check(); await tap(confirm);
     const r=await snap("granted");expect(r.turn.reaction).toBeFalsy();expect(r.turn.extraActions).toBe(1);expect(r.used["action-surge"]).toBe(1);
-    await reload();await expect(loc(".play-state").first()).toContainText("Ивар");await snap("after");
+    await reload();
+    await expect(loc('[data-kind="effect"]').filter({hasText:"Вдохновляющий всплеск"})).toContainText("Ивар");
+    await snap("after");
   });
   const psi="psi-warrior-psionic-dice",soul="soulknife-psionic-dice";
   const field='[data-variant="psi-warrior-psionic-power#0"]';
@@ -192,9 +201,11 @@ export async function fighterChecks(run) {
     await reload();
     await tap(sword);const next=await snap("spent");expect(next.used["act:rune-fire#1"]).toBe(1);
   });
-  await report(run,15,rada("cavalier"),async({tap,btn,snap,loc,page,close,reload,face})=>{
+  await report(run,15,rada("cavalier"),async({tap,btn,snap,loc,page,close,reload,face,resume})=>{
     await tap(sword);await tap(loc(trip).filter({hasText:"Непоколебимая метка"}));
-    await page.getByLabel("Цель",{exact:true}).fill("Бандит");await tap(".roll .hit");await close();
+    await page.getByLabel("Цель",{exact:true}).fill("Бандит");await resume();
+    await expect(page.getByLabel("Цель",{exact:true})).toHaveValue("Бандит");
+    await tap(".roll .hit");await close();
     const marked=await snap("marked");expect(marked.used["cavalier-unwavering-mark"]||0).toBe(0);
     await tap(next);await page.getByLabel("Цель ранила другое существо").check();await tap(next);await reload();
     await snap("reprisal");await face(.17,.62,.45);await tap(btn(/^Особая атака по метке/));
@@ -406,6 +417,23 @@ export async function fighterChecks(run) {
     else {await tap(sword);expect((await snap("continued")).turn.attacks).toBe(3);}
   });
 
+  await run("fighter-10-size",["fighter-10"],rada(),async({tap,snap,page,resume,reload})=>{
+    await tap(sword);await tap(trip);
+    const size=page.getByLabel("Цель крупнее Большой");
+    await size.check();await resume();await expect(size).toBeChecked();
+    await tap(".roll .hit");const hit=await snap("hit");
+    expect(hit.history[0].note).toContain("без спасброска");
+    expect(hit.used["superiority-dice"]).toBe(1);
+    await reload();expect((await snap("paid")).used["superiority-dice"]).toBe(1);
+  });
+  await run("fighter-11-curse",["fighter-11"],knight(10),async({tap,snap,page,loc,resume,reload})=>{
+    await tap(sword);await tap(loc(trip).filter({hasText:"Мистический удар"}));
+    const target=page.getByLabel("Цель",{exact:true});
+    await target.fill("Лич");await resume();await expect(target).toHaveValue("Лич");
+    await tap(".roll .hit");const hit=await snap("hit");
+    expect(hit.warrior.curse).toBe("Лич");expect(hit.turn.attacks).toBe(1);
+    await reload();expect((await snap("paid")).warrior.curse).toBe("Лич");
+  });
   await run("fighter-11-busy",["fighter-11"],knight(7),async({tap,btn,loc,snap,close,reload})=>{
     await tap(wind);await tap(confirm);await close();const before=await snap("before");
     await tap(spell("fire-bolt"));await tap(confirm);await tap(".roll .miss");await reload();

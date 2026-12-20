@@ -9,6 +9,7 @@ import { endRage } from "./profiles/barbarian";
 import { applyBody, formArmor } from "./profiles/beast";
 import { clearDivineChoices, expireDivine } from "./profiles/divineState";
 import type { Character } from "./character";
+import { ABILITIES, type Ability } from "./types";
 
 /** The in-game clock advances only on explicit events. Time spent in a UI never counts. */
 export interface SpellEffect {
@@ -20,6 +21,7 @@ export interface SpellEffect {
   condition?: string;
   cast?: number;
   targetName?: string;
+  hexAbility?: Ability;
   featureName?: string;
   detail?: string;
   storm?: boolean;
@@ -66,6 +68,7 @@ function validEffect(x: unknown) {
   return object(x) && id(x.id) && count(x.slot) && x.slot <= 9 && (x.target === "self" || x.target === "other")
     && optionalCount(x.remaining) && optionalCount(x.cast) && (x.condition === undefined || id(x.condition))
     && (x.targetName === undefined || typeof x.targetName === "string") && (x.classId === undefined || id(x.classId))
+    && (x.hexAbility === undefined || x.id === "hex" && ABILITIES.some(a => a === x.hexAbility))
     && (x.storm === undefined || typeof x.storm === "boolean")
     && (x.featureName === undefined || typeof x.featureName === "string")
     && (x.detail === undefined || typeof x.detail === "string")

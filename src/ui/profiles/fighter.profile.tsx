@@ -2,7 +2,7 @@ import { useContext, useEffect, useState } from "react";
 import { actsFor } from "../../data/personal";
 import { actCards, type ActCard } from "../../rules/acts";
 import { usePoints } from "../../rules/abilityUse";
-import { add, dice, flat, formatDice, formatMod, rollExpr } from "../../rules/dice";
+import { add, dice, flat, formatDice, rollExpr } from "../../rules/dice";
 import { fighter, warrior } from "../../rules/profiles/warrior";
 import {
   DEFENDER, GIANT, GUARDED, MARK, PRECISION, PSI, RAPID, RIPOSTE, SECOND_WIND, SPIRIT, STRENGTH, STRIKE, SUPERIORITY, WARD,
@@ -18,17 +18,17 @@ import type { AbilityProfile, ProfileActionProps } from "../abilityProfiles";
 import type { AfterRollProps as RollProps } from "../AfterRollAbilities";
 import { useActInfo } from "../AbilityInfo";
 import { applyCard, blocked } from "../Acts";
-import { GameRow } from "../GameRow";
-import { ResourcePrice } from "../Resources";
-import { Sheet as Modal } from "../common";
+import {
+  ApplyButton, MechanicCard, MechanicRow, MechanicSummary, weaponEffects, type Price,
+} from "../library/Mechanics";
 import { rollDamage } from "../roll";
 import { personalAttack, weaponArt } from "../tabs/useWeaponAttack";
 import { WeaponShoot } from "../attackProfiles";
 import { change, Confirmation, Positive, SaveAgain, Target, type Hero } from "./WarriorControls";
 
-function charges(card: ActCard): string {
+function charges(card: ActCard): Price | undefined {
   const k = card.cost;
-  return k && "res" in k ? k.left + "/" + k.max : "";
+  return k && "res" in k ? { kind:"stock", id:k.res, left:k.left, max:k.max, unlimited:k.unlimited } : undefined;
 }
 function skills({ c, sheet }: Hero) { return actCards(c, sheet, actsFor(c)); }
 
@@ -41,7 +41,7 @@ export function SurgeButton(props: Hero) {
   const why = surgeReason(card, props);
   return <>
     <div className="game-group" data-act={card.key}>
-      <GameRow title="Всплеск действий" detail={why || "Ещё одно действие"} art={"feature:" + card.key}
+      <MechanicRow kind="ability" title="Всплеск действий" reason={why} detail={!why && "Ещё одно действие"} art={"feature:" + card.key}
         price={charges(card)} onTap={() => setVisible(true)} muted={!!why} onInfo={() => info.showInfo(card)} />
     </div>
     {visible && <Surge {...props} card={card} onClose={() => setVisible(false)} onInfo={info.showInfo} />}
@@ -65,13 +65,13 @@ function Surge({ c, sheet, card, onClose }: ProfileActionProps) {
   const allies = [...new Set(name.split(",").map(n => n.trim()).filter(Boolean))];
   const valid = allies.length > 0 && allies.length <= (cl.level >= 18 ? 2 : 1) && !allies.includes(c.name);
   const pass = senses && ready && valid;
-  return <Modal open title="Всплеск действий" art={"feature:" + card.key}
-    subtitle={charges(card) + " · до короткого отдыха"} onClose={onClose}
-    footer={<button className="primary" disabled={!!why || invite && !pass} onClick={() => {
+  return <MechanicCard kind="ability" mode={why ? "blocked" : "apply"} open title="Всплеск действий" reason={why} art={"feature:" + card.key}
+    price={charges(card)} detail={{kind:"duration",text:"До короткого отдыха"}} onClose={onClose}
+    footer={<ApplyButton disabled={!!why || invite && !pass} onClick={() => {
       if (applyCard(c, sheet, card, undefined, { effect(x) {
         if (invite && inspiration && pass) warrior(x).allies = allies.map(ally => ally + " · одна атака оружием за свою ◆").join(". ");
       } })) onClose();
-    }}>Получить +1 действие</button>}>
+    }}>Получить +1 действие</ApplyButton>}>
     <div className="aa-form">
       <p>Только в ваш ход, раз за ход. Сохраните оставшиеся удары или завершите Атаку, прежде чем выбирать новое действие.</p>
       {cl.subclassId === "eldritch-knight" && cl.level >= 15 && <p>Чародейский рывок · телепортация до 30 фт.</p>}
@@ -83,9 +83,8 @@ function Surge({ c, sheet, card, onClose }: ProfileActionProps) {
         <Confirmation label="Свободна реакция союзника" checked={ready} set={setReady} />
         <p>Союзник может сразу атаковать оружием один раз за свою реакцию. Ваша реакция сохраняется.</p>
       </>}
-      {why && <div className="aa-reason">{why}</div>}
     </div>
-  </Modal>;
+  </MechanicCard>;
 }
 
 function SecondWind({ c, sheet, card, onClose }: ProfileActionProps) {
@@ -110,8 +109,10 @@ function SecondWind({ c, sheet, card, onClose }: ProfileActionProps) {
       },
     });
   };
-  return <Modal open title="Второе дыхание" art="feature:second-wind" subtitle={charges(card) + " · бонусное действие"} onClose={onClose}
-    footer={<button className="primary" disabled={!!reason || invalid} onClick={fire}>Лечиться на {formatDice(formula)}</button>}>
+  return <MechanicCard kind="ability" mode={reason ? "blocked" : "apply"} open title="Второе дыхание" art="feature:second-wind"
+    price={charges(card)} subtitle="Бонусное действие" reason={reason} onClose={onClose}
+    effects={[{kind:"heal",formula:formatDice(formula)}]}
+    footer={<ApplyButton aria-label={"Лечиться на " + formatDice(formula)} disabled={!!reason || invalid} onClick={fire}>Лечиться</ApplyButton>}>
     <div className="aa-form">
       <b>Хиты {hp}/{sheet.hpMax.value}</b>
       <p>Кость лечения к10 и уровень воина +{cl.level}. Кости Хитов не расходуются.</p>
@@ -120,9 +121,8 @@ function SecondWind({ c, sheet, card, onClose }: ProfileActionProps) {
         <p>Имена через запятую. Каждому из них по {cl.level} хитов.</p>
         {invalid && <p>Выберите до трёх других существ.</p>}
       </>}
-      {reason && <div className="aa-reason">{reason}</div>}
     </div>
-  </Modal>;
+  </MechanicCard>;
 }
 
 function Spirit({ c, sheet, card, onClose }: ProfileActionProps) {
@@ -130,22 +130,23 @@ function Spirit({ c, sheet, card, onClose }: ProfileActionProps) {
   const level = fighter(c)!.level;
   const amount = level >= 15 ? 15 : level >= 10 ? 10 : 5;
   const reason = blocked(card, c, sheet);
-  return <Modal open title="Боевой дух" art={"feature:" + card.key} subtitle={charges(card) + " · бонусное действие"} onClose={onClose}
-    footer={<button className="primary" disabled={!!reason} onClick={() => {
+  return <MechanicCard kind="ability" mode={reason ? "blocked" : "apply"} open title="Боевой дух" art={"feature:" + card.key}
+    price={charges(card)} subtitle="Бонусное действие" reason={reason} onClose={onClose}
+    effects={[{kind:"temp",formula:String(amount)}]}
+    footer={<ApplyButton disabled={!!reason} onClick={() => {
       if (applyCard(c, sheet, card, undefined, { quiet: true, insteadOfRoll() {}, effect(x) {
         if (!x.hp.temp || !keep) replaceTemp(x, amount);
         warrior(x).spirit = true;
       } })) onClose();
-    }}>Применить Боевой дух</button>}>
+    }}>Применить Боевой дух</ApplyButton>}>
     <div className="aa-form">
       <p>Преимущество на атаки оружием до конца хода. Временные хиты сохранятся.</p>
       {c.hp.temp ? <>
-        <button className="secondary" aria-pressed={keep} onClick={() => setKeep(true)}>Оставить {c.hp.temp}</button>
-        <button className="secondary" aria-pressed={!keep} onClick={() => setKeep(false)}>Взять {amount}</button>
-      </> : <b>+{amount} временных хитов</b>}
-      {reason && <div className="aa-reason">{reason}</div>}
+        <ApplyButton intent="secondary" aria-pressed={keep} onClick={() => setKeep(true)}>Оставить {c.hp.temp}</ApplyButton>
+        <ApplyButton intent="secondary" aria-pressed={!keep} onClick={() => setKeep(false)}>Взять {amount}</ApplyButton>
+      </> : null}
     </div>
-  </Modal>;
+  </MechanicCard>;
 }
 
 function Respond({ c, sheet, card, onClose }: ProfileActionProps) {
@@ -159,25 +160,28 @@ function Respond({ c, sheet, card, onClose }: ProfileActionProps) {
     ordinaryThisTurn(c) ? "В этом ходу уже потрачена обычная реакция" :
       c.profiles?.warrior?.special ? "Особая реакция уже потрачена" : null) : blocked(card, c, sheet);
   const title = vigilant ? "Особая реакция" : "Ответный удар";
-  return <Modal open title={title} subtitle={vigilant ? "Только провоцированная атака" : "Реакция · одна кость превосходства"}
+  return <MechanicCard kind="ability" mode={reason ? "blocked" : "choose"} open title={title} reason={reason}
+    subtitle={vigilant ? "Только провоцированная атака" : "Реакция"}
+    price={vigilant ? undefined : {kind:"resource",id:SUPERIORITY,c,sheet}}
     art={"feature:" + card.key} onClose={onClose}>
     <div className="aa-form">
-      {vigilant && !first && <button className="secondary" disabled={!!c.pendingAttack} onClick={() => {
+      {vigilant && !first && <ApplyButton intent="secondary" disabled={!!c.pendingAttack} onClick={() => {
         change(c, "Следующее существо", otherCreature); setMelee(false);
-      }}>Следующее существо · сейчас ход {other}</button>}
+      }}>Следующее существо · сейчас ход {other}</ApplyButton>}
       <Confirmation label={vigilant ? "Видимый враг выходит из досягаемости" : "Враг промахнулся рукопашной атакой"}
         checked={melee} set={setMelee} />
       <Positive label="Расстояние до врага, фт" value={distance} set={setDistance} />
-      {reason && <div className="aa-reason">{reason}</div>}
       <div className="game-group">{sheet.attacks.filter(a => a.melee).map(a => {
         const why = reason || !melee || distance > (a.reach || 5);
-        return <GameRow key={a.uid} art={weaponArt(c, a)} title={a.name}
-          detail={distance > (a.reach || 5) ? "Вне досягаемости" : formatDice(a.damage) + (vigilant ? "" : " + 1к" + die(c))}
-          price={"◆ " + formatMod(a.toHit.value)} muted={!!why}
+        const effects = weaponEffects(a);
+        if (!vigilant) effects.push({kind:"damage", type:a.damageType, formula:formatDice(dice(1, die(c)))});
+        return <MechanicRow kind="weapon" key={a.uid} art={weaponArt(c, a)} title={a.name}
+          reason={distance > (a.reach || 5) ? "Вне досягаемости" : undefined} effects={effects}
+          price={{kind:"all",prices:[{kind:"reaction",text:""},{kind:"attack",bonus:a.toHit.value}]}} muted={!!why}
           onTap={why ? undefined : () => { onClose(); shoot(a, vigilant ? "vigilance" : "riposte"); }} />;
       })}</div>
     </div>
-  </Modal>;
+  </MechanicCard>;
 }
 
 function Guard({ c, sheet, card, onClose }: ProfileActionProps) {
@@ -187,20 +191,21 @@ function Guard({ c, sheet, card, onClose }: ProfileActionProps) {
     sheet.items.some(i => i.item.equipped && i.base?.armor?.cat === "shield");
   const reason = !armed ? "Нужно рукопашное оружие или щит" :
     c.profiles?.warrior?.special ? "В этом ходу уже была особая реакция" : blocked(card, c, sheet);
-  return <Modal open title={card.name} art={"feature:" + card.key} subtitle={charges(card) + " · реакция"} onClose={onClose}
-    footer={<button className="primary" disabled={!target.trim() || !ok || !!reason} onClick={() => {
+  return <MechanicCard kind="ability" mode={reason ? "blocked" : "apply"} open title={card.name} art={"feature:" + card.key}
+    price={charges(card)} reason={reason} subtitle="Реакция" onClose={onClose}
+    effects={[{kind:"other",formula:formatDice(dice(1,8)),note:"к классу доспеха"}]}
+    footer={<ApplyButton disabled={!target.trim() || !ok || !!reason} onClick={() => {
       onClose();
       rollDamage(card.name, dice(1, 8), {
         art: "feature:" + card.key, subtitle: "К классу доспеха", note: target.trim() + " · если всё же попали, есть сопротивление урону",
         verdict: n => "КД +" + n + " против этой атаки",
         beforeRoll: () => !!applyCard(c, sheet, card, undefined, { quiet: true, insteadOfRoll() {} }),
       });
-    }}>Защитить</button>}>
+    }}>Защитить</ApplyButton>}>
     <div className="aa-form"><Target value={target} set={setTarget} />
       <Confirmation label="Попали по мне или видимому существу в 5 фт" checked={ok} set={setOk} />
-      {reason && <div className="aa-reason">{reason}</div>}
     </div>
-  </Modal>;
+  </MechanicCard>;
 }
 
 function Precision(props: RollProps & { card: ActCard }) {
@@ -240,11 +245,12 @@ function Precision(props: RollProps & { card: ActCard }) {
   return <>
     <h3>К броску</h3>
     <div className="game-group">
-    <GameRow title={card.name} art={"feature:" + card.key} price={<ResourcePrice id={SUPERIORITY} n={1} />}
-      detail={why || "+1к" + n + (attack ? " к попаданию" : " к проверке")} muted={!!why}
+    <MechanicRow kind="ability" title={card.name} art={"feature:" + card.key}
+      price={{kind:"resource",id:SUPERIORITY,c,sheet}} reason={why}
+      effects={[{kind:"other",formula:formatDice(dice(1,n))}]} detail={attack ? "к попаданию" : "к проверке"}
       onTap={apply} onInfo={() => info.showInfo(card)} size={32} />
     {ask && <div className="aa-form"><Positive label={"Грань к" + n} value={input} set={setInput} />
-      <button className="primary" disabled={!input || input > n} onClick={apply}>Прибавить к броску</button></div>}
+      <ApplyButton disabled={!input || input > n} onClick={apply}>Прибавить к броску</ApplyButton></div>}
     {info.dialog}
   </div></>;
 }
@@ -256,15 +262,16 @@ export function AfterRoll({ c, sheet, roll }: AfterRollProps) {
   if (roll.id === state?.fireRoll) {
     const dc = 8 + sheet.prof.value + sheet.mods.con;
     return <div className="aa-form">
-      <b>Огненная руна · СИЛ цели против {dc}</b>
+      <MechanicSummary detail={["Огненная руна", { kind:"save", ability:"СИЛ", dc }]} />
       <p>Огонь уже учтён в уроне. Укажите исход спасброска цели.</p>
-      <div className="aa-line">{[false, true].map(failed => <button className="secondary" key={String(failed)}
+      <div className="aa-line">{[false, true].map(failed => <ApplyButton intent="secondary" key={String(failed)}
         aria-pressed={state.restrained === failed} onClick={() => change(c, failed ? "Оковы" : "Цель свободна", x => {
           warrior(x).restrained = failed;
-        })}>{failed ? "Провал" : "Успех"}</button>)}</div>
-      {state.restrained !== undefined && <p>{state.restrained ?
-        "Оковы на 1 минуту. В начале каждого хода цель получает 2к6 огня, в конце повторяет спасбросок." :
-        "Оков нет. Урон огнём остаётся."}</p>}
+        })}>{failed ? "Провал" : "Успех"}</ApplyButton>)}</div>
+      {state.restrained !== undefined && (state.restrained ?
+        <MechanicSummary effects={[{kind:"damage",type:"fire",formula:formatDice(dice(2,6)),note:"в начале каждого хода"}]}
+          detail={[{kind:"duration",text:"Оковы на 1 минуту"}, "В конце своего хода цель повторяет спасбросок."]} /> :
+        <p>Оков нет. Урон огнём остаётся.</p>)}
     </div>;
   }
   if (roll.id !== state?.psionic || c.turn?.outsideTurn || !roll.attackId || roll.total <= 0) return null;
@@ -274,9 +281,10 @@ export function AfterRoll({ c, sheet, roll }: AfterRollProps) {
   const why = !remaining(c, sheet, PSI) ? "Псионические кости закончились" : "";
   const level = fighter(c)!.level;
   return <div className="aa-form">
-    <GameRow title="Псионический удар" art={"feature:" + STRIKE + "#1"} detail={why || card.dice.text + " силовым полем"}
-      price={<ResourcePrice id={PSI} />} onTap={() => setOk(!ok)} onInfo={() => info.showInfo(card)} muted={!!why} selected={ok} />
-    {ok && <button className="secondary" disabled={!!why} onClick={() => {
+    <MechanicRow kind="ability" title="Псионический удар" art={"feature:" + STRIKE + "#1"} reason={why}
+      effects={[{kind:"damage",formula:formatDice(exp),type:"force"}]}
+      price={{kind:"resource",id:PSI,c,sheet}} onTap={() => setOk(!ok)} onInfo={() => info.showInfo(card)} muted={!!why} selected={ok} />
+    {ok && <ApplyButton intent="secondary" disabled={!!why} onClick={() => {
       rollDamage("Псионический удар", exp, {
         art: "feature:" + STRIKE + "#1", damageType: "force",
         note: level >= 7 ? "Телекинетический толчок · СИЛ против " + (8 + sheet.prof.value + sheet.mods.int) + ". При провале сбить с ног или переместить на 10 фт." : "",
@@ -284,7 +292,7 @@ export function AfterRoll({ c, sheet, roll }: AfterRollProps) {
           usePoints(x, sheet, PSI, 1); markOnce(turnMut(x), "psionic-strike"); delete warrior(x).psionic;
         }),
       });
-    }}>Цель в 30 фт · нанести урон</button>}
+    }}>Цель в 30 фт · нанести урон</ApplyButton>}
     {info.dialog}
   </div>;
 }
@@ -319,16 +327,17 @@ function PsiAction({ c, sheet, card, onClose }: ProfileActionProps) {
     });
     if (paid) onClose();
   }
-  return <Modal open title={card.name} onClose={onClose} art={"feature:" + card.key} subtitle="Бонусное действие"
-    footer={<button type="button" className="primary" disabled={!!why} onClick={apply}>
-      {first ? "Применить без кости" : "Потратить 1 псионическую кость"}</button>}>
+  return <MechanicCard kind="ability" mode={why ? "blocked" : "apply"} open title={card.name}
+    onClose={onClose} art={"feature:" + card.key} subtitle="Бонусное действие" reason={why}
+    price={first ? {kind:"free",text:"Без кости"} : {kind:"resource",id:PSI,c,sheet}}
+    footer={<ApplyButton disabled={!!why} onClick={apply}>
+      {first ? "Применить без кости" : "Потратить 1 псионическую кость"}</ApplyButton>}>
     <div className="aa-form">
       {jump ? <p>Полёт {sheet.speed.value * 2} фт до конца хода. Первое применение после короткого отдыха бесплатно.</p> :
         <><Target label={"Видимые цели в 30 фт, до " + Math.max(1, sheet.mods.int) + " имён через запятую"} value={targets} set={setTargets} />
           <p>Укрытие наполовину на минуту. Первое применение после продолжительного отдыха бесплатно.</p></>}
-      {why && <div className="aa-reason">{why}</div>}
     </div>
-  </Modal>;
+  </MechanicCard>;
 }
 
 export default {
@@ -342,7 +351,10 @@ export default {
     if (surge(k.key) || k.key === GUARDED || k.key === RAPID || k.key === STRENGTH || k.key === PRECISION || k.key === MARK || k.key.startsWith("indomitable-")) return { hideInCombat: true };
     if (k.key === DEFENDER) return { title: "Особая реакция", detail: "Провоцированная атака · на каждом чужом ходу" };
     if (k.key === RIPOSTE) return { detail: economyReason(c, "reaction") ?? "После рукопашного промаха" };
-    if (k.key === SECOND_WIND) return { detail: blocked(k, c, sheet) || k.dice?.text || "Лечение" };
+    if (k.key === SECOND_WIND) return {
+      effects:[{kind:"heal",formula:formatDice(add(dice(1,10), flat(fighter(c)!.level)))}],
+      detail: undefined, reason:blocked(k,c,sheet) ?? undefined,
+    };
     if (k.key === SPIRIT) return { detail: "Преимущество и временные хиты" };
   },
   price: k => [SECOND_WIND, SPIRIT, WARD, GIANT].includes(k.key) ? charges(k) : undefined,
@@ -362,14 +374,16 @@ export default {
     if (card.key === WARD) return <Guard {...props} />;
     if (card.key === SPIRIT) return <Spirit {...props} />;
     const inactive = card.key !== GIANT && !runeActive(c, card.key);
-    return <Modal open title={card.name} art={"feature:" + card.key} onClose={onClose}>
-      <p>{card.summary}</p>{inactive && <p>Нанесите руну на предмет.</p>}
-      <button className="primary" disabled={!!blocked(card, c, sheet) || inactive} onClick={() => {
+    return <MechanicCard kind="ability" mode={inactive || blocked(card, c, sheet) ? "blocked" : "apply"}
+      open title={card.name} art={"feature:" + card.key} onClose={onClose}
+      price={charges(card)} reason={inactive ? "Нанесите руну на предмет" : blocked(card, c, sheet)}>
+      <p>{card.summary}</p>
+      <ApplyButton disabled={!!blocked(card, c, sheet) || inactive} onClick={() => {
         if (applyCard(c, sheet, card, undefined, { insteadOfRoll() {}, effect(x) {
           if (card.key === GIANT) warrior(x).giant = 10;
         } })) onClose();
-      }}>Применить</button>
-    </Modal>;
+      }}>Применить</ApplyButton>
+    </MechanicCard>;
   },
   AfterRoll(props) {
     const { c, sheet, kind, attackId, skillId } = props;
@@ -380,8 +394,8 @@ export default {
       const cl = fighter(c)!;
       const bulwark = cl.subclassId === "purple-dragon-knight" && cl.level >= 15 && !blockedTurn(c) &&
         ["int", "wis", "cha"].includes(props.ability ?? "");
-      const detail = charges(k) + (bulwark ? " · Оплот. Союзник в 60 фт, который видит или слышит вас, может повторить проваленный спасбросок от того же эффекта. Новый итог обязателен." : "");
-      return <SaveAgain {...props} label="Упорный" art={"feature:" + k.key} detail={detail}
+      const detail = bulwark ? "Оплот. Союзник в 60 фт, который видит или слышит вас, может повторить проваленный спасбросок от того же эффекта. Новый итог обязателен." : "";
+      return <SaveAgain {...props} label="Упорный" art={"feature:" + k.key} detail={detail} price={charges(k)}
         pay={x => usePoints(x, sheet, "indomitable", 1)} />;
     }
     const id = kind === "attack" && attackId && c.pendingAttack && !c.pendingAttack.last.fumble && c.pendingAttack.payment.label !== "Ответный удар"

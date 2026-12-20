@@ -2,7 +2,7 @@ import { FeatureChoices, type EditCharacter } from "../FeatureChoices";
 import { InfusionList } from "../profiles/artificer.gear";
 import { artKnown, artLimit } from "../../rules/profiles/artificer";
 import { featureCount, grantedChoices, optionalFeature, pickedGrants } from "../../rules/featureOptions";
-import { DamageType } from "../DamageType";
+import { ApplyButton, Facts, MechanicCard, MechanicRow } from "../library/Mechanics";
 import { AASIMAR, REVELATION, aasimarBonuses, raceSize, revelationChoice } from "../../rules/aasimar";
 import { RevelationPicker } from "../Aasimar";
 import { isTool } from "../../rules/background";
@@ -10,7 +10,7 @@ import { backgroundOf, customOf } from "../../rules/background";
 import { useEffect, useMemo, useState } from "react";
 import { abilityList } from "../../rules/abilityList";
 import { catalogFor } from "../../data/personal";
-import { abilityProfiles, presentEntries } from "../abilityProfiles";
+import { abilityProfiles, displayedPrice, presentEntries } from "../abilityProfiles";
 import { AbilityInfo } from "../AbilityInfo";
 import { FeaturesTabRows } from "./FeaturesTabRows";
 import { consumeFeature } from "../featureFocus";
@@ -76,6 +76,7 @@ export function FeaturesTab({ c, sheet, onCombat }: { c: Character; sheet: Sheet
   const feature = sheet.features.find(({feature: f}) => row?.key === f.id)?.feature;
   const card = row?.cards[0];
   const race = catalog.races[c.raceId];
+  const breath = rows.find(r=>r.key==="trait:breath-weapon");
   const bg = backgroundOf(c);
   const close = () => setOpened(null);
 
@@ -113,9 +114,8 @@ export function FeaturesTab({ c, sheet, onCombat }: { c: Character; sheet: Sheet
     return <div className="aa-options">
       {abilityProfiles().map(({Section,classId},index)=>Section && classId && (!source || source===classId) && c.classes.some(e=>e.classId===classId) ?
         <Section key={index} {...{c,sheet}} group="features"/> : null)}
-      {!source && additional.map(r => <button className="secondary" key={r.key} onClick={() => setOpened(r.key)}>
-        {r.title} · Выбрать ещё {need(r.key)}
-      </button>)}
+      {!source && additional.map(r => <MechanicRow kind="feature" key={r.key} title={r.title} art={r.art}
+        onTap={() => setOpened(r.key)} hideInfo detail={{kind:"warning",text:"Выбрать ещё "+need(r.key)}} price={{kind:"choose"}}/> )}
       {!source && sheet.toggles.some(t=>t.id!=='bladesong') && <details>
         <summary>Состояния умений</summary>
         <p className="aa-note">Отмечайте действующие эффекты. Повторной оплаты нет.</p>
@@ -130,16 +130,15 @@ export function FeaturesTab({ c, sheet, onCombat }: { c: Character; sheet: Sheet
         <summary>Раса · {race.name}{c.subraceId && ", " + catalog.subraces[c.subraceId]?.name}</summary>
         <div className="chips">{raceSummary(c).map(s => <span key={s} className="pill">{s}</span>)}</div>
         {race.id === AASIMAR && sheet.level < 3 && <div className="tip">На 3-м уровне здесь появится выбор небесного откровения.</div>}
-        <div className="aa-facts">
-          {sheet.senses.map(s => <span key={s.name}>{s.name} {s.range} фт</span>)}
-          {sheet.resists.map(id => <DamageType key={id} type={id}/>)}
-          {Object.entries(sheet.otherSpeeds).map(([mode,n]) => <span key={mode}>
-            {({fly:"Полёт",swim:"Плавание",climb:"Лазание",burrow:"Копание"} as Record<string,string>)[mode] ?? mode} {n} фт
-          </span>)}
-        </div>
-        {sheet.breath && <div className="aa-note">Оружие дыхания · {sheet.breath.dice.replace("d","к")}
-          {sheet.breath.type && <DamageType type={sheet.breath.type}/>} · спасбросок {ABILITY_RU[sheet.breath.save]} Сл {sheet.breath.dc.value}
-        </div>}
+        <Facts items={[
+          ...sheet.senses.map(s=>({kind:"range" as const,text:s.name+" "+s.range+" фт"})),
+          ...sheet.resists.map(type=>({kind:"damageType" as const,type})),
+          ...Object.entries(sheet.otherSpeeds).map(([mode,n])=>({kind:"speed" as const,
+            text:(({fly:"Полёт",swim:"Плавание",climb:"Лазание",burrow:"Копание"} as Record<string,string>)[mode] ?? mode)+" "+n+" фт"})),
+        ]}/>
+        {sheet.breath && breath && <MechanicRow kind="ability" title={breath.title} art={breath.art}
+          effects={breath.effects} detail={breath.detail} price={displayedPrice(breath.cards[0],c,sheet)}
+          onTap={()=>setOpened(breath.key)} hideInfo/>}
       </details>}
       {(!source || source === "background") && bg && <details open={!!source}>
         <summary>Предыстория · {bg.name}{pendingChoices(bg,c) > 0 && " · Выбрать ещё " + pendingChoices(bg,c)}</summary>
@@ -164,7 +163,8 @@ export function FeaturesTab({ c, sheet, onCombat }: { c: Character; sheet: Sheet
     {(!infusions || artKnown(c).length<artLimit(c).known) &&
       <FeatureChoices f={feature} c={c} sheet={sheet} edit={change => update(c.id,change)}/>}
     {feature.id === "ki" && <div className="aa-options">{rows.filter(r => r.cards.some(k => k.cost && "res" in k.cost && k.cost.res === "ki"))
-      .map(r => <button className="secondary" key={r.cards[0].id} onClick={() => setOpened(r.cards[0].id)}>{r.title}</button>)}</div>}
+      .map(r => <MechanicRow kind="ability" key={r.cards[0].id} title={r.title} art={r.art} effects={r.effects}
+        detail={r.detail} price={displayedPrice(r.cards[0],c,sheet)} onTap={() => setOpened(r.cards[0].id)} hideInfo/>)}</div>}
   </>;
   const title = row && <>{row.title} {feature && <UntranslatedBadge tr={feature.tr}/>}</>;
   const controls = row && row.when !== "passive" && <button className="secondary" onClick={destination}>
@@ -185,12 +185,12 @@ export function FeaturesTab({ c, sheet, onCombat }: { c: Character; sheet: Sheet
       <AbilityInfo {...{c,sheet,title}} cards={row.cards} art={row.art} onClose={close} footer={controls || undefined}>
         {extras}
       </AbilityInfo> :
-      <Modal open title={title} art={row.art} onClose={close}
+      <MechanicCard open kind="feature" mode="read" title={title} art={row.art} onClose={close}
         subtitle={feature && <>{catalog.classes[feature.class]?.name} · {feature.level} ур. · {srcLabel(feature.src)}</>}>
         <RulesText paras={feature?.desc ?? feat?.desc ?? catalog.traits[row.key.slice(6)]?.desc}/>
         {extras}
         {feat && <div className="aa-note">{srcLabel(feat.src as string | undefined)}</div>}
-      </Modal>)}
+      </MechanicCard>)}
     {bgOpen && <Modal open title="Предыстория" onClose={() => setBgOpen(false)}>{background}</Modal>}
     {restPicker && <Modal open title="Отдых" onClose={() => setRestPicker(false)}>
       <div className="aa-form">{(["short","long"] as const).map(kind =>
@@ -230,22 +230,22 @@ function OptionalFeatures({ classId, c }: { classId: string; c: Character }) {
     <summary>Необязательные умения · {catalog.classes[classId]?.name} · {list.filter(f=>on.has(f.id)).length}</summary>
     <p className="aa-note">Из «Котла Таши». Включайте с согласия мастера.</p>
     <div className="aa-form">
-      {list.map(f => <button className="secondary" key={f.id} aria-pressed={on.has(f.id)} onClick={() => setInfo(f)}>
-        {f.name} · {f.level} ур. {f.level > cl ? "· нужен уровень" : on.has(f.id) ? "· включено" : ""}
-      </button>)}
+      {list.map(f => <MechanicRow key={f.id} kind="feature" art={"feature:"+f.id} title={f.name}
+        detail={f.level+" ур."} selected={on.has(f.id)} onTap={()=>setInfo(f)} hideInfo
+        reason={f.level > cl ? "Нужен уровень" : undefined} price={on.has(f.id)?{kind:"selected",text:"Включено"}:{kind:"next"}}/>)}
     </div>
-    {info && <Modal open onClose={() => setInfo(null)} title={info.name} art={"feature:" + info.id}
+    {info && <MechanicCard open kind="feature" mode="edit" onClose={() => setInfo(null)} title={info.name} art={"feature:" + info.id}
       subtitle={catalog.classes[classId]?.name + " · " + info.level + " ур."}
-      footer={<button className="primary" disabled={info.level > cl && !on.has(info.id)} onClick={() => change(info.id)}>
+      footer={<ApplyButton disabled={info.level > cl && !on.has(info.id)} onClick={() => change(info.id)}>
         {on.has(info.id) ? "Отключить умение" : "Включить умение"}
-      </button>}>
+      </ApplyButton>}>
       {replacements[info.id] && <div className="aa-reason">
         {on.has(info.id) ? "Вернётся" : "Заменит"} «{replacements[info.id]}»
       </div>}
       {info.level > cl && <div className="aa-reason">Доступно с {info.level} уровня класса.</div>}
       <RulesText paras={info.desc}/>
       <div className="aa-note">{srcLabel(info.src)}</div>
-    </Modal>}
+    </MechanicCard>}
   </details>;
 }
 

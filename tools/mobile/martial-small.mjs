@@ -9,7 +9,7 @@ async function narrow(t){
 }
 async function check(t,title) {
   await t.shot(title);
-  const out=await t.page.evaluate(()=>Array.from(document.querySelectorAll("dialog[open] .aa-form,dialog[open] .aa-rule,dialog[open] footer,.aa-group,.aa-head,.aa-inline,.aa-check,.aa-compact,.aa-filter,.aa-passive-grid"))
+  const out=await t.page.evaluate(()=>Array.from(document.querySelectorAll("dialog[open] .aa-form,dialog[open] .aa-rule,dialog[open] footer,.aa-group,.aa-head,.aa-inline,.aa-check,.aa-filter,.aa-passive-grid,[data-mechanic=row],[data-mechanic=summary],[data-mechanic=effects]"))
     .filter(e=> e.clientWidth && e.scrollWidth>e.clientWidth+2)
     .map(e=>[e.className,e.scrollWidth,e.clientWidth,e.innerText.slice(0,34)]));
   t.note(title+" · 320×720 при 200%",{overflow:out});

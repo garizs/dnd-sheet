@@ -48,7 +48,7 @@ test(3,async({enter,spell,tap,snap,strike,loc,modal,select,land,next,again,done,
   await enter(ada());await tap(spell("wrathful-smite"));await snap("cast");
   await tap("Наложить «Гневная кара»");await hide();await strike();await tap(loc(".roll .miss"));
   const first=await snap("miss");expect(first.slotsUsed[0]).toBe(1);expect(first.concentration).toBe("wrathful-smite");
-  await strike();await select();await land();await expect(modal).toContainText("МДР Сл 14");
+  await strike();await select();await land();await expect(modal.locator('[data-fact="save"][data-save-ability="МДР"][data-dc="14"]')).toContainText("МДР · Сл 14");
   const result=await snap("both");expect(result.slotsUsed[0]).toBe(2);
   expect(count(result,"psychic")).toBe(1);expect(count(result,"radiant")).toBe(2);
   await tap("Провал · испуг");await done();await again();
@@ -171,7 +171,8 @@ oathTest(10,async({enter,snap,nav,attack,oath,modal,apply,again,tap,btn,rest},id
   await nav("Вещи");await snap("weapons");await nav("Бой");
   await expect(attack()).toContainText("+6");
   await oath("channel-divinity-sacred-weapon#0");await snap("choice");
-  await expect(modal).toContainText("Атака +6 → +9");await apply();
+  const bonuses=modal.locator('.game-row[data-kind="weapon"]').first().locator('[data-fact="attack"]');
+  await expect(bonuses).toHaveText([/к20\s*\+6/,/к20\s*\+9/]);await apply();
   await again();await expect(attack()).toContainText("+9");
   await expect(attack()).toContainText("1к8 + 3");await expect(attack("second")).toContainText("+6");
   expect(used(await snap("enhanced"))).toBe(1);
@@ -183,7 +184,7 @@ oathTest(10,async({enter,snap,nav,attack,oath,modal,apply,again,tap,btn,rest},id
 oathTest(11,async({oath,modal,input,snap,tap,apply,again,rest,page})=>{
   await oath("ancients-natures-wrath#0");await input("Цель","Ворог");await input("Расстояние, фт","15");
   await modal.getByLabel("Вижу цель").check();await modal.locator("select").selectOption("dex");
-  await tap("Провал");await expect(modal).toContainText("ЛОВ · Сл 13");
+  await tap("Провал");await expect(modal.locator('[data-fact="save"]')).toContainText("ЛОВ · Сл 13");
   await expect(button(modal,"Применить")).toBeDisabled();expect(used(await snap("far"))).toBe(0);
   await input("Расстояние, фт",10);await apply();await again();
   const held=await snap("restrained");expect(used(held)).toBe(1);expect(held.profiles.paladin.restrained).toBe("Ворог");
@@ -217,7 +218,7 @@ oathTest(14,async({enter,tap,modal,strike,select,land,faces,snap,done,again,rest
     await strike();await select();await land();
   };
   await start(false);await snap("damage");await faces([[8,4],[8,5]]);
-  await tap(active(modal,"Впечатляющий удар"));await expect(modal).toContainText("4 + 5 + 6 = 15");
+  await tap(active(modal,"Впечатляющий удар"));await expect(modal.locator('[data-effect="temp"][data-formula="4 + 5 + 6"][data-total="15"]')).toBeVisible();
   await modal.getByLabel("Хиты",{exact:true}).first().fill("16");await expect(button(modal,"Распределить 16")).toBeDisabled();await snap("too-many");
   await modal.getByLabel("Хиты",{exact:true}).first().fill("7");await tap("Добавить цель");
   await modal.getByLabel("Получатель 2").fill("Союзник");await modal.getByLabel("Хиты",{exact:true}).last().fill("8");
@@ -254,10 +255,10 @@ oathTest(16,async({enter,oath,modal,close,apply,again,snap,rest},id)=>{
 oathTest(17,async({enter,tap,act,input,modal,snap,apply,again,rest},id)=>{
   for(const [result,n] of [["Провал",11],["Успех",5]]){
     await enter(ada(id,3));await tap(act("redemption-channel-divinity"));await input("Цель","Огр");await input("Урон от атаки",11);
-    await tap(result);await expect(modal).toContainText("МДР · Сл 13");
+    await tap(result);await expect(modal.locator('[data-fact="save"]')).toContainText("МДР · Сл 13");
     await modal.getByLabel("Удар пришёлся по мне").check();await expect(button(modal,"Применить")).toBeDisabled();
     expect(used(await snap("self-"+n))).toBe(0);await modal.getByLabel("Удар пришёлся по мне").uncheck();
-    await expect(modal).toContainText(n+" излучением");await snap("result-"+n);await apply();await again();
+    await expect(modal.locator(`[data-damage-type="radiant"][data-formula="${n}"]`)).toBeVisible();await snap("result-"+n);await apply();await again();
     const saved=await snap("spent-"+n);expect(used(saved)).toBe(1);expect(saved.turn.reaction).toBeTruthy();
     expect(saved.profiles.paladin.events[0].text).toContain(n+" излучением");
     await rest();expect(used(await snap("reset-"+n))).toBe(0);

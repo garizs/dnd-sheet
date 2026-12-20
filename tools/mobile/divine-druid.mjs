@@ -115,7 +115,8 @@ await check("druid-07",body(13),async ({tap,$,snap,reload})=>{
 await check("druid-11",body(13),async ({p,tap,$,snap,doneRoll,reload})=>{
   await snap("before");await tap($(".game-row-main").filter({hasText:"Лечение ячейкой"}).first());
   await tap("Отметить только бонусное действие");
-  await tap($(".divine-stack button").filter({hasText:/^II\s*3/}).first());
+  const slot=$('.divine-stack button:has(.slot-price[data-source="ordinary"][data-level="2"][data-mode="choice"])');
+  await expect(slot).toContainText(/II.*3\/3/);await tap(slot);
   await tap(/Отметить ячейку II/);await snap("manual");
   await rig(p,[4,8],[5,8]);await tap("Бросить 2к8");
   await expect($("dialog.roll[open] .total")).toHaveText("9");await snap("result");
@@ -160,9 +161,10 @@ await check("druid-10",druid("land",5,{choices:land,slotsUsed:slots(1,1),spells:
 await check("druid-12",druid("wildfire",5),async({p,tap,$,snap,doneRoll,dialog,reload})=>{
   await snap("before");await tap(action($,"wildfire-summon-wildfire-spirit"));await tap(p.getByText("Видимое свободное место до 30 фт"));
   await tap("Призвать духа · ●");await expect(dialog()).toContainText("ЛОВ против 15");await snap("arrival");await doneRoll();
-  await expect($(".game-row-title").filter({hasText:"Дух огня"})).toContainText("35/35");await tap(press($,"Дух огня ·"));
+  const spirit=press($,"Дух огня");await expect(spirit.locator(".res-balance")).toContainText("35/35");
+  await expect(spirit.locator('[data-fact="armor"]')).toContainText("КД 13");await tap(spirit);
   await tap("▲ Помощь");const order=await snap("order");expect(order.profiles.divine.spirit.order).toBe("Помощь");expect(order.used[wild]).toBe(1);
-  await cross(tap);await expect(press($,"Дух огня ·")).toContainText("Уклонение");
+  await cross(tap);await expect(spirit).toContainText("Уклонение");
   const now=await reload();expect(now.profiles.divine.spirit.hp).toBe(35);expect(now.hp.current).toBe(23);
 });
 await check("druid-13",druid("stars",5,bolts),async({p,tap,$,snap,face,input,doneRoll,btn,reload})=>{
@@ -279,7 +281,8 @@ await check("druid-19-unlimited",druid("moon",20),async ctx=>{
   await snap("before");await pick(ctx);await mark(ctx);await tap("Стать волком · ▲ · Без ограничений");
   await expect($(".divine-group .res-bar").first()).toContainText(/ез ограничений/);
   await tap($(".divine-small summary"));await tap("Продлить без ограничений");
-  await tap($("dialog[open] .sheet-footer button").filter({hasText:"Продлить без ограничений"}));
+  const extend=$("dialog[open] .sheet-footer").getByRole("button",{name:"Продлить без ограничений"});
+  await expect(extend).toContainText(/без ограничений/i);await tap(extend);
   expect((await snap("extend")).vitals.form.remaining).toBe(20*3600);
   const now=await reload();expect(now.used[wild]??0).toBe(0);expect(now.turn.bonus).toContain("Лютый волк");expect(now.vitals.form.max).toBe(37);
 });

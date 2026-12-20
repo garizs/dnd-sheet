@@ -4,8 +4,8 @@ import { usePoints } from "../../rules/abilityUse";
 import { hasFeature, monkLevel } from "../../rules/monkActs";
 import { markFeatureEffect } from "../../rules/vitals";
 import { markOnce,turnMut,turnOf } from "../../rules/turn";
-import { ResourcePrice } from "../Resources";
-import type { AttackProfile } from "../attackProfiles";
+import { hitEffects } from "../tabs/attackDamage";
+import { RiderField, type AttackProfile } from "../attackProfiles";
 
 const palm = "quivering-palm";
 const harm = "mercy-hand-of-harm";
@@ -21,9 +21,9 @@ export default {
     if (freeHarm(ctx)) {
       const card=actCards(c,sheet,actsFor(c)).find(k=>k.key===harm);
       if (!card?.dice) return [];
-      const {expr,text}=card.dice;
+      const {expr}=card.dice;
       const disabled=!!turnOf(c).once?.[harm];
-      return [{id:card.id,label:card.name,art:"feature:"+card.id,sub:text+" · в Шквале без затрат ци",disabled,
+      return [{id:card.id,label:card.name,art:"feature:"+card.id,...hitEffects(expr,"necrotic"),detail:"В Шквале без затрат ци",disabled,
         reason:disabled?"Уже применено в этом ходу":undefined,onInfo:()=>showInfo?.(card),apply:(x,damage)=>{
           const t=turnMut(x);
           if (t.once?.[harm]) return "Повреждающая рука уже применена в этом ходу";
@@ -40,13 +40,13 @@ export default {
     const {inputs}=ctx;
     return [{
       id:card.id,label:card.name,art:"feature:"+card.id,
-      sub:existing ? "Заменить метку · "+existing.detail : "Одна цель · "+monkLevel(c)+" дней",
-      price:<ResourcePrice id="ki" n={3}/>, disabled, reason:disabled?"Нужно 3 ци":undefined,
+      detail:existing ? "Заменить метку · "+existing.detail : [{kind:"target",text:"Одна цель"},{kind:"duration",text:monkLevel(c)+" дней"}],
+      price:{kind:"resource",id:"ki",n:3,c,sheet}, disabled, reason:disabled?"Нужно 3 ци":undefined,
       onInfo:()=>showInfo?.(card),
-      control:<label className="aa-inline">Цель Дрожащей ладони
+      control:<RiderField>{()=><label className="aa-inline">Цель Дрожащей ладони
         <input maxLength={48} placeholder="Имя или метка" defaultValue={inputs.palmTarget}
           onChange={e=>{inputs.palmTarget=e.currentTarget.value;}}/>
-      </label>,
+      </label>}</RiderField>,
       apply:(x,damage)=>{
         const target=inputs.palmTarget?.trim();
         if (!target) return "Укажите цель Дрожащей ладони";

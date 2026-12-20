@@ -2,19 +2,21 @@ import { SorceryBar, sorceryFirst } from "../profiles/sorcerer.profile";
 import { specialSource } from "../../rules/profiles/arcaneSpells";
 import { useMemo, useState } from "react";
 import { IconChevronRight, IconSearch } from "@tabler/icons-react";
-import { spellCastingBlocked, spellSlotSources } from "../../rules/spellcasting";
+import { spellCastingBlocked } from "../../rules/spellcasting";
 import { listedSpells, spellListKey, type ListedSpell } from "../../rules/listedSpells";
 import { groupKnown } from "../../rules/spellPreparation";
 import { blockedTurn } from "../../rules/vitals";
 import { spellEconomy } from "../../rules/acts";
-import { shapeCastingBlocked, availablePoints, adept, sorcery, knownMeta } from "../../rules/spellAction";
-import { actualSpell, levelLabel, numeral } from "../../rules/spellPlan";
+import { formBlocksMagic, shapeCastingBlocked, availablePoints, adept, sorcery, knownMeta } from "../../rules/spellAction";
+import { actualSpell, levelLabel, numeral, spellPayments } from "../../rules/spellPlan";
 import type { Character } from "../../rules/character";
 import type { Sheet } from "../../rules/derive";
-import { EcoBadge } from "../Acts";
+import { type Price } from "../library/Mechanics";
+import { SlotPrice } from "../Cost";
+import { spellTimePrice } from "./spellMechanics";
 import { useTable } from "../../table/bridge";
 import { SpellCard, PendingAction, SpellRead } from "./SpellCard";
-import { SlotBank, SpellRow } from "./SpellRows";
+import { SlotBank, SpellRow, casterLabel, differentCastingStats } from "./SpellRows";
 import type { Hero, ReadRequest } from "./SpellView";
 import styles from "./Spells.module.css";
 
@@ -24,7 +26,7 @@ export function spellOffer(c: Character, sheet: Sheet, access: ListedSpell) {
   const { spell, classId, resourceId } = access;
   const { economy } = spellEconomy(spell.cast);
   const power = resourceId && sheet.resources.find(x => x.id === resourceId);
-  const sources = resourceId || access.ritualOnly || access.fixedSlot ? [] : spellSlotSources(spell, c, sheet, classId);
+  const sources = resourceId || access.ritualOnly || access.fixedSlot ? [] : spellPayments(c, sheet, access);
   const source = sources.find(s => s.left > 0);
   const price = resourceId ? power && power.unlimited ? "без ячейки" : `особое · ${power ? Math.max(0, power.max - power.used) : 0} ост.`
     : !spell.level ? "заговор" : source?.kind === "mastery" ? "мастерство"
@@ -40,7 +42,7 @@ export function spellOffer(c: Character, sheet: Sheet, access: ListedSpell) {
       : resourceId ? (!power || (!power.unlimited && power.max <= power.used) ? "Использования закончились до отдыха." : null)
       : spell.level && !source && !usePoints ? "Нет подходящей ячейки." : null);
   const higher = sources.filter(s => s.left > 0 && s.level > spell.level);
-  return { access, economy, price, reason, higher, slot: access.fixedSlot ?? source?.level ?? sources[0]?.level ?? spell.level };
+  return { access, economy, price, reason, higher, source:source ?? sources[0], usePoints, slot: access.fixedSlot ?? source?.level ?? sources[0]?.level ?? spell.level };
 }
 
 
@@ -59,9 +61,17 @@ export function BattleSpells({ c, sheet, spells, group, openSpell, onClose }: He
   const index = useMemo(() => groupKnown(all, true).map(entries => {
     const variants = entries.map(l => spellOffer(c, sheet, l));
     const best = variants.find(v => !v.reason) ?? variants[0];
-    return { ...best, reason: blockedTurn(c) ?? best.reason };
+    const k = sheet.casting.find(k => k.classId === best.access.classId);
+    const attribution = k && (variants.length > 1 || differentCastingStats(sheet.casting)) ? casterLabel(k) : undefined;
+    return { ...best, attribution, reason: blockedTurn(c) ?? best.reason };
   }).filter(o => o.economy !== "passive" && (!group || (o.economy === "reaction") === (group === "reaction"))), [c, sheet, all, group]);
   const levels = [...new Set(index.map(o => o.access.spell.level))];
+  const firstClass = c.classes[0]?.classId;
+  const offensiveFirst = firstClass === "warlock" || firstClass === "cleric";
+  const priority = ({ access: { spell } }: typeof index[number]) =>
+    firstClass === "warlock" && spell.id === "eldritch-blast" ? 0 : spell.attack || spell.dmg?.length ? 1 : 2;
+  const formReason = formBlocksMagic(c, sheet) && index[0]
+    ? shapeCastingBlocked(c, sheet, index[0].access) : null;
   const normalize = (s: string) => s.trim().toLowerCase().replaceAll("ё", "е");
   const visible = index.filter(o => (!level || o.access.spell.level === Number(level)) &&
     (!filter || (filter === "ready" ? !o.reason : o.economy === filter)) &&
@@ -72,15 +82,24 @@ export function BattleSpells({ c, sheet, spells, group, openSpell, onClose }: He
   const compactFirst = !reaction && levels[0] === 1 && !levels.includes(0) &&
     sheet.casting.length === 1 && sheet.casting[0].classId === "ranger" && !tools;
   const row = (item: typeof index[number]) => {
-    const { access, economy, reason, higher } = item;
+    const { access, economy, reason, higher, source } = item;
     const sp = access.spell;
+    const prices: Price[] = [];
+    if (access.resourceId) prices.push({ kind:"resource", id:access.resourceId, c, sheet });
+    else if (!source?.left && item.usePoints) prices.push({ kind:"resource", id:sorcery, n:sp.level, c, sheet });
+    else if (source?.kind === "signature" || source?.kind === "mastery")
+      prices.push({kind:"slot",level:item.slot,payment:source});
+    else if (sp.level && (reaction || compactFirst && sp.level === 1 || item.slot !== sp.level || source?.kind === "pact" || source?.created))
+      prices.push({kind:"slot", level:item.slot, payment:source,
+        minimum:reaction && higher.some(s => s.level > item.slot)});
+    prices.push(spellTimePrice(economy));
     return <SpellRow c={c} sheet={sheet} key={sp.id} l={{ ...access, fixedSlot: item.slot }} combat muted={!!reason}
       onTap={() => open({ access })} onInfo={() => read({ id: sp.id, classId: access.classId })}
-      price={<>{(reaction || compactFirst && sp.level === 1) && numeral(item.slot)}{reaction && higher.some(s => s.level > item.slot) && "+"} <EcoBadge economy={economy} small /></>}
+      price={{kind:"all",prices}}
       control={<button type="button" className="ghost" aria-label={"Открыть · " + sp.name}
         onClick={() => open({ access })}><IconChevronRight size={17} aria-hidden /></button>}
-      label={[sp.name, item.price, reason].filter(Boolean).join(" · ")}
-      status={reason && c.vitals?.form ? reason : reason && c.toggles.rage ? "В ярости · магия недоступна" : reason && c.profiles?.arcana?.deflection && sp.level ? "Доступны только заговоры" : tools && higher.length > 0 ? "Усиление" : undefined} />;
+      source={item.attribution} label={[sp.name, item.price, item.attribution, reason].filter(Boolean).join(" · ")}
+      status={reason && c.vitals?.form ? reason === formReason && !reaction ? undefined : reason : reason && c.toggles.rage ? "В ярости · магия недоступна" : reason && c.profiles?.arcana?.deflection && sp.level ? "Доступны только заговоры" : tools && higher.length > 0 ? "Усиление" : undefined} />;
   };
   const pending = c.pendingSpell && (!group || (c.pendingSpell.stage === "ready") === reaction);
   if (!index.length && !pending && !active) return null;
@@ -89,6 +108,7 @@ export function BattleSpells({ c, sheet, spells, group, openSpell, onClose }: He
     {!index.length ? null : reaction ? <div className="game-group">{visible.map(row)}</div> : <>
       {(!group || !sorceryFirst(c)) && <SorceryBar c={c} sheet={sheet} />}
       <div className={styles.caption}><h2 className="game-heading">Заклинания</h2><SlotBank c={c} sheet={sheet} compact /></div>
+      {formReason && <div className={styles.reason} role="status">{formReason}</div>}
       <div className={styles.filters}>
         <button aria-pressed={!level} onClick={() => filterLevel("")}>Все</button>
         {levels.map(l => <button key={l} aria-pressed={level === String(l)} onClick={() => filterLevel(String(l))}>{l ? numeral(l) : "Заговоры"}</button>)}
@@ -106,13 +126,14 @@ export function BattleSpells({ c, sheet, spells, group, openSpell, onClose }: He
         : levels.map(l => {
           const rows = visible.filter(o => o.access.spell.level === l);
           if (!rows.length) return null;
+          if (offensiveFirst && l === 0) rows.sort((a,b) => priority(a) - priority(b));
           return <section key={l} data-spell-level={l}>
             <h3 className={compactFirst && l === 1 || level === String(l) ? "sr-only" : undefined}>{levelLabel(l)}</h3>
             <div className="game-group">{rows.map(row)}</div>
             {tools && <div className={styles.choices}>{rows.flatMap(o => o.higher.map(s => <button
               key={spellListKey(o.access) + s.id} disabled={!!o.reason}
               onClick={() => open({ access: o.access, sourceId: s.id })}>
-              {o.access.spell.name} · {s.kind === "pact" && "Договор "}{numeral(s.level)}
+              {o.access.spell.name} · <SlotPrice slot={s} mode="cost" compact />
             </button>))}</div>}
           </section>;
         })}

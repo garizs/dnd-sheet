@@ -3,7 +3,7 @@ import { useStore } from "../../state/store";
 import { markFeatureEffect, healCharacter } from "../../rules/vitals";
 import { duration, wild } from "../../rules/profiles/beast";
 import { parseDice, formatMod } from "../../rules/dice";
-import { ActionModal, commit, Confirm, reason, Target } from "./divineAction";
+import { ActionModal, actionPrice, commit, Confirm, reason, Target } from "./divineAction";
 import { rollDamage } from "../roll";
 import type { ProfileActionProps } from "../abilityProfiles";
 import { FeatureSpellCard } from "../tabs/SpellCard";
@@ -62,7 +62,10 @@ export function DruidChoice(props: ProfileActionProps) {
   };
   const button = familiar ? "Призвать фею · ●" : zombie ? "Поднять зомби · ◆" :
     (burn ? "Урон огнём" : "Лечение") + " · 2к10 " + formatMod(sheet.mods.wis) + " · ◆";
-  return <ActionModal {...props} blocked={blocked} button={button} onAccept={accept}>
+  return <ActionModal {...props} blocked={blocked} actionLabel={button} onAccept={accept}
+    button={familiar ? "Призвать фею" : zombie ? "Поднять зомби" : burn ? "Нанести урон" : "Лечить"}
+    price={actionPrice(c,sheet,card.economy,cost)}
+    effects={key===flame ? [{formula:"2к10 "+formatMod(sheet.mods.wis),kind:burn?"damage":"heal",type:burn?"fire":null}] : undefined}>
     <p>{card.summary}</p>
     {key===flame && <>
       <div className="divine-line">

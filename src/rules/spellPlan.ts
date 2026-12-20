@@ -48,7 +48,7 @@ export function spellPayments(c: Character, sheet: Sheet, l: ListedSpell, table 
   });
 }
 
-export const paymentName = (s: SpellPayment, compact = false) => {
+export const paymentName = (s: Pick<SpellPayment, "kind" | "level" | "created">, compact = false) => {
   const prefix = s.created ? "Создана " : s.kind === "pact" ? "Договор " : s.kind === "mastery" ? "Мастерство "
     : s.kind === "signature" ? "Фирменное " : compact ? "" : "Обычная ";
   return prefix + numeral(s.level);

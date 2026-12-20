@@ -5,8 +5,7 @@ import { rollDie } from "../../rules/dice";
 import { channel } from "../../rules/divineSpells";
 import { divineState } from "../../rules/profiles/divineState";
 import { useStore } from "../../state/store";
-import { Art } from "../Art";
-import { ResourcePrice } from "../Resources";
+import { ApplyButton, MechanicRow } from "../library/Mechanics";
 import { commit, reason, Target } from "./divineAction";
 import type { AfterRollProps } from "./index";
 
@@ -28,34 +27,33 @@ export function AfterRoll({ c, sheet, roll, onBonus }: AfterRollProps) {
   if (!guide && !canBreak && !bless && !strike) return null;
   const blocked = reason(c, sheet, "none", { [channel]: 1 });
   return <div className="divine-response">
-    {strike && <button className="secondary" onClick={() => {
+    {strike && <MechanicRow kind="ability" title="Благословлённые удары" art={"feature:"+blessing}
+      label="Благословлённые удары · +1к8 излучением одной цели" effects={[{type:"radiant",formula:"1к8"}]} detail="Одной цели" onTap={() => {
       if (useStore.getState().lastRoll?.id !== roll.id) return;
       if (commit(c,sheet,"Благословлённые удары","none",{},x=>markOnce(turnMut(x),blessing))) {
         onBonus(rollDie(8),"Благословлённые удары");
       }
-    }}><Art art={"feature:"+blessing} size={28}/> Благословлённые удары · +1к8 излучением одной цели</button>}
-    {bless && <button className="secondary" onClick={() => onBonus(rollDie(4), "Благословение")}>
-      <Art art="spell:bless" size={28}/>Благословение · добавить к4
-    </button>}
-    {guide && <button className="secondary" disabled={!!blocked} onClick={() => {
+    }}/>}
+    {bless && <MechanicRow kind="spell" title="Благословение" art="spell:bless" label="Благословение · добавить к4"
+      detail={{kind:"die",die:4,text:"добавить к4"}} onTap={() => onBonus(rollDie(4), "Благословение")}/>}
+    {guide && <MechanicRow kind="ability" art={"feature:"+guided} title={bonus} label={bonus+" +10"} detail="+10 к атаке"
+      price={{kind:"resource",id:channel,c,sheet}} reason={blocked} onTap={() => {
       if (useStore.getState().lastRoll?.id !== roll.id) return;
       if (commit(c, sheet, bonus, "none", { [channel]: 1 })) onBonus(10, bonus);
-    }}><Art art={"feature:" + guided} size={28} />{bonus} +10
-      <ResourcePrice id={channel} c={c} sheet={sheet}/>{blocked && <small>{blocked}</small>}
-    </button>}
+    }}/>}
     {canBreak && d && (attempt?.roll === roll.id ? <p role="status">{attempt.message}</p> : <details>
       <summary>Разрушитель заклинаний · до {levels[d.slot]}</summary>
       <div className="divine-stack">
         <Target text="Заклинание на союзнике" change={set} value={name}/>
         <div className="divine-line">{levels.map((l, n) => <button key={l} aria-pressed={selected === n}
           disabled={n > d.slot} onClick={() => select(n)}>{n ? l : "0"}</button>)}</div>
-        <button className="secondary" disabled={selected == null || !name.trim()} onClick={() => {
+        <ApplyButton intent="secondary" disabled={selected == null || !name.trim()} onClick={() => {
           if (selected == null || selected > d.slot || !name.trim() || useStore.getState().lastRoll?.id !== roll.id) return;
           const message = "На союзнике прекращено «" + name.trim() + "» · " + (levels[selected] || 0);
           commit(c, sheet, "Разрушитель заклинаний", "none", {}, x => {
             divineState(x).afterRoll = { roll: roll.id, message };
           }, [message]);
-        }}>Прекратить одно заклинание</button>
+        }}>Прекратить одно заклинание</ApplyButton>
       </div>
     </details>)}
   </div>;
@@ -65,7 +63,7 @@ import { actsFor } from "../../data/personal";
 import { actCards, type ActCard } from "../../rules/acts";
 import { ResourceBar } from "../Resources";
 import { useActInfo } from "../AbilityInfo";
-import { AbilityRow, type Owner } from "./divineAction";
+import { AbilityRow, channelCost, type Owner } from "./divineAction";
 import { CircleStatus } from "./circles";
 import { DruidGroup } from "./druid";
 import { ClericStatus } from "./clericStatus";
@@ -81,12 +79,12 @@ function ClericGroup({ c, sheet }: Owner) {
     .sort((a,b) => channelCards.indexOf(a.key) - channelCards.indexOf(b.key));
   if (!cards.length) return null;
   return <section className="divine-group">
-    <div className="divine-head"><h2>Божественный канал</h2><ResourceBar c={c} sheet={sheet} id={channel} compact/></div>
+    <div className="divine-head"><h2>Божественный канал</h2><ResourceBar c={c} sheet={sheet} id={channel} compact hideName/></div>
     {cards.map(card => <AbilityRow c={c} sheet={sheet} card={card} key={card.id}
-      disabled={reason(c, sheet, card.economy, card.key === recovery ? { [channel]:1, [recovery]:1 } : { [channel]:1 })}
-      detail={card.key === turn ? "30 фт · МДР против " + card.save?.dc :
-        card.key === life ? "До " + (5 * level) + " хитов · 30 фт" :
-        card.key === duplicate ? "Концентрация · 1 мин" : card.key === recovery ? "Вернуть ячейку · 1 канал" : card.duration ?? card.range} onOpen={() => set(card)}/>)}
+      disabled={reason(c, sheet, card.economy, channelCost(card.key))}
+      detail={card.key === turn ? [{kind:"range",text:"30 фт"},card.save && {kind:"save",ability:"МДР",dc:card.save.dc}] :
+        card.key === life ? ["До " + (5 * level) + " хитов",{kind:"range",text:"30 фт"}] :
+        card.key === duplicate ? {kind:"concentration",text:"1 мин"} : card.key === recovery ? "Вернуть ячейку" : card.duration ?? card.range} onOpen={() => set(card)}/>)}
     {chosen && <ClericAction c={c} sheet={sheet} card={chosen} onClose={() => set(undefined)} onInfo={showInfo}/>}
     {dialog}
   </section>;

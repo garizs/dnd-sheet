@@ -2,13 +2,13 @@ import { useState } from "react";
 import { useStore } from "../../state/store";
 import { duplicate, path, peace, twilight, voice, clericLevel } from "../../rules/profiles/cleric";
 import { divineState, gameTime } from "../../rules/profiles/divineState";
-import { parseDice } from "../../rules/dice";
+import { formatMod, parseDice } from "../../rules/dice";
 import { effectTime, getSpellEffect, replaceTemp, setManualCondition } from "../../rules/vitals";
 import { conditionById } from "../../data/catalog";
 const conditionsById = (id:string) => conditionById[id]?.name ?? id;
 import { rollDamage } from "../roll";
-import { GameRow } from "../GameRow";
-import { Sheet as Modal, RulesText } from "../common";
+import { ApplyButton, EffectsPreview, MechanicRow, MechanicCard, type EffectPart } from "../library/Mechanics";
+import { RulesText } from "../common";
 import { TempChoice } from "../VitalsEditor";
 import { catalogFor } from "../../data/personal";
 import { commit, Confirm, reason, Target, type Owner } from "./divineAction";
@@ -28,6 +28,8 @@ export function ClericStatus({ c, sheet }: Owner) {
   const symbol = (id: string) => "feature:" + id;
   const description = (id: string) => catalogFor(c).features[id];
   const level = clericLevel(c);
+  const balm: EffectPart[] = [{kind:"heal",formula:"2к6 "+formatMod(sheet.mods.wis)}];
+  const temporary: EffectPart[] = [{kind:"temp",formula:"1к6 + "+level}];
   const inside = own ? c.name : name.trim();
   const twilightDone = d?.twilightTurn?.includes(inside);
   const applyTwilight = (replace: boolean, condition?: string) => {
@@ -45,33 +47,33 @@ export function ClericStatus({ c, sheet }: Owner) {
   const title = (id: string) => description(id)?.name.replace(/^Божественный канал:\s*/i,"") ?? "";
   return <>
     {!!(copy || d?.path || d?.twilight || d?.balm || d?.orders) && <div className="game-group">
-      {copy && <GameRow title="Переместить копию" art={symbol(duplicate)}
-        detail={reason(c, sheet,"bonus") || "До 30 фт · не дальше 120 фт от вас"} price="▲"
-        muted={!!reason(c, sheet, "bonus")} onTap={() => edit(duplicate)} onInfo={() => show(duplicate)}/>}
-      {d?.path && <GameRow title={title(path)} art={symbol(path)} detail={d.path.target + " · первое попадание"}
+      {copy && <MechanicRow kind="effect" title="Переместить копию" art={symbol(duplicate)}
+        detail={[{kind:"range",text:"До 30 фт"},"Не дальше 120 фт от вас"]} price={{kind:"bonus",text:""}}
+        reason={reason(c, sheet, "bonus")} onTap={() => edit(duplicate)} onInfo={() => show(duplicate)}/>}
+      {d?.path && <MechanicRow kind="effect" title={title(path)} art={symbol(path)} detail={[{kind:"target",text:d.path.target},"первое попадание"]}
         onTap={() => edit(path)} onInfo={() => show(path)}/>}
-      {d?.twilight && <GameRow title={title(twilight)} detail={"В конце хода · 30 фт · " + effectTime(d.twilight - gameTime(c))}
+      {d?.twilight && <MechanicRow kind="effect" title={title(twilight)} detail={["В конце хода",{kind:"range",text:"30 фт"},{kind:"duration",text:effectTime(d.twilight - gameTime(c))}]}
         art={symbol(twilight)} onTap={() => edit(twilight)} onInfo={() => show(twilight)}/>}
-      {d?.balm && <GameRow title={title(peace)} detail={"Цель в 5 фт · 2к6 + МДР · получили " + d.balm.length}
+      {d?.balm && <MechanicRow kind="effect" title={title(peace)} effects={balm} detail={["Цель в 5 фт","получили " + d.balm.length]}
         art={symbol(peace)} onTap={() => edit(peace)} onInfo={() => show(peace)}/>}
-      {d?.orders && <GameRow title={title(voice)} art={symbol(voice)} detail="Один союзник · его реакция"
+      {d?.orders && <MechanicRow kind="effect" title={title(voice)} art={symbol(voice)} detail="Один союзник · его реакция"
         onTap={() => edit(voice)} onInfo={() => show(voice)}/>}
     </div>}
-    {open && <Modal open title={title(open)} art={symbol(open)} onClose={close} onInfo={() => show(open)}>
+    {open && <MechanicCard kind="effect" mode="apply" effects={open===peace?balm:undefined} open title={title(open)} art={symbol(open)} onClose={close} onInfo={() => show(open)}>
       <div className="divine-stack">
         {open === duplicate && <>
           <Confirm checked={valid} toggle={check}>Видимое место в 30 фт, до 120 фт от меня</Confirm>
-          <button className="primary" disabled={!valid || !!reason(c,sheet,"bonus")} onClick={() => {
+          <ApplyButton aria-label="Переместить копию · ▲" price={{kind:"bonus",text:""}} disabled={!valid || !!reason(c,sheet,"bonus")} onClick={() => {
             if (commit(c, sheet, "Переместить копию", "bonus", {})) close();
-          }}>Переместить копию · ▲</button>
+          }}>Переместить копию</ApplyButton>
         </>}
         {open === path && d?.path && <>
           <p>{d.path.target} · до конца {d.path.nextTurn ? "этого" : "следующего"} хода жреца</p>
-          <button className="primary" onClick={() => {
+          <ApplyButton onClick={() => {
             if (commit(c, sheet, title(path), "none", {}, x => { delete divineState(x).path; },
               [d.path!.target + " · уязвимость ко всему урону этой атаки"])) close();
-          }}>Первое попадание</button>
-          <button onClick={close}>Промах · сохранить метку</button>
+          }}>Первое попадание</ApplyButton>
+          <ApplyButton intent="secondary" onClick={close}>Промах · сохранить метку</ApplyButton>
         </>}
         {open === voice && d?.orders && <>
           {d.orders.length ? <label>Союзник<select value={name} onChange={e => set(e.target.value)}>
@@ -80,16 +82,16 @@ export function ClericStatus({ c, sheet }: Owner) {
           </select></label> : <Target text="Союзник под действием заклинания" value={name} change={set}/>}
           <Target text="Видимая жрецу цель атаки" value={target} change={choose}/>
           <Confirm checked={valid} toggle={check}>Союзник может потратить ◆</Confirm>
-          <button className="primary" disabled={!name.trim() || !target.trim() || !valid} onClick={() => {
+          <ApplyButton disabled={!name.trim() || !target.trim() || !valid} onClick={() => {
             if (commit(c, sheet, title(voice), "none", {}, x => { delete divineState(x).orders; },
               [name.trim() + " · атака оружием за свою реакцию по цели «" + target.trim() + "»"])) close();
-          }}>Отметить атаку союзника</button>
-          <button onClick={() => { useStore.getState().update(c.id,x => { delete divineState(x).orders; }); close(); }}>Отказаться от атаки</button>
+          }}>Отметить атаку союзника</ApplyButton>
+          <ApplyButton intent="secondary" onClick={() => { useStore.getState().update(c.id,x => { delete divineState(x).orders; }); close(); }}>Отказаться от атаки</ApplyButton>
         </>}
         {open === peace && d?.balm && <>
           <Target text="Цель в 5 фт" value={name} change={set}/>
           {!!d.balm.length && <p>Уже получили лечение · {d.balm.join(", ")}</p>}
-          <button className="primary" disabled={!name.trim() || d.balm.some(n => n.toLowerCase() === name.trim().toLowerCase())}
+          <ApplyButton disabled={!name.trim() || d.balm.some(n => n.toLowerCase() === name.trim().toLowerCase())}
             onClick={() => rollDamage(title(peace), { ...parseDice("2d6"), flat:sheet.mods.wis }, {
               art:symbol(peace), damageType:"healing", onInfo:() => show(peace),
               verdict:n => name.trim() + " · восстановить " + Math.max(n,1),
@@ -99,28 +101,28 @@ export function ClericStatus({ c, sheet }: Owner) {
                   [name.trim() + " · вручную восстановить " + restored]);
                 set("");
               },
-            })}>Бросить 2к6 + МДР</button>
-          <button onClick={() => { useStore.getState().update(c.id,x => { delete divineState(x).balm; }); close(); }}>Завершить движение</button>
+            })}>Бросить 2к6 + МДР</ApplyButton>
+          <ApplyButton intent="secondary" onClick={() => { useStore.getState().update(c.id,x => { delete divineState(x).balm; }); close(); }}>Завершить движение</ApplyButton>
         </>}
         {open === twilight && d?.twilight && <>
           <Confirm checked={valid} toggle={check}>Конец хода в пределах 30 фт</Confirm>
           <Confirm checked={own} toggle={myself}>На себя</Confirm>
           {!own && <Target text="Получатель" value={name} change={set}/>}
           {twilightDone && <small>Уже выбран эффект в этот ход.</small>}
-          <button className="primary" disabled={!inside || !valid || twilightDone || !!temp}
+          <ApplyButton aria-label={"Временные хиты · 1к6 + "+level} disabled={!inside || !valid || twilightDone || !!temp}
             onClick={() => rollDamage(title(twilight), { ...parseDice("1d6"), flat:level }, {
               art:symbol(twilight), onResult:r => ask(r.total), onInfo:() => show(twilight),
               verdict: total => total + " временных хитов",
-            })}>Временные хиты · 1к6 + {level}</button>
-          {["charmed","frightened"].map(id => <button key={id} disabled={!inside || !valid || twilightDone || !!temp ||
-            own && !c.conditions.includes(id)} onClick={() => applyTwilight(false,id)}>Снять · {conditionsById(id)}</button>)}
-          {temp != null && (!own || !c.hp.temp) && <button onClick={() => applyTwilight(true)}>Выдать {temp} временных хитов</button>}
+            })}>Временные хиты <EffectsPreview parts={temporary}/></ApplyButton>
+          {["charmed","frightened"].map(id => <ApplyButton intent="secondary" key={id} disabled={!inside || !valid || twilightDone || !!temp ||
+            own && !c.conditions.includes(id)} onClick={() => applyTwilight(false,id)}>Снять · {conditionsById(id)}</ApplyButton>)}
+          {temp != null && (!own || !c.hp.temp) && <ApplyButton intent="secondary" onClick={() => applyTwilight(true)}>Выдать {temp} временных хитов</ApplyButton>}
           {temp != null && own && c.hp.temp > 0 && <TempChoice c={c} amount={temp} onClose={close} onChoose={applyTwilight}/>}
         </>}
       </div>
-    </Modal>}
-    {read && <Modal open title={title(read)} art={symbol(read)} onClose={() => show("")}>
+    </MechanicCard>}
+    {read && <MechanicCard kind="effect" mode="read" open title={title(read)} art={symbol(read)} onClose={() => show("")}>
       <RulesText paras={description(read)?.desc}/>
-    </Modal>}
+    </MechanicCard>}
   </>;
 }

@@ -2,8 +2,7 @@ import { useState, type ReactNode } from "react";
 import type { Character } from "../../rules/character";
 import { profile } from "../../rules/profiles/powers";
 import { fileForArt } from "../../data/art";
-import { Art } from "../Art";
-import { Sheet as Modal } from "../common";
+import { ApplyButton, MechanicCard, MechanicRow, type Price } from "../library/Mechanics";
 import type { ProfileActionProps } from "../abilityProfiles";
 import { actArt } from "../../rules/abilityList";
 import { ECONOMY_RU } from "../../rules/acts";
@@ -28,28 +27,28 @@ export function Activity({c, keys}: {c: Character; keys: string[]}) {
     <summary>История эффектов · {events.length}</summary>
     <div className="game-group">{events.map((e,i) => {
       const art = "feature:" + e.key;
-      return <div className="power-record" key={e.at + "/" + i}>
-        {fileForArt(art) && <Art art={art} size={32}/>}
-        <span><b>{e.title}</b><small>{e.detail}</small></span>
-      </div>;
+      const key = e.at + "/" + i;
+      return fileForArt(art)
+        ? <MechanicRow key={key} kind="effect" art={art} title={e.title} detail={e.detail} size={32}/>
+        : <p key={key}>{e.title} · {e.detail}</p>;
     })}</div>
   </details>;
 }
 
-export function PowerForm({ c, sheet, card, onClose, onInfo, label, enabled, confirm, children, result, note }:
+export function PowerForm({ c, sheet, card, onClose, onInfo, label, enabled, confirm, children, result, note, price }:
   ProfileActionProps & {
-    label: ReactNode; enabled:boolean; confirm:() => void; children: ReactNode; result?: ReactNode; note?:string;
+    label: ReactNode; price?:Price; enabled:boolean; confirm:() => void; children: ReactNode; result?: ReactNode; note?:string;
   }) {
-  return <Modal open title={card.name} art={actArt(card,c,sheet)}
+  return <MechanicCard kind="ability" mode={result ? "result" : note && !enabled ? "blocked" : "apply"} open title={card.name} art={actArt(card,c,sheet)}
     subtitle={card.economy==="bonus"?"Бонусное действие":card.key==="eldritch-master"?"Обращение к покровителю":ECONOMY_RU[card.economy]} onClose={onClose}
-    footer={result ? <button className="primary" onClick={onClose}>Готово</button>
-      : <button className="primary" disabled={!enabled} onClick={confirm}>{label}</button>}>
+    footer={result ? <ApplyButton onClick={onClose}>Готово</ApplyButton>
+      : <ApplyButton disabled={!enabled} onClick={confirm} price={price}>{label}</ApplyButton>}>
     <div className="power-form">
       {result ? <strong role="status">{result}</strong> : children}
       {note && !result && <span className="power-note">{note}</span>}
       <button className="ghost" onClick={()=>onInfo(card)}>Правило</button>
     </div>
-  </Modal>;
+  </MechanicCard>;
 }
 
 /** Revalidate the whole draft, then either publish all changes or no changes. */

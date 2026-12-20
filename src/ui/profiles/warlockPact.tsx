@@ -4,13 +4,14 @@ import { type Character } from "../../rules/character";
 import { derive, type Sheet } from "../../rules/derive";
 import { BLADE, CHAIN, TALISMAN, PROTECT, createPactBlade, giveAttack, talismanBonus } from "../../rules/profiles/warlockPact";
 import { profile, ownPowers, profileEvent } from "../../rules/profiles/powers";
-import { rollDie } from "../../rules/dice";
+import { formatDice, parseDice, rollDie } from "../../rules/dice";
 import { economyReason } from "../../rules/turn";
 import { useStore } from "../../state/store";
 import type { AfterRollProps } from "./index";
 import type { ProfileActionProps } from "../abilityProfiles";
 import { NumberField, PowerForm, TargetField, usePowerChange, validDie } from "./powers";
-import { Art } from "../Art";
+import { Balance } from "../Cost";
+import { ApplyButton, MechanicRow } from "../library/Mechanics";
 
 type Hero = {c:Character;sheet:Sheet};
 export function CreateBlade(props:ProfileActionProps) {
@@ -28,7 +29,7 @@ export function CreateBlade(props:ProfileActionProps) {
     })}>
     <label>Оружие договора<select value={weapon} onChange={e=>pick(e.target.value)}>
       <option value="">Выберите оружие</option>
-      {options.map(o=><option key={o.id} value={o.id}>{o.name}{o.weapon?.dice && " · "+o.weapon.dice.replace("d","к")}</option>)}
+      {options.map(o=><option key={o.id} value={o.id}>{o.name}{o.weapon?.dice && " · "+formatDice(parseDice(o.weapon.dice))}</option>)}
     </select></label>
     {current && <span>Прежнее оружие договора исчезнет · {current.base?.name}.</span>}
     <label><input type="checkbox" checked={free} onChange={e=>setFree(e.target.checked)}/>Рука свободна</label>
@@ -43,20 +44,20 @@ export function PactGear({c,sheet}:Hero) {
   const talisman=sheet.features.some(f=>f.feature.id===TALISMAN);
   if (!blade && !talisman) return null;
   return <div className="power-list">
-    {blade && <div className="power-status"><Art art={"feature:"+BLADE} size={32}/>
-      {blade.base?.name} · оружие договора · {blade.item.equipped?"в руках":"в снаряжении"}</div>}
+    {blade && <MechanicRow kind="item" art={"feature:"+BLADE} title={blade.base?.name ?? "Оружие договора"}
+      detail={"Оружие договора · "+(blade.item.equipped?"в руках":"в снаряжении")}/>}
     {talisman && <details className="power-events"><summary>Талисман · {p.talismanHolder ?? "на мне"}</summary>
       <div className="power-form">
         <span>Носитель может прибавить к4 к проваленной проверке характеристики.</span>
         {!p.talismanHolder && <TargetField label="Кому передать" value={name} set={setName}/>}
-        <button className="secondary" disabled={!p.talismanHolder && (!name.trim() || name.trim()===c.name.trim())}
+        <ApplyButton intent="secondary" disabled={!p.talismanHolder && (!name.trim() || name.trim()===c.name.trim())}
           onClick={()=>useStore.getState().update(c.id,x=>{
             const next=ownPowers(x);
             if (next.talismanHolder!==p.talismanHolder) return;
             if (p.talismanHolder) delete next.talismanHolder;
             else next.talismanHolder=name.trim();
             profileEvent(x,TALISMAN,"Носитель талисмана",next.talismanHolder??c.name);
-          })}>{p.talismanHolder?"Надеть на себя":"Передать"}</button>
+          })}>{p.talismanHolder?"Надеть на себя":"Передать"}</ApplyButton>
       </div>
     </details>}
   </div>;
@@ -71,12 +72,12 @@ export function TalismanGift({c,sheet,roll,onBonus}:AfterRollProps) {
   const label=save?"Защита талисмана":"Договор талисмана";
   if (!pool || profile(c).talismanHolder || roll.applied?.includes(label)) return null;
   return <details className="power-events">
-    <summary>{label} · к4 · {pool.max-pool.used}/{pool.max}</summary>
+    <summary>{label} · <Balance die={4} left={pool.max-pool.used} max={pool.max}/></summary>
     <div className="power-form">
       <label><input type="checkbox" checked={failed} onChange={e=>fail(e.target.checked)}/>
         {save?"Спасбросок провален":"Проверка провалена"}</label>
       <NumberField label="Грань к4, если бросили сами" max={4} value={face} set={change}/>
-      <button className="secondary" disabled={!failed || pool.max<=pool.used || !validDie(face,4)} onClick={()=>{
+      <ApplyButton intent="secondary" price={{kind:"resource",id,c,sheet}} disabled={!failed || pool.max<=pool.used || !validDie(face,4)} onClick={()=>{
         const state=useStore.getState();
         if (state.lastRoll?.id!==roll.id || state.lastRoll.applied?.includes(label)) return;
         let ok=false;
@@ -84,7 +85,7 @@ export function TalismanGift({c,sheet,roll,onBonus}:AfterRollProps) {
         state.update(c.id,x=>{ok=talismanBonus(x,sheet,id,save?"save":"check",failed,n);},label+" · +"+n);
         if (ok) onBonus(n,label);
       }}>
-        <Art art={"resource:"+id} size={24}/>{face?"Добавить "+face:"Бросить и добавить к4"}</button>
+        {face?"Добавить "+face:"Бросить и добавить к4"}</ApplyButton>
     </div>
   </details>;
 }
@@ -97,29 +98,29 @@ export function ChainFamiliar({c,sheet}:Hero) {
   if (!pet || !sheet.features.some(f=>f.feature.id===CHAIN)) return null;
   const available=giveAttack(structuredClone(c),sheet);
   return <div className="power-form">
-    <div className="power-status"><Art art={"feature:"+CHAIN} size={26}/>Фамильяр · {pet.form}</div>
+    <MechanicRow kind="companion" art={"feature:"+CHAIN} size={26} title={"Фамильяр · "+pet.form}/>
     {pet.choosing ? <>
       <label>Форма фамильяра<select value={form} onChange={e=>set(e.target.value)}>
         <option value="">Выберите форму</option>{forms.map(s=><option key={s}>{s}</option>)}
       </select></label>
       <small>При накладывании израсходованы материалы на 10 зм. Монеты повторно не списываются.</small>
-      <button className="secondary" disabled={!form} onClick={()=>useStore.getState().update(c.id,x=>{
+      <ApplyButton intent="secondary" disabled={!form} onClick={()=>useStore.getState().update(c.id,x=>{
         const live=profile(x).familiar;
         if (!live?.choosing || !forms.includes(form)) return;
         live.form=form;
         delete live.choosing;
         profileEvent(x,CHAIN,"Форма фамильяра",form);
-      })}>Подтвердить форму</button>
+      })}>Подтвердить форму</ApplyButton>
     </> : <>
-      <button className="secondary" disabled={!available} onClick={()=>useStore.getState().update(c.id,x=>{
+      <ApplyButton intent="secondary" price={{kind:"reaction",text:"Реакция фамильяра"}} disabled={!available} onClick={()=>useStore.getState().update(c.id,x=>{
         giveAttack(x,derive(x));
-      },"Атака фамильяра")}>Уступить одну атаку · реакция фамильяра</button>
+      },"Атака фамильяра")}>Уступить одну атаку</ApplyButton>
       {pet.reacted ? <>
         <small>Реакция фамильяра потрачена. Его бросок и урон определите по форме.</small>
-        <button className="ghost" onClick={()=>useStore.getState().update(c.id,x=>{
+        <ApplyButton intent="secondary" onClick={()=>useStore.getState().update(c.id,x=>{
           const live=profile(x).familiar;
           if (live) delete live.reacted;
-        })}>Начался ход фамильяра · вернуть реакцию</button>
+        })}>Начался ход фамильяра · вернуть реакцию</ApplyButton>
       </> : !available && <small>Нужна свободная атака в действии «Атака».</small>}
     </>}
   </div>;
