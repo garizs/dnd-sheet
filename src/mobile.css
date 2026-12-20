@@ -108,11 +108,12 @@ body {
 h1,h2,h3 { font-family:var(--mobile-font-title); line-height:1.25; color:var(--mobile-title-ink); font-weight:700 }
 h1 { font-size:1.42rem } h2 { font-size:1.22rem } h3 { font-size:1.05rem }
 button { font-weight:530 }
+button,summary { min-inline-size:var(--mobile-target); min-block-size:var(--mobile-target) }
 button,[role="button"],.sheet-title { user-select:none; -webkit-user-select:none; -webkit-touch-callout:none }
 button:focus-visible,summary:focus-visible,[role=button]:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible {
   outline:2px solid var(--mobile-focus); outline-offset:2px;
 }
-button.primary { background:var(--mobile-cta); color:var(--mobile-on-cta); border-color:var(--mobile-cta); font-weight:670 }
+button.primary { background:var(--mobile-cta); color:var(--mobile-on-cta); border-color:var(--mobile-cta); font-weight:670; min-block-size:46px }
 button.secondary { background:var(--surface-2); border:1px solid color-mix(in srgb,var(--border),var(--text-2) 24%) }
 button:is(.primary,.secondary):not(.small):not(.chip) { min-height:46px }
 .info-box button.small, .aa-line button.small, .row.counter > button.small { min-height:var(--mobile-target); min-width:var(--mobile-target) }

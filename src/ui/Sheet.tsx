@@ -121,14 +121,33 @@ function LayerDialog({ onClose, onInfo, title, subtitle, art, footer, label, cla
 
     const header = node.querySelector<HTMLElement>(".sheet-title")!;
     const footer = node.querySelector<HTMLElement>(".sheet-footer");
+    let lastHeight = 0;
+    let reveal = 0;
     function fit() {
       const view = window.visualViewport;
       if (!view || view.scale !== 1) return;
+      const resized = lastHeight > 0 && view.height !== lastHeight;
+      lastHeight = view.height;
       node.style.setProperty("--sheet-visible", view.height + "px");
       node.style.setProperty("--sheet-offset", view.offsetTop + "px");
       // The viewport can stay tall while large text consumes all room for the body.
       const reserved = header.offsetHeight + (footer?.offsetHeight ?? 0);
       node.toggleAttribute("data-short", view.height < 400 || view.height - reserved < 200);
+      // With a keyboard the whole sheet can take over scrolling from its body.
+      // Reveal the active field in the new scroller once layout has settled.
+      // A viewport pan alone must not undo the user's own scroll.
+      if (resized) {
+        cancelAnimationFrame(reveal);
+        const field = document.activeElement;
+        if (field instanceof HTMLElement && node.contains(field) &&
+            field.matches("input, textarea, [contenteditable=true]")) {
+          reveal = requestAnimationFrame(() => {
+            if (node.open && document.activeElement === field) {
+              field.scrollIntoView({block:"center", inline:"nearest", behavior:"instant"});
+            }
+          });
+        }
+      }
     }
     fit();
     const observe = typeof ResizeObserver === "function" ? new ResizeObserver(fit) : undefined;
@@ -138,6 +157,7 @@ function LayerDialog({ onClose, onInfo, title, subtitle, art, footer, label, cla
     viewport?.addEventListener("resize", fit);
     viewport?.addEventListener("scroll", fit);
     return () => {
+      cancelAnimationFrame(reveal);
       observe?.disconnect();
       viewport?.removeEventListener("resize", fit);
       viewport?.removeEventListener("scroll", fit);
@@ -179,7 +199,8 @@ function LayerDialog({ onClose, onInfo, title, subtitle, art, footer, label, cla
             {subtitle && <div className="sheet-subtitle">{subtitle}</div>}
           </div>
           {onInfo && <button type="button" className="ghost roll-info" ref={infoButton}
-            aria-label="Описание броска" {...explain}>
+            aria-label={presentation?.kind==="roll"?"Описание броска":typeof title==="string"?"Описание. "+title:"Открыть описание"}
+            aria-haspopup="dialog" {...explain}>
             <IconInfoCircle size={18} aria-hidden />
           </button>}
           <button type="button" className="sheet-close ghost" onClick={onClose} aria-label="Закрыть"><IconX size={21} stroke={1.7} /></button>

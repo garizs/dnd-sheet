@@ -44,6 +44,11 @@ dialog.sheet-dialog .sheet {
   position:absolute; right:2px; top:3px; color:var(--text-2);
   min-width:44px; min-height:44px; display:grid; padding:0; place-items:center;
 }
+.sheet-title:has(.roll-info) { min-height:98px }
+.sheet-title .roll-info {
+  position:absolute; right:2px; bottom:2px; width:44px; min-height:44px;
+  display:grid; place-items:center; padding:0; color:var(--text-2);
+}
 .sheet-body { flex:1 1 auto; min-height:0; padding:8px 17px 17px; overflow-y:auto; overscroll-behavior:contain; scroll-padding-block:12px }
 .sheet-title.with-art + .sheet-body { padding-top:20px }
 .sheet-body > :first-child { margin-top:0 }
@@ -76,7 +81,7 @@ dialog.sheet-dialog[data-short] .sheet-body { overflow:visible }
   }
   .sheet-title.with-art .sheet-caption { grid-column:1/-1 }
   .sheet-title h2, .sheet-subtitle { hyphens:auto; text-wrap:pretty }
-  .roll .sheet-title:has(.roll-info) .roll-info { inset:3px 48px auto auto; padding:0 }
-  .roll .sheet-title:not(.with-art):has(.roll-info) { padding:50px 12px 10px }
+  .sheet-title:has(.roll-info) .roll-info { inset:3px 48px auto auto; padding:0 }
+  .sheet-title:not(.with-art):has(.roll-info) { padding:50px 12px 10px }
   .sheet-footer { gap:6px; padding-block:8px }
 }

@@ -46,10 +46,6 @@ dialog.sheet-dialog.roll:not([open]) { display:none }
   .history-type + .history-type { border-top:1px solid var(--border); padding-top:6px }
 }
 .result-groups [data-damage-type] { font-size:1em }
-.roll .sheet-title:has(.roll-info) { min-height:94px }
-.roll .sheet-title:has(.roll-info) .sheet-caption { position:relative }
-.roll .roll-info { position:absolute; right:2px; bottom:2px; width:44px; min-height:44px; display:grid; place-items:center; padding:0; color:var(--text-2) }
-.roll .sheet-close { z-index:1 }
 .roll-note, .roll-verdict, .roll-critical, .roll-fumble, .result-details { margin-top:11px; white-space:pre-line }
 .roll-critical { color:var(--good) }
 .roll-fumble { color:var(--bad) }

@@ -41,6 +41,11 @@
 .item-effect p { margin: 4px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .sheet-body:has(.item-editor) { scroll-padding-bottom: 90px; }
 .item-editor .item-save { bottom: -17px; margin-bottom: -17px; padding-bottom: 12px; background: var(--mobile-dialog); }
+/* In short sheets the scroller is the outer panel, without the body's 17px inset. */
+.sheet-dialog[data-short] .item-editor .item-save { bottom: 0; }
+@media (max-height: 33rem) {
+  .item-editor .item-save { bottom: 0; }
+}
 .item-editor .item-save button { flex: 1 1 85px; }
 .item-editor { container-type: inline-size; }
 @container (max-width: 13rem) {
