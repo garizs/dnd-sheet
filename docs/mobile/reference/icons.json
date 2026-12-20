@@ -1,0 +1,372 @@
+[
+  {
+    "sampleKey": "fire",
+    "file": "Fireball_Icon.webp",
+    "source": "https://bg3.wiki/wiki/File:Fireball_Icon.webp",
+    "sampleAliases": [
+      "fireball"
+    ]
+  },
+  {
+    "sampleKey": "fly",
+    "file": "Grant_Flight_Icon.webp",
+    "source": "https://bg3.wiki/wiki/File:Grant_Flight_Icon.webp",
+    "sampleAliases": []
+  },
+  {
+    "sampleKey": "blade",
+    "file": "Dagger_Icon.png",
+    "source": "https://bg3.wiki/wiki/File:Dagger_Icon.png",
+    "sampleAliases": []
+  },
+  {
+    "sampleKey": "blows",
+    "file": "Flurry_of_Blows_Icon.webp",
+    "source": "https://bg3.wiki/wiki/File:Flurry_of_Blows_Icon.webp",
+    "sampleAliases": [
+      "flurry-of-blows"
+    ]
+  },
+  {
+    "sampleKey": "palm",
+    "file": "Class_Monk_Open_Hand_Badge_Icon.png",
+    "source": "https://bg3.wiki/wiki/File:Class_Monk_Open_Hand_Badge_Icon.png",
+    "sampleAliases": [
+      "open-hand-technique"
+    ]
+  },
+  {
+    "sampleKey": "evoke",
+    "file": "Class_Wizard_Evocation_Badge_Icon.png",
+    "source": "https://bg3.wiki/wiki/File:Class_Wizard_Evocation_Badge_Icon.png",
+    "sampleAliases": [
+      "evocation-savant"
+    ]
+  },
+  {
+    "sampleKey": "pierce",
+    "file": "Piercing_Damage_Icon.png",
+    "source": "https://bg3.wiki/wiki/File:Piercing_Damage_Icon.png",
+    "sampleAliases": []
+  },
+  {
+    "sampleKey": "firetype",
+    "file": "Fire_Damage_Icon.png",
+    "source": "https://bg3.wiki/wiki/File:Fire_Damage_Icon.png",
+    "sampleAliases": []
+  },
+  {
+    "sampleKey": "psy",
+    "file": "Psychic_Damage_Icon.png",
+    "source": "https://bg3.wiki/wiki/File:Psychic_Damage_Icon.png",
+    "sampleAliases": []
+  },
+  {
+    "sampleKey": "blunt",
+    "file": "Bludgeoning_Damage_Icon.png",
+    "source": "https://bg3.wiki/wiki/File:Bludgeoning_Damage_Icon.png",
+    "sampleAliases": []
+  },
+  {
+    "sampleKey": "d6",
+    "file": "D6_Physical.png",
+    "source": "https://bg3.wiki/wiki/File:D6_Physical.png",
+    "sampleAliases": []
+  },
+  {
+    "sampleKey": "d20",
+    "file": "D20.png",
+    "source": "https://bg3.wiki/wiki/File:D20.png",
+    "sampleAliases": []
+  },
+  {
+    "sampleKey": "firedie",
+    "file": "D6_Fire.png",
+    "source": "https://bg3.wiki/wiki/File:D6_Fire.png",
+    "sampleAliases": []
+  },
+  {
+    "sampleKey": "psydie",
+    "file": "D6_Psychic.png",
+    "source": "https://bg3.wiki/wiki/File:D6_Psychic.png",
+    "sampleAliases": []
+  },
+  {
+    "sampleKey": "trip",
+    "file": "Flurry_of_Blows_Topple_Icon.webp",
+    "source": "https://bg3.wiki/wiki/File:Flurry_of_Blows_Topple_Icon.webp",
+    "sampleAliases": []
+  },
+  {
+    "sampleKey": "push",
+    "file": "Flurry_of_Blows_Push_Icon.webp",
+    "source": "https://bg3.wiki/wiki/File:Flurry_of_Blows_Push_Icon.webp",
+    "sampleAliases": []
+  },
+  {
+    "sampleKey": "deny",
+    "file": "Flurry_of_Blows_Stagger_Icon.webp",
+    "source": "https://bg3.wiki/wiki/File:Flurry_of_Blows_Stagger_Icon.webp",
+    "sampleAliases": []
+  },
+  {
+    "sampleKey": "focus",
+    "file": "Concentration_Icon.png",
+    "source": "https://bg3.wiki/wiki/File:Concentration_Icon.png",
+    "sampleAliases": []
+  },
+  {
+    "sampleKey": "Feather_Fall",
+    "file": "Feather_Fall_Icon.webp",
+    "source": "https://bg3.wiki/wiki/File:Feather_Fall_Icon.webp",
+    "sampleAliases": [
+      "feather-fall"
+    ]
+  },
+  {
+    "sampleKey": "Fire_Bolt",
+    "file": "Fire_Bolt_Icon.webp",
+    "source": "https://bg3.wiki/wiki/File:Fire_Bolt_Icon.webp",
+    "sampleAliases": [
+      "fire-bolt"
+    ]
+  },
+  {
+    "sampleKey": "Invisibility_spell",
+    "file": "Invisibility_spell_Icon.webp",
+    "source": "https://bg3.wiki/wiki/File:Invisibility_spell_Icon.webp",
+    "sampleAliases": [
+      "invisibility"
+    ]
+  },
+  {
+    "sampleKey": "Knock",
+    "file": "Knock_Icon.webp",
+    "source": "https://bg3.wiki/wiki/File:Knock_Icon.webp",
+    "sampleAliases": [
+      "knock"
+    ]
+  },
+  {
+    "sampleKey": "Light",
+    "file": "Light_Icon.webp",
+    "source": "https://bg3.wiki/wiki/File:Light_Icon.webp",
+    "sampleAliases": [
+      "light"
+    ]
+  },
+  {
+    "sampleKey": "Mage_Armour",
+    "file": "Mage_Armour_Icon.webp",
+    "source": "https://bg3.wiki/wiki/File:Mage_Armour_Icon.webp",
+    "sampleAliases": [
+      "mage-armor"
+    ]
+  },
+  {
+    "sampleKey": "Mage_Hand",
+    "file": "Mage_Hand_Icon.webp",
+    "source": "https://bg3.wiki/wiki/File:Mage_Hand_Icon.webp",
+    "sampleAliases": [
+      "mage-hand"
+    ]
+  },
+  {
+    "sampleKey": "Magic_Missile",
+    "file": "Magic_Missile_Icon.webp",
+    "source": "https://bg3.wiki/wiki/File:Magic_Missile_Icon.webp",
+    "sampleAliases": [
+      "magic-missile"
+    ]
+  },
+  {
+    "sampleKey": "Martial_Arts_Bonus_Unarmed_Strike",
+    "file": "Martial_Arts_Bonus_Unarmed_Strike_Icon.webp",
+    "source": "https://bg3.wiki/wiki/File:Martial_Arts_Bonus_Unarmed_Strike_Icon.webp",
+    "sampleAliases": [
+      "martial-arts"
+    ]
+  },
+  {
+    "sampleKey": "Misty_Step",
+    "file": "Misty_Step_Icon.webp",
+    "source": "https://bg3.wiki/wiki/File:Misty_Step_Icon.webp",
+    "sampleAliases": [
+      "misty-step"
+    ]
+  },
+  {
+    "sampleKey": "Patient_Defence",
+    "file": "Patient_Defence_Icon.webp",
+    "source": "https://bg3.wiki/wiki/File:Patient_Defence_Icon.webp",
+    "sampleAliases": [
+      "patient-defense"
+    ]
+  },
+  {
+    "sampleKey": "Ray_of_Frost",
+    "file": "Ray_of_Frost_Icon.webp",
+    "source": "https://bg3.wiki/wiki/File:Ray_of_Frost_Icon.webp",
+    "sampleAliases": [
+      "ray-of-frost"
+    ]
+  },
+  {
+    "sampleKey": "Shield_spell",
+    "file": "Shield_spell.webp",
+    "source": "https://bg3.wiki/wiki/File:Shield_spell.webp",
+    "sampleAliases": [
+      "shield"
+    ]
+  },
+  {
+    "sampleKey": "Sleep",
+    "file": "Sleep_Icon.webp",
+    "source": "https://bg3.wiki/wiki/File:Sleep_Icon.webp",
+    "sampleAliases": [
+      "sleep"
+    ]
+  },
+  {
+    "sampleKey": "Step_of_the_Wind_Dash",
+    "file": "Step_of_the_Wind_Dash_Icon.webp",
+    "source": "https://bg3.wiki/wiki/File:Step_of_the_Wind_Dash_Icon.webp",
+    "sampleAliases": [
+      "step-of-the-wind"
+    ]
+  },
+  {
+    "sampleKey": "Stunning_Strike_Unarmed",
+    "file": "Stunning_Strike_Unarmed.webp",
+    "source": "https://bg3.wiki/wiki/File:Stunning_Strike_Unarmed.webp",
+    "sampleAliases": [
+      "stunning-strike"
+    ]
+  },
+  {
+    "sampleKey": "Unarmed_Strike",
+    "file": "Unarmed_Strike_Icon.webp",
+    "source": "https://bg3.wiki/wiki/File:Unarmed_Strike_Icon.webp",
+    "sampleAliases": [
+      "unarmed"
+    ]
+  },
+  {
+    "sampleKey": "Web",
+    "file": "Web_Icon.webp",
+    "source": "https://bg3.wiki/wiki/File:Web_Icon.webp",
+    "sampleAliases": [
+      "web"
+    ]
+  },
+  {
+    "sampleKey": "Arcane_Recovery",
+    "file": "Arcane_Recovery.webp",
+    "source": "https://bg3.wiki/wiki/File:Arcane_Recovery.webp",
+    "sampleAliases": [
+      "arcane-recovery"
+    ]
+  },
+  {
+    "sampleKey": "Book_Tome_T_Item",
+    "file": "Book_Tome_T_Item_Icon.png",
+    "source": "https://bg3.wiki/wiki/File:Book_Tome_T_Item_Icon.png",
+    "sampleAliases": [
+      "spellcasting-wizard"
+    ]
+  },
+  {
+    "sampleKey": "Candle",
+    "file": "Candle_Icon.png",
+    "source": "https://bg3.wiki/wiki/File:Candle_Icon.png",
+    "sampleAliases": []
+  },
+  {
+    "sampleKey": "Cloak_Of_Protection_Faded",
+    "file": "Cloak_Of_Protection_Faded.png",
+    "source": "https://bg3.wiki/wiki/File:Cloak_Of_Protection_Faded.png",
+    "sampleAliases": []
+  },
+  {
+    "sampleKey": "Dart",
+    "file": "Dart_Icon.png",
+    "source": "https://bg3.wiki/wiki/File:Dart_Icon.png",
+    "sampleAliases": []
+  },
+  {
+    "sampleKey": "Deflect_Missiles",
+    "file": "Deflect_Missiles_Icon.webp",
+    "source": "https://bg3.wiki/wiki/File:Deflect_Missiles_Icon.webp",
+    "sampleAliases": [
+      "deflect-missiles"
+    ]
+  },
+  {
+    "sampleKey": "Deflect_Missiles_Redirect",
+    "file": "Deflect_Missiles_Redirect.webp",
+    "source": "https://bg3.wiki/wiki/File:Deflect_Missiles_Redirect.webp",
+    "sampleAliases": [
+      "deflect-back"
+    ]
+  },
+  {
+    "sampleKey": "Extra_Attack",
+    "file": "Extra_Attack.webp",
+    "source": "https://bg3.wiki/wiki/File:Extra_Attack.webp",
+    "sampleAliases": [
+      "monk-extra-attack"
+    ]
+  },
+  {
+    "sampleKey": "Monk_Ki",
+    "file": "Monk_Ki_Icon.png",
+    "source": "https://bg3.wiki/wiki/File:Monk_Ki_Icon.png",
+    "sampleAliases": [
+      "ki"
+    ]
+  },
+  {
+    "sampleKey": "Quarterstaff_Faded",
+    "file": "Quarterstaff_Faded.png",
+    "source": "https://bg3.wiki/wiki/File:Quarterstaff_Faded.png",
+    "sampleAliases": []
+  },
+  {
+    "sampleKey": "Rope_Faded",
+    "file": "Rope_Faded.png",
+    "source": "https://bg3.wiki/wiki/File:Rope_Faded.png",
+    "sampleAliases": []
+  },
+  {
+    "sampleKey": "Sculpt_Spells",
+    "file": "Sculpt_Spells.webp",
+    "source": "https://bg3.wiki/wiki/File:Sculpt_Spells.webp",
+    "sampleAliases": [
+      "sculpt-spells"
+    ]
+  },
+  {
+    "sampleKey": "Slow_Fall",
+    "file": "Slow_Fall.webp",
+    "source": "https://bg3.wiki/wiki/File:Slow_Fall.webp",
+    "sampleAliases": [
+      "slow-fall"
+    ]
+  },
+  {
+    "sampleKey": "Unarmoured_Defence_monk",
+    "file": "Unarmoured_Defence_monk.webp",
+    "source": "https://bg3.wiki/wiki/File:Unarmoured_Defence_monk.webp",
+    "sampleAliases": [
+      "monk-unarmored-defense"
+    ]
+  },
+  {
+    "sampleKey": "Unarmoured_Movement",
+    "file": "Unarmoured_Movement.webp",
+    "source": "https://bg3.wiki/wiki/File:Unarmoured_Movement.webp",
+    "sampleAliases": [
+      "unarmored-movement-1"
+    ]
+  }
+]

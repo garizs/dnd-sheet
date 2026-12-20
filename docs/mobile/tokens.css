@@ -1,0 +1,32 @@
+/* Измерения прототипа. Публичная документация, автоматически в приложение не подключать. */
+:root {
+  --mobile-canvas: #10161e;
+  --mobile-bar: #161e2a;
+  --mobile-surface: #19222f;
+  --mobile-dialog: #181f28;
+  --mobile-line: #344253;
+  --mobile-ink: #f4f1e9;
+  --mobile-secondary: #aabbd0;
+  --mobile-gold: #efcf97;
+  --mobile-cta: #ebcb91;
+  --mobile-on-cta: #241c12;
+  --mobile-action: #74dbab;
+  --mobile-bonus: #f6b967;
+  --mobile-reaction: #bd9bf4;
+  --mobile-ki: #62ddcd;
+  --mobile-slot: #9bccff;
+  --mobile-font-title: Lora, Georgia, serif;
+  --mobile-font-body: system-ui, sans-serif;
+  --mobile-inset: 13px;
+  --mobile-row-gap: 11px;
+  --mobile-gap: 8px;
+  --mobile-radius: 14px;
+  --mobile-dialog-radius: 18px;
+  --mobile-button-radius: 10px;
+  --mobile-column: 480px;
+  --mobile-dialog-width: min(414px, 100vw - 24px);
+  --mobile-dialog-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  --mobile-main-action: 46px;
+  --mobile-target: 44px;
+  --mobile-hold-trial: 460ms;
+}
