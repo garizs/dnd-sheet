@@ -10,10 +10,12 @@ import { pathToFileURL } from "node:url";
 import { origins } from "./featureart-origins.mjs";
 import { motifs, replacements, unsuitable } from "./featureart-gear.mjs";
 import { shapes } from "./featureart-shapes.mjs";
+import { historicalMatches } from "./featureart-review.mjs";
 
 const docs = new URL("../../docs/mobile/", import.meta.url);
 const indexPath = new URL("../../src/data/art-index.json", import.meta.url);
 const basePath = new URL("../../src/data/art-bases.json", import.meta.url);
+const mobilePath = new URL("../../src/data/mobile-art.json", import.meta.url);
 const read = name => readFileSync(new URL(name, docs), "utf8").replaceAll("\r\n", "\n");
 const json = name => JSON.parse(read(name));
 const wiki = "https://bg3.wiki/wiki/File:";
@@ -87,6 +89,42 @@ const ownerArt = {
   "genie-genies-vessel-bottles-respite": "feature:genie-genies-vessel#1",
   "treachery-strike": "feature:treachery-aura#1",
 };
+
+/** Only the 60 previously unillustrated selectable items and 21 forms were
+ * authorised for additional sources. Nothing else can override the registry. */
+export function applyMobileArt(index, bindings, additions) {
+  const historical = historicalMatches();
+  const ids = Object.keys(historical).sort();
+  assert.equal(ids.filter(k => k.startsWith("item:")).length, 60);
+  assert.equal(ids.filter(k => k.startsWith("beast:")).length, 21);
+  assert.deepEqual(Object.keys(additions).sort(), ids, "Unexpected set of mobile illustrations");
+  for (const key of ids) {
+    const {file, source, reason, kind, license, url, attribution} = additions[key];
+    const old = bindings[key];
+    assert.equal(index[key], null, "Occupied art key " + key);
+    assert(old?.reason && ["pending", "rejected"].includes(old.status), key);
+    assert(reason?.trim() && reason !== old.reason, key);
+    if (kind === "generated" || kind === "external") {
+      assert.equal(file, "sheet-" + key.replace(":", "-") + ".webp", key);
+      assert.equal(source, "src/assets/mobile-art/" + file, key);
+      if (kind === "external") {
+        assert.equal(key, "item:cart");
+        assert(license?.trim() && attribution?.trim() && url?.startsWith("https://"), key);
+      }
+    } else {
+      assert(kind === "analogue" || kind === "original", key);
+      assert.equal(file, filename(source), key);
+    }
+    index[key] = file;
+    bindings[key] = {
+      file, status: kind, source, origin: "mobile-art.json", motif: reason,
+      previous: old.file, previousReason: old.reason, previousStatus: old.status,
+      sharedWith: ids.filter(id => id !== key && additions[id].file === file),
+      reconsidered: historical[key].file === file,
+      ...(kind === "external" ? { license, url, attribution } : {}),
+    };
+  }
+}
 
 export function catalogArt() {
   // Only the map of machine identifiers to file names is shipped.
@@ -237,6 +275,7 @@ export function catalogArt() {
     }
   }
 
+  applyMobileArt(index, bindings, JSON.parse(readFileSync(mobilePath, "utf8")));
   const files = Array.from(new Set(Object.values(index).filter(Boolean))).sort();
   for (const ref of samples) assert(files.includes(ref.file), "Missing reference " + ref.sampleKey);
   for (const file of sources.keys()) assert(files.includes(file), "Unused resource source " + file);

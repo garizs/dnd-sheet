@@ -8,6 +8,8 @@ import { readFileSync } from "node:fs";
 import sharp from "sharp";
 
 export const assetRoot = resolve(import.meta.dirname, "../../.bg3-cache");
+const localRoot = resolve(import.meta.dirname, "../../src/assets/mobile-art");
+export const isLocalArt = file => /^sheet-(item|beast)-[a-z0-9-]+\.webp$/.test(file);
 const digest = bytes => createHash("sha256").update(bytes).digest("hex");
 export const assetName = (file, hash) => "bg3-" + hash.slice(0, 24) + file.slice(file.lastIndexOf("."));
 
@@ -28,6 +30,7 @@ export async function prepareImage({file, path}) {
 }
 
 export function sourceURL(file) {
+  if (file.startsWith("sheet-")) throw Error("Рисунок листа не загружается из сети " + file);
   if (!/^[^/\\\x00-\x1f]+\.(png|webp)$/.test(file)) throw Error("Неизвестный тип рисунка " + file);
   // MediaWiki uses the first two characters of the name hash as a directory.
   const h = createHash("md5").update(file).digest("hex");
@@ -35,6 +38,19 @@ export function sourceURL(file) {
 }
 
 export async function resolveAsset(file, expected) {
+  // The approved additions travel with the repository. Do not consult the
+  // network or the BG3 cache, even when a local file is absent or damaged.
+  if (isLocalArt(file)) {
+    const path = resolve(localRoot, file);
+    const bytes = await readFile(path);
+    const hash = digest(bytes);
+    if (expected && hash !== expected) throw Error("Изменён рисунок листа " + file);
+    if (bytes.length > 8388608 || (await sharp(bytes).metadata()).format !== "webp") {
+      throw Error("Повреждённый рисунок листа " + file);
+    }
+    return { file, hash, path, size: bytes.length };
+  }
+  const url = sourceURL(file);
   await mkdir(assetRoot, {recursive:true});
   if (expected) {
     const path = resolve(assetRoot,assetName(file,expected));
@@ -44,7 +60,7 @@ export async function resolveAsset(file, expected) {
   let failure;
   for (let i=0; i<4; i++) {
     try {
-      const res = await fetch(sourceURL(file), {
+      const res = await fetch(url, {
         signal:AbortSignal.timeout(25000), redirect:"error",
         headers:{"User-Agent":"dnd-sheet/1.0 (https://github.com/garizs/dnd-sheet)"},
       });

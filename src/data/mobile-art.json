@@ -1,0 +1,496 @@
+{
+  "item:abacus": {
+    "kind": "generated",
+    "file": "sheet-item-abacus.webp",
+    "source": "src/assets/mobile-art/sheet-item-abacus.webp",
+    "reason": "Деревянная рама с рядами разноцветных костяшек. Между костяшками видны просветы."
+  },
+  "item:case-crossbow-bolt": {
+    "kind": "analogue",
+    "file": "Small_Traveling_Chest_A_Unfaded.webp",
+    "source": "https://bg3.wiki/wiki/File:Small_Traveling_Chest_A_Unfaded.webp",
+    "reason": "Закрытый деревянный ящик с двумя металлическими стяжками передаёт материал и форму контейнера. Вид боеприпасов указан в названии."
+  },
+  "item:case-map-or-scroll": {
+    "kind": "analogue",
+    "file": "Scroll_Dense_Unfaded_Icon.png",
+    "source": "https://bg3.wiki/wiki/File:Scroll_Dense_Unfaded_Icon.png",
+    "reason": "Туго свёрнутый пергамент с двумя жёсткими торцами передаёт форму тубуса. В описании предмета тубус кожаный."
+  },
+  "item:ladder-10-foot": {
+    "kind": "generated",
+    "file": "sheet-item-ladder-10-foot.webp",
+    "source": "src/assets/mobile-art/sheet-item-ladder-10-foot.webp",
+    "reason": "Две дубовые стойки с железными накладками и поперечными ступенями. Между перекладинами виден фон."
+  },
+  "item:camel": {
+    "kind": "generated",
+    "file": "sheet-item-camel.webp",
+    "source": "src/assets/mobile-art/sheet-item-camel.webp",
+    "reason": "Верховое животное с горбом и длинной изогнутой шеей. В списке превращений у верблюда свой знак."
+  },
+  "item:donkey": {
+    "kind": "generated",
+    "file": "sheet-item-donkey.webp",
+    "source": "src/assets/mobile-art/sheet-item-donkey.webp",
+    "reason": "Длинные стоячие уши, светлая морда и короткая грива отличают осла от лошади."
+  },
+  "item:mule": {
+    "kind": "generated",
+    "file": "sheet-item-mule.webp",
+    "source": "src/assets/mobile-art/sheet-item-mule.webp",
+    "reason": "Вьючный мул с поклажей по бокам и удлинёнными ушами. Для облика друида используется отдельный знак."
+  },
+  "item:elephant": {
+    "kind": "analogue",
+    "file": "Portrait_Valeria.png",
+    "source": "https://bg3.wiki/wiki/File:Portrait_Valeria.png",
+    "reason": "На портрете Валерии видны хобот и большие уши. Шляпа, трубка и крылья принадлежат голлифанту из BG3."
+  },
+  "item:bit-and-bridle": {
+    "kind": "generated",
+    "file": "sheet-item-bit-and-bridle.webp",
+    "source": "src/assets/mobile-art/sheet-item-bit-and-bridle.webp",
+    "reason": "Кожаные ремни соединяют удила, боковые кольца и длинную петлю поводьев."
+  },
+  "item:carriage": {
+    "kind": "generated",
+    "file": "sheet-item-carriage.webp",
+    "source": "src/assets/mobile-art/sheet-item-carriage.webp",
+    "reason": "Пассажирская карета с закрытым кузовом и окном. У грузового фургона кузов под тентом."
+  },
+  "item:cart": {
+    "kind": "external",
+    "file": "sheet-item-cart.webp",
+    "source": "src/assets/mobile-art/sheet-item-cart.webp",
+    "reason": "Открытая деревянная телега с грузом и двумя оглоблями. Выбран ракурс, где видны обода и доски кузова.",
+    "url": "https://remos.itch.io/medieval-cart-isometric-top-down",
+    "author": "Remos",
+    "license": "CC BY 4.0",
+    "attribution": "Bleed's Game Art - patreon.com/bleed",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "sourcePath": "cart_isometric.zip/cart_150000.png",
+    "originalSha256": "e32064a8de26470e213b6948b5dd9c68593ae7e90888fc13d2ac744c6a9ac6f8",
+    "changes": "Убраны прозрачные поля. Миниатюра сохранена в WebP."
+  },
+  "item:chariot": {
+    "kind": "generated",
+    "file": "sheet-item-chariot.webp",
+    "source": "src/assets/mobile-art/sheet-item-chariot.webp",
+    "reason": "Боевой экипаж на двух колёсах с высоким передним щитом и открытой площадкой сзади."
+  },
+  "item:saddle-exotic": {
+    "kind": "generated",
+    "file": "sheet-item-saddle-exotic.webp",
+    "source": "src/assets/mobile-art/sheet-item-saddle-exotic.webp",
+    "reason": "Необычные опоры и дополнительные крепления для седла особой формы."
+  },
+  "item:saddle-military": {
+    "kind": "generated",
+    "file": "sheet-item-saddle-military.webp",
+    "source": "src/assets/mobile-art/sheet-item-saddle-military.webp",
+    "reason": "Высокие луки удерживают всадника в военном седле."
+  },
+  "item:saddle-pack": {
+    "kind": "generated",
+    "file": "sheet-item-saddle-pack.webp",
+    "source": "src/assets/mobile-art/sheet-item-saddle-pack.webp",
+    "reason": "Жёсткий вьючный каркас и крепления для груза по бокам."
+  },
+  "item:saddle-riding": {
+    "kind": "generated",
+    "file": "sheet-item-saddle-riding.webp",
+    "source": "src/assets/mobile-art/sheet-item-saddle-riding.webp",
+    "reason": "Ездовое седло с кожаным сиденьем и стременами."
+  },
+  "item:sled": {
+    "kind": "generated",
+    "file": "sheet-item-sled.webp",
+    "source": "src/assets/mobile-art/sheet-item-sled.webp",
+    "reason": "Деревянная площадка опирается на два длинных загнутых полоза."
+  },
+  "item:wagon": {
+    "kind": "generated",
+    "file": "sheet-item-wagon.webp",
+    "source": "src/assets/mobile-art/sheet-item-wagon.webp",
+    "reason": "Высокий крытый верх и борта отличают фургон от открытой телеги."
+  },
+  "item:galley": {
+    "kind": "generated",
+    "file": "sheet-item-galley.webp",
+    "source": "src/assets/mobile-art/sheet-item-galley.webp",
+    "reason": "На длинном узком корпусе галеры заметен ряд параллельных вёсел."
+  },
+  "item:keelboat": {
+    "kind": "generated",
+    "file": "sheet-item-keelboat.webp",
+    "source": "src/assets/mobile-art/sheet-item-keelboat.webp",
+    "reason": "Небольшая речная лодка с выраженным килем и невысокой мачтой."
+  },
+  "item:longship": {
+    "kind": "generated",
+    "file": "sheet-item-longship.webp",
+    "source": "src/assets/mobile-art/sheet-item-longship.webp",
+    "reason": "Длинный корпус, высокий изогнутый нос и щиты вдоль борта."
+  },
+  "item:rowboat": {
+    "kind": "generated",
+    "file": "sheet-item-rowboat.webp",
+    "source": "src/assets/mobile-art/sheet-item-rowboat.webp",
+    "reason": "Открытая гребная лодка с поперечными скамьями и парой вёсел."
+  },
+  "item:warship": {
+    "kind": "generated",
+    "file": "sheet-item-warship.webp",
+    "source": "src/assets/mobile-art/sheet-item-warship.webp",
+    "reason": "Военное судно с высокими бортами и укреплёнными надстройками."
+  },
+  "item:carpet-of-flying-3x5": {
+    "kind": "analogue",
+    "file": "Book_Parchment_N_Item_Icon.png",
+    "source": "https://bg3.wiki/wiki/File:Book_Parchment_N_Item_Icon.png",
+    "reason": "Свёрнутый пергамент с широкой зелёной каймой напоминает край развёрнутого ковра. Размер указан в названии."
+  },
+  "item:carpet-of-flying-4x6": {
+    "kind": "analogue",
+    "file": "Book_Parchment_N_Item_Icon.png",
+    "source": "https://bg3.wiki/wiki/File:Book_Parchment_N_Item_Icon.png",
+    "reason": "Свёрнутый пергамент с широкой зелёной каймой напоминает край развёрнутого ковра. Размер указан в названии."
+  },
+  "item:carpet-of-flying-5x7": {
+    "kind": "analogue",
+    "file": "Book_Parchment_N_Item_Icon.png",
+    "source": "https://bg3.wiki/wiki/File:Book_Parchment_N_Item_Icon.png",
+    "reason": "Свёрнутый пергамент с широкой зелёной каймой напоминает край развёрнутого ковра. Размер указан в названии."
+  },
+  "item:carpet-of-flying-6x9": {
+    "kind": "analogue",
+    "file": "Book_Parchment_N_Item_Icon.png",
+    "source": "https://bg3.wiki/wiki/File:Book_Parchment_N_Item_Icon.png",
+    "reason": "Свёрнутый пергамент с широкой зелёной каймой напоминает край развёрнутого ковра. Размер указан в названии."
+  },
+  "item:deck-of-illusions": {
+    "kind": "analogue",
+    "file": "Book_Note_J_Item_Icon.png",
+    "source": "https://bg3.wiki/wiki/File:Book_Note_J_Item_Icon.png",
+    "reason": "Дракон на пергаментной карте напоминает об иллюзии существа. У второй колоды на карте солнце."
+  },
+  "item:deck-of-many-things": {
+    "kind": "analogue",
+    "file": "Book_Note_I_Item_Icon.png",
+    "source": "https://bg3.wiki/wiki/File:Book_Note_I_Item_Icon.png",
+    "reason": "Карта с лучистым солнцем отсылает к одной из карт колоды. Она отличается от дракона на Колоде иллюзий."
+  },
+  "item:figurine-of-wondrous-power-bronze-griffon": {
+    "kind": "generated",
+    "file": "sheet-item-figurine-of-wondrous-power-bronze-griffon.webp",
+    "source": "src/assets/mobile-art/sheet-item-figurine-of-wondrous-power-bronze-griffon.webp",
+    "reason": "Бронзовая фигурка грифона с клювом, крыльями и львиным туловищем."
+  },
+  "item:figurine-of-wondrous-power-ebony-fly": {
+    "kind": "generated",
+    "file": "sheet-item-figurine-of-wondrous-power-ebony-fly.webp",
+    "source": "src/assets/mobile-art/sheet-item-figurine-of-wondrous-power-ebony-fly.webp",
+    "reason": "Фигурка мухи из чёрного дерева. Крылья и лапки выделяются на тёмном корпусе."
+  },
+  "item:figurine-of-wondrous-power-golden-lions": {
+    "kind": "generated",
+    "file": "sheet-item-figurine-of-wondrous-power-golden-lions.webp",
+    "source": "src/assets/mobile-art/sheet-item-figurine-of-wondrous-power-golden-lions.webp",
+    "reason": "Две золотые фигурки львов образуют пару."
+  },
+  "item:figurine-of-wondrous-power-ivory-goats": {
+    "kind": "generated",
+    "file": "sheet-item-figurine-of-wondrous-power-ivory-goats.webp",
+    "source": "src/assets/mobile-art/sheet-item-figurine-of-wondrous-power-ivory-goats.webp",
+    "reason": "Набор светлых резных фигурок козлов с загнутыми рогами."
+  },
+  "item:figurine-of-wondrous-power-marble-elephant": {
+    "kind": "generated",
+    "file": "sheet-item-figurine-of-wondrous-power-marble-elephant.webp",
+    "source": "src/assets/mobile-art/sheet-item-figurine-of-wondrous-power-marble-elephant.webp",
+    "reason": "Светлая фигурка слона с бивнями и хоботом передаёт фактуру мрамора."
+  },
+  "item:folding-boat": {
+    "kind": "analogue",
+    "file": "Common_Chest_B_Unfaded.webp",
+    "source": "https://bg3.wiki/wiki/File:Common_Chest_B_Unfaded.webp",
+    "reason": "Деревянный ящик с металлическими накладками показывает лодку в сложенном виде, как она хранится в рюкзаке."
+  },
+  "item:horseshoes-of-a-zephyr": {
+    "kind": "generated",
+    "file": "sheet-item-horseshoes-of-a-zephyr.webp",
+    "source": "src/assets/mobile-art/sheet-item-horseshoes-of-a-zephyr.webp",
+    "reason": "Крылья и бирюзовые вставки обозначают движение над землёй."
+  },
+  "item:horseshoes-of-speed": {
+    "kind": "generated",
+    "file": "sheet-item-horseshoes-of-speed.webp",
+    "source": "src/assets/mobile-art/sheet-item-horseshoes-of-speed.webp",
+    "reason": "Бронзовые шевроны подчёркивают ускорение и отличают подковы от крылатых подков ветра."
+  },
+  "beast:camel": {
+    "kind": "generated",
+    "file": "sheet-beast-camel.webp",
+    "source": "src/assets/mobile-art/sheet-beast-camel.webp",
+    "reason": "Светлый контур выделяет горб и длинную шею верблюда в списке превращений."
+  },
+  "beast:elephant": {
+    "kind": "analogue",
+    "file": "Portrait_Valeria.png",
+    "source": "https://bg3.wiki/wiki/File:Portrait_Valeria.png",
+    "reason": "Хобот и большие уши на портрете Валерии обозначают тот же вид, что и в списке животных. Это голлифант из BG3."
+  },
+  "beast:flying-snake": {
+    "kind": "generated",
+    "file": "sheet-beast-flying-snake.webp",
+    "source": "src/assets/mobile-art/sheet-beast-flying-snake.webp",
+    "reason": "Изогнутое тело змеи с расправленными крыльями и свободным хвостом."
+  },
+  "beast:giant-centipede": {
+    "kind": "generated",
+    "file": "sheet-beast-giant-centipede.webp",
+    "source": "src/assets/mobile-art/sheet-beast-giant-centipede.webp",
+    "reason": "Голубой контур повторяет сегменты тела, изгиб усиков и ряды коротких ног."
+  },
+  "beast:giant-fire-beetle": {
+    "kind": "generated",
+    "file": "sheet-beast-giant-fire-beetle.webp",
+    "source": "src/assets/mobile-art/sheet-beast-giant-fire-beetle.webp",
+    "reason": "Твёрдые надкрылья и пара светящихся желёз у головы отличают жука от других насекомых."
+  },
+  "beast:giant-goat": {
+    "kind": "analogue",
+    "file": "Wild_Shape_Deep_Rothé_Icon.webp",
+    "source": "https://bg3.wiki/wiki/File:Wild_Shape_Deep_Roth%C3%A9_Icon.webp",
+    "reason": "Силуэт глубинного ротэ передаёт массивную фигуру крупного рогатого зверя. У обычного козла более узкая морда и длинная бородка."
+  },
+  "beast:giant-lizard": {
+    "kind": "analogue",
+    "file": "Portrait_Chult_Alioramus.png",
+    "source": "https://bg3.wiki/wiki/File:Portrait_Chult_Alioramus.png",
+    "reason": "Голова алиорама с красным гребнем напоминает крупную зубастую ящерицу. У малого облика синий гребень."
+  },
+  "beast:giant-sea-horse": {
+    "kind": "generated",
+    "file": "sheet-beast-giant-sea-horse.webp",
+    "source": "src/assets/mobile-art/sheet-beast-giant-sea-horse.webp",
+    "reason": "Крупный гребень, костные пластины и тугая спираль хвоста отличают гигантский облик."
+  },
+  "beast:giant-vulture": {
+    "kind": "analogue",
+    "file": "Portrait_Ancient_Giant_Eagle.png",
+    "source": "https://bg3.wiki/wiki/File:Portrait_Ancient_Giant_Eagle.png",
+    "reason": "У древнего гигантского орла на портрете ясно видны тяжёлый загнутый клюв и выступающая шея. У обычного грифа светлый контур."
+  },
+  "beast:goat": {
+    "kind": "generated",
+    "file": "sheet-beast-goat.webp",
+    "source": "src/assets/mobile-art/sheet-beast-goat.webp",
+    "reason": "Узкая морда, загнутые назад рога и бородка отличают козла от крупного рогатого облика."
+  },
+  "beast:killer-whale": {
+    "kind": "generated",
+    "file": "sheet-beast-killer-whale.webp",
+    "source": "src/assets/mobile-art/sheet-beast-killer-whale.webp",
+    "reason": "Высокий спинной плавник и светлое пятно у глаза отличают косатку от акулы."
+  },
+  "beast:lion": {
+    "kind": "generated",
+    "file": "sheet-beast-lion.webp",
+    "source": "src/assets/mobile-art/sheet-beast-lion.webp",
+    "reason": "Широкая морда в обрамлении густой гривы отличает льва от тигра."
+  },
+  "beast:lizard": {
+    "kind": "analogue",
+    "file": "Portrait_Chult_Alioramus_4.png",
+    "source": "https://bg3.wiki/wiki/File:Portrait_Chult_Alioramus_4.png",
+    "reason": "Профиль алиорама с синим гребнем передаёт силуэт ящерицы. У гигантского облика красный гребень."
+  },
+  "beast:mammoth": {
+    "kind": "generated",
+    "file": "sheet-beast-mammoth.webp",
+    "source": "src/assets/mobile-art/sheet-beast-mammoth.webp",
+    "reason": "Загнутые бивни, хобот и косматая шерсть выделены светлым контуром."
+  },
+  "beast:mule": {
+    "kind": "generated",
+    "file": "sheet-beast-mule.webp",
+    "source": "src/assets/mobile-art/sheet-beast-mule.webp",
+    "reason": "Длинные уши и вытянутая морда мула в списке превращений."
+  },
+  "beast:plesiosaurus": {
+    "kind": "generated",
+    "file": "sheet-beast-plesiosaurus.webp",
+    "source": "src/assets/mobile-art/sheet-beast-plesiosaurus.webp",
+    "reason": "Маленькая голова, длинная изогнутая шея и ласты плезиозавра."
+  },
+  "beast:rhinoceros": {
+    "kind": "analogue",
+    "file": "Charge_Deep_Rothé_Icon.webp",
+    "source": "https://bg3.wiki/wiki/File:Charge_Deep_Roth%C3%A9_Icon.webp",
+    "reason": "Знак разбега ротэ напоминает силуэт атакующего носорога. Рог на рисунке расположен выше носа."
+  },
+  "beast:sea-horse": {
+    "kind": "generated",
+    "file": "sheet-beast-sea-horse.webp",
+    "source": "src/assets/mobile-art/sheet-beast-sea-horse.webp",
+    "reason": "Длинное рыло и свободный завиток хвоста у малого конька. У гигантского облика крупный гребень."
+  },
+  "beast:stirge": {
+    "kind": "generated",
+    "file": "sheet-beast-stirge.webp",
+    "source": "src/assets/mobile-art/sheet-beast-stirge.webp",
+    "reason": "Крылатый кровосос с длинным тонким хоботком и когтистыми лапками."
+  },
+  "beast:triceratops": {
+    "kind": "generated",
+    "file": "sheet-beast-triceratops.webp",
+    "source": "src/assets/mobile-art/sheet-beast-triceratops.webp",
+    "reason": "Два длинных рога над глазами, небольшой носовой рог и широкий костяной воротник."
+  },
+  "beast:vulture": {
+    "kind": "generated",
+    "file": "sheet-beast-vulture.webp",
+    "source": "src/assets/mobile-art/sheet-beast-vulture.webp",
+    "reason": "Голая шея с воротником перьев и загнутый клюв. У гигантского грифа цветной портрет."
+  },
+  "item:chain-10-feet": {
+    "kind": "generated",
+    "file": "sheet-item-chain-10-feet.webp",
+    "source": "src/assets/mobile-art/sheet-item-chain-10-feet.webp",
+    "reason": "Крупные железные звенья со сквозными просветами и свободным концом цепи."
+  },
+  "item:chalk-1-piece": {
+    "kind": "generated",
+    "file": "sheet-item-chalk-1-piece.webp",
+    "source": "src/assets/mobile-art/sheet-item-chalk-1-piece.webp",
+    "reason": "Светлая палочка мела со скошенным краем и крошкой."
+  },
+  "item:piton": {
+    "kind": "analogue",
+    "file": "Lever_Handle_Faded.png",
+    "source": "https://bg3.wiki/wiki/File:Lever_Handle_Faded.png",
+    "reason": "На рисунке рукояти рычага видны металлический стержень и проушина. Ими шлямбур отличается от железного шипа с плоской шляпкой."
+  },
+  "item:quiver": {
+    "kind": "generated",
+    "file": "sheet-item-quiver.webp",
+    "source": "src/assets/mobile-art/sheet-item-quiver.webp",
+    "reason": "Кожаный колчан с оперёнными стрелами. У магического колчана свой рисунок."
+  },
+  "item:ram-portable": {
+    "kind": "generated",
+    "file": "sheet-item-ram-portable.webp",
+    "source": "src/assets/mobile-art/sheet-item-ram-portable.webp",
+    "reason": "Окованный торец и боковые ручки помогают узнать переносной таран."
+  },
+  "item:signal-whistle": {
+    "kind": "generated",
+    "file": "sheet-item-signal-whistle.webp",
+    "source": "src/assets/mobile-art/sheet-item-signal-whistle.webp",
+    "reason": "У короткого свистка видны мундштук, отверстие и кольцо под шнурок."
+  },
+  "item:spike-iron": {
+    "kind": "generated",
+    "file": "sheet-item-spike-iron.webp",
+    "source": "src/assets/mobile-art/sheet-item-spike-iron.webp",
+    "reason": "Кованое острие и плоская шляпка отличают железный шип от шлямбура с проушиной."
+  },
+  "item:spyglass": {
+    "kind": "generated",
+    "file": "sheet-item-spyglass.webp",
+    "source": "src/assets/mobile-art/sheet-item-spyglass.webp",
+    "reason": "Выдвижные секции латунного корпуса ведут от окуляра к широкому объективу."
+  },
+  "item:tent-two-person": {
+    "kind": "generated",
+    "file": "sheet-item-tent-two-person.webp",
+    "source": "src/assets/mobile-art/sheet-item-tent-two-person.webp",
+    "reason": "Невысокая двускатная палатка с треугольным входом и натянутыми оттяжками."
+  },
+  "item:whetstone": {
+    "kind": "analogue",
+    "file": "Silver_Ingot_Faded.png",
+    "source": "https://bg3.wiki/wiki/File:Silver_Ingot_Faded.png",
+    "reason": "Плоский серебряный слиток с тёмной гранью передаёт форму точильного бруска. На поверхности осталось клеймо."
+  },
+  "item:saddlebags": {
+    "kind": "generated",
+    "file": "sheet-item-saddlebags.webp",
+    "source": "src/assets/mobile-art/sheet-item-saddlebags.webp",
+    "reason": "Два кожаных отделения соединены широкой перемычкой для седла."
+  },
+  "item:sailing-ship": {
+    "kind": "generated",
+    "file": "sheet-item-sailing-ship.webp",
+    "source": "src/assets/mobile-art/sheet-item-sailing-ship.webp",
+    "reason": "Торговое судно с парусами над деревянным корпусом."
+  },
+  "item:apparatus-of-the-crab": {
+    "kind": "analogue",
+    "file": "GTY_Barrel_A_Faded.webp",
+    "source": "https://bg3.wiki/wiki/File:GTY_Barrel_A_Faded.webp",
+    "reason": "Закрытая металлическая бочка изображает аппарат в исходном виде, до выдвижения лап и клешней."
+  },
+  "item:dimensional-shackles": {
+    "kind": "analogue",
+    "file": "Restrained_Condition_Icon.webp",
+    "source": "https://bg3.wiki/wiki/File:Restrained_Condition_Icon.webp",
+    "reason": "Красная цепь с манжетой передаёт связывание. Такой же знак используется для состояния «Опутанный»."
+  },
+  "item:efficient-quiver": {
+    "kind": "generated",
+    "file": "sheet-item-efficient-quiver.webp",
+    "source": "src/assets/mobile-art/sheet-item-efficient-quiver.webp",
+    "reason": "Украшенный магический колчан с несколькими отделениями. Для обычного колчана используется другой рисунок."
+  },
+  "item:figurine-of-wondrous-power-obsidian-steed": {
+    "kind": "analogue",
+    "file": "Aspect_of_the_Stallion_Condition_Icon.webp",
+    "source": "https://bg3.wiki/wiki/File:Aspect_of_the_Stallion_Condition_Icon.webp",
+    "reason": "Светлый силуэт скакуна на тёмном каменном фоне передаёт пробуждение статуэтки."
+  },
+  "item:figurine-of-wondrous-power-onyx-dog": {
+    "kind": "analogue",
+    "file": "Hound_of_Ill_Omen_Icon.webp",
+    "source": "https://bg3.wiki/wiki/File:Hound_of_Ill_Omen_Icon.webp",
+    "reason": "Стойка, уши и тёмный силуэт гончей в золотой окантовке показывают ожившую фигурку. Вид камня указан в названии."
+  },
+  "item:figurine-of-wondrous-power-serpentine-owl": {
+    "kind": "analogue",
+    "file": "Owl's_Wisdom_Condition_Icon.webp",
+    "source": "https://bg3.wiki/wiki/File:Owl's_Wisdom_Condition_Icon.webp",
+    "reason": "Фронтальный силуэт совы с треугольной опорой. Материал фигурки указан в названии."
+  },
+  "item:figurine-of-wondrous-power-silver-raven": {
+    "kind": "analogue",
+    "file": "Wild_Shape_Dire_Raven_Icon.webp",
+    "source": "https://bg3.wiki/wiki/File:Wild_Shape_Dire_Raven_Icon.webp",
+    "reason": "Светлый контур расправленных крыльев передаёт цвет серебра. У облика ворона тот же знак."
+  },
+  "item:iron-bands-of-binding": {
+    "kind": "analogue",
+    "file": "Ball_Faded.png",
+    "source": "https://bg3.wiki/wiki/File:Ball_Faded.png",
+    "reason": "Рыжеватый шар с тёмными полосами передаёт сложенные железные ленты. В исходном рисунке использована кожаная фактура."
+  },
+  "item:portable-hole": {
+    "kind": "analogue",
+    "file": "Black_Hole_Condition_Icon.webp",
+    "source": "https://bg3.wiki/wiki/File:Black_Hole_Condition_Icon.webp",
+    "reason": "Красный круг обозначает открытый вход в хранилище. Свёрнутое полотно на значке не показано."
+  },
+  "item:well-of-many-worlds": {
+    "kind": "analogue",
+    "file": "Arcane_Gate_Icon.webp",
+    "source": "https://bg3.wiki/wiki/File:Arcane_Gate_Icon.webp",
+    "reason": "Светлая арка в угловатой рамке обозначает межпланарный переход и отличается от красной круглой дыры."
+  },
+  "item:wind-fan": {
+    "kind": "analogue",
+    "file": "Gust_of_Wind_Icon.webp",
+    "source": "https://bg3.wiki/wiki/File:Gust_of_Wind_Icon.webp",
+    "reason": "Веер позволяет вызвать «Порыв ветра». Завитки воздуха совпадают со знаком одноимённого заклинания."
+  }
+}

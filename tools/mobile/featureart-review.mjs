@@ -1,3 +1,8 @@
+import assert from "node:assert/strict";
+import gear from "../../docs/mobile/registry/gear.json" with { type: "json" };
+import { motifs, replacements, unsuitable } from "./featureart-gear.mjs";
+import { shapes } from "./featureart-shapes.mjs";
+
 // Negative controls for the art review only. A silhouette shown here is never
 // a fallback. The sheet receives its mappings exclusively from catalog-art.mjs.
 const horse = "Aspect_of_the_Beast_Stallion_Icon.webp";
@@ -81,13 +86,132 @@ const trials = {
   "beast:vulture": vulture,
 };
 
-export function failedMatches(bindings, gear) {
+// The original 81 refusals in fa3a303 are immutable review evidence. Never use
+// a historical file as the expected shipped asset for a key.
+export function historicalMatches() {
   const entries = { ...trials };
   for (const item of gear) {
-    if (item.groupOnly) continue;
-    const key = "item:" + item.id;
-    const b = bindings[key];
-    if (b.status === "rejected") entries[key] = [b.file, b.review];
+    if (item.groupOnly || replacements[item.id]) continue;
+    const reason = unsuitable[item.id] || (motifs[item.id]?.[0] === false && motifs[item.id][1]);
+    if (reason) entries["item:" + item.id] = [item.file, reason];
   }
-  return Object.fromEntries(Object.entries(entries).map(([key, [file, reason]]) => [key, { file, reason }]));
+  return Object.fromEntries(Object.keys(entries).sort().map((key, i) => {
+    const [file, reason] = entries[key];
+    return [key, { file, reason, number: i + 1 }];
+  }));
+}
+
+export function failedMatches(bindings) {
+  return Object.fromEntries(Object.entries(historicalMatches()).filter(([key]) => {
+    const current = bindings[key];
+    return !current?.file || ["rejected", "pending"].includes(current.status);
+  }));
+}
+
+// These permissions are independent of mobile-art.json and of the catalog's
+// computed sharedWith / reconsidered flags. Additions require explicit review.
+const bg3 = {
+  "Small_Traveling_Chest_A_Unfaded.webp": ["item:case-crossbow-bolt", "item:diplomats-pack"],
+  "Scroll_Dense_Unfaded_Icon.png": ["item:case-map-or-scroll"],
+  "Lever_Handle_Faded.png": ["item:piton"],
+  "Silver_Ingot_Faded.png": ["item:whetstone"],
+  "Book_Parchment_N_Item_Icon.png": ["item:carpet-of-flying-3x5", "item:carpet-of-flying-4x6", "item:carpet-of-flying-5x7", "item:carpet-of-flying-6x9"],
+  "Book_Note_J_Item_Icon.png": ["item:deck-of-illusions"],
+  "Book_Note_I_Item_Icon.png": ["item:deck-of-many-things"],
+  "Common_Chest_B_Unfaded.webp": ["item:folding-boat"],
+  "GTY_Barrel_A_Faded.webp": ["item:apparatus-of-the-crab"],
+  "Restrained_Condition_Icon.webp": ["condition:restrained", "feature:feat:grappler#1", "item:dimensional-shackles"],
+  "Aspect_of_the_Stallion_Condition_Icon.webp": ["item:figurine-of-wondrous-power-obsidian-steed"],
+  "Hound_of_Ill_Omen_Icon.webp": ["feature:shadow-magic-hound-of-ill-omen", "item:figurine-of-wondrous-power-onyx-dog"],
+  "Owl's_Wisdom_Condition_Icon.webp": ["item:figurine-of-wondrous-power-serpentine-owl"],
+  "Wild_Shape_Dire_Raven_Icon.webp": ["beast:raven", "item:figurine-of-wondrous-power-silver-raven"],
+  "Ball_Faded.png": ["item:iron-bands-of-binding"],
+  "Black_Hole_Condition_Icon.webp": ["item:portable-hole"],
+  "Arcane_Gate_Icon.webp": ["badge:horizon-walker", "feature:fathomless-fathomless-plunge", "feature:horizon-walker-magic", "feature:scribes-manifest-mind#1", "item:well-of-many-worlds", "resource:fathomless-fathomless-plunge", "spell:arcane-gate"],
+  "Gust_of_Wind_Icon.webp": ["feature:discipline-rush-of-the-gale-spirits", "feature:storm-sorcery-storm-guide#1", "feature:trait:unending-breath", "item:wind-fan", "race:air-genasi", "resource:control-air-and-water:gust-of-wind", "spell:gust-of-wind"],
+  "Portrait_Valeria.png": ["beast:elephant", "item:elephant"],
+  "Wild_Shape_Deep_Rothé_Icon.webp": ["beast:giant-goat"],
+  "Portrait_Chult_Alioramus.png": ["beast:giant-lizard"],
+  "Portrait_Ancient_Giant_Eagle.png": ["beast:giant-vulture"],
+  "Portrait_Chult_Alioramus_4.png": ["beast:lizard"],
+  "Charge_Deep_Rothé_Icon.webp": ["beast:rhinoceros", "feature:cavalier-born-to-the-saddle", "feature:totem-warrior-totemic-attunement-elk"],
+};
+const reconsidered = ["beast:giant-goat", "item:case-map-or-scroll", "item:figurine-of-wondrous-power-onyx-dog", "item:wind-fan"];
+const duplicateSources = [
+  ["Bear_Companion_Icon.webp", "Summon_Companion_Bear_Icon.webp"],
+  ["Heart_of_the_Storm_Icon.webp", "Heart_of_the_Storm_Lightning_Icon.webp"],
+];
+export function verifyDuplicates(groups) {
+  const normal = list => list.map(group => [...group].sort().join("|")).sort();
+  assert.deepEqual(normal(groups), normal(duplicateSources), "Unreviewed identical files or pixels");
+}
+
+export function verifyFills({ bindings, index }, manifest, lock) {
+  const previous = historicalMatches();
+  const keys = Object.keys(previous);
+  assert.equal(keys.filter(key => key.startsWith("item:")).length, 60);
+  assert.equal(keys.filter(key => key.startsWith("beast:")).length, 21);
+  assert.deepEqual(Object.keys(manifest).sort(), keys);
+  assert.deepEqual(Object.keys(bindings).filter(k => bindings[k].origin === "mobile-art.json").sort(), keys);
+  assert.deepEqual(failedMatches(bindings), {});
+  const groupOnly = gear.filter(item => item.groupOnly).map(item => "item:" + item.id);
+  const headings = ["item:carpet-of-flying", "item:figurine-of-wondrous-power"];
+  assert.equal(groupOnly.length, 21);
+  assert(headings.every(key => groupOnly.includes(key)));
+  assert.deepEqual(Object.keys(index).filter(k => !index[k]).sort(), headings);
+  const recorded = {};
+  const reconsiderations = [];
+  for (const key of keys) {
+    const { file, kind, source, reason } = manifest[key];
+    const b = bindings[key];
+    const entry = gear.find(item => "item:" + item.id === key);
+    const before = previous[key];
+    const pending = Object.hasOwn(trials, key);
+    assert.equal(b.previousStatus, pending ? "pending" : "rejected", key);
+    assert.equal(b.previous, pending ? null : before.file, key);
+    assert.equal(b.previousReason, pending ? (entry?.rationale ?? shapes[key][1]) : before.reason, key);
+    assert.equal(index[key], file, key);
+    assert.equal(b.file, file, key);
+    assert.equal(b.source, source, key);
+    assert.equal(b.motif, reason, key);
+    assert.equal(b.status, kind, key);
+    assert.equal(typeof reason, "string", key);
+    assert(reason.trim() && reason !== before.reason && reason !== b.previousReason, key);
+    assert.match(lock[file], /^[0-9a-f]{64}$/, key);
+    assert.match(file, /^[^/\\?#]+\.(png|webp)$/i, key);
+    const expectedBg3 = Object.keys(bg3).find(name => bg3[name].includes(key));
+    assert.equal(kind, expectedBg3 ? "analogue" : key === "item:cart" ? "external" : "generated", key);
+    if (expectedBg3) assert.equal(file, expectedBg3, key);
+    if (kind === "external") {
+      const { url, license, attribution } = manifest[key];
+      assert.equal(url, "https://remos.itch.io/medieval-cart-isometric-top-down", key);
+      assert.equal(license, "CC BY 4.0", key);
+      assert.equal(manifest[key].licenseUrl, "https://creativecommons.org/licenses/by/4.0/", key);
+      assert.equal(manifest[key].author, "Remos", key);
+      assert.equal(manifest[key].originalSha256, "e32064a8de26470e213b6948b5dd9c68593ae7e90888fc13d2ac744c6a9ac6f8", key);
+      assert.equal(attribution, "Bleed's Game Art - patreon.com/bleed", key);
+      assert.equal(file, "sheet-item-cart.webp", key);
+      assert.deepEqual([b.url, b.license, b.attribution], [url, license, attribution]);
+    }
+    if (kind === "generated" || kind === "external") {
+      assert.equal(file, "sheet-" + key.replace(":", "-") + ".webp", key);
+      assert.equal(source, "src/assets/mobile-art/" + file, key);
+    } else {
+      assert(["analogue", "original"].includes(kind), key);
+      const base = "https://bg3.wiki/wiki/File:";
+      assert(source.startsWith(base), key);
+      assert.equal(decodeURIComponent(source.slice(base.length)), file, key);
+    }
+    const approvedAgain = before.file === file;
+    assert.equal(!!b.reconsidered, approvedAgain, key);
+    if (approvedAgain) reconsiderations.push(key);
+    const same = keys.filter(k => k !== key && index[k] === file);
+    assert.deepEqual([...b.sharedWith].sort(), same, key);
+    const all = Object.keys(index).filter(k => k !== key && index[k] === file).sort();
+    const allowed = (bg3[file] ?? []).filter(k => k !== key).sort();
+    assert.deepEqual(all, allowed, "Unreviewed repeated asset for " + key);
+    recorded[key] = { ...b, hash: lock[file], alsoUsedBy: all };
+  }
+  assert.deepEqual(reconsiderations, reconsidered);
+  return recorded;
 }

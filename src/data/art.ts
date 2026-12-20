@@ -18,7 +18,7 @@ function lookup(key: string): string | undefined {
 /**
  * An action's key identifies its owner. Its id also contains the original #index
  * (including #0 for singles). Resolve a documented variant before any alias.
- * Missing mappings must stay missing, including pending inventory illustrations.
+ * Unknown personal entries and headings without art must stay unillustrated.
  */
 export function fileForArt(key: string): string | undefined {
   const file = lookup(key);

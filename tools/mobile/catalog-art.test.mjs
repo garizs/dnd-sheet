@@ -8,8 +8,10 @@ import lock from "../../src/data/bg3-lock.json";
 import actual from "../../src/data/art-index.json";
 import bases from "../../src/data/art-bases.json";
 import { packedName } from "../../src/data/art-url";
-import { catalogArt } from "./catalog-art.mjs";
-import { failedMatches } from "./featureart-review.mjs";
+import { applyMobileArt, catalogArt } from "./catalog-art.mjs";
+import { failedMatches, historicalMatches, verifyFills } from "./featureart-review.mjs";
+import { isLocalArt, resolveAsset, sourceURL } from "./art-source.mjs";
+import additions from "../../src/data/mobile-art.json";
 import gear from "../../docs/mobile/registry/gear.json";
 import monsters from "../../sources/srd/en/5e-SRD-Monsters.json";
 
@@ -28,21 +30,48 @@ describe("Registry against the mobile specification", () => {
     }
   });
 
-  it("records a specific reviewed candidate for every missing selectable object without supplying it to the UI", () => {
-    const failed = failedMatches(bindings, gear);
+  it("covers all selectable objects, with independent checks on every previously missing drawing", () => {
     const objects = [...keys("beast"), ...gear.filter(x => !x.groupOnly).map(x => "item:" + x.id)];
-    expect(Object.keys(failed).sort()).toEqual(objects.filter(key => !index[key]).sort());
-    for (const [key, { file, reason }] of Object.entries(failed)) {
-      expect(file, key).toMatch(/\.(webp|png)$/);
-      expect(reason, key).toBeTruthy();
-      expect(fileForArt(key), key).toBeUndefined();
-      expect(imageSource(key), key).toBeUndefined();
+    expect(objects).toHaveLength(578 + 89);
+    expect(objects.filter(key => !index[key])).toEqual([]);
+    expect(failedMatches(bindings)).toEqual({});
+    expect(Object.keys(verifyFills({index, bindings}, additions, lock))).toHaveLength(81);
+    for (const [key, { file, reason }] of Object.entries(historicalMatches())) {
+      expect(bindings[key].reconsidered).toBe(file === index[key]);
+      expect(bindings[key].motif).not.toBe(reason);
+      expect(fileForArt(key), key).toBe(additions[key].file);
+      expect(imageSource(key), key).toBeTruthy();
     }
     expect(fileForArt("beast:quipper")).toBe("FOOD_Fish_B_Faded.png");
     expect(fileForArt("item:immovable-rod")).not.toBe(fileForArt("item:blowgun"));
     expect(fileForArt("item:pipes-of-the-sewers")).not.toBe(fileForArt("item:shawm"));
     expect(new Set(gear.filter(x => x.id.startsWith("ioun-stone-of-"))
       .map(x => fileForArt("item:" + x.id))).size).toBe(14);
+  });
+
+  it("rejects an override, omitted source or undocumented replacement", () => {
+    const previous = historicalMatches();
+    const {["item:abacus"]:abacus, ...other} = additions;
+    expect(() => applyMobileArt(index, bindings, other)).toThrow();
+    expect(() => applyMobileArt(index, bindings, {...other,"item:dagger":abacus})).toThrow();
+    expect(() => applyMobileArt(index, bindings, additions)).toThrow(/Occupied art key/);
+    const missing = {...bindings, "item:abacus": {file:null, status:"pending"}};
+    expect(failedMatches(missing)).toEqual({"item:abacus":previous["item:abacus"]});
+  });
+
+  it("pins the 53 files shipped with the sheet, with no network or cache fallback", async () => {
+    const local = files.filter(isLocalArt);
+    expect(local).toHaveLength(53);
+    for (const file of local) {
+      const entry = await resolveAsset(file, lock[file]);
+      expect(entry.path.replaceAll("\\","/")).toContain("/src/assets/mobile-art/" + file);
+      expect(entry.size).toBeGreaterThan(0);
+      expect(() => sourceURL(file)).toThrow();
+    }
+    expect(isLocalArt("../sheet-item-abacus.webp")).toBe(false);
+    await expect(resolveAsset("sheet-item-abacus.webp", "0".repeat(64))).rejects.toThrow(/Изменён/);
+    await expect(resolveAsset("sheet-item-absent.webp")).rejects.toThrow(/ENOENT/);
+    await expect(resolveAsset("sheet-item-../abacus.webp")).rejects.toThrow();
   });
 
   it("contains only file names and explicit gaps in the runtime index", () => {
@@ -121,14 +150,14 @@ describe("Registry against the mobile specification", () => {
     expect(fileForArt("feature:deflect-missiles#1")).toBe("Deflect_Missiles_Redirect.webp");
   });
 
-  it("covers 599 item IDs, retaining the real basis and tracking every pending object", () => {
+  it("covers 599 item IDs, retaining the real basis and skipping only unavailable group headings", () => {
     expect(keys("item").sort()).toEqual(idKeys("item", catalog.equipment, catalog.magicItems));
-    expect(keys("item").filter(k => bindings[k].status === "pending")).toHaveLength(39);
-    expect(keys("item").filter(k => bindings[k].status === "rejected")).toHaveLength(23);
-    expect(keys("item").filter(k => bindings[k].review)).toHaveLength(33);
+    expect(keys("item").filter(k => bindings[k].status === "pending").sort()).toEqual(["item:carpet-of-flying","item:figurine-of-wondrous-power"]);
+    expect(keys("item").filter(k => bindings[k].previousStatus === "rejected")).toHaveLength(23);
+    expect(keys("item").filter(k => bindings[k].review || bindings[k].previousStatus === "rejected")).toHaveLength(33);
     expect(fileForArt("item:whip")).toBe("Broken_Cane_Faded.png");
     expect(fileForArt("item:whip")).not.toBe(fileForArt("spell:thorn-whip"));
-    expect(fileForArt("item:portable-hole")).toBeUndefined();
+    expect(fileForArt("item:portable-hole")).toBe("Black_Hole_Condition_Icon.webp");
     expect(fileForArt("item:goggles-of-night")).toBe("Sticker_Cosmetic_Glasses_A.webp");
     expect(fileForArt("item:playing-card-set")).toBe("Book_Note_U_Item_Icon.png");
     expect(Object.keys(bases)).toHaveLength(32);
@@ -143,7 +172,7 @@ describe("Registry against the mobile specification", () => {
     expect(fileForArt(itemArtKey(null, null))).toBeUndefined();
   });
 
-  it("tracks every local wild shape and all its SRD actions, including missing silhouettes", () => {
+  it("tracks every local wild shape and all its SRD actions, including all supplemental silhouettes", () => {
     const forms = monsters.filter(m => (m.type === "beast" && m.challenge_rating <= 6)
       || (m.type === "elemental" && m.index.endsWith("-elemental")));
     const actions = forms.flatMap(m => (m.actions ?? []).map(a => a.name.toLowerCase().replaceAll(" ", "-")));
@@ -151,10 +180,8 @@ describe("Registry against the mobile specification", () => {
     expect(keys("beast").sort()).toEqual(forms.map(m => "beast:" + m.index).sort());
     expect(keys("beastact").sort()).toEqual([...new Set(actions.map(a => "beastact:" + a))].sort());
     for (const id of keys("beastact")) expect(fileForArt(id), id).toBeTruthy();
-    for (const id of keys("beast")) {
-      if (!fileForArt(id)) expect(bindings[id].reason, id).toBeTruthy();
-    }
-    expect(fileForArt("beast:camel")).toBeUndefined();
+    for (const id of keys("beast")) expect(fileForArt(id), id).toBeTruthy();
+    expect(fileForArt("beast:camel")).toBe("sheet-beast-camel.webp");
     expect(fileForArt("beast:wolf")).toBe("Wild_Shape_Wolf_Icon.webp");
     expect(fileForArt("resource:scribes-awakened-spellbook")).toBe(fileForArt("feature:scribes-awakened-spellbook"));
   });

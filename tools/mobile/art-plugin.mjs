@@ -20,7 +20,7 @@ export function sheetArt() {
   let targets = readTargets();
   let production;
   return {
-    name: "sheet-originals",
+    name: "sheet-art",
     configResolved(config) { production = config.command === "build"; },
     configureServer(server) {
       let lastRead = statSync(source).mtimeMs;
