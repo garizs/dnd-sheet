@@ -15,7 +15,8 @@ import { gearProfiles } from "../gearProfiles";
 import { GearStep } from "../StartingGear";
 import { ItemCatalog } from "./ItemCatalog";
 import { ItemBond, ItemInfo, SwapGear } from "./ItemInfo";
-import { equipGear, equippable, itemView } from "./ItemVisual";
+import { equipGear, itemEquipment, itemView } from "./ItemVisual";
+import { hasItemControls, ItemControls } from "./ItemControls";
 import "./ItemsTab.css";
 
 export { ItemInfo } from "./ItemInfo";
@@ -117,10 +118,10 @@ export function ItemsTab({ c, sheet, battle }: Props) {
     const name = inventoryName(it, cat);
     const featured = it.equipped && !!base?.weapon && !!it.stats?.name;
     const mass = unitWeight(it, cat);
-    const held = equippable(it, base, magic)||linked(c,it.uid).length>0;
     const wearer=holder(c,it.uid);
     const ground=c.profiles?.divine?.ground?.includes(it.uid);
     const links=linked(c,it.uid);
+    const action = itemEquipment(it, base, magic, links.length > 0, ground);
     const onOpen = () => open("info", it.uid);
     return <div key={it.uid} className="gear-entry" data-gear-uid={it.uid}>
       <MechanicRow kind={base?.weapon ? "weapon" : "item"} art={itemArt(it)} size={featured ? 44 : 40}
@@ -135,16 +136,10 @@ export function ItemsTab({ c, sheet, battle }: Props) {
           featured && mass != null && {kind: "weight", text: `${formatWeight(mass)} фнт`},
           magic && {kind: "rarity", rarity: magic.rarity, text: magic.rarityName},
         ]}
-        hideInfo onTap={onOpen} onInfo={onOpen} control={!battle && !wearer && (held || magic?.attune) ? <>
-          {magic?.attune && <button type="button" className="gear-bond-button" aria-pressed={it.attuned} disabled={locked}
-            aria-label={`${it.attuned ? "Настроен" : "Настроить"} · ${name}`}
-            onClick={() => open("bond", it.uid)}>{it.attuned ? "Настроен" : "Настроить"}</button>}
-          {held && <label className="gear-equipped">
-            <input type="checkbox" disabled={locked} checked={it.equipped}
-              title={ground?"Подобрать и надеть":"Надето / в руках"} aria-label={`${ground?"Подобрать и надеть":"Надето или в руках"} · ${name}`}
-              onChange={() => !it.equipped && replacing(c, it) ? open("swap", it.uid) : toggle(it)} />
-          </label>}
-        </> : undefined} />
+        hideInfo onTap={onOpen} onInfo={onOpen} control={!battle && !wearer && hasItemControls(action, magic?.attune) ?
+          <ItemControls name={name} action={action} equipped={it.equipped} attuned={it.attuned} disabled={locked}
+            requiresAttunement={magic?.attune} onBond={() => open("bond", it.uid)}
+            onToggle={() => !it.equipped && replacing(c, it) ? open("swap", it.uid) : toggle(it)} /> : undefined} />
     </div>;
   }
 

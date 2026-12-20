@@ -90,7 +90,7 @@ export function AttuneDialog({ c, item, onClose, onItem, onRest }: {
       item ? <p>{end ? "Чтобы добровольно прекратить связь, посвятите предмету ещё один короткий отдых. Проклятый предмет удерживает связь." :
         "Сохраняйте контакт с предметом весь короткий отдых. Изучить его свойства и настроиться за один отдых нельзя."}</p> :
         <p>Некоторые магические предметы дают свои свойства только после установления связи с героем. Для этого нужен короткий отдых с предметом.</p>}
-    <p>Занято мест <MechanicPrice value={{kind:"stock",left:linked.length+ownLinks(c).length,max:limit}} />. Вещь можно надеть и без настройки. Снятие вещи само по себе обычно сохраняет связь.</p>
+    <p>Занято мест <MechanicPrice value={{kind:"stock",left:linked.length+ownLinks(c).length,max:limit}} />. Экипировка и настройка независимы. Если убрать вещь в рюкзак, связь обычно сохраняется.</p>
     {ownLinks(c).map(i=><MechanicRow kind="item" key={i.id} className="bond-choice"
       art={"feature:"+i.id} title={cat.features[i.id]?.name} onTap={()=>onItem(i.uid)} />)}
     {error && <p role="alert">{error}</p>}

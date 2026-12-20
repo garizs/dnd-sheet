@@ -21,8 +21,9 @@ import { holder, linked } from "../../rules/profiles/artificer";
 import { Breakdown, Counter, RulesText, srcLabel, UntranslatedBadge } from "../common";
 import { RestDialog } from "../Rest";
 import { ItemEditor } from "./ItemEditor";
+import { EquipmentButton, EquipmentCondition } from "./ItemControls";
 import { ItemUse } from "./ItemUse";
-import { armorText, baseCost, DamagePreview, equipGear, equippable, weaponBonus, previewGear, variantView } from "./ItemVisual";
+import { armorText, baseCost, DamagePreview, equipGear, itemEquipment, weaponBonus, previewGear, variantView } from "./ItemVisual";
 
 type Hero = { c: Character; sheet: Sheet };
 type ItemProps = Hero & { item: InvItem };
@@ -154,10 +155,9 @@ export function ItemInfo({ c, uid, onClose, battle, sheet: supplied, returnLabel
   const mass = unitWeight(item, cat);
   const effect = ITEM_EFFECTS[item.magicId ?? ""];
   const active = item.equipped && (!magic?.attune || item.attuned);
-  const isHold = !!base?.weapon || magic?.cat === "wand" || magic?.cat === "staff";
   const wearer=holder(c,uid);
   const ground=c.profiles?.divine?.ground?.includes(uid);
-  const canEquip = !wearer&&(equippable(item, base, magic)||linked(c,uid).length>0);
+  const action = itemEquipment(item, base, magic, linked(c,uid).length > 0, ground);
   const weapon = base?.weapon;
   const personal = !table?.project;
   const locked = !!table?.fighting;
@@ -169,14 +169,18 @@ export function ItemInfo({ c, uid, onClose, battle, sheet: supplied, returnLabel
   const showBond = magic?.attune;
   const returnTo = returnLabel ?? (battle ? "Вернуться в бой" : "");
   const use = () => {
-    update(c.id, x => equipGear(x, uid, !item.equipped));
+    update(c.id, x => {
+      if (!action.pickupOnly) return equipGear(x, uid, !item.equipped);
+      const druid = x.profiles?.divine;
+      if (druid) druid.ground = druid.ground?.filter(id => id !== uid);
+    });
     setLayer(undefined);
   };
-  const wear = !canEquip || battle ? null :
-    <ApplyButton disabled={locked} onClick={() => {
+  const wear = wearer || !action.command || battle ? null :
+    <EquipmentButton action={action} disabled={locked} onClick={() => {
       if (!item.equipped && replacing(c, item)) setLayer("replace");
       else use();
-    }}>{ground?isHold?"Подобрать и взять в руку":"Подобрать и надеть":isHold ? item.equipped ? "Убрать" : "Взять в руку" : item.equipped ? "Снять" : "Надеть"}</ApplyButton>;
+    }}/>;
   const subtitle = weapon ? (stats?.magical ?? !!magic) ? "Магическое оружие" : "Оружие" :
     armor ? armor.cat === "shield" ? "Щит" : "Доспех" : magic ? "Магический предмет" : item.custom ? "Своя вещь" : "Снаряжение";
   const setItem = (mut: (it: InvItem) => void) => update(c.id, x => {
@@ -198,7 +202,7 @@ export function ItemInfo({ c, uid, onClose, battle, sheet: supplied, returnLabel
     </div>}
     {showBond && <div className="gear-bond">
       {magic.id === "hammer-of-thunderbolts" && <p>Бонус +1 к атаке и урону действует отдельно. Настройка для особых свойств.</p>}
-      {!active && <p>{!item.equipped && !item.attuned ? "Нужно надеть и настроить." : !item.equipped ? "Нужно надеть." : "Нужна настройка."}</p>}
+      <EquipmentCondition action={action} readOnly={!wear}/>
       <ApplyButton intent="secondary" disabled={locked} onClick={() => setLayer("attune")}>{item.attuned ? "Настроен · прекратить связь" : "Настроить"}</ApplyButton>
     </div>}
     {effect && <div className="gear-effect">

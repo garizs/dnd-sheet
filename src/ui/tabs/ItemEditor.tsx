@@ -6,6 +6,7 @@ import { itemArt } from "../Art";
 import { ApplyButton, EffectsPreview, MechanicRow } from "../library/Mechanics";
 import { formatDice, parseDice } from "../../rules/dice";
 import { replacing, unitWeight } from "../../rules/itemGear";
+import { equipmentAction } from "../../rules/itemEquipment";
 import { holder, linked } from "../../rules/profiles/artificer";
 import { isolateCopy } from "../../rules/attune";
 import { DamagePreview, equipGear, previewGear, weaponBonus } from "./ItemVisual";
@@ -65,7 +66,12 @@ export function ItemEditor({ c, item: existing, preset, onClose, onCancel = onCl
   const [rowError, setRowError] = useState<number | FormulaName>();
   const errorId = useId();
   const [split, setSplit] = useState(!!existing && existing.qty > 1 && !existing.custom);
-  const canEquip = !holder(c,draftUid)&&!!(linked(c,draftUid).length || weapon || armor || (magic && !["potion", "ammunition"].includes(magic.cat)) || hasScores || Number(numberText(acBonus)) || effect.trim() || effectDice.trim());
+  const action = equipmentAction({
+    base, magic, equipped, attuned: item?.attuned,
+    infused: linked(c, draftUid).length > 0,
+    modified: !!(hasScores || Number(numberText(acBonus)) || effect.trim() || effectDice.trim()),
+  });
+  const canEquip = !holder(c, draftUid) && !!action.checkbox;
 
   function fail(message: string, field: string, row?: number | FormulaName) {
     setError(message);
@@ -178,7 +184,9 @@ export function ItemEditor({ c, item: existing, preset, onClose, onCancel = onCl
         else delete live.stats;
         live.custom = next.custom;
       }
-      equipGear(hero, next.uid, next.equipped);
+      // Editing a label must not pick up a dropped item or touch an old mark.
+      if (!existing || next.equipped !== existing.equipped)
+        equipGear(hero, next.uid, next.equipped);
       saved = true;
     });
     if (!saved) {
@@ -209,7 +217,8 @@ export function ItemEditor({ c, item: existing, preset, onClose, onCancel = onCl
       art={item ? itemArt(item) : `item:${base.id}`} detail={{kind:"source",text:`Основа · ${base.name}`}} />}
     <label>Название<input name="title" value={name ?? originalName} maxLength={128} placeholder={base?.name ?? "Медальон бабушки"} onChange={e => setName(e.target.value)} /></label>
     {existing && existing.qty > 1 && <label className="row"><input type="checkbox" checked={split} onChange={e => setSplit(e.target.checked)} />Выделить один из {existing.qty} экземпляров</label>}
-    {canEquip && <label className="row"><input type="checkbox" checked={equipped} onChange={e => setEquipped(e.target.checked)} />Надето или в руках</label>}
+    {canEquip && <label className="row"><input type="checkbox" title={action.command ?? undefined}
+      checked={equipped} onChange={e => setEquipped(e.target.checked)} />{action.checkbox}</label>}
     {previous && <p className="faint">После сохранения снимется «{inventoryName(previous, catalog)}».</p>}
     {weapon && <fieldset>
       <legend>Атака оружием</legend>

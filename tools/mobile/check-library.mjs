@@ -68,9 +68,12 @@ for(const [engine,width,height,scale] of engines) {
       let n=0;
       for(const node of scope.querySelectorAll("button,input,select,summary,[role=button]")) {
         if(!node.getClientRects().length)continue;
-        const {left,right}=node.getBoundingClientRect();
+        // Same activatable label rule as the actual inventory and frame.mjs.
+        const label=Array.from(node.labels??[]).find(l=>l.contains(node)&&l.getClientRects().length);
+        const hit=label&&label.offsetWidth>=node.offsetWidth&&label.offsetHeight>=node.offsetHeight?label:node;
+        const {left,right}=hit.getBoundingClientRect();
         // The pressed state scales the paint briefly. Measure the layout target.
-        const {offsetWidth:w,offsetHeight:h}=node;
+        const {offsetWidth:w,offsetHeight:h}=hit;
         if(w<43.9||h<43.9||left< -1||right>innerWidth+1)issues.push([node.className,node.textContent.slice(0,22),Math.round(w),Math.round(h),Math.round(left)]);
         n++;
       }
@@ -96,6 +99,95 @@ for(const [engine,width,height,scale] of engines) {
     await dialog.locator(".sheet-close").tap();
     await expect(dialog).toHaveCount(0);
     await page.waitForFunction(()=>!history.state?.__sheetLayer);
+  }
+  async function equipment(){
+    const gear=id=>stage.locator('[data-gear-uid="'+id+'"]');
+    const checkbox=id=>gear(id).locator(".gear-equipped input");
+    const bond=id=>gear(id).locator(".gear-bond-button");
+    const stock=stage.locator(".demo-stock .res-balance");
+    const cloak="cloak-of-protection",rod="rod-of-absorption",stone="stone-of-good-luck-luckstone",
+      ioun="ioun-stone-of-protection",modern="spell-scroll-2nd",legacy="spell-scroll-1st";
+    async function card(id,step,action){
+      await gear(id).locator(".game-row-main").tap();
+      await expect(dialog).toBeVisible();
+      await expect(dialog.locator('[data-art="item:'+id+'"]').first()).toBeVisible();
+      const button=dialog.locator(".sheet-footer button.primary");
+      if(id===ioun&&action)await expect(button).toContainText(action);
+      else if(action)await expect(button).toHaveText(action);
+      else await expect(button).toHaveCount(0);
+      await snapshot(step);
+    }
+    async function back(pay=false){
+      if(!pay)await close();
+      else{
+        await dialog.locator(".sheet-footer button.primary").tap();
+        await expect(dialog).toHaveCount(0);
+        await page.waitForFunction(()=>!history.state?.__sheetLayer);
+      }
+      // Complete one intentional gesture before selecting another item.
+      await page.waitForTimeout(310);
+    }
+    await expect(stock).toHaveText("2/3");
+    await expect(checkbox(cloak)).toBeChecked();
+    await card(cloak,"cloak","Снять");await back(true);
+    await expect(checkbox(cloak)).not.toBeChecked();
+    await expect(bond(cloak)).toHaveAttribute("aria-pressed","true");
+    await expect(stock).toHaveText("2/3");
+    await snapshot("kept");
+    await card(rod,"hold","Взять в руку");
+    await expect(dialog).toContainText("Нужно взять в руку и настроить.");
+    await back(true);
+    await expect(checkbox(rod)).toBeChecked();
+    await expect(bond(rod)).toHaveAttribute("aria-pressed","false");
+    await bond(rod).tap();
+    await expect(dialog).toContainText("Подтвердить настройку");
+    await snapshot("bond");await back(true);
+    await expect(stock).toHaveText("3/3");
+    await expect(bond(rod)).toHaveAttribute("aria-pressed","true");
+    await gear(rod).locator(".gear-equipped").tap();
+    await expect(checkbox(rod)).not.toBeChecked();
+    await expect(stock).toHaveText("3/3");
+    await snapshot("full");
+    await bond(ioun).tap();await expect(dialog).toContainText("Занято 3/3");
+    await expect(dialog.locator(".sheet-footer button.primary")).toHaveCount(0);
+    await snapshot("denied");await back();
+    await card(stone,"carry","Носить при себе");await back(true);
+    await expect(checkbox(stone)).toBeChecked();
+    await card(ioun,"waiting");
+    await expect(dialog).toContainText("Сначала настройтесь на камень");await back();
+    await expect(checkbox(ioun)).toHaveCount(0);
+    await expect(bond(ioun)).toHaveAttribute("aria-pressed","false");
+    await expect(checkbox(modern)).toHaveCount(0);
+    await card(modern,"manual");await back();
+    await expect(checkbox(legacy)).toBeChecked();
+    await card(legacy,"legacy","Убрать");await back(true);
+    await expect(gear(legacy)).toHaveCount(1);
+    await expect(checkbox(legacy)).toHaveCount(0);
+    await snapshot("stowed");
+    await card(legacy,"stowed-card");await back();
+    await bond(rod).tap();await expect(dialog).toContainText("Подтвердить прекращение");
+    await snapshot("release");await back(true);
+    await expect(stock).toHaveText("2/3");
+    await expect(bond(rod)).toHaveAttribute("aria-pressed","false");
+    await snapshot("released");
+    await bond(ioun).tap();await expect(dialog).toContainText("Подтвердить настройку");
+    await back(true);
+    await expect(stock).toHaveText("3/3");
+    await expect(checkbox(ioun)).not.toBeChecked();
+    await card(ioun,"orbit","Выпустить на орбиту");
+    await expect(dialog.locator(".sheet-footer [data-price=action]")).toContainText("Действие · Вручную");
+    await expect(dialog.locator(".sheet-footer .gear-manual-command")).toBeInViewport({ratio:.99});
+    await back(true);
+    await expect(checkbox(ioun)).toBeChecked();
+    await expect(bond(ioun)).toHaveAttribute("aria-pressed","true");
+    await snapshot("active");
+    await card(ioun,"stop","Убрать");
+    await expect(dialog.locator(".sheet-footer [data-price=action]")).toContainText("Действие · Вручную");
+    await expect(dialog.locator(".sheet-footer .gear-manual-command")).toBeInViewport({ratio:.99});
+    await back(true);
+    await expect(checkbox(ioun)).not.toBeChecked();
+    await expect(stock).toHaveText("3/3");
+    await snapshot("inactive");
   }
   async function compareSources(){
     const kinds=["item","weapon","spell","ability"];
@@ -226,6 +318,7 @@ for(const [engine,width,height,scale] of engines) {
       if(!await stage.locator(":scope > *").count())fail("Пустой пример");
       const initial=await snapshot();
       if(id==="comparison")await compareSources();
+      if(id==="equipment")await equipment();
       if(id==="types")assert.equal(new Set(initial.parts.map(e=>e[2])).size,13);
       if(section==="Классы"){
         identities.push(...await stage.locator("[data-art]").evaluateAll(xs=>xs.map(x=>x.dataset.art)));
@@ -285,9 +378,17 @@ for(const [engine,width,height,scale] of engines) {
         }
       }
       if(["added","select","technique","pending","ongoing","inspiration","isolated","auras","search","feature","cast","learn","rolling"].includes(id)){
-        const selector=id==="feature"?"[data-mechanic=apply]":id==="technique"?".rider":["ongoing","isolated","cast","learn"].includes(id)?".game-row-control button":
+        const selector=id==="feature"?"[data-mechanic=apply]":id==="technique"?".rider":id==="isolated"?".gear-equipped":["ongoing","cast","learn"].includes(id)?".game-row-control button":
           id==="rolling"?".demo-stack button:not(:disabled)":id==="auras"||id==="search"?":scope > button:not([data-mechanic])":"button.game-row-main";
         await stage.locator(selector).first().tap();await snapshot("changed");
+        if(id==="isolated"){
+          await expect(stage.locator(".gear-equipped input")).toBeChecked();
+          await expect(dialog).toHaveCount(0);
+          await stage.getByRole("button",{name:"Прервать концентрацию"}).tap();
+          await expect(stage.locator("[data-kind=effect]")).toHaveCount(0);
+          await expect(stage.locator(".gear-equipped input")).toBeChecked();
+          await snapshot("ended");
+        }
         if(id==="feature"||id==="cast"){
           await stage.locator("[data-open-card]").tap();await snapshot("apply");
           await dialog.locator(".sheet-footer button.primary").tap();

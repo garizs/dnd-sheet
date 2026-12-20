@@ -50,14 +50,6 @@
 .gear-entry .gear-highlight .game-row-title { color: var(--mobile-title-ink); font: 700 1.04rem/1.24 var(--mobile-font-title); }
 .gear-entry .game-row-meta { display: flex; gap: 5px; flex-wrap: wrap; font-size: .75rem; }
 .gear-entry .game-row-meta svg { vertical-align: text-bottom; margin-left: 10px; }
-.gear-entry .game-row-control { flex: 0 0 auto; padding: 0; display: flex; align-items: center; gap: 1px; }
-.gear-equipped { display: grid; place-items: center; min-width: 44px; min-height: 46px; margin: 0; cursor: pointer; }
-.gear-equipped input[type=checkbox] { width: 23px; height: 23px; margin: 0; accent-color: var(--mobile-positive); cursor: pointer; }
-.gear-bond-button {
-  background: transparent; color: var(--accent-text); border: none; padding-inline: 6px;
-  font-size: .75rem; font-weight: 640;
-}
-.gear-bond-button[aria-pressed=true] { background: color-mix(in srgb, var(--mobile-positive) 11%, transparent); color: var(--mobile-positive); }
 .gear-positive { color: var(--mobile-positive); }
 .gear-empty { padding: 8px 13px; }
 .gear-start-button { margin: 5px 13px 10px; max-width: calc(100% - 26px); }
@@ -101,11 +93,6 @@
 @media (max-width: 380px) {
   .gear-entry { margin-inline: 8px 2px; }
   .gear-entry .game-row-main { gap:7px; }
-  .gear-entry .game-row-control:has(.gear-bond-button) { display: contents; }
-  .gear-entry .game-row:has(.gear-bond-button) { display: grid; grid-template-columns: minmax(0,1fr) 44px; }
-  .gear-entry .gear-bond-button { grid-column:1; grid-row:2; justify-self:start; margin: 0 0 7px 44px; }
-  .gear-entry .gear-equipped { grid-column:2; grid-row:1; }
-  .gear-entry .gear-bond-button + .gear-equipped { grid-row:span 2; }
   .gear-coins { grid-template-columns:repeat(3,minmax(0,1fr)); }
   .gear-search button.secondary { padding-inline:6px; }
   .gear-search input[type=search] { font-size:.81rem; padding-left:27px; }
@@ -119,10 +106,6 @@
   .gear-summary, .gear-search { grid-template-columns: minmax(0,1fr); }
   .gear-summary .stat { min-height: 50px; flex-flow: row wrap; gap: 6px; padding-inline: 8px; }
   .gear-summary .stat > b { font-size: 1rem; }
-  .gear-entry .game-row-control:has(.gear-bond-button) { display: contents; }
-  .gear-entry .game-row:has(.gear-bond-button) { display: grid; grid-template-columns: minmax(0,1fr) 44px; }
-  .gear-entry .gear-bond-button { grid-column:1; grid-row:2; justify-self:start; margin: 0 0 7px 44px; }
-  .gear-entry .gear-equipped { grid-column:2; grid-row:1; }
 }
 @container (max-width: 10rem) {
   .gear-entry .game-row-title { font-size: .86rem; }

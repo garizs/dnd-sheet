@@ -14,6 +14,7 @@ import { RollHistoryEntry, RollOutcome } from "../ui/library/Outcomes";
 import { CardExample, dagger, fireball, flurry, OutcomeExample, Payment, ReadingCard, stun, type Inspect, type Reading } from "./Cards";
 import { damageKinds, family, fire, item, point, rolls, weapons, type Example } from "./cases";
 import { DamageComparison } from "./DamageComparison";
+import { EquipmentExample, DaggerControl } from "./Equipment";
 
 const classes: Resource[] = [
   {id:"channel-divinity",name:"Канал божественности",max:2,used:1,reset:"short"},
@@ -224,6 +225,7 @@ function Paths({id,read,outcome}:SectionProps) {
   const [ready,set]=useState(false);
   const [paid,pay]=useState(false);
   if(id==="payment")return <Payment/>;
+  if(id==="equipment")return <EquipmentExample/>;
   if(id==="blade")return <>
     <h3>Рюкзак</h3>
     <div className="game-group">
@@ -300,9 +302,10 @@ function Rows({id,read}:SectionProps) {
     <ApplyButton price={point} reason="Нужна хотя бы одна ци">Применить</ApplyButton>
   </>;
   if(id==="isolated")return <div className="game-group">
-    <MechanicRow kind="item" art="item:dagger" title="Психический кинжал" effects={item}
-      onTap={()=>read({...dagger,effects:item,children:undefined})} control={<ApplyButton intent="secondary"
-        aria-pressed={on} onClick={toggle}>{on?"Снять":"Взять"}</ApplyButton>}/>
+    <div className="gear-entry">
+      <MechanicRow kind="weapon" className="li item-line" art="item:dagger" title="Психический кинжал" effects={item}
+        onTap={()=>read({...dagger,effects:item,children:undefined})} control={<DaggerControl equipped={on} onToggle={toggle}/>}/>
+    </div>
     {!ended && <MechanicRow kind="effect" art="spell:web" title="Паутина"
       detail={{kind:"concentration",text:"Концентрация · 1 ч"}}
       onTap={()=>read({kind:"spell",title:"Паутина",art:"spell:web",detail:["Концентрация","До 1 часа"]})}

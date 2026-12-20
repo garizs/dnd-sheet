@@ -14,9 +14,10 @@ const parts=new Set([
   "CheckRow","StatScore","PassiveScore","FeatureTile","ProficiencyMark","StatusGroup","RowChoice","ChoiceTile","RowHelp",
   "Geometry","EffectsPreview","RollOutcome","RollHistoryEntry","DamageBreakdown","DamageType","AttackBonus","Die","SaveDC",
   "ResourcePrice","SlotPrice","ResourceScale","Balance","SlotSquare",
+  "ItemControls","EquipmentCondition","EquipmentButton",
 ]);
 const knownClass=/^(?:game-row(?:-(?:main|info|control|copy|title|meta|detail|price))?|mechanic-(?:part|price|effects|summary|attack|die|save|line|economy)|slot-price|slot-square|res-price|res-scale|res-balance|result-board|play-type|damage-group|item-dice-line|history-type|aa-tile|main-(?:stat|passive|check)|roll-technique)$/;
-const library=p=>p.startsWith("src/ui/library/")||["src/ui/Cost.tsx","src/ui/DamageType.tsx","src/ui/Sheet.tsx"].includes(p);
+const library=p=>p.startsWith("src/ui/library/")||["src/ui/Cost.tsx","src/ui/DamageType.tsx","src/ui/Sheet.tsx","src/ui/tabs/ItemControls.tsx"].includes(p);
 const totals={},composed={},problems=[],consumers=[],details=new Map();
 const visit=(root,handle)=>{
   if(!root||typeof root!=="object")return;
@@ -49,7 +50,7 @@ for(const path of files) {
       if(["data-mechanic","data-damage-type","data-formula","data-effect","data-price","data-economy"].includes(key))warn(a,"Своя разметка "+key);
       if(key==="className")visit(a.value,v=>{
         const part=v.type==="Literal"?v.value:v.type==="TemplateElement"?v.value.raw:null;
-        if(typeof part==="string"&&part.split(/\s+/).some(k=>knownClass.test(k)))warn(a,"Скопирована разметка "+part);
+        if(typeof part==="string"&&part.split(/\s+/).some(k=>knownClass.test(k)||k==="gear-equipped"||k==="gear-bond-button"))warn(a,"Скопирована разметка "+part);
       });
       if(tag==="MechanicRow"&&["price","detail","effects","meta","source","reason","title"].includes(key))visit(a.value,v=>{
         if(v.type==="JSXOpeningElement"||v.type==="JSXOpeningFragment")warn(v,"JSX вместо структурного поля "+key);

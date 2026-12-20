@@ -5,6 +5,7 @@ import type { Character, InvItem } from "../../rules/character";
 import { derive, itemBase, type AttackInfo } from "../../rules/derive";
 import { add, dice, flat, formatDice, formatMod, parseDice } from "../../rules/dice";
 import { ITEM_EFFECTS } from "../../rules/itemEffects";
+import { equipmentAction } from "../../rules/itemEquipment";
 import { burning, setEquipped, wandId, wandLeft } from "../../rules/itemGear";
 import { healingPotions } from "../../rules/itemActions";
 import type { Equipment, MagicItem } from "../../rules/types";
@@ -33,10 +34,11 @@ export function weaponBonus(item: InvItem) {
     ITEM_EFFECTS[item.magicId ?? ""]?.mods.reduce((sum, m) => sum + (m.k === "weapon" ? m.v : 0), 0) ?? 0;
 }
 
-export function equippable(item: InvItem, base?: Equipment | null, magic?: MagicItem | null) {
-  if (magic?.cat === "potion" || magic?.cat === "ammunition" || base?.sub === "ammunition") return false;
-  const s = item.stats;
-  return !!(base?.weapon || base?.armor || magic || s?.acBonus || s?.abilityBonuses || s?.effect || s?.effectDice);
+export function itemEquipment(item: InvItem, base: Equipment | null, magic: MagicItem | null, infused: boolean, ground?: boolean) {
+  const { stats, equipped, attuned } = item;
+  const modified = !!(stats?.acBonus || Object.values(stats?.abilityBonuses ?? {}).some(n => n > 0)
+    || stats?.effect?.trim() || stats?.effectDice?.trim());
+  return equipmentAction({ base, magic, infused, modified, ground, equipped, attuned });
 }
 
 export function baseCost(base: Equipment): Price | undefined {

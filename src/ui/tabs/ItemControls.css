@@ -1,0 +1,45 @@
+.gear-entry .game-row-control { flex: 0 0 auto; padding: 0; display: flex; align-items: center; gap: 1px; }
+.gear-equipped { display: grid; place-items: center; min-width: 44px; min-height: 46px; margin: 0; cursor: pointer; }
+.gear-equipped input[type=checkbox] { width: 23px; height: 23px; margin: 0; accent-color: var(--mobile-positive); cursor: pointer; }
+.gear-bond-button {
+  background: transparent; color: var(--accent-text); border: none; padding-inline: 6px;
+  font-size: .75rem; font-weight: 640;
+}
+.gear-bond-button[aria-pressed=true] { background: color-mix(in srgb, var(--mobile-positive) 11%, transparent); color: var(--mobile-positive); }
+
+@media (max-width: 380px) {
+  .gear-entry .game-row-control:has(.gear-bond-button) { display: contents; }
+  .gear-entry .game-row:has(.gear-bond-button) { display: grid; grid-template-columns: minmax(0,1fr) 44px; }
+  .gear-entry .gear-bond-button { grid-column:1; grid-row:2; justify-self:start; margin: 0 0 7px 44px; }
+  .gear-entry .gear-equipped { grid-column:2; grid-row:1; }
+  .gear-entry .gear-bond-button + .gear-equipped { grid-row:span 2; }
+}
+@container (max-width: 14rem) {
+  .gear-entry .game-row-control:has(.gear-bond-button) { display: contents; }
+  .gear-entry .game-row:has(.gear-bond-button) { display: grid; grid-template-columns: minmax(0,1fr) 44px; }
+  .gear-entry .gear-bond-button { grid-column:1; grid-row:2; justify-self:start; margin: 0 0 7px 44px; }
+  .gear-entry .gear-equipped { grid-column:2; grid-row:1; }
+  .gear-entry .gear-bond-button + .gear-equipped { grid-row:span 2; }
+}
+.sheet-footer .gear-manual-command {
+  display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 4px;
+}
+.sheet-footer .gear-manual-command[data-mechanic=apply] > .mechanic-price {
+  display: block; margin: 0; font-size: .8rem; line-height: 1.2;
+}
+.gear-manual-command .mechanic-economy { margin-right: .24em; }
+[data-stacked] .sheet-footer .gear-manual-command[data-mechanic=apply] {
+  font-size: .91rem; line-height: 1.18; padding: 7px 5px;
+}
+[data-stacked] .sheet-footer .gear-manual-command[data-mechanic=apply] > .mechanic-price {
+  font-size: .75rem; line-height: 1.12;
+}
+/* At large text sizes even the header has to scroll. Keep the cost in view
+   until the keyboard leaves too little room to edit a note. */
+dialog.sheet-dialog[data-short] .sheet:has(> .sheet-footer > .gear-manual-command) {
+  scroll-padding-bottom: clamp(0px, calc(var(--sheet-visible) - 340px), 5.5rem);
+}
+dialog.sheet-dialog[data-short] .sheet-footer:has(> .gear-manual-command) {
+  position: sticky; bottom: min(0px, calc(var(--sheet-visible) - 520px));
+  z-index: 2; background: var(--mobile-dialog);
+}
