@@ -416,7 +416,7 @@ h2 .eco.small { margin-right: 4px; position: relative; top: -2px; }
 .bg-form label { margin: 0; }
 .bg-form input, .bg-form select, .bg-form textarea { margin-top: 4px; font-size: 16px; }
 .bg-form textarea { min-height: 76px; display: block; }
-.bg-form .chip { min-height: 40px; }
+.bg-form .chip { min-height: var(--mobile-target, 44px); }
 .sheet:has(> .bg-save) { padding-bottom: 0; }
 .bg-save { position: sticky; bottom: 0; display: flex; gap: 8px; margin-top: 8px; padding: 10px 0 calc(12px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--border); }
 .bg-snippet { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -426,7 +426,7 @@ h2 .eco.small { margin-right: 4px; position: relative; top: -2px; }
 .level-up .li { min-width: 0; }
 .level-up .seg { flex-wrap: wrap; }
 .level-up .li > .chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
-.level-up .chip { min-height: 42px; }
+.level-up .chip { min-height: var(--mobile-target, 44px); }
 .level-up .chips .faint { grid-column: 1 / -1; text-align: center; }
 .sheet { max-height: 90dvh; overscroll-behavior: contain; scroll-padding-block: 12px 72px; }
 body:has(.overlay) { overflow: hidden; }
@@ -442,5 +442,5 @@ body:has(.overlay) { overflow: hidden; }
   .li.tap { min-height: 44px; }
   .wiz-footer .preview { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
   .wiz .choice .row { flex-wrap: wrap; }
-  .wiz .chips .chip, .card .chips .chip { min-height: 38px; display: inline-flex; align-items: center; justify-content: center; }
+  .wiz .chips .chip, .card .chips .chip { min-height: var(--mobile-target, 44px); display: inline-flex; align-items: center; justify-content: center; }
 }

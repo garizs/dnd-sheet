@@ -121,8 +121,16 @@ function LayerDialog({ onClose, onInfo, title, subtitle, art, footer, label, cla
 
     const header = node.querySelector<HTMLElement>(".sheet-title")!;
     const footer = node.querySelector<HTMLElement>(".sheet-footer");
+    // A late text-size change can leave the dialog's width unchanged. Listen
+    // to the caption as well, so that the buttons stay above a wrapped title.
+    function stackHeader() {
+      const em = parseFloat(getComputedStyle(node).fontSize);
+      node.toggleAttribute("data-stacked",node.clientWidth <= 14 * em);
+    }
+    stackHeader();
     let lastHeight = 0;
     let reveal = 0;
+    let reflow = 0;
     function fit() {
       const view = window.visualViewport;
       if (!view || view.scale !== 1) return;
@@ -150,7 +158,10 @@ function LayerDialog({ onClose, onInfo, title, subtitle, art, footer, label, cla
       }
     }
     fit();
-    const observe = typeof ResizeObserver === "function" ? new ResizeObserver(fit) : undefined;
+    const observe = typeof ResizeObserver === "function" ? new ResizeObserver(()=>{
+      cancelAnimationFrame(reflow);
+      reflow = requestAnimationFrame(()=>{ stackHeader(); fit(); });
+    }) : undefined;
     observe?.observe(header);
     if (footer) observe?.observe(footer);
     const viewport = window.visualViewport;
@@ -158,6 +169,7 @@ function LayerDialog({ onClose, onInfo, title, subtitle, art, footer, label, cla
     viewport?.addEventListener("scroll", fit);
     return () => {
       cancelAnimationFrame(reveal);
+      cancelAnimationFrame(reflow);
       observe?.disconnect();
       viewport?.removeEventListener("resize", fit);
       viewport?.removeEventListener("scroll", fit);

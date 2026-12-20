@@ -8,9 +8,11 @@
 .divine-line { display:flex; align-items:center; flex-wrap:wrap; gap:6px; }
 .divine-slots { display:flex; flex-wrap:wrap; gap:6px; }
 .divine-slots button { flex:1 0 auto; max-width:100%; }
-.divine-line > * { flex:1; min-width:0; }
-.divine-line > span { flex:0 0 auto; }
+.divine-line > * { flex:1 1 5.5rem; min-width:var(--mobile-target); }
+.divine-line > span { flex:0 0 auto; min-width:0; }
+.divine-levels { display:grid; gap:6px; grid-template-columns:repeat(auto-fit,minmax(max(var(--mobile-target),2.875rem,18%),1fr)); }
 .divine-stack button,.divine-stack small, .divine-modal small,.divine-group p {overflow-wrap:anywhere;white-space:normal;}
+.divine-levels button { padding-inline:4px; white-space:nowrap; }
 .divine-stack button[aria-pressed=true] { border-color:var(--accent); color:var(--accent); }
 .divine-target {gap:3px;}
 .divine-stack button, .divine-target input { min-height:44px; }
@@ -20,7 +22,7 @@
 .divine-small {font-size:13px;line-height:1.4;}
 .divine-row {border-top:1px solid currentColor; margin-top:4px;padding-top:6px;}
 .divine-response {display:grid;gap:8px;margin-block:8px;grid-template-columns:minmax(0,1fr);}
-.divine-line .divine-cell {min-width:44px}
+.divine-line .divine-cell {flex-basis:var(--mobile-target)}
 .divine-head .res-bar.res-compact { width:auto; max-width:100%; margin-inline-start:auto; }
 .divine-group > .game-group + .game-group {margin-top:4px;}
 .divine-group .vital-check {font-size:.8125rem; margin:0;}

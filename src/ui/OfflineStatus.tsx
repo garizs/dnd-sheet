@@ -30,9 +30,11 @@ export function OfflineStatus() {
 
 export function Credits() {
   return <div className="faint sheet-credits">
-    Неофициальный лист по <a href="https://company.wizards.com/en/legal/fancontentpolicy" rel="noreferrer" target="_blank">правилам для фанатских работ</a>.
+    Неофициальный лист персонажа. Проект не одобрен и не спонсируется правообладателями.
     Часть материалов © Wizards of the Coast LLC.
-    Изображения <a href="https://bg3.wiki/wiki/Main_Page" rel="noreferrer" target="_blank">BG3 Wiki</a> © Larian Studios и Wizards of the Coast.
-    Проект не одобрен и не спонсируется правообладателями. <a href="https://baldursgate3.game/bg3-fan-content-terms/" rel="noreferrer" target="_blank">Условия BG3</a>
+    Изображения © Larian Studios и Wizards of the Coast.
+    <a href="https://bg3.wiki/wiki/Main_Page" rel="noreferrer" target="_blank">Изображения из BG3 Wiki</a>
+    <a href="https://company.wizards.com/en/legal/fancontentpolicy" rel="noreferrer" target="_blank">Правила для фанатских работ</a>
+    <a href="https://baldursgate3.game/bg3-fan-content-terms/" rel="noreferrer" target="_blank">Условия BG3</a>
   </div>;
 }

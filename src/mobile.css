@@ -165,6 +165,11 @@ a { color:var(--accent) }
 .offline-state { padding-block:9px; color:var(--text-2) }
 .offline-state svg { vertical-align:-4px; margin-right:6px }
 .sheet-credits { font-size:.75rem; margin-block:3px }
+.sheet-credits a {
+  display:flex; justify-content:center; align-items:center; padding:7px 10px; min-height:var(--mobile-target);
+  background:var(--surface-2); border:1px solid var(--border); border-radius:var(--mobile-button-radius);
+  text-decoration:underline; text-underline-offset:3px; margin-block:8px; font-size:var(--mobile-caption);
+}
 .sheet-credits + .sheet-credits { border-top:1px solid var(--border); padding-top:11px }
 .app .bottomnav {
   background:var(--mobile-bar);

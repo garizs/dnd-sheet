@@ -28,7 +28,7 @@ dialog.sheet-dialog .sheet {
   min-height:52px;
 }
 .sheet-title.with-art {
-  padding-block:16px; min-height:98px;
+  padding-block:16px; min-height:98px; flex-wrap:wrap;
   background:linear-gradient(108deg,color-mix(in srgb,var(--mobile-gold) 7%,transparent),var(--mobile-bar));
   border-bottom:1px solid color-mix(in srgb,var(--mobile-gold) 35%,transparent);
 }
@@ -38,13 +38,14 @@ dialog.sheet-dialog .sheet {
   width:8px; height:8px; background:var(--mobile-gold); outline:3px solid var(--mobile-dialog);
 }
 .sheet-caption { flex:1 1 auto; min-width:0 }
+.sheet-title.with-art .sheet-caption { flex-basis:9.5em }
 .sheet-title h2 { margin:0; font: 700 1.27rem/1.22 var(--mobile-font-title); color:var(--mobile-title-ink) }
 .sheet-subtitle { margin-top:5px; font-size:.84rem; font-weight:550; color:var(--text-2) }
 .sheet-title button.sheet-close {
   position:absolute; right:2px; top:3px; color:var(--text-2);
   min-width:44px; min-height:44px; display:grid; padding:0; place-items:center;
 }
-.sheet-title:has(.roll-info) { min-height:98px }
+dialog.sheet-dialog .sheet-title:has(.roll-info) { min-height:98px }
 .sheet-title .roll-info {
   position:absolute; right:2px; bottom:2px; width:44px; min-height:44px;
   display:grid; place-items:center; padding:0; color:var(--text-2);
@@ -74,14 +75,12 @@ dialog.sheet-dialog[data-short] .sheet-body { overflow:visible }
   dialog.sheet-dialog .sheet { display:block; overflow-y:auto }
   dialog.sheet-dialog .sheet-body { overflow:visible }
 }
-@container card (max-width: 13.2rem) {
-  dialog.sheet-dialog .sheet-title.with-art {
-    display:grid; grid-template-columns:minmax(0,1fr) 44px;
-    padding:10px 12px 11px; gap:6px;
-  }
-  .sheet-title.with-art .sheet-caption { grid-column:1/-1 }
-  .sheet-title h2, .sheet-subtitle { hyphens:auto; text-wrap:pretty }
-  .sheet-title:has(.roll-info) .roll-info { inset:3px 48px auto auto; padding:0 }
-  .sheet-title:not(.with-art):has(.roll-info) { padding:50px 12px 10px }
-  .sheet-footer { gap:6px; padding-block:8px }
+dialog.sheet-dialog[data-stacked] .sheet-title.with-art {
+  display:grid; grid-template-columns:minmax(0,1fr) 44px;
+  padding:10px 12px 11px; gap:6px;
 }
+[data-stacked] .sheet-title.with-art .sheet-caption { grid-column:1/-1 }
+[data-stacked] :is(.sheet-title h2,.sheet-subtitle) { hyphens:auto; text-wrap:pretty }
+[data-stacked] .sheet-title .roll-info { inset:3px 48px auto auto; padding:0 }
+[data-stacked] .sheet-title:not(.with-art):has(.roll-info) { padding:50px 12px 10px }
+[data-stacked] .sheet-footer { gap:6px; padding-block:8px }

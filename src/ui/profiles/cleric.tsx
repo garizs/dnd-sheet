@@ -45,7 +45,7 @@ export function AfterRoll({ c, sheet, roll, onBonus }: AfterRollProps) {
       <summary>Разрушитель заклинаний · до {levels[d.slot]}</summary>
       <div className="divine-stack">
         <Target text="Заклинание на союзнике" change={set} value={name}/>
-        <div className="divine-line">{levels.map((l, n) => <button key={l} aria-pressed={selected === n}
+        <div className="divine-levels">{levels.map((l, n) => <button key={l} aria-pressed={selected === n}
           disabled={n > d.slot} onClick={() => select(n)}>{n ? l : "0"}</button>)}</div>
         <ApplyButton intent="secondary" disabled={selected == null || !name.trim()} onClick={() => {
           if (selected == null || selected > d.slot || !name.trim() || useStore.getState().lastRoll?.id !== roll.id) return;
