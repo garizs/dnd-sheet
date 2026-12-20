@@ -20,6 +20,19 @@ import { MoveMark, SpellRead } from "./tabs/SpellCard";
 import "./Effects.css";
 
 interface Props { c: Character; sheet: Sheet }
+
+function conditionImmunity(c: Character, sheet: Sheet, id: string) {
+  if ((id === "frightened" || id === "charmed") && c.toggles.rage &&
+    sheet.features.some(({ feature }) => feature.id === "mindless-rage")) return "Бездумная ярость";
+  if (id === "poisoned") {
+    const feature = sheet.features.find(({ feature }) =>
+      ["alchemist-chemical-mastery", "purity-of-body", "natures-ward"].includes(feature.id));
+    if (feature) return feature.feature.name;
+    const trait = sheet.traits.find(t => t.id === "poison-immunity");
+    if (trait) return trait.name;
+  }
+  return paladinImmunity(c, id);
+}
 const exhaustion = [
   "Без штрафов",
   "Помеха проверкам характеристик",
@@ -48,7 +61,7 @@ export function ConditionsDialog({ c, sheet, onClose }: Props & { onClose: () =>
     read(id);
   };
   const change = (id: string, on: boolean, owner?: string) => {
-    if (table?.project || on && paladinImmunity(c, id)) return openInfo(id);
+    if (table?.project || on && conditionImmunity(c, sheet, id)) return openInfo(id);
     update(c.id, x => {
       setManualCondition(x, id, on);
       if (on && owner?.trim()) ((x.vitals ??= {}).sources ??= {})[id] = owner.trim();
@@ -68,8 +81,8 @@ export function ConditionsDialog({ c, sheet, onClose }: Props & { onClose: () =>
         const linked = effectsFor(c, cd.id);
         const desc = linked.map(e => cat.spells[e.id]?.name + " · " + effectTime(e.remaining));
         if (active && (!linked.length || c.vitals?.manual?.includes(cd.id))) desc.push(c.vitals?.sources?.[cd.id] || "Вручную");
-        const immunity = active ? undefined : paladinImmunity(c, cd.id);
-        if (immunity) desc.push(immunity + " · иммунитет");
+        const immunity = conditionImmunity(c, sheet, cd.id);
+        if (immunity) desc.push(active && immunity === "Бездумная ярость" ? "Подавлено до конца ярости" : immunity + " · иммунитет");
         const needsSource = ["charmed", "frightened"].includes(cd.id);
         return <GameRow key={cd.id} art={linked.length ? "spell:" + linked[0].id : "condition:" + cd.id}
           title={cd.name} label={cd.name} muted={!!immunity} detail={desc.join(" · ") || undefined}
@@ -100,13 +113,13 @@ export function ConditionsDialog({ c, sheet, onClose }: Props & { onClose: () =>
         <li key={i}>{i < c.exhaustion ? <b>{name}</b> : name}</li>)}</ol>}
       <RulesText paras={conditionById[reading]?.desc} />
       {reading !== "exhaustion" && !table?.project && <>
-        {paladinImmunity(c, reading) && <p>{paladinImmunity(c, reading)} · иммунитет</p>}
+        {conditionImmunity(c, sheet, reading) && <p>{conditionImmunity(c, sheet, reading)} · иммунитет</p>}
         <label className="effect-origin">Источник
           <input value={source} placeholder="Имя существа или эффекта" maxLength={96} onChange={e => setSource(e.target.value)} />
         </label>
         <div className="effect-choices">
           {manual && <button className="secondary" onClick={() => { change(reading, false); read(undefined); }}>Снять ручную отметку</button>}
-          <button className="primary" disabled={!!paladinImmunity(c, reading)} onClick={() => { change(reading, true, source); read(undefined); }}>{manual ? "Сохранить источник" : "Отметить вручную"}</button>
+          <button className="primary" disabled={!!conditionImmunity(c, sheet, reading)} onClick={() => { change(reading, true, source); read(undefined); }}>{manual ? "Сохранить источник" : "Отметить вручную"}</button>
         </div>
       </>}
     </Modal>}
@@ -119,13 +132,15 @@ export function ConditionsSummary({ c, sheet }: Props) {
   if (!active.length && !open) return null;
   return <>
     <button className="effect-summary" onClick={() => setOpen(true)} aria-label="Действующие состояния">
-      {active.map(id => <span key={id}><Art art={"condition:" + id} size={25} />{conditionName(id)}{id === "exhaustion" ? " " + c.exhaustion : ""}</span>)}
+      {active.map(id => <span key={id}><Art art={"condition:" + id} size={25} />{conditionName(id)}{id === "exhaustion" ? " " + c.exhaustion :
+        conditionImmunity(c, sheet, id) === "Бездумная ярость" ? " · подавлено до конца ярости" : ""}</span>)}
       <strong>Скорость {sheet.speed.value} фт</strong>
     </button>
     {open && <ConditionsDialog c={c} sheet={sheet} onClose={() => setOpen(false)} />}
   </>;
 }
 
+const temporaryArt = (id: string) => "feature:" + (id.startsWith("spores-fungal-infestation#") ? id.split("#")[0] : id);
 function modifier(e: SpellEffect) {
   if (e.detail) return e.detail;
   if (e.id === "call-lightning") return e.storm ? "Гроза" : "";
@@ -193,15 +208,22 @@ export function Effects({ c, sheet, concentration = false, onSpell }: Props & {
       .map(e => <LightningAgain key={e.id} c={c} sheet={sheet} effect={e}/>)}
     {features.map(f => <div className="effect-row" key={f.id}>
       <button className="effect-read" onClick={() => setFeature(f.id)}>
-        <Art art={"feature:" + f.id} size={34} />
+        <Art art={temporaryArt(f.id)} size={34} />
         <span className="effect-text"><b>{f.name}</b><small>{f.remaining === 0 ? "До конца хода" : f.remaining === 6 ? "До начала вашего хода" : effectTime(f.remaining)}</small></span>
         {f.detail && <strong>{f.detail}</strong>}
         <IconChevronRight size={16} aria-hidden />
       </button>
     </div>)}
-    {selected && <Modal open title={selected.name} art={"feature:" + selected.id} onClose={() => setFeature(undefined)}>
+    {selected && <Modal open title={selected.name} art={temporaryArt(selected.id)} onClose={() => setFeature(undefined)}>
       {selected.detail && <p>{selected.detail}</p>}
       <RulesText paras={cat.features[selected.id.split("#")[0]]?.desc} />
+      {(selected.id.startsWith("spores-fungal-infestation#") || selected.id === "wild-companion") &&
+        <button className="secondary" onClick={() => {
+          update(c.id, x => {
+            if (x.vitals?.features) x.vitals.features = x.vitals.features.filter(e => e.id !== selected.id);
+          }, "Завершено · " + selected.name);
+          setFeature(undefined);
+        }}>Отметить исчезновение</button>}
     </Modal>}
     {read?.featureName && <Modal open title={read.featureName} art={read.id} subtitle={effectTime(read.remaining)} onClose={() => setRead(undefined)}>
       {read.detail && <p>{read.detail}</p>}

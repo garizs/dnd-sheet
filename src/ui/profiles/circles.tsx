@@ -4,7 +4,7 @@ import { actCards } from "../../rules/acts";
 import { druid, wild } from "../../rules/profiles/beast";
 import { divineState, gameTime } from "../../rules/profiles/divineState";
 import { economyReason } from "../../rules/turn";
-import { effectTime, replaceTemp } from "../../rules/vitals";
+import { effectTime, healCharacter, replaceTemp } from "../../rules/vitals";
 import { formatMod, parseDice, rollDie } from "../../rules/dice";
 import { useStore } from "../../state/store";
 import { ResourceBar } from "../Resources";
@@ -153,12 +153,33 @@ function Dreams(props: ProfileActionProps) {
 export function CircleStatus({ c, sheet }: Owner) {
   const [open, set] = useState(false);
   const [amount, change] = useState("");
+  const [switching, selectStar] = useState(false);
+  const [healing, choose] = useState(false);
+  const [target, name] = useState("");
+  const [own, include] = useState(false);
+  const [near, check] = useState(false);
   const { showInfo, dialog } = useActInfo(c,sheet);
   const d = c.profiles?.divine;
   const level = druid(c)?.level ?? 0;
   if (!level || !d || !d.spirit && !d.symbiosis && !d.stars && !d.totem) return null;
   const now = gameTime(c);
   const bonus = reason(c,sheet,"bonus");
+  const changeable = d.stars?.change && level >= 10 && !c.turn?.action && !c.turn?.bonus && !c.turn?.attacks && !c.turn?.outsideTurn;
+  const chalice = d.healing === "chalice";
+  const healName = chalice ? "Чаша" : "Дух единорога";
+  const healArt = chalice ? "feature:" + star : "feature:" + shepherd;
+  const finishHealing = () => { choose(false); include(false); name(""); check(false); };
+  const healed = (amount: number) => {
+    const list = [own ? c.name : "",target.trim()].filter(Boolean).join(", ");
+    useStore.getState().update(c.id, x => {
+      const state = divineState(x);
+      if (!state.healing || state.healing !== d.healing) return;
+      if (own) healCharacter(x,sheet,Math.max(0,amount));
+      delete state.healing;
+      state.last = {name:healName,lines:[list+" · лечение "+Math.max(0,amount)]};
+    },healName);
+    finishHealing();
+  };
   const dc = sheet.casting.find(k=>k.classId === "druid");
   const atk = dc?.attack ?? sheet.checkBonus.wis;
   const info = (key:string) => {
@@ -197,7 +218,33 @@ export function CircleStatus({ c, sheet }: Owner) {
     </Modal>}
     {d.symbiosis && <GameRow art={"feature:"+symbiosis} title="Симбиотическая сущность" detail={"Ореол " + haloDice(c) + " · " + effectTime(d.symbiosis-now)} onInfo={() => info(symbiosis)}/>}
     {d.stars && <GameRow art={"feature:"+star} title={"Звёздная форма · "+names[d.stars.type]} detail={effectTime(d.stars.expires-now)}
+      price={changeable ? "Сменить" : undefined} onTap={changeable ? () => selectStar(true) : () => info(star)}
       onInfo={() => info(star)}/>}
+    {d.stars && changeable && switching && <Modal open title="Сменить созвездие" art="feature:stars-twinkling-constellations" onClose={() => selectStar(false)}>
+      <div className="divine-stack"><p>В начале хода · без расхода облика и бонусного действия</p>
+        {(["dragon","archer","chalice"] as const).map(type => <button key={type} disabled={type === d.stars?.type} onClick={() => {
+          if (commit(c,sheet,"Созвездие · " + names[type],"none",{},x => {
+            const state = divineState(x);
+            if (state.stars) state.stars = {type,expires:state.stars.expires};
+          })) selectStar(false);
+        }}>{names[type]}</button>)}
+      </div>
+    </Modal>}
+    {d.healing && <GameRow art={healArt} title={healName} detail={chalice ? "Дополнительное лечение в 30 фт" : "Всем выбранным в ауре"}
+      price={chalice ? (level >= 10 ? "2к8" : "1к8") + " " + formatMod(sheet.mods.wis) : "+" + level}
+      onTap={() => choose(true)} onInfo={() => info(chalice ? star : shepherd)}/>}
+    {d.healing && healing && <Modal open title={healName} art={healArt} onClose={finishHealing}>
+      <div className="divine-stack">
+        <Confirm checked={near} toggle={check}>{chalice ? "Цель в 30 фт" : "Все выбранные в ауре духа"}</Confirm>
+        <Confirm checked={own} toggle={value => { include(value); if (chalice && value) name(""); }}>{chalice ? "Лечить себя" : "Включить себя"}</Confirm>
+        {(!chalice || !own) && <Target text={chalice ? "Цель" : "Союзники"} value={target} change={name}/>}
+        <button className="primary" disabled={!near || !own && !target.trim()} onClick={() => {
+          if (!chalice) return healed(level);
+          rollDamage(healName,{...parseDice(level>=10?"2d8":"1d8"),flat:sheet.mods.wis},
+            {art:healArt,damageType:"healing",onResult:r=>healed(r.total)});
+        }}>{chalice ? "Бросить и применить" : "Применить лечение · +" + level}</button>
+      </div>
+    </Modal>}
     {d.stars?.type === "archer" && <GameRow art={"feature:"+star} title="Лучник" price={d.stars.initial ? "Сразу" : "▲"}
       detail={"60 фт · к20 " + formatMod(atk.value)} muted={!d.stars.initial && !!bonus} onInfo={() => info(star)} onTap={() => {
         rollCheck("Лучник",atk,{ art:"feature:"+star, context:{ character:c,sheet,kind:"attack" },

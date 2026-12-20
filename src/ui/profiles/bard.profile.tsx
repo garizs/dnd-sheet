@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import type { AbilityProfile, ProfileActionProps } from "../abilityProfiles";
-import { BARD, availableResourceSlots } from "../../rules/resources";
+import { BARD, INFECTIOUS, availableResourceSlots } from "../../rules/resources";
+import { BardAction } from "../BardActions";
 import { BATTLE_MAGIC, CREATION, MANTLE, WORDS, WHISPERS, FLOURISH, bardAction, mantleHp, creationSize,
   inspirationDie, canUseCreation } from "../../rules/profiles/bard";
 import { getLevel, profile, profileEvent } from "../../rules/profiles/powers";
@@ -9,6 +10,7 @@ import { effectTime } from "../../rules/vitals";
 import { rollDie } from "../../rules/dice";
 import { useStore, type RollResult } from "../../state/store";
 import { personalAttack } from "../tabs/useWeaponAttack";
+import { WeaponShoot } from "../attackProfiles";
 import { ResourcePrice } from "../Resources";
 import { Art } from "../Art";
 import { Activity, distanceOK, NumberField, PowerForm, TargetField, usePowerChange, validDie } from "./powers";
@@ -17,6 +19,7 @@ const emptyTarget = () => ({name:"",range:"",see:false,move:false});
 const sizeNames = ["Средний или меньше","Большой","Огромный"];
 const roman = ["","I","II","III","IV","V","VI","VII","VIII","IX"];
 export function BardAfterSpell({ c,sheet,roll }:Pick<ProfileActionProps,"c"|"sheet">&{roll:RollResult}) {
+  const shoot=useContext(WeaponShoot) ?? personalAttack(c,sheet).shoot;
   if (roll.spellAfter?.classId!=="bard" || !profile(c).battleMagic || roll.followUp ||
       economyReason(c,"bonus") || c.pendingSpell || c.pendingAttack) return null;
   return <div className="power-list">{sheet.attacks.filter(a=>a.uid!=="unarmed").map(a=>
@@ -24,7 +27,7 @@ export function BardAfterSpell({ c,sheet,roll }:Pick<ProfileActionProps,"c"|"she
       const store = useStore.getState();
       if (store.lastRoll?.id!==roll.id || store.chars[c.id]!==c) return;
       store.clearRoll();
-      personalAttack(c,sheet).shoot(a,"bonus");
+      shoot(a,"bonus");
     }}><Art art={"feature:"+BATTLE_MAGIC} size={24}/>▲ Боевая магия · {a.name}</button>)}</div>;
 }
 
@@ -52,7 +55,9 @@ function Action(props:ProfileActionProps) {
   const own = group.find(t=>t.name.toLowerCase()===c.name.trim().toLowerCase());
   const range = create ? 10 : 60;
   const exists = current && current.expires > (c.vitals?.elapsed ?? 0);
-  const errors = (targets.some(t=>t.range && !distanceOK(t.range,range)) && "До " + range + " фт") ||
+  const errors = economyReason(c,create ? "action" : "bonus") ||
+    (!create && !sheet.resources.some(r=>r.id===BARD && r.used<r.max) && "Нет вдохновения барда") ||
+    (targets.some(t=>t.range && !distanceOK(t.range,range)) && "До " + range + " фт") ||
     (new Set(group.filter(t=>t.name).map(t=>t.name.toLowerCase())).size < group.filter(t=>t.name).length && "Выбрана одна и та же цель") ||
     (create && gold && !canUseCreation(level,size,Number(gold)) && (level < 14 ? "Предел · " + level*20 + " зм" : "Проверьте цену")) ||
     (!create && !words && own?.move && economyReason(c,"reaction")) || (paid && !slots.length && "Нет ячейки II или выше");
@@ -132,10 +137,12 @@ export const Section: NonNullable<AbilityProfile["Section"]> = ({ c, group }) =>
 
 export default {
   classId:"bard",
-  handles:card=>[WORDS,CREATION,MANTLE].includes(card.key),
-  Action,
+  handles:card=>[WORDS,CREATION,MANTLE,INFECTIOUS].includes(card.key),
+  Action: props=>props.card.key===INFECTIOUS ? <BardAction {...props}/> : <Action {...props}/>,
   Section,
   reason(card,c,sheet) {
+    if (card.key === INFECTIOUS && !c.resourceEffects?.granted?.some(g=>g.expires>(c.vitals?.elapsed??0)))
+      return "Сначала передайте кость союзнику";
     if (card.key !== CREATION) return;
     if (!card.id.endsWith("#1") && !c.used[CREATION]) return economyReason(c,"action");
     return economyReason(c,"action") || (!availableResourceSlots(c,sheet,2).length ? "Нет ячейки II или выше" : null);

@@ -23,14 +23,20 @@ function adjust(id: string, change: (roll: RollResult) => RollResult | undefined
   return true;
 }
 
-export function applyRollBonus(id: string, value: number, source: string) {
+export function applyRollBonus(id: string, value: number, source: string, intent: "apply" | "undo" = "apply") {
   if (!Number.isFinite(value) || !source) return false;
   return adjust(id, old => {
     const applied = old.applied ?? [];
-    if ((value >= 0) === applied.includes(source)) return;
-    return { ...old, total: old.total + value,
-      applied: value >= 0 ? [...applied, source] : applied.filter(s => s !== source),
-      parts: value >= 0 ? [...old.parts, { label: source, value }] : old.parts.filter(p => p.label !== source) };
+    if (intent === "undo") {
+      // An ability modifier can itself be negative. Undo only the matching added part.
+      const index = old.parts.map(p => p.label).lastIndexOf(source);
+      if (!applied.includes(source) || index < 0 || old.parts[index].value !== value) return;
+      return { ...old, total: old.total - value, applied: applied.filter(s => s !== source),
+        parts: old.parts.filter((_, i) => i !== index) };
+    }
+    if (applied.includes(source)) return;
+    return { ...old, total: old.total + value, applied: [...applied, source],
+      parts: [...old.parts, { label: source, value }] };
   });
 }
 

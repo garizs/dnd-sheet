@@ -9,6 +9,9 @@ export interface ProfileState {
   battleMagic?: boolean;
   bookLost?: boolean;
   copied?: string[];
+  blade?: string;
+  familiar?: { form: string; reacted?: boolean; choosing?: boolean };
+  talismanHolder?: string;
   genie?: PatronKind;
   vessel?: "held" | "lost";
   wishRests?: number;
@@ -43,6 +46,10 @@ export function normalizeProfileState(raw: unknown): ProfileState | undefined {
   for (const key of ["bookLost", "battleMagic", "defyDeath"] as const) if (raw[key] === true) p[key] = true;
   if (raw.vessel === "held" || raw.vessel === "lost") p.vessel = raw.vessel;
   if (text(raw.weaponTarget,100)) p.weaponTarget = raw.weaponTarget;
+  if (text(raw.blade,120)) p.blade = raw.blade;
+  if (text(raw.talismanHolder,100)) p.talismanHolder = raw.talismanHolder;
+  if (obj(raw.familiar) && text(raw.familiar.form,60))
+    p.familiar = {form:raw.familiar.form, reacted:raw.familiar.reacted===true, choosing:raw.familiar.choosing===true};
   if (raw.genie === "dao" || raw.genie === "djinni" || raw.genie === "efreeti" || raw.genie === "marid") p.genie = raw.genie;
   if (count(raw.wishRests, 4) && raw.wishRests) p.wishRests = raw.wishRests;
   if (count(raw.flourish, 12) && raw.flourish) p.flourish = raw.flourish;
@@ -79,6 +86,7 @@ export function afterPowersRest(c: Character, kind: "short" | "long") {
   delete p.curse;
   delete p.weaponTarget;
   delete p.tentacle;
+  if (p.familiar) delete p.familiar.reacted;
   if (p.wishRests && kind === "long") {
     p.wishRests--;
     profileEvent(c, "genie-limited-wish", "Ограниченное желание",

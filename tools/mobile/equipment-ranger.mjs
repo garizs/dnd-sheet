@@ -52,6 +52,18 @@ try{
     await rider(h,"Метка охотника");const next=await h.damage("second");assert.equal(count(next,8),1);assert.equal(count(next,6),1);
     await h.next();await pick(h,"Целый огр");await h.shot("longbow",9,"whole");assert.match(await h.dialog(),/неполные хиты/);
     await h.tap(defeated);await h.verify("hunter",s=>assert.equal(s.profiles.ranger.wounded,false));
+    const high=ranger("hunter",11);high.choices.multiattack=["multiattack-volley"];
+    await h.enter(high);await h.fight();await h.act("multiattack-volley");
+    const targets=h.active().getByLabel("Имена целей");
+    await targets.fill("Орк, Орк");await h.active().getByLabel(/Вижу точку/).check();await h.snap("duplicate");
+    assert.match(await h.dialog(),/Каждая цель участвует только один раз/);
+    await targets.fill("Орк, Огр, Волк");await h.tap("Выбрать цели · 3");
+    for(const [i,target] of ["Орк","Огр","Волк"].entries()){
+      assert.match(await h.body(),new RegExp("Цель · "+target));
+      await h.shot("longbow",10,"volley-"+i);
+      if(i===1)await h.damage("volley-hit");else await h.tap(defeated);
+    }
+    await h.verify("volley",s=>{assert.equal(s.turn.attacks,3);assert.equal(s.inventory.find(i=>i.baseId==="arrow").qty,9);});
   });
   await run(9,"Разные цели Ужасающих ударов",ranger("fey-wanderer",5,[],oath),async h=>{
     await h.growth();await h.fight();
@@ -84,6 +96,12 @@ try{
     assert.equal(count(r,8),2);assert.match(JSON.stringify(r),/силов|force/);
     await h.next();await appoint(h,planar,25);await h.turn();
     await h.verify("planar",s=>assert.ok(!s.profiles.ranger.planar));
+    await h.enter(ranger("horizon-walker",11));await h.fight();
+    await pick(h,"Пёс");await h.shot("longbow",10,"dog");await h.tap(defeated);
+    await pick(h,"Волк");await h.shot("longbow",10,"wolf");await h.tap(defeated);
+    assert.match(await h.body(),/третья цель/);await h.snap("third");
+    await pick(h,"Орк");await h.shot("longbow",10,"orc");await h.tap(defeated);
+    await h.verify("distant",s=>{assert.deepEqual(s.profiles.ranger.struck,["Пёс","Волк","Орк"]);assert.equal(s.turn.attacks,3);});
   });
   await run(12,"Первый ход и третья атака из засады",ranger("gloom-stalker"),async h=>{
     await h.growth();await h.fight();await h.faces([20,10]);
@@ -96,6 +114,11 @@ try{
     }
     await h.next();assert.match(await h.body(),/30 фт/);assert.match(await h.body(),/2 из 2/);
     await h.verify("ambush",s=>assert.ok(!s.profiles.ranger.first));
+    await h.enter(ranger("gloom-stalker",11));await h.fight();await h.shot("longbow",9,"miss");await h.tap(defeated);
+    await h.snap("offer");await h.tap(h.match(/Охотничья ярость/),"Охотничья ярость");
+    for(let n=0;n<2;n++){await h.shot("longbow",9,"flurry-"+n);await h.tap(defeated);}
+    await h.verify("flurry",s=>assert.equal(s.turn.attacks,3));
+    assert.equal(await h.l(".game-row-main").filter({hasText:/Охотничья ярость/}).count(),0);
   });
   await run(13,"Метка вместе с Добычей убийцы",ranger("monster-slayer",5,[],mark()),async h=>{
     await h.growth();await h.fight();await appoint(h,pre,40);
@@ -122,6 +145,15 @@ try{
     await h.shot();await h.tap(defeated);
     assert.equal((await h.state()).turn.attacks,2);await h.next();await h.turn();
     await h.verify("beast",s=>assert.equal(s.companions["beast-master-rangers-companion"].action,"Уклонение"));
+    await h.enter(ranger("beast-master",11));await h.fight();await h.tap(h.match(/Волк · Приказ/),"Приказ");
+    await h.active().getByLabel(/Ускоренный приказ/).check();assert.ok(await h.btn("Атака",h.active()).isDisabled());await h.snap("bonus-command");
+    await h.tap(h.btn("Помощь",h.active()),"Помощь");await h.close();
+    assert.ok((await h.state()).turn.bonus);assert.ok(!(await h.state()).turn.action);
+    await h.next();await command();
+    for(let n=0;n<2;n++){
+      await h.faces([20,8]);await h.tap(h.match(/Укус · к20/,h.active()),"Укус");await h.roll("bite-"+n);await h.tap(defeated);
+    }
+    await h.close();await h.verify("double-bite",s=>assert.equal(s.companions["beast-master-rangers-companion"].attacks,2));
   });
   const sense="monster-slayer-hunters-sense",nemesis="monster-slayer-magic-users-nemesis";
   await run(16,"Два независимых запаса Убийцы монстров",ranger("monster-slayer",11,[],{used:{[sense]:2}}),async h=>{

@@ -43,6 +43,11 @@
 .level-up .game-row { flex-wrap: wrap; }
 .level-up .game-row .game-row-main { flex-basis: 10rem; }
 .level-up .game-row-control { margin-left: auto; }
+.level-up button, .level-up .chips button.chip { min-height: 44px; min-width: 44px; }
+.level-up .head .pill { font-size: .8125rem; }
+.level-up .tip, .level-up .faint { font-size: .8125rem; hyphens: auto; }
+.level-up .row > button.grow { min-height: 46px; }
+.level-up h2, .level-up .growth-amount { hyphens: auto; }
 @media (max-width: 25rem) {
   .level-up .game-row .game-row-main { gap: 7px; }
   .level-up .game-row-control { flex-basis: auto; }

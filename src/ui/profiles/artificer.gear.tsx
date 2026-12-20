@@ -3,9 +3,10 @@ import { catalogFor } from "../../data/personal";
 import type { Character, InvItem } from "../../rules/character";
 import { inventoryName, type Sheet } from "../../rules/derive";
 import { add, dice, flat, formatMod } from "../../rules/dice";
-import { artKnown, artLevel, artLimit, giveGear, holder, infusionCharges,
-  infused, linked, needsLink, sharpener, type Infusion } from "../../rules/profiles/artificer";
-import { chargeReason, dawnCharge, elixirNames, issueStoredSpell, pushShield, radiantWeapon,
+import { artKnown, artLevel, artLimit, carriedBySelf, giveGear, holder, infusionCharges,
+  infused, linked, needsLink, replicated, sharpener, type Infusion } from "../../rules/profiles/artificer";
+import { damageName } from "../tabs/ItemVisual";
+import { chargeReason, dawnCharge, elixirNames, giveReagents, issueStoredSpell, pushShield, radiantWeapon,
   ring, spendCharge, strengthArmor, takeElixir, tinkeringModes } from "../../rules/profiles/artificerUse";
 import { economyReason, spendEconomy, turnMut } from "../../rules/turn";
 import { useStore } from "../../state/store";
@@ -29,6 +30,8 @@ function Power({c,sheet,effect}:{effect:Infusion}&Props) {
   const wearer=holder(c,uid);
   const bond=needsLink(c,id);
   const name=catalogFor(c).features[id]?.name;
+  const replica=replicated(id);
+  const magic=replica&&catalogFor(c).magicItems[replica];
   const max=infusionCharges(id);
   const die=id===strengthArmor?6:4;
   const why=chargeReason(c,effect,true);
@@ -48,9 +51,10 @@ function Power({c,sheet,effect}:{effect:Infusion}&Props) {
   const choice=id===pushShield?style==="melee"?"Оттолкнуть до 15 фт":null
     :id===strengthArmor?"Устоять на ногах":id===radiantWeapon?`Ослепить · ТЕЛ против ${dc}`:id===sharpener&&wearer?"Сохранить концентрацию":null;
   return <div className="gear-effect">
-    <GameRow title={name} detail={bond?effect.linked?"Настроено":"Нужна настройка":effect.resistance?"Сопротивление":"Без настройки"}
-      art={"feature:"+id} price={max?`${effect.charges}/${max}`:undefined}/>
-    <details><summary>Свойства инфузии</summary>{catalogFor(c).features[id]?.desc.map((p,n)=><p key={n}>{p}</p>)}</details>
+    <GameRow title={name} detail={bond?effect.linked?"Настроено":"Нужна настройка":"Без настройки"}
+      art={magic?"item:"+magic.id:"feature:"+id} price={max?`${effect.charges}/${max}`:undefined}/>
+    {effect.resistance&&<p>Сопротивление · {damageName(effect.resistance)}</p>}
+    <details><summary>Свойства инфузии</summary>{(magic?magic.desc:catalogFor(c).features[id]?.desc)?.map((p,n)=><p key={n}>{p}</p>)}</details>
     {wearer&&bond&&<label><input type="checkbox" checked={!!effect.linked}
       onChange={()=>modify(i=>{i.linked=!i.linked;},"Настройка носителя")}/>{wearer} настроен на предмет</label>}
     {wearer&&effect.allyReaction&&<button onClick={()=>modify(i=>{delete i.allyReaction;},"Ход носителя")}>Начать ход носителя</button>}
@@ -199,10 +203,12 @@ export function Elixirs({c,sheet}:Props) {
   const [pick,set]=useState<number>();
   const [to,setTo]=useState("");
   const update=useStore(s=>s.update);
-  const list=c.profiles?.artificer?.elixirs;
-  if(!list?.length) return null;
+  const list=c.profiles?.artificer?.elixirs??[];
+  const extra=c.profiles?.artificer?.reagents;
+  if(!list.length&&!extra) return null;
   const bottle=pick===undefined?undefined:list[pick];
-  const why=economyReason(c,"action");
+  const why=extra?"Сначала бросьте временные хиты.":
+    bottle&&!c.inventory.some(i=>i.uid===bottle.uid&&carriedBySelf(c,i))?"Склянка не у вас.":economyReason(c,"action");
   function useBottle(){
     if(!bottle||pick===undefined||why) return;
     set(undefined);
@@ -212,11 +218,20 @@ export function Elixirs({c,sheet}:Props) {
   }
   return <section className="game-group">
     <h3 className="game-heading">Эликсиры · {list.length}</h3>
+    {extra&&<GameRow title="Восстанавливающие реагенты" art="feature:alchemist-restorative-reagents"
+      detail={(extra.target||c.name)+" · временные хиты, минимум 1"} price={"2к6 "+formatMod(extra.bonus)}
+      onTap={()=>rollDamage("Восстанавливающие реагенты",add(dice(2,6),flat(extra.bonus)),{
+        art:"feature:alchemist-restorative-reagents",
+        verdict:t=>!extra.target&&Math.max(t,1)<=c.hp.temp?"Сохраняются прежние временные хиты.":
+          (extra.target||c.name)+" · "+Math.max(1,t)+" временных хитов",
+        onResult:r=>update(c.id,x=>{giveReagents(x,r.total);},"Восстанавливающие реагенты"),
+      })}/>}
     {list.map((b,n)=><GameRow key={n} title={elixirNames[b.kind].replace(" + ИНТ"," "+formatMod(sheet.mods.int))}
       art="feature:alchemist-experimental-elixir" detail={"Грань к6 · "+b.kind} onTap={()=>{set(n);setTo("");}}/>)}
     {bottle&&<Modal open title="Выпить эликсир" onClose={()=>set(undefined)} footer={<button className="primary" disabled={!!why}
       onClick={useBottle}>{to.trim()?"Дать эликсир":"Выпить"} · действие</button>}>
       <p>{elixirNames[bottle.kind]}</p>
+      {artLevel(c)>=9&&<p>Дополнительно 2к6 {formatMod(sheet.mods.int)} временных хитов, минимум 1. Сохраняется большее значение.</p>}
       <label>Недееспособный союзник<input maxLength={80} value={to} placeholder="Оставьте пустым для себя" onChange={e=>setTo(e.target.value)}/></label>
       {why&&<p>{why}</p>}
     </Modal>}

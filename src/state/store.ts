@@ -52,6 +52,8 @@ export interface RollResult {
   faces?: DieFace[];
   /** "к20: 14", "2к6: 3, 5" */
   dice: string;
+  /** Full damage expression, including different dice of a single damage type. */
+  formula?: string;
   parts: RollPart[];
   total: number;
   damageType?: string;

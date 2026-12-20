@@ -356,12 +356,11 @@ describe("Запас, цена и журнал", () => {
     expect(c.resourceEffects?.portents).toBeUndefined();
   });
 
-  it("TCE/XGE · короткий отдых сохраняет суточные лимиты, долгий сохраняет запись предмета", () => {
+  it("TCE/XGE · короткий отдых сохраняет суточные лимиты, долгий не меняет заряды вещей", () => {
     for (const [classId, sub, id] of [
       ["fighter", "psi-warrior", "act:psi-warrior-bulwark-of-force"],
       ["fighter", "psi-warrior", "act:psi-warrior-telekinetic-master"],
       ["ranger", "monster-slayer", "monster-slayer-hunters-sense"],
-      ["artificer", null, "spell-storing-item"],
     ] as const) {
       const c = hero(career(classId, 20, sub));
       c.used[id] = 1;
@@ -370,8 +369,16 @@ describe("Запас, цена и журнал", () => {
       rest(c, "short");
       expect(c.used[id]).toBe(1);
       rest(c, "long");
-      expect(resource(c, id).used).toBe(id === "spell-storing-item" ? 1 : 0);
+      expect(resource(c, id).used).toBe(0);
       expect(c.used["gear:charges:A"]).toBe(4);
     }
+  });
+
+  it("Изобретатель · без предмета с записью старый расход не создаёт запас", () => {
+    const c = hero(career("artificer", 11, "battle-smith"));
+    c.used["spell-storing-item"] = 1;
+    expect(resource(c, "spell-storing-item")).toBeUndefined();
+    rest(c, "long");
+    expect(resource(c, "spell-storing-item")).toBeUndefined();
   });
 });

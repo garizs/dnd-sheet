@@ -11,6 +11,9 @@ const state = z.object({
   transfer: z.enum(["wait","ready"]).optional(), lastMark: label.optional(),
   first: z.boolean().optional(), veil: z.boolean().optional(), veilManual: z.boolean().optional(),
   fey: z.array(label).max(80).optional(), moved: label.optional(),
+  struck:z.array(label).max(4).optional(),
+  series:z.object({kind:z.enum(["multiattack-volley","multiattack-whirlwind-attack"]),
+    weapon:z.string().min(1).max(180),targets:z.array(label).min(1).max(100)}).strict().optional(),
   beast: z.object({
     name: label, attackName: label, ac: z.number().int().min(1).max(30), max: z.number().int().min(1).max(150),
     bonus: z.number().int().min(-10).max(25), damage: z.string().max(48),
@@ -33,6 +36,64 @@ export const swarm="swarmkeeper-gathered-swarm";
 export const planar="horizon-walker-planar-warrior";
 export const prey="monster-slayer-slayers-prey";
 export const dreadful="fey-wanderer-dreadful-strikes";
+export const flurry="gloom-stalker-stalkers-flurry";
+export const missed="attack:ranger-flurry";
+export const distant="horizon-walker-distant-strike";
+export const volley="multiattack-volley";
+export const whirlwind="multiattack-whirlwind-attack";
+export const quickOrder="beast-master-exceptional-training";
+export function offerFlurry(c:Character) {
+  const once=c.turn?.once;
+  return rangerSub(c)==="gloom-stalker"&&rangerLevel(c)>=11&&!c.turn?.outsideTurn&&!!once?.[missed]&&!once[flurry];
+}
+export function missRangerAttack(c:Character) {
+  const attempt=c.pendingAttack;
+  if(attempt?.payment.from!=="action"||attempt.uid==="sun-soul-radiant-sun-bolt"||c.turn?.outsideTurn||
+    rangerSub(c)!=="gloom-stalker"||rangerLevel(c)<11||c.turn?.once?.[flurry]) return;
+  (turnMut(c).once??={})[missed]=1;
+}
+export function acceptFlurry(c:Character){
+  if(!offerFlurry(c)) return false;
+  (turnMut(c).once??={})[flurry]=1;
+  rangerEvent(c,"Охотничья ярость · ещё одна атака в том же действии");
+  return true;
+}
+export function recordRangerAttack(c:Character,n:number) {
+  if(rangerSub(c)!=="horizon-walker"||rangerLevel(c)<11||c.turn?.outsideTurn) return;
+  const r=rangerState(c);
+  if(n===1)r.struck=[];
+  const name=currentTarget(c);
+  if(name&&!r.struck?.some(v=>sameTarget(v,name))&&(r.struck?.length??0)<4) (r.struck??=[]).push(name);
+}
+export function thirdTarget(c:Character) {
+  return rangerSub(c)==="horizon-walker"&&rangerLevel(c)>=11&&!c.turn?.outsideTurn&&
+    !!c.turn?.attacks&&(c.profiles?.ranger?.struck?.length??0)>=2;
+}
+export function rangerAttackReason(c:Character,uid:string,n:number,of:number) {
+  const r=c.profiles?.ranger;
+  const target=currentTarget(c);
+  if(thirdTarget(c)&&n===of&&(!target||r?.struck?.some(v=>sameTarget(v,target))))return "Далёкий удар · выберите третью цель.";
+  if(!r?.series) return;
+  if(r.series.weapon!==uid)return "Используйте выбранное для Мультиатаки оружие.";
+  if(!sameTarget(target,r.series.targets[n-1])) return "Очередь цели «"+r.series.targets[n-1]+"».";
+}
+export function startSeries(c:Character,sheet:Sheet,kind:typeof volley|typeof whirlwind,uid:string,targets:string[]) {
+  if(!rangerHas(sheet,kind)||economyReason(c,"action"))return "Для Мультиатаки требуется действие.";
+  const weapon=sheet.attacks.find(a=>a.uid===uid);
+  if(!weapon||weapon.melee===(kind===volley)) return "Выберите подходящее оружие.";
+  if(!targets.length||targets.some(t=>!t.trim()||t.length>90)||targets.length>100) return "Нужно от 1 до 100 имён, до 90 знаков каждое.";
+  if(targets.some((v,n)=>targets.some((t,i)=>i<n&&sameTarget(t,v))))return "Каждая цель участвует только один раз.";
+  rangerState(c).series={kind,weapon:uid,targets};
+  chooseTarget(c,targets[0]);
+  rangerEvent(c,(kind===volley?"Залп":"Вихревая атака")+" · "+targets.join(", "));
+}
+export function nextSeriesTarget(c:Character){
+  const series=c.profiles?.ranger?.series;
+  const attempt=c.pendingAttack;
+  if(!series||attempt?.payment.from!=="action"||series.weapon!==attempt.uid)return;
+  const target=series.targets[attempt.payment.n];
+  if(target)chooseTarget(c,target);
+}
 export function removeVeil(c:Character) {
   const r=c.profiles?.ranger;
   if(!r?.veil) return;
@@ -123,5 +184,9 @@ export function adjustRanger(c: Character, sheet: Sheet): Sheet {
     sheet.walkBeforeExhaustion+=10;
     sheet.attacksPerAction++;
   }
+  if(c.turn?.once?.[flurry]&&c.turn.once[missed]&&!c.turn.outsideTurn) sheet.attacksPerAction++;
+  if(thirdTarget(c)) sheet.attacksPerAction++;
+  const series=c.profiles?.ranger?.series;
+  if(series&&!c.turn?.outsideTurn&&rangerHas(sheet,series.kind))sheet.attacksPerAction=series.targets.length;
   return sheet;
 }

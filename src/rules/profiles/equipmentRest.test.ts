@@ -7,13 +7,16 @@ import { blankCharacter, type Character } from "../character";
 import { BEAST, STEEL, SERVANT, command, companion, endCommander, joltReason, useJolt } from "../companion";
 import { derive } from "../derive";
 import { formatDice } from "../dice";
+import { computeSpell } from "../spellcalc";
+import { getSpellEffect } from "../vitals";
 import { ammoFor, gearItem, removeGear, spendAmmo } from "../itemGear";
 import { newTurn, turnMut } from "../turn";
-import { artLimit, artisan, clearForgottenInfusions, gearAdvantages, giveGear, infused, needsLink, repeating, replicated,
+import { applyArtificerSpells, artificerFocus, artLimit, artisan, clearForgottenInfusions, gearAdvantages, giveGear, infused, needsLink, repeating, replicated,
   sharpener, type Infusion } from "./artificer";
-import { dawnCharge, issueStoredSpell, spendCharge, tinker } from "./artificerUse";
+import { dawnCharge, giveReagents, issueStoredSpell, spendCharge, takeElixir, tinker } from "./artificerUse";
 import { applyEquipmentRest, availableStoredSpells, canRescue, infusionProblem, rescue, setInfusion } from "./equipmentRest";
 import { currentFoe, designate, foeDie, markFoe, preferred, rangerInitiative, rangerState, removeVeil, spendRanger,
+  acceptFlurry, chooseTarget, missed, rangerAttackReason, recordRangerAttack, startSeries, whirlwind,
   veil, tireless } from "./ranger";
 
 const defense="infusion-enhanced-defense",weapon="infusion-enhanced-weapon",knowing="infusion-helm-of-awareness";
@@ -108,7 +111,54 @@ describe("инфузии и носители",()=>{
     expect(applyEquipmentRest(c,derive(c),"long",{store:{uid:"longsword",spell:"web"}})).toBeNull();
     expect(issueStoredSpell(c,storage.uid)).toBeTruthy();
     expect(artisan(c).stored?.left).toBe(8);
+    expect(issueStoredSpell(c,"longsword")).toBeNull();
+    expect(getSpellEffect(c,"feature:spell-storing-item")?.remaining).toBe(3600);
     removeGear(c,"longsword");expect(artisan(c).stored).toBeUndefined();
+  });
+  it("усиление одного броска только через свою фокусировку изобретателя",()=>{
+    function cast(c:Character,spellId:string,through=true,classId="artificer"){
+      const spell=catalog.spells[spellId], sheet=derive(c);
+      const d={spellId,classId,access:spellId,source:"spell",slot:spell.level,target:"other" as const,artificerFocus:through};
+      const r=computeSpell(spell,c,sheet,d);
+      const preview=artificerFocus(c,r,d);
+      const initial=formatDice(r.effects[0].expr);
+      applyArtificerSpells(c,sheet,r,d);
+      return [preview,initial,formatDice(r.effects[0].expr)];
+    }
+    const chem=character(5,"alchemist");
+    const tools=gearItem("alchemists-supplies");
+    chem.inventory.push(tools);
+    expect(cast(chem,"fire-bolt")).toEqual([expect.stringContaining("алхимика"),"2к10","2к10 + 4"]);
+    expect(cast(chem,"cure-wounds")).toEqual([expect.any(String),"1к8 + 4","1к8 + 8"]);
+    expect(cast(chem,"ray-of-frost")[0]).toBeUndefined();
+    expect(cast(chem,"fire-bolt",false)[2]).toBe("2к10");
+    expect(cast(chem,"fire-bolt",true,"wizard")[0]).toBeUndefined();
+    giveGear(chem,tools,"Лев");
+    expect(cast(chem,"fire-bolt")[0]).toBeUndefined();
+    const gun=character(5,"artillerist");
+    expect(cast(gun,"fire-bolt")[0]).toBeUndefined();
+    artisan(gun).firearm="quarterstaff";
+    expect(cast(gun,"fire-bolt")).toEqual([expect.stringContaining("оружие"),"2к10","2к10 + 1к8"]);
+    expect(cast(gun,"cure-wounds")[0]).toBeUndefined();
+    gun.classes[0].level=4;
+    expect(cast(gun,"fire-bolt")[0]).toBeUndefined();
+  });
+  it("реагенты дают временные хиты выпившему эликсир один раз, включая повторный вход",()=>{
+    const c=character(15,"alchemist");
+    const vial=gearItem("vial");
+    c.inventory.push(vial);
+    const b={uid:vial.uid,kind:3};
+    artisan(c).elixirs=[b,b];
+    expect(derive(c).resists).toEqual(expect.arrayContaining(["acid","poison"]));
+    expect(takeElixir(c,derive(c),0,"")).toBeTruthy();
+    expect(normalizeCharacter(c)?.profiles?.artificer?.reagents?.bonus).toBe(4);
+    expect(giveReagents(c,11)).toBeTruthy();
+    expect(giveReagents(c,13)).toBeFalsy();
+    expect(c.hp.temp).toBe(11);
+    newTurn(c);
+    expect(takeElixir(c,derive(c),0,"Лев")).toBeTruthy();
+    expect(giveReagents(c,14)).toBeTruthy();
+    expect(c.hp.temp).toBe(11);
   });
   it("artificer-12: дополнительные места бронника работают только на частях доспеха",()=>{
     const c=character(9,"armorer");
@@ -187,6 +237,34 @@ describe("расход на ход и сопровождение",()=>{
     expect(command(c,s,BEAST,"Атака")).toBe(false);
     expect(c.turn?.attacks).toBe(1);
     expect(companion(c,s,BEAST)).toMatchObject({attackBonus:7,hp:20,ac:16});
+    const young=ranger(6,"beast-master");
+    expect(command(young,derive(young),BEAST,"Отход",true)).toBe(false);
+    const trained=ranger(7,"beast-master");
+    expect(command(trained,derive(trained),BEAST,"Атака",true)).toBe(false);
+    expect(command(trained,derive(trained),BEAST,"Помощь",true)).toBe(true);
+    expect(trained.turn?.bonus).toContain("Помощь");expect(trained.turn?.action).toBeFalsy();
+  });
+  it("после двух разных целей нельзя потратить выданный удар на прежнюю",()=>{
+    const c=ranger(11,"horizon-walker");
+    chooseTarget(c,"Орк");recordRangerAttack(c,1);
+    turnMut(c).attacks=2;
+    recordRangerAttack(c,2);expect(derive(c).attacksPerAction).toBe(2);
+    chooseTarget(c,"Огр");recordRangerAttack(c,2);expect(derive(c).attacksPerAction).toBe(3);
+    expect(rangerAttackReason(c,"longsword",3,3)).toBeTruthy();
+    chooseTarget(c,"Оборотень");expect(rangerAttackReason(c,"longsword",3,3)).toBeUndefined();
+  });
+  it("Вихревая атака и Охотничья ярость не дают лишней обычной атаки",()=>{
+    const c=ranger(11);c.choices.multiattack=[whirlwind];
+    expect(startSeries(c,derive(c),whirlwind,"longsword",["Огр","огр"])).toBeTruthy();
+    expect(startSeries(c,derive(c),whirlwind,"longsword",["Огр"])).toBeUndefined();
+    expect(derive(c).attacksPerAction).toBe(1);
+    expect(rangerAttackReason(c,"unarmed",1,1)).toBeTruthy();
+    const g=ranger(11,"gloom-stalker");
+    expect(acceptFlurry(g)).toBe(false);
+    turnMut(g).once={[missed]:1};
+    expect(acceptFlurry(g)).toBe(true);expect(acceptFlurry(g)).toBe(false);
+    expect(derive(g).attacksPerAction).toBe(3);
+    newTurn(g);expect(derive(g).attacksPerAction).toBe(2);
   });
   it("ranger-04/06/14/17: раздельные цены и время концентрации",()=>{
     const c=ranger(10),s=derive(c);

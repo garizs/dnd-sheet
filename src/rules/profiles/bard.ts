@@ -5,6 +5,7 @@ import { profile, ownPowers, trained, getLevel, profileEvent } from "./powers";
 import { BARD, spendResourceSlot, spendResources, type ResourceSlot } from "../resources";
 import { economyReason, turnMut, markOnce, spendEconomy, turnOf } from "../turn";
 import { flat, dice } from "../dice";
+import { replaceTemp } from "../vitals";
 import type { PaidDamage } from "../pendingAttack";
 import { grantedChoices, pickedGrants } from "../featureOptions";
 
@@ -94,8 +95,7 @@ export function bardAction(c:Character, sheet:Sheet, choice:BardChoice) {
     const hp = mantleHp(level);
     title = "Мантия вдохновения";
     if (own) {
-      c.hp.temp = hp;
-      if (c.vitals) delete c.vitals.tempSeconds;
+      replaceTemp(c,hp);
       if (own.move) spendEconomy(turnMut(c),"reaction",title);
     }
     detail = hp + " временных хитов каждому · " + choice.targets.map(t=>t.name.trim() +

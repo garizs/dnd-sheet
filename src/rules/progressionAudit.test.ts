@@ -4,6 +4,10 @@ import resourceIndex from "../../docs/mobile/resource-index.md?raw";
 import { catalog } from "../data/catalog";
 import { blankCharacter, type Character } from "./character";
 import { derive, type Sheet } from "./derive";
+import { gearItem } from "./itemGear";
+import { issueStoredSpell, takeElixir } from "./profiles/artificerUse";
+import { applyEquipmentRest } from "./profiles/equipmentRest";
+import { newTurn } from "./turn";
 import { featureCount, grantedChoices } from "./featureOptions";
 import { abilityImprovements, advance, applyLevel, hasAsi, levelFeatures, optionProblem } from "./levelUp";
 import { listedSpells } from "./listedSpells";
@@ -210,6 +214,12 @@ function checkExtraPools(sheet: Sheet) {
       if (r) throw new Error(id + " without " + feature);
       continue;
     }
+    // The baseline hero has no item to store a spell in. The separate
+    // inventory branch below exercises the real carrier and its charges.
+    if (id === "spell-storing-item") {
+      expect(r).toBeUndefined();
+      continue;
+    }
     expect(maxima[formula], formula).toBeDefined();
     expect(r?.max, id).toBe(maxima[formula]);
     if (recovery.startsWith("долгий") || id === "act:natural-recovery") expect(r?.reset, id).toBe("long");
@@ -220,6 +230,73 @@ function checkExtraPools(sheet: Sheet) {
       expect(r?.die, id).toBe(die?.[2]);
     }
   }
+}
+
+// These uses belong to individual objects. No direct edits of c.used confer
+// bottles or a stored spell, and a normal rest cannot refill a stored item.
+function verifyItemPayments(c: Character, sheet: Sheet) {
+  const { classId, subclassId, level } = c.classes[0];
+  if (classId !== "artificer") return [];
+  const hero = structuredClone(c);
+  const pool = (id: string) => derive(hero).resources.find(r => r.id === id);
+  const paid: string[] = [];
+  if (level === 10 || level === 11) {
+    const id = "spell-storing-item";
+    const item = { ...gearItem("quarterstaff"), equipped: true };
+    hero.inventory.push(item);
+    const store = { uid: item.uid, spell: "cure-wounds" };
+    expect(pool(id)).toBeUndefined();
+    const result = applyEquipmentRest(hero, derive(hero), "long", { store });
+    if (level === 10) {
+      expect(result).toBeTruthy();
+      expect(pool(id)).toBeUndefined();
+      return [];
+    }
+    expect(result).toBeNull();
+    expect(pool(id)).toMatchObject({ max: 4, used: 0 });
+    for (let n = 1; n <= 4; n++) {
+      newTurn(hero);
+      expect(issueStoredSpell(hero, item.uid)).toBeNull();
+      expect(pool(id)?.used).toBe(n);
+      if (n === 1) for (const kind of ["short", "long"] as const) {
+        expect(applyEquipmentRest(hero, derive(hero), kind)).toBeNull();
+        expect(pool(id)?.used).toBe(1);
+      }
+    }
+    newTurn(hero);
+    const empty = structuredClone(hero);
+    expect(issueStoredSpell(hero, item.uid)).toBeTruthy();
+    expect(hero).toEqual(empty);
+    expect(applyEquipmentRest(hero, derive(hero), "long", { store })).toBeNull();
+    expect(pool(id)).toMatchObject({ max: 4, used: 0 });
+    paid.push(id);
+  }
+  if (subclassId === "alchemist" && [3, 6, 15].includes(level)) {
+    const id = "experimental-elixir";
+    const count = level === 3 ? 1 : level === 6 ? 2 : 3;
+    expect(sheet.resources.find(r => r.id === id)).toMatchObject({ max: count, used: count });
+    hero.inventory.push(gearItem("alchemists-supplies"), gearItem("vial", null, 4));
+    const fill = { bottles: count, rolls: [2, 3, 4].slice(0, count) };
+    expect(applyEquipmentRest(hero, derive(hero), "long", { bottles: count + 1 })).toBeTruthy();
+    expect(applyEquipmentRest(hero, derive(hero), "long", fill)).toBeNull();
+    expect(pool(id)).toMatchObject({ max: count, used: 0 });
+    expect(applyEquipmentRest(hero, derive(hero), "short")).toBeNull();
+    expect(pool(id)?.used).toBe(0);
+    for (let n = 1; n <= count; n++) {
+      newTurn(hero);
+      expect(takeElixir(hero, derive(hero), 0, "")).toBe(true);
+      expect(pool(id)?.used).toBe(n);
+    }
+    newTurn(hero);
+    const empty = structuredClone(hero);
+    expect(takeElixir(hero, derive(hero), 0, "")).toBe(false);
+    expect(hero).toEqual(empty);
+    expect(applyEquipmentRest(hero, derive(hero), "long", fill)).toBeNull();
+    expect(pool(id)?.used).toBe(0);
+    paid.push(id);
+  }
+  expect(hero.slotsUsed).toEqual(c.slotsUsed);
+  return paid;
 }
 
 // Pay the full remaining allowance on a throwaway branch. A rejected second
@@ -249,7 +326,7 @@ function verifyPayments(c: Character, sheet: Sheet, old?: Sheet) {
     const projected = projectRest(copy, paid, planRest(copy, paid, kind)).next;
     const next = derive(projected);
     for (const { id, max, reset } of changed) {
-      const keep = [WARD, "arcane-recovery", "spell-storing-item"].includes(id) || (kind === "short" && reset === "long");
+      const keep = [WARD, "arcane-recovery"].includes(id) || (kind === "short" && reset === "long");
       const restored = id === "sorcery-points" && sheet.level === 20 && kind === "short" ? 4 : 0;
       if (id === SURGE) {
         expect(next.resources.find(r => r.id === id)?.used, id + " after " + kind).toBe(max - 1);
@@ -281,7 +358,7 @@ function reportLevel(c: Character, s: Sheet, prior?: { c: Character; sheet: Shee
   }
   return {
     level: s.level, subclassId, pb: s.prof.value, hp: s.hpMax.value, current: c.hp.current,
-    paid: verifyPayments(c, s, prior?.sheet),
+    paid: [...verifyPayments(c, s, prior?.sheet), ...verifyItemPayments(c, s)],
     hitDice: s.hitDice, attacks: s.attacksPerAction, additions: additions.map(f => f.id),
     asi: c.asi[classId + ":" + s.level], decisions, slots: s.slots, pact: s.pact,
     casting: magic && { cantrips: magic.cantrips, known: magic.known, prepared: magic.prepared, book: magic.book },
@@ -381,7 +458,7 @@ describe("progression · single class · 2014", () => {
           // Leave one spent use/slot in every finite pool for the next transition.
           for (const r of sheet.resources) {
             if (r.unlimited || !r.max) continue;
-            if (r.id === WARD || r.id === SURGE) {
+            if (r.id === WARD || r.id === SURGE || r.id === "experimental-elixir") {
               expect(r.used, r.id).toBe(r.max - Number(r.id === SURGE));
               continue;
             }

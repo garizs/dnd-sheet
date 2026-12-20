@@ -20,10 +20,14 @@ interface Props {
 
 type Layer = { dialog: HTMLDialogElement; close: () => void };
 const layers: Layer[] = [];
-let entries = 0;
+const flag = "__sheetLayer";
+function layerDepth(state: unknown) {
+  const value = (state as Record<string, unknown> | null)?.[flag];
+  return typeof value === "number" && Number.isSafeInteger(value) && value > 0 && value < history.length ? value : 0;
+}
+let entries = typeof window === "undefined" ? 0 : layerDepth(history.state);
 let stepping = false;
 let queue = false;
-const flag = "__sheetLayer";
 
 // The modal stack is also the mobile Back stack. Replacing a draft with a
 // result in the same commit leaves the depth unchanged. Never put data into a URL.
@@ -51,13 +55,16 @@ function syncBackStack() {
 }
 if (typeof window !== "undefined") {
   window.addEventListener("popstate", event => {
-    const depth = Number(event.state?.[flag]) || 0;
+    const depth = layerDepth(event.state);
     const dismiss = !stepping && entries > depth;
     entries = depth;
     stepping = false;
     if (dismiss) layers.at(-1)?.close();
     syncBackStack();
   });
+  // Reload keeps the browser's prior dialog entries, while the new tree starts closed.
+  // Reconcile before the next tap, so Back never lands on a discarded help card.
+  if (entries) syncBackStack();
 }
 
 function LayerDialog({ onClose, onInfo, title, subtitle, art, footer, label, className, children }: Props) {

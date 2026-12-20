@@ -1,6 +1,8 @@
 import { arcaneGate, applyArcaneSpell, effectiveComponents } from "./profiles/arcaneSpells";
+import { artificerFocus } from "./profiles/artificer";
+import { computeSpell } from "./spellcalc";
 import { canMoveMark } from "./profiles/ranger";
-import { isBookBlocked } from "./profiles/warlock";
+import { isBookBlocked, onPactSpell } from "./profiles/warlock";
 import { bardSpellCast } from "./profiles/bard";
 import { applyDivineSpell, divineGate } from "./divineSpells";
 import type { Character } from "./character";
@@ -42,7 +44,7 @@ export function metaAvailable(s: Spell, slot: number, key: string) {
     case "careful": return !!s.save;
     case "transmuted": return s.dmg?.some(d => elements.includes(d.type ?? "")) ?? false;
     case "twinned": return !s.aoe && s.range !== "На себя" && !["magic-missile", "scorching-ray", "eldritch-blast", "bless",
-      "bane", "chain-lightning", "mass-healing-word", "fire-bolt", "light", "aid", "spiritual-weapon", "sleep"].includes(s.id) &&
+      "bane", "steel-wind-strike", "chaos-bolt", "chain-lightning", "mass-healing-word", "fire-bolt", "light", "aid", "spiritual-weapon", "sleep"].includes(s.id) &&
       !(slot > s.level && ["fly", "hold-person", "hold-monster", "invisibility", "charm-person", "longstrider"].includes(s.id));
     default: return false;
   }
@@ -55,6 +57,14 @@ export function availablePoints(sheet: Sheet, id: string) {
 
 export function pointsCost(price: number, fromAdept: number) {
   return { ...(fromAdept < price && { [sorcery]: price - fromAdept }), ...(fromAdept && { [adept]: fromAdept }) };
+}
+
+/** Multiple powers on one cast share the same class reserve. Only the metamagic part may use Adept. */
+export function spellPointCosts(d: SpellDraft) {
+  const costs: Record<string,number> = d.meta ? pointsCost(metaPrice(d.meta, d.slot), d.adept ?? 0) : {};
+  const classOnly = (d.special ? d.slot : 0) + Number(!!d.resist);
+  if (classOnly) costs[sorcery] = (costs[sorcery] ?? 0) + classOnly;
+  return costs;
 }
 
 export function metaReason(c: Character, sheet: Sheet, s: Spell, draft: SpellDraft) {
@@ -95,7 +105,7 @@ export function featureSpellAccess(c: Character, f: FeatureCasting): ListedSpell
   const spell = f.sourceKey === "empty-body" && f.id === "astral-projection" ? {
     ...original, range: "На себя", comp: original.comp.filter(v => !["M", "М"].includes(v)), mat: null,
     desc: ["Только вы покидаете тело и выходите в Астральный план. Материалы не требуются.", ...original.desc.slice(1)],
-  } : original;
+  } : f.sourceKey === "alchemist-chemical-mastery" ? { ...original, comp: original.comp.filter(v => !["M", "М"].includes(v)), mat: null } : original;
   return { spell, classId: f.classId, always: true, prepared: true, note: f.name,
     fixedSlot: f.slot ?? spell.level, resourceId: f.resource };
 }
@@ -134,6 +144,8 @@ export function spellGate(c: Character, sheet: Sheet, l: ListedSpell, d: SpellDr
   const long = !!castSeconds(s, d.ritual && !d.book, d.extendedCast);
   if (d.ready !== undefined && (!d.ready.trim() || economy !== "action" || long))
     return "Для подготовки укажите событие и заклинание за одно действие.";
+  if (s.id === "chromatic-orb" && !elements.includes(d.element ?? "")) return "Выберите тип урона.";
+  if (d.attackCount && (s.id !== "steel-wind-strike" || !Number.isInteger(d.attackCount) || d.attackCount < 1 || d.attackCount > 5)) return "Выберите от одной до пяти целей.";
   if (s.id === "counterspell" && d.triggerLevel == null && !table) return "Укажите уровень чужого заклинания.";
   const shapeReason = shapeCastingBlocked(c, sheet, l, s);
   if (shapeReason) return shapeReason;
@@ -142,14 +154,17 @@ export function spellGate(c: Character, sheet: Sheet, l: ListedSpell, d: SpellDr
     return "Для заклинания нужна речь.";
   const metamagic = metaReason(c, sheet, l.spell, d);
   if (metamagic) return metamagic;
-  if (!table && needsMaterials(s, l.classId) && !d.confirmed)
+  if ((spellPointCosts(d)[sorcery] ?? 0) > availablePoints(sheet, sorcery)) return "Не хватает единиц на выбранные умения.";
+  if (d.artificerFocus && !artificerFocus(c, computeSpell(s, c, sheet, d), d)) return "Проверьте фокусировку изобретателя.";
+  if (!table && needsMaterials(s, d.artificerFocus || feature?.sourceKey === "alchemist-chemical-mastery" ? "" : l.classId) && !d.confirmed)
     return "Подтвердите наличие компонентов и допустимость цели за столом.";
   if (feature) {
     if (feature.sourceKey === "empty-body" && d.target !== "self") return "Пустое тело действует только на вас.";
     if (!sheet.features.some(f => f.feature.id === feature.sourceKey)) return "Умение больше недоступно.";
     if (feature.pact && (!sheet.pact || sheet.pact.level !== d.slot || c.pactUsed >= sheet.pact.count))
       return "Нет ячейки договора нужного уровня.";
-    if (feature.cost > availablePoints(sheet, feature.resource)) return "Не хватает ресурса умения.";
+    if (feature.cost > availablePoints(sheet, feature.resource))
+      return feature.pact ? "Воззвание 0/1 · восстановится после продолжительного отдыха." : "Не хватает ресурса умения.";
     if (feature.id !== s.id || d.slot !== (feature.slot ?? s.level) || !Number.isInteger(feature.cost) || feature.cost < 0)
       return "Проверьте уровень и цену умения.";
   }
@@ -214,7 +229,8 @@ export function castLocalSpell(c: Character, draft: SpellDraft, finish = false, 
     }
     if ((s.conc || d.ready) && x.concentration) endSpellEffect(x, x.concentration);
     const created = !d.special && d.divine !== "card" && d.source.startsWith("created:");
-    if (d.meta && !spendResources(x, sheet, pointsCost(metaPrice(d.meta, d.slot), d.adept ?? 0)))
+    const costs = spellPointCosts(d);
+    if (Object.keys(costs).length && !spendResources(x, sheet, costs))
       return "Недостаточно единиц чародейства.";
     if (feature || d.special || d.divine === "card") {
       if (feature?.cost && !spendResources(x, sheet, { [feature.resource]: feature.cost })) return "Не хватает ресурса умения.";
@@ -229,6 +245,7 @@ export function castLocalSpell(c: Character, draft: SpellDraft, finish = false, 
       if (error) return error;
     }
     bardSpellCast(x, d.classId, spellEconomy(s.cast).economy);
+    onPactSpell(x,s.id,d.classId);
     applyDivineSpell(x, sheet, d);
     applyWizardCast(x, sheet, s.id, d.slot);
     const arcaneError = applyArcaneSpell(x, sheet, s, d);

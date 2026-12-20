@@ -1,4 +1,4 @@
-.hero-editor { display: flex; flex: 1; flex-direction: column; overflow-wrap: anywhere; }
+.hero-editor { display: flex; flex: 1; flex-direction: column; overflow-wrap: anywhere; container: editing / inline-size; }
 .hero-editor .topbar { flex-wrap: wrap; }
 .hero-editor .topbar .title { flex: 1 1 7rem; }
 .hero-editor .topbar button { min-height: 44px; }
@@ -27,3 +27,40 @@
 .hero-editor .editor-loss button { margin-top: 6px; margin-inline-end: 4px; }
 .hero-editor .editor-loss details div { margin-left: 10px; }
 .hero-editor button.chip { white-space: normal; overflow-wrap: anywhere; max-width: 100%; }
+.hero-editor .card .head { flex-wrap: wrap; }
+.hero-editor .card h2 { hyphens: auto; }
+.hero-editor .card :is(button,summary), .hero-editor .card .chips button.chip {
+  min-height: 44px;
+  min-width: 44px;
+}
+.hero-editor .topbar button.small { min-height: 46px; font-size: .875rem; }
+.hero-editor .card summary { padding-block: 10px; }
+.hero-editor .card :is(.row button.small, button.danger) { font-size: 1rem; }
+.hero-editor #edit-identity .grid2 { grid-template-columns: minmax(0,1fr); }
+.hero-editor #edit-classes .li > .row { margin-inline-start: auto; }
+.hero-editor .ability-methods button { flex-basis: 40%; }
+.hero-editor .card label, .hero-editor .card .tip { font-size: .8125rem; hyphens: auto; }
+.hero-editor .editor-score-name { hyphens: auto; }
+.hero-editor .editor-career { flex: 1 1 112px; }
+@container editing (width < 21rem) {
+  .hero-editor #edit-classes .li > .row { margin-inline-start: 0; }
+  .hero-editor #edit-classes .li > button.danger { margin-inline-start: auto; }
+}
+@container editing (width < 18rem) {
+  .hero-editor .topbar { justify-content: space-between; }
+  .hero-editor .topbar .title {
+    order: -1;
+    flex: 1 1 100%;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .hero-editor .topbar .title b { font-size: .9rem; flex: none; }
+  .hero-editor .topbar .title span { min-width: 0; }
+  .hero-editor .topbar button.small { font-size: .76rem; }
+  .hero-editor #edit-race .grid2 { grid-template-columns: minmax(0,1fr); }
+  .hero-editor .editor-career { flex-basis: calc(100% - 50px); }
+  .hero-editor .card .faint { hyphens: auto; }
+  .hero-editor .ability-methods button { flex-basis: 100%; }
+  .hero-editor .pb-budget { position: static; }
+}

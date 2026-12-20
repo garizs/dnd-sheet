@@ -55,19 +55,23 @@ try {
 
   for (const width of [430, 320]) await scenario("RES-08-" + width, {
     ...leo, classes: [career("monk", 20, "open-hand")], used: {ki: 9},
-  }, async ({ page, bar, tab, dialog, close, shot, saved }) => {
+  }, async ({ page, bar, tab, dialog, close, shot, saved, read }) => {
     await tab("Умения");
     await expect(bar("ki")).toHaveAccessibleName(/11 из 20/);
     await page.locator(".res-header .res-history button").tap();
+    expect(await read("resources", ".res-header")).toMatch(/Ци.*11 из 20/);
     await shot("resources");
     await bar("ki").tap();
     const bands = dialog.locator(".res-band");
     await expect(bands).toHaveCount(4);
     await expect(bands.locator("i")).toHaveCount(20);
     await expect(bands.locator(".res-available")).toHaveCount(11);
+    expect(await read("bands")).toMatch(/11\s*\/\s*20/);
     await shot("bands", dialog);
     await close();
     await page.locator('.res-price[data-resource="ki"]').first().scrollIntoViewIfNeeded();
+    await page.locator('.res-price[data-resource="ki"]').first().evaluate(el=>el.closest("button").parentNode.setAttribute("data-read-price",""));
+    expect(await read("cost", "[data-read-price]")).toMatch(/\d · ци/i);
     await shot("price");
     await bar("ki").scrollIntoViewIfNeeded();
     expect((await saved()).used.ki).toBe(9);
@@ -254,7 +258,9 @@ try {
       return c.resourceHistory;
     });
 
-  await scenario("RES-09-12", { ...thea, slotsUsed:[0,1,0,0,0,0,0,0,0], pactUsed:1 }, async ({ page, tab, shot, dialog }) => {
+  if(process.env.RESOURCE_OFFLINE==="1" || process.argv.includes("RES-09-12"))
+    await scenario("RES-09-12", { ...thea, slotsUsed:[0,1,0,0,0,0,0,0,0], pactUsed:1 }, async ({ page, tab, shot, dialog, read }) => {
+    expect(await page.evaluate(() => navigator.onLine), "Use an offline production cache for RES-09").toBe(false);
     await tab("Бой");
     const bank = page.getByRole("button",{name:/Ячейки II 2.3.*Договор II 1.2/});
     await expect(bank).toBeVisible();
@@ -277,6 +283,9 @@ try {
     const pick = dialog.getByRole("button", {name:"Договор II 1/2",exact:true});
     await pick.tap();
     await expect(pick).toHaveAttribute("aria-pressed","true");
+    const choices = await read("selected");
+    expect(choices).toContain("Обычная II 2/3");
+    expect(choices).toContain("Договор II 1/2, pressed");
     await shot("selected",dialog);
     return { borders, replacementRejected: true, restored: true, online: await page.evaluate(() => navigator.onLine) };
   });

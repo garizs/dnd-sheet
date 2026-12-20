@@ -183,7 +183,15 @@ test("rogue: Attack + Sneak Attack once per turn → Cunning Action", async ({ p
   await closeSheet(page);
   // The spent action no longer opens a roll. A legitimate reaction on this
   // same turn still starts an attack, but cannot spend Sneak Attack twice.
-  await expect(page.locator(".play-attack").first()).toContainText("уже сделаны");
+  const spent = page.locator(".play-attack .game-row-main").first();
+  await expect(spent).toHaveAccessibleName(/Атаки закончились/);
+  const readTray = () => page.evaluate(() => JSON.parse(localStorage.getItem("dnd-sheet-v1")!).state.history);
+  const previous = await readTray();
+  await spent.tap();
+  await expect(page.locator("dialog[open]")).toContainText("Атаки закончились");
+  await expect(page.locator("dialog.roll[open]")).toHaveCount(0);
+  expect(await readTray()).toEqual(previous);
+  await closeSheet(page);
   expect((await activeHero(page)).turn.once["sneak-attack"]).toBe(1);
   await use(page, "base:opportunity-attack");
   await page.locator("dialog[open] .game-row-main", { hasText: "Рапира" }).click();

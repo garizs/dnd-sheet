@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { catalogFor } from "../../data/personal";
 import { spellEconomy } from "../../rules/acts";
-import { availablePoints, sorcery, type SpellDraft } from "../../rules/spellAction";
+import { availablePoints, sorcery, spellPointCosts, type SpellDraft } from "../../rules/spellAction";
 import { seriesNames } from "./spellRoll";
 import { damageForms } from "../../rules/spellPlan";
 import { awakened, knowsFeature } from "../../rules/profiles/caster";
@@ -39,7 +39,7 @@ export function ArcaneChoices({ c, sheet, draft: d, patch }: Hero & { draft: Spe
   const overload = (c.profiles?.arcana?.overloads ?? 0) + 1;
   const wizard = d.classId === "wizard";
   const fire = wizard && !!s.dmg?.length && s.school === "evocation";
-  const cost = (d.special ? s.level : 0) + Number(!!d.resist);
+  const cost = (d.special || d.resist) && spellPointCosts(d)[sorcery];
   const canFly = knows(tempest) && !!s.level && !turnOf(c).outsideTurn;
   const blocked = !!economyReason(c, "bonus") || d.meta === "quickened" || !!d.ready || spellEconomy(s.cast).economy === "bonus";
   if (d.repeat) return null;
@@ -81,7 +81,7 @@ export function ArcaneChoices({ c, sheet, draft: d, patch }: Hero & { draft: Spe
       <TargetNames max={1 + d.slot} title="Защита" exclude={c.name} names={d.sculpt} setNames={sculpt => patch({ sculpt })}/>
       {d.sculpt?.length ? <small>{seriesNames(d.sculpt)}</small> : null}
     </details>}
-    {d.meta === "careful" && <TargetNames title="Автоуспех" max={Math.max(1, sheet.mods.cha)} names={d.protected} setNames={names => patch({protected:names})} />}
+    {d.meta === "careful" && <TargetNames title="Автоуспех" exclude={c.name} max={Math.max(1, sheet.mods.cha)} names={d.protected} setNames={names => patch({protected:names})} />}
     {d.meta === "heightened" && <TargetNames title="Помеха первому спасброску" max={1} names={d.protected} setNames={names => patch({protected:names})} />}
     {s.id === "minor-illusion" && knows("illusion-improved-minor-illusion") && <p>Улучшенная малая иллюзия · звук и образ одновременно за одно действие.</p>}
   </>;

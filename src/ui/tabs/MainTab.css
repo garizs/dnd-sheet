@@ -63,7 +63,8 @@ button.main-passive {
   padding: 13px;
 }
 
-.main-questions summary { cursor: pointer; color: var(--accent); }
+.main-questions summary { cursor: pointer; min-height: 44px; padding-block: 10px; color: var(--accent); }
+.main-questions button { min-height: 44px; }
 .main-questions > div {
   display: flex;
   gap: 8px;
@@ -135,6 +136,12 @@ button.main-passive {
 }
 .main-tab .main-check { flex: 1; min-width: 0; }
 .main-check > span:nth-child(2) { flex: 1; }
+.main-danger-sense { display: flex; min-height: 44px; align-items: center; gap: 8px; padding: 0 4px 5px; font-size: .875rem; }
+.main-danger-sense > span { min-width: 0; overflow-wrap: anywhere; }
+.main-danger-sense small, .main-roll-note { display: block; color: var(--mobile-action); font-size: var(--mobile-caption); }
+.main-danger-sense:has(:disabled) small { color: var(--mobile-secondary); }
+.main-abilities + .main-roll-note { margin-top: 6px; }
+.main-tab .main-check > span:nth-child(2), .main-tab h2, .main-passive > span { hyphens: auto; }
 .main-tab .main-check b, .main-passive b, .main-sense b {
   flex: none;
   color: var(--accent);
@@ -187,4 +194,6 @@ button.main-passive { width: 100%; min-height: 48px; }
   .main-overview { grid-template-columns: minmax(0, 1fr); }
   .main-abilities { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .main-panel { padding: 9px; }
+  .main-tab .main-row .main-check { gap: 5px; padding-inline: 0; }
+  .main-tab .main-head .main-info { margin-left: auto; }
 }

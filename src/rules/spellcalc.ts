@@ -1,3 +1,4 @@
+import { add, dice, formatDice } from "./dice";
 import * as rules from "@garizs/dnd-core/spellcalc";
 export * from "@garizs/dnd-core/spellcalc";
 
@@ -22,5 +23,14 @@ export const SPELL_OVERRIDES = Object.fromEntries(Object.entries(rules.SPELL_OVE
   .map(([id, rule]) => [id, { ...rule, cite: citations[id] }] as const));
 export type SpellResult = rules.SpellResult & { cite: string | null };
 export function computeSpell(...args: Parameters<typeof rules.computeSpell>): SpellResult {
-  return { ...rules.computeSpell(...args), cite: citations[args[0].id] ?? null };
+  const result = rules.computeSpell(...args);
+  const { spell, slot, effects } = result;
+  // These two attacks choose damage type during play, so the catalogue has no fixed type.
+  if (!effects.length && (spell.id === "chromatic-orb" || spell.id === "chaos-bolt")) {
+    const orb = spell.id === "chromatic-orb";
+    const expr = orb ? dice(slot + 2, 8) : add(dice(2, 8), dice(slot, 6));
+    effects.push({ kind: "damage", type: null, expr, count: 1, parts: [formatDice(expr)],
+      note: orb ? "Перед атакой выберите тип урона" : "После попадания выберите одну из граней к8" });
+  }
+  return { ...result, cite: citations[spell.id] ?? null };
 }

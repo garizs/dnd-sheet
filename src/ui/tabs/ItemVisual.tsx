@@ -22,7 +22,8 @@ export function equipGear(c: Character, uid: string, equipped: boolean) {
 
 export function previewGear(c: Character, draft: InvItem, equipped: boolean) {
   const x = { ...c, inventory: c.inventory.filter(i => i.uid !== draft.uid).map(i => ({ ...i })),
-    used: { ...c.used }, toggles: { ...c.toggles }, vitals: c.vitals ? structuredClone(c.vitals) : undefined };
+    used: { ...c.used }, toggles: { ...c.toggles }, vitals: c.vitals ? structuredClone(c.vitals) : undefined,
+    hp:{...c.hp},profiles:c.profiles?.divine?.ground||c.profiles?.artificer?.field?structuredClone(c.profiles):c.profiles };
   x.inventory.push({ ...draft });
   equipGear(x, draft.uid, equipped);
   return derive(x);

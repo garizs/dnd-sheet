@@ -1,17 +1,26 @@
 import { adjustUsed, spendResource } from "@garizs/dnd-core/resources";
 import type { Character } from "./character";
 import { derive, type Sheet, type Resource } from "./derive";
-import { applyCardPlan, cardPlan, economyBlocked, markOnce, spendEconomy, turnMut, turnOf, usedThisTurn } from "./turn";
+import { applyCardPlan, cardPlan, economyBlocked, economyReason, markOnce, spendEconomy, turnMut, turnOf, usedThisTurn } from "./turn";
 import { INTERVENTION, normalizeChannelUses, sheetMatchesHero, SURGE, WARD } from "./resourcesBase";
 import { availableSlots, spendSlot, type SlotChoice } from "./combat";
 import { actsFor, catalogFor } from "../data/personal";
 import { actCards, type ActCard } from "./acts";
 import { blockedTurn } from "./vitals";
 import { rangerInitiative } from "./profiles/ranger";
+import { trained } from "./profiles/powers";
 
 export { primaryResource, normalizeChannelUses, resourceReset, applyRestResources, INTERVENTION,
   interventionRemaining, SURGE, WARD } from "./resourcesBase";
 export { recordResourceChanges, type ResourceEvent } from "./resourcesHistory";
+
+export interface AllyGift {
+  source: string; die: number; expires: number;
+  unfailing?: boolean;
+  valor?: boolean;
+  mote?: { dc: number; charisma: number };
+  result?: { before: number; face: number };
+}
 
 export interface ResourceEffects {
   ward?: boolean;
@@ -19,8 +28,8 @@ export interface ResourceEffects {
   interventionUntil?: number;
   /** Only the remaining created slots. A cast removes one outright. */
   createdSlots?: number[];
-  granted?: { target: string; die: number; expires: number }[];
-  ally?: { source: string; die: number; expires: number; unfailing?: boolean; result?: { before: number; face: number } };
+  granted?: { target: string; die: number; expires: number; mote?: boolean }[];
+  ally?: AllyGift;
   /** Index distinguishes two identical rolls. */
   portents?: { face: number; spent: boolean }[];
   pending?: "inspiration" | { index: number; face: number };
@@ -29,6 +38,9 @@ export interface ResourceEffects {
 export const INSPIRATION_DICE = [6, 8, 10, 12];
 export const PORTENT = "divination-portent";
 export const BARD = "bardic-inspiration";
+export const INFECTIOUS = "college-of-eloquence-infectious-inspiration";
+export const MOTE = "college-of-creation-mote-of-potential";
+export const VALOR = "valor-combat-inspiration";
 export const CREATE_COST = [0, 2, 3, 5, 6, 7];
 
 export type ResourceSlot = SlotChoice & { created?: boolean };
@@ -86,7 +98,12 @@ export function normalizeResourceEffects(raw: unknown): ResourceEffects | undefi
   if (value.ally && validGift(value.ally) && validName(value.ally.source)) {
     const { source, die, expires } = value.ally;
     out.ally = { source, die, expires };
-    if (value.ally.unfailing === true && die >= 8) {
+    const mote = value.ally.mote;
+    if (value.ally.valor === true) out.ally.valor = true;
+    else if (mote && Number.isInteger(mote.dc) && mote.dc > 0 && mote.dc <= 40 &&
+      Number.isInteger(mote.charisma) && mote.charisma >= -5 && mote.charisma <= 10)
+      out.ally.mote = {dc:mote.dc,charisma:mote.charisma};
+    else if (value.ally.unfailing === true && die >= 8) {
       out.ally.unfailing = true;
       const r = value.ally.result;
       if (r && Number.isSafeInteger(r.before) && validFace(r.face) && r.face <= die)
@@ -95,7 +112,7 @@ export function normalizeResourceEffects(raw: unknown): ResourceEffects | undefi
   }
   if (Array.isArray(value.granted)) {
     out.granted = value.granted.filter(g => validGift(g) && validName(g.target)).slice(0, 100)
-      .map(({ target, die, expires }) => ({ target, die, expires }));
+      .map(({ target, die, expires, mote }) => ({ target, die, expires, ...(mote === true ? {mote:true} : {}) }));
   }
   return Object.keys(out).length ? out : undefined;
 }
@@ -113,6 +130,9 @@ function transact(c: Character, expected: Sheet, changes: Record<string, number>
   const current = derive(c);
   const next: [string, number][] = [];
   for (const [id, delta] of Object.entries(changes)) {
+    // These balances belong to concrete inventory entries. Writing a second
+    // count to Character.used would report success without changing the item.
+    if (id === "spell-storing-item" || id === "experimental-elixir") return false;
     const resource = currentResource(expected, current, id);
     if (!resource || !Number.isSafeInteger(delta) || (!manual && delta < 0)) return false;
     const n = manual ? adjustUsed(resource, delta) : spendResource(resource, delta);
@@ -187,14 +207,14 @@ export const PSI_RECOVERY: Readonly<Record<string, string>> = {
 
 export function recoverPsionicDie(c: Character, sheet: Sheet, id: string): boolean {
   const recovery = PSI_RECOVERY[id];
-  if (!recovery || economyBlocked(turnOf(c), "bonus") ||
+  if (!recovery || economyReason(c, "bonus") ||
       !transact(c, sheet, { [id]: -1, [recovery]: 1 }, true)) return false;
   spendEconomy(turnMut(c), "bonus", "Вернуть псионическую кость");
   return true;
 }
 
 export function createSorcererSlot(c: Character, sheet: Sheet, level: number): boolean {
-  if (!Number.isInteger(level) || !CREATE_COST[level] || economyBlocked(turnOf(c), "bonus")) return false;
+  if (!Number.isInteger(level) || !CREATE_COST[level] || economyReason(c, "bonus")) return false;
   const current = derive(c);
   if ((current.slots[level - 1] ?? 0) !== (sheet.slots[level - 1] ?? 0)) return false;
   const created = c.resourceEffects?.createdSlots?.slice() ?? Array(9).fill(0);
@@ -206,7 +226,7 @@ export function createSorcererSlot(c: Character, sheet: Sheet, level: number): b
 }
 
 export function absorbSorcererSlot(c: Character, sheet: Sheet, slot: ResourceSlot): boolean {
-  if (economyBlocked(turnOf(c), "bonus") || blockedTurn(c)) return false;
+  if (economyReason(c, "bonus")) return false;
   const points = currentResource(sheet, derive(c), "sorcery-points");
   if (!points || points.used < 1 || !spendResourceSlot(c, sheet, slot)) return false;
   c.used[points.id] = Math.max(0, points.used - slot.level);
@@ -214,21 +234,33 @@ export function absorbSorcererSlot(c: Character, sheet: Sheet, slot: ResourceSlo
   return true;
 }
 
-export function applyBardInspiration(c: Character, sheet: Sheet, target: string): boolean {
+export function applyBardInspiration(c: Character, sheet: Sheet, target: string,
+  opts: {mote?:boolean; successBy?:string} = {}): boolean {
   const now = c.vitals?.elapsed ?? 0;
   const grants = (c.resourceEffects?.granted ?? []).filter(x => x.expires > now);
   const die = Number(sheet.resources.find(r => r.id === BARD)?.die?.slice(1));
-  if (!validName(target) || !INSPIRATION_DICE.includes(die) || economyBlocked(turnOf(c), "bonus")) return false;
+  const repeat = opts.successBy !== undefined;
+  const economy = repeat ? "reaction" : "bonus";
+  if (!validName(target) || !INSPIRATION_DICE.includes(die) || economyReason(c, economy)) return false;
+  if (opts.mote && !trained(c,"college-of-creation",3)) return false;
   target = target.trim();
-  if (target === c.name.trim() || grants.some(g => g.target === target) || !spendResources(c, sheet, { [BARD]: 1 })) return false;
-  spendEconomy(turnMut(c), "bonus", "Вдохновить · " + target);
-  (c.resourceEffects ??= {}).granted = [...grants, { target, die, expires: now + 600 }];
+  const key = target.toLowerCase();
+  const original = opts.successBy?.trim().toLowerCase();
+  if (repeat && (!trained(c,"college-of-eloquence",14) || !validName(original) || key===original ||
+      !grants.some(g=>g.target.trim().toLowerCase()===original))) return false;
+  if (key === c.name.trim().toLowerCase() || grants.some(g => g.target.trim().toLowerCase() === key) ||
+      !spendResources(c, sheet, { [repeat ? INFECTIOUS : BARD]: 1 })) return false;
+  spendEconomy(turnMut(c), economy, (repeat ? "Заразительное вдохновение · " : "Вдохновить · ") + target);
+  (c.resourceEffects ??= {}).granted = [
+    ...grants.filter(g=>g.target.trim().toLowerCase()!==original),
+    { target, die, expires: now + 600, ...(opts.mote ? {mote:true} : {}) }
+  ];
   return true;
 }
 
 export function applyCuttingWords(c: Character, sheet: Sheet, trigger: "attack" | "check" | "damage" | "save", face: number) {
   const die = Number(sheet.resources.find(r => r.id === BARD)?.die?.slice(1));
-  if (!["attack", "check", "damage"].includes(trigger) || economyBlocked(turnOf(c), "reaction") ||
+  if (!["attack", "check", "damage"].includes(trigger) || economyReason(c, "reaction") ||
       !INSPIRATION_DICE.includes(die) || !Number.isInteger(face) || face < 1 || face > die ||
       !derive(c).features.some(x => x.feature.id === "cutting-words") ||
       !spendResources(c, sheet, { [BARD]: 1 })) return false;

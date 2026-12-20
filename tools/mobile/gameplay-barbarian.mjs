@@ -287,4 +287,132 @@ export async function barbarianChecks(run) {
       await expect(btn(/Неукротимая мощь/)).toHaveCount(0);await close();
       await reload();expect((await snap("after")).turn.bonus).toBeTruthy();
     },["RES-10"]);
+
+  await run("barbarian-05-flat",["barbarian-05"],rune(undefined,5,rage),async({tap,loc,reload,snap})=>{
+    await tap(".vital-hp");await loc("#vital-amount").fill("9");await snap("before");
+    await tap(loc(".vital-entry").getByText("Урон",{exact:true}));await reload();
+    const after=await snap("after");expect(after.hp.current).toBe(46);expect(after.warrior.damaged).toBe(true);
+  });
+  await run("barbarian-07-dead",["barbarian-07"],rune(undefined,11,{...rage,hp:hp(3),used:{rage:2}}),async ui=>{
+    const {btn,snap,reload,loc}=ui;await snap("before");
+    await typeDamage(ui,{"огонь":250},250);
+    await expect(btn(/Непреклонная ярость · ТЕЛ/)).toHaveCount(0);await reload();
+    const x=await snap("dead");expect(x.hp.current).toBe(0);expect(x.toggles.rage).toBeFalsy();
+    await expect(loc(".vital-death")).toContainText("Погиб");
+  });
+  await run("barbarian-09-plain",["barbarian-09"],rune("berserker",3),async({tap,snap,reload,btn,loc})=>{
+    await tap(battle);await tap("dialog[open] .sheet-footer .primary");
+    await tap(axe);await tap(".roll .miss");await tap(".play-next");await tap(".play-next");
+    const on=await snap("active");
+    expect(on.warrior?.frenzy).toBeFalsy();
+    await expect(loc("#combat-attacks .game-row-main").filter({hasText:/Бешенство.*Секира/})).toHaveCount(0);
+    await tap(btn(stop));await reload();
+    expect((await snap("stopped")).exhaustion).toBe(0);
+  });
+  const bear="totem-warrior-totem-spirit",aspect="totem-warrior-aspect-of-the-beast";
+  await run("barbarian-10-aspect",["barbarian-10"],rune("totem-warrior",5,{choices:{[bear]:[bear+"-bear"]}}),async({tap,snap,reload,btn,loc})=>{
+    await tap(btn("Меню"));await tap(btn(/Повысить уровень/));await tap(btn("Далее"));
+    await tap(loc('.game-row:has([data-art="feature:'+aspect+'-eagle"]) .pick-toggle input'),"Аспект · Орёл");
+    await snap("aspect");await tap(btn("Далее"));await tap(btn("Повысить уровень"));await reload();
+    const after=await snap("after");
+    expect(after.classes[0].level).toBe(6);expect(after.choices[bear]).toEqual([bear+"-bear"]);expect(after.choices[aspect]).toEqual([aspect+"-eagle"]);
+  });
+  await run("barbarian-18-chain",["barbarian-18"],rune("zealot",14,{...rage,hp:hp(0),deathSaves:{ok:0,fail:2}}),
+    async({tap,snap,reload,btn,loc,face,close})=>{
+      await snap("before");await face(.24);await tap(btn(/^Спасбросок от смерти к20/));await close();
+      expect((await snap("third")).death.fail).toBe(3);
+      await expect(loc(".vital-death")).toContainText("Смерть отложена");await reload();await tap(btn(stop));
+      await snap("dead");await expect(loc(".vital-death")).toContainText("Погиб");
+    });
+
+  for(const conditions of [[],["deafened"],["blinded"],["stunned"]]){
+    const kind=conditions[0]||"danger";
+    await run("barbarian-04-"+kind,["barbarian-04"],rune(undefined,5,{...rage,conditions}),async({tap,loc,page,btn,snap,close,reload})=>{
+      await tap(btn("Лист"));
+      await expect(loc(".main-roll-note").filter({hasText:"Преимущество · Ярость"})).toHaveCount(3);
+      const check=page.getByLabel(/Вижу угрозу/),save=loc(".main-check").filter({hasText:"Ловкость"}).first();
+      await check.scrollIntoViewIfNeeded();await snap("before");
+      if(conditions.length)await expect(check).toBeDisabled();else await check.check();
+      await tap(save);const r=(await snap("save")).history[0];expect(r.faces).toHaveLength(conditions.length?1:2);
+      if(!conditions.length)expect(r.note).toContain("Чувство опасности");
+      await close();await expect(check).not.toBeChecked();await reload();await tap(btn("Лист"));await expect(check).not.toBeChecked();
+      await page.evaluate(()=>document.documentElement.style.fontSize="200%");
+      await check.scrollIntoViewIfNeeded();await snap("large");
+    },320,640);
+  }
+
+  for(const same of [false,true])await run("barbarian-12-"+(same?"double":"pair"),["barbarian-12"],rune("path-of-wild-magic",14),
+  async({tap,btn,snap,reload,face,loc,close})=>{
+    await face(.21,same?.21:.65);await tap(battle);const x=await snap("two");
+    expect(x.warrior.surgeChoice).toEqual(same?[2,2]:[2,6]);expect(x.history).toHaveLength(1);
+    await close();await reload();await snap("choice");
+    await expect(loc(".personal-combat .aa-form button").filter({hasText:/^[1-8] · /})).toHaveCount(same?8:2);
+    await tap(btn(/^6 · КД/));await reload();const done=await snap("six");
+    expect(done.warrior.surge).toBe(6);expect(done.warrior.surgeChoice).toBeUndefined();expect(done.used.rage).toBe(1);
+    await expect(loc(".vital-ac")).toContainText("16");
+  });
+  await run("barbarian-12-physical",["barbarian-12"],rune("path-of-wild-magic",14),async({page,loc,tap,btn,close,snap,reload})=>{
+    await tap(".mode-btn");await page.getByLabel("Физические кости").check();await tap(btn("Готово"));await tap(battle);
+    const input=loc("dialog[open] input").last();
+    await input.fill("5");await tap(btn("Подтвердить"));await close();await reload();
+    expect((await snap("first")).warrior.surgeChoice).toEqual([5]);
+    await tap(".mode-btn");await page.getByLabel("Физические кости").check();await tap(btn("Готово"));
+    await tap(btn(/Ввести вторую к8/));await input.fill("5");await tap(btn("Подтвердить"));await close();await reload();
+    const both=await snap("second");expect(both.warrior.surgeChoice).toEqual([5,5]);expect(both.history).toHaveLength(2);
+    await tap(btn(/^6 · КД/));expect((await snap("result")).warrior.surge).toBe(6);
+  });
+  await run("barbarian-13-hunt",["barbarian-13"],rune("path-of-the-beast",14,{inventory:[gear("handaxe")]}),async ui=>{
+    const {loc,tap,page,btn,close,reload,snap,face}=ui;
+    const call="path-of-the-beast-call-the-hunt",fury="path-of-the-beast-infectious-fury";
+    await tap(loc("summary").filter({hasText:"Звериная душа"}));await tap(btn(/^Плавание и дыхание/));
+    await tap(battle);await tap(btn("Когти"));
+    await page.getByLabel(/Зов охоты ·/).check();await page.getByLabel(/Видимые согласные/).fill("Орк, Лев");
+    await snap("invitation");await tap("dialog[open] .sheet-footer .primary");await reload();
+    const paid=await snap("active");expect(paid.hp.temp).toBe(10);expect(paid.used[call]).toBe(1);expect(paid.warrior.movement).toBe("swim");
+    await tap('[data-attack="handaxe"] .game-row-main');await expect(loc(".roll .game-row-main").filter({hasText:"Заразная ярость"})).toHaveCount(0);await tap(".roll .miss");
+    await tap('[data-attack="rage:claws"] .game-row-main');await tap(loc(".roll .game-row-main").filter({hasText:"Заразная ярость"}));
+    await tap(".roll .hit");const hit=await snap("hit");expect(hit.used[fury]).toBe(1);expect(hit.history[0].note).toContain("МДР против 16");await close();
+    await reload();await face(.2,.7);await tap(btn(/^Провал · 2к12/));const d=await snap("psychic");expect(d.history[0].faces).toHaveLength(2);
+    expect(d.history[0].damageType).toBe("psychic");expect(d.used[fury]).toBe(1);await close();await rest(ui);
+    const short=await snap("rest");expect(short.warrior.movement).toBeUndefined();expect(short.used[fury]).toBe(1);expect(short.used[call]).toBe(1);
+  });
+  await run("barbarian-14-sea",["barbarian-14"],rune("storm-herald",14),async({page,loc,tap,btn,close,reload,snap})=>{
+    await tap(battle);await tap(btn("Море"));await tap("dialog[open] .sheet-footer .primary");
+    await expect(loc(".personal-combat")).toContainText("Сопротивление электричеству");
+    await snap("aura");await tap(axe);await tap(loc(".roll .game-row-main").filter({hasText:"Неистовство бури"}));
+    await tap(".roll .hit");const d=await snap("strength");expect(d.turn.reaction).toBe("Неистовство бури");
+    expect(d.history[0].note).toContain("СИЛ против 16");await close();
+    await tap(".play-next");await tap(".play-next");await tap(btn(stop));await reload();const after=await snap("outside");
+    expect(after.toggles.rage).toBeFalsy();expect(after.warrior.terrain).toBe("sea");
+    await expect(loc(".personal-combat")).toContainText("Сопротивление электричеству");
+  });
+
+  await run("barbarian-09-counter",["barbarian-09"],rune("berserker",14,{conditions:["charmed","frightened"]}),async({page,loc,btn,tap,close,snap,reload})=>{
+    await tap(battle);await tap("dialog[open] .sheet-footer .primary");
+    await tap(".vital-hp");await loc("#vital-amount").fill("2");await tap(loc(".vital-entry").getByText("Урон",{exact:true}));
+    await snap("hurt");await tap(".play-next");await tap('[data-act="retaliation"] .game-row-main');
+    const weapon=loc("dialog .game-row-main").filter({hasText:"Секира"});
+    await expect(weapon).not.toHaveRole("button");await snap("distance");await page.getByLabel("Получен урон от существа в 5 фт").check();await tap(weapon);
+    const shot=await snap("attack");expect(shot.turn.reaction).toBe("Возмездие берсерка");expect(shot.turn.attacks).toBeFalsy();expect(shot.used.rage).toBe(1);
+    await tap(".roll .miss");await reload();await tap(".play-next");await tap(btn(stop));const end=await snap("returned");expect(end.conditions).toContain("charmed");
+  });
+  for(const keep of [false,true])await run("barbarian-11-"+(keep?"keep":"abandon"),["barbarian-11"],rune("battlerager",14,{
+    raceId:"dwarf",subraceId:"mountain-dwarf",base:{str:14,dex:14,con:14,int:10,wis:8,cha:8},hp:{current:118,temp:8,maxOverride:null},
+    inventory:[gear("scale-mail"),gear("handaxe")],profiles:{warrior:{spiked:"scale-mail"}}}),async({tap,snap,loc,btn,reload})=>{
+    await tap(battle);await tap(risk);await expect(btn(/^Взять .* временных хитов/)).toHaveCount(0);
+    await tap('[data-attack="handaxe"] .game-row-main');await tap(".roll .miss");await reload();await snap("offer");
+    await expect(loc(".personal-combat")).toContainText("Возмездие шипами");
+    await tap(btn(keep ? /^Оставить прежние/ : /^Взять 3 временных/));const chosen=await snap("taken");
+    expect(chosen.hp.temp).toBe(keep?8:3);expect(chosen.turn.reaction).toBeFalsy();
+    await tap(".play-next");await tap(".play-next");await tap(btn(stop));await reload();const expired=await snap("expired");
+    expect(expired.hp.temp).toBe(keep?8:0);
+  });
+  await run("barbarian-13-tail",["barbarian-13"],rune("path-of-the-beast"),async({tap,snap,loc,page,btn,reload,close})=>{
+    await tap(battle);await tap(btn("Хвост"));await tap("dialog[open] .sheet-footer .primary");
+    await tap('[data-attack="rage:tail"] .game-row-main');await tap(".roll .miss");await tap(".play-next");
+    await tap(btn(/^Хвост · отражение/));await expect(btn("Прибавить 1к8 к КД")).toBeDisabled();await snap("before");
+    await page.getByLabel("Видимый враг в 10 фт попал по мне").check();await tap(btn("Прибавить 1к8 к КД"));
+    const result=await snap("protected");expect(result.turn.reaction).toBe("Хвост · отражение");expect(result.history[0].verdict).toContain("КД 15 → 20");
+    await close();await reload();await expect(loc(".vital-ac")).toContainText("КД 15");await snap("after");
+  });
 }

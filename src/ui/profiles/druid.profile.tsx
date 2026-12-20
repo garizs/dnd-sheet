@@ -1,3 +1,4 @@
+import { companion, DruidChoice, druidChoices, faces, rebirth } from "./druidChoices";
 import type { AbilityProfile } from "../abilityProfiles";
 import { reason } from "./divineAction";
 import { circles, CircleAction, map } from "./circles";
@@ -7,14 +8,16 @@ import { moon, wild } from "../../rules/profiles/beast";
 
 export default {
   classId: "druid",
-  handles: card => shapeCard(card.key) || circles.includes(card.key) || card.key === map && card.id.endsWith("#1"),
-  Action: props => circles.includes(props.card.key) ? <CircleAction {...props}/> : props.card.id === combatShape + "#1" ? <MoonHeal {...props}/> : <ShapePicker {...props}/>,
+  handles: card => druidChoices.includes(card.key) || shapeCard(card.key) || circles.includes(card.key) || card.key === map && card.id.endsWith("#1"),
+  Action: props => druidChoices.includes(props.card.key) ? <DruidChoice {...props}/> : circles.includes(props.card.key) ? <CircleAction {...props}/> : props.card.id === combatShape + "#1" ? <MoonHeal {...props}/> : <ShapePicker {...props}/>,
   reason(card, c, sheet) {
+    if (card.key === rebirth) return "При падении хитов до нуля · нужен дух в 120 фт";
+    if (card.key === companion && c.vitals?.form && (c.classes.find(k=>k.classId==="druid")?.level??0)<18) return "В облике нельзя накладывать заклинания";
     if (card.key === map) return "Откройте Направленный снаряд в Магии";
     if (circles.includes(card.key)) return !card.id.endsWith("#0") ? "Сначала примените умение" : undefined;
     if (card.id === combatShape + "#1") return !c.vitals?.form ? "Нужен дикий облик" : reason(c, sheet, "bonus");
     const n = card.cost && "res" in card.cost ? card.cost.n : 1;
     return moon(c) && !regular(card.key) && !reason(c, sheet, "action", { [wild]: n }) ? null : reason(c, sheet, card.economy, { [wild]: n });
   },
-  row: entry => ({ hideInCombat: shapeCard(entry.key) || entry.key === map || !entry.cards[0]?.id.endsWith("#0") }),
+  row: entry => ({ hideInCombat: [faces,rebirth].includes(entry.key) || shapeCard(entry.key) || entry.key === map || !entry.cards[0]?.id.endsWith("#0") }),
 } satisfies AbilityProfile;

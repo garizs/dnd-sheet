@@ -123,6 +123,13 @@ async function run(name, ids, initial, procedure, width = 430, height = 932, mot
     console.error(name,"FAILED",log.error.slice(0,1200),log.errors.slice(0,3));
   } finally {
     await context.close();
+    if(page.video()){
+      if(log.status==="passed") {
+        await page.video().saveAs(resolve(path,"phone.webm"));
+        log.video="phone.webm";
+      }
+      await page.video().delete();
+    }
     await writeFile(resolve(path, "observations.json"), JSON.stringify(log,null,2));
   }
 }
@@ -267,6 +274,12 @@ try {
       await close();
       await reload();
       expect((await state()).history[0].total).toBe(19);
+      await tap(btn("Кубы"));
+      const record=loc(".dice-history .li").first();
+      await expect(record.locator(".val")).toHaveText("19");
+      await expect(record.locator(".history-type > b")).toHaveText(["7","12"]);
+      await record.scrollIntoViewIfNeeded();await snap("history");
+      await close();
       await tap(".vital-hp");
       await tap(btn(/По типам/));
       const row = id => loc(".vital-type").filter({has:loc('[data-art="damage:'+id+'"]')});
@@ -348,6 +361,28 @@ try {
       expect((await snap("returned")).history[0].total).toBe(35);
     },430,932,motion);
   }
+  await run("bonus",["combat-06","REF-05"],leo,async({loc,tap,hold,close,dagger,snap,reload})=>{
+    const series=loc('[data-act="flurry-of-blows"] .game-row-main');
+    await hold(series);await close();await snap("before");
+    for(const i of [1,2]){await tap(dagger);await tap(".roll .miss");}
+    await expect(loc(".play-left")).toContainText("0 из 2");
+    await expect(loc(".play-attack .play-reason")).toHaveCount(0);
+    const last=await loc("#combat-bonus [data-act]").last().boundingBox();
+    const bottom=await loc(".bottomnav").boundingBox();
+    expect(last.y+last.height).toBeLessThanOrEqual(bottom.y);
+    const x=await snap("unlocked","Нижняя граница бонусов "+(last.y+last.height)+", навигации "+bottom.y+" px");
+    expect(x.used.ki).toBe(2);
+    await expect(dagger).toHaveAccessibleName(/Атаки закончились/);
+    await tap(dagger);await expect(loc("dialog[open]")).toContainText("Атаки закончились");await snap("denied");await close();
+    await hold(loc('[data-attack="unarmed"] .game-row-main'));
+    await expect(loc("dialog[open]")).toContainText("Атаки закончились");await close();
+    await tap(series);
+    const first=await snap("first");expect(first.history).toHaveLength(3);
+    expect(first.used.ki).toBe(3);expect(first.turn.pool.left).toBe(1);
+    await expect(loc(".roll-technique")).toHaveCount(3);
+    await tap(".roll .miss");await tap(series);await tap(".roll .miss");await reload();
+    const end=await snap("done");expect(end.history).toHaveLength(4);expect(end.used.ki).toBe(3);
+  });
   await run("flurry",["combat-06","REF-05"],{...leo,used:{ki:4}},async ({loc,tap,hold,btn,close,dagger,snap,reload,face})=>{
     const series = loc('[data-act="flurry-of-blows"] .game-row-main');
     await hold(series);

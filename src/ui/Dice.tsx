@@ -39,12 +39,13 @@ function Die({ face, rolling, delay, tone, color }: { color?: string; face: DieF
   const shape = shapeFor(face.d);
   const cls = ["die", rolling ? "rolling" : "landed", face.dropped ? "dropped" : "", tone ?? ""].join(" ");
   return (
-    <div className={cls} style={{ animationDelay: `${delay}ms`, color }} aria-label={`к${face.d}: ${face.v}`}>
+    <div className={cls} style={{ animationDelay: `${delay}ms`, color }} aria-label={`к${face.d}: ${face.negative ? "−" : ""}${face.v}`}>
       <svg viewBox="0 0 100 100" aria-hidden="true">
         <path d={shape.outline} className="die-body" />
         {shape.inner && <path d={shape.inner} className="die-edge" />}
-        <text x="50" y={face.d === 4 ? 70 : 56} className="die-num" fontSize={shown >= 10 ? 30 : 36}>
-          {shown}
+        <text x="50" y={face.d === 4 ? 70 : 56} className="die-num" fontSize={shown >= 10 ? 30 : 36}
+          style={face.negative ? {fontSize: shown>=10 ? 23 : 29} : undefined}>
+          {face.negative ? "−" : ""}{shown}
         </text>
       </svg>
       <span className="die-label">{face.negative ? "−" : ""}к{face.d}</span>

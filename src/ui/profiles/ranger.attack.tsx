@@ -6,6 +6,7 @@ import { BEAST, endCommander, resetCommander } from "../../rules/companion";
 import { derive, type Sheet } from "../../rules/derive";
 import { add, dice, flat, formatDice, formatMod } from "../../rules/dice";
 import { chooseTarget, colossus, currentFoe, currentTarget, dreadful, foeDie, markFoe, markId, marks, planar,
+  acceptFlurry, distant, flurry, missRangerAttack, nextSeriesTarget, offerFlurry, rangerAttackReason, recordRangerAttack, thirdTarget, volley,
   preferred, prey, rangerEvent, rangerHas, rangerLevel, rangerState, rangerSub, removeVeil, sameTarget, slayer,
   slayerReady, swarm } from "../../rules/profiles/ranger";
 import { moveMark } from "../../rules/spellAction";
@@ -38,6 +39,9 @@ function Before({c,sheet}:{c:Character;sheet:Sheet}) {
   const marked=marks(c);
   const foe=currentFoe(c);
   const hunter=rangerHas(sheet,colossus);
+  const series=r?.series;
+  const done=c.turn?.attacks??0;
+  const extra=thirdTarget(c)&&done===sheet.attacksPerAction-1;
   const favored=rangerHas(sheet,preferred);
   const label=marked?title+" · "+marked:foe?tce+" · "+foe:r?.prey?"Добыча убийцы · "+r.prey:
     r?.planar?"Планарный воин · "+r.planar:r?.first?"Первый ход · +10 фт, ещё одна атака":"Условия попадания";
@@ -58,6 +62,16 @@ function Before({c,sheet}:{c:Character;sheet:Sheet}) {
   return <>
     <GameRow title={target?"Цель · "+target:"Выбрать цель"} art={art} detail={label+(r?.wounded?" · ранена":"")}
       onTap={edit} onInfo={marked?()=>read(true):edit}/>
+    {series&&<div className="aa-form">
+      <p>{series.kind===volley?"Залп":"Вихревая атака"} · {done}/{series.targets.length}
+        {done<series.targets.length?" · "+series.targets[done]:" · завершено"}</p>
+      {!done&&<button onClick={()=>update(c.id,x=>{delete rangerState(x).series;},"Отмена Мультиатаки")}>Отменить Мультиатаку</button>}
+    </div>}
+    {rangerHas(sheet,distant)&&!c.turn?.outsideTurn&&done<sheet.attacksPerAction&&
+      <p>{extra?"Далёкий удар · третья цель, кроме "+r?.struck?.join(" и ")+". ":""}
+        Перед атакой можно телепортироваться на 10 фт в видимое свободное место.</p>}
+    {offerFlurry(c)&&<GameRow title="Охотничья ярость" art={"feature:"+flurry} detail="После промаха · добавить атаку к этому действию"
+      onTap={()=>update(c.id,x=>{acceptFlurry(x);},"Охотничья ярость")}/>}
     {r?.moved&&<p>{r.moved}</p>}
     {open&&<Modal open title="Цель атаки" art={art} onClose={()=>set(false)} footer={<button className="primary" onClick={()=>{
       update(c.id,x=>{
@@ -68,7 +82,7 @@ function Before({c,sheet}:{c:Character;sheet:Sheet}) {
       set(false);
     }}>Выбрать цель</button>}>
       <div className="aa-form">
-        <label>Имя цели<input maxLength={90} value={name} placeholder="Можно подтвердить при попадании"
+        <label>Имя цели<input maxLength={90} value={name} readOnly={!!series&&done<series.targets.length} placeholder="Можно подтвердить при попадании"
           onChange={e=>{setName(e.target.value);setWound(false);setEnemy(false);}}/></label>
         {hunter&&<label><input type="checkbox" checked={wound} onChange={e=>setWound(e.target.checked)}/>У цели неполные хиты</label>}
         {rangerLevel(c)>=20&&!favored&&<label><input type="checkbox" checked={enemy} onChange={e=>setEnemy(e.target.checked)}/>Избранный враг</label>}
@@ -207,6 +221,10 @@ export default {
   weapon:({a})=>({...a,extra:a.extra.filter(i=>!i.when?.startsWith("Метка охотника")&&!i.when?.startsWith("Ужасающие удары"))}),
   allow:k=>![colossus,preferred,slayer,prey,planar,first,dreadful,swarm].includes(k.key),
   riders,
+  attemptReason:({c,a,payment})=>payment.from==="action"?rangerAttackReason(c,a.uid,payment.n,payment.of):undefined,
+  attempt:(x,{payment})=>{if(payment.from==="action")recordRangerAttack(x,payment.n);},
+  miss:x=>{missRangerAttack(x);nextSeriesTarget(x);},
+  damage:x=>nextSeriesTarget(x),
   hit:(x,d,{payment,sheet})=>{
     const target=currentTarget(x);
     const r=x.profiles?.ranger;
@@ -217,7 +235,7 @@ export default {
     if(sameTarget(target,r?.prey)&&!active(x,prey)) {
       addDice("Добыча убийцы",6);markOnce(turnMut(x),prey);
     }
-    if(r?.first&&payment.from==="action"&&payment.n===sheet.attacksPerAction&&!active(x,first)) {
+    if(r?.first&&payment.from==="action"&&payment.n===sheet.attacksPerAction-(active(x,flurry)?1:0)&&!active(x,first)) {
       addDice("Угроза из засады",8);markOnce(turnMut(x),first);
     }
     if(r?.planar&&sameTarget(target,r.planar)){
@@ -230,12 +248,12 @@ export default {
   end:x=>{
     if(rangerSub(x)==="beast-master") endCommander(x,derive(x),BEAST);
     const r=x.profiles?.ranger;
-    if(r){delete r.first;delete r.planar;delete r.fey;delete r.moved;}
+    if(r){delete r.first;delete r.planar;delete r.fey;delete r.moved;delete r.struck;delete r.series;}
   },
   start:x=>{
     resetCommander(x,BEAST);
     removeVeil(x);
     const r=x.profiles?.ranger;
-    if(r){delete r.fey;delete r.moved;if(r.transfer==="wait")r.transfer="ready";}
+    if(r){delete r.fey;delete r.moved;delete r.struck;delete r.series;if(r.transfer==="wait")r.transfer="ready";}
   },
 } satisfies AttackProfile;

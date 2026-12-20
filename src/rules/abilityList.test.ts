@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { catalog } from "../data/catalog";
+import { actsFor } from "../data/personal";
+import { actCards } from "./acts";
 import { blankCharacter } from "./character";
 import { derive, optionalKey } from "./derive";
 import { abilityList, abilityMatches } from "./abilityList";
@@ -13,6 +16,25 @@ function hero(classId: string, subclassId: string) {
 }
 
 describe("mobile abilities", () => {
+  it("retains every granted card once across the 18 monk and rogue paths at levels 1–20",()=>{
+    const paths=Object.values(catalog.subclasses).filter(s=>["monk","rogue"].includes(s.class));
+    expect(paths).toHaveLength(18);
+    for (const path of paths) for (let level=1;level<=20;level++) {
+      const c=hero(path.class,path.id);
+      c.classes[0].level=level;
+      if (level<3) c.classes[0].subclassId=null;
+      const sheet=derive(c);
+      const cards=actCards(c,sheet,actsFor(c));
+      const entries=abilityList(c,sheet,cards);
+      const live=entries.flatMap(row=>row.cards.map(card=>card.id)).sort();
+      const message=path.id+" "+level;
+      expect(live,message).toEqual(cards.map(c=>c.id).sort());
+      expect(new Set(live).size,message).toBe(live.length);
+      const granted=entries.filter(e=>abilityMatches(e,"all",path.id));
+      expect(granted.length>0,message).toBe(level>=3);
+      expect(entries.every(row=>row.title && row.art && !row.art.includes("undefined")),message).toBe(true);
+    }
+  });
   it("abilities-01,13: keeps reactions, continuations and exhausted states", () => {
     const c = hero("monk","open-hand");
     c.used.ki = 5;

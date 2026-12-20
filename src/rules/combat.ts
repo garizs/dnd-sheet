@@ -9,7 +9,7 @@ import type { Character } from "./character";
 import { onPatronDeathSuccess } from "./profiles/warlock";
 import { endRage, tookDamage } from "./profiles/barbarian";
 import { expireDivine } from "./profiles/divineState";
-import { dead, endIncapacitatedFeatures, endSpellEffect, rageBeyondDeath } from "./vitals";
+import { dead, endIncapacitatedFeatures, endSpellEffect, healCharacter, rageBeyondDeath, setManualCondition } from "./vitals";
 
 export * from "@garizs/dnd-core/conditions";
 
@@ -22,7 +22,7 @@ export function protection(c: Character, sheet: Sheet, type: string) {
   const empty = type !== "force" && c.vitals?.features?.some(f => f.id === "empty-body");
   if (empty) sources.push("Пустое тело");
   const poison = type === "poison" && (sheet.traits.some(t => t.id === "poison-immunity") ||
-    c.classes.some(cl => cl.classId === "monk" && cl.level >= 10));
+    c.classes.some(cl => cl.level >= 10 && (cl.classId === "monk" || cl.classId === "druid" && cl.subclassId === "land")));
   if (stone) sources.push("Окаменение");
   if (poison) sources.push("Иммунитет к яду");
   const physical = ["bludgeoning", "piercing", "slashing"].includes(type);
@@ -54,6 +54,7 @@ export function incomingDamage(c: Character, sheet: Sheet, parts: IncomingPart[]
   return applyDamageTypes(parts.map(p => ({ type: p.type, roll: { kind: "fixed", total: p.amount } })), byType);
 }
 
+export const revival = "wildfire-blazing-revival";
 export function damagePreview(c: Character, sheet: Sheet, amount: number) {
   const max = sheet.hpMax.value;
   const form = c.vitals?.form;
@@ -67,15 +68,18 @@ export function damagePreview(c: Character, sheet: Sheet, amount: number) {
   const orc = !!(falling && endurance && endurance.used < endurance.max);
   const sentinel = falling && sheet.resources.some(r => r.id === UNDYING && (c.used[UNDYING] ?? 0) < r.max);
   const relentless = falling && c.toggles.rage && c.classes.some(cl => cl.classId === "barbarian" && cl.level >= 11);
-  return { base, result, shape, overflow, instant, orc, sentinel, dc: relentless ? c.vitals?.relentlessDC ?? 10 : undefined };
+  const spirit = c.profiles?.divine?.spirit;
+  const rekindle = !!(falling && !rageBeyondDeath(c) && spirit && spirit.hp > 0 &&
+    spirit.expires > (c.vitals?.elapsed ?? 0) && sheet.resources.some(r => r.id === revival && (c.used[revival] ?? 0) < r.max));
+  return { base, result, shape, overflow, instant, orc, sentinel, rekindle, dc: relentless ? c.vitals?.relentlessDC ?? 10 : undefined };
 }
 
 /** Input is the final damage of one hit after all reductions. A save is proposed only after
  * accounting for overflow, instant death and explicitly selected defenses. */
 export function recordHit(c: Character, sheet: Sheet, amount: number, critical = false,
-  rescue?: { endurance?: boolean; sentinel?: boolean; relentlessRoll?: number; graveRoll?: number; sacrifice?: (x: Character) => boolean }) {
+  rescue?: { rekindle?: boolean; endurance?: boolean; sentinel?: boolean; relentlessRoll?: number; graveRoll?: number; sacrifice?: (x: Character) => boolean }) {
   if (!Number.isSafeInteger(amount) || amount <= 0 || dead(c)) return;
-  const { result, shape, overflow, instant, orc, sentinel, dc } = damagePreview(c, sheet, amount);
+  const { result, shape, overflow, instant, orc, sentinel, rekindle, dc } = damagePreview(c, sheet, amount);
   const prior = c.concentration;
   const beyond = rageBeyondDeath(c) && !instant;
   const rage = c.toggles.rage;
@@ -118,6 +122,13 @@ export function recordHit(c: Character, sheet: Sheet, amount: number, critical =
   if (!c.hp.current && !beyond) {
     if (rage) endRage(c, "zero");
     endIncapacitatedFeatures(c);
+    // Revival happens after falling unconscious. The previous concentration still ends.
+    if (rekindle && rescue?.rekindle && c.profiles?.divine?.spirit) {
+      c.used[revival] = (c.used[revival] ?? 0) + 1;
+      delete c.profiles.divine.spirit;
+      healCharacter(c, sheet, Math.floor(sheet.hpMax.value / 2));
+      setManualCondition(c, "prone", false);
+    }
   }
   expireDivine(c);
   if (prior && !c.concentration) endSpellEffect(c, prior);

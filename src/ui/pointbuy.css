@@ -1,4 +1,4 @@
-.pointbuy { display: grid; gap: 10px; min-width: 0; }
+.pointbuy { display: grid; gap: 10px; min-width: 0; container: points / inline-size; }
 .pointbuy p { margin: 0; }
 .pb-budget { position: sticky; top: 70px; z-index: 10; display: grid; gap: 5px; padding: 10px; border-radius: 10px; background: var(--accent-bg); color: var(--accent-text); }
 .wiz .pb-budget { top: 82px; }
@@ -12,16 +12,29 @@
 .pb-row { display: grid; grid-template-columns: minmax(0, 1fr) 136px; align-items: center; gap: 5px 8px; padding: 12px 0; border-top: 1px solid var(--border); }
 .pb-row .tip { display: block; overflow-wrap: anywhere; }
 .pb-name { min-width: 0; }
-.pb-control { display: grid; grid-template-columns: 42px minmax(0, 1fr) 42px; align-items: center; gap: 3px; }
-.pb-control button { width: 42px; min-height: 44px; padding: 4px; font-size: 22px; scroll-margin-block: 180px 110px; }
+.pb-control { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 3px; }
+.pb-control button { width: 44px; min-height: 44px; padding: 4px; font-size: 22px; scroll-margin-block: 180px 110px; }
 .pb-base { text-align: center; line-height: 1.25; }
 .pb-base > b { font-size: 21px; }
 .pb-price { align-self: start; font-size: 13px; }
 .pb-final { text-align: right; font-size: 13px; }
 .pb-final .pill { padding: 2px 5px; }
 .ability-methods { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-.ability-methods button { flex: 1 1 105px; min-height: 44px; font-size: 13px; padding: 6px; }
+.ability-methods button { flex: 1 1 105px; min-height: 44px; font-size: .8125rem; padding: 6px; }
 .ability-methods button.on { color: var(--accent-text); background: var(--accent-bg); }
+.pointbuy :is(.pb-budget > span,.pb-price,.pb-final,.tip,.pb-costs summary,.pb-costs > div,button.small) {
+  font-size: .8125rem;
+  hyphens: auto;
+}
+@container points (width < 16rem) {
+  .pb-row { grid-template-columns: minmax(0,1fr); }
+  .pb-price, .pb-final { text-align: left; }
+  .pb-name { hyphens: auto; }
+  .pb-base > b { font-size: 1rem; }
+  .pb-final .pill { font-size: .8125rem; }
+  .pb-control { margin-block: 6px; }
+  .pb-costs > div { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
 .editor-score-name { width: 110px; }
 .editor-score-result { margin-left: auto; display: flex; align-items: center; gap: 6px; }
 .editor-score-result .pill { min-width: 36px; justify-content: center; }

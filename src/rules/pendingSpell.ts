@@ -26,6 +26,9 @@ export interface SpellDraft {
   omitInt?: boolean;
   book?: boolean;
   tempest?: number;
+  artificerFocus?: boolean;
+  wounded?: boolean;
+  attackCount?: number;
   metamagicUsed?: string[];
 }
 
@@ -33,6 +36,7 @@ export interface SavedSpellRoll {
   id: string;
   label: string;
   dice: string;
+  formula?: string;
   total: number;
   at: number;
   parts: { label: string; value: string | number }[];
@@ -68,7 +72,7 @@ export function savedRoll(r: SavedSpellRoll) {
     (r.faces === undefined || Array.isArray(r.faces) && r.faces.length < 250 &&
       r.faces.every(f => f && num(f.d, 1000) && num(f.v, f.d) && [f.dropped, f.negative].every(b => b === undefined || typeof b === "boolean"))) &&
     (r.note === undefined || text(r.note)) && (r.picked === undefined || strings(r.picked)) &&
-    (r.subtitle === undefined || text(r.subtitle)) &&
+    (r.subtitle === undefined || text(r.subtitle)) && (r.formula === undefined || text(r.formula)) &&
     (r.groups === undefined || Array.isArray(r.groups) && r.groups.length < 250 && r.groups.every(g => g && text(g.label) &&
       (g.type === undefined || text(g.type)) && num(g.count, 250) && Number.isFinite(g.total) && Number.isFinite(g.flat))) &&
     (r.applied === undefined || strings(r.applied)) &&
@@ -85,8 +89,9 @@ export function isPendingSpell(data: unknown): data is PendingSpell {
     (p.divine === undefined || ["wrath", "card"].includes(p.divine)) &&
     (p.special === undefined || ["psionic", "eyes"].includes(p.special)) &&
     [p.sculpt, p.protected, p.metamagicUsed].every(v => v === undefined || strings(v)) &&
+    (p.attackCount === undefined || num(p.attackCount, 5) && p.attackCount > 0) &&
     (p.tempest === undefined || num(p.tempest, 10)) &&
-    [p.resist, p.overchannel, p.omitInt, p.book, p.storm, p.ritual, p.extendedCast, p.repeat, p.confirmed].every(b => b === undefined || typeof b === "boolean") &&
+    [p.resist, p.artificerFocus, p.wounded, p.overchannel, p.omitInt, p.book, p.storm, p.ritual, p.extendedCast, p.repeat, p.confirmed].every(b => b === undefined || typeof b === "boolean") &&
     [p.adept, p.triggerLevel].every(v => v === undefined || num(v, 9)) &&
     ["ready", "casting", "attack", "damage", "explode"].includes(p.stage) &&
     ["self", "other"].includes(p.target) && num(p.number, 100) && p.number > 0 &&

@@ -158,7 +158,7 @@ export function markSpellEffect(c: Character, id: string, slot: number, target: 
 
 export function endIncapacitatedFeatures(c: Character) {
   const d = c.profiles?.divine;
-  if (d) { delete d.twilight; delete d.stars; delete d.totem; delete d.orders; delete d.balm; }
+  if (d) { delete d.twilight; delete d.stars; delete d.healing; delete d.totem; delete d.orders; delete d.balm; }
   if (c.toggles.bladesong) c.toggles.bladesong = false;
   if (c.vitals?.features) c.vitals.features = c.vitals.features.filter(f =>
     !["psi-warrior-bulwark-of-force", "astral-self-arms-of-the-astral-self", "agile-parry", "patient-defense", "bladesinging-bladesong"].includes(f.id));
@@ -205,7 +205,8 @@ export function endOwnTurnEffects(c: Character) {
   const d = c.profiles?.divine;
   if (d?.path?.nextTurn) delete d.path;
   if (d) { delete d.balm; delete d.orders; delete d.twilightTurn; }
-  if (d?.stars) delete d.stars.initial;
+  if (d?.stars) { delete d.stars.initial; delete d.stars.change; }
+  if (d) delete d.healing;
   const v = c.vitals;
   if (v?.features) v.features = v.features.filter(f => f.remaining !== 0);
 }
@@ -235,6 +236,7 @@ export function startOwnTurnEffects(c: Character) {
   onBardTurn(c);
   const d = c.profiles?.divine;
   if (d?.spirit) delete d.spirit.order;
+  if (d?.stars && c.classes.some(cl => cl.classId === "druid" && cl.level >= 10)) d.stars.change = true;
   if (d?.path) d.path.nextTurn = true;
   if (c.vitals) delete c.vitals.deathRolled;
   endSpellEffect(c, "shield");
@@ -253,6 +255,8 @@ export function blockedTurn(c: Character): string | null {
 export function replaceTemp(c: Character, amount: number, seconds?: number) {
   if (!count(amount) || (seconds != null && !count(seconds))) return;
   if (c.profiles?.divine) delete c.profiles.divine.symbiosis;
+  if (c.profiles?.warrior) delete c.profiles.warrior.abandon;
+  if (c.profiles?.artificer) delete c.profiles.artificer.field;
   c.hp.temp = amount;
   if (seconds && amount) (c.vitals ??= {}).tempSeconds = seconds;
   else if (c.vitals) delete c.vitals.tempSeconds;
@@ -337,6 +341,22 @@ export function adjustSheetEffects(c: Character, sheet: Sheet): Sheet {
 export function recordVitalChanges(before: Character, after: Character, label?: string) {
   const changes: string[] = [];
   const cat = catalogFor(after);
+  const d = after.profiles?.divine;
+  if (d?.ground) {
+    const dropped = d.ground.filter(uid => after.inventory.some(item => item.uid === uid && !item.equipped));
+    if (dropped.length) d.ground = dropped;
+    else delete d.ground;
+  }
+  if (d && dead(after)) {
+    if (d.forge) changes.push("Завершено · Благословение кузницы");
+    if (d.spirit) changes.push("Завершено · Дух дикого огня");
+    delete d.forge;
+    delete d.spirit;
+    delete d.totem;
+  }
+  if (d?.last && JSON.stringify(d.last) !== JSON.stringify(before.profiles?.divine?.last)) {
+    changes.push(d.last.name, ...d.last.lines);
+  }
   const delta = (name: string, a: string | number, b: string | number) => {
     if (a !== b) changes.push(`${name} ${a} → ${b}`);
   };

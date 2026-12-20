@@ -5,12 +5,14 @@ import { blankCharacter,type Character } from "../character";
 import { flat } from "../dice";
 import { derive } from "../derive";
 import { newTurn } from "../turn";
-import { BARD, applyRestResources, absorbSorcererSlot, availableResourceSlots } from "../resources";
-import { bardAction, bardSpellCast, onBardTurn, flourishHit, whisperHit, MANTLE, CREATION, WORDS, whisperDice } from "./bard";
+import { BARD, INFECTIOUS, applyBardInspiration, applyRestResources, absorbSorcererSlot, availableResourceSlots, normalizeResourceEffects } from "../resources";
+import { giftBonus, spendCombatGift } from "../resourcesGift";
+import { bardSecrets, bardAction, bardSpellCast, onBardTurn, flourishHit, whisperHit, MANTLE, CREATION, WORDS, whisperDice } from "./bard";
 import { normalizeProfileState, profile, ownPowers } from "./powers";
+import { BLADE, CHAIN, TALISMAN, SMITE, THIRST, createPactBlade, giveAttack, pactSmite, talismanBonus } from "./warlockPact";
 import { patronAttack, patronAttackRolled, patronHit, patronAction, onPatronTurn, onPatronTurnEnd,
-  onPatronDeathSuccess, blessing, patronItem, isBookBlocked, recordRitual,
-  ENTROPIC, TOME, SECRETS, DEFY, CURSE, WRATH, TENTACLE, PRESENCE, MASTERY, LIMITED } from "./warlock";
+  onPatronDeathSuccess, onPactSpell, blessing, patronItem, isBookBlocked, recordRitual,
+  ENTROPIC, TOME, SECRETS, DEFY, CURSE, WRATH, TENTACLE, PRESENCE, MASTERY, LIMITED, REPEL } from "./warlock";
 
 const hero = (subclassId:string,level:number,classId = "warlock") => {
   const c = blankCharacter();
@@ -35,6 +37,62 @@ const left = (c:Character,id:string) => {
 const college = (id:string,level:number) => hero(id,level,"bard");
 
 describe("Бард, расходы и эффекты",()=>{
+  it("bard-05 · дополнительные тайны вне лимита. Заговор обычной тайны занимает одно место",()=>{
+    const c=college("lore",10);
+    c.choices["additional-magical-secrets"]=["counterspell","fireball"];
+    c.choices["magical-secrets-1"]=["eldritch-blast","wall-of-force"];
+    expect(bardSecrets(c,derive(c))).toEqual({bonus:2,known:2,places:2});
+    c.classes[0].level=9;
+    expect(bardSecrets(c,derive(c))).toEqual({bonus:2,known:0,places:0});
+    c.classes[0].level=5;
+    expect(bardSecrets(c,derive(c))).toEqual({bonus:0,known:0,places:0});
+  });
+  it("Заразительное вдохновение оплачивает передачу другому союзнику отдельной реакцией",()=>{
+    const c=college("college-of-eloquence",14);
+    expect(applyBardInspiration(c,derive(c),"Лев")).toBe(true);
+    expect(applyBardInspiration(c,derive(c),"лев",{successBy:"Лев"})).toBe(false);
+    expect(applyBardInspiration(c,derive(c),"Мира",{successBy:"Огр"})).toBe(false);
+    expect(applyBardInspiration(c,derive(c),"Мира",{successBy:"Лев"})).toBe(true);
+    expect(c.resourceEffects?.granted).toEqual([{target:"Мира",die:10,expires:600}]);
+    expect(c.turn?.reaction).toContain("Заразительное вдохновение");
+    expect([left(c,BARD),left(c,INFECTIOUS)]).toEqual([3,3]);
+    rest(c,"short");
+    expect([left(c,BARD),left(c,INFECTIOUS)]).toEqual([4,3]);
+    rest(c,"long");
+    expect(left(c,INFECTIOUS)).toBe(4);
+  });
+  it("Получатель · Доблесть даёт урон или КД против одной атаки без второго расхода",()=>{
+    const c=hero("fiend",5), d=damage();
+    const gift={source:"Лира",die:8,expires:600,valor:true};
+    c.resourceEffects=normalizeResourceEffects({ally:gift});
+    expect(spendCombatGift(c,gift,9,d)).toBe(false);
+    expect(spendCombatGift(c,gift,5,d)).toBe(true);
+    expect(d.extra[0].expr.flat).toBe(5);
+    expect(c.turn?.reaction).toBeUndefined();
+    expect(spendCombatGift(c,gift,6)).toBe(false);
+    c.resourceEffects!.ally=gift;
+    const ac=derive(c).ac.value;
+    expect(spendCombatGift(c,gift,3)).toBe(true);
+    expect(c.turn?.reaction).toContain("КД +3");
+    expect(derive(c).ac.value).toBe(ac);
+  });
+  it("Частица потенциала · атака с ТЕЛ, спасбросок с временными хитами, устаревший источник",()=>{
+    const bard=college("college-of-creation",5);
+    expect(applyBardInspiration(bard,derive(bard),"Лев",{mote:true})).toBe(true);
+    expect(bard.resourceEffects?.granted?.[0].mote).toBe(true);
+    const c=hero("fiend",5);
+    const gift={source:"Лира",die:8,expires:600,mote:{dc:15,charisma:4}};
+    c.resourceEffects=normalizeResourceEffects({ally:gift});
+    expect(giftBonus(c,{...gift,mote:{dc:15,charisma:0}},"check",14,3)).toBeUndefined();
+    expect(giftBonus(c,gift,"attack",14,3)).toContain("ТЕЛ Сл 15, при провале 3 звуком");
+    expect(giftBonus(c,gift,"save",14,3)).toBeUndefined();
+    c.resourceEffects!.ally=gift;
+    expect(giftBonus(c,gift,"save",14,3)).toContain("7 временных");
+    expect(c.hp.temp).toBe(7);
+    c.resourceEffects!.ally=gift;
+    expect(giftBonus(c,gift,"save",14,2)).toContain("сохранены прежние 7");
+    expect(c.hp.temp).toBe(7);
+  });
   it("bard-09 · доступ только после заклинания барда за действие, с уровня 14",()=>{
     const c=college("valor",13);
     bardSpellCast(c,"bard","action");
@@ -122,6 +180,76 @@ describe("Бард, расходы и эффекты",()=>{
 });
 
 describe("Колдун, Договор и покровители",()=>{
+  it("Договор клинка · владение с призыва, одна Кара за III, замена и предел атак",()=>{
+    const c=hero("fiend",5);
+    c.choices["pact-boon"]=[BLADE];
+    c.choices["eldritch-invocations"]=[THIRST,SMITE];
+    expect(derive(c).attacksPerAction).toBe(1);
+    expect(createPactBlade(c,"rapier",false)).toBeUndefined();
+    expect(createPactBlade(c,"longbow",true)).toBeUndefined();
+    expect(createPactBlade(c,"rapier",true)).toBe("Рапира");
+    const uid=profile(c).blade!;
+    const attack=derive(c).attacks.find(a=>a.uid===uid)!;
+    expect(attack.proficient && attack.magical).toBe(true);
+    expect(derive(c).attacksPerAction).toBe(2);
+    expect(pactSmite(c,derive(c),"unarmed",damage())).toBe(false);
+    newTurn(c);
+    const paid=damage();
+    expect(pactSmite(c,derive(c),uid,paid)).toBe(true);
+    expect(paid.extra[0]).toMatchObject({expr:{dice:[{n:4,d:8}]},type:"force"});
+    expect(pactSmite(c,derive(c),uid,paid)).toBe(false);
+    expect(c.pactUsed).toBe(1);
+    c.classes.push({classId:"fighter",level:5,hpRolls:[],subclassId:"champion"});
+    expect(derive(c).attacksPerAction).toBe(2);
+    newTurn(c);
+    expect(createPactBlade(c,"dagger",true)).toBe("Кинжал");
+    expect(c.inventory.some(i=>i.uid===uid)).toBe(false);
+    expect(derive(c).attacksPerAction).toBe(2);
+  });
+  it("Договор цепи · завершение ритуала, передача одной атаки за реакцию фамильяра",()=>{
+    const c=hero("fiend",5);
+    c.choices["pact-boon"]=[CHAIN];
+    expect(giveAttack(c,derive(c))).toBe(false);
+    onPactSpell(c,"find-familiar","warlock");
+    expect(giveAttack(c,derive(c))).toBe(false);
+    ownPowers(c).familiar={form:"Спрайт"};
+    c.turn={action:"Мистический заряд"};
+    expect(giveAttack(c,derive(c))).toBe(false);
+    newTurn(c);
+    expect(giveAttack(c,derive(c))).toBe(true);
+    expect(c.turn.attacks).toBe(1);
+    expect(c.turn.reaction).toBeFalsy();
+    expect(normalizeProfileState(profile(c))?.familiar?.reacted).toBe(true);
+    newTurn(c);
+    expect(giveAttack(c,derive(c))).toBe(false);
+    rest(c,"short");
+    expect(giveAttack(c,derive(c))).toBe(true);
+  });
+  it("Договор талисмана · только провал проверки у носителя, восстановление после долгого отдыха",()=>{
+    const c=hero("fiend",5);
+    c.choices["pact-boon"]=[TALISMAN];
+    expect(talismanBonus(c,derive(c),TALISMAN,"save",true,3)).toBe(false);
+    expect(talismanBonus(c,derive(c),TALISMAN,"check",false,3)).toBe(false);
+    ownPowers(c).talismanHolder="Мира";
+    expect(talismanBonus(c,derive(c),TALISMAN,"check",true,3)).toBe(false);
+    delete ownPowers(c).talismanHolder;
+    expect(talismanBonus(c,derive(c),TALISMAN,"check",true,3)).toBe(true);
+    rest(c,"short");
+    expect(left(c,TALISMAN)).toBe(2);
+    rest(c,"long");
+    expect(left(c,TALISMAN)).toBe(3);
+  });
+  it("warlock-01/02 · толчок только при попадании Мистическим зарядом с воззванием",()=>{
+    const c=hero("fiend",5);
+    expect(patronAttack(c,"Огр","eldritch-blast").riders).toHaveLength(0);
+    c.choices["eldritch-invocations"]=[REPEL];
+    expect(patronAttack(c,"Огр","eldritch-blast").riders[0].id).toBe(REPEL);
+    expect(patronAttack(c,"Огр","scorching-ray").riders).toHaveLength(0);
+    patronHit(c,"Огр",[REPEL],"scorching-ray");
+    expect(profile(c).events).toBeUndefined();
+    patronHit(c,"Огр",[REPEL],"eldritch-blast");
+    expect(profile(c).events?.[0].detail).toContain("Огр");
+  });
   it("warlock-05 · утрата, восстановление и запись нового ритуала в книгу",()=>{
     const c=hero("fiend",5);
     c.choices["pact-boon"]=[TOME];

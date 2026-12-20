@@ -228,7 +228,7 @@ export function VitalsEditor({ c, sheet, onSpell, onAct, incoming }: Props & { i
     }
     const hit = damagePreview(c, sheet, value);
     const save = hit.base.current && !hit.result.current && !hit.instant && (canUseGrave(sheet, critical) || !dodge && !dampen && canRescue(c, sheet));
-    if ((hit.orc || hit.sentinel || hit.dc || save) && !rescue && !onTable) {
+    if ((hit.orc || hit.sentinel || hit.dc || hit.rekindle || save) && !rescue && !onTable) {
       decide({ n: value, summary, absorbed });
       return;
     }
@@ -352,6 +352,12 @@ export function VitalsEditor({ c, sheet, onSpell, onAct, incoming }: Props & { i
           <EquipmentRescue c={c} sheet={sheet} onChoose={sacrifice => damage(decision.n, decision.summary, { sacrifice }, decision.absorbed)} />}
         {!trial.instant && trial.base.current > 0 && canUseGrave(sheet, critical) &&
           <GraveChoice amount={decision.n} onResolve={graveRoll => damage(decision.n, decision.summary, { graveRoll }, decision.absorbed)} />}
+        {trial.rekindle && <>
+          <p>Если дух в пределах 120 фт, после потери сознания вы встаёте с половиной хитов. Дух исчезает, концентрация прерывается.</p>
+          <button className="primary" onClick={() => damage(decision.n, "Огненное возрождение", { rekindle: true }, decision.absorbed)}>
+            <Art art="feature:wildfire-blazing-revival" size={27}/> Огненное возрождение · {Math.floor(max / 2)} хитов
+          </button>
+        </>}
         {trial.sentinel && <button className="primary" onClick={() => damage(decision.n, "Бессмертный страж", { sentinel: true }, decision.absorbed)}>
           Бессмертный страж · оставить 1 хит
         </button>}

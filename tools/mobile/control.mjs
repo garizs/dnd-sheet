@@ -1,6 +1,7 @@
 // Usage: node tools/mobile/control.mjs [case...], on a running local mobile build.
 import { chromium, expect } from "@playwright/test";
-import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { writeFile, mkdir } from "node:fs/promises";
+import { narrate } from "./narrate.mjs";
 import { resolve } from "node:path";
 import assert from "node:assert/strict";
 import { seedCharacter, waitRoll, expectNoGarbage } from "../../e2e/helpers.ts";
@@ -8,7 +9,6 @@ import { leo, bard, mira } from "./profiles.mjs";
 
 const baseURL = process.env.MOBILE_URL || "http://localhost:5174";
 const output = resolve("test-results/mobile/control");
-const reader = await readFile("node_modules/@guidepup/virtual-screen-reader/lib/esm/index.browser.js","utf8");
 const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || undefined});
 const only = process.argv.slice(2);
 const ledger = [];
@@ -211,29 +211,6 @@ for(const motion of ["reduce","no-preference"]){
 }
 
 
-// Read the active sheet from its first heading to its last control. Test name,
-// modality and focus separately against the browser's native accessibility tree.
-async function narrate(page, activate) {
-  return page.evaluate(async ({reader,activate})=>{
-    const url=URL.createObjectURL(new Blob([reader],{type:"text/javascript"}));
-    const {virtual:v}=await import(url);
-    URL.revokeObjectURL(url);
-    const surface=Array.from(document.querySelectorAll("dialog[open] .sheet")).at(-1);
-    const speech=[];
-    await v.start({container:surface});
-    try {
-      for(let i=0;i<100;i++) {
-        const text=await v.lastSpokenPhrase();
-        speech.push(text);
-        if(activate && text===activate){ await v.act(); return speech; }
-        if(text==="end of contentinfo" || text==="end of document")break;
-        await v.next();
-      }
-      if(activate)throw new Error("Диктор не обнаружил "+activate);
-      return speech;
-    } finally { await v.stop(); }
-  },{reader,activate});
-}
 for(const simulated of [false,true]) {
   await exercise(simulated?"reader":"keyboard",["UI-09"],leo,monk,
     [simulated?"Пройти активную карточку виртуальным диктором Guidepup и нажать закрытие в каждой.":"Открыть справку клавишей Enter. Два раза выйти через Escape.",

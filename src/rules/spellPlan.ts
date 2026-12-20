@@ -125,6 +125,28 @@ export function castOutcome(r: SpellResult) {
   if (r.attack && !delayedAttack.has(s.id)) return "attack";
   if (!e || e.kind === "rider" || !e.expr.dice.length) return "effect";
   if (immediate.has(s.id)) return "roll";
-  if (["prismatic-spray", "dimension-door", "toll-the-dead", "vitriolic-sphere", "negative-energy-flood"].includes(s.id)) return "effect";
+  if (["prismatic-spray", "dimension-door", "vitriolic-sphere", "negative-energy-flood"].includes(s.id)) return "effect";
   return (/мгновенн/i.test(s.dur) && (e.kind === "heal" || !!s.save)) ? "roll" : "effect";
+}
+
+/** A non-numerical rule or delayed effect is not permission to roll or modify another character. */
+export function manualSpellStep(r: SpellResult): string | undefined {
+  const s = r.spell;
+  const kind = castOutcome(r);
+  const hint: Record<string, string> = {
+    "ray-of-enfeeblement": "При попадании цель вручную уменьшает вдвое урон от атак оружием с СИЛ. В конце своего хода она проходит спасбросок ТЕЛ.",
+    contagion: "При попадании выберите болезнь. Цель отслеживает спасброски ТЕЛ в конце своих ходов.",
+    "plane-shift": "Атака нужна для изгнания несогласной цели. При попадании она делает спасбросок ХАР. Для перехода с согласными союзниками используйте описание.",
+    "chaos-bolt": "Выберите одну из двух граней к8 для типа урона. При совпадении выберите новую цель в 30 фт. Ещё одна атака и урон — в правилах, без новой ячейки.",
+    "flame-strike": "При усилении назначьте дополнительные к6 огню или излучению.",
+    "heroes-feast": "После часа пира бросьте 2к10. Каждый участник отмечает прирост текущих и максимальных хитов.",
+    "vitriolic-sphere": "Цель делает спасбросок ЛОВ. Сверьте урон сейчас и в конце следующего хода по описанию.",
+    "dispel-magic": "Для каждого эффекта выше выбранной ячейки выполните проверку базовой характеристики против Сл 10 + уровень эффекта.",
+  };
+  if (hint[s.id]) return hint[s.id];
+  if (kind === "effect" && r.effects.some(e => e.expr.dice.length))
+    return "Когда выполнится условие из описания, бросьте кости в разделе «Правила и компоненты». Цель отмечает результат.";
+  if (!r.effects.length && !["shield", "mage-armor", "fly", "alarm", "counterspell"].includes(s.id))
+    return s.save ? "Цель делает спасбросок в указанный в описании момент и отмечает результат." :
+      "Выберите цель или область по описанию и отметьте результат вручную.";
 }

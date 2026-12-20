@@ -3,7 +3,8 @@ import { repeatPayments, repeatUse, applyDivineIntervention, type RepeatPayment 
 import { isCompanionState, defender, deflectAttack } from "../rules/companion";
 import { economyReason, spendEconomy, turnMut } from "../rules/turn";
 import { usePoints } from "../rules/abilityUse";
-import { rollDie } from "../rules/dice";
+import { add, dice, flat, rollDie } from "../rules/dice";
+import { rollDamage } from "./roll";
 import type { Character } from "../rules/character";
 import type { Sheet } from "../rules/derive";
 import type { ActCard } from "../rules/acts";
@@ -127,7 +128,13 @@ export function DefenderReaction({c,sheet,card,onClose,onInfo}:Props) {
   const possible = who.hp > 0 && !who.reaction && !self && visible && /^\d+$/.test(range) && Number(range) <= 5;
   const perform = () => {
     if (!possible || tableActs()) return;
-    useStore.getState().update(c.id,x => {deflectAttack(x,sheet,self,visible,Number(range));},card.name);
+    let paid=false;
+    useStore.getState().update(c.id,x => {paid=deflectAttack(x,sheet,self,visible,Number(range));},card.name);
+    if (paid && c.classes.some(cl=>cl.classId==="artificer" && cl.level>=15)) {
+      rollDamage("Улучшенный защитник",add(dice(1,4),flat(sheet.mods.int)),{
+        damageType:"force",art:"feature:battle-smith-improved-defender",
+      });
+    }
   };
   return <Modal open onClose={onClose} title="Отражение атаки" art={actArt(card,c,sheet)} subtitle="Реакция стального защитника"
     footer={who.reaction ? <button className="secondary" onClick={onClose}>Готово</button>

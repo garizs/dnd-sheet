@@ -3,6 +3,8 @@ import { calc, itemBase, type Rules, type Sheet } from "@garizs/dnd-core/derive"
 import { catalogFor } from "../../data/personal";
 import { ITEM_BASE_WEAPON } from "../itemEffects";
 import type { Character, InvItem } from "../character";
+import type { SpellDraft } from "../pendingSpell";
+import type { SpellResult } from "../spellcalc";
 import { dice, add, flat, formatMod } from "../dice";
 
 const id = z.string().min(1).max(180);
@@ -14,13 +16,16 @@ const infusion = z.object({
   resistance:id.optional(), allyInt:z.number().int().min(-5).max(10).optional(), allyReaction:z.boolean().optional(),
 }).strict();
 const stored = z.object({uid:id, spell:id, max:pool, left:pool, holderConcentrating:z.boolean().optional()}).strict();
-const turret = z.object({mode:z.enum(["fire","force","protect"]), hp:pool, expires:pool}).strict();
+const turret = z.object({mode:z.enum(["fire","force","protect"]), hp:pool, expires:z.number().int().nonnegative().safe(),
+  uid:id.optional(), distance:pool.optional()}).strict();
 const state = z.object({
   tinkering:z.array(z.object({uid:id,mode:z.enum(["light","record","sound","picture"]),text:z.string().max(180)}).strict()).max(12).optional(),
   tools:id.optional(),
   infusions:z.array(infusion).max(8).optional(), holders:z.record(id,text).optional(), stored:stored.optional(),
   armor:id.optional(), model:z.enum(["guardian","infiltrator"]).optional(),
+  field:id.optional(), shine:z.enum(["pending","selected","rolling"]).optional(),
   elixirs:z.array(z.object({uid:id, kind:z.number().int().min(1).max(6)}).strict()).max(80).optional(),
+  reagents:z.object({target:z.string().max(80),bonus:z.number().int().min(-5).max(15)}).strict().optional(),
   cannons:z.array(turret).max(2).optional(), firearm:id.optional(),
   healing:z.number().int().min(2).max(4).optional(),
   events:z.array(z.string().max(280)).max(48).optional(),
@@ -34,11 +39,56 @@ export const artLevel=(c:Character)=>c.classes.find(k=>k.classId==="artificer")?
 export const artSub=(c:Character)=>c.classes.find(k=>k.classId==="artificer")?.subclassId;
 export const artKnown=(c:Character)=>c.choices["artificer-infuse-item"]??[];
 export const holder=(c:Character,uid:string)=>c.profiles?.artificer?.holders?.[uid];
+export const carriedBySelf=(c:Character,item:InvItem)=>item.qty>0&&!holder(c,item.uid)&&!c.profiles?.divine?.ground?.includes(item.uid);
+export const alchemy=(c:Character)=>artSub(c)==="alchemist"&&artLevel(c)>=3&&c.inventory.some(i=>i.baseId==="alchemists-supplies"&&carriedBySelf(c,i));
+export const focusItems=(c:Character)=>c.inventory.filter(i=>carriedBySelf(c,i)&&/staff|wand|rod/.test(i.baseId??""));
+const relevantEffect=(c:Character,r:SpellResult)=>r.effects.find(e=>artSub(c)==="alchemist"
+  ? e.kind==="heal"||e.kind==="damage"&&["acid","fire","necrotic","poison"].includes(e.type??"")
+  : e.kind==="damage");
+export function artificerFocus(c:Character,r:SpellResult,d:SpellDraft):string|undefined {
+  if(d.classId!=="artificer"||artLevel(c)<5||d.repeat||!relevantEffect(c,r)) return;
+  if(alchemy(c)) return "Через инструменты алхимика · ИНТ (минимум +1) к одному броску";
+  if(artSub(c)==="artillerist"&&focusItems(c).some(i=>i.uid===c.profiles?.artificer?.firearm))
+    return "Через магическое огнестрельное оружие · +1к8 к одному броску урона";
+}
+export function applyArtificerSpells(c:Character,sheet:Sheet,r:SpellResult,d:SpellDraft):void {
+  if(!d.artificerFocus||!artificerFocus(c,r,d)) return;
+  const effect=relevantEffect(c,r)!;
+  if(artSub(c)==="alchemist") {
+    const bonus=Math.max(1,sheet.mods.int);
+    effect.expr=add(effect.expr,flat(bonus));
+    effect.parts.push("+"+bonus+" · Учёный алхимик, ИНТ");
+  } else {
+    effect.expr=add(effect.expr,dice(1,8));
+    effect.parts.push("+1к8 · Магическое огнестрельное оружие");
+  }
+}
 export const linked=(c:Character,uid:string)=>c.profiles?.artificer?.infusions?.filter(i=>i.uid===uid)??[];
 export const infusionArt=(id:string)=>"feature:"+id;
 export const steel="battle-smith";
 export const gauntlet="armorer-thunder-gauntlets";
 export const launcher="armorer-lightning-launcher";
+export const field="defensive-field";
+export const pull="armorer-guardian-pull";
+export const model="armorer-armor-model";
+export const perfected="armorer-perfected-armor";
+export const armorMode=(c:Character)=>{
+  const s=c.profiles?.artificer;
+  return s?.armor&&artSub(c)==="armorer"&&artLevel(c)>=3&&c.inventory.some(i=>i.uid===s.armor&&i.equipped)?s.model:undefined;
+};
+export function clearField(c:Character) {
+  const s=c.profiles?.artificer;
+  if(!s?.field||s.field===s.armor&&armorMode(c)==="guardian") return;
+  c.hp.temp=0;
+  delete s.field;
+}
+export function freeHand(c:Character) {
+  const cat=catalogFor(c);
+  return c.inventory.filter(it=>it.equipped).reduce((n,it)=>{
+    const base=itemBase(it,cat,ITEM_BASE_WEAPON);
+    return n+(base?.armor?.cat==="shield"?1:base?.weapon?it.twoHanded||base.weapon.props.includes("two-handed")?2:1:0);
+  },0)<2;
+}
 export const repeating="infusion-repeating-shot";
 export const returning="infusion-returning-weapon";
 export const sharpener="infusion-mind-sharpener";
@@ -92,6 +142,7 @@ export function giveGear(c:Character,item:InvItem,to:string){
   if(owner) holders[item.uid]=owner;
   else delete holders[item.uid];
   item.equipped=false;
+  clearField(c);
   item.attuned=false;
   delete item.offHand;
   delete item.twoHanded;
@@ -186,6 +237,7 @@ export function adjustArtificer(c:Character,sheet:Sheet):Sheet {
     sheet.deathSave=calc([...sheet.deathSave.parts,soul]);
   }
   const wearing=(id:string)=>active.some(i=>i.id===id);
+  if(artSub(c)==="alchemist"&&level>=15) sheet.resists=[...new Set([...sheet.resists,"acid","poison"])];
   if(wearing("infusion-enhanced-arcane-focus")){
     const part={label:"Улучшенная фокусировка",value:level>=10?2:1};
     sheet.spellAttackBonusItems+=part.value;
@@ -195,11 +247,7 @@ export function adjustArtificer(c:Character,sheet:Sheet):Sheet {
   if(wearing("infusion-arcane-propulsion-armor")){
     sheet.speed=calc([...sheet.speed.parts,{label:"Движимый магией доспех",value:5}]);
     sheet.walkBeforeExhaustion+=5;
-    const free=c.inventory.filter(it=>it.equipped).reduce((n,it)=>{
-      const base=itemBase(it,cat,ITEM_BASE_WEAPON);
-      return n+(base?.armor?.cat==="shield"?1:base?.weapon?it.twoHanded||base.weapon.props.includes("two-handed")?2:1:0);
-    },0)<2;
-    if(free) {
+    if(freeHand(c)) {
       const ability=artSub(c)===steel&&sheet.mods.int>sheet.mods.str?"int":"str";
       const m=sheet.mods[ability];
       sheet.attacks.push({uid:"infusion-arcane-propulsion-armor",name:"Движимая магией рукавица",range:"5 фт · бросок 20/60 фт",
@@ -211,6 +259,7 @@ export function adjustArtificer(c:Character,sheet:Sheet):Sheet {
   const armor=st?.armor&&restored.find(x=>x.item.uid===st.armor&&x.item.equipped);
   if(artSub(c)==="armorer"&&armor&&level>=3) {
     const stealth=st?.model==="infiltrator";
+    if(!stealth&&!freeHand(c)) return sheet;
     const enhancement=active.find(i=>i.uid===st?.armor&&i.part==="weapon"&&i.id==="infusion-enhanced-weapon");
     const extra=enhancement?(level>=10?2:1):0;
     const mod=sheet.mods.int+extra;

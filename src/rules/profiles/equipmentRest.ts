@@ -7,7 +7,7 @@ import { ITEM_BASE_WEAPON } from "../itemEffects";
 import { removeVeil } from "./ranger";
 import { rollDie } from "../dice";
 import { economyReason, spendEconomy, turnMut } from "../turn";
-import { artEvent, artKnown, artLevel, artLimit, artSub, artisan, clearForgottenInfusions, holder, infusionCharges,
+import { alchemy, carriedBySelf, clearField, focusItems, artEvent, artKnown, artLevel, artLimit, artSub, artisan, clearForgottenInfusions, holder, infusionCharges,
   infused, linked, needsLink, ownLinks, repeating, replicated, returning, sharpener, type Infusion } from "./artificer";
 
 export interface EquipmentPlan {
@@ -21,14 +21,13 @@ export interface EquipmentPlan {
   rolls?:number[];
 }
 export const resistances=["acid","cold","fire","force","lightning","necrotic","poison","psychic","radiant","thunder"];
-export const smithTools=(c:Character)=>c.inventory.some(i=>i.baseId==="smiths-tools"&&!holder(c,i.uid));
-export const toolsForWork=(c:Character)=>c.inventory.some(i=>!holder(c,i.uid)&&i.baseId&&(i.baseId==="thieves-tools"||
+export {alchemy,focusItems};
+export const smithTools=(c:Character)=>c.inventory.some(i=>i.baseId==="smiths-tools"&&carriedBySelf(c,i));
+export const toolsForWork=(c:Character)=>c.inventory.some(i=>carriedBySelf(c,i)&&i.baseId&&(i.baseId==="thieves-tools"||
   catalogFor(c).equipment[i.baseId]?.sub==="Artisan's Tools"));
-export const focusItems=(c:Character)=>c.inventory.filter(i=>!holder(c,i.uid)&&/staff|wand|rod/.test(i.baseId??""));
 export const elixirLimit=(c:Character)=>artLevel(c)>=15?3:artLevel(c)>=6?2:1;
-export const vessels=(c:Character)=>c.inventory.filter(i=>["vial","bottle-glass","flask-or-tankard"].includes(i.baseId??"")&&!holder(c,i.uid))
+export const vessels=(c:Character)=>c.inventory.filter(i=>["vial","bottle-glass","flask-or-tankard"].includes(i.baseId??"")&&carriedBySelf(c,i))
   .flatMap(i=>Array.from({length:Math.min(50,i.qty)},()=>i.uid));
-export const alchemy=(c:Character)=>artSub(c)==="alchemist"&&artLevel(c)>=3&&c.inventory.some(i=>i.baseId==="alchemists-supplies"&&!holder(c,i.uid));
 export const openVial=(c:Character)=>{
   const available=vessels(c);
   for(const b of c.profiles?.artificer?.elixirs??[]){
@@ -122,6 +121,7 @@ export function applyEquipmentRest(c:Character,sheet:Sheet,kind:"short"|"long",p
   removeVeil(c);
   if(ranger) {
     delete ranger.prey; delete ranger.first; delete ranger.planar; delete ranger.fey;
+    delete ranger.struck;delete ranger.series;delete ranger.moved;
     if(c.concentration!=="hunters-mark") delete ranger.transfer;
     else if(ranger.transfer==="wait") ranger.transfer="ready";
   }
@@ -135,8 +135,11 @@ export function applyEquipmentRest(c:Character,sheet:Sheet,kind:"short"|"long",p
   clearForgottenInfusions(c);
   const art=artisan(c);
   if(art.cannons) art.cannons=art.cannons.filter(x=>x.expires>(c.vitals?.elapsed??0));
+  delete art.shine;
   if(long) {
+    delete art.field;
     delete art.elixirs;
+    delete art.reagents;
     delete c.used["defender-repairs"];
   }
   if (!plan) return null;
@@ -149,6 +152,7 @@ export function applyEquipmentRest(c:Character,sheet:Sheet,kind:"short"|"long",p
     if(!armor||!ar||ar.cat==="shield"||holder(c,armor.uid)) return "Выберите свой доспех.";
     art.armor=armor.uid;
     art.model=plan.model;
+    clearField(c);
     artEvent(c,plan.model==="guardian"?"Модель · Страж":"Модель · Лазутчик");
   }
   for(const i of plan.infusions??[]){
@@ -167,7 +171,7 @@ export function applyEquipmentRest(c:Character,sheet:Sheet,kind:"short"|"long",p
   }
   if(plan.firearm) {
     if(!long||artLevel(c)<5||artSub(c)!=="artillerist"||!focusItems(c).some(i=>i.uid===plan.firearm)||
-        !c.inventory.some(i=>i.baseId==="woodcarvers-tools"&&!holder(c,i.uid))) return "Нужны инструменты резчика и палочка, жезл или посох.";
+        !c.inventory.some(i=>i.baseId==="woodcarvers-tools"&&carriedBySelf(c,i))) return "Нужны инструменты резчика и палочка, жезл или посох.";
     art.firearm=plan.firearm;
     artEvent(c,"Магическое огнестрельное оружие · нанесены символы");
   }

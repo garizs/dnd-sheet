@@ -148,6 +148,7 @@ try {
   await check("fire", ["REF-07","magic-02","UI-04"], mira, async ({loc,row,tap,close,faces,snap,reload}) => {
     await tap(row("fireball"));
     await close();
+    expect((await snap("cancel")).slotsUsed[2]).toBe(1);
     await tap(row("fireball"));
     await faces(Array(8).fill([6,4]));
     await tap("Наложить и бросить 8к6");
@@ -162,6 +163,8 @@ try {
     await tap("III");
     expect((await snap("spent")).slotsUsed[2]).toBe(2);
     await expect(loc('[data-spell-level="3"] .game-row[data-muted]')).toHaveCount(2);
+    await tap(row("fireball")); await expect(loc("dialog[open] .sheet-footer .primary")).toHaveCount(0);
+    expect((await snap("read")).history).toHaveLength(1);
   });
   await check("fire-odd", ["REF-07","wizard-03","UI-04","magic-02"], mira, async ({btn,row,tap,faces,snap,reload}) => {
     await tap(row("fireball"));
@@ -448,7 +451,7 @@ try {
     expect(data.slotsUsed[2]).toBe(1);
     expect(data.used["bardic-inspiration"] || 0).toBe(0);
   });
-  await check("warlock", ["REF-14","magic-17"], leveled(warlock,5), async ({page,loc,row,tap,snap,reload,faces,close}) => {
+  await check("warlock", ["magic-17"], leveled(warlock,5), async ({page,loc,row,tap,snap,reload,faces,close}) => {
     await tap(row("hex"));
     await page.getByPlaceholder("Имя или метка").fill("Тролль");
     await snap("mark");
@@ -486,7 +489,9 @@ try {
     await tap(loc('button:has([data-art="feature:metamagic-quickened-spell"])').first());
     await snap("selected");
     await faces([1,2,4,5,3,4,4,4,4,6].map(n=>[6,n]));
+    const quickRect=await primary(page).boundingBox();
     await tap("Наложить и бросить 8к6");
+    await page.touchscreen.tap(quickRect.x+4,quickRect.y+quickRect.height/2);
     const initial = await snap("rolled");
     expect(initial.history[0].total).toBe(27);
     expect(initial.used[sorcery]).toBe(2);
@@ -666,6 +671,12 @@ try {
     const attack=await snap("attack");expect(attack.history[0].total).toBe(16);
     await tap(loc(".roll .hit"));const hit=await snap("damage");expect(hit.history[0].faces.map(x=>x.d)).toEqual([10,10]);await reload();
     const end=await snap("reopen");expect(end.slotsUsed).toEqual(slots());if(level===2)expect(end.used[sorcery]).toBe(2);else expect(end.turn.action).toBe("Огненный снаряд");
+    await reload("Магия");
+    for(const name of ["Волшебник","Чародей"]){
+      await tap(page.getByRole("button",{name:"Добавить заклинания · "+name}));
+      await dialog(page).getByLabel("Поиск заклинаний").fill("Огненный шар");
+      await expect(dialog(page)).toContainText("Ничего не найдено");await snap(name==="Волшебник"?"wizard-limit":"sorcerer-limit");await close();
+    }
   });
   await check("sculpt",["wizard-03","wizard-13"],mira,async({page,row,tap,snap,loc,btn,faces,reload})=>{
     await tap(row("fireball")); await tap(loc("summary").filter({hasText:"Построение заклинаний"}));
@@ -787,7 +798,7 @@ try {
     expect(paid.used["action-surge"]).toBe(1);expect(paid.turn.extraActions).toBe(0);
   });
   const secrets="eldritch-invocation-book-of-ancient-secrets";
-  await check("secrets",["magic-19"],{...warlock,classes:[...warlock.classes,career("cleric","life",3)],spells:ready("cleric","detect-magic"),
+  await check("secrets",["magic-19","magic-08"],{...warlock,classes:[...warlock.classes,career("cleric","life",3)],spells:ready("cleric","detect-magic"),
     choices:{"pact-boon":["pact-of-the-tome"],"pact-of-the-tome":["light","ray-of-frost","mage-hand"],"eldritch-invocations":[secrets],[secrets]:["alarm","detect-magic"]}},
     async({page,row,loc,btn,tap,snap,tab,close,reload})=>{
       const unprepare=async()=>{
@@ -1034,6 +1045,146 @@ try {
       await close();await reload("Умения");await expect(entry).toBeAttached();await entry.scrollIntoViewIfNeeded();await snap("saved");
     });
   }
+  await check("seeking",["sorcerer-02","magic-06"],{...sorc("draconic",5),spells:ready("sorcerer","scorching-ray"),choices:metamagic("seeking","empowered")},async({page,loc,row,tap,close,faces,snap,reload})=>{
+    const power = id => loc('.roll button:has([data-art="feature:metamagic-' + id + '-spell"])');
+    await tap(row("scorching-ray")); await faces([[20,2],[20,13],[6,1],[6,4],[6,6]]); await tap(primary(page));
+    expect((await snap("miss")).history[0].face).toBe(2);
+    await tap(power("seeking"));await tap("Промах · перебросить к20");
+    const hit=await snap("hit");expect(hit.history[0].face).toBe(13);expect(hit.used[sorcery]).toBe(2);
+    await tap(loc(".roll .hit"));await tap(power("empowered"));await tap(loc(".roll [data-reroll] button[aria-pressed]").first());
+    await tap("Перебросить · 1 единица");
+    const damage=await snap("damage");expect(damage.history[0].total).toBe(10);expect(damage.used[sorcery]).toBe(3);
+    await close();await reload();await tap("Продолжить · 1");await expect(power("empowered")).toHaveCount(0);
+    const same=await snap("reopened");expect(same.history).toHaveLength(2);expect(same.history[0].total).toBe(10);
+    await faces([[20,11],[6,3],[6,4],[20,10]]);
+    await tap("Следующий луч");await expect(power("seeking")).toHaveCount(0);
+    await tap(loc(".roll .hit"));await expect(power("empowered")).toHaveCount(0);
+    await snap("second");await tap("Следующий луч");await tap("Промах");
+    const end=await snap("done");expect(end.slotsUsed[1]).toBe(1);expect(end.used[sorcery]).toBe(3);
+  });
+  await check("quick-after-cantrip",["sorcerer-01"],nara,async({page,loc,row,tap,snap,faces,reload,close})=>{
+    await tap(row("fire-bolt"));await faces([[20,5]]);await tap(primary(page));await tap("Промах");
+    await tap(row("fireball"));await expect(primary(page)).toBeDisabled();await snap("used");
+    await tap(loc('button:has([data-art="feature:metamagic-quickened-spell"])'));
+    await tap(primary(page));const r=await snap("hasted");expect(r.used[sorcery]).toBe(2);expect(r.turn.bonus).toBe("Огненный шар");
+    await close();await reload();expect((await snap("reopened")).turn.action).toBe("Огненный снаряд");
+  });
+  await check("bolt-resume", ["magic-04","wizard-02"], mira, async ({page,loc,row,tap,hold,snap,faces,close,reload}) => {
+    await tap(row("fire-bolt")); await faces([[20,11]]); await tap(primary(page)); await close(); await reload();
+    await tap("Продолжить · 1"); expect((await snap("reopened")).history[0].total).toBe(18);
+    await hold(loc(".roll .sheet-caption"));await expect(loc("dialog[open]")).toHaveCount(2);await snap("help");await close();
+    await tap(loc(".roll-info"));await expect(loc("dialog[open]")).toHaveCount(2);await close();
+    await expect(dialog(page).locator(".total")).toHaveText("18");await snap("return");
+    await faces([[10,6],[10,6]]);await tap(loc(".roll .hit"));const r=await snap("damage");
+    expect(r.history).toHaveLength(2);expect(r.history[0].total).toBe(12);expect(r.slotsUsed).toEqual(mira.slotsUsed);
+  }, { record:true });
+  for (const [width,height,font] of [[320,680,100],[390,844,130],[394,852,100],[430,932,200]]) {
+    await check("rotate-"+width,["rotation","sorcerer-01"],nara,async({page,loc,row,tap,close,snap,tab})=>{
+      await page.evaluate(n=>{document.documentElement.style.fontSize=n+"%"},font);await snap("combat");
+      await tap(row("fireball"));
+      const accel=loc('button:has([data-art="feature:metamagic-quickened-spell"])');
+      await tap(accel);await snap("selected");
+      await page.setViewportSize({width:height,height:width});await expect(accel).toHaveAttribute("aria-pressed","true");
+      await snap("rotated");
+      await page.setViewportSize({width,height});await expect(accel).toHaveAttribute("aria-pressed","true");await close();
+      await tab("Магия");const end=await snap("book");expect(end.used[sorcery]??0).toBe(0);expect(end.slotsUsed).toEqual(slots());
+    },{width,height});
+  }
+  for(const [variant,spell,cost] of [["careful","fireball",1],["heightened","fireball",3],["subtle","fireball",1],["distant","fireball",1],["transmuted","fireball",1],["extended","web",1]]) {
+    await check("meta-"+variant,["metamagic","sorcerer-11"],{...sorc("draconic",6),choices:{...metamagic(variant,"empowered"),"dragon-ancestor":["dragon-ancestor-red---fire-damage"]}},async({page,loc,row,tap,snap,faces,close,reload})=>{
+      await tap(row(spell));await tap(loc('button:has([data-art="feature:metamagic-'+variant+'-spell"])'));
+      if(variant==="transmuted"){
+        await expect(primary(page)).toBeDisabled();
+        await page.getByLabel("Тип урона").selectOption("cold");await expect(dialog(page)).not.toContainText("сопротивление урону");
+        await expect(primary(page)).not.toContainText("+ 4");
+      }
+      if(variant==="careful"||variant==="heightened"){
+        await expect(primary(page)).toBeDisabled();
+        await page.getByPlaceholder("Имя или метка").fill("Лев");await tap("Добавить цель");
+      }
+      if(variant==="subtle"||variant==="distant"||variant==="extended")await tap(loc("summary").filter({hasText:"Правила и компоненты"}));
+      if(variant==="subtle")await expect(dialog(page)).not.toContainText("В — слова");
+      if(variant==="distant")await expect(dialog(page)).toContainText("300");
+      await snap("preview");await faces(Array(8).fill([6,4]));await tap(primary(page));
+      const paid=await snap("paid");expect(paid.used[sorcery]).toBe(cost);
+      if(spell==="fireball"){
+        expect(paid.history[0].total).toBe(variant==="transmuted"?32:36);
+        if(variant==="careful"||variant==="heightened")expect(paid.history[0].verdict).toContain("Лев");
+        if(variant==="transmuted")expect(paid.history[0].damageType).toBe("cold");
+        await close();
+      }else expect(paid.vitals.effects).toContainEqual(expect.objectContaining({id:"web",remaining:7200}));
+      await reload();expect((await snap("reopen")).used[sorcery]).toBe(cost);
+    });
+  }
+  await check("spell-break",["combat-15"],{...mira,slotsUsed:slots(3,1,1)},async({page,tap,row,snap,loc,reload,btn})=>{
+    await tap(row("magic-missile"));await tap(loc("summary").filter({hasText:"Подготовить действие"}));await tap(page.getByRole("checkbox",{name:/Выпустить/}));
+    await page.getByLabel("Событие").fill("Появился враг");await snap("trigger");await tap("Подготовить «Волшебная стрела»");
+    const pending=await snap("pending");expect(pending.concentration).toBe("magic-missile");expect(pending.slotsUsed[0]).toBe(4);
+    await tap("Прервать концентрацию · Волшебная стрела");await tap("Завершить ход");await reload();
+    await expect(btn("◆ Выпустить по событию")).toHaveCount(0);const gone=await snap("broken");
+    expect(gone.slotsUsed[0]).toBe(4);expect(gone.pendingSpell).toBeUndefined();expect(gone.turn.reaction).toBeFalsy();expect(gone.history).toHaveLength(0);
+  });
+  await check("eyes-range",["sorcerer-16"],sorc("shadow-magic",1),async({row,loc,tap,tab,reload,snap})=>{
+    await expect(row("darkness")).toHaveCount(0);
+    await tab("Лист");
+    const sense=loc(".main-sense").filter({hasText:"Тёмное зрение"});
+    await expect(sense).toContainText("120 фт");
+    await sense.scrollIntoViewIfNeeded();await snap("initial");
+    await reload("Лист");await expect(sense).toContainText("120 фт");await sense.scrollIntoViewIfNeeded();await snap("reopen");
+  });
+  await check("orb",["magic-06"],wizard("evocation",3,{spells:spellsOf("chromatic-orb")}),async({page,loc,row,tap,snap,reload,faces})=>{
+    await tap(row("chromatic-orb")); await expect(primary(page)).toBeDisabled();
+    await dialog(page).getByLabel("Тип урона").selectOption("cold");
+    await expect(primary(page)).toBeDisabled();await tap(dialog(page).getByRole("checkbox",{name:/Подтверждаю/}));
+    await snap("diamond"); await faces([[20,13],[8,8],[8,6],[8,2]]);await tap(primary(page));
+    await tap(loc(".roll .hit"));
+    const hit=await snap("damage");expect(hit.history[0]).toMatchObject({total:16,damageType:"cold"});
+    expect(hit.history[0].faces.map(f=>f.d)).toEqual([8,8,8]);
+    await reload(); const r=await snap("reopen");expect(r.slotsUsed[0]).toBe(1);expect(r.history).toHaveLength(2);
+  });
+  await check("chaos",["magic-06"],sorc("wild-magic",1,{spells:ready("sorcerer","chaos-bolt")}),async({page,loc,row,tap,snap,reload,faces})=>{
+    await tap(row("chaos-bolt"));await snap("card");
+    await faces([[20,13],[8,2],[8,2],[6,6]]);await tap(primary(page));await tap(loc(".roll .hit"));
+    const hit=await snap("damage");expect(hit.history[0].total).toBe(10);expect(hit.history[0].note).toMatch(/совпадении/);
+    expect(hit.history[0].faces.map(f=>f.d)).toEqual([8,8,6]);
+    await reload();const r=await snap("reopen");expect(r.slotsUsed[0]).toBe(1);expect(r.history).toHaveLength(2);
+  });
+  await check("strike",["magic-06"],wizard("conjuration",9,{spells:spellsOf("steel-wind-strike")}),async({page,loc,row,tap,snap,reload,faces})=>{
+    await tap(row("steel-wind-strike"));await dialog(page).getByLabel("Видимых целей").selectOption("2");
+    await tap(dialog(page).getByRole("checkbox",{name:/Подтверждаю/}));await snap("pair");
+    await faces([[20,16],...Array(6).fill([10,5]),[20,3]]);await tap(primary(page));await tap(loc(".roll .hit"));
+    const hit=await snap("damage");expect(hit.history[0].total).toBe(30);expect(hit.history[0].damageType).toBe("force");
+    await tap("Следующая цель");await snap("next");await tap("Промах");
+    await reload();const r=await snap("reopen");expect(r.slotsUsed[4]).toBe(1);expect(r.history).toHaveLength(3);
+    expect(r.pendingSpell).toBeUndefined();
+  });
+  await check("toll",["wizard-24"],wizard("evocation",9,{spells:spellsOf("toll-the-dead")}),async({page,row,tap,snap,reload,faces})=>{
+    await tap(row("toll-the-dead"));await expect(primary(page)).toContainText("2к8");
+    await tap(dialog(page).getByRole("checkbox",{name:/У цели неполные/}));await expect(primary(page)).toContainText("2к12");
+    await snap("wounded"); await faces([[12,9],[12,4]]);await tap(primary(page));
+    const hit=await snap("damage");expect(hit.history[0].total).toBe(13);expect(hit.history[0].verdict).toMatch(/6 · Мощный заговор/);
+    expect(hit.history[0].faces.map(f=>f.d)).toEqual([12,12]);
+    await reload();const r=await snap("reopen");expect(r.slotsUsed).toEqual(slots());expect(r.history).toHaveLength(1);
+  });
+  await check("manual-empower",["sorcerer-02"],nara,async({page,tap,btn,loc,row,snap,reload})=>{
+    await tap("к20 обычно");await page.getByLabel("Физические кости").check();await tap("Готово");
+    await tap(row("fireball"));await tap(loc('button:has([data-art="feature:metamagic-quickened-spell"])').first());
+    await tap(primary(page));await dialog(page).getByRole("textbox").fill("27");await tap(primary(page));
+    const initial=await snap("rolled");expect(initial.history[0].total).toBe(27);expect(initial.used[sorcery]).toBe(2);
+    const empower=loc('.roll button:has([data-art="feature:metamagic-empowered-spell"])');
+    await tap(empower);await tap("Добавить к6");await page.getByLabel("Исходная грань 1").fill("1");await page.getByLabel("Новая грань 1").fill("7");
+    const apply=btn("Принять · 1 единица");await expect(apply).toBeDisabled();
+    await tap("Отменить переброс");expect((await snap("cancel")).used[sorcery]).toBe(2);
+    await tap(empower);
+    for(const [n,from,to] of [[1,1,4],[2,2,6]]){
+      await tap("Добавить к6");await page.getByLabel("Исходная грань "+n).fill(String(from));await page.getByLabel("Новая грань "+n).fill(String(to));
+    }
+    await expect(dialog(page)).toContainText("Новый итог 34");await snap("preview");await tap(apply);
+    const result=await snap("changed");expect(result.history[0].total).toBe(34);expect(result.history[0].verdict).toContain("17");
+    expect(result.history[0].note).toContain("к6 · 1 → 4, к6 · 2 → 6");expect(result.history[0].faces).toBeUndefined();
+    expect(result.used[sorcery]).toBe(3);await expect(empower).toHaveCount(0);await reload();
+    const r=await snap("reopen");expect(r.history).toHaveLength(1);expect(r.used[sorcery]).toBe(3);expect(r.slotsUsed[2]).toBe(1);
+  },{width:320,height:740});
 } finally {
   await browser.close();
   if (results.some(r => r.status !== "passed")) process.exitCode = 1;

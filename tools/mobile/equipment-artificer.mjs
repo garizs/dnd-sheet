@@ -59,6 +59,11 @@ try{
     await h.tab("Вещи");await h.equip("second");await h.open("longsword");await h.tap("Вернуть себе");
     await h.tap("Взять в руку");await h.close();await h.fight();
     await h.snap("returned");assert.match(await sword("longsword").innerText(),/\+8/);
+    await h.tab("Вещи");await h.open("longsword");await h.tap("Изменить предмет");
+    await h.active().locator("[name=title]").fill("Светоч");await h.tap("Сохранить");await h.close();await h.fight();
+    const named=await sword("longsword").innerText();
+    assert.match(named,/Светоч/);assert.match(named,/\+8/);assert.match(named,/1к8 \+ 5/);
+    await h.snap("renamed");
     await h.verify("holder",s=>{assert.equal(links(s).length,3);assert.equal(s.inventory.filter(i=>i.baseId==="longsword").length,2);});
   });
   await run(8,"Выпуск сохранённой Паутины носителем",tinker("battle-smith",11),async h=>{
@@ -78,6 +83,18 @@ try{
     await h.tab("Вещи");await h.snap("elixirs");
     await h.tap(h.match(/Устойчивость · КД/),"Эликсир устойчивости");await power(h,/Выпить · действие/);if(await h.l("dialog[open]").count())await h.close();
     await h.verify("alchemy",s=>assert.equal(art(s).elixirs.length,1));assert.match(await h.body(),/КД 20/);
+    const master=tinker("alchemist",15);
+    master.inventory.push(item("alchemists-supplies"),item("vial"));
+    art(master).elixirs=[{uid:"vial",kind:3}];
+    await h.enter(master);await h.fight();await h.tap(h.match(/Устойчивость · КД/),"Устойчивость · Алхимик 15");
+    await power(h,/Выпить · действие/);
+    await h.verify("pending-reagents",s=>assert.equal(art(s).reagents.bonus,4));
+    await h.faces([6,3],[6,5]);await h.tap(h.match(/Восстанавливающие реагенты/),"Временные хиты");
+    await h.roll("reagents");assert.equal((await h.state()).hp.temp,12);await h.tap("Готово");await h.next();
+    await h.tap(h.exact("Лечение ран"),"Лечение ран");await h.active().getByLabel(/Через инструменты алхимика/).check();
+    assert.match(await h.dialog(),/1к8 \+ 8/);await h.snap("focus");await h.close();
+    await h.act("alchemist-chemical-mastery",1);await h.snap("mastery");
+    assert.doesNotMatch(await h.dialog(),/алмазная пыль|подтверждаю компоненты/i);
   });
   await run(10,"Создание и активация Огнемёта",tinker("artillerist",5),async h=>{
     await h.growth();await h.fight();await h.act(gun);await h.active().getByLabel("Свободная поверхность").check();
@@ -89,6 +106,27 @@ try{
     await h.tap("Готово");await h.close();await h.rest();await h.finish();
     await h.verify("fire",s=>{assert.equal(s.used["eldritch-cannon"],1);assert.equal(guns(s).length,0);});
     await h.act(gun);assert.match(await h.dialog(),/за ячейку/);await h.snap("new-cost");
+    const ace=tinker("artillerist",15);
+    ace.spells[0].id="fire-bolt";art(ace).firearm="quarterstaff";
+    await h.enter(ace);await h.fight();
+    await h.tap(h.exact("Огненный снаряд"),"Огненный снаряд");
+    await h.active().getByLabel(/Через магическое огнестрельное/).check();await h.snap("focus");
+    assert.match(await h.dialog(),/3к10 \+ 1к8/);
+    await h.faces([20,10]);await h.tap("Наложить и бросить к20");await h.roll("spell-attack");
+    await h.faces([10,3],[10,4],[10,5],[8,7]);await h.tap(h.l("dialog .hit").last(),"Урон");
+    await h.roll("spell-damage");assert.equal((await h.state()).log[0].total,19);await h.tap("Готово");
+    await h.next();await h.act(gun);await h.active().getByLabel("Свободная поверхность").check();
+    await h.tap("Создать · без ячейки");await h.close();await h.next();await h.act(gun);
+    await select(h,"Вид пушки","protect");await h.active().getByLabel("Свободная поверхность").check();
+    await h.tap("Создать · за ячейку");await h.snap("two");
+    assert.equal(guns(await h.state()).length,2);await h.faces([8,5]);
+    await power(h,/Активировать · бонусное/);await h.roll("temp");assert.equal((await h.state()).hp.temp,9);await h.tap("Готово");
+    await h.active().locator("select").first().selectOption("0");await h.snap("second");
+    await h.faces([8,3],[8,4],[8,5]);await power(h,/Активировать вторую/);await h.roll("another");
+    assert.equal((await h.state()).log[0].total,12);await h.tap("Готово");
+    assert.ok(await h.match(/Активировать/,h.active()).isDisabled());
+    await h.close();await h.next();await h.act(gun);await power(h,/Подорвать/);await h.roll("explosion");await h.tap("Готово");
+    await h.verify("one-cannon",s=>{assert.equal(guns(s).length,1);assert.equal(guns(s)[0].mode,"protect");});
   });
   await run(11,"Отдельный ход стального защитника и реакция",tinker(),async h=>{
     await h.growth();await h.fight();await order(h);assert.equal((await h.state()).log[0].total,18);

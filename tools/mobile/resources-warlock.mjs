@@ -106,7 +106,8 @@ try{
   for(const [name,face] of [["warlock-11",12],["warlock-11-failure",7]])await scenario(name,hero("undying",6,{hp:{...warlock.hp,current:0}}),async(ctx)=>{
     const {tab,tap,dialog:d,btn,shot,physical,reopen,rest,saved}=ctx;
     await tab("Бой");await physical();await saveForLife(ctx,face);
-    await expect(d.getByRole("status").first()).toContainText("Спасбросок от смерти");
+    await expect(d.getByRole("heading").first()).toContainText("Спасбросок от смерти");
+    await expect(d.getByRole("status").first()).toContainText("Итог "+face);
     await shot("save",d);
     if(face<10) {
       await expect(btn(/^Вернуть 1к8/,d)).toHaveCount(0);
@@ -173,7 +174,7 @@ try{
     return capture(c);
   });
 
-  await scenario("warlock-14",hero("hexblade"),async(ctx)=>{
+  for (const hex of [false,true]) await scenario(hex?"warlock-14-hex":"warlock-14",hero("hexblade"),async(ctx)=>{
     const {tab,tap,btn,dialog:d,shot,submit,physical,reopen,next,rest}=ctx;
     await tab("Бой");await physical();await tap(/^Сглаз/);
     await d.getByLabel("Цель 1").fill("Огр");
@@ -184,16 +185,22 @@ try{
     await d.getByLabel(/^Расстояние/).fill("31");await expect(btn(/^Проклясть/,d)).toBeDisabled();
     await d.getByLabel(/^Расстояние/).fill("30");await shot("target",d);
     await tap(/^Проклясть/,d);await tap(/^Готово/,d);
-    await blast(ctx);await submit(19);await shot("crit",d);
+    await blast(ctx);await submit(19);
+    if (hex) await tap(/^Отмеченная цель · Сглаз/,d);
+    await expect(btn(/^Проклятие Ведьмовского клинка/i,d)).toHaveCount(0);
+    await shot("crit",d);
     await tap(/^Попал|^Крит/,d);
-    await expect(d).toContainText("2к10 + 7");await shot("first",d);
-    await submit(15);await tap(/^Следующий луч/,d);await submit(19);await tap(/^Попал/,d);
+    const expression=hex?"2к10 + 2к6 + 7":"2к10 + 7";
+    await expect(d).toContainText(expression);await shot("first",d);
+    await submit(15);
+    await expect(d.getByRole("status").first()).toContainText("15");await shot("entered",d);
+    await tap(/^Следующий луч/,d);await submit(19);await tap(/^Попал/,d);
     await expect(d).toContainText("1к10 + 4");await shot("other",d);
     await submit(10);await tap(/^Готово/,d);
     const c=await reopen();expect(used(c,CURSE)).toBe(1);
     expect(c.concentration).toBe("hex");expect(c.pactUsed).toBe(1);
     expect(used(await rest(),CURSE)).toBe(0);
-    return {paid:capture(c),concentration:c.concentration};
+    return {paid:capture(c),concentration:c.concentration,hex,expression,manual:15};
   });
 
   await scenario("warlock-15",hero("celestial"),async({page,tab,tap,btn,dialog:d,shot,reopen,rest})=>{

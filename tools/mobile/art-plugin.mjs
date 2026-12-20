@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { packedName } from "../../src/data/art-url.ts";
 import { fetchSet, prepareImage, resolveAsset } from "./art-source.mjs";
@@ -23,13 +23,22 @@ export function sheetArt() {
     name: "sheet-originals",
     configResolved(config) { production = config.command === "build"; },
     configureServer(server) {
-      server.watcher.add(source);
-      server.watcher.on("change", path => {
-        if (path.replaceAll("\\","/") === source.replaceAll("\\","/")) targets = readTargets();
-      });
+      let lastRead = statSync(source).mtimeMs;
+      // A no-HMR development server can miss an atomic manifest replacement.
+      // Refresh at most once per revision when a new immutable URL is requested.
+      const refresh = () => {
+        const revision = statSync(source).mtimeMs;
+        if (revision === lastRead) return;
+        const updated = readTargets();
+        targets = updated;
+        lastRead = revision;
+      };
       const inFlight = new Map();
       server.middlewares.use("/assets", async (req, res, next) => {
         const key = req.url.split("?")[0].slice(1);
+        if (!targets.has(key) && key.startsWith("bg3-")) {
+          try { refresh(); } catch (error) { return next(error); }
+        }
         const entry = targets.get(key);
         if (!entry || !["GET", "HEAD"].includes(req.method)) return next();
         try {

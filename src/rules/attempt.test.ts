@@ -89,6 +89,24 @@ it("allows a single reaction before or after ending the turn without refreshing 
   expect(c.turn).toEqual({});
 });
 
+it("keeps effects until the next own turn and consumes only one follow-up from the paid guardian reaction", () => {
+  const { c, sheet, dagger } = monk();
+  c.turn = { once: { "agile-parry":1, "blessed-strikes":1, "sneak-attack":1 } };
+  finishTurn(c.turn);
+  expect(c.turn.once).toEqual({ "agile-parry":1, "blessed-strikes":1 });
+  c.turn.reaction = "Притяжение Стража";
+  markOnce(c.turn, "armorer-grasp");
+  expect(quoteAttempt(c.turn, sheet, aimed(dagger, sheet, true), "grasp")).toHaveProperty("error");
+  const attempt = quoteAttempt(c.turn, sheet, dagger, "grasp");
+  expect(c.turn.once?.["armorer-grasp"]).toBe(1);
+  expect(accept(c, attempt)).toMatchObject({from:"reaction", label:"После притяжения"});
+  expect(c.turn.reaction).toBe("Притяжение Стража");
+  expect(quoteAttempt(c.turn, sheet, dagger, "grasp")).toHaveProperty("error");
+  expect(quoteAttempt(c.turn, sheet, dagger, "opportunity")).toHaveProperty("error");
+  newTurn(c);
+  expect(c.turn).toEqual({});
+});
+
 it("separates contests, Action Surge, extra attacks and once-per-turn limits", () => {
   const { c, sheet, dagger } = monk();
   expect(accept(c, quoteAttempt({}, sheet, dagger, "contest")).n).toBe(1);

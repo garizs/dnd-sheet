@@ -86,12 +86,16 @@ export async function fighterChecks(run) {
     for(const k of ["action-surge","second-wind","superiority-dice"])expect(after.used[k]||0).toBe(0);
     await rest(ui,true);expect((await snap("long")).used.indomitable||0).toBe(0);
   });
-  await report(run,6,rada(),async({tap,snap,loc,page,reload})=>{
+  await report(run,6,rada(),async({tap,snap,loc,page,reload,close})=>{
     await tap(next);await tap('[data-act="maneuver-riposte"] .game-row-main');
     const melee=loc("dialog .game-row-main").filter({hasText:"Длинный меч"});
     await expect(melee).not.toHaveRole("button");await snap("ranged");
     await page.getByLabel("Враг промахнулся рукопашной атакой").check();await tap(melee);
     const roll=await snap("counter");expect(roll.turn.reaction).toBe("Ответный удар");
+    await tap(loc("dialog.roll .roll-info").first());
+    await expect(loc("dialog[open]").last()).toContainText("Длинный меч");
+    await snap("weapon");await close();
+    await expect(loc(".roll .total")).toHaveText(String(roll.history[0].total));
     await tap(".roll .miss");await reload();const after=await snap("paid");
     expect(after.used["superiority-dice"]).toBe(1);expect(after.turn.attacks).toBeFalsy();
     await expect(loc('[data-act="base:opportunity-attack"]')).toContainText(/потрачена/);
@@ -257,5 +261,48 @@ export async function fighterChecks(run) {
     await tap(".roll .miss");await reload();const after=await snap("paid");
     expect(after.turn.reaction).toBeTruthy();expect(after.warrior.special).toBe(true);
     await tap(special);await expect(loc("dialog[open]")).toContainText("Особая реакция уже потрачена");await snap("denied");
+  });
+
+  await run("fighter-02-dash",["fighter-02"],rada(),async({tap,btn,snap,reload,loc})=>{
+    for(const i of [1,2]){await tap(sword);await tap(".roll .miss");}
+    await tap(surge);await tap(confirm);await snap("surge");
+    await tap(loc("summary").filter({hasText:"Базовые действия"}));
+    await tap('[data-act="base:dash"] .game-row-main');
+    if(await loc(confirm).count())await tap(confirm);
+    await reload();const result=await snap("spent");expect(result.turn.action).toContain("Рывок");
+    expect(result.turn.extraActions).toBeFalsy();await tap(sword);expect((await snap("denied")).history).toHaveLength(2);
+  });
+  await run("fighter-05-success",["fighter-05"],rada(undefined,9,{concentration:"bless"}),async({tap,loc,btn,snap,face,close,reload})=>{
+    await tap(".vital-hp");await loc("#vital-amount").fill("1");await snap("before");await face(.81);
+    await tap(loc(".vital-entry").getByText("Урон",{exact:true}));
+    const x=await snap("saved");expect(x.history[0].verdict).toContain("Успех");await expect(btn(/^Упорный/)).toHaveCount(0);
+    await close();await reload();const after=await snap("after");expect(after.used.indomitable||0).toBe(0);expect(after.concentration).toBe("bless");
+  });
+  await run("fighter-15-safe",["fighter-15"],rada("cavalier"),async({tap,snap,loc,page,btn,close,reload})=>{
+    await tap(sword);await tap(loc(trip).filter({hasText:"Непоколебимая метка"}));
+    await page.getByLabel("Цель",{exact:true}).fill("Орк");await tap(".roll .hit");await close();
+    await tap(next);await snap("safe");await tap(next);await reload();
+    const x=await snap("next");expect(x.warrior?.reprisal).toBeFalsy();expect(x.used["cavalier-unwavering-mark"]||0).toBe(0);
+    await expect(btn(/^Особая атака по метке/)).toHaveCount(0);
+  });
+  await run("fighter-16-crossbow",["fighter-16"],rada("arcane-archer",5,{inventory:[gear("crossbow-light"),gear("crossbow-bolt",{qty:10,equipped:false})]}),
+    async({tap,loc,snap,reload})=>{
+      await snap("before");await tap('[data-attack="crossbow-light"] .game-row-main');
+      await expect(loc(trip).filter({hasText:/Взрывная стрела|Обманная стрела/})).toHaveCount(0);
+      await snap("bolt");await tap(".roll .hit");await reload();const after=await snap("after");
+      expect(after.used["arcane-archer-arcane-shot"]||0).toBe(0);expect(after.inventory[1].qty).toBe(9);
+    });
+  await run("fighter-16-surge",["fighter-16"],rada("arcane-archer",5,{inventory:[gear("shortbow"),gear("arrow",{qty:10,equipped:false})]}),
+    async({tap,loc,snap,close,reload})=>{
+      const weapon='[data-attack="shortbow"] .game-row-main';
+      await tap(weapon);await tap(loc(trip).filter({hasText:"Взрывная стрела"}));await tap(".roll .hit");await close();
+      await tap(weapon);await tap(".roll .miss");await tap(surge);await tap(confirm);await snap("surge");
+      await tap(weapon);await expect(loc(trip).filter({hasText:"Обманная стрела"})).toContainText("Уже в этот ход");
+      await snap("blocked");await tap(".roll .hit");await reload();const x=await snap("after");expect(x.inventory[1].qty).toBe(7);
+      expect(x.used["arcane-archer-arcane-shot"]).toBe(1);
+    });
+  await run("fighter-17-replace",["fighter-17"],rada("samurai",5,{hp:{current:44,temp:7,maxOverride:null}}),async({tap,btn,snap,reload})=>{
+    await tap('[data-act="samurai-fighting-spirit"] .game-row-main');await tap(btn("Взять 5"));await snap("choice");await tap(confirm);
+    await reload();const x=await snap("replaced");expect(x.hp.temp).toBe(5);expect(x.used["samurai-fighting-spirit"]).toBe(1);
   });
 }

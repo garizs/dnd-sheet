@@ -4,9 +4,12 @@ import type { Character } from "../../rules/character";
 import { computeSpell, type SpellEffect, type SpellResult } from "../../rules/spellcalc";
 import { divineMaximum } from "../../rules/divineSpells";
 import { add, dice, flat, formatDice } from "../../rules/dice";
-import { abilityShort, calc, derive } from "../../rules/derive";
-import { castOutcome, labelEffect, numeral } from "../../rules/spellPlan";
-import { featureCastingSheet, type FeatureCasting, spellSequence, type PendingSpell, type SpellDraft } from "../../rules/spellAction";
+import { abilityShort, calc, derive, type Sheet } from "../../rules/derive";
+import type { Spell } from "../../rules/types";
+import { applyArtificerSpells } from "../../rules/profiles/artificer";
+import { draconicType } from "../../rules/profiles/arcaneSpells";
+import { castOutcome, labelEffect, manualSpellStep, numeral } from "../../rules/spellPlan";
+import { elements, featureCastingSheet, type FeatureCasting, spellSequence, type PendingSpell, type SpellDraft } from "../../rules/spellAction";
 import { getSpellEffect } from "../../rules/vitals";
 import type { SavedSpellRoll } from "../../rules/pendingSpell";
 import { useStore, type RollResult } from "../../state/store";
@@ -17,8 +20,8 @@ type Read = (request: ReadRequest) => void;
 
 /** Save only faces and calculated numbers. Restoring a series must not call the RNG or push history twice. */
 export function snapshot(result: RollResult, picked?: string[]): SavedSpellRoll {
-  const { id, label, dice, total, at, parts, faces, crit, fumble, note, applied, groups, face, blessed, forcedHit, critFrom, subtitle } = result;
-  return { id, label, dice, total, at, parts, faces, crit, fumble, note, picked, applied, groups, face, blessed, forcedHit, critFrom, subtitle };
+  const { id, label, dice, total, at, parts, faces, crit, fumble, note, applied, groups, face, blessed, forcedHit, critFrom, subtitle, formula } = result;
+  return { id, label, dice, total, at, parts, faces, crit, fumble, note, picked, applied, groups, face, blessed, forcedHit, critFrom, subtitle, formula };
 }
 
 function remember(c: Character, pending?: PendingSpell) {
@@ -52,14 +55,28 @@ export function spellVerdict(r: SpellResult, d: SpellDraft, total: number, half:
   return [result, d.sculpt?.length && seriesNames(d.sculpt), careful, hinder].filter(Boolean).join(" · ");
 }
 
-export function applySpellChoices(r: SpellResult, d: SpellDraft) {
-  const boosted = r.effects.find(e => e.parts.some(p => p.includes("Усиленное воплощение")));
-  if (boosted && d.omitInt) {
-    const extra = boosted.parts.find(p => p.includes("Усиленное воплощение"));
-    boosted.expr = add(boosted.expr, flat(-Number(extra?.replace(/^\+/, "").split(" ")[0])));
-    boosted.parts = boosted.parts.filter(p => p !== extra);
+export function spellForDraft(spell: Spell, c: Character, sheet: Sheet, d: SpellDraft) {
+  const transmuted = d.meta === "transmuted" && d.element && elements.includes(d.element);
+  const adjusted = d.omitInt || transmuted ? { ...sheet, features: sheet.features.filter(f =>
+    !(d.omitInt && f.feature.id === "empowered-evocation") && !(transmuted && f.feature.id === "elemental-affinity")) } : sheet;
+  const r = computeSpell(spell, c, adjusted, d);
+  if (spell.id === "toll-the-dead" && d.wounded && r.effects[0]) {
+    const e = r.effects[0];
+    e.expr = {...e.expr, dice:e.expr.dice.map(t => ({...t,d:12}))};
+    e.parts[0] = formatDice(e.expr);
   }
-  if (d.meta === "transmuted" && d.element && r.effects[0]) r.effects[0].type = d.element;
+  if (spell.id === "steel-wind-strike" && d.attackCount && r.effects[0]) r.effects[0].count = d.attackCount;
+  if (transmuted || spell.id === "chromatic-orb" && d.element) {
+    const changed = r.effects.find(e => e.kind === "damage" && (elements.includes(e.type ?? "") || spell.id === "chromatic-orb"));
+    if (changed) {
+      changed.type = d.element!;
+      if (draconicType(c, sheet, d)) {
+        changed.expr = add(changed.expr, flat(sheet.mods.cha));
+        changed.parts.push("+" + sheet.mods.cha + " (Родство со стихией, ХАР)");
+      }
+    }
+  }
+  applyArtificerSpells(c, sheet, r, d);
   if (d.storm && r.spell.id === "call-lightning" && r.effects[0]) {
     r.effects[0].expr = add(r.effects[0].expr, dice(1, 10));
     r.effects[0].parts.push("+ 1к10 · гроза");
@@ -67,8 +84,8 @@ export function applySpellChoices(r: SpellResult, d: SpellDraft) {
   return r;
 }
 export function spellResult(c: Character, d: SpellDraft, feature?: FeatureCasting) {
-  const r = computeSpell(catalogFor(c).spells[d.spellId], c, feature ? featureCastingSheet(derive(c), feature) : derive(c), d);
-  return applySpellChoices(r,d);
+  const sheet = derive(c);
+  return spellForDraft(catalogFor(c).spells[d.spellId], c, feature ? featureCastingSheet(sheet, feature) : sheet, d);
 }
 
 export function resolveSpell(c: Character, d: SpellDraft, read?: Read, resume?: PendingSpell, feature?: FeatureCasting) {
@@ -104,7 +121,7 @@ export function resolveSpell(c: Character, d: SpellDraft, read?: Read, resume?: 
     const e = first;
     const hasHex = extra.includes("hex");
     const next = n < beams || isKnife;
-    if (!e) { remember(c); return; }
+    if (!e) { remember(c); onInfo?.(); return; }
     const stage: PendingSpell = { ...p, stage: "damage", last: undefined };
     const extraDamage = hasHex ? [{ label: "Сглаз · некротический", expr: dice(1, 6) }] : [];
     if (p.stage !== "damage" && c.classes.some(k => k.classId === "warlock")) {
@@ -114,7 +131,8 @@ export function resolveSpell(c: Character, d: SpellDraft, read?: Read, resume?: 
     }
     const opts = {
       ...common, subtitle: [info(p), extra.includes("eldritch-invocation-repelling-blast") && "Оттолкнуть до 10 фт"].filter(Boolean).join(" · "), maxDice: d.overchannel, crit, damageType: e.type ?? undefined, extraDamage,
-      next: next ? { label: isKnife ? "Взрыв · ЛОВ" : "Следующий луч", run: () => {
+      note: sp.id === "chaos-bolt" ? manualSpellStep(r) : undefined,
+      next: next ? { label: isKnife ? "Взрыв · ЛОВ" : sp.id === "steel-wind-strike" || d.meta === "twinned" ? "Следующая цель" : "Следующий луч", run: () => {
         const last = useStore.getState().chars[c.id]?.pendingSpell?.last;
         const outcomes = [...p.outcomes, target(n) + " · " + (crit ? "крит " : "") + (last?.total ?? "попадание")];
         if (isKnife) explosion();
@@ -127,8 +145,10 @@ export function resolveSpell(c: Character, d: SpellDraft, read?: Read, resume?: 
       useStore.setState({ lastRoll: { ...p.last, spellAfter: d, art: common.art, subtitle: p.last.subtitle ?? opts.subtitle, onInfo, next: opts.next, onDismiss: opts.onDismiss, damageType: opts.damageType } });
     } else {
       // A one-roll class bonus applies once, never to every ray.
-      const once = n > 1 && p.outcomes.some(o => !o.includes("промах")) && e.parts.some(s => /Усиленное воплощение|Родство со стихией/.test(s));
-      const expr = once ? { ...e.expr, flat: e.expr.flat - (e.parts.some(s => s.includes("Усиленное воплощение")) ? sheet.mods.int : sheet.mods.cha) } : e.expr;
+      const once = n > 1 && p.outcomes.some(o => !o.endsWith(" · промах"));
+      const expr = once && (d.artificerFocus || d.classId === "wizard" || d.classId === "sorcerer")
+        ? spellForDraft(sp, c, {...sheet, features: sheet.features.filter(f => f.feature.id !== "elemental-affinity")},
+            { ...d, artificerFocus: false, omitInt: true }).effects[0].expr : e.expr;
       rollDamage(title(n) + " · " + labelEffect(e), expr, opts);
     }
   };

@@ -8,6 +8,14 @@
 }
 .lore-tab .lore-profile h2 { font-size: 1.25rem; }
 .lore-profile-main .small { min-height: 44px; }
+.lore-tab .card button, .lore-editor .card :is(button,summary) { min-height: 44px; }
+.lore-editor .card .head { flex-wrap: wrap; }
+.lore-editor .card h2, .lore-tab h2, .lore-tab dd { hyphens: auto; }
+.lore-editor .card button.small, .lore-tab .card button.small { min-height: 44px; font-size: .875rem; }
+.lore-editor .card :is(label,.tip) { font-size: .8125rem; hyphens: auto; }
+.lore-editor .card.row { flex-wrap: wrap; }
+.lore-editor .card.row > .grow { flex-basis: 9rem; }
+.lore-editor .card .grid2 { grid-template-columns: repeat(auto-fit,minmax(min(100%,9rem),1fr)); }
 .lore-profile-main { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; }
 .lore-avatar { position: relative; display: inline-grid; }
 .lore-origin {

@@ -51,6 +51,9 @@ export async function collect(browser, title, ids, hero, run, options = {}) {
     return {...chars[currentId],log:history};
   });
   const snap = async (name,note="") => {
+    const stem=name;
+    let index=2;
+    while(log.shots.some(s=>s.file===name+".png"))name=stem+"-"+index++;
     await page.waitForTimeout(120);
     const size = await page.evaluate(async ()=>{
       await document.fonts.ready;

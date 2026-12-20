@@ -6,6 +6,7 @@ import { type PatronKind, getLevel, ownPowers, profile, profileEvent, trained } 
 import { blessing, CURSE, DEFY, ENTROPIC, LIMITED, MASTERY, patronAction, patronItem, PATRONS, PRESENCE, REPEL,
   recordRitual, SECRETS, TENTACLE, TOME, WRATH, type PatronAction } from "../../rules/profiles/warlock";
 import { effectTime } from "../../rules/vitals";
+import { economyReason } from "../../rules/turn";
 import { dice, rollDie } from "../../rules/dice";
 import { useStore } from "../../state/store";
 import { Art } from "../Art";
@@ -15,6 +16,8 @@ import { Sheet as Modal } from "../common";
 import type { ProfileActionProps } from "../abilityProfiles";
 import type { AfterRollProps } from "./index";
 import { Activity, distanceOK, NumberField, PowerForm, TargetField, usePowerChange, validDie } from "./powers";
+import { BLADE, CHAIN, TALISMAN, SMITE } from "../../rules/profiles/warlockPact";
+import { TalismanGift, PactGear } from "./warlockPact";
 
 type Props = { c: Character; sheet: Sheet };
 
@@ -93,7 +96,7 @@ export function PactItems({c,sheet}: Props) {
   const p = profile(c);
   const book = sheet.features.some(f=>f.feature.id===TOME);
   const vessel = sheet.features.some(f=>f.feature.id===WRATH);
-  if (!book && !vessel) return null;
+  if (!book && !vessel) return <PactGear c={c} sheet={sheet}/>;
   return <section>
     <h2 className="game-heading">Дары покровителя</h2>
     <div className="game-group">
@@ -104,6 +107,7 @@ export function PactItems({c,sheet}: Props) {
         onTap={()=>select(WRATH)}/>}
     </div>
     {id && <PactItem c={c} sheet={sheet} id={id} close={()=>select("")}/>}
+    <PactGear c={c} sheet={sheet}/>
   </section>;
 }
 
@@ -126,12 +130,14 @@ function FiendBlessing({c,sheet}:Props) {
   </div>;
 }
 
-export function AfterRoll({ c, sheet, roll }: AfterRollProps) {
+export function AfterRoll({ c, sheet, roll, onBonus }: AfterRollProps) {
   const damage = !!roll.damageType && !roll.contextKind && roll.total > 0;
   const p = profile(c);
   const [face, setFace] = useState("");
   const { apply, result, error } = usePowerChange(c);
   if (damage && trained(c,"fiend",1)) return <FiendBlessing key={roll.id} c={c} sheet={sheet}/>;
+  if ((roll.contextKind==="check" || roll.contextKind==="save") && !p.defyDeath && sheet.features.some(f=>f.feature.id===TALISMAN))
+    return <TalismanGift key={roll.id} c={c} sheet={sheet} roll={roll} onBonus={onBonus}/>;
   if (!p.defyDeath && !result) return null;
   return <div className="power-form">
     {result ? <span role="status">{result}</span> : <>
@@ -191,7 +197,11 @@ export function WarlockActivation(props: ProfileActionProps) {
   const needsTarget = [CURSE,ENTROPIC,PRESENCE].includes(key) || key === TENTACLE && attack;
   const maximum = key === CURSE || move ? 30 : 60;
   const dc = 8 + sheet.mods.cha + sheet.prof.value;
-  const allowed = (!visible || seen) && (!needsTarget || okTarget) && (
+  const stock = sheet.resources.find(r=>r.id===(key==="eldritch-master" ? MASTERY : key));
+  const blocked = (key!==DEFY && economyReason(c,key===ENTROPIC ? "reaction" : [CURSE,TENTACLE].includes(key) ? "bonus" : "action")) ||
+    (stock && stock.used>=stock.max && !(key===TENTACLE && move) && !stock.unlimited &&
+      (stock.reset==="short" ? "Нет применений до короткого или продолжительного отдыха" : "Нет применений до продолжительного отдыха"));
+  const allowed = !blocked && (!visible || seen) && (!needsTarget || okTarget) && (
     key === CURSE ? distanceOK(distance,maximum) :
     key === ENTROPIC || key === PRESENCE ? !!state :
     key === TENTACLE ? !!point.trim() && distanceOK(distance,maximum) && (!attack || distanceOK(radius,10)) &&
@@ -212,7 +222,7 @@ export function WarlockActivation(props: ProfileActionProps) {
     key === TENTACLE ? (move ? "Переместить" : "Призвать") + (attack ? " и атаковать" : "") :
     key === LIMITED ? "Загадать желание" : key === DEFY ? "Отринуть смерть" :
     key === ENTROPIC ? "Применить реакцию" : key === CURSE ? "Проклясть" : "Применить";
-  return <PowerForm {...props} result={result} note={error} enabled={allowed} label={label}
+  return <PowerForm {...props} result={result} note={error || blocked || undefined} enabled={allowed} label={label}
     confirm={() => {
       const detail = apply(card.name,x=>patronAction(x,sheet,choice()));
       if (detail && key===TENTACLE && attack) {
@@ -272,7 +282,7 @@ export function WarlockActivation(props: ProfileActionProps) {
 export function WarlockSection({ c, group }: Props & {group:string}) {
   const p = profile(c);
   const now = c.vitals?.elapsed ?? 0;
-  const keys = [TOME,SECRETS,WRATH,WRATH+"#2",REPEL,LIMITED,ENTROPIC,PRESENCE,CURSE,TENTACLE,DEFY,"eldritch-master","dark-ones-blessing"];
+  const keys = [BLADE,CHAIN,TALISMAN,SMITE,TOME,SECRETS,WRATH,WRATH+"#2",REPEL,LIMITED,ENTROPIC,PRESENCE,CURSE,TENTACLE,DEFY,"eldritch-master","dark-ones-blessing"];
   if (group !== "features" && group !== "other") return null;
   const list = [
     p.curse && p.curse.expires>now && [CURSE, p.curse.target + " · крит 19–20 · " + effectTime(p.curse.expires-now)],

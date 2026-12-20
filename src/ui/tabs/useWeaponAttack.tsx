@@ -16,7 +16,7 @@ import { undoChanges } from "../../rules/undo";
 import { blockedTurn, getSpellEffect } from "../../rules/vitals";
 import { useStore, type RollResult } from "../../state/store";
 import { tableActs } from "../../table/bridge";
-import { useActInfo } from "../AbilityInfo";
+import { palmName, useActInfo } from "../AbilityInfo";
 import { blocked, canPayResources, spendCost } from "../Acts";
 import { Art, itemArt } from "../Art";
 import { ResourcePrice } from "../Resources";
@@ -27,7 +27,6 @@ import { damagePlan, guaranteed } from "./attackDamage";
 type Rider = NonNullable<RollResult["riders"]>[number];
 type Smite = NonNullable<PendingAttack["smite"]>;
 
-const names = ["Сбить с ног", "Оттолкнуть", "Лишить реакций"];
 const romans = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"];
 const slotName = (slot: SlotChoice) => (slot.created ? "Создана " : slot.source === "pact" ? "Договор " : "Обычная ") + romans[slot.level];
 
@@ -142,6 +141,14 @@ export function personalAttack(c: Character, sheet: Sheet, info?: (a: AttackInfo
     return false;
   };
   const update = (mut: (x: Character) => void, label?: string) => useStore.getState().update(c.id, mut, label);
+  const miss = (id?: string) => {
+    const pending = current()?.pendingAttack;
+    if (!pending || pending.damage || pending.last.id !== id) return false;
+    update(x => {
+      for (const p of attackProfiles(x)) p.miss?.(x);
+      delete x.pendingAttack;
+    });
+  };
 
   const showDamage = (pending: PendingAttack, art: string) => {
     const d = pending.damage!;
@@ -186,7 +193,7 @@ export function personalAttack(c: Character, sheet: Sheet, info?: (a: AttackInfo
       const sub = k.key === "stunning-strike" || open || k.key === "divine-smite" ? undefined
         : [k.dice?.text, k.when].filter(Boolean).join(" · ");
       return {
-        id: k.id, label: open ? names[Number(k.id.split("#")[1])] ?? k.name :
+        id: k.id, label: open ? palmName(k) :
           k.key === "sneak-attack" ? k.name + " +" + k.dice?.text : k.name,
         art: actArt(k, actor, s, !a.melee), onInfo: showInfo && (() => showInfo(k)), choice,
         disabled, reason: why, sub, critOnly: /^критическ/i.test(k.when ?? ""),
@@ -218,13 +225,7 @@ export function personalAttack(c: Character, sheet: Sheet, info?: (a: AttackInfo
           x.pendingAttack!.smite = smite;
         });
       },
-      onMiss: () => {
-        if (!valid()) return false;
-        update(x => {
-          for (const p of profiles) p.miss?.(x, ctx);
-          delete x.pendingAttack;
-        });
-      },
+      onMiss: () => miss(acceptedId),
       followUp: {
         label: "Урон",
         run(crit: boolean, picked: string[]) {
@@ -234,7 +235,7 @@ export function personalAttack(c: Character, sheet: Sheet, info?: (a: AttackInfo
           if (pending.last.fumble) return fail("Естественная 1 · промах");
           const turn = turnOf(now);
           if (payment.from === "vigilance" ? !turn.outsideTurn || !now.profiles?.warrior?.special :
-              payment.from === "reaction" ? turn.reaction !== payment.label :
+              payment.from === "reaction" ? turn.reaction !== (payment.label === "После притяжения" ? "Притяжение Стража" : payment.label) :
               turn.outsideTurn || (payment.from === "action" ? turn.attacks !== payment.n :
                 payment.from === "claws" ? !turn.once?.["extra-claws"] : !turn.bonus))
             return fail("Отметки хода изменились. Восстановите оплаченную попытку или отметьте промах.");
@@ -336,6 +337,7 @@ export function personalAttack(c: Character, sheet: Sheet, info?: (a: AttackInfo
     const champion = actor.classes.find(cl => cl.subclassId === "champion" && cl.level >= 3);
     const critical = !champion ? "Критическое попадание" : champion.level >= 15 ?
       "Превосходные критические попадания" : "Улучшенные критические попадания";
+    const sources = (list: (string | undefined)[]) => [...new Set(list.filter(Boolean))].join(" · ") || undefined;
     const name = payment.from === "pool" ? `${payment.label}${payment.of > 1 ? `, ${payment.n} из ${payment.of}` : ""}` : a.name;
     rollCheck(`Атака: ${name}`, a.toHit, {
       ...options, onHit: followUp, critFrom: a.critFrom, attackId: a.uid,
@@ -343,8 +345,8 @@ export function personalAttack(c: Character, sheet: Sheet, info?: (a: AttackInfo
       note: [payment.from !== "pool" ? payment.label : undefined,
         a.critFrom < 20 ? critical +
           " · грань " + a.critFrom + "–20" : undefined].filter(Boolean).join("\n") || undefined,
-      advantage: profiles.map(p => p.advantage?.(ctx)).find(Boolean),
-      disadvantage: long ? "Дальняя дистанция" : profiles.map(p => p.disadvantage?.(ctx)).find(Boolean),
+      advantage: sources(profiles.map(p => p.advantage?.(ctx))),
+      disadvantage: sources([long ? "Дальняя дистанция" : undefined, ...profiles.map(p => p.disadvantage?.(ctx))]),
       beforeRoll() {
         const now = current();
         if (!now || now.pendingAttack || now !== actor) return fail("Герой изменился. Проверьте оружие и доступность атаки.");
@@ -361,5 +363,5 @@ export function personalAttack(c: Character, sheet: Sheet, info?: (a: AttackInfo
       },
     });
   }
-  return { shoot, resume };
+  return { shoot, resume, miss };
 }

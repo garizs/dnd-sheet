@@ -1,4 +1,5 @@
 import { displayProficiencies } from "../../rules/displayProficiencies";
+import { blockedTurn } from "../../rules/vitals";
 import { useId, useRef, useState, type ReactNode } from "react";
 import { Info, Languages, Shield, Swords, Wrench } from "lucide-react";
 import type { Character } from "../../rules/character";
@@ -7,6 +8,7 @@ import { ABILITIES, type Ability } from "../../rules/types";
 import { catalogFor } from "../../data/personal";
 import { formatMod } from "../../rules/dice";
 import { Breakdown, Hint, Sheet as Modal, RulesText, usePress } from "../common";
+import { Art } from "../Art";
 import { rollCheck } from "../roll";
 import { useStore } from "../../state/store";
 import { useTable } from "../../table/bridge";
@@ -58,13 +60,13 @@ function Dot({ prof }: { prof: ProfLevel }) {
   return <span aria-hidden className={"main-dot " + prof} />;
 }
 
-function RowRoll({ label, value, tap, info, prof }: Press & { value: number; prof: ProfLevel }) {
+function RowRoll({ label, value, tap, info, prof, note }: Press & { value: number; prof: ProfLevel; note?: string }) {
   const press = usePress(tap, info);
   return (
     <div className="main-row">
       <button type="button" className="li tap main-check" {...press}>
         <Dot prof={prof} />
-        <span>{label}</span>
+        <span>{label}{note && <small className="main-roll-note">{note}</small>}</span>
         <b>{formatMod(value)}</b>
         <span className="main-visually-hidden">{PROF[prof]}</span>
       </button>
@@ -122,6 +124,11 @@ export function MainTab(props: MainProps) {
   const [details, setDetails] = useState<Explanation>();
   const [abilityMenu, setAbilityMenu] = useState(false);
   const [tracking, setTracking] = useState(false);
+  const [visibleDanger, setVisibleDanger] = useState(false);
+  const dangerSense = sheet.features.some(({feature}) => feature.id === "danger-sense");
+  const dangerBlock = dangerSense && (blockedTurn(c) || (c.conditions.includes("blinded") ? "Ослепление" :
+    c.conditions.includes("deafened") ? "Глухота" : null));
+  const advantage = (a: Ability) => a === "str" && sheet.rageDamage ? "Преимущество · Ярость" : undefined;
   const [strong, setStrong] = useState(true);
   // Freeze order for this visit. Live equipment/effect updates still refresh the numbers.
   const [order] = useState(() => skillOrder(sheet));
@@ -138,6 +145,7 @@ export function MainTab(props: MainProps) {
       <p>Модификатор {formatMod(sheet.mods[a])}. Из значения вычесть 10, разделить на 2 и округлить вниз.</p>
       {sources(a) && <p>Характеристика магии · {sources(a)}</p>}
       <Breakdown calc={sheet.checkBonus[a]} signed totalLabel="Проверка" />
+      {advantage(a) && <p>{advantage(a)}</p>}
     </>,
   });
   const explain = (title: string, value: Calc, signed = false, note?: ReactNode) => setDetails({
@@ -199,6 +207,7 @@ export function MainTab(props: MainProps) {
               context: { character: c, sheet, kind: "check", ability: a }, onInfo: () => statDetails(a),
             })} info={() => statDetails(a)} />)}
         </div>
+        {advantage("str") && <div className="main-roll-note">СИЛ · {advantage("str")}</div>}
       </section>
 
       <section className="main-panel">
@@ -206,11 +215,26 @@ export function MainTab(props: MainProps) {
         {ABILITIES.map(a => {
           const save = sheet.saves[a];
           const title = "Спасбросок: " + FULL[a];
-          const info = () => explain(title, save.calc, true);
-          return <RowRoll key={a} prof={save.prof ? "prof" : "none"} label={FULL[a]} value={save.calc.value}
+          const danger = a === "dex" && dangerSense;
+          const info = () => explain(title, save.calc, true, <>
+            {advantage(a) && <p>{advantage(a)}</p>}
+            {danger && <p>Чувство опасности даёт преимущество против видимого эффекта. Ослепление, глухота или недееспособность исключают его.</p>}
+          </>);
+          const row = <RowRoll key={a} prof={save.prof ? "prof" : "none"} label={FULL[a]} value={save.calc.value} note={advantage(a)}
             tap={() => rollCheck(title, save.calc, {
               context: { character: c, sheet, kind: "save", ability: a }, onInfo: info,
+              advantage: danger && visibleDanger && !dangerBlock ? "Чувство опасности" : undefined,
+              onResult: danger ? () => setVisibleDanger(false) : undefined,
             })} info={info} />;
+          if (!danger) return row;
+          return <div key={a}>{row}
+            <label className="main-danger-sense">
+              <input type="checkbox" disabled={!!dangerBlock} checked={visibleDanger && !dangerBlock}
+                onChange={e => setVisibleDanger(e.target.checked)} />
+              <Art art="feature:danger-sense" size={24} />
+              <span>Вижу угрозу<small>Чувство опасности · {dangerBlock || "преимущество на спасбросок ЛОВ"}</small></span>
+            </label>
+          </div>;
         })}
         <p className="main-help">Спасброски от смерти — на вкладке «Бой»</p>
       </section>
@@ -232,7 +256,7 @@ export function MainTab(props: MainProps) {
             {group.map(s => {
               const sk = sheet.skills[s.id];
               const info = () => explain(s.name, sk.calc, true, <RulesText paras={s.desc} />);
-              return <RowRoll key={s.id} prof={sk.prof} label={s.name} value={sk.calc.value} info={info}
+              return <RowRoll key={s.id} prof={sk.prof} label={s.name} value={sk.calc.value} info={info} note={advantage(a)}
                 tap={() => s.id === "survival" && c.classes.some(k => k.classId === "ranger")
                   ? setTracking(true)
                   : rollCheck(s.name + " (" + abilityShort(a) + ")", sk.calc, {

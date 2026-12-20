@@ -6,6 +6,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { expectNoGarbage, seedCharacter, watchErrors } from "../../e2e/helpers.ts";
 import { hero } from "./multiclassProfiles.mjs";
+import { writeLedger } from "./multiclassLedger.mjs";
 
 const orders = ["fcw", "fwc", "cfw", "cwf", "wfc", "wcf"];
 const names = ["Лина", "Веста", "Юна", "Фин", "Дан", "Кир"];
@@ -148,7 +149,7 @@ async function header(job) {
   const title = page.locator(".player-bar .title");
   const line = [...job.order].map(k => labels[k]).join(" / ");
   const description = await title.getAttribute("aria-description");
-  assert(description && [...job.order].every(k => description.includes(labels[k])), description);
+  assert.deepEqual(description?.split(" / ").map(part => part.split(" (")[0]), [...job.order].map(k => labels[k]));
   for (const [width, height, scale] of [[430, 932, 100], [320, 640, 100], [320, 640, 200], [430, 932, 200]]) {
     await page.setViewportSize({ width, height });
     await page.evaluate(percent => { document.documentElement.style.fontSize = percent + "%"; window.scrollTo(0, 0); }, scale);
@@ -165,10 +166,10 @@ async function header(job) {
         lines.some(r => r.left < left - 1 || r.right > right + 1 || r.top < top - 1 || r.bottom > bottom + 1 ||
           r.left < 0 || r.right > innerWidth || r.bottom > innerHeight ||
           neighboring.some(b => r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top));
-      return { clipped, lines: lines.length, size: getComputedStyle(label).fontSize, width: right - left, height: bottom - top };
+      return { clipped, lines: lines.length, size: getComputedStyle(label).fontSize, titleWidth: right - left, titleHeight: bottom - top };
     });
     assert(!value.clipped, line + " · " + width + " · " + scale + "%");
-    samples.push({ width, height, scale, ...value });
+    samples.push({ width, height, scale, line, description, ...value });
   }
   await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
   return samples;
@@ -239,4 +240,5 @@ try {
 } finally {
   await writeFile(resolve(root, "report.json"), JSON.stringify(report, null, 2) + "\n");
   await browser.close();
+  await writeLedger(resolve(root, ".."));
 }

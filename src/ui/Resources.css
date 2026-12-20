@@ -149,6 +149,10 @@ button.primary .res-price {
 .res-adjust, .res-portent { border-top: 1px solid var(--mobile-line); }
 .res-adjust label, .res-roll label, .res-portent label { display: grid; gap: 4px; min-width: 0; }
 .res-adjust input, .res-roll input, .res-portent input { width: 100%; min-width: 0; min-height: 44px; font-variant-numeric: tabular-nums; }
+.res-roll label:has(input[type="checkbox"]) { grid-template-columns: 24px minmax(0, 1fr); align-items: center; gap: 8px; min-height: 44px; }
+.res-roll input[type="checkbox"] { width: 22px; min-height: 22px; accent-color: var(--mobile-gold); }
+.res-roll .res-faces { flex-wrap: wrap; }
+.res-ally .res-faces { flex-wrap: wrap; }
 .res-faces, .res-steps { display: flex; gap: 8px; margin-block: 5px; }
 .res-faces label, .res-faces button, .res-steps button { flex: 1 1 60px; }
 .res-details button, .res-roll button, .res-ally button { min-height: 44px; white-space: normal; }

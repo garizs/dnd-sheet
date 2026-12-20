@@ -13,7 +13,8 @@ export interface DivineState {
   twilight?: number;
   spirit?: { hp: number; max: number; expires: number; order?: string };
   totem?: { type: string; expires: number };
-  stars?: { type: "dragon" | "archer" | "chalice"; expires: number; initial?: boolean };
+  stars?: { type: "dragon" | "archer" | "chalice"; expires: number; initial?: boolean; change?: boolean };
+  healing?: "chalice" | "unicorn";
   omen?: number;
   symbiosis?: number;
   wildSeen?: string[];
@@ -36,7 +37,8 @@ export function validDivineState(value: unknown): value is DivineState {
       && d.spirit.hp <= d.spirit.max && validNumber(d.spirit.expires) && optional(d.spirit.order, text))
     && (d.totem === undefined || !!d.totem && text(d.totem.type) && validNumber(d.totem.expires))
     && (d.stars === undefined || !!d.stars && ["dragon", "archer", "chalice"].includes(d.stars.type)
-      && validNumber(d.stars.expires) && optional(d.stars.initial, x => typeof x === "boolean"))
+      && validNumber(d.stars.expires) && optional(d.stars.initial, x => typeof x === "boolean") && optional(d.stars.change, x => typeof x === "boolean"))
+    && (d.healing === undefined || d.healing === "chalice" || d.healing === "unicorn")
     && optional(d.omen, validNumber) && optional(d.symbiosis, validNumber)
     && optional(d.wildSeen, strings) && optional(d.ground, strings)
     && (d.last === undefined || !!d.last && text(d.last.name) && strings(d.last.lines))
@@ -51,6 +53,7 @@ export function expireDivine(c: Character) {
   const d = c.profiles?.divine;
   if (!d) return;
   delete d.balm;
+  delete d.healing;
   delete d.orders;
   delete d.twilightTurn;
   const now = gameTime(c);

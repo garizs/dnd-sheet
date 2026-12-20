@@ -9,14 +9,14 @@
 .aa-line button[aria-pressed=true] { color:var(--mobile-gold); border-color:currentColor; background:var(--mobile-bar) }
 .aa-price { justify-content:end; font-weight:700; gap:4px }
 .aa-slot { color:var(--mobile-slot); font-size:var(--mobile-caption) }
-.aa-line, .aa-source, .aa-note, .aa-result span, .aa-continuation span, .aa-facts, .aa-calc span, .aa-filter small {
+.aa-line, .aa-source, .aa-note, .aa-result span, .aa-continuation > div > span, .aa-facts, .aa-calc span, .aa-filter small {
   color:var(--mobile-secondary);
   font-size:var(--mobile-caption);
 }
 .aa-result { flex-wrap:wrap; margin:.5rem 0 }
 .aa-result > strong { font:700 1.75rem/1.15 var(--mobile-font-title); color:var(--mobile-ink) }
 .aa-result > div { flex:1 1 10rem }
-.aa-result b, .aa-result span, .aa-continuation b, .aa-continuation span { display:block }
+.aa-result b, .aa-result span, .aa-continuation b, .aa-continuation > div > span { display:block }
 .aa-result b::first-letter { text-transform:uppercase }
 .aa-rule, .aa-calc, .aa-follow, .aa-form, .aa-filter, .aa-options { display:grid; gap: .75rem; overflow-wrap:anywhere; min-width:0 }
 .aa-rule > *, .aa-follow > *, .aa-form > * { min-width:0 }
@@ -35,6 +35,15 @@
 .aa-facts b { color:var(--mobile-ink) }
 .aa-continuation, .aa-calc, .aa-source, .aa-variant + .aa-variant { border-top:1px solid var(--mobile-line); padding-top: .625rem }
 .aa-continuation > div { flex:1 1 auto }
+.aa-continuation > .aa-price { flex:none }
+.aa-palm { display:grid; grid-template-columns:42px minmax(0,1fr); gap:10px; align-items:center }
+.aa-palm b { display:block }
+@container card (max-width: 14rem) {
+  .aa-palm { grid-template-columns:1fr; gap:4px }
+  .aa-continuation { display:grid; grid-template-columns:1fr auto }
+  .aa-continuation > div { grid-column:1/-1 }
+  .aa-continuation > .aa-price { grid-area:1/2 }
+}
 .aa-rule summary, .aa-options summary, .aa-base summary { cursor:pointer; display:flex; align-items:center; min-height:var(--mobile-target); color:var(--mobile-gold) }
 .aa-rule summary::after, .aa-options summary::after, .aa-base summary::after { content:"⌄"; margin-inline-start:auto }
 .aa-rule details[open] > summary::after, .aa-options details[open] > summary::after, details.aa-base[open] > summary::after { transform:rotate(180deg) }

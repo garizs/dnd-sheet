@@ -22,6 +22,8 @@ export interface CompanionState {
   attackBonus?:number;
   damage?:string;
   phase?:"waiting"|"acting"|"done";
+  destroyedAt?:number;
+  repairAt?:number;
 }
 const counter = (x:unknown):x is number => typeof x === "number" && Number.isSafeInteger(x) && x >= 0 && x <= 100000;
 const plain = (x:unknown):x is string => typeof x === "string" && x.length > 0 && x.length <= 120;
@@ -30,6 +32,7 @@ export function isCompanionState(value:unknown): value is CompanionState {
   const x = value as Partial<CompanionState>;
   return plain(x.name) && counter(x.hp) && counter(x.max) && x.max > 0 && x.hp <= x.max &&
     counter(x.ac) && [x.temp,x.attacks,x.ownerAttacks,x.hitDice].every(v => v === undefined || counter(v)) &&
+    [x.destroyedAt,x.repairAt].every(v=>v===undefined||Number.isSafeInteger(v)&&v>=0)&&
     [x.reaction,x.action,x.bonus,x.order,x.damage].every(v => v === undefined || plain(v)) &&
     (x.attackBonus === undefined || counter(Math.abs(x.attackBonus)) && typeof x.attackBonus === "number") &&
     (x.phase === undefined || ["waiting","acting","done"].includes(x.phase));
@@ -54,13 +57,14 @@ export function companion(c:Character,sheet:Sheet,id:Partner):CompanionState|nul
   const max=Math.max(pet.max,4*rangerLevel(c));
   return {...old,name:pet.name,max,hp:Math.min(max,old?.hp??max),ac:pet.ac+sheet.prof.value,attackBonus:pet.bonus+sheet.prof.value,damage:pet.damage};
 }
-export const orderReason=(c:Character,sheet:Sheet,id:Partner)=>{
+export const orderReason=(c:Character,sheet:Sheet,id:Partner,quick=false)=>{
   const who=companion(c,sheet,id);
-  return !who?.hp?"Спутник без сознания.":who.order||who.phase==="acting"?"Приказ уже отдан.":economyReason(c,id===BEAST?"action":"bonus");
+  if(quick&&(id!==BEAST||rangerLevel(c)<7)) return "Ускоренный приказ доступен с 7-го уровня.";
+  return !who?.hp?"Спутник без сознания.":who.order||who.phase==="acting"?"Приказ уже отдан.":economyReason(c,id===BEAST&&!quick?"action":"bonus");
 };
-export function command(c:Character,sheet:Sheet,id:Partner,order:string) {
+export function command(c:Character,sheet:Sheet,id:Partner,order:string,quick=false) {
   const who=companion(c,sheet,id);
-  if(!who||orderReason(c,sheet,id)) return false;
+  if(!who||orderReason(c,sheet,id,quick)||quick&&!["Отход","Помощь","Рывок","Уклонение"].includes(order)) return false;
   const t=turnMut(c);
   who.order=order;
   who.phase="waiting";
@@ -70,9 +74,10 @@ export function command(c:Character,sheet:Sheet,id:Partner,order:string) {
     artEvent(c,name);
   } else {
     const grant=order==="Атака"&&sheet.attacksPerAction>1;
-    spendEconomy(t,"action",grant?ATTACK_ACTION:name);
+    spendEconomy(t,quick?"bonus":"action",grant?ATTACK_ACTION:name);
     if(grant) t.attacks=sheet.attacksPerAction-1;
     startCompanionTurn(who);
+    if(order!=="Атака") {who.action=order;who.phase="done";}
     rangerEvent(c,name);
   }
   (c.companions??={})[id]=who;
@@ -83,7 +88,7 @@ export function endCommander(c:Character,sheet:Sheet,id:Partner) {
   if(!who?.hp) return;
   if(id!==BEAST) {
     startCompanionTurn(who);
-  } else if(who.phase!=="acting") startCompanionTurn(who);
+  } else if(!who.order) startCompanionTurn(who);
   if(!who.order) { who.action="Уклонение";who.phase="done"; }
   else if(who.order!=="Атака"&&who.order!=="Ремонт") {
     who.action=who.order;who.phase="done";
@@ -116,6 +121,7 @@ export function defender(c:Character,sheet:Sheet): CompanionState | null {
   if (!level || !sheet.features.some(e=>e.feature.id === STEEL)) return null;
   const max = Math.max(1, 2 + sheet.mods.int + 5 * level);
   const old = c.companions?.[STEEL];
+  if(old?.repairAt!==undefined&&old.repairAt<=(c.vitals?.elapsed??0))return {name:old.name,max,hp:max,ac:level>=15?17:15};
   return {name:"Стальной защитник",...old,max,hp:Math.min(max,old?.hp ?? max),ac:level >= 15 ? 17 : 15};
 }
 

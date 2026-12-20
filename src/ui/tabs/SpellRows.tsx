@@ -59,11 +59,11 @@ export function MagicStats({ c, sheet }: Hero) {
         return <section className={styles.statsCard} key={k.classId}>
           {casters.length > 1 && <h3>{k.className} · {abilityShort(k.ability)}</h3>}
           <div>{save && <Art art={"spell:" + save.id} />}<span>Спасбросок цели<b>Сложность {k.dc.value}</b></span></div>
-          <p>{save?.save ? "При «" + save.name + "» цель бросает к20 и прибавляет свой бонус спасброска " + abilityShort(save.save.ability) + "." : "Цель бросает к20 и прибавляет свой бонус спасброска."} При результате {k.dc.value} и выше {save?.save?.success === "half" ? "она получает половину урона." : "спасбросок успешен."}</p>
+          <p>{save?.save ? "Заклинание «" + save.name + "» требует спасброска " + abilityShort(save.save.ability) + ". Цель бросает к20 и прибавляет свой бонус." : "Цель бросает к20 и прибавляет свой бонус спасброска."} При результате {k.dc.value} и выше {save?.save?.success === "half" ? "она получает половину урона." : "спасбросок успешен."}</p>
           <strong>{k.dc.parts.map(p => p.value).join(" + ")} = {k.dc.value}</strong>
           <small>{k.dc.parts.map(p => p.label).join(" · ")}</small>
           <div>{atk && <Art art={"spell:" + atk.id} />}<span>Ваша атака заклинанием<b>к20 {formatMod(k.attack.value)}</b></span></div>
-          <p>{atk && "При «" + atk.name + "» "}бросаете вы. Если итог равен КД цели или выше, вы попадаете.</p>
+          <p>{atk ? "Для заклинания «" + atk.name + "» к20 бросаете вы." : "Вы бросаете к20 и прибавляете бонус атаки."} Если итог не ниже КД цели, вы попадаете.</p>
           <strong>{k.attack.parts.map(p => p.value).join(" + ")} = {formatMod(k.attack.value)}</strong>
           <small>{k.attack.parts.map(p => p.label).join(" · ")}</small>
           <button className="secondary" onClick={() => rollCheck("Атака заклинанием · " + k.className, k.attack, {

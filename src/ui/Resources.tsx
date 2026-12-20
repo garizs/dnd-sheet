@@ -10,10 +10,11 @@ import { derive, type Sheet, type Resource } from "../rules/derive";
 import { rollDie } from "../rules/dice";
 import {
   addPowerSurge, adjustResource, BARD, consumePreparedRoll, INSPIRATION_DICE, INTERVENTION, interventionRemaining,
-  PORTENT, prepareRollResource, primaryResource, SURGE, WARD,
+  PORTENT, prepareRollResource, primaryResource, SURGE, WARD, VALOR, MOTE, type AllyGift,
   PSI_RECOVERY, recordPortents, recoverPsionicDie, type ResourceEffects, type RollResource,
 } from "../rules/resources";
-import { economyBlocked, turnOf } from "../rules/turn";
+import { economyBlocked, economyReason, turnOf } from "../rules/turn";
+import { type GiftRoll, giftBonus, spendCombatGift, validGiftFace } from "../rules/resourcesGift";
 import { blockedTurn, effectTime } from "../rules/vitals";
 import { useCurrent, useStore } from "../state/store";
 import { tableActs } from "../table/bridge";
@@ -24,6 +25,8 @@ import "./Resources.css";
 type Props = { c: Character; sheet: Sheet };
 const remaining = (r: Resource) => Math.max(0, r.max - r.used);
 const slotId = (id: string) => id === "pact" || id.startsWith("slot:") || id.startsWith("created:");
+const missingChoice = (id: string) => id === REVELATION ? "Выберите откровение" :
+  id === "breath-weapon" ? "Выберите предка" : "";
 
 export function resourceArt(id: string, c?: Character, sheet?: Sheet): string {
   if (id === "pact") return "resource:pact-magic";
@@ -66,7 +69,7 @@ export function ResourcePrice({ id, n = 1, c, sheet }: { id: string; n?: number;
   const owner = c ?? active ?? undefined;
   const art = resourceArt(id, owner, sheet);
   const name = sheet?.resources.find(r => r.id === id)?.name ?? (id === "ki" ? "ци" : id === BARD ? "вдохновение барда" : undefined);
-  if (!art) return <span>{id === REVELATION ? "Выберите откровение" : "Выберите предка"}</span>;
+  if (!art) return <span>{missingChoice(id) || [n, name].filter(Boolean).join(" · ")}</span>;
   return <span className="res-price" data-resource={id} aria-label={name ? n + " · " + name : undefined}>
     {n}<Marker art={art} ki={id === "ki"}/>
   </span>;
@@ -239,7 +242,15 @@ function ResourceDetails({ c, sheet, r, art, onClose }: Props & { r: Resource; a
         </>)}
     </div>}
     {r.id === BARD && c.resourceEffects?.granted?.filter(g => g.expires > (c.vitals?.elapsed ?? 0)).map(g =>
-      <span key={g.target}>{g.target} · к{g.die} · {effectTime(g.expires - (c.vitals?.elapsed ?? 0))}</span>)}
+      <details className="res-secondary" key={g.target}>
+        <summary>{g.target} · к{g.die} · {effectTime(g.expires - (c.vitals?.elapsed ?? 0))}</summary>
+        {g.mote && <span><Art art={"feature:"+MOTE} size={20}/>Частица потенциала</span>}
+        <p>Если союзник уже потратил кость, снимите отметку. Ваше применение останется потраченным.</p>
+        <button className="secondary" onClick={()=>useStore.getState().update(c.id,x=>{
+          if (x.resourceEffects?.granted) x.resourceEffects.granted = x.resourceEffects.granted.filter(a=>
+            a.target!==g.target || a.expires!==g.expires);
+        })}>Союзник потратил кость</button>
+      </details>)}
     {r.id === PORTENT && !connected && <PortentOptions c={c} sheet={sheet} r={r}/>}
     {!connected && (r.id === "channel-divinity" || r.id === "channel-divinity-paladin") &&
       c.classes.some(x => x.classId === "paladin" && x.level >= 3) &&
@@ -249,7 +260,9 @@ function ResourceDetails({ c, sheet, r, art, onClose }: Props & { r: Resource; a
       <span>{!remaining(recovery) ? "Снова после короткого отдыха" : !r.used ? "Все кости доступны" : reason || "Раз между отдыхами"}</span>
     </>}
     <ResourceHistory c={c} id={r.id}/>
-    {!r.unlimited && r.id !== PORTENT && !uncast && !waiting &&
+    {r.id === "spell-storing-item" || r.id === "experimental-elixir" ?
+      <span>Количество зависит от предметов во «Вещах».</span> :
+      !r.unlimited && r.id !== PORTENT && !uncast && !waiting &&
       <ManualAdjustment key={r.id + "/" + r.used + "/" + r.max} c={c} sheet={sheet} r={r}/>}
   </div>;
 }
@@ -259,11 +272,11 @@ export function ResourceBar({ c, sheet, id, compact = false, detail = false }: P
   const r = sheet.resources.find(row => row.id === id);
   if (!r) return null;
   const art = resourceArt(id, c, sheet);
-  if (!art) return <span className="res-choice">{id === REVELATION ? "Выберите откровение" : "Выберите предка"}</span>;
+  if (!art) return <span className="res-choice">{missingChoice(id) || r.name}</span>;
   const state = r.max === 1 ? remaining(r) ? "доступно" : "потрачено" : "";
   const source = sourceName(c, sheet, r);
   const uncast = id === WARD && !c.resourceEffects?.ward;
-  const count = uncast ? "Не создана" : !r.unlimited && (remaining(r) + " из " + r.max);
+  const count = uncast ? "Не создана" : r.unlimited ? "Без ограничений" : (remaining(r) + " из " + r.max);
   const label = [r.name, source, r.die, count, state, resetText(r), "Учёт и история"].filter(Boolean).join(" · ");
   const compactName: Record<string, string> = {
     "channel-divinity": "Канал", "channel-divinity-paladin": "Канал",
@@ -383,33 +396,71 @@ function GiftOutcome({c}: {c:Character}) {
   </div>;
 }
 
+function CombatDefence({c,gift}:{c:Character;gift:AllyGift}) {
+  const [manual,change]=useState("");
+  const reason=economyReason(c,"reaction");
+  const ac=derive(c).ac.value;
+  return <details className="res-secondary">
+    <summary><Art art={"feature:"+VALOR} size={20}/>Боевое вдохновение · защита</summary>
+    <p>До объявления попадания добавьте кость к КД против одной атаки за реакцию. Вместо защиты кость можно добавить к урону своего оружия при попадании.</p>
+    <label>Грань к{gift.die}, если бросили сами
+      <input inputMode="numeric" maxLength={2} value={manual} onChange={e=>change(e.target.value)}/>
+    </label>
+    {reason && <span>{reason}</span>}
+    <button className="secondary" disabled={!!reason || (!!manual && !validGiftFace(gift,Number(manual)))} onClick={()=>{
+      const face=Number(manual)||rollDie(gift.die);
+      let ok=false;
+      useStore.getState().update(c.id,x=>{ok=spendCombatGift(x,gift,face);},
+        "Боевое вдохновение · КД "+ac+" + "+face+" = "+(ac+face)+" против одной атаки");
+      if(ok) useStore.getState().notify({text:"КД "+(ac+face)+" против этой атаки · реакция потрачена"});
+    }}>{manual ? "Защититься" : "Бросить к"+gift.die} · реакция</button>
+  </details>;
+}
+
 function ReceiveGift({ c }: { c: Character }) {
   const [source, setSource] = useState("");
   const [die, setDie] = useState(8);
-  const [unfailing, setUnfailing] = useState(false);
+  const [origin,setOrigin] = useState("");
+  const [dc,setDC] = useState("");
+  const [cha,setCha] = useState("");
+  const valid = source.trim() && source.trim().toLowerCase()!==c.name.trim().toLowerCase() &&
+    (origin!=="mote" || (/^\d+$/.test(dc) && Number(dc)>0 && Number(dc)<=40 &&
+      /^[-+]?\d+$/.test(cha) && Number(cha)>=-5 && Number(cha)<=10));
   const ally = c.resourceEffects?.ally;
   const left = ally ? ally.expires - (c.vitals?.elapsed ?? 0) : 0;
   const confirm = () => {
-    if (tableActs() || !source.trim() || !INSPIRATION_DICE.includes(die)) return;
+    if (tableActs() || !valid || !INSPIRATION_DICE.includes(die)) return;
     useStore.getState().update(c.id, x => {
       const now = x.vitals?.elapsed ?? 0;
       if ((x.resourceEffects?.ally?.expires ?? 0) > now) return;
       (x.resourceEffects ??= {}).ally = { source: source.trim(), die, expires: now + 600 };
-      if (unfailing && die >= 8) x.resourceEffects!.ally!.unfailing = true;
+      if (origin==="eloquence" && die >= 8) x.resourceEffects.ally.unfailing = true;
+      if (origin==="valor") x.resourceEffects.ally.valor = true;
+      if (origin==="mote") x.resourceEffects.ally.mote = {dc:Number(dc),charisma:Number(cha)};
     }, "Вдохновение от союзника");
   };
   if (ally && left > 0) return <>
     <span>От союзника · {ally.source} · к{ally.die} · {effectTime(left)}</span>
     <GiftOutcome c={c}/>
+    {ally.valor && <CombatDefence c={c} gift={ally}/>}
+    {ally.mote && <span>Частица потенциала · Сл {ally.mote.dc} · ХАР {ally.mote.charisma}</span>}
   </>;
   return <details className="res-secondary">
     <summary><Art art={"resource:" + BARD} size={18}/>Получить кость союзника</summary>
     <label>Кто вдохновил<input value={source} maxLength={100} onChange={e => setSource(e.target.value)}/></label>
     <div className="res-faces">{INSPIRATION_DICE.map(n =>
       <button className="secondary" key={n} onClick={() => setDie(n)} aria-pressed={n === die}>к{n}</button>)}</div>
-    {die >= 8 && <label><input type="checkbox" checked={unfailing} onChange={e=>setUnfailing(e.target.checked)}/>
+    {die >= 8 && <label><input type="checkbox" checked={origin==="eloquence"} onChange={e=>setOrigin(e.target.checked?"eloquence":"")}/>
       Коллегия красноречия 6+ · кость сохраняется при провале</label>}
-    <button className="primary" disabled={!source.trim()} onClick={confirm}>Получить к{die} · 10 минут</button>
+    <label><input type="checkbox" checked={origin==="valor"} onChange={e=>setOrigin(e.target.checked?"valor":"")}/>
+      Коллегия доблести · урон оружия или защита</label>
+    <label><input type="checkbox" checked={origin==="mote"} onChange={e=>setOrigin(e.target.checked?"mote":"")}/>
+      Коллегия созидания · есть частица потенциала</label>
+    {origin==="mote" && <div className="res-faces">
+      <label>Сл барда<input inputMode="numeric" maxLength={2} value={dc} onChange={e=>setDC(e.target.value)}/></label>
+      <label>Модификатор ХАР барда<input maxLength={3} value={cha} onChange={e=>setCha(e.target.value.replace("−","-"))}/></label>
+    </div>}
+    <button className="primary" disabled={!valid} onClick={confirm}>Получить к{die} · 10 минут</button>
   </details>;
 }
 
@@ -435,32 +486,28 @@ export function RollResourceControls({ c }: { c: Character }) {
   </div>;
 }
 
-export function AllyInspiration({ c, total, onBonus, applied }: {
-  c: Character; total: number; onBonus: (value: number, source: string) => void; applied?: string[];
+export function AllyInspiration({ c, total, onBonus, applied, kind="check" }: {
+  c: Character; total: number; onBonus: (value: number, source: string) => void; applied?: string[]; kind?: GiftRoll;
 }) {
   const [open, setOpen] = useState(false);
   const [manual, setManual] = useState("");
   const [info,setInfo] = useState(false);
+  const [second,setSecond] = useState("");
+  const [pair,setPair] = useState<number[]>();
   const press = usePress(()=>setOpen(!open),()=>setInfo(true));
   const gift = c.resourceEffects?.ally;
   if (tableActs() || !gift || gift.expires <= (c.vitals?.elapsed ?? 0)) return null;
   const label = "Вдохновение · " + gift.source + " · к" + gift.die;
   if (gift.result) return <GiftOutcome c={c}/>;
   if (applied?.includes(label)) return <span>Кость остаётся у вас ещё {effectTime(gift.expires - (c.vitals?.elapsed ?? 0))}.</span>;
-  const spend = () => {
+  const ok = (!manual || validGiftFace(gift,Number(manual))) && (!second || validGiftFace(gift,Number(second)));
+  const spend = (chosen?:number) => {
     if (tableActs()) return;
-    let face = 0;
-    useStore.getState().update(c.id, x => {
-      const live = x.resourceEffects?.ally;
-      if (!live || live.source !== gift.source || live.die !== gift.die || live.expires !== gift.expires ||
-          live.expires <= (x.vitals?.elapsed ?? 0)) return;
-      if (manual && (!/^\d+$/.test(manual) || Number(manual) < 1 || Number(manual) > gift.die)) return;
-      face = manual ? Number(manual) : rollDie(gift.die);
-      if (live.result) {face = 0; return;}
-      if (live.unfailing) live.result = {before: total, face};
-      else delete x.resourceEffects!.ally;
-    }, label);
-    if (face) onBonus(face, label);
+    const face = chosen ?? (Number(manual) || rollDie(gift.die));
+    let source: string | undefined;
+    useStore.getState().update(c.id, x => {source=giftBonus(x,gift,kind,total,face);},
+      label + " · " + total + " + " + face + " = " + (total+face));
+    if (source) onBonus(face, source);
     else useStore.getState().notify({ text: "Эта кость уже недоступна." });
   };
   return <div className="res-ally">
@@ -474,13 +521,21 @@ export function AllyInspiration({ c, total, onBonus, applied }: {
     </Modal>
     {open && <>
       <span>Добавьте к{gift.die} к результату {total} до объявления исхода. Осталось {effectTime(gift.expires - (c.vitals?.elapsed ?? 0))}.</span>
+      {gift.mote && kind==="attack" && <span>Частица потенциала · цель и выбранные существа в пределах 5 фт от неё совершают спасбросок ТЕЛ Сл {gift.mote.dc}. При провале урон звуком равен грани.</span>}
+      {gift.mote && kind==="save" && <span>Частица потенциала · временные хиты по грани с модификатором ХАР барда ({gift.mote.charisma}), минимум 1. Больший прежний запас сохранится.</span>}
+      {pair ? <div className="res-faces">{pair.map((n,i)=><button key={i} className="secondary" onClick={()=>spend(n)}>Выбрать {n} · итог {total+n}</button>)}</div> : <>
       <label>Если бросили сами, укажите грань
         <input inputMode="numeric" value={manual} maxLength={2} onChange={e => setManual(e.target.value)}/>
       </label>
-      <button className="primary" onClick={spend}
-        disabled={!!manual && (!/^\d+$/.test(manual) || Number(manual) < 1 || Number(manual) > gift.die)}>
+      {gift.mote && kind==="check" && <>
+        <label>Повторная грань частицы, если бросили сами<input inputMode="numeric" maxLength={2} value={second} onChange={e=>setSecond(e.target.value)}/></label>
+        <button className="secondary" disabled={!ok} onClick={()=>setPair([Number(manual)||rollDie(gift.die),Number(second)||rollDie(gift.die)])}>
+          <Art art={"feature:"+MOTE} size={22}/>Частица потенциала · выбрать из двух</button>
+      </>}
+      <button className="primary" onClick={()=>spend()} disabled={!ok}>
         {manual ? "Добавить грань" : "Бросить и добавить к" + gift.die}
       </button>
+      </>}
       <button className="ghost" onClick={() => setOpen(false)}>Не применять</button>
     </>}
   </div>;

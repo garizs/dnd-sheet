@@ -78,6 +78,31 @@ export async function writeLedger(dest) {
       });
     }
   }
+  const order = await readIfPresent(join(dest, "order", "report.json"));
+  if (order) {
+    const cases = order.checks;
+    const pass = order.status === "подтверждено" && cases.length === 6 &&
+      new Set(cases.map(c => c.order)).size === 6 && new Set(cases.map(c => c.paid.join())).size === 6 &&
+      cases.every(c => c.reopened.join() === c.paid.join() && c.catalog.after.focus &&
+        Math.abs(c.catalog.after.offset - c.catalog.before.offset) <= 1 &&
+        c.header.length === 4 && !c.header.some(f => f.clipped) &&
+        c.header.some(f => f.width === 320 && f.scale === 200));
+    const balance = c => [4, 3, 2].map((n, i) => n - c.reopened[i]).join("/");
+    rows.push({
+      id: "MX-02", status: pass ? "подтверждено" : "ошибка",
+      hero: cases.map(c => c.who).join(", ") + ". Воин 2, жрец 2 и волшебник 3 во всех порядках",
+      scope: order.scope,
+      steps: ["Сверить хиты, эмблему, владения спасбросками и порядок всех классов при 100% и 200%",
+        "Потратить для каждого героя разное число общих ячеек I и II",
+        "По пять раз сменить источник Света и проверить сложность до перезапуска и после",
+        "Открыть Теневой клинок в фильтре урона II и Направленный снаряд через поиск, вернуться к списку",
+        "Сменить героя, перезагрузить список и по очереди заново открыть каждого героя"],
+      result: pass ? "Во всех шести порядках первый класс определил эмблему и спасброски. Вклад в магию 3 + 2, у Света Сл 13 от жреца и 14 от волшебника. Фокус и прокрутка после закрытия описания сохранились. Остатки I/II/III от 4/3/2 после расходов и повторного открытия совпали. " +
+        cases.map(c => c.who + " " + balance(c)).join(", ") + "." : order.problem || "Неполный набор переходов.",
+      checks: pass ? ["ui", "action", "rules"] : [], evidence: ["spellart/order/report.json", ...order.screens],
+      script: "tools/mobile/multiclassOrder.mjs", viewport: "430×932, 320×640", engine: order.engine,
+    });
+  }
   const dmg = await readIfPresent(join(dest, "DMG-05", "report.json"));
   if (dmg) for (const { width, height } of dmg.phones) {
     const tests = dmg.records.filter(r => r.viewport.width === width);

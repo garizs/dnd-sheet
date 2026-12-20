@@ -130,9 +130,9 @@ export function SwapGear({ c, item, onClose, onApply }: {
   </Modal>;
 }
 
-type InfoProps = { c: Character; uid: string; onClose: () => void; battle?: boolean; sheet?: Sheet; returnLabel?: string };
+type InfoProps = { c: Character; uid: string; onClose: () => void; battle?: boolean; sheet?: Sheet; returnLabel?: string; reason?: string };
 
-export function ItemInfo({ c, uid, onClose, battle, sheet: supplied, returnLabel }: InfoProps) {
+export function ItemInfo({ c, uid, onClose, battle, sheet: supplied, returnLabel, reason }: InfoProps) {
   const cat = catalogFor(c);
   const table = useTable();
   const update = useStore(s => s.update);
@@ -154,7 +154,8 @@ export function ItemInfo({ c, uid, onClose, battle, sheet: supplied, returnLabel
   const active = item.equipped && (!magic?.attune || item.attuned);
   const isHold = !!base?.weapon || magic?.cat === "wand" || magic?.cat === "staff";
   const wearer=holder(c,uid);
-  const canEquip = !wearer&&equippable(item, base, magic);
+  const ground=c.profiles?.divine?.ground?.includes(uid);
+  const canEquip = !wearer&&(equippable(item, base, magic)||linked(c,uid).length>0);
   const weapon = base?.weapon;
   const personal = !table?.project;
   const locked = !!table?.fighting;
@@ -170,7 +171,7 @@ export function ItemInfo({ c, uid, onClose, battle, sheet: supplied, returnLabel
     <button className="primary" disabled={locked} onClick={() => {
       if (!item.equipped && replacing(c, item)) setLayer("replace");
       else use();
-    }}>{isHold ? item.equipped ? "Убрать" : "Взять в руку" : item.equipped ? "Снять" : "Надеть"}</button>;
+    }}>{ground?isHold?"Подобрать и взять в руку":"Подобрать и надеть":isHold ? item.equipped ? "Убрать" : "Взять в руку" : item.equipped ? "Снять" : "Надеть"}</button>;
   const subtitle = weapon ? (stats?.magical ?? !!magic) ? "Магическое оружие" : "Оружие" :
     armor ? armor.cat === "shield" ? "Щит" : "Доспех" : magic ? "Магический предмет" : item.custom ? "Своя вещь" : "Снаряжение";
   const setItem = (mut: (it: InvItem) => void) => update(c.id, x => {
@@ -183,6 +184,7 @@ export function ItemInfo({ c, uid, onClose, battle, sheet: supplied, returnLabel
     onClose={onClose} footer={wear || returnTo ? <>
       {returnTo && <button className="secondary" onClick={onClose}>{returnTo}</button>}{wear}
     </> : undefined}>
+    {reason && <p className="warn-box">{reason}</p>}
     {attack && base && <WeaponInfo c={c} item={item} sheet={sheet} attack={attack} base={base} battle={battle} />}
     {armor && !wearer && <ArmorInfo c={c} sheet={sheet} item={item} base={base} />}
     {c.profiles?.divine?.forge===uid&&<div className="gear-effect">
@@ -198,7 +200,7 @@ export function ItemInfo({ c, uid, onClose, battle, sheet: supplied, returnLabel
       <p>{stats?.attackBonus != null || stats?.damageBonus != null ? "Бонусы оружия изменены в редакторе." : effect.ruleText}</p>
       {active && effect.mods.some(m => ["ac", "save", "armor"].includes(m.k)) && <button onClick={() => setLayer("inspect")}>Показать расчёт</button>}
     </div>}
-    <ItemUse c={c} item={item} />
+    {ground?<p>Предмет остался на земле. Вес не учитывается.</p>:<ItemUse c={c} item={item} />}
     {gearProfiles(c).map(({ classId, Item }) => Item && <Item key={classId} c={c} sheet={sheet} item={item} />)}
     {stats?.acBonus != null && <div>Бонус к КД {formatMod(stats.acBonus)}</div>}
     {cat.ref.abilities.map(a => stats?.abilityBonuses?.[a.id] ? <div key={a.id}>{a.name} +{stats.abilityBonuses[a.id]}</div> : null)}

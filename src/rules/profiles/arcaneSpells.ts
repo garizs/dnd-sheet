@@ -64,6 +64,10 @@ export function arcaneGate(c: Character, sheet: Sheet, sp: Spell, d: SpellDraft)
     sculpt.length > d.slot + 1 || new Set(sculpt).size !== sculpt.length || sculpt.some(s => [normalized(c.name),"я","себя"].includes(s))))
     return "Укажите разных видимых существ, кроме себя. Максимум " + (d.slot + 1) + ".";
   const protectedNames = d.protected?.map(normalized).filter(Boolean) ?? [];
+  if ((d.meta === "careful" || d.meta === "heightened") && !protectedNames.length)
+    return "Укажите цель метамагии.";
+  if (d.meta === "careful" && protectedNames.some(n => [normalized(c.name),"я","себя"].includes(n)))
+    return "Аккуратное заклинание защищает других существ.";
   if (protectedNames.length && (d.meta !== "careful" && d.meta !== "heightened" || new Set(protectedNames).size !== protectedNames.length ||
       protectedNames.length > (d.meta === "heightened" ? 1 : Math.max(1, sheet.mods.cha))))
     return "Проверьте цели метамагии.";
@@ -77,8 +81,6 @@ export function arcaneGate(c: Character, sheet: Sheet, sp: Spell, d: SpellDraft)
 /** Commit only to the temporary cast transaction. */
 export function applyArcaneSpell(x: Character, sheet: Sheet, sp: Spell, d: SpellDraft) {
   if (d.book && !spendResources(x, sheet, { [awakened]: 1 })) return "Право сокращённого ритуала уже потрачено.";
-  const price = (d.special ? d.slot : 0) + Number(!!d.resist);
-  if (price && !spendResources(x, sheet, { [sorceryId]: price })) return "Не хватает единиц на весь выбранный расход.";
   if (d.tempest) {
     spendEconomy(turnMut(x), "bonus", "Бурная магия · " + d.tempest + " фт");
     markFeatureEffect(x, tempest, "Бурная магия", 0, "Полёт " + d.tempest + " фт без провоцированных атак");

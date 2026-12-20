@@ -1,4 +1,4 @@
-// Run after journey-sheet.mjs, journey-growth.mjs and journey-mobile.mjs with RECORD_VIDEO=1.
+// Run after journey-sheet.mjs, journey-growth.mjs, journey-mobile.mjs and journey-ergonomics.mjs with RECORD_VIDEO=1.
 // Each row ties an inspected acceptance result to its actual run, not merely a filename.
 import { access, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -48,6 +48,13 @@ const matrix = [
   ["MX-18","mix","Тея, бард 4 / колдун 1","Отменённая ветка барда показала к8 и обычные III. Выбранная ветка колдуна дала две I договора и два воззвания. После перезапуска бард 4 / колдун 2, заклинания барда прежние."],
 ];
 const personal = new Set(["sheet-03","sheet-10","growth-14"]);
+const ergonomics = {
+  "sheet-05":["monk", "У Льва проверены быстрые переходы, характеристики, удержание и возврат на тот же к20."],
+  "sheet-15":["names", "У Ариэль, барда 5 / колдуна 3, проверены длинное имя, правка внешности и переход к истории."],
+  "growth-13":["names", "В редакторе Ариэль доступны оба класса. Покупка с последующей отменой сохранила исходную сборку."],
+  "growth-07":["level", "У Миры выбор двух записей доведён до итогов. Закрытие после чтения умения сохранило уровень и прежнюю книгу."],
+  "growth-01":["creation", "Создание волшебника с длинным именем завершено, итог 7/7 и девять записей вместе с заговорами."],
+};
 const extra = {
   "growth-01":["tools/mobile/journey-mobile.mjs"],
   "growth-07":["tools/mobile/journey-mobile.mjs"],
@@ -62,17 +69,23 @@ const ledger = [];
 for (const [id, folder, hero, result] of matrix) {
   const evidence=[],steps=[],sizes=new Set();
   let failure="",engine;
-  for (const name of folder.split(" ")) {
+  const phone=ergonomics[id];
+  const audit=phone ? ["320-100","320-200","390-100","390-200"].map(size=>"phone-"+phone[0]+"-"+size):[];
+  for (const name of [...folder.split(" "),...audit]) {
     const path = "journey/"+name+"/";
     const log = await read(path+"observations.json");
     if (log.status !== "passed" || log.errors.length || !log.actions.length || !log.observations.length) failure="Требуется повтор сценария "+name;
     engine = "Chromium "+log.browser;
     evidence.push(path+"observations.json",path+"run.webm");
     for(const x of log.observations) {
-      steps.push(x.note);
+      if (!steps.includes(x.note)) steps.push(x.note);
       sizes.add(x.size.width+"×"+x.size.height);
       evidence.push(path+x.file);
     }
+  }
+  if (phone) {
+    steps.push("Телефон 320 × 640 и 390 × 844 при обычном и удвоенном размере текста. "+phone[1]);
+    evidence.push("tools/mobile/journey-ergonomics.mjs");
   }
   if(id==="growth-12"){
     const report=await read("spellart/summary.json");

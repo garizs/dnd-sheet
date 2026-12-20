@@ -1,6 +1,6 @@
 import { dieArt } from "../data/art";
 import { useState } from "react";
-import { applyBardInspiration, applyCuttingWords, BARD } from "../rules/resources";
+import { applyBardInspiration, applyCuttingWords, BARD, INFECTIOUS } from "../rules/resources";
 import { rollDie } from "../rules/dice";
 import { trained } from "../rules/profiles/powers";
 import { validDie } from "./profiles/powers";
@@ -11,7 +11,8 @@ import type { ActCard } from "../rules/acts";
 import { useStore } from "../state/store";
 import { tableActs } from "../table/bridge";
 import { Sheet as Modal } from "./common";
-import { AbilityPrice, abilityReason } from "./AbilityInfo";
+import { abilityReason } from "./AbilityInfo";
+import { ResourcePrice } from "./Resources";
 import { Art } from "./Art";
 
 interface Props { c:Character; sheet: Sheet; card: ActCard; onClose:()=>void; onInfo:(card: ActCard)=>void }
@@ -29,6 +30,11 @@ export function BardAction({ c,sheet,card,onClose,onInfo }:Props) {
   const [rolled,setRolled] = useState("");
   const [done,setDone] = useState<{face:number}>();
   const [message,setMessage] = useState("");
+  const [mote,setMote] = useState(false);
+  const [successBy,setSuccessBy] = useState("");
+  const [success,setSuccess] = useState(false);
+  const infectious = card.key === INFECTIOUS;
+  const previous = c.resourceEffects?.granted?.filter(g=>g.expires>(c.vitals?.elapsed??0)) ?? [];
   const words = card.key === "cutting-words";
   const die = Number(sheet.resources.find(r => r.id === BARD)?.die?.slice(1));
   const reason = abilityReason(card,c,sheet);
@@ -42,22 +48,25 @@ export function BardAction({ c,sheet,card,onClose,onInfo }:Props) {
     (words ? "Иммунитет к очарованию" : "У союзника уже есть кость")) ||
     (words ? trigger === "save" && "Не действует на спасброски"
       : own && "Нужен другой получатель" || hasGift && "У союзника уже есть кость");
-  const eligible = heard && !locked && !done && (words ? seen && /^-?\d+$/.test(initial) && validDie(rolled,die) : recipient.length > 0);
+  const eligible = heard && !locked && !done && (!infectious || (success && !!successBy)) &&
+    (words ? seen && /^-?\d+$/.test(initial) && validDie(rolled,die) : recipient.length > 0);
   const confirm = () => {
     if (!eligible || tableActs()) return;
     let ok = false;
     const face = words ? Number(rolled) || rollDie(die) : 0;
     useStore.getState().update(c.id,x => {
-      ok = words ? applyCuttingWords(x,sheet,trigger,face) : applyBardInspiration(x,sheet,recipient);
-    }, words ? card.name + " · " + initial + " − " + face + " = " + (Number(initial) - face) : "Вдохновить · " + recipient);
+      ok = words ? applyCuttingWords(x,sheet,trigger,face) :
+        applyBardInspiration(x,sheet,recipient,{mote,successBy:infectious?successBy:undefined});
+    }, words ? card.name + " · " + initial + " − " + face + " = " + (Number(initial) - face) :
+      infectious ? card.name+" · "+successBy+" → "+recipient : "Вдохновить · " + recipient + (mote?" · частица потенциала":""));
     if (ok) setDone({face});
     else setMessage("Проверьте цель, время и остаток вдохновения.");
   };
-  return <Modal open art={actArt(card,c,sheet)} title={words ? card.name : "Вдохновить"}
-    subtitle={words ? "Реакция до объявления исхода" : "Бонусное действие · 10 минут"} onClose={onClose}
+  return <Modal open art={actArt(card,c,sheet)} title={words || infectious ? card.name : "Вдохновить"}
+    subtitle={words ? "Реакция до объявления исхода" : infectious ? "Реакция · 10 минут" : "Бонусное действие · 10 минут"} onClose={onClose}
     footer={done ? <button className="secondary" onClick={onClose}>Готово</button> :
       <button className="primary" disabled={!eligible} onClick={confirm}>
-        {words ? "Вычесть к" + die : "Передать к" + die} · <AbilityPrice card={card}/>
+        {words ? "Вычесть к" + die : "Передать к" + die} · <ResourcePrice c={c} sheet={sheet} id={infectious?INFECTIOUS:BARD}/>
       </button>}>
     <div className="aa-form">
       <div className="aa-line">
@@ -73,9 +82,20 @@ export function BardAction({ c,sheet,card,onClose,onInfo }:Props) {
       </> : <>
         <b role="status">{recipient} получает к{die} на 10 минут.</b>
         {trained(c, "college-of-eloquence", 6) && <b>Безотказное вдохновение · при провале кость остаётся до прежнего срока.</b>}
+        {trained(c,"valor",3) && <b>Боевое вдохновение · вместо добавки к к20 можно увеличить урон оружия или КД против одной атаки за реакцию.</b>}
+        {mote && <b>Частица потенциала · Сл {8+sheet.mods.cha+sheet.prof.value}, ХАР {sheet.mods.cha>=0?"+":""}{sheet.mods.cha}.</b>}
         <div>Союзник добавляет кость к атаке, проверке или спасброску после к20, до объявления исхода.</div>
-        <div className="aa-note">Бонусное действие и одна кость потрачены. Получатель отмечает кость у себя.</div>
+        <div className="aa-note">{infectious ? "Потрачены реакция и применение Заразительного вдохновения." :
+          "Бонусное действие и одна кость потрачены."} Получатель отмечает кость у себя.</div>
       </>) : <>
+        {infectious && <>
+          <label>Кто использовал кость<select value={successBy} onChange={e=>setSuccessBy(e.target.value)}>
+            <option value="">Выберите союзника</option>
+            {previous.map(g=><option key={g.target} value={g.target}>{g.target} · к{g.die}</option>)}
+          </select></label>
+          <label><input type="checkbox" checked={success} onChange={e=>setSuccess(e.target.checked)}/>
+            Союзник в пределах 60 фт преуспел в броске с моей костью</label>
+        </>}
         {words ? <>
           <label>Бросок
             <select value={trigger} onChange={e=>setTrigger(e.target.value as Trigger)}>
@@ -90,6 +110,8 @@ export function BardAction({ c,sheet,card,onClose,onInfo }:Props) {
         <label><input type="checkbox" checked={hears} onChange={e=>setHears(e.target.checked)}/>Цель меня слышит</label>
         <label><input type="checkbox" checked={excluded} onChange={e=>setExcluded(e.target.checked)}/>
           {words ? "Иммунитет к очарованию" : "Уже есть кость вдохновения"}</label>
+        {!words && trained(c,"college-of-creation",3) && <label><input type="checkbox" checked={mote}
+          onChange={e=>setMote(e.target.checked)}/>Создать частицу потенциала · без доплаты</label>}
         {(message || locked) && <span className="aa-reason" role="status">{message || locked}</span>}
       </>}
     </div>

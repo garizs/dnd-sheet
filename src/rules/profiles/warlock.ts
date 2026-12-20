@@ -3,9 +3,10 @@ import type { Sheet } from "../derive";
 import { flat, type DiceExpr } from "../dice";
 import { economyReason, markOnce, spendEconomy, turnMut, turnOf } from "../turn";
 import { spendResources } from "../resources";
-import { advanceTime, healCharacter } from "../vitals";
+import { advanceTime, healCharacter, replaceTemp } from "../vitals";
 import { catalogFor } from "../../data/personal";
 import { profile, ownPowers, profileEvent, trained, getLevel, type PatronKind } from "./powers";
+import { adjustPact, CHAIN } from "./warlockPact";
 
 export const TOME = "pact-of-the-tome";
 export const REPEL = "eldritch-invocation-repelling-blast";
@@ -45,6 +46,7 @@ export function isBookBlocked(c: Character, spellId: string, classId: string, ri
 }
 
 export function applyPatronRules(c: Character, sheet: Sheet): Sheet {
+  adjustPact(c,sheet);
   const p = profile(c);
   if (p.copied?.length && sheet.features.some(f => f.feature.id === SECRETS)) {
     const catalog = catalogFor(c);
@@ -60,6 +62,14 @@ export function applyPatronRules(c: Character, sheet: Sheet): Sheet {
     if (!sheet.resists.includes(type)) sheet.resists.push(type);
   }
   return sheet;
+}
+
+/** The component confirmation belongs to the actual cast, never to a second button. */
+export function onPactSpell(c:Character,id:string,classId:string) {
+  if (id!=="find-familiar" || classId!=="warlock" || !c.choices["pact-boon"]?.includes(CHAIN) ||
+    getLevel(c,"warlock")<3) return;
+  ownPowers(c).familiar={form:"Выберите форму",choosing:true};
+  profileEvent(c,CHAIN,"Поиск фамильяра","Расход подтверждённых материалов на 10 зм");
 }
 
 export function onPatronTurn(c: Character) {
@@ -236,8 +246,7 @@ export function blessing(c: Character, sheet: Sheet, mine: boolean) {
   if (!mine || !trained(c, "fiend",1)) return false;
   const next = Math.max(1, getLevel(c,"warlock") + sheet.mods.cha);
   const old = c.hp.temp;
-  c.hp.temp = next;
-  if (c.vitals) delete c.vitals.tempSeconds;
+  replaceTemp(c,next);
   profileEvent(c, "dark-ones-blessing", "Благословение Темнейшего", old + " → " + next + " временных хитов");
   return true;
 }

@@ -37,10 +37,11 @@ export function CompanionRow({c,sheet,id}:Props) {
   </>;
 }
 
-export function CompanionDialog({c,sheet,id,onClose}:Props&{onClose:()=>void}) {
+export function CompanionDialog({c,sheet,id,onClose,accelerated=false}:Props&{onClose:()=>void;accelerated?:boolean}) {
   const [edit,change]=useState(c.profiles?.ranger?.beast??wolf);
   const [pending,message]=useState("");
   const [contact,confirm]=useState(false);
+  const [quick,accelerate]=useState(accelerated);
   const who=companion(c,sheet,id);
   const update=useStore(s=>s.update);
   if(!who) return null;
@@ -51,7 +52,7 @@ export function CompanionDialog({c,sheet,id,onClose}:Props&{onClose:()=>void}) {
   const dmg=add(metal?dice(1,id===SERVANT?4:8):parseDice(pet.damage),flat(sheet.prof.value));
   const type=metal?"force":"piercing";
   const label=metal?"Силовой удар":pet.attackName;
-  const why=orderReason(c,sheet,id);
+  const why=orderReason(c,sheet,id,quick);
   const ready=who.order===strike&&who.phase==="acting"&&who.hp>0;
   const uses=id===STEEL&&artLevel(c)>=9;
   const art="feature:"+id;
@@ -59,7 +60,7 @@ export function CompanionDialog({c,sheet,id,onClose}:Props&{onClose:()=>void}) {
   const count=who.attacks??0;
   const r=c.used["defender-repairs"]??0;
   function order(kind:string) {
-    update(c.id,x=>{command(x,sheet,id,kind);},who!.name+" · "+kind);
+    update(c.id,x=>{command(x,sheet,id,kind,quick);},who!.name+" · "+kind);
     if(metal) onClose();
   }
   function hit(){
@@ -114,11 +115,14 @@ export function CompanionDialog({c,sheet,id,onClose}:Props&{onClose:()=>void}) {
       <p>Реакция спутника · {who.reaction||"свободна"}. Реакция героя · {c.turn?.reaction||"свободна"}.</p>
       {who.order&&<p>Приказ · {who.order}{who.phase==="waiting"?" · завершите ход героя":""}</p>}
       {who.action&&<p>Действие спутника · {who.action}</p>}
+      {ready&&attacks>1&&<p>Атаки зверя · {count}/{attacks} по одному приказу</p>}
       {ready&&<button className="primary" onClick={hit}>{label} · к20 {formatMod(bonus.value)}</button>}
       {metal&&who.phase==="acting"&&who.order==="Ремонт"&&<button className="primary" onClick={repair}>Починить себя · 2к8 + {sheet.prof.value}</button>}
       {!who.order&&<>
-        <p>Приказ · {metal?"бонусное действие":"действие"}{!metal&&sheet.attacksPerAction>1?" · при Атаке остаётся один удар хозяина":""}</p>
-        {[strike,"Помощь","Отход","Рывок",...(id===STEEL?["Ремонт"]:[])].map(k=><button key={k} disabled={!!why||k==="Ремонт"&&r>=3}
+        {!metal&&rangerLevel(c)>=7&&<label><input type="checkbox" checked={quick} onChange={e=>accelerate(e.target.checked)}/>
+          Ускоренный приказ · бонусное действие, без атаки зверя</label>}
+        <p>Приказ · {metal||quick?"бонусное действие":"действие"}{!metal&&!quick&&sheet.attacksPerAction>1?" · при Атаке остаётся один удар хозяина":""}</p>
+        {[strike,"Помощь","Отход","Рывок",...(quick?["Уклонение"]:[]),...(id===STEEL?["Ремонт"]:[])].map(k=><button key={k} disabled={!!why||quick&&k===strike||k==="Ремонт"&&r>=3}
           onClick={()=>order(k)}>{k}{k==="Ремонт"?" · "+(3-r)+"/3":""}</button>)}
         {why&&<p>{why}</p>}
       </>}

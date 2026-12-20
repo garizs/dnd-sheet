@@ -9,7 +9,7 @@ import { average, formatDice, formatMod, hitChance, minimum, maximum } from "../
 import { spellEconomy } from "../../rules/acts";
 import type { SpellDraft } from "../../rules/spellAction";
 import { effectiveComponents } from "../../rules/profiles/arcaneSpells";
-import { actualSpell, castOutcome, durationLabel, effectNames, formula, labelEffect, levelLabel, numeral, paymentName,
+import { actualSpell, castOutcome, durationLabel, effectNames, formula, labelEffect, levelLabel, manualSpellStep, numeral, paymentName,
   type SpellPayment } from "../../rules/spellPlan";
 import { effectTotal, type SpellResult } from "../../rules/spellcalc";
 import type { ListedSpell } from "../../rules/listedSpells";
@@ -116,6 +116,7 @@ export function SpellView({ c, sheet, l, r, source, meta, ritual, repeat, table,
     "hunters-mark": "Урон возникает при попадании оружием по отмеченной цели.",
   };
   const special = note[s.id];
+  const manual = manualSpellStep(r);
   const colored = e?.kind === "heal" ? "var(--mobile-positive)" : e?.type ? damageColor(e.type) : "var(--mobile-damage-cold)";
   const sculpt = s.school === "evocation" && save && sheet.features.some(f => f.feature.id === "sculpt-spells");
   return <div className={styles.view} data-type={e?.type ?? undefined} style={{ "--spell-ink": colored } as CSSProperties}>
@@ -126,6 +127,7 @@ export function SpellView({ c, sheet, l, r, source, meta, ritual, repeat, table,
     </div>
     {eco.when && <p className={styles.condition}>{eco.when}</p>}
     <SpellSummary r={r} meta={meta} />
+    {draft?.overchannel && e && <b>Перегрузка · максимум {r.effects.reduce((sum, e) => sum + maximum(e.expr), 0)}{e.count > 1 && " за попадание"}</b>}
     <SpellGeometry r={r} meta={meta} />
     {save && <div className={styles.save}>
       <span><IconShield size={17} aria-hidden />Спасбросок {abilityShort(save.ability)}</span>
@@ -135,7 +137,7 @@ export function SpellView({ c, sheet, l, r, source, meta, ritual, repeat, table,
       {special ?? (save && (half ? "При успехе — половина урона." : save.success === "none" ? "При успехе — без эффекта." : undefined))
         ?? (s.desc[0]?.split(/(?<=\.) /)[0] || "Уточните эффект за столом.")}
     </p>}
-    {castOutcome(r) === "effect" && e && e.expr.dice.length > 0 && !special && <p className={styles.condition}>Сверьте условие с мастером. Бросок по событию доступен в правилах.</p>}
+    {manual && !special && <p className={styles.condition}>{manual}</p>}
     {warning && <div className={styles.warn}><IconAlertTriangle size={18} aria-hidden />{warning}</div>}
     {children}
     {sculpt && !draft && <details className={styles.expand}><summary><IconShield size={17} aria-hidden />Построение заклинаний</summary>

@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { catalogFor } from "../../data/personal";
-import type { Character } from "../../rules/character";
+import { newId, type Character } from "../../rules/character";
 import { calc, type Sheet } from "../../rules/derive";
 import { STEEL } from "../../rules/companion";
 import { add, dice, flat, formatMod } from "../../rules/dice";
-import { artEvent, artLevel, artisan, infused, sharpener } from "../../rules/profiles/artificer";
+import { artEvent, artLevel, artisan, carriedBySelf, infused, sharpener, model, perfected, field, pull } from "../../rules/profiles/artificer";
+import { Guardian } from "./artificerArmor";
 import { chargeReason, prepareElixir, elixirNames, spendCharge, tinker, tinkeringModes } from "../../rules/profiles/artificerUse";
 import { instanceName } from "./equipmentRest";
 import { alchemy, openVial, smithTools } from "../../rules/profiles/equipmentRest";
@@ -19,12 +20,21 @@ import { Sheet as Modal } from "../common";
 import { rollCheck, rollDamage } from "../roll";
 import { CompanionDialog } from "./Companion";
 import { ItemInfo } from "../tabs/ItemInfo";
+import { FeatureSpellCard } from "../tabs/SpellCard";
 import { Elixirs, InfusionList } from "./artificer.gear";
 
 const flash="flash-of-genius";
 const crafts="artificer-magical-tinkering";
 const cannon="artillerist-eldritch-cannon";
+const explosive="artillerist-explosive-cannon";
 const elixir="alchemist-experimental-elixir";
+const reagents="alchemist-restorative-reagents";
+const mastery="alchemist-chemical-mastery";
+const remedies:Record<string,string>={
+  [reagents+"#1"]:"lesser-restoration",
+  [mastery+"#1"]:"greater-restoration",
+  [mastery+"#2"]:"heal",
+};
 const infuse="artificer-infuse-item";
 const store="artificer-spell-storing-item";
 const flashKey="artificer-flash-of-genius";
@@ -71,25 +81,47 @@ function SpellSlot({c,sheet,index,set}:{c:Character;sheet:Sheet;index:number;set
   </select></label>:<p>Свободных ячеек нет.</p>;
 }
 
-function Cannon({c,sheet,onClose}:ProfileActionProps) {
+export function CannonRow({c,sheet}:Pick<ProfileActionProps,"c"|"sheet">) {
+  const [panel,open]=useState<"act"|"info">();
+  const active=(c.profiles?.artificer?.cannons??[]).filter(x=>x.hp&&x.expires>(c.vitals?.elapsed??0));
+  return <div data-variant={cannon+"#0"}>
+    <GameRow title="Мистическая пушка" art={"feature:"+cannon} onTap={()=>open("act")} onInfo={()=>open("info")}
+      detail={active.length?active.map(g=>modes[g.mode]+" · "+g.hp+" хитов").join(" · "):"Создать в пределах 5 фт"}
+      price={active.length?"▲":c.used[artillery]?"● + ячейка":"●"}/>
+    {panel==="act"&&<Cannon c={c} sheet={sheet} onClose={()=>open(undefined)}/>}
+    {panel==="info"&&<Modal open title="Мистическая пушка" art={"feature:"+cannon} onClose={()=>open(undefined)}>
+      {[cannon,explosive,"artillerist-fortified-position"].map(key=>{
+        const f=catalogFor(c).features[key];
+        return f&&f.level<=artLevel(c)&&<section key={key}><h3>{f.name}</h3>{f.desc.map((p,n)=><p key={n}>{p}</p>)}</section>;
+      })}
+    </Modal>}
+  </div>;
+}
+function Cannon({c,sheet,onClose}:Pick<ProfileActionProps,"c"|"sheet"|"onClose">) {
   const update=useStore(s=>s.update);
   const [mode,select]=useState<keyof typeof modes>("fire");
   const [space,setSpace]=useState(false);
-  const [distance,range]=useState("5");
+  const [distances,range]=useState<Record<string,string>>({});
   const [idx,slot]=useState(0);
   const [num,pick]=useState(0);
   const [err,setErr]=useState("");
   const level=artLevel(c);
   const max=level>=15?2:1;
   const free=!c.used[artillery];
-  const tools=smithTools(c)||c.inventory.some(i=>i.baseId==="woodcarvers-tools");
+  const tools=smithTools(c)||c.inventory.some(i=>i.baseId==="woodcarvers-tools"&&carriedBySelf(c,i));
   const guns=(c.profiles?.artificer?.cannons??[]).filter(x=>x.hp&&x.expires>(c.vitals?.elapsed??0));
   const gun=guns[num]??guns[0];
+  const key=(g:typeof gun)=>g.uid??("turret-"+g.expires+"-"+guns.indexOf(g));
+  const distance=gun?(distances[key(gun)]??String(gun.distance??5)):"";
+  const other=guns.find(g=>g!==gun);
+  const follow=(g:typeof gun)=>"artillerist:"+key(g);
+  const second=!!gun&&level>=15&&c.turn?.once?.[follow(gun)]===1;
+  const valid=Number.isInteger(+distance)&&+distance>=0&&+distance<=60&&distance!=="";
   const slotCost=availableResourceSlots(c,sheet)[idx];
   const cost=economyReason(c,"action");
   const why=guns.length>=max?"Достигнут предел пушек.":!tools?"Нужны инструменты кузнеца или резчика.":cost||
     (!space?"Подтвердите свободную поверхность.":!free&&!slotCost?"Нужна ячейка.":null);
-  const issue=economyReason(c,"bonus")||(!distance||+distance<0||+distance>60?"Пушка должна быть в пределах 60 фт.":null);
+  const issue=(!second&&economyReason(c,"bonus"))||(!valid?"Пушка должна быть в пределах 60 фт.":null);
   const n=level>=9?3:2;
   const dc=8+sheet.prof.value+sheet.mods.int;
   function install(){
@@ -99,17 +131,25 @@ function Cannon({c,sheet,onClose}:ProfileActionProps) {
       if(economyReason(x,"action")) return;
       if(!x.used[artillery]) x.used[artillery]=1;
       else if(!slotCost||!spendResourceSlot(x,sheet,slotCost)) return;
-      a.cannons=[...guns,{mode,hp:5*level,expires:(x.vitals?.elapsed??0)+3600}];
+      a.cannons=[...guns,{uid:newId(),mode,hp:5*level,distance:5,expires:(x.vitals?.elapsed??0)+3600}];
       spendEconomy(turnMut(x),"action","Мистическая пушка");
       artEvent(x,modes[mode]+" · КД 18 · "+5*level+" хитов");
     },"Мистическая пушка · "+modes[mode]);
-    range("5");setSpace(false);pick(guns.length);
+    setSpace(false);pick(guns.length);
   }
   function pay(){
     let ok=false;
     update(c.id,x=>{
-      if(economyReason(x,"bonus")) return;
-      spendEconomy(turnMut(x),"bonus",modes[gun.mode]);
+      const turn=turnMut(x);
+      if(second) {
+        if(!turn.once?.[follow(gun)]) return;
+        delete turn.once[follow(gun)];
+      } else {
+        if(economyReason(x,"bonus")) return;
+        spendEconomy(turn,"bonus",modes[gun.mode]);
+        if(level>=15&&other) (turn.once??={})[follow(other)]=1;
+      }
+      artEvent(x,modes[gun.mode]+(second?" · вторая пушка":" · бонусное действие"));
       ok=true;
     },modes[gun.mode]);
     return ok;
@@ -128,20 +168,45 @@ function Cannon({c,sheet,onClose}:ProfileActionProps) {
       onResult:v=>{if(+distance<=10&&v.total>c.hp.temp)update(c.id,x=>replaceTemp(x,v.total),"Защитник");}
     });
   }
+  function explode(){
+    if(!gun||level<9||cost||!valid) return;
+    rollDamage("Подрыв пушки · ЛОВ против "+dc,dice(3,8),{
+      art:"feature:"+cannon,damageType:"force",note:"В пределах 20 фт от пушки",
+      verdict:t=>"Успех · "+Math.floor(t/2)+" урона",
+      beforeRoll:()=>{
+        let done=false;
+        update(c.id,x=>{
+          if(economyReason(x,"action")) return;
+          spendEconomy(turnMut(x),"action","Подрыв пушки");
+          artisan(x).cannons=guns.filter(g=>g!==gun);
+          artEvent(x,"Подрыв · "+modes[gun.mode]);
+          done=true;
+        },"Подрыв пушки");
+        return done;
+      },
+    });
+  }
   return <Modal open onClose={onClose} title="Мистическая пушка" art={"feature:"+cannon}
     subtitle={`Создано ${guns.length}/${max} · бесплатно ${free?1:0}/1`}>
     <div className="aa-form">
       {gun&&<>
-        {guns.length>1&&<label>Пушка<select value={num} onChange={e=>pick(+e.target.value)}>
+        {guns.length>1&&<label>Пушка<select value={guns.indexOf(gun)} onChange={e=>pick(+e.target.value)}>
           {guns.map((g,i)=><option key={i} value={i}>{modes[g.mode]} №{i+1}</option>)}
         </select></label>}
         <strong>{modes[gun.mode]} · КД 18 · {gun.hp}/{5*level} хитов</strong>
         <p>Осталось {Math.ceil((gun.expires-(c.vitals?.elapsed??0))/60)} мин</p>
         <p>{gun.mode==="fire"?`Конус 15 фт · ЛОВ против ${dc} · огонь ${n}к8, при успехе половина`:
           gun.mode==="force"?`Атака до 120 фт · силовое поле ${n}к8`:"Временные хиты в пределах 10 фт · 1к8 "+formatMod(sheet.mods.int)}</p>
-        <label>До пушки, фт<input type="number" inputMode="numeric" value={distance} onChange={e=>range(e.target.value)}/></label>
-        <button className="primary" disabled={!!issue} onClick={activate}>Активировать · бонусное действие</button>
+        <label>До пушки, фт<input type="number" inputMode="numeric" value={distance}
+          onChange={e=>range({...distances,[key(gun)]:e.target.value})}
+          onBlur={()=>{if(distance!==""&&Number.isInteger(+distance)&&+distance>=0&&+distance<=10000&&gun.distance!==+distance)
+            update(c.id,x=>{artisan(x).cannons=guns.map(g=>g===gun?{...g,distance:+distance}:g);},"Положение пушки");}}/></label>
+        {level>=15&&<p>В 10 фт от пушки · укрытие наполовину, КД +2 и спасброски ЛОВ +2.</p>}
+        <button className="primary" disabled={!!issue} onClick={activate}>{second?"Активировать вторую · уже оплачено":"Активировать · бонусное действие"}</button>
+        {other&&level>=15&&!second&&(!issue||c.turn?.once?.[follow(other)]===1)&&
+          <p>Выберите вторую пушку, чтобы активировать обе за одно бонусное действие.</p>}
         {issue&&<p>{issue}</p>}
+        {level>=9&&<button disabled={!!cost||!valid} onClick={explode}>Подорвать · действие · 3к8 в 20 фт</button>}
         <button disabled={!!cost} onClick={()=>update(c.id,x=>{
           spendEconomy(turnMut(x),"action","Убрать пушку");
           artisan(x).cannons=guns.filter(g=>g!==gun);
@@ -204,6 +269,15 @@ function Action(props:ProfileActionProps) {
   const [kind,setKind]=useState(1);
   const update=useStore(s=>s.update);
   if(card.key===STEEL) return <CompanionDialog c={c} sheet={sheet} id={STEEL} onClose={onClose}/>;
+  if(card.key===model||card.key===perfected) return <Guardian c={c} sheet={sheet} onClose={onClose} power={card.key===model?field:pull}/>;
+  if(remedies[card.id]&&card.cost&&"res" in card.cost) {
+    if(!alchemy(c)) return <Modal open title={card.name} onClose={onClose} art={"feature:"+card.key}>
+      <p>Нужны инструменты алхимика. Для этого заклинания держите их в руках.</p>
+    </Modal>;
+    return <FeatureSpellCard c={c} sheet={sheet} onClose={onClose}
+      sourceKey={card.key} id={remedies[card.id]} ability="int" classId="artificer"
+      name={card.name+" · инструменты алхимика"} cost={1} resource={card.cost.res}/>;
+  }
   if(card.key.startsWith("infusion-")) {
     const item=infused(c).find(i=>i.id===card.key);
     if(item) return <ItemInfo c={c} sheet={sheet} uid={item.uid} onClose={onClose}/>;
@@ -212,12 +286,16 @@ function Action(props:ProfileActionProps) {
       {catalogFor(c).features[card.key]?.desc.map((p,n)=><p key={n}>{p}</p>)}
     </Modal>;
   }
-  if(card.key===cannon) return <Cannon {...props}/>;
+  if(card.key===cannon||card.key===explosive) return <Cannon {...props}/>;
   if(card.key===crafts) return <TinkerDialog {...props}/>;
   const vial=openVial(c);
   const payment=availableResourceSlots(c,sheet)[idx];
   const why=!alchemy(c)?"Нужны инструменты алхимика.":!vial?"Нет свободной ёмкости.":!payment?"Нужна ячейка.":economyReason(c,"action");
   return <Modal open onClose={onClose} title={catalogFor(c).features[card.key]?.name??card.name} art={"feature:"+card.key}>
+    {card.key===reagents&&<>
+      <p>После эликсира выпивший получает 2к6 {formatMod(sheet.mods.int)} временных хитов, минимум 1.</p>
+      <Elixirs c={c} sheet={sheet}/>
+    </>}
     {(card.key===infuse||card.key===store)&&<InfusionList c={c} sheet={sheet} known/>}
     {card.key===elixir&&<>
       <Elixirs c={c} sheet={sheet}/>
@@ -252,17 +330,17 @@ function Action(props:ProfileActionProps) {
 
 export default {
   classId:"artificer",Action,AfterRoll,
-  handles:k=>[cannon,elixir,infuse,store,flashKey,crafts,"artificer-soul-of-artifice"].includes(k.key)||k.key.startsWith("infusion-")
-    ||k.key===STEEL&&!k.id.endsWith("#2")&&!k.id.endsWith("#3"),
+  handles:k=>[cannon,explosive,elixir,reagents,infuse,store,flashKey,crafts,"artificer-soul-of-artifice"].includes(k.key)||!!remedies[k.id]||k.key.startsWith("infusion-")
+    ||k.key===STEEL&&!k.id.endsWith("#2")&&!k.id.endsWith("#3")||k.id===model+"#2"||k.id===perfected+"#0",
   row:(row,c)=>{
     const k=row.cards[0];
-    if(k.key===STEEL||k.key.startsWith("infusion-")||k.key===cannon&&k.id!==cannon+"#0"
+    if(k.key===STEEL||k.key===model||k.key===perfected||k.key.startsWith("infusion-")||k.key===cannon||k.key===explosive||k.id===reagents+"#0"
       ||k.key===elixir&&k.id!==elixir+"#1") return {hideInCombat:true};
     if(k.key===flashKey) return {detail:"Реакция · до определения исхода"};
-    if(k.key===cannon) return {title:"Мистическая пушка",detail:c.profiles?.artificer?.cannons?.length?"Активация или замена":"Создать в пределах 5 фт"};
     return undefined;
   },
-  reason:(k,c,sheet)=>k.key===flashKey?whyFlash(c,sheet):null,
+  reason:(k,c,sheet)=>k.key===flashKey?whyFlash(c,sheet):remedies[k.id]?
+    !alchemy(c)?"Нужны инструменты алхимика.":undefined:null,
   price:(k,c)=>k.key===elixir?String(c.profiles?.artificer?.elixirs?.length??0)+" шт.":k.key===store?
     String(c.profiles?.artificer?.stored?.left??0)+" вып.":undefined,
 } satisfies AbilityProfile;

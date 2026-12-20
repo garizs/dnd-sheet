@@ -145,8 +145,7 @@ function verify(record, expected, viewport, mode, view) {
   } else assert.equal(record.label.trim(), t.name);
   assert.equal(record.formula.trim(), expected.formula);
   if (view === "result" || view === "history") assert.equal(Number(record.amount), expected.total);
-  const required = [["damage:" + t.id, t.icon]];
-  if (view !== "row") required.push(["die:" + t.die.slice(0, -4), t.die]);
+  const required = [["damage:" + t.id, t.icon], ["die:" + t.die.slice(0, -4), t.die]];
   for (const [id, file] of required) {
     const image = record.images.find(img => img.id === id);
     assert(image?.size && lock[file], "Нет рисунка " + id + " в " + view);

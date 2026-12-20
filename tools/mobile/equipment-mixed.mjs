@@ -129,6 +129,10 @@ try{
     await h.verify("eighth",s=>{assert.equal(art(s).infusions.length,2);assert.equal(s.classes[0].level,8);});
     assert.match(await h.l('[data-attack="longsword"]').innerText(),/\+3/);
     await h.rest(true);assert.match(await h.dialog(),/7\/8/);await h.snap("free-slot");
+    await h.tap(h.match(/Подготовка/,h.active()),"Подготовка");
+    await h.tap(h.exact("Защита от яда",h.active()),"Защита от яда");
+    await h.tap("Подготовить");assert.match(await h.dialog(),/Подготовлено 8\/8/);
+    await h.finish("eight");await h.verify("filled",s=>assert.ok(s.spells.some(sp=>sp.id==="protection-from-poison"&&sp.prepared)));
   });
   const ten=tinker("battle-smith",9);
   ten.inventory.push(...["ring-of-jumping","ring-of-mind-shielding","ring-of-evasion"].map(id=>item(null,id,1,attuned)),
@@ -159,6 +163,12 @@ try{
   magic.spells.push({id:"mage-armor",classId:"wizard",prepared:true});
   await run("artificer-07","Общая II за Лечение ран при уровнях 3 и 1",magic,async h=>{
     await h.tab("Магия");await h.snap("first-only");assert.doesNotMatch(await h.body(),/Паутина/);
+    await h.rest(true);await h.tap(h.match(/Подготовка/,h.active()),"Подготовка");
+    for(const [n,label] of ["Изобретатель","Волшебник"].entries()){
+      await h.tap(h.match(new RegExp(label+" "),h.active()),label);
+      assert.doesNotMatch(await h.dialog(),/Паутина|\bII уровень/);await h.snap("book-"+n);
+    }
+    await h.close();
     await h.fight();const prepare=async()=>{
       await cast(h,"Лечение ран");await h.tap(h.active().locator("button").filter({hasText:"II 2/2"}).first(),"Усилить");
       await h.active().getByLabel(/Подтверждаю компоненты/).check();await h.snap("second-slot");
@@ -179,5 +189,7 @@ try{
       assert.equal(s.inventory.filter(i=>i.attuned).length,6);});
     await h.enter({...soul,turn:{reaction:"Щит"}});await h.fight();await hit(h,12);await h.snap("spent");
     assert.doesNotMatch(await h.body(),/Душа изобретения · 1 хит/);
+    await h.enter(soul);await h.fight();await hit(h,220);await h.snap("instant");
+    assert.doesNotMatch(await h.body(),/Душа изобретения · 1 хит/);assert.equal(art(await h.state()).infusions.length,2);
   });
 }finally{await b.close();await results();}

@@ -1,4 +1,4 @@
-import type { ComponentType } from "react";
+import { createContext, type ComponentType } from "react";
 import type { ActCard } from "../rules/acts";
 import type { AttemptType, Payment } from "../rules/attempt";
 import type { RollMode } from "../rules/dice";
@@ -23,9 +23,15 @@ export type AttackRider = NonNullable<RollResult["riders"]>[number] & {
   apply: (draft: Character, damage: PaidDamage, picked: string[]) => string | void;
 };
 export type Shoot = (a: AttackInfo, type?: AttemptType, thrown?: boolean, long?: boolean, label?: string) => void;
+/** The combat screen owns the detail dialogs, even for attacks started from a
+ * prompt that unmounts as soon as the player chooses their weapon. */
+export const WeaponShoot = createContext<Shoot | null>(null);
 
 export interface AttackProfile {
   classId: string;
+  /** Grants from someone else, e.g. Valor inspiration, depend on the current
+   * recipient and can apply without a level in the originating class. */
+  applies?: (c: Character) => boolean;
   /** Auras and other persistent, class-specific state just below Effects. */
   Status?: ComponentType<{ c: Character; sheet: Sheet; shoot: Shoot }>;
   /** Compact pre-attack controls, next to the action counter. */
@@ -48,7 +54,7 @@ export interface AttackProfile {
   riders?: (ctx: HitContext) => AttackRider[];
   /** Called after all selected options on confirmed hit. No effects on a miss. */
   hit?: (draft: Character, damage: PaidDamage, ctx: HitContext, picked: string[]) => string | void;
-  miss?: (draft: Character, ctx: HitContext) => void;
+  miss?: (draft: Character) => void;
   /** Physical or digital damage was rolled. Read the frozen selection in pending.last.picked. */
   damage?: (draft: Character, pending: PendingAttack, roll: RollResult) => void;
   /** end runs before resetting per-turn flags, start after resetting them. */
@@ -57,7 +63,8 @@ export interface AttackProfile {
 }
 export function attackProfiles(c: Character): AttackProfile[] {
   const profiles = import.meta.glob<{ default: AttackProfile }>("./profiles/*.attack.tsx", { eager: true });
-  return Object.values(profiles).map(m => m.default).filter(p => c.classes.some(cl => cl.classId === p.classId));
+  return Object.values(profiles).map(m => m.default)
+    .filter(p => p.applies ? p.applies(c) : c.classes.some(cl => cl.classId === p.classId));
 }
 
 export function profileWeapon(c: Character, sheet: Sheet, attack: AttackInfo): AttackInfo {

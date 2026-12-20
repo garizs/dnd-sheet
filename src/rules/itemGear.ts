@@ -5,7 +5,7 @@ import { newId, type Character, type InvItem } from "./character";
 import { ITEM_BASE_WEAPON } from "./itemEffects";
 import { attuneLimit, checkHammerGear, hasHammerGear, isolateCopy } from "./attune";
 import { add, flat, formatMod } from "./dice";
-import { adjustArtificer, artificerRules, holder, infusedWith, repeating } from "./profiles/artificer";
+import { adjustArtificer, artificerRules, clearField, holder, infusedWith, repeating } from "./profiles/artificer";
 import { adjustRanger } from "./profiles/ranger";
 
 export function gearItem(baseId: string | null, magicId: string | null = null, qty = 1): InvItem {
@@ -96,6 +96,8 @@ export function setEquipped(c: Character, uid: string, equipped: boolean) {
   const it = c.inventory.find(i => i.uid === uid);
   if (!it || (equipped && holder(c,uid))) return;
   if (equipped) {
+    const druid=c.profiles?.divine;
+    if(druid?.ground?.includes(uid)) druid.ground=druid.ground.filter(id=>id!==uid);
     const old = replacing(c, it);
     if (old) old.equipped = false;
     if (armorSlot(it, catalogFor(c)) === "shield") {
@@ -106,12 +108,15 @@ export function setEquipped(c: Character, uid: string, equipped: boolean) {
     delete it.offHand;
   }
   it.equipped = equipped;
+  clearField(c);
   for (const i of c.inventory) if (i.offHand && offHandReason(c, i.uid)) i.offHand = false;
   checkHammerGear(c);
 }
 
 export function removeGear(c: Character, uid: string) {
   setEquipped(c, uid, false);
+  const druid=c.profiles?.divine;
+  if(druid?.ground?.includes(uid)) druid.ground=druid.ground.filter(id=>id!==uid);
   const s=c.profiles?.artificer;
   if(s) {
     if(s.holders) delete s.holders[uid];
@@ -145,7 +150,7 @@ export function ammoFor(c: Character, uid: string) {
   const id = ammoType[weapon?.baseId ?? ""];
   if (!id) return;
   const cat = catalogFor(c);
-  const options = c.inventory.filter(i => i.baseId === id && i.qty > 0 && !holder(c,i.uid));
+  const options = c.inventory.filter(i => i.baseId === id && i.qty > 0 && !holder(c,i.uid)&&!c.profiles?.divine?.ground?.includes(i.uid));
   if (infusedWith(c,uid,repeating)) options.unshift({
     uid: "repeating:" + uid, baseId:id, magicId:null, qty:1, equipped:false, attuned:false,
     custom:{name:"Создаваемый боеприпас"},
@@ -247,7 +252,7 @@ export function gearRules(c: Character, rules: Rules): Rules {
 }
 
 export function applyGearRules(c: Character, sheet: Sheet, cat: Catalog): Sheet {
-  const total = c.inventory.reduce((n, it) => n + (holder(c,it.uid) ? 0 : (unitWeight(it, cat) ?? 0) * it.qty), 0);
+  const total = c.inventory.reduce((n, it) => n + (holder(c,it.uid)||c.profiles?.divine?.ground?.includes(it.uid) ? 0 : (unitWeight(it, cat) ?? 0) * it.qty), 0);
   const capacity = sheet.weight.capacity;
   const max = attuneLimit(c);
   const warnings = sheet.warnings.filter(w => !w.text.startsWith("Вес снаряжения ") && !w.text.startsWith("Настроено "));

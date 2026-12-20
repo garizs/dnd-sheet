@@ -76,6 +76,7 @@ dialog.sheet-dialog[data-short] .sheet-body { overflow:visible }
   }
   .sheet-title.with-art .sheet-caption { grid-column:1/-1 }
   .sheet-title h2, .sheet-subtitle { hyphens:auto; text-wrap:pretty }
-  .roll .sheet-title.with-art .roll-info { align-items:flex-start; padding:16px 59px 0 0 }
+  .roll .sheet-title:has(.roll-info) .roll-info { inset:3px 48px auto auto; padding:0 }
+  .roll .sheet-title:not(.with-art):has(.roll-info) { padding:50px 12px 10px }
   .sheet-footer { gap:6px; padding-block:8px }
 }

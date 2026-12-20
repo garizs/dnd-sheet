@@ -18,6 +18,17 @@ function hero(classId = "monk", level = 5) {
 }
 
 describe("inventory quantities and personal effects", () => {
+  it("keeps dropped copies out of carried weight until the chosen item is picked up", () => {
+    const c = hero("druid"), knife = gearItem("dagger"), spare = gearItem("dagger");
+    c.inventory = [knife, spare];
+    c.profiles = {divine:{ground:[knife.uid,spare.uid]}};
+    expect(derive(c).weight.total).toBe(0);
+    setEquipped(c,knife.uid,true);
+    expect(c.profiles.divine?.ground).toEqual([spare.uid]);
+    expect(derive(c).weight.total).toBe(1);
+    setEquipped(c,knife.uid,false);
+    expect(derive(c).weight.total).toBe(1);
+  });
   it("gear-11 caps healing, pays an action once, preserves the other hero's health on a gift", () => {
     const c = hero(), potion = gearItem(null, "potion-of-healing-common", 2);
     c.inventory.push(potion);

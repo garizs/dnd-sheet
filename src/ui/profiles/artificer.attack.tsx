@@ -10,16 +10,20 @@ import { ItemInfo } from "../tabs/ItemInfo";
 import { useState } from "react";
 import { CompanionRow, joltArt, joltId, joltOptions } from "./Companion";
 import { Elixirs } from "./artificer.gear";
+import { CannonRow } from "./artificer.profile";
+import { ArmorActions } from "./artificerArmor";
 import { instanceName } from "./equipmentRest";
 import { catalogFor } from "../../data/personal";
 
 export default {
   classId:"artificer",
   art:(_c,a)=>[launcher,gauntlet].includes(a.uid)?"feature:armorer-armor-model":a.uid==="infusion-arcane-propulsion-armor"?"feature:"+a.uid:undefined,
-  Before:({c,sheet})=>{
+  Before:({c,sheet,shoot})=>{
     return <>
       {artSub(c)===steel&&<CompanionRow c={c} sheet={sheet} id={STEEL}/>}
       {artSub(c)==="alchemist"&&<Elixirs c={c} sheet={sheet}/>}
+      {artSub(c)==="artillerist"&&artLevel(c)>=3&&<CannonRow c={c} sheet={sheet}/>}
+      {artSub(c)==="armorer"&&<ArmorActions c={c} sheet={sheet} shoot={shoot}/>}
       <CompanionRow c={c} sheet={sheet} id={SERVANT}/>
     </>;
   },
@@ -54,13 +58,21 @@ export default {
       } else d.extra.push({label:k.label,expr:dice(n,6),type:"force"});
     }}));
   },
+  advantage:({c})=>c.profiles?.artificer?.shine==="selected"?"Мерцание":undefined,
+  attempt:x=>{if(x.profiles?.artificer?.shine==="selected") x.profiles.artificer.shine="rolling";},
+  miss:x=>{if(x.profiles?.artificer?.shine==="rolling")delete x.profiles.artificer.shine;},
   hit:(x,d,{a})=>{
+    if(x.profiles?.artificer?.shine==="rolling"){
+      d.extra.push({label:"Мерцание",expr:dice(1,6),type:"lightning"});
+      delete x.profiles.artificer.shine;
+    }
     if(a.uid===launcher&&!x.turn?.once?.[launcher]) {
       d.extra.push({label:"Метатель молний",expr:dice(1,6),type:"lightning"});
       if(x.turn) (x.turn.once??={})[launcher]=1;
     }
     if(a.uid===gauntlet) d.note="До начала вашего следующего хода цель атакует других с помехой.";
   },
+  damage:(x,pending)=>{if(pending.uid===launcher&&artLevel(x)>=15)artisan(x).shine="pending";},
   end:x=>{
     const servant=x.profiles?.artificer?.infusions?.some(i=>i.id===SERVANT);
     if(artSub(x)!==steel&&!servant)return;
@@ -68,5 +80,8 @@ export default {
     if(artSub(x)===steel)endCommander(x,sheet,STEEL);
     if(servant)endCommander(x,sheet,SERVANT);
   },
-  start:x=>{resetCommander(x,STEEL);resetCommander(x,SERVANT);},
+  start:x=>{
+    resetCommander(x,STEEL);resetCommander(x,SERVANT);
+    if(x.profiles?.artificer)delete x.profiles.artificer.shine;
+  },
 } satisfies AttackProfile;

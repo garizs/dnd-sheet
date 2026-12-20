@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { actArt } from "../../rules/abilityList";
-import { actCards } from "../../rules/acts";
+import { actCards, ECONOMY_RU } from "../../rules/acts";
 import { actsFor } from "../../data/personal";
 import { usePoints } from "../../rules/abilityUse";
 import { markHit, replaceD20 } from "../../state/adjustRoll";
@@ -29,6 +29,13 @@ const options:Record<string,string[]> = {
   [CUNNING]:["Рывок","Отход","Засада"],
 };
 const label=(id:string)=>id===HELP?"Союзник":id===SOULS?"Имя или примета умершего":"Цель";
+const summary:Record<string,string>={
+  [HELP]:"Помогите союзнику атаковать цель в пределах 30 фт.",
+  [INSIGHT]:"Если ваша Проницательность выше, Скрытая атака по цели доступна без преимущества, пока нет помехи.",
+  [STEADY]:"Преимущество на следующую атаку. Скорость до конца хода станет 0 фт.",
+  [WAILS]:"Выберите другое видимое существо в пределах 30 фт от первой цели.",
+  [GHOST]:"Полёт 10 фт на 10 минут. Атаки по вам с помехой. Можно проходить сквозь предметы и существ.",
+};
 const visible=(id:string)=>id===HELP?"Цель видит или слышит меня":id===INSIGHT?"Цель видна и дееспособна":
   id===WAILS?"Я вижу второе существо":id===STEADY?"Я уже перемещался в этом ходу":"На моих глазах существо умерло в 30 фт";
 
@@ -80,7 +87,9 @@ function RogueAction({c,sheet,card,onClose,onInfo}:ProfileActionProps) {
      targets && (!name.trim() || id===HELP && !enemy.trim()) ? "Укажите участников." :
      check && id!==STEADY && !flag ? "Подтвердите условие приёма." : "");
   const title=vanished ? "Завершить эффект руки" : ghost ? "Прекратить походку" : create ? "Создать безделушку" :
-    question ? "Задать вопрос" : second ? "Урон · "+card.dice?.text : pick || card.name;
+    question ? "Задать вопрос" : second ? "Урон · "+card.dice?.text :
+      id===HELP ? "Помочь союзнику" : id===INSIGHT ? "Подтвердить исход" : id===STEADY ? "Прицелиться" :
+        id===GHOST ? "Начать походку" : pick || card.name;
   const detail=id===HELP ? name.trim()+" против "+enemy.trim()+" · "+dist+" фт" : id===MAGIC_HAND ? dist+" фт" :
     id===CUNNING ? choice===0 ? "+"+sheet.speed.value+" фт движения" : choice===1 ? "Не провоцируете атаки" : "Скрытность" :
       id===HANDS ? pick : id===STEADY ? "Скорость 0 фт" : name.trim();
@@ -126,11 +135,12 @@ function RogueAction({c,sheet,card,onClose,onInfo}:ProfileActionProps) {
       +wis>+cha?"Проницательный бой · "+name.trim()+" · 1 минута":"Неудача. Прежняя цель сохранена."});
     onClose();
   };
-  return <Modal open title={card.name} art={art} onClose={onClose} footer={
-    <button className="primary" disabled={!!blocked && !vanished} onClick={execute}>
+  return <Modal open title={card.name} art={art} onClose={onClose} onInfo={()=>onInfo(card)}
+    subtitle={second?"После Скрытой атаки":ECONOMY_RU[card.economy]} footer={
+    <button className="primary" disabled={!!blocked} onClick={execute}>
       {title}{bonus && !vanished ? " · к20 "+formatMod(bonus.value) : ""}</button>}>
     <div className="aa-form">
-      <GameRow title={card.name} art={art} detail={card.summary} onTap={()=>onInfo(card)} onInfo={()=>onInfo(card)}/>
+      {!options[id] && <span>{summary[id] ?? card.summary}</span>}
       {options[id] && <div className="aa-line">{options[id].map((o,i)=><button key={o} className="secondary" aria-pressed={choice===i}
         onClick={()=>setChoice(i)}>{o}</button>)}</div>}
       {id===HANDS && <small>Активация магического предмета сюда не входит.</small>}
@@ -187,12 +197,13 @@ function SoulAction({c,sheet,card,onClose,onInfo}:ProfileActionProps) {
     },active?"Снять завесу":card.name);
     if (done) onClose();
   };
-  return <Modal open title={card.name} art={actArt(card,c,sheet)} onClose={onClose}
+  return <Modal open title={card.name} art={actArt(card,c,sheet)} onClose={onClose} onInfo={()=>onInfo(card)}
+    subtitle={rend?"После урона психическим клинком":active?"Без действия":"Действие"}
     footer={<button className="primary" disabled={!!disabled || rend && saved===undefined} onClick={use}>
       {active?"Снять без действия":free?"Применить без траты костей":"Потратить "+die+(die>1?" кости":" кость")}
     </button>}>
     <div className="aa-form">
-      <GameRow title={card.name} art={actArt(card,c,sheet)} detail={card.summary} onInfo={()=>onInfo(card)} onTap={()=>onInfo(card)}/>
+      <span>{card.summary}</span>
       {rend && <>
         <b>Спасбросок цели · МДР {card.save?.dc}</b>
         <div className="aa-line">{[true,false].map(ok=><button key={String(ok)} className="secondary"

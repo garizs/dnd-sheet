@@ -19,7 +19,7 @@ export type AfterRollProps = {
   purpose?: "concentration"|"initiative"|"death";
   ability?: import("../rules/types").Ability; face?:number; attackId?:string;
   c: Character; sheet: Sheet; kind: "check" | "attack" | "save"; skillId?: string; total: number;
-  onBonus: (value: number, source: string) => void; applied?: string[];
+  onBonus: (value: number, source: string, intent?: "apply" | "undo") => void; applied?: string[];
 };
 
 export function AfterRollAbilities(props: AfterRollProps) {
@@ -33,7 +33,7 @@ export function AfterRollAbilities(props: AfterRollProps) {
   return <>
     {abilityProfiles().map(({AfterRoll,classId},i)=>AfterRoll && classId && c.classes.some(e=>e.classId===classId) ? <AfterRoll key={i} {...props}/> : null)}
     {cards.map(card=><AfterFailure {...props} key={card.id} card={card}/>)}
-    {c.resourceEffects?.ally && <AllyInspiration c={c} total={total} applied={props.applied} onBonus={onBonus}/>}
+    {c.resourceEffects?.ally && <AllyInspiration c={c} kind={kind} total={total} applied={props.applied} onBonus={onBonus}/>}
   </>;
 }
 
@@ -78,7 +78,7 @@ function AfterFailure({ c, sheet, total, applied, onBonus, card }: AfterRollProp
       reverted = true;
     }, "Отмена · " + card.name);
     if (!reverted) return setMessage("После применения запас изменился. Сверьте историю расходов.");
-    onBonus(-paid.bonus,card.name);
+    onBonus(paid.bonus,card.name,"undo");
     setPaid(undefined);
     setExpanded(true);
     setMessage("");

@@ -9,7 +9,7 @@ import {
   ATTACK_ACTION, attackStep, economyBlocked, markOnce, spendEconomy, type Turn,
 } from "./turn";
 
-export type AttemptType = "attack" | "contest" | "opportunity" | "ready" | "offhand" | "bonus" | "riposte" | "vigilance";
+export type AttemptType = "attack" | "contest" | "opportunity" | "ready" | "offhand" | "bonus" | "riposte" | "vigilance" | "grasp";
 export type Payment = { from: "action" | "pool" | "reaction" | "offhand" | "bonus" | "claws" | "vigilance"; n: number; of: number; label: string };
 export type Attempt = { error: string } | { next: Turn; payment: Payment };
 export const sunBolt = "sun-soul-radiant-sun-bolt";
@@ -82,8 +82,9 @@ export function finishTurn(t: Turn) {
   delete t.attacks;
   delete t.pool;
   delete t.extraActions;
-  // Agile Parry lasts until the next own turn. All per-turn allowances reset.
-  if (t.once?.["agile-parry"]) t.once = { "agile-parry": t.once["agile-parry"] };
+  // Some windows last until the next *own* turn. Reset per-turn allowances.
+  const kept = Object.entries(t.once ?? {}).filter(([k]) => k === "agile-parry" || k === "blessed-strikes");
+  if (kept.length) t.once = Object.fromEntries(kept);
   else delete t.once;
   delete t.spells;
   // Leave all three expenditures for review. A reaction is refreshed only by newTurn.
@@ -113,6 +114,13 @@ function markAttempt(t: Turn, sheet: Sheet, attack?: AttackInfo) {
  * Extra Attack, even if the trigger happened while resolving our own action. */
 export function quoteAttempt(t: Turn, sheet: Sheet, a: AttackInfo, type: AttemptType = "attack", bonusLabel?: string): Attempt {
   const next: Turn = { ...t, ...(t.pool && { pool: { ...t.pool } }) };
+  if (type === "grasp") {
+    if (!t.outsideTurn || t.reaction !== "Притяжение Стража" || !t.once?.["armorer-grasp"] || !a.melee)
+      return { error: "После притяжения нужна одна рукопашная атака" };
+    next.once = { ...t.once };
+    delete next.once["armorer-grasp"];
+    return { next, payment: { from:"reaction", n:1, of:1, label:"После притяжения" } };
+  }
   if (type === "vigilance") {
     if (!t.outsideTurn || !a.melee || !sheet.features.some(f => f.feature.id === "cavalier-vigilant-defender"))
       return { error: "Особая реакция доступна на чужом ходу" };

@@ -230,14 +230,17 @@ export function Editor({ c: source, fresh = false, onDone }: { c: Character; fre
 
         <div className="card" id="edit-classes" tabIndex={-1}>
           <div className="head"><h2>Классы</h2><span className="faint">Уровень {before.level === level ? level : before.level + " → " + level}</span></div>
-          <div className="editor-summary" role="status">Хиты {before.hpMax.value} → {sheet.hpMax.value} · КД {before.ac.value} → {sheet.ac.value}</div>
+          <div className="editor-summary" role="status">
+            Хиты {before.hpMax.value}{before.hpMax.value !== sheet.hpMax.value && " → " + sheet.hpMax.value}
+            {" · "}КД {before.ac.value}{before.ac.value !== sheet.ac.value && " → " + sheet.ac.value}
+          </div>
           {c.classes.map((e, i) => {
             const cls = catalog.classes[e.classId];
             const subLv = subclassLevel(e.classId);
             return (
               <div key={i} className="li" style={{ flexWrap: "wrap" }}>
                 <Art art={"badge:" + (e.subclassId || e.classId)} size={38} />
-                <select aria-label={"Класс " + (i + 1)} style={{ flex: "1 1 112px" }} value={e.classId} onChange={(ev) => upd((x) => { x.classes[i] = { classId: ev.target.value, subclassId: null, level: x.classes[i].level, hpRolls: [] }; })}>
+                <select aria-label={"Класс " + (i + 1)} className="editor-career" value={e.classId} onChange={(ev) => upd((x) => { x.classes[i] = { classId: ev.target.value, subclassId: null, level: x.classes[i].level, hpRolls: [] }; })}>
                   {catalog.classList.map((k) => <option key={k.id} value={k.id} disabled={k.id !== e.classId && c.classes.some((y) => y.classId === k.id)}>{k.name}</option>)}
                 </select>
                 <Counter value={e.level} min={1} max={20 - (level - e.level)} onChange={(v) => upd((x) => {
@@ -245,7 +248,6 @@ export function Editor({ c: source, fresh = false, onDone }: { c: Character; fre
                   if (v < subLv) x.classes[i].subclassId = null;
                 })} />
                 {i > 0 && <button className="small danger" aria-label={"Убрать класс " + cls.name} onClick={() => upd((x) => x.classes.splice(i, 1))}>✕</button>}
-                <div style={{ flexBasis: "100%" }} />
                 {e.level >= subLv && accessTo.approval(cls.subclasses, e.subclassId)}
                 {e.level >= subLv ? (
                   <select aria-label={"Подкласс · " + cls.name} value={e.subclassId ?? ""} onChange={(ev) => upd((x) => (x.classes[i].subclassId = ev.target.value || null))}>

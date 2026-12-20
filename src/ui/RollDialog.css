@@ -20,7 +20,7 @@ dialog.sheet-dialog.roll:not([open]) { display:none }
   border:1px solid var(--border); border-radius:12px; line-height:1.15;
 }
 .result-board .dice-row { flex:0 1 auto; align-items:center; margin:0; min-width:0; min-height:0; gap:4px }
-.result-board.many .dice-row { flex:1; display:grid; grid-template-columns:repeat(auto-fill,minmax(33px,1fr)); gap:4px; min-width:110px }
+.result-board.many .dice-row { flex:1; display:grid; grid-template-columns:repeat(auto-fill,minmax(37px,1fr)); gap:5px; min-width:110px }
 .result-board .die,.result-board .die svg { width:55px; height:55px }
 .result-board.many .die,.result-board.many .die svg { width:36px; height:36px }
 .result-board .die-label { display:none }
@@ -46,8 +46,9 @@ dialog.sheet-dialog.roll:not([open]) { display:none }
   .history-type + .history-type { border-top:1px solid var(--border); padding-top:6px }
 }
 .result-groups [data-damage-type] { font-size:1em }
-.roll .sheet-title:has(.roll-info) { min-height:90px }
-.roll .roll-info { position:absolute; inset:0; width:100%; height:100%; display:flex; align-items:flex-end; justify-content:flex-end; padding:0 15px 12px; color:var(--text-2); user-select:none }
+.roll .sheet-title:has(.roll-info) { min-height:94px }
+.roll .sheet-title:has(.roll-info) .sheet-caption { position:relative }
+.roll .roll-info { position:absolute; right:2px; bottom:2px; width:44px; min-height:44px; display:grid; place-items:center; padding:0; color:var(--text-2) }
 .roll .sheet-close { z-index:1 }
 .roll-note, .roll-verdict, .roll-critical, .roll-fumble, .result-details { margin-top:11px; white-space:pre-line }
 .roll-critical { color:var(--good) }

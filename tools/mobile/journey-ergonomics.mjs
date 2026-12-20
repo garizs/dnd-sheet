@@ -30,13 +30,19 @@ for (const [width,height] of [[320,640],[390,844]]) for (const size of [100,200]
           return {text:getComputedStyle(document.documentElement).fontSize,small,cut};
         });
         await shot(tag,note,info);
+        expect(info.small,tag+" · размер области нажатия").toEqual([]);
+        expect(info.cut,tag+" · ширина элемента").toEqual([]);
       };
       await run({...u,record});
     }];
   };
   profile("monk",["sheet-05"],leo,async ({loc,tap,dialog,hold,record,close,faces,state,dismiss})=>{
     await dismiss();
-    await record("top","Переходы, показатели и шесть характеристик.");
+    await record("top","Переходы к разделам и показатели.");
+    const grid = loc(".main-abilities");
+    await grid.evaluate(g=>g.scrollIntoView({block:"center"}));
+    await expect(grid.locator("button")).toHaveCount(6);
+    await record("scores","Шесть характеристик, значение под модификатором.");
     await tap("Навыки");
     const skill=loc(".main-skill-group .main-check").first();
     await expect(skill).toContainText("Акробатика");
@@ -72,9 +78,12 @@ for (const [width,height] of [[320,640],[390,844]]) for (const size of [100,200]
     await record("classes","Оба класса и текущая специализация.");
     await tap(loc(".editor-jump").getByText("Характеристики",{exact:true}));
     await tap("Покупка"); await record("buy","Покупка и доступ к редактору характеристик.");
+    await tap(/Сбросить к 8/);
+    await tap("Увеличить: Сила");
+    await record("purchase","Покупка одного очка Силы после сброса.");
     await tap("Отмена"); expect(await hero()).toEqual(before);
   });
-  profile("level",["growth-07"],mira,async ({p,tap,dialog,close,up,record,hero,button})=>{
+  profile("level",["growth-07"],mira,async ({p,tap,dialog,close,up,record,hero})=>{
     const before=await hero();
     await up();
     await record("level","Уровень и выбор способа расчёта хитов.");
@@ -90,6 +99,8 @@ for (const [width,height] of [[320,640],[390,844]]) for (const size of [100,200]
     await tap("К итогам");
     await expect(dialog).toContainText("21/27 → 26/32");
     await record("summary","До и после повышения, доступ к обеим кнопкам.");
+    await dialog.locator(".growth-change").first().evaluate(row=>row.scrollIntoView({block:"center"}));
+    await record("change","Потеряно шесть хитов до и после повышения.");
     await tap(dialog.locator('[data-feature="potent-cantrip"] .game-row-main'));
     await expect(dialog).toContainText("цель получает 4");
     await record("feature","Мощный заговор в предпросмотре.");
@@ -104,11 +115,14 @@ for (const [width,height] of [[320,640],[390,844]]) for (const size of [100,200]
     await tap("Далее"); await tap("Далее");
     await expect(loc(".wiz-step-title")).toHaveText("Характеристики");
     await p.getByLabel("Телосложение",{exact:true}).selectOption("12");
+    await p.getByLabel("Телосложение",{exact:true}).evaluate(el=>el.scrollIntoView({block:"center"}));
     await record("scores","Значения после прибавок человека.");
     for(let i=0;i<6 && await loc(".wiz-step-title").innerText()!=="Заклинания";i++) await tap("Далее");
     await tap(/Взять стартовый набор/); await tap("Далее"); await tap("Взять и дальше");
     await p.getByLabel("Имя",{exact:true}).fill(long.name);
     await tap("Далее");
+    await p.getByText(long.name,{exact:true}).last().evaluate(el=>el.scrollIntoView({block:"center"}));
+    if(size===200) await p.evaluate(()=>scrollBy(0,document.querySelector(".wiz-footer").clientHeight/2));
     await record("review","Итог с длинным именем и завершение создания.");
     await tap("Начать играть");
     const fresh=await hero();

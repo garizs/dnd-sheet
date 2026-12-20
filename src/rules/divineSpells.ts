@@ -50,7 +50,12 @@ export function applyDivineSpell(c: Character, sheet: Sheet, d: SpellDraft) {
     const names = [...new Set(d.targets?.map(n => n?.trim()).filter(n => n && n !== c.name))];
     divineState(c).orders = names;
   }
-  const { selfHealing } = divineOptions(c, sheet, d);
+  const { selfHealing, healing } = divineOptions(c, sheet, d);
+  const state = c.profiles?.divine;
+  if (state && healing && d.slot && !d.ready) {
+    if (state.stars?.type === "chalice") state.healing = "chalice";
+    else if (state.totem?.type === "Единорог") state.healing = "unicorn";
+  }
   if (selfHealing) healCharacter(c, sheet, selfHealing);
   const supreme = supremeHealing(c,sheet,d);
   if (supreme && d.target === "other") {

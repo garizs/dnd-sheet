@@ -1,26 +1,33 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { catalogFor } from "../../data/personal";
 import type { ActCard } from "../../rules/acts";
+import { usePoints } from "../../rules/abilityUse";
 import type { Character } from "../../rules/character";
 import type { Sheet } from "../../rules/derive";
-import { dice } from "../../rules/dice";
+import { dice, formatDice, formatMod } from "../../rules/dice";
 import { barbarian, warrior, type WarriorState } from "../../rules/profiles/warrior";
 import { heavyArmor, startRage } from "../../rules/profiles/barbarian";
 import { economyReason, spendEconomy, turnMut } from "../../rules/turn";
-import { endSpellEffect } from "../../rules/vitals";
+import { endSpellEffect, replaceTemp } from "../../rules/vitals";
 import { useStore } from "../../state/store";
 import { applyCard, blocked } from "../Acts";
 import { GameRow } from "../GameRow";
 import type { AbilityProfile, ProfileActionProps } from "../abilityProfiles";
 import { Sheet as Modal } from "../common";
 import { rollDamage } from "../roll";
-import { withUndo } from "../tabs/useWeaponAttack";
+import { WeaponShoot } from "../attackProfiles";
+import { personalAttack, weaponArt, withUndo } from "../tabs/useWeaponAttack";
 import { change, Confirmation, Positive, SaveAgain, Target, type Hero } from "./WarriorControls";
 
 const surge = "path-of-wild-magic-wild-surge";
 const shield = "ancestral-guardian-spirit-shield";
+const retaliation = "retaliation";
+const blade = "path-of-the-beast-form-of-the-beast";
+const charge = "battlerager-charge";
+const stormFury = "storm-herald-raging-storm";
 const storm = "storm-herald-storm-aura";
 const rage = "rage";
+const call = "path-of-the-beast-call-the-hunt";
 const backlash = "path-of-wild-magic-unstable-backlash";
 const terrain = { sea: "Море", desert: "Пустыня", tundra: "Тундра" };
 const beasts = { claws: "Когти", bite: "Укус", tail: "Хвост" };
@@ -46,13 +53,20 @@ function choose<T extends string>(title: string, values: Record<T, string>, valu
 
 export function wildRoll(c: Character, repeat = false) {
   const old = c.profiles?.warrior?.surge;
+  const controlled = (barbarian(c)?.level ?? 0) >= 14;
+  const prior = c.profiles?.warrior?.surgeChoice;
+  if (prior && (prior.length > 1 || repeat)) return;
+  // A physical result supplies a sum only, so ask for each of these faces
+  // separately. Closing the second prompt cannot change the first face.
+  const pair = controlled && !prior && !useStore.getState().physicalDice;
   const valid = () => {
     const st = useStore.getState();
     const actor = st.chars[c.id];
     return st.currentId === c.id && actor?.toggles.rage && actor.profiles?.warrior?.surge === old ? actor : undefined;
   };
-  rollDamage("Всплеск дикости", dice(1, 8), {
-    art: "feature:" + surge, verdict: wildEffect,
+  rollDamage("Всплеск дикости", dice(pair ? 2 : 1, 8), {
+    art: "feature:" + surge, verdict: controlled ?
+      () => pair || prior ? "Выберите эффект в Бою. При дубле доступны все восемь." : "Первая грань сохранена. Введите вторую в Бою." : wildEffect,
     beforeRoll: () => {
       const actor = valid();
       if (!actor || (repeat && economyReason(actor, "reaction"))) return false;
@@ -60,20 +74,36 @@ export function wildRoll(c: Character, repeat = false) {
     },
     onResult: r => {
       const actor = valid();
-      if (actor) change(actor, "Всплеск дикости", x => { warrior(x).surge = r.total; });
+      if (actor) change(actor, "Всплеск дикости", x => {
+        const state = warrior(x);
+        if (!controlled) state.surge = r.total;
+        else {
+          delete state.surge;
+          state.surgeChoice = "terms" in r && pair ? r.terms[0].rolls : [...(prior ?? []), r.total];
+        }
+      });
     },
   });
 }
 
-function enter(card: ActCard, c: Character, sheet: Sheet, choice: Partial<WarriorState> = {}) {
+function enter(card: ActCard, c: Character, sheet: Sheet, choice: Partial<WarriorState> = {}, hunt?: string[], keepTemp = false) {
   const spell = c.concentration;
   const done = applyCard(c, sheet, card, undefined, { quiet: true, effect: x => {
     if (spell) endSpellEffect(x, spell);
     startRage(x, choice);
+    if (hunt?.length && usePoints(x, sheet, call, 1)) {
+      warrior(x).hunt = hunt;
+      if (!keepTemp) replaceTemp(x, hunt.length * 5);
+    }
   } });
   if (done) withUndo(c, "Ярость · 10 раундов");
   if (done && barbarian(c)?.subclassId === "path-of-wild-magic") wildRoll(useStore.getState().chars[c.id]);
   return !!done;
+}
+
+function canChooseTerrain(c: Character) {
+  const level = c.profiles?.warrior?.terrainLevel;
+  return !level || level < (barbarian(c)?.level ?? 0);
 }
 
 function RageChoice({ c, sheet, card, onClose }: ProfileActionProps) {
@@ -82,12 +112,20 @@ function RageChoice({ c, sheet, card, onClose }: ProfileActionProps) {
   const [beast, setBeast] = useState<WarriorState["beast"]>();
   const [element, setElement] = useState(state?.terrain);
   const [type, setType] = useState(state?.divine);
+  const [calling, setCalling] = useState(false);
+  const [invited, setInvited] = useState("");
+  const [keep, setKeep] = useState(!!c.hp.temp);
+  const targets = [...new Set(invited.split(",").map(v => v.trim()).filter(Boolean))];
+  const pool = sheet.resources.find(r => r.id === call);
+  const limit = Math.max(1, sheet.mods.con);
+  const invalidHunt = calling && (!targets.length || targets.length > limit || targets.includes(c.name) || !pool || pool.used >= pool.max);
   const path = barbarian(c)?.subclassId;
   const why = blocked(card, c, sheet);
   const incomplete = (path === "path-of-the-beast" && !beast) || (path === "storm-herald" && !element) || (path === "zealot" && !type);
   return <Modal open title="Впасть в ярость" art="feature:rage" subtitle="Бонусное действие · 1 минута" onClose={onClose}
-    footer={<button className="primary" disabled={!!why || incomplete} onClick={() => {
-      if (!why && !incomplete && enter(card, c, sheet, { frenzy, beast, terrain: element, divine: type })) onClose();
+    footer={<button className="primary" disabled={!!why || incomplete || invalidHunt} onClick={() => {
+      if (!why && !incomplete && !invalidHunt && enter(card, c, sheet, { frenzy, beast, terrain: element, divine: type },
+        calling ? targets : undefined, keep)) onClose();
     }}>Впасть в ярость</button>}>
     <div className="aa-form">
       {c.concentration && <p className="warn-box">Прервётся {catalogFor(c).spells[c.concentration]?.name ?? c.concentration}. Ячейка останется потраченной.</p>}
@@ -97,7 +135,15 @@ function RageChoice({ c, sheet, card, onClose }: ProfileActionProps) {
         <p>Со следующего хода одна рукопашная атака за ▲. По окончании ярости истощение +1.</p>
       </>}
       {path === "path-of-the-beast" && choose("Форма зверя", beasts, beast, setBeast)}
-      {path === "storm-herald" && !state?.terrain && choose("Аура бури · среда до нового уровня варвара", terrain, element, setElement)}
+      {pool && <><label className="row"><input type="checkbox" disabled={pool.used >= pool.max}
+        checked={calling} onChange={e => setCalling(e.target.checked)} />Зов охоты · {pool.max - pool.used}/{pool.max}</label>
+        {calling && <>
+          <Target label={"Видимые согласные союзники в 30 фт, до " + limit + " имён через запятую"} value={invited} set={setInvited} />
+          {invalidHunt ? <p>Укажите от 1 до {limit} других существ.</p> : <b>{targets.length * 5} временных хитов</b>}
+          {!!c.hp.temp && <Confirmation label={"Оставить прежние временные хиты · " + c.hp.temp} checked={keep} set={setKeep} />}
+        </>}
+      </>}
+      {path === "storm-herald" && canChooseTerrain(c) && choose("Аура бури · среда до нового уровня варвара", terrain, element, setElement)}
       {path === "zealot" && !state?.divine && choose("Божественный гнев · выберите тип при получении умения", divine, type, setType)}
       {why && <div className="aa-reason">{why}</div>}
     </div>
@@ -144,6 +190,8 @@ export function StormAction({ c, sheet, onClose }: Hero & { onClose: () => void 
         <Confirmation label="Другое видимое существо в 10 фт" checked={inRange} set={setInRange} />
         <p>ЛОВ против {dc} · при успехе половина урона.</p>
       </> : <p>{type === "desert" ? "Остальным в 10 фт · " + total + " огнём" : "Выбранным существам в 10 фт · " + total + " временных хитов"}</p>}
+      {type === "tundra" && level >= 14 && <p>Неистовство бури · одна видимая цель в ауре, СИЛ против {dc}.
+        При провале скорость 0 до начала вашего следующего хода.</p>}
       <Confirmation label="Полное укрытие" checked={covered} set={setCovered} />
       {(reason || covered) && <div className="aa-reason">{reason || "Аура не проходит сквозь полное укрытие."}</div>}
     </div>
@@ -181,15 +229,59 @@ function SpiritShield({ c, card, onClose }: ProfileActionProps) {
   </Modal>;
 }
 
+function Retaliate({ c, sheet, card, onClose }: ProfileActionProps) {
+  const [near, setNear] = useState(false);
+  const shoot = useContext(WeaponShoot) ?? personalAttack(c, sheet).shoot;
+  const why = c.pendingAttack ? "Завершите атаку" : economyReason(c, "reaction");
+  return <Modal open title={card.name} art={"feature:" + retaliation} onClose={onClose} subtitle="Реакция · один удар">
+    <div className="aa-form">
+      <Confirmation checked={near} set={setNear} label="Получен урон от существа в 5 фт" />
+      <p>Рукопашная атака по этому существу. Ярость не тратится.</p>
+      {why && <div className="aa-reason">{why}</div>}
+      <div className="game-group">{sheet.attacks.filter(a => a.melee).map(a =>
+        <GameRow key={a.uid} title={a.name} art={weaponArt(c, a)}
+          detail={formatDice(a.damage)} price={"◆ " + formatMod(a.toHit.value)} muted={!!why || !near}
+          onTap={why || !near ? undefined : () => { onClose(); shoot(a, "opportunity", false, false, "Возмездие берсерка"); }} />)}
+      </div>
+    </div>
+  </Modal>;
+}
+
+function Tail({ c, sheet }: Hero) {
+  const [open, setOpen] = useState(false);
+  const [near, setNear] = useState(false);
+  const why = economyReason(c, "reaction");
+  const title = "Хвост · отражение";
+  const close = () => { setOpen(false); setNear(false); };
+  return <div className="game-group">
+    <GameRow title={title} art={"feature:" + blade} detail={why || "Когда по вам попали · +1к8 к КД"}
+      price="◆" muted={!!why} onTap={() => setOpen(true)} onInfo={() => setOpen(true)} />
+    {open && <Modal open title={title} art={"feature:" + blade} subtitle="Реакция · только на эту атаку" onClose={close}
+      footer={<button className="primary" disabled={!near || !!why} onClick={() => {
+        close();
+        rollDamage(title, dice(1,8), {
+          art:"feature:" + blade, subtitle:"К классу доспеха", verdict:n => "КД " + sheet.ac.value + " → " + (sheet.ac.value + n) + " против этой атаки",
+          beforeRoll:() => !economyReason(c, "reaction") && change(c, title, x => spendEconomy(turnMut(x), "reaction", title)),
+        });
+      }}>Прибавить 1к8 к КД</button>}>
+      <Confirmation checked={near} set={setNear} label="Видимый враг в 10 фт попал по мне" />
+      {why && <p className="aa-reason">{why}</p>}
+    </Modal>}
+  </div>;
+}
+
 const contextual = ["reckless-attack", "battlerager-armor", "frenzy", "zealot-divine-fury",
-  "zealot-fanatical-focus", surge, "path-of-the-beast-form-of-the-beast", storm, "indomitable-might"];
+  "zealot-fanatical-focus", "path-of-the-beast-infectious-fury", "battlerager-reckless-abandon", surge, blade, call, storm, "indomitable-might"];
 export default {
   classId: "barbarian",
-  handles: k => contextual.includes(k.key) || [rage, shield, backlash].includes(k.key),
+  handles: k => contextual.includes(k.key) || [rage, shield, backlash, retaliation, charge, stormFury].includes(k.key),
+  Section({ c, sheet, group }) {
+    return group === "reaction" && c.toggles.rage && c.profiles?.warrior?.beast === "tail" ? <Tail c={c} sheet={sheet} /> : null;
+  },
   instant(card, c, sheet) {
     if (card.key !== rage || c.concentration || heavyArmor(sheet)) return false;
     const p = barbarian(c)?.subclassId;
-    if (p === "berserker" || p === "path-of-the-beast" || (p === "storm-herald" && !c.profiles?.warrior?.terrain) ||
+    if (p === "berserker" || p === "path-of-the-beast" || (p === "storm-herald" && canChooseTerrain(c)) ||
       (p === "zealot" && !c.profiles?.warrior?.divine)) return false;
     return enter(card, c, sheet);
   },
@@ -203,14 +295,32 @@ export default {
           c.concentration ? "Прервётся " + (catalogFor(c).spells[c.concentration]?.name || c.concentration) : "До 1 минуты",
       };
     }
+    if (entry.key === stormFury) return {
+      hideInCombat: !c.toggles.rage || c.profiles?.warrior?.terrain !== "desert" || entry.cards[0].id !== stormFury + "#0",
+    };
+    if (entry.key === charge) return { title:"Рывок", detail: c.toggles.rage ? "+" + sheet.speed.value + " фт" : "Требуется ярость" };
     if (contextual.includes(entry.key)) return { hideInCombat: true };
     if (entry.key === shield) return { title: "Щит предков", detail: c.toggles.rage ? "Союзник в 30 фт · " + entry.cards[0].dice?.text : "Требуется ярость" };
   },
   reason(card, c) {
-    if ([shield, backlash, storm].includes(card.key) && !c.toggles.rage) return "Требуется ярость";
+    if ([shield, backlash, storm, charge, stormFury].includes(card.key) && !c.toggles.rage) return "Требуется ярость";
     return undefined;
   },
   Action(props) {
+    const { c, sheet, card, onClose } = props;
+    if (card.key === retaliation) return <Retaliate {...props} />;
+    if (card.key === charge || card.key === stormFury) {
+      const dash = card.key === charge;
+      const why = !c.toggles.rage ? "Требуется ярость" : blocked(card, c, sheet);
+      return <Modal open title={dash ? "Рывок" : card.name} onClose={onClose} art={"feature:" + card.id}
+        footer={<button className="primary" disabled={!!why} onClick={() => {
+          if (applyCard(c, sheet, card, undefined, { insteadOfRoll() {} })) onClose();
+        }}>{dash ? "Переместиться ещё на " + sheet.speed.value + " фт" : "Потратить реакцию"}</button>}>
+        <p>{dash ? "Бонусное действие в ярости" : "Атакующий попал по вам в ауре. ЛОВ против " +
+          (8 + sheet.mods.con + sheet.prof.value) + ". При провале " + Math.floor(barbarian(c)!.level / 2) + " огнём."}</p>
+        {why && <p className="aa-reason">{why}</p>}
+      </Modal>;
+    }
     if (props.card.key === shield) return <SpiritShield {...props} />;
     if (props.card.key === storm) return <StormAction {...props} />;
     if (props.card.key === backlash) return <Modal open title={props.card.name} onClose={props.onClose} art={"feature:" + backlash}>

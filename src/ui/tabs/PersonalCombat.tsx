@@ -12,7 +12,7 @@ import { useStore } from "../../state/store";
 import { CombatActions } from "../Acts";
 import { RogueStatus } from "../RogueStatus";
 import { Effects } from "../Effects";
-import { attackProfiles } from "../attackProfiles";
+import { attackProfiles, WeaponShoot } from "../attackProfiles";
 import { ResourceBar, ResourcePanel } from "../Resources";
 import { Vitals } from "../Vitals";
 import { Sheet as Modal, plural, useExplain } from "../common";
@@ -61,7 +61,7 @@ function groupOrder(first: string, outside: boolean) {
 }
 
 export function PersonalCombat({ c, sheet, onItems }: Hero & { onItems?: () => void }) {
-  const [weaponInfo, setWeaponInfo] = useState<AttackInfo>();
+  const [weaponInfo, setWeaponInfo] = useState<AttackInfo & { reason?: string }>();
   const [series, setSeries] = useState<{ before: Character; after: Character }>();
   const [spell, setSpell] = useState<string>();
   const [act, setAct] = useState<string>();
@@ -100,7 +100,8 @@ export function PersonalCombat({ c, sheet, onItems }: Hero & { onItems?: () => v
       setSeries(undefined);
     } : undefined;
   const actions = { ...hero, onAttack: attack, pending: !!pending };
-  const armed = { ...hero, weapons, onItems, onInfo: setWeaponInfo };
+  const armed = { ...hero, weapons, onItems,
+    onInfo: (a: AttackInfo, reason?: string) => setWeaponInfo({ ...a, reason }) };
   const bases = <>{unarmed && <AttackRow {...armed} a={unarmed} thrown={false} long={false} />}{special.base}</>;
   const closeSpell = () => setSpell(undefined);
   const reactions = <BattleSpells {...hero} group="reaction" openSpell={spell} onClose={closeSpell} />;
@@ -125,7 +126,7 @@ export function PersonalCombat({ c, sheet, onItems }: Hero & { onItems?: () => v
       <BattleSpells {...hero} group="main" openSpell={spell} onClose={closeSpell} />
     </div>,
   };
-  return <div className="personal-combat">
+  return <WeaponShoot.Provider value={weapons.shoot}><div className="personal-combat">
     <Vitals {...hero} side={side} onSpell={setSpell} onAct={setAct} />
     <TurnBar c={c} resume={weapons.resume} undoFlurry={undoFlurry} />
     <Effects {...hero} onSpell={setSpell} />
@@ -141,7 +142,7 @@ export function PersonalCombat({ c, sheet, onItems }: Hero & { onItems?: () => v
         {pending.damage ? "Продолжить бросок урона" : "Продолжить атаку · " + pending.last.total}
       </button>
       {!pending.damage && !sheet.attacks.some(a => a.uid === pending.uid) &&
-        <button type="button" className="ghost" onClick={() => useStore.getState().update(c.id, x => { delete x.pendingAttack; })}>
+        <button type="button" className="ghost" onClick={() => weapons.miss(pending.last.id)}>
           Промах
         </button>}
     </div>}
@@ -153,6 +154,7 @@ export function PersonalCombat({ c, sheet, onItems }: Hero & { onItems?: () => v
     {special.dialog}
     {weaponInfo && (!c.inventory.some(i => i.uid === weaponInfo.uid) ?
       <Modal open title={weaponInfo.name} art={weaponArt(c, weaponInfo)} onClose={() => setWeaponInfo(undefined)}>
+        {weaponInfo.reason && <p className="warn-box">{weaponInfo.reason}</p>}
         <h3>На попадание · к20 {formatMod(weaponInfo.toHit.value)}</h3>
         {weaponInfo.toHit.parts.map((p, i) => <p key={i}>{p.label} <b>{formatMod(p.value)}</b></p>)}
         <h3>Урон</h3>
@@ -160,6 +162,6 @@ export function PersonalCombat({ c, sheet, onItems }: Hero & { onItems?: () => v
         <p>{weaponInfo.damageParts.join(" ")}</p>
         {weaponInfo.notes.map((n, i) => <p key={i}>{n}</p>)}
       </Modal>
-      : <ItemInfo {...hero} uid={weaponInfo.uid} onClose={() => setWeaponInfo(undefined)} battle />)}
-  </div>;
+      : <ItemInfo {...hero} uid={weaponInfo.uid} reason={weaponInfo.reason} onClose={() => setWeaponInfo(undefined)} battle />)}
+  </div></WeaponShoot.Provider>;
 }

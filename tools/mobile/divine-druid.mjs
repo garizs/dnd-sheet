@@ -34,6 +34,8 @@ await check("druid-02",druid("moon",5,{...bolts,turn:{action:"Призыв мо�
   expect(paid.used[wild]).toBe(1);expect(paid.hp.current).toBe(23);expect(paid.slotsUsed[2]).toBe(1);
   expect(paid.concentration).toBe("call-lightning");expect(paid.turn.bonus).toContain("Лютый волк");
   await tap(nav($,"Лист"));await snap("sheet");
+  await tap("Навыки");const perception=$(".main-skill-group .main-check").filter({hasText:"Внимательность"});
+  await expect(perception).toContainText("+7");await perception.scrollIntoViewIfNeeded();await snap("perception");
   expect((await reload()).vitals.form).toMatchObject({max:37,ac:14,current:37});
 });
 
@@ -135,10 +137,11 @@ const advance = async (ctx,n) => {
   await p.getByLabel("Прошло минут").fill(String(n));await tap($("dialog[open]").last().getByText("Учесть время без отдыха"));
 };
 const land={"circle-of-the-land":["circle-of-the-land-forest"]};
-await check("druid-10",druid("land",5,{choices:land,slotsUsed:slots(1,1)}),async({p,tap,$,snap,reload,rest,finish,close})=>{
+await check("druid-10",druid("land",5,{choices:land,slotsUsed:slots(1,1),spells:prepared("druid","produce-flame","guidance","thorn-whip","healing-word","cure-wounds","entangle","goodberry","faerie-fire","moonbeam","dispel-magic")}),async({p,tap,$,snap,reload,rest,finish,close})=>{
   await snap("before");await rest();await tap("II · ячейка 1");await tap("I · ячейка 1");await snap("three");
   await finish();await tap("Готово");await rest();await snap("blocked");await close();
-  await tap(nav($,"Магия"));await snap("spells");
+  await tap(nav($,"Магия"));await p.getByLabel("Поиск в книге").fill("Призыв молнии");
+  await expect($('[data-spell-level="3"] .game-row')).toContainText("Всегда");await snap("spells");
   const now=await reload();expect(now.used["act:natural-recovery"]).toBe(1);expect(now.slotsUsed).toEqual(slots());
 });
 await check("druid-12",druid("wildfire",5),async({p,tap,$,snap,doneRoll,dialog,reload})=>{
@@ -241,11 +244,85 @@ await check("druid-20-ground",druid(),async ctx=>{
   await tap("Стать волком · ▲ · 1");await snap("wolf");await advance(ctx,120);
   await expect($(".vital-ac")).toContainText("КД 14");const now=await reload();
   expect(now.inventory.find(i=>i.uid==="shield").equipped).toBe(false);expect(now.profiles.divine.ground).toContain("shield");
+  await tap(press($,"Подобрать · Щит"));await expect($(".vital-ac")).toContainText("КД 14");await snap("picked");
+  await tap(nav($,"Вещи"));await tap(p.getByLabel(/Надето или в руках · Щит/));await tap(nav($,"Бой"));
+  await expect($(".vital-ac")).toContainText("КД 16");expect((await snap("equipped")).profiles.divine.ground).toBeUndefined();
 });
 await check("druid-access",body(13),async ({p,tap,$,snap,reload})=>{
   await p.evaluate(()=>{document.documentElement.style.fontSize="200%"});await snap("large");
   await tap($(".vital-hp"));await snap("editor");await tap("Отдых");await snap("rest");
   expect((await reload()).vitals.form.current).toBe(13);
 },320,740);
+
+await check("druid-19-unlimited",druid("moon",20),async ctx=>{
+  const {p,tap,$,snap,reload}=ctx;
+  await snap("before");await pick(ctx);await mark(ctx);await tap("Стать волком · ▲ · 1");
+  await expect($(".divine-group .res-bar").first()).toContainText(/ез ограничений/);
+  const now=await reload();expect(now.used[wild]??0).toBe(0);expect(now.turn.bonus).toContain("Лютый волк");expect(now.vitals.form.max).toBe(37);
+});
+await check("druid-08-ritual",druid(),async({p,$,tap,snap,dialog,btn,reload})=>{
+  await tap(nav($,"Магия"));
+  await p.getByLabel("Поиск в книге").fill("Обнаружение магии");
+  const row=$('.game-row:has([data-art="spell:detect-magic"])').first();
+  await expect(row).toContainText("Не подготовлено");await snap("before");await tap(row.locator(".game-row-main"));
+  await expect(btn("Ритуал · без ячейки")).toHaveCount(0);await snap("blocked");
+  expect((await reload()).pendingSpell).toBeUndefined();
+});
+
+await check("druid-12-revival",druid("wildfire",14,bolts),async({p,tap,$,snap,doneRoll,dialog,input,close,reload,rest,finish})=>{
+  const key="wildfire-blazing-revival";
+  await snap("before");await tap(action($,"wildfire-summon-wildfire-spirit"));await tap(p.getByText("Видимое свободное место до 30 фт"));
+  await tap("Призвать духа · ●");await doneRoll();
+  await input(23);await expect(dialog()).toContainText("Огненное возрождение");await snap("choice");await close();
+  const untouched=await snap("cancelled");expect(untouched.used[key]??0).toBe(0);expect(untouched.hp.current).toBe(23);
+  await input(23);await tap(/Огненное возрождение · 43 хитов/);
+  const back=await snap("alive");expect(back.used[key]).toBe(1);expect(back.hp.current).toBe(43);
+  expect(back.profiles.divine.spirit).toBeUndefined();expect(back.concentration).toBeNull();
+  await rest("long");await finish();await tap("Готово");expect((await reload()).used[key]??0).toBe(0);
+});
+await check("druid-14-infection",druid("spores",6),async({p,tap,$,snap,btn,rest,finish,reload})=>{
+  const key="spores-fungal-infestation";
+  await snap("before");await tap(action($,key));await p.getByLabel("Цель",{exact:true}).fill("Гоблин");
+  await p.getByLabel("Вид существа").selectOption("Гуманоид");await p.getByLabel("Размер").selectOption("Крошечный");
+  await tap(p.getByText("Существо гибнет в 10 фт"));await expect(btn("Поднять зомби · ◆")).toBeDisabled();await snap("blocked");
+  await p.getByLabel("Размер").selectOption("Маленький");await tap("Поднять зомби · ◆");
+  const paid=await snap("raised");expect(paid.used[key]).toBe(1);expect(paid.turn.reaction).toContain("Грибковая инфекция");
+  await expect($(".effect-read").filter({hasText:"Гоблин"})).toContainText("1 хит");
+  await rest();await finish();await tap("Готово");const next=await reload();expect(next.used[key]).toBe(1);
+  await expect($(".effect-read").filter({hasText:"Гоблин"})).toHaveCount(0);
+});
+await check("druid-07-companion",druid("moon",5,{choices:{"optional:druid":["wild-companion"]}}),async ctx=>{
+  const {p,tap,$,snap,reload}=ctx;
+  await snap("before");await tap(action($,"wild-companion"));
+  await p.getByLabel("Вид фамильяра").fill("Сова");await tap(p.getByText("Свободное место в 10 фт"));await tap("Призвать фею · ●");
+  const paid=await snap("familiar");expect(paid.used[wild]).toBe(1);expect(paid.vitals.form).toBeUndefined();
+  expect(paid.vitals.features[0].remaining).toBe(7200);await advance(ctx,120);
+  const next=await reload();expect(next.vitals.features).toHaveLength(0);expect(next.hp.current).toBe(23);
+});
+await check("druid-17-faces",druid("moon",14,{used:{[wild]:2},slotsUsed:slots(4,3,3,3,2,1,1)}),async({p,tap,$,snap,dialog,reload})=>{
+  await snap("before");await tap(action($,"moon-thousand-forms"));await snap("spell");await expect(dialog()).toContainText("Без траты");
+  await tap(dialog().locator(".sheet-footer button.primary"));
+  const now=await reload();expect(now.concentration).toBe("alter-self");expect(now.slotsUsed).toEqual(slots(4,3,3,3,2,1,1));expect(now.used[wild]).toBe(2);
+});
+
+await check("druid-13-switch",druid("stars",10),async({p,tap,$,snap,btn,doneRoll,reload})=>{
+  await snap("before");await tap(action($,"stars-starry-form"));await tap("Дракон");await tap("Принять форму · ▲");
+  const current=await snap("dragon");expect(current.profiles.divine.stars.type).toBe("dragon");
+  await cross(tap);const row=press($,"Звёздная форма · Дракон");await tap(row);await snap("switch");
+  await tap("Чаша");const state=await snap("chalice");expect(state.used[wild]).toBe(1);expect(state.turn.bonus).toBeFalsy();
+  await tap("Открыть · Лечащее слово");await tap("На союзника");await tap(/Наложить и бросить/);await doneRoll();
+  await tap(press($,"Дополнительное лечение"));await tap(p.getByText("Цель в 30 фт"));await tap(p.getByText("Лечить себя"));
+  await rig(p,[3,8],[4,8]);await tap("Бросить и применить");await expect($("dialog.roll[open] .total")).toHaveText("11");
+  await snap("rolled");await doneRoll();await expect(press($,"Дополнительное лечение")).toHaveCount(0);
+  const now=await reload();expect(now.hp.current).toBe(34);expect(now.slotsUsed[0]).toBe(1);expect(now.used[wild]).toBe(1);
+});
+await check("druid-12-flame",druid("wildfire",10),async({p,tap,$,snap,btn,doneRoll,rest,finish,reload})=>{
+  const key="wildfire-cauterizing-flames";
+  await snap("before");await tap(action($,key));await tap(p.getByText("Лечить себя"));
+  await expect(btn(/Лечение · 2к10/)).toBeDisabled();await tap(p.getByText(/Вижу, как цель/));
+  await rig(p,[3,10],[6,10]);await tap(/Лечение · 2к10/);
+  await expect($("dialog.roll[open] .total")).toHaveText("13");const now=await snap("success");expect(now.hp.current).toBe(36);expect(now.used[key]).toBe(1);
+  await doneRoll();await rest("long");await finish();await tap("Готово");expect((await reload()).used[key]??0).toBe(0);
+});
 
 await browser.close();

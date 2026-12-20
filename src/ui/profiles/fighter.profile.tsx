@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { actsFor } from "../../data/personal";
 import { actCards, type ActCard } from "../../rules/acts";
 import { usePoints } from "../../rules/abilityUse";
@@ -22,7 +22,8 @@ import { GameRow } from "../GameRow";
 import { ResourcePrice } from "../Resources";
 import { Sheet as Modal } from "../common";
 import { rollDamage } from "../roll";
-import { useWeaponAttack, weaponArt } from "../tabs/useWeaponAttack";
+import { personalAttack, weaponArt } from "../tabs/useWeaponAttack";
+import { WeaponShoot } from "../attackProfiles";
 import { change, Confirmation, Positive, SaveAgain, Target, type Hero } from "./WarriorControls";
 
 function charges(card: ActCard): string {
@@ -145,7 +146,7 @@ function Spirit({ c, sheet, card, onClose }: ProfileActionProps) {
 function Respond({ c, sheet, card, onClose }: ProfileActionProps) {
   const [melee, setMelee] = useState(false);
   const [distance, setDistance] = useState(5);
-  const weapons = useWeaponAttack(c, sheet, () => {});
+  const shoot = useContext(WeaponShoot) ?? personalAttack(c, sheet).shoot;
   const vigilant = card.key === DEFENDER;
   const other = c.profiles?.warrior?.otherTurn || 1;
   const first = vigilant && !c.turn?.outsideTurn;
@@ -168,7 +169,7 @@ function Respond({ c, sheet, card, onClose }: ProfileActionProps) {
         return <GameRow key={a.uid} art={weaponArt(c, a)} title={a.name}
           detail={distance > (a.reach || 5) ? "Вне досягаемости" : formatDice(a.damage) + (vigilant ? "" : " + 1к" + die(c))}
           price={"◆ " + formatMod(a.toHit.value)} muted={!!why}
-          onTap={why ? undefined : () => { onClose(); weapons.shoot(a, vigilant ? "vigilance" : "riposte"); }} />;
+          onTap={why ? undefined : () => { onClose(); shoot(a, vigilant ? "vigilance" : "riposte"); }} />;
       })}</div>
     </div>
   </Modal>;

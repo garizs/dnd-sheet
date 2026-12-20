@@ -185,7 +185,8 @@
 .play-hit, .play-range, .play-modes, .play-modes button.ghost,
 .play-damage, .play-type, .play-long { display: inline-flex; align-items: center; }
 .play-hit { gap: 5px; color: var(--mobile-gold); font-size: var(--mobile-name); }
-.play-type { gap: 3px; white-space: nowrap; }
+.play-type { gap: 2px; flex-wrap: wrap; }
+.play-type b { white-space: nowrap; }
 .play-type b { letter-spacing: -.015em; }
 .play-dot { font-size: .69em; }
 .play-mark b { font-size: .92em; }

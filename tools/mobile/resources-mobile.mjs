@@ -5,6 +5,7 @@ import { createServer } from "vite";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import { seedCharacter } from "../../e2e/helpers.ts";
+import { narrate } from "./narrate.mjs";
 
 import { assetName, assetRoot, prepareImage } from "./art-source.mjs";
 
@@ -12,7 +13,7 @@ const target = resolve(process.env.RESOURCE_RESULTS || "test-results/mobile/reso
 await mkdir(target, { recursive: true });
 const hashes = JSON.parse(await readFile(new URL("../../src/data/bg3-lock.json", import.meta.url), "utf8"));
 const art = JSON.parse(await readFile(new URL("../../src/data/art-index.json",import.meta.url),"utf8"));
-const server = process.env.MOBILE_URL ? null : await (await createServer({ server: { host: "127.0.0.1", open: false, port: 0 } })).listen();
+const server = process.env.MOBILE_URL ? null : await (await createServer({ server: { host: "127.0.0.1", open: false, port: 0, hmr:false, watch:null } })).listen();
 const baseURL = process.env.MOBILE_URL ?? "http://127.0.0.1:" + server.httpServer.address().port;
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 const selected = process.argv.slice(2);
@@ -29,6 +30,12 @@ async function scenario(name, profile, run, width = 430, zoom = 100) {
   page.setDefaultNavigationTimeout(25000);
   const issues = [];
   const shots = [];
+  const narration = {};
+  const read = async (key, selector) => {
+    narration[key] = await narrate(page, undefined, selector);
+    await writeFile(resolve(target, name + "-speech.json"), JSON.stringify(narration, null, 2));
+    return narration[key].join(" ");
+  };
   page.on("pageerror", e => issues.push(e.message));
   page.on("response", r => { if (r.status() >= 500) issues.push([r.status(), r.url()].join(" ")); });
   const bar = id => page.locator('.res-bar[data-resource="' + id + '"]').first();
@@ -113,7 +120,7 @@ async function scenario(name, profile, run, width = 430, zoom = 100) {
       await matchesAsset(icon,file);
       return file;
     };
-    const result = await run({ page, profile, bar, tab, dialog, close, shot, saved, btn, tap, submit, physical, next, rest, reopen, badge, time });
+    const result = await run({ page, profile, bar, tab, dialog, close, shot, saved, btn, tap, submit, physical, next, rest, reopen, badge, time, read });
     expect(issues).toEqual([]);
     observations.push({name, profile: profile.id, classes:profile.classes, width, zoom, shots, result});
     console.log(name, "OK", JSON.stringify(result).slice(0,250));

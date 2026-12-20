@@ -1,4 +1,7 @@
-import type { AttackProfile } from "../attackProfiles";
+import type { AttackProfile, AttackRider } from "../attackProfiles";
+import { SMITE, onlyThirst, pactSmite } from "../../rules/profiles/warlockPact";
+import { markOnce, turnMut } from "../../rules/turn";
+import { ChainFamiliar } from "./warlockPact";
 import { WRATH, CURSE, ENTROPIC, onPatronTurnEnd, patronAttack, patronAttackRolled, patronHit, wrathAvailable } from "../../rules/profiles/warlock";
 import { ownPowers, profile } from "../../rules/profiles/powers";
 import { useStore } from "../../state/store";
@@ -22,17 +25,38 @@ export default {
     </div>;
   },
   end:onPatronTurnEnd,
-  allow:k=>![WRATH,CURSE,ENTROPIC].includes(k.key),
+  After: ChainFamiliar,
+  allow:k=>![WRATH,CURSE,ENTROPIC,SMITE].includes(k.key),
   weapon({c,a}) {
     const crit = patronAttack(c,profile(c).weaponTarget ?? "").critFrom;
     return crit ? {...a,critFrom:Math.min(a.critFrom ?? 20,crit)} : a;
   },
   advantage:({c})=>patronAttack(c,profile(c).weaponTarget ?? "").advantage,
-  attempt(c) { patronAttackRolled(c,profile(c).weaponTarget ?? ""); },
-  riders({c}) {
-    return patronAttack(c,profile(c).weaponTarget ?? "").riders.map(r=>({
+  attemptReason({c,a,sheet,payment}) {
+    if (payment.from==="action" && payment.n>1 && onlyThirst(c,sheet) &&
+        (a.uid!==profile(c).blade || !c.turn?.once?.["attack:pact-weapon"]))
+      return "Жаждущий клинок даёт вторую атаку только оружием договора.";
+  },
+  attempt(c,{a,payment,sheet}) {
+    patronAttackRolled(c,profile(c).weaponTarget ?? "");
+    if (payment.from==="action" && payment.n===1 && onlyThirst(c,sheet))
+      markOnce(turnMut(c),profile(c).blade===a.uid ? "attack:pact-weapon" : "attack:other-weapon");
+  },
+  riders({c,a,sheet}) {
+    const offers:AttackRider[]=patronAttack(c,profile(c).weaponTarget ?? "").riders.map(r=>({
       ...r,apply(x) { if (!wrathAvailable(x)) return "Сверьте ход и наличие сосуда в руках."; },
     }));
+    if (sheet.pact && a.uid===profile(c).blade && sheet.features.some(f=>f.feature.id===SMITE)) {
+      const reason=c.turn?.once?.[SMITE] ? "Уже в этот ход" : c.pactUsed>=sheet.pact.count ? "Нет ячейки договора" : undefined;
+      const level=sheet.pact.level;
+      offers.push({id:SMITE,art:"feature:"+SMITE,label:"Мистическая кара",
+        sub:(level+1)+"к8 силовым полем · Договор "+["","I","II","III","IV","V"][level],
+        disabled:!!reason,reason,apply(x,damage) {
+          if (x.pactUsed!==c.pactUsed || !pactSmite(x,sheet,a.uid,damage))
+            return "Проверьте оружие договора и доступные ячейки.";
+        }});
+    }
+    return offers;
   },
   hit(c,damage,ctx,picked) {
     const target = profile(ctx.c).weaponTarget ?? "";

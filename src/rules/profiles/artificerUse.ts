@@ -2,8 +2,8 @@ import { catalogFor } from "../../data/personal";
 import type { Character } from "../character";
 import type { Sheet } from "../derive";
 import { economyReason, spendEconomy, turnMut } from "../turn";
-import { markFeatureConcentration, markFeatureEffect, healCharacter } from "../vitals";
-import { artEvent, artisan, holder, infusionCharges, linked, needsLink, type Infusion } from "./artificer";
+import { duration, markFeatureConcentration, markFeatureEffect, healCharacter, replaceTemp } from "../vitals";
+import { armorMode, artEvent, artLevel, artSub, artisan, carriedBySelf, field, holder, infusionCharges, linked, needsLink, pull, type Infusion } from "./artificer";
 import { isolateCopy } from "../attune";
 import { toolsForWork } from "./equipmentRest";
 
@@ -11,6 +11,24 @@ export const strengthArmor="infusion-armor-of-magical-strength";
 export const pushShield="infusion-repulsion-shield";
 export const radiantWeapon="infusion-radiant-weapon";
 export const ring="infusion-spell-refueling-ring";
+export function guardianReason(c:Character,sheet:Sheet,key:typeof field|typeof pull) {
+  if(armorMode(c)!=="guardian") return "Нужен надетый особый доспех Стража.";
+  if(key===pull&&(artLevel(c)<15||!c.turn?.outsideTurn)) return "Доступно с 15-го уровня в конце чужого хода.";
+  if((c.used[key]??0)>=sheet.prof.value) return "Нет применений до долгого отдыха.";
+  return economyReason(c,key===field?"bonus":"reaction");
+}
+export function activateGuardian(c:Character,sheet:Sheet,key:typeof field|typeof pull,afterPull?:number) {
+  if(guardianReason(c,sheet,key))return false;
+  const title=key===field?"Защитное поле":"Притяжение Стража";
+  c.used[key]=(c.used[key]??0)+1;
+  spendEconomy(turnMut(c),key===field?"bonus":"reaction",title);
+  const s=artisan(c);
+  if(key===field) {
+    replaceTemp(c,artLevel(c));s.field=s.armor;
+  } else if(afterPull!==undefined&&afterPull>=0&&afterPull<=5) (turnMut(c).once??={})["armorer-grasp"]=1;
+  artEvent(c,title+" · "+(sheet.prof.value-c.used[key])+"/"+sheet.prof.value);
+  return true;
+}
 export function chargeReason(c:Character,effect:Infusion,reaction:boolean) {
   const copy=linked(c,effect.uid).find(i=>i.id===effect.id);
   const other=holder(c,effect.uid);
@@ -52,7 +70,7 @@ export function issueStoredSpell(c:Character,uid:string,allowLoss=false) {
     if(reason) return reason;
     if(s.conc&&c.concentration&&!allowLoss) return "Завершите прежнюю концентрацию.";
     spendEconomy(turnMut(c),"action",s.name);
-    if(s.conc) markFeatureConcentration(c,"spell-storing-item",s.name,600,"Из предмета");
+    if(s.conc) markFeatureConcentration(c,"spell-storing-item",s.name,duration(c,s.id,s.level)??600,"Из предмета");
   } else if(s.conc) stored.holderConcentrating=true;
   stored.left--;
   artEvent(c,`${wearer??c.name} · ${s.name} · ${stored.left+1} → ${stored.left}/${stored.max}${s.conc?" · концентрация носителя":""}`);
@@ -63,7 +81,7 @@ export const elixirNames=["","Лечение · 2к4 + ИНТ","Стремите
 export function takeElixir(c:Character,sheet:Sheet,n:number,to:string,amount?:number) {
   const batch=c.profiles?.artificer?.elixirs;
   const bottle=batch?.[n];
-  if(!batch||!bottle||!c.inventory.some(i=>i.uid===bottle.uid)||economyReason(c,"action")) return false;
+  if(!batch||!bottle||!c.inventory.some(i=>i.uid===bottle.uid&&carriedBySelf(c,i))||c.profiles?.artificer?.reagents||economyReason(c,"action")) return false;
   if(bottle.kind===1 && amount===undefined) return false;
   batch.splice(n,1);
   spendEconomy(turnMut(c),"action","Выпить эликсир");
@@ -73,6 +91,16 @@ export function takeElixir(c:Character,sheet:Sheet,n:number,to:string,amount?:nu
     else markFeatureEffect(c,"elixir-"+bottle.kind,label.split(" · ")[0],[0,0,3600,600,60,600,600][bottle.kind],label);
   }
   artEvent(c,`${to.trim()||c.name} · ${label}${amount!==undefined?" · "+amount+" хитов":""}`);
+  if(artSub(c)==="alchemist"&&artLevel(c)>=9) artisan(c).reagents={target:to.trim().slice(0,80),bonus:sheet.mods.int};
+  return true;
+}
+export function giveReagents(c:Character,sum:number) {
+  const effect=c.profiles?.artificer?.reagents;
+  if(!effect||!Number.isInteger(sum)||sum<effect.bonus+2||sum>effect.bonus+12)return false;
+  const temp=Math.max(1,sum);
+  if(!effect.target&&temp>c.hp.temp) replaceTemp(c,temp);
+  artEvent(c,(effect.target||c.name)+" · Восстанавливающие реагенты · "+temp+" временных хитов");
+  delete artisan(c).reagents;
   return true;
 }
 export const tinkeringModes={

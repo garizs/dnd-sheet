@@ -89,7 +89,9 @@ function RollBody({roll, animate, landed, land}: {
   const attack=!!roll.followUp || roll.contextKind==="attack";
   const physical=roll.dice.startsWith("Физический");
   const hasMany=(faces?.length ?? 0)>2;
-  const bonus=isCheck && typeof parts[0]?.value==="number" ? total-parts[0].value : null;
+  const faceTotal=faces?.reduce((sum,f)=>f.dropped ? sum : sum+(f.negative ? -f.v : f.v),0);
+  const bonus=isCheck && typeof parts[0]?.value==="number" ? total-parts[0].value :
+    faces?.length && faceTotal!==undefined && faceTotal!==total ? total-faceTotal : null;
   const tones=groups?.flatMap(group=>Array<string | undefined>(group.count).fill(group.type ?? damageId(group.label)));
   // The dialog already announces the name. The live region only announces the final values.
   const resultText=["Итог " + total + (damageType ? " · " + damageLabel(damageType) : ""),
@@ -151,7 +153,7 @@ function Result({r}: {r:RollResult}) {
     if (useStore.getState().lastRoll?.id===r.id) useStore.getState().clearRoll();
   }
   const dismiss=()=>finish(()=>r.onDismiss?.(r,picked));
-  const bonus = (value:number,source:string) => applyRollBonus(r.id, value, source);
+  const bonus = (value:number,source:string,intent?: "apply" | "undo") => applyRollBonus(r.id, value, source, intent);
   return <Sheet open className="roll" title={title} art={r.art} subtitle={r.subtitle ?? (r.followUp?"На попадание":"Результат")}
     onClose={dismiss} onInfo={r.onInfo} footer={r.followUp ?
       <>

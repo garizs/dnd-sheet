@@ -214,7 +214,7 @@ function LevelDraft({ c: current, before: active, onClose, onEdit, onFeatures }:
   </>;
   return (
     <Sheet key={stage} open onClose={onClose} title={(c.name || "Герой") + " · " + cls.name + " " + (old?.level ?? 0) + "\u00a0→\u00a0" + e.level}
-      subtitle={"Уровень героя " + before.level + " → " + sheet.level} art={"badge:" + (e.subclassId || cls.id)}
+      subtitle={draft.classes.length > 1 ? "Уровень героя " + before.level + " → " + sheet.level : undefined} art={"badge:" + (e.subclassId || cls.id)}
       footer={footer}>
       <div className="level-up" data-step={stage}>
         {confirmChange && <Sheet open title="Изменить выбор?" onClose={() => setConfirmChange(undefined)}

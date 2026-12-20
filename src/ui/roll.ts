@@ -182,6 +182,7 @@ export function rollDamage(label: string, expr: DiceExpr, opts: RollOptions & {
       })) : undefined,
       faces: r.terms.flatMap((t) => t.rolls.map((v) => ({ d: t.d, v, negative: t.sign < 0 }))),
       dice: mixed ? details.join(" · ") : exprDiceText(r) || formatDice(expr),
+      formula: mixed ? undefined : formatDice(base),
       parts,
       total: r.total,
       crit: opts.crit,

@@ -9,6 +9,12 @@ import { AbilityRow, reason } from "./divineAction";
 const name = "Боевой священник";
 export default {
   classId: "cleric",
+  allow(card, { c }) {
+    // Divine Strike is restricted to the cleric's own turn. Blessed Strikes may
+    // trigger on somebody else's turn, with the same once-until-start counter.
+    if (card.key === "divine-strike" || card.key.endsWith("-divine-strike")) return !c.turn?.outsideTurn;
+    return true;
+  },
   After({ c, sheet, shoot }) {
     const card = actCards(c,sheet,actsFor(c)).find(k => k.key === war);
     if (!card || c.vitals?.form) return null;

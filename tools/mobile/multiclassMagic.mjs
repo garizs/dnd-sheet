@@ -221,8 +221,8 @@ export const magic = {
     expect(await history()).toEqual(rolls);
   },
 
-  async "MX-14"({ tap, dialog, capture, saved, close, rest }) {
-    const name = /^Таинственное воззвание: Трясина разума/;
+  async "MX-14"({ tap, dialog, capture, saved, close, rest, button }) {
+    const name = /^Трясина разума /;
     const key = "act:eldritch-invocation-mire-the-mind";
     await tap(name);
     await expect(dialog).toContainText("Нет ячейки договора");
@@ -232,21 +232,36 @@ export const magic = {
     expect((await saved()).slotsUsed[2]).toBe(0);
     await rest();
     await tap(name);
+    await expect(dialog).toContainText("Трясина разума · Договор III · 2/2");
+    await expect(dialog).toContainText("Спасбросок МДР");
+    await expect(dialog).toContainText("Сложность 16");
+    await capture("slow");
+    await close();
+    const pending = await saved();
+    expect([pending.pactUsed, pending.used[key] ?? 0, pending.slotsUsed[2]]).toEqual([0, 0, 0]);
+    expect(pending.turn?.action).toBeFalsy();
+    await tap(name);
+    await tap("Наложить «Замедление»", dialog);
     await expect.poll(async () => (await saved()).pactUsed).toBe(1);
     const paid = await saved();
     expect([paid.used[key], paid.slotsUsed[2]]).toEqual([1, 0]);
-    expect(paid.turn.action).toContain("Трясина");
+    expect(paid.turn.action).toBe("Замедление");
+    expect(paid.concentration).toBe("slow");
+    await expect(button(name)).toContainText("Замедление · Воззвание 0/1 · Договор III 1/2");
     await capture("dual-cost");
     await rest();
     expect((await saved()).pactUsed).toBe(0);
+    await expect(button(name)).toContainText("Замедление · Воззвание 0/1 · Договор III 2/2");
     await tap(name);
     await expect(dialog).toContainText("Осталось 0/1");
-    await expect(dialog).toContainText(/после продолжительного отдыха/i);
+    await expect(dialog.getByText("Воззвание 0/1 · восстановится после продолжительного отдыха")).toBeVisible();
+    await expect(button("Наложить «Замедление»", dialog)).toHaveCount(0);
     await capture("short-rest-limit");
     await close();
     expect((await saved()).used[key]).toBe(1);
     await rest("long");
     expect((await saved()).used[key] ?? 0).toBe(0);
+    await expect(button(name)).toContainText("Замедление · Воззвание 1/1 · Договор III 2/2");
   },
 
   async "MX-17"({ page, hero, dialog, button, tap, capture, history, saved, steps }) {

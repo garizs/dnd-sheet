@@ -33,8 +33,9 @@ function counters(c: Character, sheet: Sheet) {
   if (sheet.pact) add("pact", "Договор " + LEVELS[sheet.pact.level - 1], sheet.pact.count - c.pactUsed);
   add("inspiration", "Вдохновение мастера", Number(c.inspiration));
   add("whispers", "Психический шёпот · первое применение", Number(!c.resourceEffects?.whispers));
-  add("ally", c.resourceEffects?.ally ? "Кость союзника · " + c.resourceEffects.ally.source + " к" + c.resourceEffects.ally.die : "Кость союзника",
-    Number(!!c.resourceEffects?.ally));
+  const gift = c.resourceEffects?.ally;
+  add("ally", gift ? "Кость союзника · " + gift.source + " к" + gift.die : "Кость союзника",
+    Number(!!gift && gift.expires > (c.vitals?.elapsed ?? 0)));
   return out;
 }
 
@@ -46,6 +47,10 @@ export function recordResourceChanges(before: Character, after: Character, label
   if (!changed(before.used, after.used) && !changed(before.slotsUsed, after.slotsUsed) &&
       !changed(before.hitDiceUsed, after.hitDiceUsed) && before.pactUsed === after.pactUsed &&
       before.inspiration === after.inspiration && !changed(before.resourceEffects?.ally, after.resourceEffects?.ally) &&
+      before.profiles?.artificer?.stored?.left === after.profiles?.artificer?.stored?.left &&
+      before.profiles?.artificer?.elixirs?.length === after.profiles?.artificer?.elixirs?.length &&
+      (!before.resourceEffects?.ally || before.resourceEffects.ally.expires <= (before.vitals?.elapsed ?? 0) ||
+        before.resourceEffects.ally.expires > (after.vitals?.elapsed ?? 0)) &&
       !changed(before.resourceEffects?.createdSlots, after.resourceEffects?.createdSlots) &&
       !!interventionRemaining(before) === !!interventionRemaining(after) &&
       !!before.resourceEffects?.whispers === !!after.resourceEffects?.whispers) return;

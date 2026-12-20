@@ -4,6 +4,7 @@ import { newId, type Character, type InvItem } from "../../rules/character";
 import { inventoryName, itemBase } from "../../rules/derive";
 import { Art, itemArt } from "../Art";
 import { replacing, unitWeight } from "../../rules/itemGear";
+import { holder, linked } from "../../rules/profiles/artificer";
 import { isolateCopy } from "../../rules/attune";
 import { DamagePreview, equipGear, previewGear, weaponBonus } from "./ItemVisual";
 import { itemFormula, itemStats, MAX_EXTRA_DAMAGE, validItemDice } from "../../rules/itemStats";
@@ -59,7 +60,7 @@ export function ItemEditor({ c, item: existing, preset, onClose, onCancel = onCl
   const [error, setError] = useState("");
   const [rowError, setRowError] = useState<number>();
   const [split, setSplit] = useState(!!existing && existing.qty > 1 && !existing.custom);
-  const canEquip = !!(weapon || armor || (magic && !["potion", "ammunition"].includes(magic.cat)) || hasScores || Number(numberText(acBonus)) || effect.trim() || effectDice.trim());
+  const canEquip = !holder(c,draftUid)&&!!(linked(c,draftUid).length || weapon || armor || (magic && !["potion", "ammunition"].includes(magic.cat)) || hasScores || Number(numberText(acBonus)) || effect.trim() || effectDice.trim());
 
   function fail(message: string, field: string, row?: number) {
     setError(message);

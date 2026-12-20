@@ -1,4 +1,6 @@
 import { FeatureChoices, type EditCharacter } from "../FeatureChoices";
+import { InfusionList } from "../profiles/artificer.gear";
+import { artKnown, artLimit } from "../../rules/profiles/artificer";
 import { featureCount, grantedChoices, optionalFeature, pickedGrants } from "../../rules/featureOptions";
 import { DamageType } from "../DamageType";
 import { AASIMAR, REVELATION, aasimarBonuses, raceSize, revelationChoice } from "../../rules/aasimar";
@@ -155,9 +157,12 @@ export function FeaturesTab({ c, sheet, onCombat }: { c: Character; sheet: Sheet
     close();
     onCombat?.(card.on && row.when==="hit" || row.when === "miss" || row.hideInCombat && !!card.on ? "attack" : card.key);
   };
+  const infusions = feature?.id === "artificer-infuse-item";
   const editable = row && feature && <>
+    {infusions && <InfusionList c={c} sheet={sheet} known/>}
     <EffectChoices owner={{id:feature.id,name:feature.name,classId:feature.class,effects:feature.effects ?? []}} c={c} sheet={sheet}/>
-    <FeatureChoices f={feature} c={c} sheet={sheet} edit={change => update(c.id,change)}/>
+    {(!infusions || artKnown(c).length<artLimit(c).known) &&
+      <FeatureChoices f={feature} c={c} sheet={sheet} edit={change => update(c.id,change)}/>}
     {feature.id === "ki" && <div className="aa-options">{rows.filter(r => r.cards.some(k => k.cost && "res" in k.cost && k.cost.res === "ki"))
       .map(r => <button className="secondary" key={r.cards[0].id} onClick={() => setOpened(r.cards[0].id)}>{r.title}</button>)}</div>}
   </>;

@@ -43,6 +43,7 @@ export async function pathChecks(run){
           for(const id of values)await tap(features.locator('.game-row:has([data-art="feature:'+id+'"]) .pick-toggle input'),id);
         }
         for(const row of await features.locator(".chips").all())await tap(row.locator("button:enabled").first());
+        if(subclassId==="arcane-archer")await tap(btn("Выбрать · Фокусы"));
         await snap("choices");
         await tap(btn("Далее"));
       }

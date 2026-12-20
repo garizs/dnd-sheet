@@ -1,3 +1,4 @@
+import { artificerFocus } from "../../rules/profiles/artificer";
 import { ArcaneChoices } from "./ArcaneChoices";
 import { effectiveComponents } from "../../rules/profiles/arcaneSpells";
 import { useMemo, useRef, useState, type ReactNode } from "react";
@@ -5,7 +6,7 @@ import { actsFor, catalogFor } from "../../data/personal";
 import { derive, abilityShort, type SpellcastingInfo } from "../../rules/derive";
 import type { Character } from "../../rules/character";
 import type { Spell } from "../../rules/types";
-import { emptyBodyProjection, featureSpellAccess, featureCastingSheet, type FeatureCasting, knownMeta, metaId, metaAvailable, metaPrice, availablePoints, castLocalSpell, releaseReadiedSpell,
+import { emptyBodyProjection, featureSpellAccess, featureCastingSheet, type FeatureCasting, spellPointCosts, knownMeta, metaId, metaAvailable, metaPrice, availablePoints, castLocalSpell, releaseReadiedSpell,
   spellGate, moveMark, adept, sorcery, elements, type PendingSpell, type SpellDraft } from "../../rules/spellAction";
 import { spellListKey, listedSpells, type ListedSpell } from "../../rules/listedSpells";
 import { actualSpell, castSeconds, castOutcome, chooseRecipient, damageForms, needsMaterials, numeral, paymentName,
@@ -26,7 +27,7 @@ import { ResourcePrice } from "../Resources";
 import { SpellPower } from "./SpellPower";
 import { SpellView, subheading, sourceName, type Hero, type ReadRequest } from "./SpellView";
 import { DivineChoices } from "./DivineSpells";
-import { applySpellChoices, manualEffect, resolveSpell } from "./spellRoll";
+import { spellForDraft, manualEffect, resolveSpell } from "./spellRoll";
 import styles from "./Spells.module.css";
 
 type Read = (data: ReadRequest) => void;
@@ -91,9 +92,10 @@ function Metamagic({ c, sheet, spell, draft, change }: Hero & { spell: Spell; dr
   if (!known.length) return null;
   const points = availablePoints(sheet, sorcery);
   const bonus = availablePoints(sheet, adept);
+  const classCost = spellPointCosts(draft)[sorcery] ?? 0;
   const price = draft.meta ? metaPrice(draft.meta, draft.slot) : 0;
   return <section className={styles.meta}>
-    <div className={styles.line}><b>Метамагия</b><span>Класс {points}{price > 0 && " → " + (points - price + (draft.adept ?? 0))}{bonus > 0 && " · Адепт " + bonus + (price > 0 ? " → " + (bonus - (draft.adept ?? 0)) : "")}</span></div>
+    <div className={styles.line}><b>Метамагия</b><span>Класс {points}{price > 0 && " → " + (Math.max(0, points - classCost))}{bonus > 0 && " · Адепт " + bonus + (price > 0 ? " → " + (bonus - (draft.adept ?? 0)) : "")}</span></div>
     <div>{known.map(k => {
       const n = metaPrice(k, draft.slot);
       const active = draft.meta === k;
@@ -107,7 +109,7 @@ function Metamagic({ c, sheet, spell, draft, change }: Hero & { spell: Spell; dr
     {!!price && bonus > 0 && <label>Источник единиц <select value={draft.adept ?? 0} onChange={e => change({ adept: +e.target.value })}>
       {Array.from({ length: price + 1 }, (_, i) => <option key={i} value={i} disabled={i > bonus || price - i > points}>
         Класс {price - i} · Адепт {i}</option>)}</select></label>}
-    {draft.meta === "transmuted" && <select aria-label="Тип урона" value={draft.element ?? ""} onChange={e => change({ element: e.target.value })}>
+    {draft.meta === "transmuted" && <select aria-label="Тип урона" value={draft.element ?? ""} onChange={e => change({ element: e.target.value, resist: undefined })}>
       <option value="">Выберите тип урона</option>
       {elements.filter(x => !spell.dmg?.some(e => e.type === x)).map(x => <option key={x} value={x}>{damageForms[x]}</option>)}
     </select>}
@@ -121,7 +123,7 @@ function commit(c: Character, l: ListedSpell, d: SpellDraft, onRead?: Read, pend
   if (!before) return "Герой больше не выбран.";
   let error: string | null = "Герой недоступен.";
   const cost = d.ritual ? "Ритуал" : d.repeat ? "Повтор" : d.source === "pact" ? "Договор " + numeral(d.slot) : numeral(d.slot);
-  const label = [l.spell.name, d.book && "Пробуждённая книга", d.overchannel && "Перегрузка", d.tempest && "Бурная магия · " + d.tempest + " фт", d.resist && "Родство со стихией", d.special && (d.special === "eyes" ? "Глаза тьмы" : "Псионическое чародейство"), d.sculpt?.join(", "), sourceName(derive(c), l), cost, d.meta && catalogFor(c).features[metaId(d.meta)]?.name,
+  const label = [l.spell.name, d.book && "Пробуждённая книга", d.overchannel && "Перегрузка", d.tempest && "Бурная магия · " + d.tempest + " фт", d.resist && "Родство со стихией", d.artificerFocus && "Фокусировка изобретателя", d.special && (d.special === "eyes" ? "Глаза тьмы" : "Псионическое чародейство"), d.sculpt?.join(", "), sourceName(derive(c), l), cost, d.meta && catalogFor(c).features[metaId(d.meta)]?.name,
     d.targets?.filter(Boolean).join(", ") || (d.target === "self" ? "На себя" : "")].filter(Boolean).join(" · ");
   store.update(c.id, x => {
     error = pending?.stage === "ready" ? releaseReadiedSpell(x, pending) : castLocalSpell(x, d, !!pending, feature);
@@ -192,8 +194,8 @@ export function SpellCard({ c, sheet, l: initial, feature, initialSourceId, onCl
   const level = patch.special ? sp.level : patch.divine === "card" ? 1 : effect ? effect.slot : slot ?? l.fixedSlot ?? (ritual || l.ritualOnly ? sp.level : source?.level ?? sp.level);
   const d: SpellDraft = { target: sp.range === "На себя" ? "self" : "other", ...patch, spellId: sp.id, classId: l.classId, access: key, source: ritual ? "" : payment,
     slot: level, repeat };
-  const r = computeSpell(sp, c, sheet, { classId: l.classId, slot: level });
-  applySpellChoices(r, d);
+  const r = spellForDraft(sp, c, sheet, d);
+  const focusChoice = artificerFocus(c,r,d);
   const s = effectiveComponents(actualSpell(sp, level, d.meta), d);
   const gate = spellGate(c, sheet, l, d, false, table, feature);
   const canRitual = canRitualCast(l);
@@ -202,7 +204,8 @@ export function SpellCard({ c, sheet, l: initial, feature, initialSourceId, onCl
   const casting = screen === "cast";
   const read = screen === "read";
   const duration = castSeconds(s, ritual && !d.book, d.extendedCast);
-  const old = c.concentration && (catalogFor(c).spells[c.concentration]?.name ?? getSpellEffect(c, c.concentration)?.featureName ?? c.concentration);
+  const priorSpell = c.concentration && catalogFor(c).spells[c.concentration];
+  const old = c.concentration && (priorSpell ? priorSpell.name : getSpellEffect(c, c.concentration)?.featureName ?? "Действующий эффект");
   const replacing = casting && !repeat && old && (s.conc || !!d.ready || duration > 0);
   const outcome = castOutcome(r);
   const castLabel = repeat ? "Атаковать снова · к20" : d.ready !== undefined ? "Подготовить «" + sp.name + "»" :
@@ -223,7 +226,7 @@ export function SpellCard({ c, sheet, l: initial, feature, initialSourceId, onCl
     onClose();
   };
   const controls = !d.special && d.divine !== "card" && !repeat && !ritual && !l.ritualOnly && sources.length > 1 && (!read || slot === undefined) &&
-    <SpellCost selected={payment} sources={sources} choose={id => { setPayment(id); setError(""); }} />;
+    <SpellCost selected={payment} sources={sources} choose={id => { setPayment(id); setError(""); patchDraft({resist:undefined}); }} />;
   const prep = !!(sp.level && l.prepares && !l.prepared && !l.always);
   const targetCount = d.meta === "twinned" ? 2 : sp.id === "fly" ? level - 2 : ["bless", "bane"].includes(sp.id) ? level + 2 : r.effects[0]?.count ?? 1;
   const explicitTargets = targetCount > 1 || !!r.attack && c.classes.some(k => k.classId === "warlock") || sp.id === "hex" || sp.id === "hunters-mark";
@@ -265,7 +268,7 @@ export function SpellCard({ c, sheet, l: initial, feature, initialSourceId, onCl
     {read && mode === "read" && live && !slot && blocked && (c.vitals?.form || !needsMaterials(sp, l.classId)) &&
       <div className={styles.reason}>{blocked}</div>}
     <SpellView c={c} sheet={sheet} draft={casting && !feature ? d : undefined} l={d.divine === "card" ? { ...l, resourceId: "stars-star-map-guiding-bolt", note: "Карта · без ячейки" } : l} r={r} source={source} ritual={ritual} meta={d.meta} repeat={repeat} table={table} freeRolls={freeRolls}
-      warning={replacing && old ? "Прервёт концентрацию на «" + old + "»." : undefined}
+      warning={replacing && old ? "Прервёт концентрацию на " + (priorSpell ? "заклинании «" : "эффекте «") + old + "»." : undefined}
       price={l.resourceId && (feature?.cost === 0 ? <small>Без траты</small> : <>
         <ResourcePrice id={l.resourceId} n={feature?.cost ?? 1} c={c} sheet={sheet} />
         {power && !power.unlimited && <span>{Math.max(0, power.max - power.used)}/{power.max} · {power.id.includes("mystic-arcanum") ? "до продолжительного отдыха" : power.reset === "short" ? "короткий отдых" : "долгий отдых"}</span>}
@@ -273,6 +276,21 @@ export function SpellCard({ c, sheet, l: initial, feature, initialSourceId, onCl
       {casting && !table && <>
         {!feature && <ArcaneChoices c={c} sheet={sheet} draft={d} patch={patchDraft} />}
         <DivineChoices c={c} sheet={sheet} draft={d} patch={patchDraft} />
+        {sp.id === "chromatic-orb" && <label>Тип урона
+          <select value={d.element ?? ""} onChange={e => patchDraft({element:e.target.value, resist:undefined})}>
+            <option value="">Выберите тип урона</option>
+            {elements.map(t => <option key={t} value={t}>{damageForms[t]}</option>)}
+          </select>
+        </label>}
+        {sp.id === "steel-wind-strike" && <label>Видимых целей
+          <select value={d.attackCount ?? 1} onChange={e => patchDraft({attackCount:Number(e.target.value)})}>
+            {[1,2,3,4,5].map(n => <option key={n}>{n}</option>)}
+          </select>
+        </label>}
+        {sp.id === "toll-the-dead" && <label className={styles.line}>
+          <input type="checkbox" checked={!!d.wounded} onChange={e => patchDraft({wounded:e.target.checked})} />
+          У цели неполные хиты · к12 вместо к8
+        </label>}
         {chooseRecipient(sp) && <div className={styles.choices}>
           <button aria-pressed={d.target === "self"} onClick={() => patchDraft({ target: "self" })}>На себя</button>
           <button aria-pressed={d.target === "other"} onClick={() => patchDraft({ target: "other" })}>На союзника</button>
@@ -293,9 +311,13 @@ export function SpellCard({ c, sheet, l: initial, feature, initialSourceId, onCl
           <button aria-pressed={!d.extendedCast} onClick={() => patchDraft({ extendedCast: false })}>Действие</button>
           <button aria-pressed={!!d.extendedCast} onClick={() => patchDraft({ extendedCast: true })}>8 часов</button>
         </div>}
-        {needsMaterials(s, l.classId) && <label className={styles.warn}>
+        {focusChoice && <label className={styles.line}>
+          <input type="checkbox" checked={!!d.artificerFocus} onChange={e => patchDraft({artificerFocus:e.target.checked})} />
+          {focusChoice}
+        </label>}
+        {needsMaterials(s, d.artificerFocus || feature?.sourceKey === "alchemist-chemical-mastery" ? "" : l.classId) && <label className={styles.warn}>
           <input type="checkbox" checked={!!d.confirmed} onChange={e => patchDraft({ confirmed: e.target.checked })} />
-          <span>{l.classId === "artificer" && "Фокусировка изобретателя. "}{sp.id === "revivify" ? "Алмазы на 300 зм · расходуются. Цель умерла не более минуты назад." : sp.mat} Подтверждаю компоненты и цель за столом.</span>
+          <span>{l.classId === "artificer" && "Фокусировка изобретателя. "}{sp.id === "revivify" ? "Алмазы на 300 зм · расходуются. Цель умерла не более минуты назад." : sp.mat && <>{sp.mat}<br /></>} Подтверждаю компоненты и цель за столом.</span>
         </label>}
         {duration > 0 && <p className={styles.condition}>Время {effectTime(duration)}. До завершения нужны концентрация и действие каждый ход. {feature ? "Срыв не расходует ресурс умения." : "Срыв не расходует ячейку."}</p>}
       </>}

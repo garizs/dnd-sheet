@@ -1,5 +1,6 @@
+import { DruidChoice, faces } from "./druidChoices";
 import { replaceD20 } from "../roll";
-import { Art } from "../Art";
+import { Art, itemArt } from "../Art";
 import type { AfterRollProps } from "./index";
 
 export function AfterRoll({ c, roll }: AfterRollProps) {
@@ -177,10 +178,12 @@ export function BeastActions({ c, sheet, reaction }: Owner & { reaction?: boolea
 export function DruidGroup({ c, sheet }: Owner) {
   const { showInfo, dialog } = useActInfo(c, sheet);
   const [open, edit] = useState(false);
+  const [self, alter] = useState(false);
   if (!druid(c) || c.vitals?.form) return null;
   const cards = actCards(c, sheet, actsFor(c));
   const card = cards.find(k => k.id === combatShape + "#0") ?? cards.find(k => regular(k.key));
   if (!card) return null;
+  const thousand = cards.find(k => k.key === faces);
   const secondary = moon(c) && !!reason(c, sheet, "bonus");
   const unavailable = reason(c, sheet, secondary ? "action" : card.economy, { [wild]: 1 });
   return <section className="divine-group">
@@ -189,6 +192,20 @@ export function DruidGroup({ c, sheet }: Owner) {
       detail={"До " + effectTime(duration(c))} disabled={unavailable}
       price={secondary ? <>● <ResourcePrice c={c} sheet={sheet} id={wild}/></> : undefined}
       onOpen={() => edit(true)} />
+    {thousand && <AbilityRow c={c} sheet={sheet} card={thousand}
+      detail="Смена обличья · без ячейки" price="●" disabled={reason(c,sheet,"action")} onOpen={() => alter(true)}/>}
+    {self && thousand && <DruidChoice c={c} sheet={sheet} card={thousand} onClose={() => alter(false)} onInfo={showInfo}/>}
+    {c.inventory.filter(item => c.profiles?.divine?.ground?.includes(item.uid)).map(item => {
+      const label = "Подобрать · " + inventoryName(item, catalogFor(c));
+      const unavailable = reason(c, sheet, "free");
+      return <GameRow key={item.uid} title={label} art={itemArt(item)}
+        detail={unavailable || "На земле · надеть можно во «Вещах»"} muted={!!unavailable} onTap={() => {
+          commit(c, sheet, label, "free", {}, x => {
+            const d = x.profiles?.divine;
+            if (d) d.ground = d.ground?.filter(uid => uid !== item.uid);
+          }, ["В рюкзаке · не надето"]);
+        }} />;
+    })}
     {open && <ShapePicker c={c} sheet={sheet} card={card} onClose={() => edit(false)} onInfo={showInfo}/>}
     {dialog}
   </section>;

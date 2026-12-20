@@ -1,4 +1,4 @@
-import { browser, expect, writeFile, resolve, career, hero, hp, slots, requested, results, check, output } from "./divine-browser.mjs";
+import { browser, nav, expect, writeFile, resolve, career, hero, hp, slots, requested, results, check, output } from "./divine-browser.mjs";
 import { leo, mira, bard, thea } from "./profiles.mjs";
 await check("rest-01", leo, async ({$,tap,editor,state,snap,reload,close}) => {
   await snap("closed");
@@ -180,7 +180,9 @@ await check("rest-07",mira,async ({$,tap,snap,close,reload})=>{
   await $(".vital-attack input[inputmode=numeric]").fill("17");
   await expect($(".vital-attack")).toContainText("Промах");
   await snap("miss");
-  await close();
+  await close();await tap(nav($,"Лист"));
+  await expect($(".main-stat").filter({hasText:"КД"})).toContainText("18");await snap("sheet18");
+  await tap(nav($,"Бой"));await expect($(".vital-ac")).toContainText("КД 18");
   await tap("Завершить ход");
   expect((await snap("other")).turn.reaction).toBeTruthy();
   await tap("Следующий ход");
@@ -211,17 +213,28 @@ await check("rest-13",{...mira,hitDiceUsed:{6:3}},async ({p,$,tap,rest,finish,sn
   const choose = async () => {
     await rest("long");
     await tap($(".rest-book .rest-die"));
+    const ball=$('.rest-book .game-row-main:has([data-art="spell:fireball"])');
+    await tap(ball);await expect($("dialog[open]").last()).toContainText("Огненный шар");await snap("read");await close();
     await tap(p.getByRole("checkbox",{name:/Подготовка · Огненный шар/i}));
     await expect($(".rest-modal .sheet-footer")).toContainText("8/9");
   };
   await choose(); await snap("draft");
-  await close(); await choose(); await finish();
+  await close();
+  expect((await snap("cancel")).spells.find(s=>s.id==="fireball").prepared).toBe(true);
+  await choose(); await finish();
   const result=await snap("prepared");
   expect(result.spells.find(s=>s.id==="fireball").prepared).toBe(false);
   expect(result.hitDiceUsed[6]).toBe(1);
   expect(result.hp.current).toBe(27);
   await tap("Готово");
-  await rest("long");
+  await tap("III");
+  await expect($('[aria-label="Открыть · Огненный шар"]')).toHaveCount(0);
+  await expect($('[aria-label="Открыть · Полёт"]')).toBeVisible();await snap("remaining");
+  await tap(nav($,"Магия"));const header=$('[data-spell-level="3"] > button');
+  if(await header.getAttribute("aria-expanded")==="false")await tap(header);
+  const book=$('.game-row:has([data-art="spell:fireball"])');
+  await expect(book).toContainText("не подготовлено");await book.scrollIntoViewIfNeeded();await snap("in-book");
+  await tap(nav($,"Бой"));await rest("long");
   await expect($(".rest-modal .sheet-footer .primary")).toBeDisabled();
   await close();
   expect((await reload()).slotsUsed).toEqual(slots());
@@ -263,6 +276,7 @@ await check("REF-09",mira,async ({$,tap,snap,close,reload})=>{
   await expect($(".vital-ac")).toContainText("КД 21");
   await snap("twenty-one");
   await tap($(".bottomnav").getByText("Лист",{exact:true}));
+  await expect($(".main-stat").filter({hasText:"КД"})).toContainText("21");
   await snap("sheet");
   await tap($(".bottomnav").getByText("Бой",{exact:true}));
   await tap("Завершить ход");
@@ -408,7 +422,13 @@ await check("DMG-03",leo,async ({$,tap,close,snap,reload})=>{
 
 await check("DMG-04",leo,async ({$,p,btn,tap,close,snap,reload,state})=>{
   const all = ["Ослеплённый","Очарованный","Оглохший","Испуганный","Схваченный","Недееспособный","Невидимый","Парализованный","Окаменевший","Отравленный","Сбитый с ног","Опутанный","Ошеломлённый","Бессознательный"];
-  await tap("Состояния");
+  await p.evaluate(()=>{
+    const backup=JSON.parse(localStorage.getItem("dnd-sheet-v1"));
+    const s=backup.state;
+    s.chars.extra={...s.chars[s.currentId],id:"extra",name:"Сергей",inventory:[]};
+    localStorage.setItem("dnd-sheet-v1",JSON.stringify(backup));
+  });
+  await p.reload();await tap(nav($,"Бой"));await tap("Состояния");
   for(const name of all) {
     await tap(name);
     if(["Очарованный","Испуганный"].includes(name)) {
@@ -419,8 +439,14 @@ await check("DMG-04",leo,async ({$,p,btn,tap,close,snap,reload,state})=>{
     await tap("О состоянии «"+name+"»");
     await expect($("dialog[open]").last()).toContainText(name);
     await close();
-    if(name==="Окаменевший" || name==="Ошеломлённый") await snap(name);
-    await tap(name);
+    await close();
+    await expect($(".effect-summary")).toContainText(name);await snap(name+"-combat");
+    await tap(nav($,"Лист"));await expect($(".effect-summary")).toContainText(name);await snap(name+"-sheet");
+    await tap("Сменить героя · Лев");await tap(/^Сергей/);await tap(nav($,"Бой"));
+    await expect($(".effect-summary")).toHaveCount(0);expect((await state()).conditions).toHaveLength(0);
+    if(name==="Испуганный")await snap("other");
+    await tap("Сменить героя · Сергей");await tap(/^Лев/);await tap(nav($,"Бой"));
+    await expect($(".effect-summary")).toContainText(name);await tap("Состояния");await tap(name);
     expect((await state()).conditions).toHaveLength(0);
   }
   await tap("Больше"); await tap($(".effect-fatigue .game-row-main")); await snap("exhaustion-read"); await close(); await tap("Меньше");
@@ -496,6 +522,21 @@ await check("DMG-05",leo,async ({p,$,tap,editor,snap,close,reload})=>{
     }
   }
   await close(); expect((await reload()).hp.current).toBe(27);
+});
+
+await check("REF-09-other",mira,async ({$,tap,snap,close,reload})=>{
+  await snap("before");await tap("Открыть · Доспехи мага");await tap("На союзника");await tap("Наложить «Доспехи мага»");
+  await expect($(".vital-ac")).toContainText("КД 13");await snap("ally");
+  await tap(nav($,"Лист"));await expect($(".main-stat").filter({hasText:"КД"})).toContainText("13");await snap("sheet");
+  const next=await reload();expect(next.concentration).toBe("web");
+  expect(next.vitals.effects.find(e=>e.id==="mage-armor").target).toBe("other");
+});
+await check("REF-10-empty",{...mira,spells:mira.spells.map(s=>s.id==="fireball"?{...s,prepared:false}:s),slotsUsed:slots(0,0,2)},async ({$,tap,snap,reload})=>{
+  await snap("before");await tap("III");
+  const row=$('.game-row:has([aria-label="Открыть · Полёт"])');
+  await expect(row).toHaveAttribute("data-muted","true");await row.scrollIntoViewIfNeeded();await snap("empty");
+  await expect($('[aria-label="Открыть · Огненный шар"]')).toHaveCount(0);
+  const next=await reload();expect(next.slotsUsed[2]).toBe(2);expect(next.spells.find(s=>s.id==="fly").prepared).toBe(true);
 });
 
 await browser.close();

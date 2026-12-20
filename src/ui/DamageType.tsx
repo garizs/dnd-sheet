@@ -64,7 +64,8 @@ export function DamageBreakdown({ roll, history = false }: { roll: RollResult; h
       <DamageType type={type} detail={group.label} />
       <span className={styles.formula}>
         {art.map(k => <Art key={k} art={k} size={17} />)}
-        {groups?.length ? parts[i]?.label.slice(group.label.length).replace(/^\s*·\s*/, "") : parts[0]?.label}
+        {groups?.length ? parts[i]?.label.slice(group.label.length).replace(/^\s*·\s*/, "") :
+          roll.formula ?? parts.filter(p => /^\d+к\d+/.test(p.label)).map(p => p.label).join(" + ")}
       </span>
       {groups?.length ? <b>{group.total}</b> : null}
     </div>;

@@ -1,0 +1,86 @@
+import { useState } from "react";
+import { useStore } from "../../state/store";
+import { markFeatureEffect, healCharacter } from "../../rules/vitals";
+import { duration, wild } from "../../rules/profiles/beast";
+import { parseDice, formatMod } from "../../rules/dice";
+import { ActionModal, commit, Confirm, reason, Target } from "./divineAction";
+import { rollDamage } from "../roll";
+import type { ProfileActionProps } from "../abilityProfiles";
+import { FeatureSpellCard } from "../tabs/SpellCard";
+
+export const companion = "wild-companion", infection = "spores-fungal-infestation";
+export const rebirth = "wildfire-blazing-revival", flame = "wildfire-cauterizing-flames", faces = "moon-thousand-forms";
+export const druidChoices = [companion, infection, rebirth, flame, faces];
+
+export function DruidChoice(props: ProfileActionProps) {
+  const { c, sheet, card, onClose } = props;
+  const [target, set] = useState("");
+  const [near, confirm] = useState(false);
+  const [self, own] = useState(false);
+  const [burn, change] = useState(false);
+  const [kind, choose] = useState("");
+  const [size, measure] = useState("");
+  const key=card.key;
+  if (key === faces) return <FeatureSpellCard c={c} sheet={sheet} onClose={onClose}
+    sourceKey={key} id="alter-self" classId="druid" ability="wis" cost={0} resource={faces}
+    name={card.name+" · без ячейки"}/>;
+  const familiar = key === companion;
+  const zombie = key === infection;
+  const name = self ? c.name : target.trim();
+  const cost = { [familiar ? wild : key]: 1 };
+  const others = (c.vitals?.features ?? []).filter(e=>e.id.startsWith(infection+"#"));
+  const allowedKind = ["Зверь","Гуманоид"].includes(kind);
+  const allowedSize = ["Маленький","Средний"].includes(size);
+  const blocked = reason(c,sheet,card.economy,cost) ??
+    (key === rebirth ? "Выберите при падении хитов до нуля" :
+      !name ? "Укажите цель" :
+      zombie && (!allowedKind || !allowedSize) ? "Нужен Маленький или Средний зверь или гуманоид" :
+      zombie && others.some(e=>e.name.toLowerCase() === ("Зомби · "+name).toLowerCase()) ? "Эта цель уже поднята" :
+      !near ? "Подтвердите условие" : null);
+  const accept = () => {
+    if (blocked) return;
+    if (key === flame) {
+      rollDamage(card.name, { ...parseDice("2d10"), flat:sheet.mods.wis }, {
+        art:"feature:"+key, damageType:burn?"fire":"healing",
+        beforeRoll:()=>commit(c,sheet,card.name,"reaction",cost),
+        verdict:n=>name+" · "+(burn?"урон огнём ":"лечение ")+Math.max(0,n),
+        onResult:r=>{
+          if(self&&!burn) useStore.getState().update(c.id,x=>{healCharacter(x,sheet,Math.max(0,r.total));},card.name);
+          onClose();
+        },
+      });
+      return;
+    }
+    if(commit(c,sheet,card.name,card.economy,cost,x=>{
+      if(familiar) markFeatureEffect(x,key,"Фамильяр · "+name,duration(x),"Фея");
+      if(zombie){
+        let index=1;
+        while(others.some(e=>e.id===infection+"#"+index))index++;
+        markFeatureEffect(x,infection+"#"+index,"Зомби · "+name,3600,"1 хит");
+      }
+    })) onClose();
+  };
+  const button = familiar ? "Призвать фею · ●" : zombie ? "Поднять зомби · ◆" :
+    (burn ? "Урон огнём" : "Лечение") + " · 2к10 " + formatMod(sheet.mods.wis) + " · ◆";
+  return <ActionModal {...props} blocked={blocked} button={button} onAccept={accept}>
+    <p>{card.summary}</p>
+    {key===flame && <>
+      <div className="divine-line">
+        <button aria-pressed={!burn} onClick={()=>change(false)}>Лечение</button>
+        <button aria-pressed={burn} onClick={()=>{ change(true); own(false); }}>Огонь</button>
+      </div>
+      {!burn && <Confirm checked={self} toggle={own}>Лечить себя</Confirm>}
+    </>}
+    {!self && <Target text={familiar?"Вид фамильяра":"Цель"} value={target} change={set}/>}
+    {zombie && <>
+      <label>Вид существа<select value={kind} onChange={e=>choose(e.target.value)}>
+        <option value="">Выберите вид</option>{["Зверь","Гуманоид","Другое"].map(k=><option key={k}>{k}</option>)}
+      </select></label>
+      <label>Размер<select value={size} onChange={e=>measure(e.target.value)}>
+        <option value="">Выберите размер</option>{["Крошечный","Маленький","Средний","Большой и крупнее"].map(k=><option key={k}>{k}</option>)}
+      </select></label>
+    </>}
+    {familiar && <strong>До {duration(c)/3600} ч · без материалов</strong>}
+    <Confirm checked={near} toggle={confirm}>{familiar?"Свободное место в 10 фт":zombie?"Существо гибнет в 10 фт":"Вижу, как цель входит в оставшееся пламя"}</Confirm>
+  </ActionModal>;
+}

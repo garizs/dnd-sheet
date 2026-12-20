@@ -118,8 +118,9 @@ export function ItemsTab({ c, sheet, battle }: Props) {
     const name = inventoryName(it, cat);
     const featured = it.equipped && !!base?.weapon && !!it.stats?.name;
     const mass = unitWeight(it, cat);
-    const held = equippable(it, base, magic);
+    const held = equippable(it, base, magic)||linked(c,it.uid).length>0;
     const wearer=holder(c,it.uid);
+    const ground=c.profiles?.divine?.ground?.includes(it.uid);
     const links=linked(c,it.uid);
     const onOpen = () => open("info", it.uid);
     return <div key={it.uid} className="gear-entry" data-gear-uid={it.uid}>
@@ -127,7 +128,8 @@ export function ItemsTab({ c, sheet, battle }: Props) {
         className={`li item-line${featured ? " gear-highlight" : ""}`}
         title={<span className="grow">{name}{it.qty > 1 && <span className="item-qty"> ×{it.qty}</span>}</span>}
         detail={<ItemEffectLine c={c} item={it} base={base} />}
-        meta={featured || magic || links.length || wearer ? <>
+        meta={featured || magic || links.length || wearer || ground ? <>
+          {ground&&<span>На земле · вес не учитывается</span>}
           {wearer&&<span>У союзника · {wearer}</span>}
           {links.map(i=><span key={i.id}>{cat.features[i.id]?.name}{i.charges!==undefined?" · "+i.charges+" зар.":""}</span>)}
           {featured && <span>{base.name}{mass != null && <><IconWeight size={14} /> {formatWeight(mass)} фнт</>}</span>}
@@ -139,7 +141,7 @@ export function ItemsTab({ c, sheet, battle }: Props) {
             onClick={() => open("bond", it.uid)}>{it.attuned ? "Настроен" : "Настроить"}</button>}
           {held && <label className="gear-equipped">
             <input type="checkbox" disabled={locked} checked={it.equipped}
-              title="Надето / в руках" aria-label={`Надето или в руках · ${name}`}
+              title={ground?"Подобрать и надеть":"Надето / в руках"} aria-label={`${ground?"Подобрать и надеть":"Надето или в руках"} · ${name}`}
               onChange={() => !it.equipped && replacing(c, it) ? open("swap", it.uid) : toggle(it)} />
           </label>}
         </> : <></>} />
@@ -203,7 +205,7 @@ export function ItemsTab({ c, sheet, battle }: Props) {
       {c.inventory.map(i => {
         const mass = unitWeight(i, cat);
         return <div className="gear-component" key={i.uid}><Art art={itemArt(i)} size={32} />
-          <span>{inventoryName(i, cat)} ×{i.qty}</span><strong>{holder(c,i.uid)??(mass == null ? "Не учтён" : `${formatWeight(mass * i.qty)} фнт`)}</strong>
+          <span>{inventoryName(i, cat)} ×{i.qty}</span><strong>{holder(c,i.uid)??(c.profiles?.divine?.ground?.includes(i.uid)?"На земле":mass == null ? "Не учтён" : `${formatWeight(mass * i.qty)} фнт`)}</strong>
         </div>;
       })}
     </Modal>}

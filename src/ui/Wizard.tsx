@@ -192,7 +192,7 @@ export function Wizard({ c, onDone, onAdvanced, onExit }: { c: Character; onDone
         <div className="inner">
           {idx > 0 && <button onClick={() => go(-1)}>Назад</button>}
           <div className="preview">
-            {cls.name} {level} · {race?.name} · хиты {sheet.hpMax.value} · КД {sheet.ac.value}
+            <span>{cls.name} {level}</span> · {race?.name} · <span>хиты {sheet.hpMax.value}</span> · <span>КД {sheet.ac.value}</span>
           </div>
           {step.id === "done" ? (
             <button className="primary" onClick={finish}>Начать играть</button>

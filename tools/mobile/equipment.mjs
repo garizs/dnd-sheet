@@ -254,6 +254,7 @@ try {
     await tap("Изменить предмет"); await page.evaluate(()=>document.documentElement.style.fontSize="200%");
     const field=l("[name=extra-2]");
     await field.fill("21к6"); await tap("Сохранить");
+    await field.page().waitForSelector("[name=extra-2][aria-invalid=true]:focus");
     assert.equal(await l(".item-editor button").filter({hasText:"+ Дополнительный урон"}).count(),0);
     assert.equal(await field.evaluate(el=>el===document.activeElement),true);
     await snap("large-error");

@@ -58,6 +58,11 @@ type Details = {
   onClose: () => void; footer?: ReactNode; children?: ReactNode; reason?: string | null;
 };
 
+const palmNames = ["Сбить с ног", "Оттолкнуть", "Лишить реакций"];
+export function palmName(card: ActCard) {
+  return palmNames[Number(card.id.split("#")[1])] ?? card.name;
+}
+
 function Result({ card }: { card: ActCard }) {
   const primary = card.save ? "Сл " + card.save.dc : card.stats[0]?.value ?? card.dice?.text;
   const what = card.save ? "Спасбросок " + abilityShort(card.save.ability)
@@ -91,6 +96,7 @@ export function AbilityInfo({c,sheet,cards,art,title,source,onClose,children,foo
   const why = reason ?? abilityReason(card,c,sheet);
   const k = card.cost;
   const manualLight = card.key === "celestial-healing-light";
+  const palm = card.key === "open-hand-technique";
   const guide = !manualLight && actGuidance[card.id];
   return <Modal open onClose={onClose} art={art ?? actArt(card,c,sheet)} title={title ?? card.name}
     subtitle={card.id === "deflect-missiles#1" ? "В рамках той же реакции" : timing[when]} className="aa-card"
@@ -104,14 +110,23 @@ export function AbilityInfo({c,sheet,cards,art,title,source,onClose,children,foo
         {k && "res" in k && !k.unlimited && <span>Осталось {k.left}/{k.max}</span>}
         {invocationMinimum(card.key) && sheet.pact && <span>Договор {sheet.pact.level} ур. · {sheet.pact.count - c.pactUsed}/{sheet.pact.count}</span>}
       </div>}
+      {palm && <div>Один эффект на каждое попадание «Шквала». Дополнительная ци не нужна.</div>}
       {cards.map((variant,i) => {
         if (variant.id === "deflect-missiles#1" && i > 0) return <div key={variant.id} className="aa-continuation">
           <Art art={actArt(variant,c,sheet)} size={42}/>
           <div><b>Бросить обратно</b><span>В рамках той же реакции</span>Дистанция {variant.range}</div>
           <AbilityPrice card={variant}/>
         </div>;
+        if (palm) return <div key={variant.id} className="aa-variant aa-palm">
+          <Art art={actArt(variant,c,sheet)} size={42}/>
+          <div>
+            <b>{palmName(variant)}</b>
+            <div className="aa-note">{variant.save
+              ? abilityShort(variant.save.ability) + " Сл " + variant.save.dc : "Без спасброска"}</div>
+            {variant.summary.replace(/^Без спасброска:\s*(.)/, (_, first: string) => first.toUpperCase())}
+          </div>
+        </div>;
         return <div key={variant.id} className="aa-variant">
-          {variant.key === "open-hand-technique" && <div className="aa-line"><Art art={actArt(variant,c,sheet)} size={38}/><b>{variant.name}</b></div>}
           {(!calculation || !i && !calculation.reason) && <Result card={variant}/>}
           <div>{variant.key === "stunning-strike"
             ? "При провале цель ошеломлена до конца вашего следующего хода. Она не может действовать и двигаться, автоматически проваливает спасброски Силы и Ловкости. Атаки по ней совершаются с преимуществом."

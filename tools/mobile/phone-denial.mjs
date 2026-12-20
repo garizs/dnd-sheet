@@ -1,0 +1,119 @@
+// Additional screen-06 coverage for a refused cast. Serve the personal build locally.
+import { chromium, webkit, expect } from "@playwright/test";
+import { mkdir, writeFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import { seedCharacter, expectNoGarbage } from "../../e2e/helpers.ts";
+import { mira } from "./profiles.mjs";
+import assert from "node:assert/strict";
+
+const baseURL=process.env.MOBILE_URL ?? "http://127.0.0.1:5390";
+const root=resolve("test-results/mobile/denial");
+await mkdir(root,{recursive:true});
+const hero={...mira,slotsUsed:[4,3,2,0,0,0,0,0,0]};
+const reports=[];
+const spell="Волшебная стрела";
+const reason="Нет доступной ячейки выбранного источника. Выберите другую оплату или отдохните.";
+const sizes=[[320,640],[390,844],[394,852],[430,932]];
+const inspect=async locator=>locator.evaluate(node=>{
+  const range=document.createRange();
+  range.selectNodeContents(node);
+  const lines=Array.from(range.getClientRects()).filter(r=>r.width && r.height);
+  const visible=lines.every(r=>{
+    const at=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+    return r.left>=-1 && r.right<=innerWidth+1 && r.top>=-1 && r.bottom<=innerHeight+1 && node.contains(at);
+  });
+  return {text:node.innerText,visible,lines:lines.map(r=>[r.x,r.y,r.width,r.height].map(Math.round)),
+    font:getComputedStyle(node).fontSize,overflow:node.scrollWidth>node.clientWidth+1};
+});
+const snapshot=async page=>page.evaluate(()=>{
+  const s=JSON.parse(localStorage.getItem("dnd-sheet-v1")).state, c=s.chars[s.currentId];
+  return {name:c.name,slots:c.slotsUsed,turn:c.turn,pending:c.pendingSpell,concentration:c.concentration,rolls:s.history.length};
+});
+
+async function exercise(engine,driver,width,height,scale) {
+  const key=[engine,width,scale].join("-");
+  const context=await driver.newContext({baseURL,isMobile:true,hasTouch:true,locale:"ru-RU",reducedMotion:"reduce",
+    viewport:{width,height},screen:{width,height},deviceScaleFactor:1});
+  const page=await context.newPage();
+  page.setDefaultTimeout(6200);
+  const report={key,engine:engine+" "+driver.version(),width,height,scale,errors:[],screens:[]};
+  reports.push(report);
+  page.on("pageerror",e=>report.errors.push(e.message));
+  const capture=async label=>{
+    await expectNoGarbage(page,key);
+    await page.evaluate(async()=>{ await document.fonts.ready; });
+    const name=key+"-"+label+".png";
+    await page.screenshot({path:resolve(root,name),animations:"disabled"});
+    report.screens.push("denial/"+name);
+  };
+  try {
+    await seedCharacter(page,hero);
+    report.build=await page.evaluate(()=>document.querySelector("script[type=module]")?.src.split("/").at(-1));
+    await page.locator(".bottomnav").waitFor();
+    if(scale===200)await page.evaluate(()=>document.documentElement.style.fontSize="200%");
+    await page.getByRole("button",{name:"Бой",exact:true}).tap();
+    const access=page.locator('#battle-spells .game-row-main:has([data-art="spell:magic-missile"])');
+    await expect(access).toHaveAccessibleName(/Волшебная стрела.*Нет подходящей ячейки/);
+    await access.evaluate(node=>node.scrollIntoView({block:"center",behavior:"instant"}));
+    report.before=await snapshot(page);
+    assert.deepEqual(report.before.slots,hero.slotsUsed);
+    report.name=await inspect(page.locator(".player-bar .title em"));
+    await capture("hero");
+    assert.equal(report.name.text,hero.name);
+    assert.ok(report.name.visible && report.name.lines.length && !report.name.overflow,"Имя перекрыто");
+    const dialog=page.getByRole("dialog",{name:spell,exact:true});
+    const status=dialog.getByText(reason,{exact:true});
+    const payments=dialog.getByRole("button",{name:/^Обычная /});
+    for(const keyboard of [true,false]){
+      if(keyboard){await access.focus();await access.press("Enter");}
+      else await access.tap();
+      await expect(status).toHaveText(reason);
+      await expect(payments).toHaveCount(3);
+      for(const option of await payments.all())await expect(option).toBeDisabled();
+      await expect(dialog.getByRole("button",{name:/^(Наложить|К применению)/})).toHaveCount(0);
+      await status.scrollIntoViewIfNeeded();
+      const check=await inspect(status);
+      const kind=keyboard?"keyboard":"touch";
+      report[kind]=check;
+      if(!keyboard)await capture("reason");
+      assert.ok(check.visible && check.lines.length && !check.overflow,"Причина отказа перекрыта");
+      if(keyboard)await page.keyboard.press("Escape");
+      else await dialog.locator(".sheet-close").tap();
+      await expect(dialog).toHaveCount(0);
+      if(keyboard)await expect(access).toBeFocused();
+    }
+    report.after=await snapshot(page);
+    assert.deepEqual(report.after,report.before);
+    assert.deepEqual(report.errors,[]);
+    console.log("OK",key,report.touch.lines.length);
+  }catch(e){
+    report.errors.push(e.message.split("\n").slice(0,3).join(" ").slice(0,300));
+    console.error("OPEN",key,e.message.slice(0,400));
+    await capture("failure").catch(()=>{});
+  }finally{
+    await context.close();
+    await writeFile(resolve(root,key+".json"),JSON.stringify(report,null,2)+"\n");
+  }
+}
+const args=process.argv.slice(2);
+for(const [engine,launcher] of [["chromium",chromium],["webkit",webkit]]){
+  const driver=await launcher.launch(engine==="chromium"?{executablePath:process.env.CHROMIUM_PATH||undefined}:{});
+  try{
+    for(const [w,h] of sizes)for(const scale of [100,200]){
+      if(!args.length||args.includes([engine,w,scale].join("-")))await exercise(engine,driver,w,h,scale);
+    }
+  }finally{await driver.close();}
+}
+const good=reports.every(r=>!r.errors.length);
+if(!args.length){
+  const ok=good && reports.length===16;
+  const row={id:"screen-06",hero:"Мира, волшебник 5, израсходованы I–III",
+    status:ok?"подтверждено":"ошибка",script:"tools/mobile/phone-denial.mjs",
+    steps:["Открыть Бой с исчерпанными ячейками. Проверить имя героя и доступное имя Волшебной стрелы.",
+      "Открыть карточку с Enter, сверить видимость строк причины и недоступность наложения. Закрыть Escape, повторить касанием."],
+    result:ok?"В 16 сочетаниях имя Миры и все строки отказа видны. Фокус после Escape возвращается к заклинанию. Все ячейки по-прежнему потрачены, Паутина сохранена, бросков нет.":"Проверьте журналы отказов.",
+    evidence:reports.flatMap(r=>["denial/"+r.key+".json",...r.screens]),checks:["ui","action","rules"],
+    engine:[...new Set(reports.map(r=>r.engine))].join(" / "),viewport:"320×640, 390×844, 394×852, 430×932, 100% и 200%"};
+  await writeFile(resolve(root,"ledger.json"),JSON.stringify([row],null,2)+"\n");
+}
+if(!good)process.exitCode=1;

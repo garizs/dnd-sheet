@@ -13,11 +13,17 @@ export interface WarriorState {
   reckless?: boolean;
   ancestors?: string;
   tempest?: boolean;
+  terrainLevel?: number;
   terrain?: "sea" | "desert" | "tundra";
   surge?: number;
+  surgeChoice?: number[];
   beast?: "claws" | "bite" | "tail";
+  movement?: "swim" | "climb" | "jump";
+  hunt?: string[];
+  infected?: boolean;
   divine?: "radiant" | "necrotic";
   zeal?: boolean;
+  abandonOffer?: boolean;
   abandon?: number;
   ended?: string;
   bonds?: string[];
@@ -46,7 +52,7 @@ export function warrior(c: Character): WarriorState {
 export const barbarian = (c: Character) => c.classes.find(cl => cl.classId === "barbarian");
 export const fighter = (c: Character) => c.classes.find(cl => cl.classId === "fighter");
 const text = (x: unknown): x is string => typeof x === "string" && !!x.trim() && x.length <= 512 && !Object.hasOwn(Object.prototype, x);
-const flags = ["frenzy", "furious", "damaged", "attacked", "first", "reckless", "tempest", "zeal",
+const flags = ["frenzy", "furious", "damaged", "attacked", "first", "reckless", "tempest", "zeal", "infected", "abandonOffer",
   "precision", "precisionUsed", "wounded", "special", "spirit", "curseRenew", "markExpires"];
 const labels = ["spiked", "ancestors", "ended", "marked", "reprisal", "ordinary", "psionic", "curse", "allies"];
 
@@ -57,9 +63,14 @@ export function validWarriorState(x: unknown): x is WarriorState {
     if (flags.includes(key)) return typeof val === "boolean";
     if (labels.includes(key)) return text(val);
     if (key === "surge") return Number.isInteger(val) && val >= 1 && val <= 8;
+    if (key === "surgeChoice") return Array.isArray(val) && val.length > 0 && val.length <= 2 &&
+      val.every(n => Number.isInteger(n) && n >= 1 && n <= 8);
+    if (key === "hunt") return Array.isArray(val) && val.length <= 10 && val.every(text);
+    if (key === "movement") return ["swim", "climb", "jump"].includes(val);
     if (key === "abandon" || key === "giant" || key === "otherTurn") return Number.isSafeInteger(val) && val >= 0 && val <= 1000;
     if (key === "beast") return ["claws", "bite", "tail"].includes(val);
     if (key === "divine") return ["radiant", "necrotic"].includes(val);
+    if (key === "terrainLevel") return Number.isInteger(val) && val >= 3 && val <= 20;
     if (key === "terrain") return ["sea", "desert", "tundra"].includes(val);
     if (key === "maneuverAbility") return ["str", "dex"].includes(val);
     if (key === "bonds") return Array.isArray(val) && val.length <= 2 && val.every(text);

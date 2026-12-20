@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { IconArrowUpRight, IconSword } from "@tabler/icons-react";
 import { damageTypeById } from "../../data/catalog";
+import { dieArt } from "../../data/art";
 import { aimed, attemptsLeft, canSkip, otherHandOptions, quoteAttempt, sunAttack } from "../../rules/attempt";
 import type { Character } from "../../rules/character";
 import type { AttackInfo, Sheet } from "../../rules/derive";
@@ -19,7 +20,7 @@ import { weaponArt, weaponBlock, withUndo, type useWeaponAttack } from "./useWea
 interface Props {
   c: Character;
   sheet: Sheet;
-  onInfo: (a: AttackInfo) => void;
+  onInfo: (a: AttackInfo, reason?: string) => void;
   onItems?: () => void;
   weapons: ReturnType<typeof useWeaponAttack>;
 }
@@ -32,9 +33,12 @@ const abbreviations: Record<string, string> = {
 function Damage({ type, text, compact }: { type: string | null; text: string; compact: boolean }) {
   const title = type && damageTypeById[type]?.name;
   if (!type || !title) return <span>{text} {type}</span>;
+  const die = Number(text.match(/[кd](\d+)/i)?.[1]);
+  const art = die && dieArt(die, type);
   return <span className="play-type" data-damage-type={type} style={{ color: damageColor(type) }} title={title}>
-    <Art art={"damage:" + type} size={16} />
-    <b>{text}</b> <span className="play-type-label" aria-label={title}>{compact ? abbreviations[type] || title : title}</span>
+    {!!art && <Art art={art} size={17} />}
+    <b>{text}</b><Art art={"damage:" + type} size={16} />
+    <span className="play-type-label" aria-label={title}>{compact ? abbreviations[type] || title : title}</span>
   </span>;
 }
 
@@ -48,12 +52,17 @@ export function WeaponDice({ a }: { a: AttackInfo }) {
 
 export function AttackRow({ a, thrown, long, c, sheet, onInfo, weapons }: Props & { a: AttackInfo; thrown: boolean; long: boolean }) {
   const attack = profileWeapon(c, sheet, aimed(a, sheet, thrown));
-  const offer = quoteAttempt(turnOf(c), sheet, attack);
+  const turn = turnOf(c);
+  const offer = quoteAttempt(turn, sheet, attack);
   const specialPool = "payment" in offer && offer.payment.from === "pool" &&
     offer.payment.label === "Шквал ударов" && c.classes.some(cl =>
       cl.classId === "monk" && (cl.subclassId === "mercy" || cl.subclassId === "drunken-master" && cl.level >= 17));
-  const why = weaponBlock(c, a) ?? ("error" in offer ? offer.error :
+  const blocked = weaponBlock(c, a);
+  const exhausted = !blocked && "error" in offer && !turn.outsideTurn &&
+    (turn.attacks ?? 0) >= sheet.attacksPerAction && !attemptsLeft(turn, sheet.attacksPerAction);
+  const why = exhausted ? "Атаки закончились" : blocked ?? ("error" in offer ? offer.error :
     specialPool ? "Выберите удар в серии «Шквал ударов»" : null);
+  const reason = exhausted ? null : why;
   const ammo = ammoFor(c, a.uid);
   const hand = sheet.items.find(({ item }) => item.uid === a.uid)?.item;
   const concise = ["rogue", "fighter"].includes(c.classes[0]?.classId) && attack.melee && (attack.reach ?? 5) === 5 && attack.proficient && !hand?.offHand && !hand?.twoHanded;
@@ -65,7 +74,7 @@ export function AttackRow({ a, thrown, long, c, sheet, onInfo, weapons }: Props 
     {hand?.offHand && " · вторая рука"}{hand?.twoHanded && " · две руки"}
     {ammo && " · " + ammo.name + " × " + ammo.qty}
   </>;
-  const drill = () => onInfo(attack);
+  const drill = () => onInfo(attack, why ?? undefined);
   return <div className="play-attack" data-attack={a.uid}>
     <GameRow art={weaponArt(c, a)} title={a.name} label={[
       "Атака " + a.name, "к20 " + formatMod(attack.toHit.value), formatDice(attack.damage),
@@ -74,7 +83,7 @@ export function AttackRow({ a, thrown, long, c, sheet, onInfo, weapons }: Props 
       why,
     ].filter(Boolean).join(" · ")}
       detail={<><WeaponDice a={attack} />{concise && " · 5\u00a0фт"}</>}
-      meta={why || desc ? <>{desc && <span className="play-range">{desc}</span>}{why && <span className="play-reason">{why}</span>}</> : undefined}
+      meta={reason || desc ? <>{desc && <span className="play-range">{desc}</span>}{reason && <span className="play-reason">{reason}</span>}</> : undefined}
       price={<span className="play-hit"><Art art="die:D20" size={20} /><b>{formatMod(attack.toHit.value)}</b></span>}
       onTap={why ? drill : () => weapons.shoot(a, "attack", thrown, long)}
       onInfo={drill} infoLabel={"Об атаке · " + a.name}
@@ -104,7 +113,7 @@ export function Weapons(props: Props & { hideUnarmed?: boolean; hideCounter?: bo
   const toggle = (uid: string, value: "melee" | "normal" | "long") => setRanges(old => ({ ...old, [uid]: value }));
   return <section id="combat-attacks" className="play-weapons" data-act="attack" tabIndex={-1} aria-label="Атаки">
     <h2 className="game-heading"><span className="play-dot" aria-hidden>●</span> Атаки
-      {!props.hideCounter && <span className="play-left">
+      {!props.hideCounter && <span className="play-left" aria-live="polite">
         {Array.from({ length: max }, (_, i) => <span key={i} data-paid={i >= left} aria-hidden="true" />)}
         {left} из {max}
       </span>}
