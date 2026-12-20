@@ -97,7 +97,7 @@ async function exercise(key, ids, hero, title, steps, test, reducedMotion = "red
       for(const name of ["pointerdown","pointerup","pointercancel","click","focusin","popstate"]) {
         window.addEventListener(name,e=>window.inputLog.push({ms:Math.round(performance.now()),event:name,
           target:e.target?.closest?.("button,input,dialog")?.className?.toString().slice(0,80),
-          x:e.clientX,y:e.clientY}),true);
+          x:e.clientX,y:e.clientY,trusted:e.isTrusted,detail:e.detail,pointer:e.pointerType}),true);
       }
       let last="";
       new MutationObserver(()=>{
@@ -256,7 +256,13 @@ for(const simulated of [false,true]) {
       else await page.keyboard.press("Enter");
       await expect(dialog).toHaveCount(2);
       await inspect("Ошеломляющий удар");
-      check17(await capture("inner"));
+      const inner=await capture("inner");
+      check17(inner);
+      if(simulated){
+        const events=inner.events.filter(e=>e.target==="game-row-info");
+        assert.ok(events.some(e=>e.event==="pointerdown"&&!e.trusted&&e.x===0&&e.y===0));
+        assert.equal(events.filter(e=>e.event==="click").length,1);
+      }
       if(simulated) {
         record.help=await narrate(page);
         record.exitHelp=await narrate(page,"button, Закрыть");

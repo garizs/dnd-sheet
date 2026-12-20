@@ -183,7 +183,7 @@ async function verifyHttp(base, url) {
     const local = readFileSync(join(base, name));
     const remote = await fetch(new URL(name, url), { redirect:"error" });
     expect(remote.status, name).toBe(200);
-    expect(sha(await remote.arrayBuffer()), name).toBe(sha(local));
+    expect(sha(Buffer.from(await remote.arrayBuffer())), name).toBe(sha(local));
     hashes[name] = sha(local);
     if (name.startsWith("assets/bg3-")) bytes += local.length;
   }

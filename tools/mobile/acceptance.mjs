@@ -65,7 +65,7 @@ const applicable = obj=>obj.status!=="неприменимо";
 function verifyFile(name){
   assert.equal(typeof name,"string");
   assert.ok(!name.includes("\\")&&!name.includes("\0")&&!isAbsolute(name) && !name.split("/").includes(".."),name);
-  const code=name==="library.html" || /^(?:src|e2e|tools|docs)\//.test(name);
+  const code=["library.html","index.html","vite.config.ts","package.json","playwright.config.ts"].includes(name) || /^(?:src|e2e|tools|docs)\//.test(name);
   const file=resolve(code?".":out,name),tail=relative(resolve("."),file);
   assert.ok(tail && !tail.startsWith(".."+sep) && !isAbsolute(tail),name);
   if(assets.has(name))return;

@@ -5,6 +5,11 @@ import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
 import {readFileSync, readdirSync, writeFileSync} from "node:fs";
 
+import { assessProfiles, matrix } from "./profile-proof.mjs";
+import { assessComponents } from "./component-proof.mjs";
+import { assessArtwork } from "./art-proof.mjs";
+import { phones } from "./viewports.mjs";
+
 const digest=data=>createHash("sha256").update(data).digest("hex");
 const base="test-results/mobile/";
 const json=path=>JSON.parse(readFileSync(path,"utf8").trim());
@@ -108,7 +113,8 @@ export function corroborate({all,idMap,verifyFile,assets,metadata,strict}) {
   assert.ok(components.passed && !components.problems.length);
   assert.equal(components.profiles.length,13);assert.equal(components.tabs.length,7);
   const consistency=check("consistency/report.json");
-  assert.equal(consistency.records.length,16);
+  assert.deepEqual(consistency.phones,phones);
+  assert.equal(consistency.records.length,8*phones.length);
   for(const rec of consistency.records) {
     assert.equal(rec.status,"подтверждено");
     assert.ok(!rec.errors.length&&!rec.differences.length);
@@ -131,26 +137,20 @@ export function corroborate({all,idMap,verifyFile,assets,metadata,strict}) {
     requireFiles(r.screens.map(s=>"gearart/"+s.file));
   }
   for (const r of check("martial/runs.json"))requireFiles([r.script,...r.evidence]);
-  const mobile=check("targets/metrics.json");
-  assert.ok(mobile.length===15 && !check("targets/issues.json").length);
-  for(const m of mobile)assert.ok(m.steps.length && !m.errors.length && m.steps.every(s=>!s.failures.length));
-  const keyboard=check("journey/keyboard.json");
-  assert.ok(keyboard.status==="passed" && keyboard.runs.length===4);
-  for(const r of keyboard.runs){
-    assert.equal(r.status,"passed");
-    requireFiles(r.frames.map(f=>f.file));
-  }
   const pictures=check("featureart/checks.json");
   const offline=check("featureart/offline/availability.json");
   const catalog=check("featureart/catalog/observations.json");
   const missing=Object.keys(pictures.failedMatches);
+  assert.equal(missing.length,0);
+  assert.equal(Object.keys(pictures.filledMatches).length,81);
   assert.equal(offline.serviceWorkerResponses,pictures.delivery.verifiedCachePaths);
   assert.equal(Object.keys(offline.rows).length,spell.unique);
   assert.equal(catalog.gaps.length,missing.filter(k=>k.startsWith("item:")).length);
   assert.ok(!pictures.blank.length&&!pictures.lowContrast.length);
   audit.art={catalog:catalog.rows,excluded:catalog.excluded.length,reference:pictures.references.length,
     drawings:pictures.delivery.verifiedCachePaths,originalFiles:pictures.delivery.sources,
-    manifest:"featureart/checks.json",review:"featureart/review.md",missing};
+    manifest:"featureart/checks.json",review:"featureart/review.md",missing,filled:pictures.delivery.filled,
+    kinds:pictures.delivery.kinds};
   const inventory=check("featureart/archive.json");
   requireFiles(inventory.featureart);
   requireFiles(inventory.equipment);
@@ -253,49 +253,9 @@ export function corroborate({all,idMap,verifyFile,assets,metadata,strict}) {
       assert.equal(assets.get(s.file).sha256,s.sha256);
       assert.ok(s.lines.length&&s.lines.every(l=>[3,4.5].includes(l.target)&&l.ratio>=l.target),s.id);
     }
-    const ordered=check("gesture-order/summary.json");
-    assert.ok(ordered.passed&&ordered.runs.length===8);
-    for(const engine of ["chromium","webkit"])for(const order of ["before","during"])for(const gesture of ["tap","hold"]){
-      const id=engine+"-"+order+"-"+gesture;
-      const sample=ordered.runs.find(r=>r.id===id);
-      assert.ok(sample?.passed&&!sample.errors.length,id);
-      assert.equal(sample.first.dialogs,Number(order==="before"));
-      assert.equal(sample.first.throws,Number(order==="before"&&gesture==="tap"));
-      assert.equal(sample.next.throws,sample.first.throws+1);
-      assert.equal(sample.files.length,2);
-      requireFiles(sample.files);
-    }
-    const wrapping=check("review/wrapping.json");
-    const large=check("large-text/summary.json");
-    assert.notEqual(wrapping.sha,tests.sha);
-    assert.equal(wrapping.previous.runs.length,18);
-    assert.equal(wrapping.previous.runs.filter(r=>!r.passed).length,12);
-    assert.ok(large.passed&&large.runs.length===18);
-    requireFiles(["tools/mobile/large-text.mjs","src/ui/Sheet.css"]);
-    for(const engine of ["chromium","webkit"])for(const size of ["320-640","320-740","390-844"])
-      for(const hero of ["cleric","glory","watchers"]){
-        const id=[engine,size,hero].join("-");
-        const old=wrapping.previous.runs.find(r=>r.id===id);
-        const current=large.runs.find(r=>r.id===id);
-        assert.ok(old&&current?.passed&&!old.errors.length&&!current.errors.length,id);
-        assert.equal(old.file,id+".png");
-        assert.equal(current.file,old.file);
-        assert.equal(current.bundle,build.entry);
-        assert.equal(old.word,current.word);
-        assert.equal(old.lines.join(""),old.word);
-        assert.equal(old.lines.at(-1).length===1,size.startsWith("320-"));
-        assert.deepEqual(current.lines,[current.word]);
-        assert.equal(current.scale,32);
-        assert.ok(current.size>=30&&current.size===old.size);
-        assert.deepEqual(current.paid,old.paid);
-        const original="review/wrapping/"+old.file;
-        requireFiles([original,"large-text/"+current.file]);
-        assert.equal(assets.get(original).sha256,old.sha256);
-      }
     audit.readability={frames:contrast.screens.length,points:contrast.checked,
-      wrapping:{scenarios:large.runs.length,previous:wrapping.sha,review:"review/wrapping.json"},
-      lines:contrast.screens.flatMap(s=>s.lines).length,gestures:ordered.runs.length,
-      previous:baseline.sha,review:"review/diagnosis.json"};
+      lines:contrast.screens.flatMap(s=>s.lines).length,previous:baseline.sha,review:"review/diagnosis.json"};
+    assessProfiles({check,requireFiles,build,audit});
     assert.equal(validation.batch,build.batch);
     assert.ok(validation.passed && validation.results.length===5);
     for(const row of validation.results){
@@ -307,7 +267,7 @@ export function corroborate({all,idMap,verifyFile,assets,metadata,strict}) {
     const library=check("library/summary.json");
     const html="library/index.html";
     assert.ok(library.passed && !library.errors.length);
-    assert.equal(library.profiles.length,6);
+    assert.deepEqual(library.profiles.map(r=>r.name).sort(),matrix.map(p=>p.key).sort());
     assert.equal(library.sha256,digest(readFileSync(base+html)));
     const owners=[...route.map(c=>c.classId),...prof.records.map(r=>r.sid)];
     assert.deepEqual(library.classes.slice().sort(),owners.map(id=>"badge:"+id).sort());
@@ -319,6 +279,8 @@ export function corroborate({all,idMap,verifyFile,assets,metadata,strict}) {
     for(const check of ["kept","hold","bond","denied","waiting","orbit","active","inactive","manual","legacy","stowed-card"])
       assert.ok(visits.includes("equipment-"+check),check);
     for(const run of library.profiles) {
+      assert.deepEqual(run.viewport,matrix.find(p=>p.key===run.name).viewport);
+      assert.equal(run.scale,100);
       assert.deepEqual(run.visits.map(s=>s.name),visits);
       assert.ok(run.visits.every(s=>!s.issues.length));
       assert.deepEqual(run.chapters.flatMap(c=>c.ids).sort(),descriptions);
@@ -357,19 +319,9 @@ export function corroborate({all,idMap,verifyFile,assets,metadata,strict}) {
       else assert.equal(row.bundle,build.entry,row.file);
     }
     audit.geometry=geometry.totals;
-    const keys=check("journey/keys.json");
-    assert.equal(keys.status,"passed");
-    assert.equal(keys.runs.length,16);
-    for(const r of keys.runs){
-      assert.equal(r.status,"passed",r.id);
-      assert.ok(!r.errors.length && r.keys.length && r.keys.every(k=>k.trusted && k.pointer==="touch" && k.inside),r.id);
-      requireFiles(r.frames.map(f=>f.file));
-    }
-    audit.keyboard={devices:"Стенд мобильного браузера",scenarios:keys.runs.length,
-      interactions:keys.runs.reduce((sum,r)=>sum+r.keys.length,0),frames:keys.runs.flatMap(r=>r.frames).length,
-      viewport:keyboard.runs.length};
-    requireFiles(["tools/mobile/touch-keys.mjs","tools/mobile/keyboard.mjs","tools/mobile/frame.mjs","tools/mobile/geometry.mjs"]);
-    requireFiles(["resources/library/summary.json"]);
+    const material={check,requireFiles,build,audit,assets,members,json};
+    assessComponents({...material,components,consistency});
+    assessArtwork({...material,pictures,library});
     assert.equal(e2e.sha,tests.sha);
   }
   return audit;

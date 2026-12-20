@@ -26,6 +26,30 @@ const required=new Set([
 const knownClass=/^(?:game-row(?:-(?:main|info|control|copy|title|meta|detail|price))?|mechanic-(?:part|price|effects|summary|attack|die|save|line|economy)|slot-price|slot-square|res-price|res-scale|res-balance|result-board|play-type|damage-group|item-dice-line|history-type|aa-tile|main-(?:stat|passive|check)|roll-technique)$/;
 for(const name of required)if(!names.has(name))problems.push({reason:"Удалён общий компонент "+name});
 const classes=JSON.parse(read("src/data/gen/classes.json"));
+// Resource prices need the owner even when two characters have an identically
+// named pool. A local counter without a resource ID (HP, choices) is different.
+const owners=[];
+function literal(value) {
+  while(value&&["TSAsExpression","TSSatisfiesExpression","ParenthesizedExpression","TSTypeAssertion"].includes(value.type))value=value.expression;
+  return value?.value;
+}
+for(const [path,{code,program}] of graph) {
+  if(!program||!path.startsWith("src/ui/"))continue;
+  const cut=path==="src/ui/tabs/CombatTab.tsx"?code.indexOf("function TableCombat("):-1;
+  visit(program,n=>{
+    if(cut>=0&&n.start>=cut)return false;
+    const object=n.type==="ObjectExpression";
+    if(!object&&n.type!=="JSXOpeningElement")return;
+    const tag=object?literal(n.properties.find(p=>(p.key?.name??p.key?.value)==="kind")?.value):resolveTag(path,n.name)?.name??n.name.name;
+    if(object&&!["resource","stock"].includes(tag))return;
+    if(!object&&!["Balance","ResourcePrice"].includes(tag))return;
+    const props=new Set(object?n.properties.map(p=>p.key?.name??p.key?.value):n.attributes.map(a=>a.name?.name));
+    if(!props.has("id"))return;
+    const place={path,line:code.slice(0,n.start).split("\n").length,tag};
+    if(!props.has("c")||!props.has("sheet"))problems.push({...place,reason:"Цена или остаток не связаны с владельцем"});
+    else owners.push(place);
+  });
+}
 for(const path of files) {
   const {code:text,imports,program}=graph.get(path), name=path.split("/").pop();
   const uses=callSites.get(path), controls=[];
@@ -97,9 +121,9 @@ const calls=catalog.reduce((sum,c)=>sum+c.uses.length,0);
 if(placements+Object.values(composed).reduce((n,x)=>n+x,0)!==calls)throw Error("Не все вызовы разрешены");
 const summary={passed:!problems.length,scope:"Личный лист. Вкладка боя проверяется через PersonalCombat.",
   scanned:files.length,files,partial,placements,calls,catalog,hosts,natives,
-  totals,composed,tabs,profiles,consumers,problems};
+  totals,composed,tabs,profiles,consumers,owners,problems};
 mkdirSync(dir,{recursive:true});
 writeFileSync(dir+"/consumers.json",JSON.stringify(summary,null,2)+"\n");
 console.log({scanned:summary.scanned,placements:summary.placements,consumers:consumers.length,
-  tabs:tabs.length,profiles:profiles.length,api:catalog.length,modules:hosts.length,calls,problems:problems.length});
+  tabs:tabs.length,profiles:profiles.length,api:catalog.length,modules:hosts.length,calls,owners:owners.length,problems:problems.length});
 if(problems.length){console.error(problems.slice(0,20));process.exitCode=1;}

@@ -40,6 +40,10 @@ export function usePress(onTap: () => void, onLong: () => void) {
     if (!e.isPrimary || e.button !== 0) return;
     stop();
     suppress.current = false;
+    // Assistive activation can send a full synthetic pointer sequence without
+    // screen coordinates. Its click is intentional, even when detail is 1.
+    // Do not start a hold or reject a release outside the physical target.
+    if (!e.isTrusted && e.clientX === 0 && e.clientY === 0) return;
     const node = e.currentTarget;
     const scrolled = observeOffsets(node);
     const onScroll = () => { if (scrolled()) cancel(); };
