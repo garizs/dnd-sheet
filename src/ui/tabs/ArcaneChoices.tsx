@@ -25,7 +25,7 @@ export function TargetNames({ max, title, names, setNames, exclude }: {
     <div className={styles.line}><span>{title} · <Balance left={values.length} max={max} /></span></div>
     <div className={styles.choices}>{values.map(value => <button key={value} onClick={() => setNames(values.filter(v => v !== value))}>{value} ×</button>)}</div>
     <div className={styles.line}><input aria-label={title} placeholder="Имя или метка" value={name} maxLength={48} onChange={e => edit(e.target.value)} />
-      <button disabled={!!self || duplicate || !clean || values.length >= max} onClick={() => { setNames([...values, clean]); edit(""); }}>Добавить цель</button></div>
+      <button className={styles.addTarget} disabled={!!self || duplicate || !clean || values.length >= max} onClick={() => { setNames([...values, clean]); edit(""); }}>Добавить цель</button></div>
     {self ? <small>Себя выбрать нельзя</small> : duplicate && <small>Цель уже добавлена</small>}
   </>;
 }

@@ -148,7 +148,7 @@ export function spendCost(x: Character, sheet: Sheet, card: ActCard): string | n
     // XGE p. 56. Eldritch Smite specifically spends a warlock slot.
     const slot = abilitySlot(availableSlots(x, sheet), card.key, k.slot);
     if (!slot || !spendSlot(x, sheet, slot)) return null;
-    return `ячейка ${slot.source === "pact" ? "колдуна " : ""}${slot.level} уровня`;
+    return `${"created" in slot && slot.created ? "созданная " : ""}ячейка ${slot.source === "pact" ? "колдуна " : ""}${slot.level} уровня`;
   }
   if (k.unlimited || !k.n) return k.label;
   const used = spendResource({ ...k, used: x.used[k.res] ?? 0 }, k.n);
@@ -156,6 +156,21 @@ export function spendCost(x: Character, sheet: Sheet, card: ActCard): string | n
   x.used[k.res] = used;
   if (actGuidance[card.id]?.mode === "choice") return `${k.n} из запаса`;
   return paymentLabel(card, k) === k.label ? k.label.replace(/ · .*$/, "") : `${k.n} из запаса (${k.label})`;
+}
+
+/** A receipt is based on the actual mutation, including a last charge.
+ * Do not report a deduction for an unlimited or zero-cost activation. */
+export function abilityReceipt(card: ActCard, spent: string | null, before: Character, after: Character) {
+  if (!spent) return null;
+  const k = card.cost;
+  if (k && "res" in k && !invocationMinimum(card.key)) {
+    if (k.unlimited || !k.n) return null;
+    if (spent.toLocaleLowerCase("ru") === card.name.toLocaleLowerCase("ru")) {
+      const left = (hero: Character) => Math.max(0, k.max - (hero.used[k.res] ?? 0));
+      return `${left(before)}/${k.max} → ${left(after)}/${k.max}`;
+    }
+  }
+  return "−" + spent;
 }
 
 /** "Использовать": cost + economy + dice, with "Отменить" in a notice */
@@ -203,7 +218,7 @@ export function applyCard(c: Character, sheet: Sheet, card: ActCard, pick?: true
   const after = structuredClone(useStore.getState().chars[c.id]);
   roll();
   if (options.quiet) return true;
-  const text = [`${card.name}`, spent ? `−${spent}` : null, card.economy !== "none" && card.economy !== "passive" && card.economy !== "free" ? ECONOMY_RU[card.economy].toLowerCase() : null]
+  const text = [card.name, abilityReceipt(card, spent, snap, after), card.economy !== "none" && card.economy !== "passive" && card.economy !== "free" ? ECONOMY_RU[card.economy].toLowerCase() : null]
     .filter(Boolean)
     .join(" · ");
   st.notify({

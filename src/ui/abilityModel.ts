@@ -2,6 +2,8 @@ import type { ActCard } from "../rules/acts";
 import type { Character } from "../rules/character";
 import type { Sheet } from "../rules/derive";
 import { invocationMinimum } from "../rules/abilityUse";
+import { manualResourceIds, restoresDivineSlot } from "../rules/abilitySlots";
+import { actGuidance } from "../rules/manualActs";
 import { availableResourceSlots, repeatPayments, type RepeatPayment } from "../rules/resources";
 import type { Price } from "./library/model";
 import { weaponEffects } from "./library/Mechanics";
@@ -48,6 +50,10 @@ export function abilityPrice(card: ActCard,c:Character,sheet:Sheet): Price | und
   if (k.unlimited) return {kind:"unlimited"};
   if (k.max === 0 || card.key === "arcane-recovery") return;
   if (!k.n) return {kind:"free"};
+  if (restoresDivineSlot(card.key)) {
+    const ids = manualResourceIds(sheet,k.res,actGuidance[card.id]?.extra);
+    return {kind:"all", prices:Array.from(ids,id=>({kind:"resource" as const,id,n:1,c,sheet}))};
+  }
   const manual=manifestationSlots(card,c,sheet);
   if (manual) {
     if (!manual.length) return {kind:"slot",level:1,minimum:true};

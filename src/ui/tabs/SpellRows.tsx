@@ -112,7 +112,7 @@ export function SlotBank({ c, sheet, compact = false }: Hero & { compact?: boole
     if (i < 0) x.pactUsed = Math.max(0, Math.min(pact?.count ?? 0, x.pactUsed + n));
     else x.slotsUsed[i] = Math.max(0, Math.min(ordinary[i], (x.slotsUsed[i] ?? 0) + n));
   }, "Ручная правка ячеек");
-  const control = (i: number, used: number, max: number, level: number) => <div className={styles.line} key={i}>
+  const control = (i: number, used: number, max: number, level: number) => <div className={styles.slotEdit} key={i}>
     <SlotPrice slot={{source:i < 0 ? "pact" : "spell",level,left:max - used,max}} mode="choice" compact />
     <span><button aria-label={"Потратить · " + (i < 0 ? "Договор" : numeral(level))} disabled={used >= max} onClick={() => change(i, 1)}>−</button>
       <button aria-label={"Вернуть · " + (i < 0 ? "Договор" : numeral(level))} disabled={!used} onClick={() => change(i, -1)}>+</button></span>

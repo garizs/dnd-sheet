@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { editManualPool, manualPools, type ManualPool, type SlotCorrections } from "../rules/abilitySlots";
+import { editManualPool, manualPools, manualResourceIds, type ManualPool, type SlotCorrections } from "../rules/abilitySlots";
 import { slotName } from "../rules/resourcesSlot";
 import type { ActCard } from "../rules/acts";
 import { ECONOMY_RU } from "../rules/acts";
@@ -19,8 +19,8 @@ export function ManualAct({ card, c, sheet, guide }: Props) {
   const { economy, cost } = card;
   const action = !guide.otherReaction && (economy === "action" || economy === "bonus" || economy === "reaction");
   const [spent,setSpent]=useState<SlotCorrections>({});
-  const slots = guide.slots ? manualPools(c,sheet,spent) : [];
-  const ids = new Set([cost && "res" in cost ? cost.res : undefined, guide.extra].filter((id): id is string => !!id));
+  const slots = guide.slots ? manualPools(c,sheet,spent,card.key) : [];
+  const ids = manualResourceIds(sheet, cost && "res" in cost ? cost.res : undefined, guide.extra);
   const available = sheet.resources.filter(r => ids.has(r.id));
   const why = economyBlocked(turnOf(c), economy);
   const connected = tableActs();
@@ -37,7 +37,7 @@ export function ManualAct({ card, c, sheet, guide }: Props) {
   const adjust=(slot:ManualPool,left:number)=>{
     if (!connected && useStore.getState().chars[c.id]!==c) return;
     let ok=false;
-    edit(x=>{ok=editManualPool(x,sheet,slot,left,spent);});
+    edit(x=>{ok=editManualPool(x,sheet,slot,left,spent,card.key);});
     if (ok && slot.created) setSpent(prev=>({...prev,[slot.level]:(prev[slot.level] ?? 0)+slot.left-left}));
   };
   return (

@@ -10,6 +10,10 @@
 .bank { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; border:0; padding:0; background:none; font-size:.81rem; color:var(--text-2); width:100% }
 .bank { min-height:var(--mobile-target); min-width:var(--mobile-target) }
 .bank[data-compact=true] { width:auto; justify-content:flex-end }
+.slotEdit { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-block:8px }
+.slotEdit > span:last-child { display:flex; gap:8px; margin-inline-start:auto }
+.slotEdit button, button.addTarget { min-inline-size:var(--mobile-target); min-block-size:var(--mobile-target) }
+.slotEdit button { padding-inline:6px }
 .pact { display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap; flex-basis:100%; justify-content:flex-end }
 .filters { gap:5px; margin:7px 0 }
 .filters button { flex:auto; padding-inline:9px; min-height:44px; min-width:44px; font-size:.88rem; background:transparent }

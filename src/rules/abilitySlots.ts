@@ -2,14 +2,29 @@ import type { Character } from "./character";
 import { derive, type Sheet } from "./derive";
 import { resourceSlotPools, slotKey } from "./resourcesSlot";
 import { spendResourceSlot, type ResourceSlot } from "./resources";
-import { sheetMatchesHero } from "./resourcesBase";
+import { CHANNEL, OATH, sheetMatchesHero } from "./resourcesBase";
 
 export type ManualPool = ResourceSlot & {max:number};
 /** Credits live only in the current editor. They are not additional spell slots. */
 export type SlotCorrections = Readonly<Record<number,number>>;
 
-export function manualPools(c:Character, sheet:Sheet, spent:SlotCorrections): ManualPool[] {
+/** The printed extra cost in the manual guide still names the oath channel,
+ * even after the hero has gained a shared cleric channel. */
+export function manualResourceIds(sheet: Sheet, main?: string, extra?: string) {
+  const shared = sheet.resources.some(r => r.id === CHANNEL);
+  return new Set([extra, main].filter((id): id is string => !!id)
+    .map(id => id === OATH && shared ? CHANNEL : id));
+}
+
+export const restoresDivineSlot = (key?: string) =>
+  key === "paladin-harness-divine-power" || key === "cleric-harness-divine-power";
+
+export function manualPools(c:Character, sheet:Sheet, spent:SlotCorrections, action?:string): ManualPool[] {
   const pools=resourceSlotPools(c,sheet);
+  if (restoresDivineSlot(action)) {
+    const limit = Math.ceil(sheet.prof.value / 2);
+    return pools.filter(pool => !pool.created && pool.level <= limit);
+  }
   for (const [key,n] of Object.entries(spent)) {
     const level=Number(key);
     if (!n || !Number.isSafeInteger(n) || n<0 || level<1 || level>5) continue;
@@ -24,12 +39,12 @@ export function manualPools(c:Character, sheet:Sheet, spent:SlotCorrections): Ma
 
 /** One press selects one concrete source. A newly exhausted ordinary bank
  * must never fall through to a temporary slot or a pact slot at the same level. */
-export function editManualPool(c:Character, sheet:Sheet, pool:ManualPool, left:number, spent:SlotCorrections) {
+export function editManualPool(c:Character, sheet:Sheet, pool:ManualPool, left:number, spent:SlotCorrections, action?:string) {
   if (!sheetMatchesHero(sheet,c) || !Number.isSafeInteger(left) || left<0 ||
       left>pool.max || Math.abs(pool.left-left)!==1) return false;
-  if (left<pool.left) return spendResourceSlot(c,sheet,pool);
-  const current=manualPools(c,derive(c),spent).find(s=>slotKey(s)===slotKey(pool));
+  const current=manualPools(c,derive(c),spent,action).find(s=>slotKey(s)===slotKey(pool));
   if (!current || current.level!==pool.level || current.left!==pool.left || current.max!==pool.max) return false;
+  if (left<pool.left) return spendResourceSlot(c,sheet,pool);
   const i=pool.level-1;
   if (pool.created) {
     const temp=c.resourceEffects?.createdSlots;
