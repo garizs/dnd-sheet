@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { IconInfoCircle, IconX } from "@tabler/icons-react";
 import { usePress } from "./press";
 import { Art } from "./Art";
+import { titleText } from "./library/TitleText";
 import "./Sheet.css";
 
 interface Props {
@@ -207,7 +208,7 @@ function LayerDialog({ onClose, onInfo, title, subtitle, art, footer, label, cla
         <header className={"sheet-title" + (art ? " with-art" : "")}>
           {art && <Art art={art} size={72} />}
           <div className="sheet-caption" {...(onInfo ? captionPress : {})}>
-            {title && <h2 id={titleId}>{title}</h2>}
+            {title && <h2 id={titleId}>{typeof title === "string" ? titleText(title) : title}</h2>}
             {subtitle && <div className="sheet-subtitle">{subtitle}</div>}
           </div>
           {onInfo && <button type="button" className="ghost roll-info" ref={infoButton}

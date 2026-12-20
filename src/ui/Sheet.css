@@ -41,6 +41,7 @@ dialog.sheet-dialog .sheet {
   background:var(--mobile-item-bed); border-radius:11px;
 }
 .sheet-caption { flex:1 1 auto; min-width:0 }
+.level-ordinal { white-space:nowrap; hyphens:none }
 .sheet-title.with-art .sheet-caption { flex-basis:9.5em }
 .sheet-title h2 { margin:0; font: 700 1.27rem/1.22 var(--mobile-font-title); color:var(--mobile-title-ink) }
 .sheet-subtitle { margin-top:5px; font-size:.84rem; font-weight:550; color:var(--text-2) }

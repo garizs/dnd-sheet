@@ -11,6 +11,7 @@ import { Sheet } from "../Sheet";
 import { DamageType } from "../DamageType";
 import { Balance, ResourcePrice, SlotPrice } from "../Cost";
 import { EffectsPreview } from "./EffectsPreview";
+import { markedText, titleText } from "./TitleText";
 import { visibleFacts, type CardMode, type Economy, type EffectPart, type Fact, type FactList, type MechanicKind, type Price, type TextRanges } from "./model";
 import "./mechanics.css";
 
@@ -76,23 +77,12 @@ export function MechanicPrice({value,id}: {value:MaybePrice;id?:string}) {
   </span>;
 }
 
-function matches(text:string, ranges?:TextRanges) {
-  if (!ranges?.length) return text;
-  const elements:ReactNode[] = [];
-  let offset=0;
-  for (const [a,b] of ranges) {
-    if (a < offset || b <= a || b > text.length) continue;
-    elements.push(text.slice(offset,a), <mark key={a}>{text.slice(a,b)}</mark>);
-    offset=b;
-  }
-  return [...elements,text.slice(offset)];
-}
 function FactContent({value}: {value:Fact}) {
   if (typeof value !== "object") return <span>{value}</span>;
   switch (value.kind) {
     case "attack": return <AttackBonus bonus={value.bonus}/>;
     case "save": return <SaveDC {...value}/>;
-    case "match": return <span data-fact="match">{matches(value.text,value.matches)}</span>;
+    case "match": return <span data-fact="match">{markedText(value.text,value.matches)}</span>;
     case "condition": return <span className="mechanic-fact" data-fact="condition">
       <Art art={"condition:"+value.id} size={23}/>{value.text}
     </span>;
@@ -180,7 +170,7 @@ export function MechanicRow({
   const content = <>
     {art && <Art art={art} size={size}/>}
     <span className="game-row-copy">
-      <span className="game-row-title">{matches(title,titleMatches)}</span>
+      <span className="game-row-title">{titleText(title,titleMatches)}</span>
       {hasDetail &&
         <span id={describe && uid+"-detail"} className="game-row-detail"><span className="mechanic-line">
           {!!effects?.length && <EffectsPreview parts={effects}/>}<Facts items={detail}/>
