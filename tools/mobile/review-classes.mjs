@@ -1,6 +1,6 @@
 // Human-reviewed evidence, keyed explicitly by scenario. A complete set of files
 // can only rule out a missing artifact. It can never supply a positive verdict.
-import { readFileSync, existsSync, mkdirSync, writeFileSync, statSync } from "node:fs";
+import { readFileSync, readdirSync, existsSync, mkdirSync, writeFileSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 
@@ -14,8 +14,13 @@ const lock = JSON.parse(text("src/data/bg3-lock.json"));
 const manifestChanged = hash(JSON.stringify(lock)) !== badges.manifest.sha256;
 const rows = observations.rows.filter(d => d.source.startsWith("classes/"));
 const classes = [...new Set(rows.map(d => d.id.split("-")[0]))].sort();
-const groups = new Set(rows.flatMap(d => d.observations.map(o => o.group)));
-const latest = new Map([...groups].map(g => [g, new Map(data(g + "/ledger.json").map(o => [o.id, o]))]));
+const latest = readdirSync(root).filter(g => existsSync(root + g + "/ledger.json"))
+  .flatMap(group => data(group + "/ledger.json").map(o => ({ ...o, group })));
+// A group can repeat the same scenario on different engines or even the same
+// device. Match every published field once per occurrence, regardless of order.
+const signature = o => JSON.stringify(Object.keys(o)
+  .filter(key => !["id", "revision", "version"].includes(key)).sort()
+  .map(key => [key, o[key]]));
 const reports = {};
 const verdicts = {
   "=": "сопоставлено",
@@ -42,11 +47,19 @@ function review(id, notes) {
     assert(row.includes(d.id), d.source);
     const sub = subList.find(s => d.requirement[0].includes("\x60" + s.sid + "\x60"));
     const anomalies = [];
-    const active = d.observations.map(o => {
-      const log = latest.get(o.group)?.get(d.id);
-      if (!log) anomalies.push("Нет записи в журнале " + o.group);
-      return { ...o, ...log };
-    });
+    const unmatched = latest.filter(o => o.id === d.id);
+    const active = [];
+    for (const o of d.observations) {
+      const key = signature(o);
+      const index = unmatched.findIndex(log => signature(log) === key);
+      if (index !== -1) active.push(unmatched.splice(index, 1)[0]);
+      else anomalies.push("Нет совпадающего наблюдения в журнале " + o.group + " · " + o.engine);
+    }
+    for (const o of unmatched) {
+      anomalies.push("Наблюдение отсутствует в сводке " + o.group + " · " + o.engine);
+      active.push(o);
+    }
+    const changedSinceSummary = anomalies.length > 0;
     const files = new Set(active.flatMap(o => [...o.evidence, o.script]));
     const proof = [];
     if (d.observations.length === 0) anomalies.push("Нет наблюдения");
@@ -84,7 +97,7 @@ function review(id, notes) {
       id: d.id, requirement: d.requirement.filter(Boolean), source: d.source,
       claim: d.status, groups: active.map(o => o.group),
       observed: active.map(o => o.result), ...manual,
-      changedSinceSummary: d.observations.some((o, i) => o.result !== active[i].result),
+      changedSinceSummary,
       ...(sub ? { subclass: sub.sid, unlock: sub.level, first: sub.first, badge: sub.file } : {}),
       proof, references: [...files], anomalies,
     });

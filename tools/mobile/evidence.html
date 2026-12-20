@@ -291,7 +291,7 @@ function classes(id,sid){
     detail("Проверки всех уровней",
       text(n(classInfo.levels)+" состояний персонажа и "+n(classInfo.advances)+" переходов между уровнями проверены по правилам. Для опций TCE проверено ещё "+n(classInfo.variants)+" состояний."),
       info("Карточки "+n(classInfo.cards)+" подклассов открыты в приложении. В журнале отдельно указаны проверки правил и ручной учёт эффекта."),
-      refList(["classRoutes/"+c.id+".json","spellart/subclasses.json","spellart/summary.json","spellart/tce.json","review/classes.json"])));
+      refList(["classRoutes/"+c.id+".json","spellart/subclasses.json","spellart/summary.json","spellart/tce.json","review/classes.json","review/class-frames.json"])));
 }
 let filter={word:"",state:"",group:""};
 const normalize=s=>String(s).toLowerCase().replaceAll("ё","е").trim();

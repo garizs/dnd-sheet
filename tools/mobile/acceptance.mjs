@@ -78,7 +78,8 @@ function accept(group,entry) {
       assert.ok(body.evidence?.length && body.checks.length,id+" нет результатов");
       if(body.checks.includes("ui")) assert.ok(body.evidence.some(p=>/\.(?:png|webp|webm|jpg|mp4)$/.test(p)),id+" нет экрана");
     }
-    for(const resource of [...body.evidence??[],body.script,...body.scripts??[]].filter(Boolean)) {
+    for(const resource of [...body.evidence??[],body.script,...body.scripts??[],
+      ...body.relatedScripts??[],body.additionalScript].filter(Boolean)) {
       try{ verifyFile(resource); }catch(e){issues.push(id+" · "+e.message);}
     }
   } else assert.ok(body.result.trim().length>=14 && !body.checks.length,id+" причина неприменимости");

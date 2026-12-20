@@ -71,6 +71,16 @@ export function corroborate({all,idMap,verifyFile,assets,metadata,strict}) {
   }
   const route=check("classRoutes/index.json");
   assert.equal(route.length,13);
+  const reviewedFrames=check("review/class-frames.json").frames;
+  assert.deepEqual(reviewedFrames.map(c=>c.id).sort(),route.map(c=>c.classId).sort());
+  for(const c of reviewedFrames) {
+    assert.ok(c.files.length && c.note.trim().length>10,c.id);
+    verifyFile(c.spec);
+    for(const f of c.files) {
+      verifyFile(f.path);
+      if(strict)assert.equal(assets.get(f.path).sha256,f.sha256,f.path);
+    }
+  }
   for(const hero of route) {
     assert.equal(hero.status,"checked",hero.classId);
     assert.equal(hero.errors.length,0);

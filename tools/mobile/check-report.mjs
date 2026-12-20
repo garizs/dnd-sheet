@@ -63,11 +63,33 @@ for (const [engine,width,height] of [[chromium,390,844],[webkit,320,640]]) {
       await snap(key);
     }
     await nav("mechanics");
+    const example=locate("main > details").first();
+    await example.locator("summary").tap();
+    await expect(example.locator("figcaption")).toHaveText("Строки четырёх источников");
+    for(const kind of ["Вещь","Оружие","Заклинание","Умение"]) {
+      for(const state of ["описание","результат","история"]) {
+        await example.locator(".pager button").last().tap();
+        await expect(example.locator("figcaption")).toHaveText(kind+" · "+state);
+        await example.locator("img").evaluate(img=>img.decode());
+      }
+    }
+    await expect(example.locator(".pager button").last()).toBeDisabled();
+    await snap("comparison");
+    if(process.argv.includes("--library")) {
+      await locate('a[href$="#comparison"]').tap();
+      await expect(locate(".demo h2")).toHaveText("Один урон в четырёх источниках");
+      await page.goBack();
+      await expect(locate("h1")).toHaveText("Одна механика на разных экранах");
+    }
     await locate('main select').first().selectOption("pact-320");
     await page.waitForFunction(()=>document.querySelector("main").dataset.page==="mechanics/pact-320");
     await locate("main .pager button").last().tap();
     await snap("mechanics");
     await nav("journal");await expect(locate("main .go")).toHaveCount(506);
+    for(const [option,count] of [["оговорка",53],["заблокировано",2],["неприменимо",17],["подтверждено",487],["",506]]){
+      await locate('main select[aria-label="Результат"]').selectOption(option);
+      await expect(locate("main .go")).toHaveCount(count);
+    }
     await locate('main input').fill("gear-22");
     await expect(locate("main .go")).toHaveCount(1);
     await snap("found");await locate("main .go").tap();
