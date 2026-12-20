@@ -5,8 +5,8 @@
 .level-up summary { padding: 10px 0; cursor: pointer; font-weight: 650; }
 .level-up section { border-top: 1px solid var(--border); padding-top: 8px; }
 .level-up section:first-of-type { border-top: 0; padding-top: 0; }
-.level-up .up-desc { font-size: 14px; }
-.level-up .up-desc summary { font-size: 16px; color: var(--accent-text); }
+.level-up .up-desc { font-size: .875rem; }
+.level-up .up-desc summary { font-size: 1rem; color: var(--accent-text); }
 .level-up .chip { white-space: normal; }
 .level-up .li > .chips .chip { padding: 6px 3px; }
 .up-track { display: flex; gap: 5px; margin: 0 0 10px; }

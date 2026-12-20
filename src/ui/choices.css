@@ -1,16 +1,16 @@
 .feature-picks, .granted-spells { min-width: 0; overflow-wrap: anywhere; }
 .feature-picks > .head, .granted-spells > .head { margin: 10px 0 6px; }
-.pick-line { display: flex; gap: 8px; align-items: center; margin: 0; min-height: 46px; border-bottom: 1px solid var(--border); color: var(--text); font-size: 15px; }
-.pick-line label, .pick-line .pick-more { display: flex; gap: 8px; flex: 1; margin: 0; align-items: center; font-size: 15px; min-width: 0; min-height: 46px; color: var(--text); }
+.pick-line { display: flex; gap: 8px; align-items: center; margin: 0; min-height: 46px; border-bottom: 1px solid var(--border); color: var(--text); font-size: .9375rem; }
+.pick-line label, .pick-line .pick-more { display: flex; gap: 8px; flex: 1; margin: 0; align-items: center; font-size: .9375rem; min-width: 0; min-height: 46px; color: var(--text); }
 .pick-line input { margin: 0; }
 .pick-line button { min-height: 44px; }
 .pick-line label:has(input:disabled) { color: var(--text-2); }
 .pick-line .pick-more { display: block; background: transparent; border: 0; padding: 7px 0; text-align: left; }
-.pick-line .tip { display: block; font-size: 13px; line-height: 1.4; }
+.pick-line .tip { display: block; font-size: .8125rem; line-height: 1.4; }
 .pick-selected { background: var(--accent-bg); border-radius: 8px; }
-.pick-detail { padding: 6px 8px; font-size: 14px; }
+.pick-detail { padding: 6px 8px; font-size: .875rem; }
 .granted-spells .chip { margin-bottom: 6px; }
-.feat-description { min-width: 0; flex-basis: 100%; font-size: 14px; overflow-wrap: anywhere; }
+.feat-description { min-width: 0; flex-basis: 100%; font-size: .875rem; overflow-wrap: anywhere; }
 
 .feature-picks .game-row, .granted-spells .game-row { border-bottom: 1px solid var(--border); flex-wrap: wrap; }
 .feature-picks .game-row-main, .granted-spells .game-row-main { padding: 9px 0; flex-basis: 9rem; }

@@ -134,8 +134,6 @@ export function MainTab(props: MainProps) {
   };
   return (
     <div className="main-tab">
-      <Hint id="tap-roll">Тап бросает, удержание объясняет. Нажмите на характеристику, спасбросок или навык, чтобы бросить к20 со всеми бонусами.</Hint>
-      {seenTap && <Hint id="roll-mode">Режим следующего к20 меняется вверху. Преимущество и помеха отменяют друг друга. После броска режим сбрасывается.</Hint>}
       <Questions {...props} />
       <nav className="main-jump" aria-label="Разделы листа">
         <button type="button" onClick={() => jump(skillsTitle.current)}>Навыки</button>
@@ -172,6 +170,9 @@ export function MainTab(props: MainProps) {
         </div>
         {advantage("str") && <div className="main-roll-note">СИЛ · {advantage("str")}</div>}
       </section>
+
+      <Hint id="tap-roll">Касание бросает к20 с бонусами. Удержание показывает расчёт.</Hint>
+      {seenTap && <Hint id="roll-mode">Режим к20 вверху действует на один бросок. Преимущество и помеха отменяют друг друга.</Hint>}
 
       <section className="main-panel">
         <h2>Спасброски</h2>

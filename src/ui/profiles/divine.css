@@ -1,7 +1,7 @@
 .divine-stack,.divine-group,.divine-target { display:grid; min-width:0; gap:8px; grid-template-columns:minmax(0,1fr); }
 .divine-group { gap:0; margin:6px 0; }
 .divine-head { display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; }
-.divine-head h2 { margin:0; font-size:17px; }
+.divine-head h2 { margin:0; font-size: 1.0625rem; }
 .divine-stack p {margin:0;line-height:1.4;}
 .divine-stack input:not([type=checkbox]),.divine-stack select {width:100%; min-width:0; min-height:44px;}
 .divine-stack .divine-info { justify-self:start; padding:2px; min-height:44px; text-decoration:underline; }
@@ -16,10 +16,10 @@
 .divine-stack button[aria-pressed=true] { border-color:var(--accent); color:var(--accent); }
 .divine-target {gap:3px;}
 .divine-stack button, .divine-target input { min-height:44px; }
-.divine-report { margin:8px 0; font-size:14px; padding-block:6px; }
+.divine-report { margin:8px 0; font-size: .875rem; padding-block:6px; }
 .divine-report p {margin:3px 0;}
 .divine-center { display:grid; justify-items:center; text-align:center; gap:4px;}
-.divine-small {font-size:13px;line-height:1.4;}
+.divine-small {font-size: .8125rem;line-height:1.4;}
 .divine-row {border-top:1px solid currentColor; margin-top:4px;padding-top:6px;}
 .divine-response {display:grid;gap:8px;margin-block:8px;grid-template-columns:minmax(0,1fr);}
 .divine-line .divine-cell {flex-basis:var(--mobile-target)}

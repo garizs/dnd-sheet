@@ -112,9 +112,10 @@
 }
 .vital-side.vital-beast { display:flex; gap:6px; align-items:center; justify-content:flex-end; line-height:1.2; }
 .vital-beast > span:not(.game-art) {display:grid;min-width:0; overflow-wrap:anywhere; font-size:.875rem;}
-.vital-beast small { font-size:12px; }
+.vital-beast strong,.vital-editor > strong { hyphens:auto; }
+.vital-beast small { font-size: .75rem; }
 .vital-beast .vital-form-blocked {color:var(--mobile-gold);line-height:1.25}
-@media(max-width:360px){ .vital-beast strong {font-size:13px} .vital-beast img {max-width:29px;object-fit:contain} }
+@media(max-width:360px){ .vital-beast strong {font-size: .8125rem} .vital-beast img {max-width:29px;object-fit:contain} }
 @container personal (max-width:22.5rem) {
   .vital-actions { display:grid; grid-template-columns:minmax(0,1.48fr) minmax(0,1fr); }
   .vital-actions .vital-initiative {grid-column:1/-1; flex-wrap:wrap;}

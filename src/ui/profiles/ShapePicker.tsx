@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { fileForArt } from "../../data/art";
 import { catalogFor } from "../../data/personal";
 import { derive, inventoryName } from "../../rules/derive";
@@ -29,6 +29,7 @@ export function ShapePicker(props: ProfileActionProps) {
   const [economy, time] = useState<"action" | "bonus">(
     moon(c) && !regular(card.key) && !economyReason(c, "bonus") ? "bonus" : "action");
   const [modes, equip] = useState<Record<string, EquipmentMode>>({});
+  const equipmentHint = useId();
   const known = c.profiles?.divine?.wildSeen ?? [];
   const label = card.key === combatShape ? "Боевой дикий облик" : "Дикий облик";
   const unlimited = sheet.resources.some(r => r.id === wild && r.unlimited);
@@ -62,6 +63,7 @@ export function ShapePicker(props: ProfileActionProps) {
     {chosen && (() => {
       const cost = costOfForm(chosen);
       const manual = !chosen.id;
+      const equipped = c.inventory.filter(item => item.equipped);
       // Worn equipment and active spells can change the final AC. Preview the same
       // transformation on a separate character without touching any spent resources.
       const preview = structuredClone(c);
@@ -100,15 +102,19 @@ export function ShapePicker(props: ProfileActionProps) {
           <button disabled={!!economyReason(c, "action")} aria-pressed={economy === "action"} onClick={() => time("action")}><EconomyMark kind="action"/> Действие</button>
           {moon(c) && <button disabled={!!economyReason(c, "bonus")} aria-pressed={economy === "bonus"} onClick={() => time("bonus")}><EconomyMark kind="bonus"/> Бонус</button>}
         </div>
-        {c.inventory.filter(item => item.equipped).map(it => <label key={it.uid}>
+        {equipped.map(it => <label key={it.uid}>
           <span className="divine-line"><Art art={itemArt(it)} size={25}/>{inventoryName(it, catalogFor(c))}</span>
-          <select value={modes[it.uid] ?? "merged"} onChange={e => equip({ ...modes, [it.uid]: e.target.value as EquipmentMode })}>
-            <option value="merged">Слить с обликом</option>
-            <option value="ground">Оставить на земле</option>
-            <option value="worn">Носить · разрешено мастером</option>
+          <select aria-describedby={equipmentHint} value={modes[it.uid] ?? "merged"}
+            onChange={e => equip({ ...modes, [it.uid]: e.target.value as EquipmentMode })}>
+            <option value="merged">Слить</option>
+            <option value="ground">Оставить</option>
+            <option value="worn">Носить</option>
           </select>
         </label>)}
-        <small>Слитые вещи временно теряют свойства. Вещи на земле придётся подобрать и надеть.</small>
+        {equipped.length > 0 && <small id={equipmentHint}>
+          Носить вещи в облике можно с разрешения мастера. Слитые с обликом вещи временно теряют свойства.
+          Оставленные на земле придётся подобрать и надеть.
+        </small>}
       </ActionModal>;
     })()}
   </>;
