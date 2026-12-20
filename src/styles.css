@@ -433,8 +433,8 @@ body:has(.overlay) { overflow: hidden; }
 .roll .box { max-height: calc(100dvh - 96px - env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; }
 @media (max-width: 540px) {
   .topbar { gap: 4px; padding: 6px 8px; padding-top: calc(6px + env(safe-area-inset-top)); }
-  .topbar button, .wiz-footer button, .sheet .head button, .bg-actions button, .bg-save button { min-height: 42px; }
-  .topbar > .ghost, .sheet .head .ghost { min-width: 36px; font-size: 19px; padding: 4px; }
+  .topbar button, .wiz-footer button, .sheet .head button, .bg-actions button, .bg-save button { min-height: var(--mobile-target, 44px); }
+  .topbar > .ghost, .sheet .head .ghost { min-width: var(--mobile-target, 44px); font-size: 19px; padding: 4px; }
   .topbar > .mode-btn { font-size: 12px; padding: 4px 6px; }
   .bottomnav button { font-size: 12px; padding: 8px 0; gap: 4px; color: var(--text-2); }
   .bottomnav button.on { color: var(--accent-text); font-weight: 600; }
