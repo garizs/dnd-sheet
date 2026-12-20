@@ -1,5 +1,6 @@
 body:has(dialog.sheet-dialog[open]) { overflow: hidden }
 dialog.sheet-dialog {
+  container: card / inline-size;
   --sheet-visible: 100dvh;
   --sheet-offset: 0px;
   --sheet-limit: calc(var(--sheet-visible) - 32px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
@@ -67,4 +68,14 @@ dialog.sheet-dialog[data-short] .sheet-body { overflow:visible }
 @media (max-height:33rem) {
   dialog.sheet-dialog .sheet { display:block; overflow-y:auto }
   dialog.sheet-dialog .sheet-body { overflow:visible }
+}
+@container card (max-width: 13.2rem) {
+  dialog.sheet-dialog .sheet-title.with-art {
+    display:grid; grid-template-columns:minmax(0,1fr) 44px;
+    padding:10px 12px 11px; gap:6px;
+  }
+  .sheet-title.with-art .sheet-caption { grid-column:1/-1 }
+  .sheet-title h2, .sheet-subtitle { hyphens:auto; text-wrap:pretty }
+  .roll .sheet-title.with-art .roll-info { align-items:flex-start; padding:16px 59px 0 0 }
+  .sheet-footer { gap:6px; padding-block:8px }
 }

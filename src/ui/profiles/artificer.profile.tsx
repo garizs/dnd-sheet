@@ -5,7 +5,8 @@ import { calc, type Sheet } from "../../rules/derive";
 import { STEEL } from "../../rules/companion";
 import { add, dice, flat, formatMod } from "../../rules/dice";
 import { artEvent, artLevel, artisan, infused, sharpener } from "../../rules/profiles/artificer";
-import { chargeReason, drink, elixirNames, spendCharge } from "../../rules/profiles/artificerUse";
+import { chargeReason, prepareElixir, elixirNames, spendCharge, tinker, tinkeringModes } from "../../rules/profiles/artificerUse";
+import { instanceName } from "./equipmentRest";
 import { alchemy, openVial, smithTools } from "../../rules/profiles/equipmentRest";
 import { availableResourceSlots, spendResourceSlot } from "../../rules/resources";
 import { economyReason, spendEconomy, turnMut } from "../../rules/turn";
@@ -17,9 +18,11 @@ import { GameRow } from "../GameRow";
 import { Sheet as Modal } from "../common";
 import { rollCheck, rollDamage } from "../roll";
 import { CompanionDialog } from "./Companion";
+import { ItemInfo } from "../tabs/ItemInfo";
 import { Elixirs, InfusionList } from "./artificer.gear";
 
 const flash="flash-of-genius";
+const crafts="artificer-magical-tinkering";
 const cannon="artillerist-eldritch-cannon";
 const elixir="alchemist-experimental-elixir";
 const infuse="artificer-infuse-item";
@@ -164,6 +167,36 @@ function Cannon({c,sheet,onClose}:ProfileActionProps) {
   </Modal>;
 }
 
+function TinkerDialog({c,sheet,card,onClose}:ProfileActionProps) {
+  const update=useStore(s=>s.update);
+  const [uid,select]=useState("");
+  const [mode,set]=useState<keyof typeof tinkeringModes>("light");
+  const [text,describe]=useState("");
+  const [tiny,check]=useState(false);
+  const list=c.profiles?.artificer?.tinkering??[];
+  const max=Math.max(1,sheet.mods.int);
+  const reason=tinker(structuredClone(c),sheet,uid,mode,text,tiny);
+  const drop=list.length>=max&&!list.some(i=>i.uid===uid)&&c.inventory.find(i=>i.uid===list[0].uid);
+  return <Modal open title={card.name} subtitle={"На предметах "+list.length+"/"+max} art={"feature:"+crafts} onClose={onClose}
+    footer={<button className="primary" disabled={!!reason} onClick={()=>{
+      update(c.id,x=>{tinker(x,sheet,uid,mode,text,tiny);},card.name);onClose();
+    }}>Наделить свойством · действие</button>}>
+    <div className="aa-form">
+      <label>Крошечный предмет<select value={uid} onChange={e=>select(e.target.value)}>
+        <option value="">Выберите предмет</option>
+        {c.inventory.map(i=><option key={i.uid} value={i.uid}>{instanceName(c,i)}</option>)}
+      </select></label>
+      <label>Свойство<select value={mode} onChange={e=>set(e.target.value as typeof mode)}>
+        {Object.entries(tinkeringModes).map(([k,v])=><option key={k} value={k}>{v}</option>)}
+      </select></label>
+      {mode!=="light"&&<label>Содержание<input maxLength={180} value={text} onChange={e=>describe(e.target.value)}/></label>}
+      <label><input type="checkbox" checked={tiny} onChange={e=>check(e.target.checked)}/>Касаюсь Крошечного предмета</label>
+      {drop&&<p>Прекратится старейшее свойство · {instanceName(c,drop)}</p>}
+      {reason&&<p>{reason}</p>}
+    </div>
+  </Modal>;
+}
+
 function Action(props:ProfileActionProps) {
   const {c,sheet,card,onClose}=props;
   const [target,input]=useState("");
@@ -171,7 +204,16 @@ function Action(props:ProfileActionProps) {
   const [kind,setKind]=useState(1);
   const update=useStore(s=>s.update);
   if(card.key===STEEL) return <CompanionDialog c={c} sheet={sheet} id={STEEL} onClose={onClose}/>;
+  if(card.key.startsWith("infusion-")) {
+    const item=infused(c).find(i=>i.id===card.key);
+    if(item) return <ItemInfo c={c} sheet={sheet} uid={item.uid} onClose={onClose}/>;
+    return <Modal open title={card.name} onClose={onClose} art={"feature:"+card.key}>
+      <p>Инфузия изучена. Выберите подходящий предмет при завершении долгого отдыха.</p>
+      {catalogFor(c).features[card.key]?.desc.map((p,n)=><p key={n}>{p}</p>)}
+    </Modal>;
+  }
   if(card.key===cannon) return <Cannon {...props}/>;
+  if(card.key===crafts) return <TinkerDialog {...props}/>;
   const vial=openVial(c);
   const payment=availableResourceSlots(c,sheet)[idx];
   const why=!alchemy(c)?"Нужны инструменты алхимика.":!vial?"Нет свободной ёмкости.":!payment?"Нужна ячейка.":economyReason(c,"action");
@@ -190,7 +232,7 @@ function Action(props:ProfileActionProps) {
           update(c.id,x=>{
             if(!openVial(x)||economyReason(x,"action")||!spendResourceSlot(x,sheet,payment))return;
             spendEconomy(turnMut(x),"action","Эликсир");
-            drink(x,vial,kind);
+            prepareElixir(x,vial,kind);
           },"Дополнительный эликсир");
           onClose();
         }}>Создать за действие и ячейку</button>
@@ -210,7 +252,16 @@ function Action(props:ProfileActionProps) {
 
 export default {
   classId:"artificer",Action,AfterRoll,
-  handles:k=>[cannon,elixir,infuse,store,flashKey,"artificer-soul-of-artifice"].includes(k.key)||k.key===STEEL&&k.id.endsWith("#0"),
+  handles:k=>[cannon,elixir,infuse,store,flashKey,crafts,"artificer-soul-of-artifice"].includes(k.key)||k.key.startsWith("infusion-")
+    ||k.key===STEEL&&!k.id.endsWith("#2")&&!k.id.endsWith("#3"),
+  row:(row,c)=>{
+    const k=row.cards[0];
+    if(k.key===STEEL||k.key.startsWith("infusion-")||k.key===cannon&&k.id!==cannon+"#0"
+      ||k.key===elixir&&k.id!==elixir+"#1") return {hideInCombat:true};
+    if(k.key===flashKey) return {detail:"Реакция · до определения исхода"};
+    if(k.key===cannon) return {title:"Мистическая пушка",detail:c.profiles?.artificer?.cannons?.length?"Активация или замена":"Создать в пределах 5 фт"};
+    return undefined;
+  },
   reason:(k,c,sheet)=>k.key===flashKey?whyFlash(c,sheet):null,
   price:(k,c)=>k.key===elixir?String(c.profiles?.artificer?.elixirs?.length??0)+" шт.":k.key===store?
     String(c.profiles?.artificer?.stored?.left??0)+" вып.":undefined,

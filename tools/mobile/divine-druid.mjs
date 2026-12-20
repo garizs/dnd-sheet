@@ -1,4 +1,4 @@
-import { browser, check, career, hero, hp, slots, expect, gear, action, nav, prepared, rig, inspect } from "./divine-browser.mjs";
+import { browser, check, career, hero, hp, slots, expect, gear, action, nav, prepared, rig, swapPrepared } from "./divine-browser.mjs";
 
 const wild="wild-shape", moon="moon-combat-wild-shape";
 const wolf={id:"dire-wolf",name:"Лютый волк",max:37,current:37,ac:14,con:2,remaining:7200,merged:["leather-armor","shield"]};
@@ -54,4 +54,198 @@ for(const n of [9,4])await check("druid-06"+(n===4?"-exact":""),body(4,{turn:{bo
   await expect($(".vital-ac")).toContainText("КД 16");
   expect((await reload()).hp.current).toBe(now.hp.current);
 });
+
+await check("druid-01",druid(),async ({p,tap,$,snap,close,reload,dialog})=>{
+  await snap("before");
+  await tap("III"); await tap("Открыть · Призыв молнии");
+  expect((await snap("spell")).slotsUsed[2]).toBe(0);await close();
+  await tap("Открыть · Призыв молнии");
+  await rig(p,[5,10],[7,10],[5,10]);
+  await tap(/Наложить и бросить/);
+  await expect($("dialog.roll[open] .total")).toHaveText("17");
+  await expect(dialog()).toContainText("8");
+  const cast=await snap("cast");
+  expect(cast.slotsUsed[2]).toBe(1);expect(cast.turn.action).toContain("молнии");
+  expect((await reload()).concentration).toBe("call-lightning");
+});
+await check("druid-03",body(),async ({p,tap,$,snap,close,doneRoll,reload,dialog})=>{
+  await snap("before");
+  await tap($(".game-row-main").filter({hasText:"Ударить снова"}));
+  await tap(p.getByText("Точка под тучей выбрана"));
+  await tap("Ударить снова · 3к10");
+  const paid=await snap("repeat");expect(paid.slotsUsed[2]).toBe(1);expect(paid.turn.action).toBe("Ударить снова");
+  await doneRoll(); await expect($(".divine-group .game-row").first()).toHaveAttribute("data-muted","true");
+  await tap("I");await tap("Открыть · Лечащее слово");
+  await snap("blocked");await expect(dialog()).toContainText(/облик/);await close();
+  await tap("Прервать концентрацию · Призыв молнии");
+  expect((await reload()).concentration).toBeNull();
+  await expect($(".game-row-title").filter({hasText:"Ударить снова"})).toHaveCount(0);
+});
+for(const outcome of ["hit","miss","reaction"])await check("druid-04"+(outcome==="hit"?"":"-"+outcome),body(),async ({p,tap,$,hold,snap,face,dialog,close,reload})=>{
+  await snap("before");await face(12);
+  const row=$(".divine-group .game-row-main").filter({hasText:outcome==="reaction"?"Атака по возможности":"Укус"}).first();
+  await tap(row);await expect($("dialog.roll[open] .total")).toHaveText("17");await snap("attack");
+  if(outcome==="hit"){
+    await hold($("dialog.roll[open] .roll-info"));await snap("hold");await close();
+    await expect($("dialog.roll[open] .total")).toHaveText("17");
+    await tap(/Попал/); await expect(dialog()).toContainText("СИЛ против 13");await snap("damage");
+  } else await tap("Промах");
+  const now=await reload();expect(now.turn[outcome==="reaction"?"reaction":"action"]).toContain("Укус");
+  expect(now.turn[outcome==="reaction"?"action":"reaction"]).toBeFalsy();
+});
+await check("druid-07",body(13),async ({tap,$,snap,reload})=>{
+  await snap("before");
+  await tap($(".game-row-main").filter({hasText:"Вернуться"}).first());await tap("Вернуться · ▲");
+  await expect($(".vital-ac")).toContainText("КД 16");
+  const result=await reload();expect(result.hp.current).toBe(23);expect(result.vitals.form).toBeUndefined();
+  expect(result.concentration).toBe("call-lightning");expect(result.slotsUsed[2]).toBe(1);expect(result.turn.bonus).toBe("Вернуться");
+});
+await check("druid-11",body(13),async ({p,tap,$,snap,doneRoll,reload})=>{
+  await snap("before");await tap($(".game-row-main").filter({hasText:"Лечение ячейкой"}).first());
+  await tap("Отметить только бонусное действие");
+  await tap($(".divine-stack button").filter({hasText:/^II\s*3/}).first());
+  await tap(/Отметить ячейку II/);await snap("manual");
+  await rig(p,[4,8],[5,8]);await tap("Бросить 2к8");
+  await expect($("dialog.roll[open] .total")).toHaveText("9");await snap("result");
+  await doneRoll(); await tap("Внести 9 хитов");
+  const now=await reload();expect(now.vitals.form.current).toBe(22);expect(now.slotsUsed).toEqual(slots(0,1,1));
+  expect(now.used[wild]).toBe(1);expect(now.hp.current).toBe(23);
+});
+await check("druid-17",druid("moon",10,{used:{[wild]:1}}),async ({p,tap,$,btn,snap,rest,finish,close,reload})=>{
+  const air=$('[data-shape="air-elemental"]');
+  await tap(action($,moon)); await tap(air);await expect(btn("Принять облик · ▲ · 2")).toBeDisabled();
+  await snap("one");await close();
+  await expect($('[data-shape="dire-wolf"]')).toContainText("1");
+  await close();await rest();await finish();await tap("Готово");
+  await tap(action($,moon));await tap(air);await snap("two");
+  await btn("Принять облик · ▲ · 2").evaluate(e=>{e.click();e.click();});
+  await expect($(".vital-hp")).toContainText("90/90");
+  const paid=await snap("elemental");expect(paid.used[wild]).toBe(2);expect(paid.vitals.form.id).toBe("air-elemental");
+  await tap("Завершить ход");await tap("Следующий ход");
+  await tap($(".game-row-main").filter({hasText:"Вернуться"}).first()); await tap("Вернуться · ▲");
+  const now=await reload();expect(now.used[wild]).toBe(2);expect(now.vitals.form).toBeUndefined();
+});
+
+
+const cross = async tap => { await tap("Завершить ход");await tap("Следующий ход"); };
+const press = ($,title) => $(".game-row-main").filter({hasText:title}).first();
+const advance = async (ctx,n) => {
+  const {p,tap,$,rest}=ctx;
+  await rest();await tap($(".rest-clock summary"));await tap("Учесть время без отдыха");
+  await p.getByLabel("Прошло минут").fill(String(n));await tap($("dialog[open]").last().getByText("Учесть время без отдыха"));
+};
+const land={"circle-of-the-land":["circle-of-the-land-forest"]};
+await check("druid-10",druid("land",5,{choices:land,slotsUsed:slots(1,1)}),async({p,tap,$,snap,reload,rest,finish,close})=>{
+  await snap("before");await rest();await tap("II · ячейка 1");await tap("I · ячейка 1");await snap("three");
+  await finish();await tap("Готово");await rest();await snap("blocked");await close();
+  await tap(nav($,"Магия"));await snap("spells");
+  const now=await reload();expect(now.used["act:natural-recovery"]).toBe(1);expect(now.slotsUsed).toEqual(slots());
+});
+await check("druid-12",druid("wildfire",5),async({p,tap,$,snap,doneRoll,dialog,reload})=>{
+  await snap("before");await tap(action($,"wildfire-summon-wildfire-spirit"));await tap(p.getByText("Видимое свободное место до 30 фт"));
+  await tap("Призвать духа · ●");await expect(dialog()).toContainText("ЛОВ против 15");await snap("arrival");await doneRoll();
+  await expect($(".game-row-title").filter({hasText:"Дух огня"})).toContainText("35/35");await tap(press($,"Дух огня ·"));
+  await tap("▲ Помощь");const order=await snap("order");expect(order.profiles.divine.spirit.order).toBe("Помощь");expect(order.used[wild]).toBe(1);
+  await cross(tap);await expect(press($,"Дух огня ·")).toContainText("Уклонение");
+  const now=await reload();expect(now.profiles.divine.spirit.hp).toBe(35);expect(now.hp.current).toBe(23);
+});
+await check("druid-13",druid("stars",5,bolts),async({p,tap,$,snap,face,input,doneRoll,btn,reload})=>{
+  await snap("before");await tap(action($,"stars-starry-form"));await tap("Дракон");await tap("Принять форму · ▲");
+  const shape=await snap("dragon");expect(shape.used[wild]).toBe(1);expect(shape.profiles.divine.stars.type).toBe("dragon");
+  await face(4);await input(4);await expect($("dialog.roll[open] .total")).toHaveText("5");await snap("four");
+  await tap("Дракон · заменить 4 на 10");await expect($("dialog.roll[open] .total")).toHaveText("11");await snap("ten");
+  await doneRoll();await tap(nav($,"Лист"));
+  await face(4);await tap($("button").filter({hasText:/Телосложение.*1/}).first());
+  await expect($("dialog.roll[open] .total")).toHaveText("5");await expect(btn(/Дракон · заменить/)).toHaveCount(0);await snap("ordinary");
+  const now=await reload();expect(now.concentration).toBe("call-lightning");expect(now.hp.current).toBe(19);
+});
+await check("druid-14",druid("spores",5),async({p,tap,$,snap,input,doneRoll,reload,dialog})=>{
+  const halo="spores-halo-of-spores";
+  await snap("before");await tap(action($,"spores-symbiotic-entity"));await tap("Пробудить споры · ●");
+  const ready=await snap("symbiosis");expect(ready.hp.temp).toBe(20);expect(ready.used[wild]).toBe(1);
+  await tap(action($,halo));await tap(p.getByText(/Видимая цель входит/));await tap("Провал · 2к4 · ◆");
+  await expect(dialog()).toContainText("ТЕЛ против 15");await snap("double");await doneRoll();
+  await expect($('[data-act="'+halo+'"] .game-row').first()).toHaveAttribute("data-muted","true");
+  await input(20);await cross(tap);await tap(action($,halo));await expect(dialog()).toContainText("1к4");
+  await snap("base");const now=await reload();expect(now.hp.temp).toBe(0);expect(now.profiles.divine.symbiosis).toBeUndefined();
+});
+await check("druid-15",druid("shepherd",5),async({p,tap,$,snap,rest,finish,reload})=>{
+  const totem="shepherd-spirit-totem";
+  await snap("before");await tap(action($,totem));await tap("Медведь");await tap(p.getByText(/Видимая точка до 60/));
+  await tap(p.getByText("Включить себя"));await p.getByLabel(/Союзники в ауре/).fill("Веда и Лада");
+  await tap("Призвать тотем · ▲");const initial=await snap("totem");expect(initial.hp.temp).toBe(10);expect(initial.used[totem]).toBe(1);
+  await cross(tap);await tap(press($,"Переместить тотем"));const moved=await snap("moved");expect(moved.hp.temp).toBe(10);
+  expect(moved.used[wild]??0).toBe(0);expect(moved.turn.bonus).toBe("Переместить тотем");
+  await rest();await finish();await tap("Готово");expect((await reload()).used[totem]??0).toBe(0);
+});
+await check("druid-16",druid("dreams",5),async({p,tap,$,snap,rest,finish,btn,dialog,doneRoll,reload})=>{
+  const balm="dreams-balm-of-the-summer-court";
+  await snap("before");await tap(action($,balm));await p.getByLabel("Получатель",{exact:true}).fill("Лада");await tap(p.getByText(/Видна цель в 120/));
+  await tap("Отметить только бонусное действие");await tap(/Потратить к6/);await tap(/Потратить к6/);
+  await expect(btn(/Потратить к6/)).toBeDisabled();const ready=await snap("two");expect(ready.used[balm]).toBe(2);
+  await rig(p,[3,6],[4,6]);await tap("Бросить 2к6");await expect(dialog()).toContainText("лечение 7 и 2 временных хитов");
+  await snap("result");await doneRoll();await rest("long");await finish();await tap("Готово");
+  const now=await reload();expect(now.used[balm]??0).toBe(0);
+});
+await check("druid-18",druid("stars",6,{used:{"stars-star-map-guiding-bolt":2}}),async({p,tap,$,snap,rest,finish,btn,reload,dialog})=>{
+  const map="stars-star-map-guiding-bolt",omen="stars-cosmic-omen";
+  await snap("before");await tap("I");await tap("Открыть · Направленный снаряд");await tap("Карта");
+  await snap("free");await tap(/Наложить и бросить/);await tap("Промах");const paid=await snap("paid");
+  expect(paid.used[map]).toBe(3);expect(paid.used[omen]??0).toBe(0);expect(paid.slotsUsed[0]).toBe(0);
+  await cross(tap);await tap("Открыть · Направленный снаряд");
+  await expect(dialog()).toContainText("Ячейка");await snap("slot");await tap(/Наложить и бросить/);await tap("Промах");
+  await rest();await finish();await tap("Готово");const now=await reload();expect(now.used[map]).toBe(3);expect(now.slotsUsed[0]).toBe(1);
+});
+for(const level of [17,18,20])await check("druid-19-"+level,druid("moon",level,{vitals:{form:wolf},
+  spells:prepared("druid","healing-word","barkskin","stoneskin")}),async({p,tap,$,snap,dialog,close,reload})=>{
+  await snap("before");
+  for(const [name,min] of [["Лечащее слово",18],["Дубовая кора",20],["Каменная кожа",21]]){
+    await tap("Открыть · "+name);await snap("gate-"+min);
+    if(min>level)await expect(dialog()).toContainText(/облик/i);
+    else await expect(dialog().locator(".sheet-footer button.primary")).toBeEnabled();
+    await close();
+  }
+  if(level===20)await expect($(".divine-group .res-bar").first()).toContainText(/ез ограничений/);
+  expect((await reload()).vitals.form.current).toBe(37);
+});
+await check("druid-20",body(13,{turn:{bonus:"Занято"}}),async ctx=>{
+  const {$,tap,snap,reload}=ctx;
+  const a=await snap("before");const b=await reload();expect(b.vitals.form).toEqual(a.vitals.form);expect(b.hp.current).toBe(23);expect(b.used[wild]).toBe(1);
+  await expect($(".divine-body [data-act]").first().locator(".game-row")).toHaveAttribute("data-muted","true");
+  await advance(ctx,120);await expect($(".vital-ac")).toContainText("КД 16");expect((await snap("expired")).vitals.form).toBeUndefined();
+});
+
+
+await check("druid-08",druid("moon",5,{used:{[wild]:2},slotsUsed:slots(0,0,1)}),async ctx=>{
+  const {snap,reload,tap,rest,finish,$}=ctx;
+  await snap("before");await rest();await finish();await tap("Готово");
+  const short=await snap("short");expect(short.used[wild]??0).toBe(0);expect(short.slotsUsed[2]).toBe(1);
+  await swapPrepared(ctx,"Лунный луч",9);
+  const final=await reload();expect(final.spells.find(s=>s.id==="detect-magic")?.prepared).toBe(true);
+  expect(final.slotsUsed[2]).toBe(0);
+});
+await check("druid-09",druid("land",3,{choices:land,classes:[career("druid",3,"land"),career("wizard",2,"evocation")],
+  spells:prepared("druid","cure-wounds","healing-word","faerie-fire")}),async({p,tap,$,dialog,rest,close,reload,snap})=>{
+  await snap("before");await tap("Открыть · Лечение ран");
+  await tap(dialog().getByRole("button",{name:/III 2\/2/}));await expect(dialog()).toContainText("3к8 + 4");
+  await snap("shared");await close();await tap($(".divine-group .game-row-main").first());
+  await p.getByLabel("Поиск облика").fill("акула");await expect(dialog()).toContainText("Плавание с 4 уровня");await expect(dialog()).toContainText("1 ч");
+  await snap("swim");await close();
+  await rest("long");await tap($(".rest-book .rest-die"));await $(".rest-book").getByLabel("Поиск в книге").fill("Призыв молнии");
+  await expect($(".rest-book").getByRole("checkbox",{name:/Призыв молнии/})).toHaveCount(0);await snap("limited");await close();
+  expect((await reload()).slotsUsed[2]).toBe(0);
+});
+await check("druid-20-ground",druid(),async ctx=>{
+  const {p,tap,$,snap,reload}=ctx;
+  await snap("before");await pick(ctx);await mark(ctx);await p.getByLabel("Щит",{exact:false}).filter({visible:true}).last().selectOption("ground");
+  await tap("Стать волком · ▲ · 1");await snap("wolf");await advance(ctx,120);
+  await expect($(".vital-ac")).toContainText("КД 14");const now=await reload();
+  expect(now.inventory.find(i=>i.uid==="shield").equipped).toBe(false);expect(now.profiles.divine.ground).toContain("shield");
+});
+await check("druid-access",body(13),async ({p,tap,$,snap,reload})=>{
+  await p.evaluate(()=>{document.documentElement.style.fontSize="200%"});await snap("large");
+  await tap($(".vital-hp"));await snap("editor");await tap("Отдых");await snap("rest");
+  expect((await reload()).vitals.form.current).toBe(13);
+},320,740);
+
 await browser.close();

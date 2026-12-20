@@ -1,5 +1,5 @@
 // Consolidate completed Playwright runs. Requires featureart.mjs, featureart-ui.mjs,
-// featureart-scenes.mjs and the inventory flows from equipment-art.mjs.
+// featureart-scenes.mjs, featureart-pwa.mjs and the flows from equipment-art.mjs.
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -39,10 +39,22 @@ function entry(id, names, hero, steps, result, extra = {}) {
   });
 }
 
+const offline = load("featureart/offline/availability.json");
+const checks = load("featureart/checks.json");
+assert.equal(offline.status, "passed");
+assert.equal(offline.serviceWorkerResponses, checks.delivery.verifiedCachePaths);
+assert.equal(Object.keys(offline.rows).length, 477);
+const screenshots = Object.values(offline.rows).map(row => {
+  assert(row.shot && row.hash42 === offline.downloads[row.src].hash42, row.key);
+  return "featureart/offline/" + row.shot;
+});
 entry("ART-02", ["dagger", "magic"], monk + ". Мира, волшебник Воплощения 5", [
   "Вещи → кинжал → Бой → удержание и возврат. Бросок к20, грань 11, попадание, урон и перезапуск.",
   "Огненный шар и Огненный снаряд в бою → книга → подготовка → наложить Шар → перезапуск → III.",
-], "В семи контекстах кинжала совпали пиксели Dagger_Icon.png, в частности при результате 17. У Шара шесть совпадений Fireball_Icon.webp, у Снаряда отдельный Fire_Bolt_Icon.webp. После траты последней ячейки III круга рисунок Шара сохранился приглушённым.");
+  "Дополнительно открыть без сети выбор заклинаний у девяти классов в PWA. Сверить видимые строки по ID и пикселям, отдельно декодировать все пути рисунков через service worker.",
+], "В семи контекстах кинжала совпали пиксели Dagger_Icon.png, в частности при результате 17. У Шара шесть совпадений Fireball_Icon.webp, у Снаряда отдельный Fire_Bolt_Icon.webp. После траты последней ячейки III круга рисунок Шара сохранился приглушённым. Без сети совпали все 477 рисунков заклинаний в 42 px.",
+{ scripts: ["tools/mobile/featureart-ui.mjs", "tools/mobile/featureart-pwa.mjs", "tools/mobile/featureart.mjs"],
+  evidence: ["featureart/offline/availability.json", "featureart/images.json", "featureart/control-40.png", "featureart/pairs.png", "featureart/symbols.png", "featureart/badges.png", ...screenshots] });
 
 entry("FIG-01", ["deflect"], monk, [
   "Вне хода ввести 8 урона. Снизить до нуля и подтвердить поимку.",
@@ -62,7 +74,7 @@ entry("FIG-04", ["brass-dev", "red-dev", "brass-offline", "red-offline"], "Ла�
 ], "У латунного героя огненная линия 5 × 30 фт, у красного конус 15 фт. У каждого во всех контекстах собственное изображение. После применения остаток 1/1 → 0/1 → 0/1 в бою, умениях и после перезапуска. Второго броска нет.");
 
 entry("GEARART-01", ["GEARART-01"], monk, [
-  "Открыть оба кинжала в вещах. Переименовать психический в «Шёпот снов». В бою бросить атаку и подтвердить промах.",
+  "Сравнить оба кинжала в вещах. Переименовать психический в «Шёпот снов». В бою бросить атаку и подтвердить промах.",
 ], "Один рисунок Dagger_Icon.png во всех контекстах. Второй кинжал сохранил имя, магическое свойство без добавочного +1. Бросок 11 + 6 = 17.");
 entry("GEARART-02", ["GEARART-02"], monk, [
   "В каталоге открыть Оружие +1. Выбрать кинжал, отменить. Повторить, добавить и перезапустить.",
@@ -85,31 +97,55 @@ const pending = gear.filter(x => x.status === "pending");
 const rejected = gear.filter(x => x.status === "rejected");
 const candidates = gear.filter(x => x.file);
 const disputed = shared.filter(x => x.needsReview);
-const checks = load("featureart/checks.json");
 if (inventory.rows) review();
 entry("GEARART-06", ["catalog"], monk, [
-  "Открыть снаряжение и все редкости магических вещей. Прокрутить весь каталог. Сопоставить ID, правило, источник и декодированные пиксели в 42 px.",
+  "Открыть снаряжение и все редкости магических вещей. Прокрутить весь каталог. Сопоставить ID, подпись эффекта, источник и декодированные пиксели в 42 px.",
   "Сопоставить каждую группу общих рисунков. Открыть увеличенный кинжал и перезапустить.",
 ], "В каталоге " + gear.length + " конкретных вещей, исключена 21 группа. Совпали " + candidates.length
   + " изображений. Без источника " + pending.length + ", отклонено " + rejected.length
   + ". Из " + shared.length + " общих изображений требуют дополнительной проверки " + disputed.length + ".",
-{ evidence: ["featureart/review.md", "featureart/checks.json", "featureart/rejected.png", "featureart/replacements.png"] });
+{ scripts: ["tools/mobile/featureart-ui.mjs", "tools/mobile/featureart.mjs", "tools/mobile/featureart-ledger.mjs"],
+  evidence: ["featureart/review.md", "featureart/checks.json", "featureart/rejected.png", "featureart/replacements.png", "featureart/trials.png", "featureart/motif.png", "featureart/shapes.png"] });
 
 function review() {
+  function trial(key) {
+    const { number, file, reason } = checks.failedMatches[key];
+    return "[" + number + "](trials.png) | [" + file + "](https://bg3.wiki/wiki/File:" + encodeURIComponent(file) + ") | " + reason;
+  }
+  const forms = Object.entries(checks.shapes).filter(([key]) => key.startsWith("beast:"));
+  const openForms = forms.filter(([, b]) => !b.file);
+  assert.equal(Object.keys(checks.failedMatches).length, pending.length + rejected.length + openForms.length);
   const lines = [
     "# Сверка BG3 для личного листа",
     "",
     "В [каталоге](catalog/observations.json) записаны все реальные строки, видимый текст, имя изображения, контроль пикселей и снимок каждой строки. " +
     "Сводные листы при 42 px показывают рисунки отдельно. Для сопоставления с приложением используйте ссылки на отдельные экраны.",
     "",
+    "## Автономный запуск",
+    "",
+    "В [обычной мобильной сборке](offline/availability.json) проверены девять списков заклинаний. Для всех 477 заклинаний совпали название, ID, путь, размер 42 × 42 px и пиксели в окне выбора. Примеры из списков [волшебника](offline/" +
+      offline.rows.fireball.shot + "), [жреца](offline/" + offline.rows["healing-word"].shot + ") и [колдуна](offline/" + offline.rows["eldritch-blast"].shot + ").",
+    "",
+    "При отключённой сети service worker вернул все " + offline.serviceWorkerResponses + " разных файлов. Сверены регистр путей в кэше и сборке, тип содержимого и [пиксели декодированных изображений](images.json). " +
+      "Для знаков и остальных объектов это проверка доступности файлов. Само по себе наличие изображения в кэше не подтверждает, что оно выбрано верно на каждом экране.",
+    "",
+    "[Знаки цены и эффекта](symbols.png) · [Классы и подклассы](badges.png) · [13 пар умений без подписей](pairs.png). Порядок пар и имена файлов хранятся в [checks.json](checks.json) в поле controlPairs.",
+    "",
+    "На [снимке при 40 px без названий](control-40.png) строки 1–7 повторяют порядок проверок из icons.md, строка 8 повторяет два огненных заклинания без цвета, строки 9–21 содержат пары из feature-icons.md. Порядок файлов записан в поле control40.",
+    "",
+    "На строке 8 и без цвета различаются спираль Шара и направленный Снаряд. На строке 6 у кинжала широкое лезвие, у посоха утолщение на конце, у дротика узкий наконечник. Ближе всего по силуэту пара следопыта в строке 20. У Залпа видны отдельные наконечники стрел, у Вихревой атаки сплошная дуга. Сравнение выполнено по снимку, это не исследование узнаваемости среди игроков.",
+    "",
     "## Без источника или с отклонённым изображением",
     "",
-    "| ID | Название | Состояние | Причина |",
-    "|---|---|---|---|",
+    "Из " + gear.length + " доступных для выбора предметов у " + candidates.length + " загружен рисунок из реестра или подобранный аналог BG3. У " + pending.length + " записей нет источника, ещё " + rejected.length + " кандидата из реестра отклонены. " +
+      "В этих строках нет изображения. Цифры ссылаются на [контрольный лист](trials.png). В нём показаны только примеры, объясняющие отказ. Иногда это ближайший по теме файл без сходства с нужным предметом.",
+    "",
+    "| ID и экран | Название | Состояние | № | Проверенный файл BG3 | Ограничение |",
+    "|---|---|---|---|---|---|",
   ];
   for (const row of [...pending, ...rejected]) {
     lines.push("| [" + row.id + "](catalog/" + row.screenshot + ") | " + row.title + " | " +
-      (row.status === "pending" ? "Нет источника" : "Отклонено") + " | " + row.reason + " |");
+      (row.status === "pending" ? "Нет источника" : "Отклонено") + " | " + trial("item:" + row.id) + " |");
   }
   lines.push("", "Дополнительно исключены из выбора все объединяющие записи. Среди них не имеют иллюстрации группы " +
     Object.keys(checks.itemReview).filter(k => checks.itemReview[k].groupOnly && !checks.itemReview[k].file).join(", ") + ".",
@@ -126,9 +162,12 @@ function review() {
     lines.push("| " + key + " | " + b.status + " | " + (b.previousStatus ? b.previous || "—" : b.file) + " | " +
       (b.status === "rejected" ? "—" : b.file) + " | " + (b.review || b.motif || b.reason) + " |");
   }
-  lines.push("", "## Дикий облик", "", "[89 форм и 25 действий](shapes.png). Пробелы в формах перечислены ниже.", "",
-    "| ID | Причина |", "|---|---|");
-  for (const [key, b] of Object.entries(checks.shapes)) if (!b.file) lines.push("| " + key + " | " + b.reason + " |");
+  const quipper = checks.shapes["beast:quipper"];
+  lines.push("", "## Дикий облик", "", "На [листе форм и действий](shapes.png) представлены " + forms.length + " форм и 25 действий. " +
+    "Из 22 пересмотренных форм найден аналог для beast:quipper. Файл " + quipper.file + ". " + quipper.motif +
+    " Для " + openForms.length + " форм пока нет подходящего рисунка. Все решения записаны по ID в поле shapes файла [checks.json](checks.json).", "",
+    "| ID | № | Проверенный файл BG3 | Ограничение |", "|---|---|---|---|");
+  for (const [key] of openForms) lines.push("| " + key + " | " + trial(key) + " |");
   writeFileSync(resolve(dest, "review.md"), lines.join("\n") + "\n");
 }
 

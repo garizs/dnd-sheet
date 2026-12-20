@@ -137,6 +137,8 @@ a { color:var(--accent) }
 .app .player-bar > .title { min-width:0; flex:1; text-align:left; padding-inline:5px 3px }
 .app .player-bar .title b { display:flex; align-items:center; gap:6px }
 .app .player-bar .title em { font-style:normal; overflow:hidden; text-overflow:ellipsis }
+.app .player-bar .title[data-multiclass] span { white-space:normal; text-wrap:pretty; hyphens:auto }
+.app .player-bar:has(.title[data-multiclass]) { position:static }
 .app .player-bar .title b svg { color:var(--text-2); flex:none }
 .app .player-bar .mode-btn { padding:5px 7px; font-size:.75rem; border-radius:13px; background:var(--surface-2); color:var(--text) }
 .app .player-bar .mode-btn.advantage { color:var(--good); background:var(--good-bg) }
@@ -208,6 +210,13 @@ a { color:var(--accent) }
 }
 /* Use the width left in text units. A phone with enlarged type needs a second line of controls. */
 .app { container: personal / inline-size }
+@container personal (max-width: 24.5rem) {
+  .app .player-bar:has(.title[data-multiclass]) {
+    display:grid; grid-template-columns:44px minmax(0,1fr) 46px 46px;
+  }
+  .app .player-bar > .title[data-multiclass] { grid-column:2/-1 }
+  .app .player-bar:has(.title[data-multiclass]) .mode-btn { grid-column:1/3; max-width:none }
+}
 @container personal (max-width: 19rem) {
   .app .topbar.player-bar {
     display:grid; grid-template-columns:44px minmax(0,1fr) 46px 46px;
@@ -232,3 +241,20 @@ a { color:var(--accent) }
 .dice-tray .dice-history .li { align-items:flex-start; flex-wrap:wrap }
 .dice-tray .dice-history .grow { min-width:0; flex:1 1 55%; overflow-wrap:anywhere }
 .dice-tray .dice-history .val { margin-left:auto; font-weight:700 }
+/* No toast may cover a hero, dice mode, Undo, or an action under the first row. */
+.app > .notice {
+  order:-1; position:sticky; top:0; z-index:25; padding:env(safe-area-inset-top) 7px 0;
+  background:var(--mobile-bar); flex:none;
+}
+.app .notice-box {
+  padding:4px 4px 4px 10px; border-color:var(--border); box-shadow:none; font-size:.8125rem;
+  max-height:min(28dvh, 10rem); overflow:auto; overscroll-behavior:contain;
+}
+.app .notice-box button { min-width:44px; min-height:44px; font-size:.8125rem }
+.app:has(> .notice) > .topbar { top:var(--notice-offset,0px); padding-top:6px; min-height:62px }
+html:has(.app > .notice) { scroll-padding-top:calc(82px + var(--notice-offset,0px)) }
+.app .game-row-title, .app .game-row-detail, .app .item-note, .sheet-dialog .game-row-title { hyphens:auto; text-wrap:pretty }
+@media(max-height:400px) {
+  .app:has(> .notice) > .topbar { position:static }
+  .app .notice-box { max-height:24dvh }
+}

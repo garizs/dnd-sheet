@@ -16,12 +16,14 @@ const infusion = z.object({
 const stored = z.object({uid:id, spell:id, max:pool, left:pool, holderConcentrating:z.boolean().optional()}).strict();
 const turret = z.object({mode:z.enum(["fire","force","protect"]), hp:pool, expires:pool}).strict();
 const state = z.object({
+  tinkering:z.array(z.object({uid:id,mode:z.enum(["light","record","sound","picture"]),text:z.string().max(180)}).strict()).max(12).optional(),
+  tools:id.optional(),
   infusions:z.array(infusion).max(8).optional(), holders:z.record(id,text).optional(), stored:stored.optional(),
   armor:id.optional(), model:z.enum(["guardian","infiltrator"]).optional(),
   elixirs:z.array(z.object({uid:id, kind:z.number().int().min(1).max(6)}).strict()).max(80).optional(),
   cannons:z.array(turret).max(2).optional(), firearm:id.optional(),
   healing:z.number().int().min(2).max(4).optional(),
-  events:z.array(z.string().max(280)).max(48).optional(), defenderJolt:z.boolean().optional(),
+  events:z.array(z.string().max(280)).max(48).optional(),
 }).strict();
 
 export type ArtificerState=z.infer<typeof state>;
@@ -42,7 +44,8 @@ export const returning="infusion-returning-weapon";
 export const sharpener="infusion-mind-sharpener";
 export const infused=(c:Character)=>c.profiles?.artificer?.infusions??[];
 export const replicated=(id:string)=>id.startsWith("infusion-replicate-") ?
-  id.slice("infusion-replicate-".length).replace("belt-of-hill-giant-strength","belt-of-giant-strength-hill") : undefined;
+  id.slice("infusion-replicate-".length).replace("belt-of-hill-giant-strength","belt-of-giant-strength-hill")
+    .replace("quiver-of-ehlonna","efficient-quiver") : undefined;
 const bonds=new Set(["repeating-shot","enhanced-arcane-focus","armor-of-magical-strength","radiant-weapon",
   "resistant-armor","repulsion-shield","spell-refueling-ring","boots-of-the-winding-path","helm-of-awareness","arcane-propulsion-armor"]);
 export function needsLink(c:Character,id:string){
@@ -52,6 +55,13 @@ export function needsLink(c:Character,id:string){
 export const activeInfusion=(c:Character,i:Infusion)=>!holder(c,i.uid) && (!needsLink(c,i.id)||!!i.linked);
 export const infusedWith=(c:Character,uid:string,id:string)=>linked(c,uid).some(i=>i.id===id&&activeInfusion(c,i));
 export const ownLinks=(c:Character)=>infused(c).filter(i=>i.linked&&!holder(c,i.uid));
+export function gearAdvantages(c:Character,initiative:boolean,skillId?:string):string[] {
+  const s=c.profiles?.artificer;
+  if(!s) return [];
+  if(initiative&&c.inventory.some(i=>i.equipped&&infusedWith(c,i.uid,"infusion-helm-of-awareness"))) return ["Шлем осведомлённости"];
+  if(skillId==="stealth"&&s.model==="infiltrator"&&c.inventory.some(i=>i.uid===s.armor&&i.equipped)) return ["Лазутчик"];
+  return [];
+}
 export function artEvent(c:Character,msg:string){
   const s=artisan(c);
   s.events=[msg.slice(0,280),...(s.events??[])].slice(0,48);
@@ -118,6 +128,7 @@ export function artificerInputs(c:Character):Character {
     if(!actual.length&&!smith) return item;
     const w=itemBase(item,cat,ITEM_BASE_WEAPON)?.weapon;
     const copy={...item,stats:{...item.stats}};
+    if(actual.length) copy.stats.magical=true;
     for(const i of actual) {
       const magic=replicated(i.id);
       if(magic&&cat.magicItems[magic]) {
@@ -150,6 +161,19 @@ export function adjustArtificer(c:Character,sheet:Sheet):Sheet {
     return {item:it,base:itemBase(it,cat,ITEM_BASE_WEAPON),magic:it.magicId?cat.magicItems[it.magicId]??null:null};
   });
   sheet.items=restored;
+  // Both counts belong to the actual object. A catalogue resource cannot
+  // reconstruct charges after a handoff or a rest without re-creation.
+  sheet.resources=sheet.resources.filter(r=>{
+    if(r.id==="spell-storing-item") {
+      if(!st?.stored) return false;
+      r.max=st.stored.max;r.used=r.max-st.stored.left;
+    }
+    if(r.id==="experimental-elixir") {
+      const count=st?.elixirs?.length??0;
+      r.max=Math.max(r.max,count);r.used=r.max-count;
+    }
+    return true;
+  });
   if(c.vitals?.features?.some(f=>f.id==="elixir-3")) sheet.ac=calc([...sheet.ac.parts,{label:"Устойчивость · эликсир",value:1}]);
   if(c.vitals?.features?.some(f=>f.id==="elixir-2")){
     sheet.speed=calc([...sheet.speed.parts,{label:"Стремительность · эликсир",value:10}]);
@@ -168,6 +192,22 @@ export function adjustArtificer(c:Character,sheet:Sheet):Sheet {
     for(const cast of sheet.casting) cast.attack=calc([...cast.attack.parts,part]);
   }
   for(const i of active) if(i.resistance && !sheet.resists.includes(i.resistance)) sheet.resists.push(i.resistance);
+  if(wearing("infusion-arcane-propulsion-armor")){
+    sheet.speed=calc([...sheet.speed.parts,{label:"Движимый магией доспех",value:5}]);
+    sheet.walkBeforeExhaustion+=5;
+    const free=c.inventory.filter(it=>it.equipped).reduce((n,it)=>{
+      const base=itemBase(it,cat,ITEM_BASE_WEAPON);
+      return n+(base?.armor?.cat==="shield"?1:base?.weapon?it.twoHanded||base.weapon.props.includes("two-handed")?2:1:0);
+    },0)<2;
+    if(free) {
+      const ability=artSub(c)===steel&&sheet.mods.int>sheet.mods.str?"int":"str";
+      const m=sheet.mods[ability];
+      sheet.attacks.push({uid:"infusion-arcane-propulsion-armor",name:"Движимая магией рукавица",range:"5 фт · бросок 20/60 фт",
+        melee:true,reach:5,ranged:{normal:20,long:60},proficient:true,ability,toHit:calc([{label:"Бонус мастерства",value:sheet.prof.value},
+          {label:ability==="int"?"ИНТ":"СИЛ",value:m}]),damage:add(dice(1,8),flat(m)),damageType:"force",
+        damageParts:["1к8",formatMod(m)],extra:[],props:["thrown"],notes:["После метания возвращается в руку."],magical:true,critFrom:20});
+    }
+  }
   const armor=st?.armor&&restored.find(x=>x.item.uid===st.armor&&x.item.equipped);
   if(artSub(c)==="armorer"&&armor&&level>=3) {
     const stealth=st?.model==="infiltrator";

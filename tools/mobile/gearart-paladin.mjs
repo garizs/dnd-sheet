@@ -112,7 +112,8 @@ test(8,async({enter,tap,act,snap,next,again,rest,apply,modal,loc,hide,hold,close
     base:{str:15,dex:9,con:13,int:7,wis:13,cha:15}});
   await enter(multi);
   await hold(act("channel-divinity-turn-undead"));await expect(modal).toContainText(/Сл\s*14/);
-  await snap("cleric-dc");await close();await tap(act("channel-divinity-turn-undead"));await hide();
+  await snap("cleric-dc");await close();await tap(act("channel-divinity-turn-undead"));
+  await expect(modal).toContainText("МДР против 14");await tap(button(modal,"Применить за 1 канал"));await hide();
   const first=await snap("cleric");
   expect(used(first,"channel-divinity")).toBe(1);
   await next();await tap(act("channel-divinity-turn-the-unholy"));
@@ -354,6 +355,8 @@ test(24,async({enter,tap,act,apply,again,snap,rest,modal,nav,loc,next})=>{
   const rested=await snap("long");expect(used(rested,"divine-sense")).toBe(0);expect(rested.slotsUsed[0]).toBe(0);
 });
 test(25,async({enter,tap,act,modal,snap,rest,again,close,btn,page,apply})=>{
+  const low=ada(null,1);low.base.cha=5;await enter(low);
+  await expect(act("divine-sense")).toContainText("1 − 2 < 0 · доступно 0 применений");await snap("below-zero");
   const start=ada(null,1);start.base.cha=7;await enter(start);
   await expect(act("divine-sense")).toContainText("1 − 1 = 0");
   await tap(act("divine-sense"));await expect(modal).toContainText("1 − 1 = 0");await snap("zero");await close();

@@ -37,6 +37,27 @@ describe("Сейчас → После", () => {
     expect(growthMagic(c, before, next)).toEqual([expect.objectContaining({ label: "Договор", to: "I × 1" })]);
   });
 
+  it("fighter-07 · raising Strength updates the active sword and maneuver DC without modifying the hero", () => {
+    const c = blankCharacter();
+    c.classes = [career("fighter", 5, "battle-master")];
+    c.base.str = 17;
+    c.inventory = [{ uid: "armed", baseId: "longsword", magicId: null, custom: null, equipped: true, attuned: false, qty: 1 }];
+    const before = derive(c);
+    const draft = advance(c, "fighter");
+    draft.asi["fighter:6"] = { kind: "asi", abilities: { str: 2 } };
+    const preview = growthNumbers(draft, before, derive(draft));
+    const sword = before.attacks.find(a => a.uid === "armed")!;
+    expect(preview).toEqual(expect.arrayContaining([
+      expect.objectContaining({ label: sword.name + " · к атаке", from: "+7", to: "+8" }),
+      expect.objectContaining({ label: sword.name + " · урон", from: "1к8 + 4", to: "1к8 + 5" }),
+      expect.objectContaining({ label: "Сл приёмов", from: "15", to: "16" }),
+    ]));
+    expect(preview.some(row => row.label === "Атак за действие")).toBe(false);
+    expect(derive(c).attacks.find(a => a.uid === "armed")?.toHit.value).toBe(7);
+    draft.profiles = { warrior: { maneuverAbility: "dex" } };
+    expect(growthNumbers(draft, before, derive(draft)).some(row => row.label === "Сл приёмов")).toBe(false);
+  });
+
   it("growth-04 · a new constitution modifier applies to all hit dice, never reviving the hero", () => {
     const c = blankCharacter();
     c.classes = [career("fighter", 3, "champion")];

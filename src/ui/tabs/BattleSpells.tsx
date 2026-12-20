@@ -7,7 +7,8 @@ import { listedSpells, spellListKey, type ListedSpell } from "../../rules/listed
 import { groupKnown } from "../../rules/spellPreparation";
 import { blockedTurn } from "../../rules/vitals";
 import { spellEconomy } from "../../rules/acts";
-import { levelLabel, numeral } from "../../rules/spellPlan";
+import { shapeCastingBlocked, availablePoints, adept, sorcery, knownMeta } from "../../rules/spellAction";
+import { actualSpell, levelLabel, numeral } from "../../rules/spellPlan";
 import type { Character } from "../../rules/character";
 import type { Sheet } from "../../rules/derive";
 import { EcoBadge } from "../Acts";
@@ -30,8 +31,11 @@ export function spellOffer(c: Character, sheet: Sheet, access: ListedSpell) {
     : source?.kind === "signature" ? "фирменное"
     : (source?.kind === "pact" ? "договор " : "ячейка ") + (source?.level ?? spell.level) + " ур.";
   const usePoints = specialSource(c, sheet, classId, spell) && sheet.resources.some(r => r.id === "sorcery-points" && r.max - r.used >= spell.level);
-  const reason = (c.profiles?.arcana?.deflection && spell.level ? "До конца следующего хода доступны только заговоры." : null)
-    ?? spellCastingBlocked(c, sheet, access) ??
+  const ordinary = spellCastingBlocked(c, sheet, access);
+  const quick = ordinary && economy === "action" && availablePoints(sheet, sorcery) + availablePoints(sheet, adept) >= 2 &&
+    knownMeta(c, sheet, "quickened") && !spellCastingBlocked(c, sheet, { ...access, spell: actualSpell(spell, source?.level ?? spell.level, "quickened") });
+  const reason = shapeCastingBlocked(c, sheet, access) ?? (c.profiles?.arcana?.deflection && spell.level ? "До конца следующего хода доступны только заговоры." : null)
+    ?? (!quick ? ordinary : null) ??
     (economy === "passive" ? "Долгое наложение доступно вне боя."
       : resourceId ? (!power || (!power.unlimited && power.max <= power.used) ? "Использования закончились до отдыха." : null)
       : spell.level && !source && !usePoints ? "Нет подходящей ячейки." : null);
@@ -73,13 +77,13 @@ export function BattleSpells({ c, sheet, spells, group, openSpell, onClose }: He
       control={<button type="button" className="ghost" aria-label={"Открыть · " + sp.name}
         onClick={() => open({ access })}><IconChevronRight size={17} aria-hidden /></button>}
       label={[sp.name, item.price, reason].filter(Boolean).join(" · ")}
-      status={reason && c.toggles.rage ? "В ярости · магия недоступна" : reason && c.profiles?.arcana?.deflection && sp.level ? "Доступны только заговоры" : tools && higher.length > 0 ? "Усиление" : undefined} />;
+      status={reason && c.vitals?.form ? reason : reason && c.toggles.rage ? "В ярости · магия недоступна" : reason && c.profiles?.arcana?.deflection && sp.level ? "Доступны только заговоры" : tools && higher.length > 0 ? "Усиление" : undefined} />;
   };
   const pending = c.pendingSpell && (!group || (c.pendingSpell.stage === "ready") === reaction);
   if (!index.length && !pending && !active) return null;
   return <section className={styles.battle} id={reaction ? undefined : "battle-spells"}>
     {!bridge?.Spell && <PendingAction c={c} sheet={sheet} read={read} reactions={group ? reaction : undefined} />}
-    {reaction ? <div className="game-group">{visible.map(row)}</div> : <>
+    {!index.length ? null : reaction ? <div className="game-group">{visible.map(row)}</div> : <>
       <SorceryBar c={c} sheet={sheet} />
       <div className={styles.caption}><h2 className="game-heading">Заклинания</h2><SlotBank c={c} sheet={sheet} compact /></div>
       <div className={styles.filters}>

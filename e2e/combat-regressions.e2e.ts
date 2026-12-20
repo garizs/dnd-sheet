@@ -9,59 +9,81 @@ const character = {
   hp: { current: 20, temp: 0, maxOverride: 30 },
 };
 
+async function openBattle(page: Page) {
+  await tab(page, "Бой");
+  await page.setViewportSize({ width: 740, height: 360 });
+  await expect(page.locator(".personal-combat")).toBeVisible();
+}
+
 async function damage(page: Page, n: number) {
-  await page.getByRole("textbox", { name: "Сколько хитов" }).fill(String(n));
-  await page.getByRole("button", { name: "Урон", exact: true }).click();
+  if (await page.locator(".vital-hp").getAttribute("aria-expanded") === "false") await page.locator(".vital-hp").click();
+  await page.locator("#vital-amount").fill(String(n));
+  await page.locator(".vital-entry").getByText("Урон", { exact: true }).click();
 }
 async function attack(page: Page, text: string) {
-  await page.locator("#combat-attacks .li.tap", { hasText: text }).click();
+  await page.locator("#combat-attacks .game-row-main", { hasText: text }).click();
   return waitRoll(page);
 }
-async function closeRoll(page: Page) {
-  await page.locator(".roll .box").getByRole("button", { name: "Закрыть", exact: true }).click();
+async function saved(page: Page) {
+  return page.evaluate(() => JSON.parse(localStorage.getItem("dnd-sheet-v1")!).state.chars["combat-regressions"]);
+}
+async function miss(page: Page) {
+  await page.locator("dialog.roll[open] .miss").click();
 }
 
 test("stabilization clears failures and damage starts with a single new failure", async ({ page }) => {
   await seedCharacter(page, { ...character, hp: { current: 0, temp: 0, maxOverride: 30 }, deathSaves: { ok: 2, fail: 2 } });
-  await tab(page, "Бой");
-  await page.getByRole("button", { name: "Успехов: 3" }).click();
-  await expect(page.locator(".death-saves .dot.on, .death-saves .dot.fail")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Спасбросок от смерти", exact: true })).toBeDisabled();
+  await openBattle(page);
+  await page.getByRole("button", { name: "Успехи · 3" }).click();
+  await expect(page.locator(".vital-marks [aria-pressed=true]")).toHaveCount(0);
+  const save = page.getByRole("button", { name: /^Спасбросок от смерти к20/ });
+  await expect(save).toBeDisabled();
   await damage(page, 1);
-  await expect(page.locator(".death-saves .dot.fail")).toHaveCount(1);
-  await expect(page.getByRole("button", { name: "Спасбросок от смерти", exact: true })).toBeEnabled();
+  await expect(page.locator(".vital-marks.fail [aria-pressed=true]")).toHaveCount(1);
+  await expect(save).toBeEnabled();
   await expectNoOverflow(page, "stabilization in landscape");
 });
 
 test("Flurry requires Attack and weapon rolls cannot spend its two unarmed strikes; undo keeps damage", async ({ page }) => {
   await seedCharacter(page, character);
-  await tab(page, "Бой");
-  const flurry = page.locator('.act-row[data-act="flurry-of-blows"] button').first();
-  await expect(flurry).toBeDisabled();
+  await openBattle(page);
+  const flurry = page.locator('[data-act="flurry-of-blows"] .game-row');
+  await expect(flurry).toHaveAttribute("data-muted", "true");
   await attack(page, "Боевой посох");
-  await closeRoll(page);
-  await expect(flurry).toBeDisabled();
+  await miss(page);
+  await expect(flurry).toHaveAttribute("data-muted", "true");
   await attack(page, "Боевой посох");
-  await closeRoll(page);
-  await flurry.click();
+  await miss(page);
+  await flurry.locator(".game-row-main").click();
+  // The first of the two paid strikes now starts immediately.
+  await expect(await waitRoll(page)).toContainText("Шквал ударов, 1 из 2");
+  await miss(page);
   await damage(page, 4);
-  await page.locator(".notice").getByRole("button", { name: "Отменить" }).click();
-  await expect(page.locator(".hp-bar").locator("..")).toContainText("16");
-  await expect(page.locator(".turn-slot.bonus")).toContainText("свободно");
-  await flurry.click();
-  await attack(page, "Боевой посох");
-  await closeRoll(page);
-  await expect(page.locator(".turn .info-box")).toContainText("осталось 2 удара");
-  await attack(page, "Безоружный удар");
-  await closeRoll(page);
-  await expect(page.locator(".turn .info-box")).toContainText("остался 1 удар");
-  await page.getByRole("button", { name: "Новый ход", exact: true }).click();
+  await page.locator('.play-mark[data-kind="bonus"]').click();
+  await page.getByRole("button", { name: "Отменить Шквал и вернуть 1 ци" }).click();
+  await expect(page.locator(".vital-hp")).toContainText("16");
+  expect((await saved(page)).turn.bonus).toBeFalsy();
+  expect((await saved(page)).used.ki || 0).toBe(0);
+  await flurry.locator(".game-row-main").click();
+  await waitRoll(page);
+  const initial = await saved(page);
+  expect(initial.pendingAttack.payment).toMatchObject({ from: "pool", n: 1, of: 2 });
+  expect(initial.turn.pool.left).toBe(1);
+  await miss(page);
+  const staff = page.locator('[data-attack="staff"] .game-row');
+  await expect(staff).toHaveAttribute("data-muted", "true");
+  await staff.locator(".game-row-main").click();
+  await closeSheet(page);
+  expect((await saved(page)).turn.pool.left).toBe(1);
+  await expect(flurry).toContainText("Второй удар");
+  await page.locator(".play-next").click();
   await damage(page, 3);
-  await page.locator(".notice").getByRole("button", { name: "Отменить" }).click();
-  await expect(page.locator(".hp-bar").locator("..")).toContainText("13");
-  await expect(page.locator(".turn-slot.bonus")).toContainText("Шквал ударов");
-  await page.getByRole("button", { name: "Ресурсы", exact: true }).click();
-  await expect(page.locator(".sheet")).toContainText("4/5");
+  await page.getByRole("button", { name: "Отменить переход" }).click();
+  await expect(page.locator(".vital-hp")).toContainText("13");
+  await expect(page.locator('.play-mark[data-kind="bonus"]')).toContainText("Шквал ударов");
+  expect((await saved(page)).turn.pool.left).toBe(1);
+  await page.getByRole("button", { name:/Все запасы/ }).click();
+  await expect(page.locator("dialog[open]").last()).toContainText("4/5");
   await expectNoOverflow(page, "combat resources in landscape");
   await closeSheet(page);
 });
@@ -76,21 +98,18 @@ test("Divine Smite uses the chosen actual slot level and undead bonus", async ({
     inventory: [{ uid: "sword", baseId: "longsword", magicId: null, custom: null, qty: 1, equipped: true, attuned: false }],
     slotsUsed: [4, 0, 0, 0, 0, 0, 0, 0, 0],
   });
-  await tab(page, "Бой");
+  await openBattle(page);
   const roll = await attack(page, "Длинный меч");
-  await roll.locator(".chip.rider", { hasText: "Божественная кара" }).click();
-  await roll.getByRole("button", { name: "Урон", exact: true }).click();
-  await expect(page.locator(".sheet")).toContainText("Божественная кара");
-  await expect(page.getByLabel("Затратить ячейку")).toHaveValue("spell:2");
-  await page.getByRole("checkbox", { name: /Цель — нежить/ }).check();
-  await expect(page.locator(".sheet .info-box")).toContainText("4к8");
+  await roll.locator(".rider .game-row-main", { hasText: "Божественная кара" }).click();
+  await expect(roll.locator(".smite-choices button[aria-pressed=true]")).toContainText("Обычная II");
+  await roll.getByRole("checkbox", { name: "Нежить или исчадие" }).check();
+  await expect(roll.locator(".smite-picker")).toContainText("4к8");
   await expectNoOverflow(page, "smite selection in landscape");
-  await page.getByRole("button", { name: "Затратить ячейку и бросить урон" }).click();
+  await roll.locator(".hit").click();
   const result = await waitRoll(page);
   await expect(result).toContainText("4к8");
-  await expect(result).toContainText("ячейка 2, нежить/исчадие");
-  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("dnd-sheet-v1")!).state.chars["combat-regressions"]);
-  expect(saved.slotsUsed).toEqual([4, 1, 0, 0, 0, 0, 0, 0, 0]);
+  await expect(result).toContainText("Обычная II · нежить или исчадие");
+  expect((await saved(page)).slotsUsed).toEqual([4, 1, 0, 0, 0, 0, 0, 0, 0]);
 });
 
 test("a failed concentration save ends the spell and undo preserves the damage", async ({ page }) => {
@@ -100,10 +119,12 @@ test("a failed concentration save ends the spell and undo preserves the damage",
   await seedCharacter(page, { ...character, concentration: "bless" });
   await tab(page, "Бой");
   await damage(page, 4);
-  await waitRoll(page);
-  await closeRoll(page);
-  await expect(page.locator(".hp-bar").locator("..")).not.toContainText("Концентрация:");
+  await expect(await waitRoll(page)).toContainText("Провал");
+  await closeSheet(page);
+  await expect(page.locator(".effect-stop")).toHaveCount(0);
+  expect((await saved(page)).concentration).toBeFalsy();
   await page.locator(".notice").getByRole("button", { name: "Отменить" }).click();
-  await expect(page.locator(".hp-bar").locator("..")).toContainText("Концентрация:");
-  await expect(page.locator(".hp-bar").locator("..")).toContainText("16");
+  expect((await saved(page)).concentration).toBe("bless");
+  await expect(page.locator(".effect-stop")).toHaveCount(1);
+  await expect(page.locator(".vital-hp")).toContainText("16");
 });

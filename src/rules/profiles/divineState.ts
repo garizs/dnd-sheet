@@ -5,6 +5,9 @@ import { catalogFor } from "../../data/personal";
  * locally recorded outcomes. No other hero's saved sheet is edited. */
 export interface DivineState {
   knowledge?: string;
+  balm?: string[];
+  orders?: string[];
+  twilightTurn?: string[];
   forge?: string;
   path?: { target: string; nextTurn?: boolean };
   twilight?: number;
@@ -26,7 +29,7 @@ const optional = (x: unknown, check: (value: unknown) => boolean) => x === undef
 export function validDivineState(value: unknown): value is DivineState {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const d = value as DivineState;
-  return optional(d.knowledge, text) && optional(d.forge, text)
+  return optional(d.knowledge, text) && optional(d.balm, strings) && optional(d.orders, strings) && optional(d.twilightTurn, strings) && optional(d.forge, text)
     && (d.path === undefined || !!d.path && text(d.path.target) && optional(d.path.nextTurn, v => typeof v === "boolean"))
     && optional(d.twilight, validNumber)
     && (d.spirit === undefined || !!d.spirit && validNumber(d.spirit.hp) && validNumber(d.spirit.max)
@@ -47,6 +50,9 @@ export const gameTime = (c: Character) => c.vitals?.elapsed ?? 0;
 export function expireDivine(c: Character) {
   const d = c.profiles?.divine;
   if (!d) return;
+  delete d.balm;
+  delete d.orders;
+  delete d.twilightTurn;
   const now = gameTime(c);
   if (d.spirit && d.spirit.expires <= now) delete d.spirit;
   if (d.totem && d.totem.expires <= now) delete d.totem;

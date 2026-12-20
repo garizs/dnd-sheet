@@ -81,6 +81,23 @@ export interface FeatureCasting {
   resource: string;
   cost: number;
   slot?: number;
+  pact?: boolean;
+}
+
+export const emptyBodyProjection: FeatureCasting = {
+  sourceKey: "empty-body", classId: "monk", ability: "wis", id: "astral-projection",
+  resource: "ki", cost: 8, name: "Пустое тело · только на себя",
+};
+
+export function featureSpellAccess(c: Character, f: FeatureCasting): ListedSpell | undefined {
+  const original = catalogFor(c).spells[f.id];
+  if (!original) return;
+  const spell = f.sourceKey === "empty-body" && f.id === "astral-projection" ? {
+    ...original, range: "На себя", comp: original.comp.filter(v => !["M", "М"].includes(v)), mat: null,
+    desc: ["Только вы покидаете тело и выходите в Астральный план. Материалы не требуются.", ...original.desc.slice(1)],
+  } : original;
+  return { spell, classId: f.classId, always: true, prepared: true, note: f.name,
+    fixedSlot: f.slot ?? spell.level, resourceId: f.resource };
 }
 
 export function featureCastingSheet(sheet: Sheet, f: FeatureCasting) {
@@ -88,6 +105,17 @@ export function featureCastingSheet(sheet: Sheet, f: FeatureCasting) {
   const caster = { classId: f.classId, className: f.name, ability: f.ability, attack: calc(parts), dc: calc([{ label: "База", value: 8 }, ...parts]),
     prepared: null, known: null, cantrips: 0, maxLevel: f.slot ?? 0, pact: false, list: null };
   return { ...sheet, casting: [caster, ...sheet.casting.filter(k => k.classId !== f.classId)] };
+}
+
+export function shapeCastingBlocked(c: Character, sheet: Sheet, l: ListedSpell, s = l.spell) {
+  if (c.vitals?.form) {
+    if (l.classId !== "druid" || !sheet.features.some(f => f.feature.id === "beast-spells"))
+      return "В этом облике нельзя накладывать заклинания.";
+    const arch = sheet.features.some(f => f.feature.id === "archdruid");
+    if (s.comp.some(v => v === "М" || v === "M") && (!arch || needsMaterials(s, l.classId)))
+      return "В облике недоступны необходимые материальные компоненты.";
+  }
+  return null;
 }
 
 export function spellGate(c: Character, sheet: Sheet, l: ListedSpell, d: SpellDraft, finishing = false, table = false, feature?: FeatureCasting) {
@@ -107,21 +135,20 @@ export function spellGate(c: Character, sheet: Sheet, l: ListedSpell, d: SpellDr
   if (d.ready !== undefined && (!d.ready.trim() || economy !== "action" || long))
     return "Для подготовки укажите событие и заклинание за одно действие.";
   if (s.id === "counterspell" && d.triggerLevel == null && !table) return "Укажите уровень чужого заклинания.";
-  if (c.vitals?.form) {
-    if (l.classId !== "druid" || !sheet.features.some(f => f.feature.id === "beast-spells"))
-      return "В этом облике нельзя накладывать заклинания.";
-    const arch = sheet.features.some(f => f.feature.id === "archdruid");
-    if (s.comp.some(v => v === "М" || v === "M") && (!arch || needsMaterials(s, l.classId)))
-      return "В облике недоступны необходимые материальные компоненты.";
-  }
-  if (d.meta !== "subtle" && s.comp.some(v => v === "В" || v === "V") && c.conditions.includes("silenced"))
+  const shapeReason = shapeCastingBlocked(c, sheet, l, s);
+  if (shapeReason) return shapeReason;
+  const archdruid = l.classId === "druid" && sheet.features.some(f => f.feature.id === "archdruid");
+  if (!archdruid && d.meta !== "subtle" && s.comp.some(v => v === "В" || v === "V") && c.conditions.includes("silenced"))
     return "Для заклинания нужна речь.";
   const metamagic = metaReason(c, sheet, l.spell, d);
   if (metamagic) return metamagic;
   if (!table && needsMaterials(s, l.classId) && !d.confirmed)
     return "Подтвердите наличие компонентов и допустимость цели за столом.";
   if (feature) {
+    if (feature.sourceKey === "empty-body" && d.target !== "self") return "Пустое тело действует только на вас.";
     if (!sheet.features.some(f => f.feature.id === feature.sourceKey)) return "Умение больше недоступно.";
+    if (feature.pact && (!sheet.pact || sheet.pact.level !== d.slot || c.pactUsed >= sheet.pact.count))
+      return "Нет ячейки договора нужного уровня.";
     if (feature.cost > availablePoints(sheet, feature.resource)) return "Не хватает ресурса умения.";
     if (feature.id !== s.id || d.slot !== (feature.slot ?? s.level) || !Number.isInteger(feature.cost) || feature.cost < 0)
       return "Проверьте уровень и цену умения.";
@@ -161,7 +188,8 @@ export function castLocalSpell(c: Character, draft: SpellDraft, finish = false, 
   if (!d || (finish && (x.concentration !== d.spellId || x.pendingSpell?.stage !== "casting" || draft.access !== d.access)))
     return "Наложение прервано. Начните заново.";
   const sheet = derive(x);
-  const l = feature ? { spell: catalogFor(x).spells[feature.id], classId: feature.classId, always: true, prepared: true } : listedSpells(x, sheet).find(a => a.spell.id === d.spellId && a.classId === d.classId && spellListKey(a) === d.access);
+  if (finish && d.access === "monk:astral-projection:ki") feature = emptyBodyProjection;
+  const l = feature ? featureSpellAccess(x, feature) : listedSpells(x, sheet).find(a => a.spell.id === d.spellId && a.classId === d.classId && spellListKey(a) === d.access);
   if (!l?.spell) return "Источник заклинания больше недоступен. Обновите список.";
   const reason = spellGate(x, sheet, l, d, finish, false, feature);
   if (reason) return reason;
@@ -190,6 +218,7 @@ export function castLocalSpell(c: Character, draft: SpellDraft, finish = false, 
       return "Недостаточно единиц чародейства.";
     if (feature || d.special || d.divine === "card") {
       if (feature?.cost && !spendResources(x, sheet, { [feature.resource]: feature.cost })) return "Не хватает ресурса умения.";
+      if (feature?.pact) x.pactUsed++;
       const economy = spellEconomy(s.cast).economy;
       const turn = turnMut(x);
       spendEconomy(turn, economy, s.name);

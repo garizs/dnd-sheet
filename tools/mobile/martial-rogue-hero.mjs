@@ -22,6 +22,7 @@ export async function reload(t) {
   await t.page.reload();
   await t.page.locator(".bottomnav").waitFor();
   await t.nav("Бой");
+  await t.face(11,20);
 }
 export const action=async (t,id)=> t.action(id).locator(".game-row-main").first().tap();
 export const attack=async (t,id="blade")=> t.page.locator('[data-attack="'+id+'"] .game-row-main').first().tap();

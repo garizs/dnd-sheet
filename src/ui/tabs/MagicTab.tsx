@@ -13,6 +13,7 @@ import { canReplaceCantrip, classGrantedSpellIds, preparesFromList, selectableSp
 import { levelLabel, numeral } from "../../rules/spellPlan";
 import { getPreparation } from "../../rules/spellPreparation";
 import { endSpellEffect } from "../../rules/vitals";
+import { bardSecrets } from "../../rules/profiles/bard";
 import { listedSpells, type ListedSpell } from "../../rules/listedSpells";
 import { PendingAction, SpellCard, SpellRead } from "./SpellCard";
 import { SpellBook } from "./SpellBook";
@@ -47,9 +48,11 @@ export function MagicTab({ c, sheet }: Hero) {
       <button className="ghost" onClick={() => setRest("long")}><IconMoon size={16} aria-hidden /> Подготовка</button></div>}
     {!prep.limit && casters.map(k => {
       const status = spellSelectionStatus(c, k);
+      const secrets = k.classId === "bard" ? bardSecrets(c,sheet) : undefined;
       return <div className={styles.line} key={k.classId}><b>{k.className}</b>
         <span>Заговоры {status.cantrips.count}/{status.cantrips.limit}</span>
-        {status.known && <span>Известно {status.known.count}/{status.known.limit}</span>}</div>;
+        {status.known && <span>Известно {status.known.count + (secrets?.known ?? 0)}/{status.known.limit + (secrets?.places ?? 0)}</span>}
+        {!!secrets?.bonus && <span>+ {secrets.bonus} {secrets.bonus === 1 ? "дополнительная тайна" : "дополнительные тайны"}</span>}</div>;
     })}
     {!bridge?.Spell && <PendingAction c={c} sheet={sheet} read={read} />}
     <SpellBook c={c} sheet={sheet} onRead={read} />

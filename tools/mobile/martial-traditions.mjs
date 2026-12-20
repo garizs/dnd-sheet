@@ -132,6 +132,13 @@ await suite({
     note("Сл ЛОВ 13, при провале 2к4, потрачена одна ци", {result:await dialog.innerText(),effects:c.vitals.features});
     await close();
     await reload(ctx);
+    await tap("Состояния");
+    await tap("Недееспособный",dialog);
+    await shot("incapacitated");
+    await close();
+    assert(!(await hero()).vitals?.features?.some(f=>f.id==="astral-self-arms-of-the-astral-self"));
+    await shot("ended");
+    note("Недееспособность сняла руки до истечения десяти минут.",{vitals:(await hero()).vitals});
   },
   "monk-15":ctx=>mercy(ctx,3),
   "monk-16":async ctx=>{

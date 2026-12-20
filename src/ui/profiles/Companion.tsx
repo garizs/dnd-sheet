@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BEAST, STEEL, command, companion, jolt, joltReason, orderReason, useJolt, wolf, type Partner } from "../../rules/companion";
+import { BEAST, STEEL, SERVANT, command, companion, jolt, joltReason, orderReason, useJolt, wolf, type Partner } from "../../rules/companion";
 import { calc, type Sheet } from "../../rules/derive";
 import type { Character } from "../../rules/character";
 import { add, dice, flat, formatDice, formatMod, parseDice } from "../../rules/dice";
@@ -19,7 +19,7 @@ export function joltOptions(c:Character,sheet:Sheet,actor:"hero"|"defender"){
   const n=artLevel(c)>=15?4:2;
   const max=Math.max(1,sheet.mods.int);
   return ["damage","heal"].map((k,i)=>({
-    id:jolt+":"+k,choice:jolt,art:joltArt,label:"Магическая встряска · "+(i?"лечение":"урон"),
+    id:jolt+":"+k,choice:"Магическая встряска",fullRow:true,art:joltArt,label:"Магическая встряска · "+(i?"лечение":"урон"),
     sub:`${n}к6 · ${i?"существо или предмет в 30 фт":"силовое поле"}`,
     price:`${max-(c.used[jolt]??0)}/${max}`,reason:why??undefined,disabled:!!why,
   }));
@@ -40,19 +40,20 @@ export function CompanionRow({c,sheet,id}:Props) {
 export function CompanionDialog({c,sheet,id,onClose}:Props&{onClose:()=>void}) {
   const [edit,change]=useState(c.profiles?.ranger?.beast??wolf);
   const [pending,message]=useState("");
+  const [contact,confirm]=useState(false);
   const who=companion(c,sheet,id);
   const update=useStore(s=>s.update);
   if(!who) return null;
-  const metal=id===STEEL;
+  const metal=id!==BEAST;
   const pet=c.profiles?.ranger?.beast??wolf;
   const power=metal?sheet.mods.int:pet.bonus;
   const bonus=calc([{label:metal?"ИНТ":"Бонус зверя",value:power},{label:"Бонус мастерства",value:sheet.prof.value}]);
-  const dmg=add(metal?dice(1,8):parseDice(pet.damage),flat(sheet.prof.value));
+  const dmg=add(metal?dice(1,id===SERVANT?4:8):parseDice(pet.damage),flat(sheet.prof.value));
   const type=metal?"force":"piercing";
   const label=metal?"Силовой удар":pet.attackName;
   const why=orderReason(c,sheet,id);
   const ready=who.order===strike&&who.phase==="acting"&&who.hp>0;
-  const uses=metal&&artLevel(c)>=9;
+  const uses=id===STEEL&&artLevel(c)>=9;
   const art="feature:"+id;
   const attacks=metal||rangerLevel(c)<11?1:2;
   const count=who.attacks??0;
@@ -117,13 +118,21 @@ export function CompanionDialog({c,sheet,id,onClose}:Props&{onClose:()=>void}) {
       {metal&&who.phase==="acting"&&who.order==="Ремонт"&&<button className="primary" onClick={repair}>Починить себя · 2к8 + {sheet.prof.value}</button>}
       {!who.order&&<>
         <p>Приказ · {metal?"бонусное действие":"действие"}{!metal&&sheet.attacksPerAction>1?" · при Атаке остаётся один удар хозяина":""}</p>
-        {[strike,"Помощь","Отход","Рывок",...(metal?["Ремонт"]:[])].map(k=><button key={k} disabled={!!why||k==="Ремонт"&&r>=3}
+        {[strike,"Помощь","Отход","Рывок",...(id===STEEL?["Ремонт"]:[])].map(k=><button key={k} disabled={!!why||k==="Ремонт"&&r>=3}
           onClick={()=>order(k)}>{k}{k==="Ремонт"?" · "+(3-r)+"/3":""}</button>)}
         {why&&<p>{why}</p>}
       </>}
       <label>Текущие хиты спутника<input type="number" inputMode="numeric" min={0} max={who.max} value={who.hp}
         onChange={e=>{const value=Math.floor(+e.target.value);if(value>=0&&value<=who.max)
           update(c.id,x=>{(x.companions??={})[id]={...who,hp:value};},"Хиты спутника");}}/></label>
+      {id===SERVANT&&<>
+        <p>Силовой удар · дальность 30 фт. При гибели гомункула остаётся сердце.</p>
+        <label><input type="checkbox" checked={contact} onChange={e=>confirm(e.target.checked)}/>
+          Гомункул в пределах 120 фт, передаю заклинание касанием</label>
+        <button disabled={!contact||!who.hp||!!who.reaction} onClick={()=>update(c.id,x=>{
+          (x.companions??={})[id]={...who,reaction:"Канал магии"};
+        },"Канал магии")}>Потратить реакцию гомункула</button>
+      </>}
       {!metal&&<>
         <button disabled={!!who.reaction||!who.hp} onClick={()=>update(c.id,x=>{(x.companions??={})[id]={...who,reaction:"Потрачена"};})}>Отметить реакцию зверя</button>
         <details><summary>Зверь и атака</summary>

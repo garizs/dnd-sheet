@@ -38,7 +38,13 @@ dialog.sheet-dialog.roll:not([open]) { display:none }
 .roll-components { margin-top:12px; display:flex; flex-wrap:wrap; gap:6px 14px; color:var(--text-2); font-size:.83rem }
 .roll-components b { color:var(--text); font-weight:650 }
 .result-groups > div,.result-detail { display:flex; justify-content:space-between; gap:8px; margin-top:13px; font-size:.9rem; font-weight:600 }
-.result-type { margin-top:10px }
+.result-groups > .damage-group,.history-groups > .history-type { flex-wrap:wrap; align-items:center; justify-content:start; gap:4px 9px }
+.result-groups .damage-group > b,.history-type > b { margin-left:auto }
+@container card (max-width: 24rem) {
+  .history-groups > .history-type { display:grid; grid-template-columns:minmax(0,1fr) auto; row-gap:2px }
+  .history-type > :first-child { grid-column:1/-1 }
+  .history-type + .history-type { border-top:1px solid var(--border); padding-top:6px }
+}
 .result-groups [data-damage-type] { font-size:1em }
 .roll .sheet-title:has(.roll-info) { min-height:90px }
 .roll .roll-info { position:absolute; inset:0; width:100%; height:100%; display:flex; align-items:flex-end; justify-content:flex-end; padding:0 15px 12px; color:var(--text-2); user-select:none }
@@ -51,6 +57,7 @@ dialog.sheet-dialog.roll:not([open]) { display:none }
 .result-details summary { padding-block:9px; cursor:pointer }
 .roll .riders { margin:10px 0 0; display:grid; gap:9px; padding:0; border:0; background:none }
 .roll-rider { border:1px solid var(--mobile-item-outline); border-radius:11px; background:var(--surface) }
+.roll-rider > h3 { margin:0; padding:9px 12px 5px; font-size:.98rem }
 .roll-rider .game-row-main { min-height:50px; padding:7px 5px 7px 9px; gap:7px }
 .roll-rider .game-row-title { font:600 .82rem/1.25 var(--mobile-font-body) }
 .roll .riders > section h3 { color:var(--accent); font-size:1.08rem; margin:3px 0 10px }

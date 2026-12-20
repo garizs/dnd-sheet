@@ -72,8 +72,10 @@ export async function waitRoll(page: Page) {
 
 /** Put a ready-made character straight into storage (for screens, not for the editor flow). */
 export async function seedCharacter(page: Page, ch: Record<string, unknown>) {
-  await page.goto("/");
-  await page.evaluate((c) => {
+  // Install the fixture before the first paint. Reloading during the initial PWA
+  // registration interrupts WebKit's service worker and doubles the app startup.
+  const seed = await page.addInitScript((c) => {
+    if (window.top !== window || !location.protocol.startsWith("http")) return;
     const now = Date.now();
     const blank = {
       v: 1, player: "", createdAt: now, updatedAt: now + 1, subraceId: null, backgroundId: null, alignment: null,
@@ -86,5 +88,9 @@ export async function seedCharacter(page: Page, ch: Record<string, unknown>) {
     const raw = { state: { chars: { [full.id as string]: full }, currentId: full.id, seenHints: {}, history: [], animateDice: true }, version: 0 };
     localStorage.setItem("dnd-sheet-v1", JSON.stringify(raw));
   }, ch);
-  await page.reload();
+  try {
+    await page.goto("/");
+  } finally {
+    await seed.dispose();
+  }
 }

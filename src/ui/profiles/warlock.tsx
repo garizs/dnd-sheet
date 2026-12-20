@@ -3,7 +3,7 @@ import { catalogFor } from "../../data/personal";
 import type { Character } from "../../rules/character";
 import type { Sheet } from "../../rules/derive";
 import { type PatronKind, getLevel, ownPowers, profile, profileEvent, trained } from "../../rules/profiles/powers";
-import { blessing, CURSE, DEFY, ENTROPIC, LIMITED, MASTERY, patronAction, patronItem, PATRONS, PRESENCE,
+import { blessing, CURSE, DEFY, ENTROPIC, LIMITED, MASTERY, patronAction, patronItem, PATRONS, PRESENCE, REPEL,
   recordRitual, SECRETS, TENTACLE, TOME, WRATH, type PatronAction } from "../../rules/profiles/warlock";
 import { effectTime } from "../../rules/vitals";
 import { dice, rollDie } from "../../rules/dice";
@@ -272,7 +272,7 @@ export function WarlockActivation(props: ProfileActionProps) {
 export function WarlockSection({ c, group }: Props & {group:string}) {
   const p = profile(c);
   const now = c.vitals?.elapsed ?? 0;
-  const keys = [TOME,SECRETS,WRATH,WRATH+"#2",LIMITED,ENTROPIC,PRESENCE,CURSE,TENTACLE,DEFY,"eldritch-master","dark-ones-blessing"];
+  const keys = [TOME,SECRETS,WRATH,WRATH+"#2",REPEL,LIMITED,ENTROPIC,PRESENCE,CURSE,TENTACLE,DEFY,"eldritch-master","dark-ones-blessing"];
   if (group !== "features" && group !== "other") return null;
   const list = [
     p.curse && p.curse.expires>now && [CURSE, p.curse.target + " · крит 19–20 · " + effectTime(p.curse.expires-now)],

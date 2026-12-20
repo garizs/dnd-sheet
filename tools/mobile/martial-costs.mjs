@@ -55,17 +55,19 @@ await suite({
     assert.equal((await hero()).companions["battle-smith-steel-defender"].reaction,"Отражение атаки");
     note("Цель-защитник исключена. Реакция Руны свободна после применения и перезапуска",{turn:c.turn,defender:c.companions});
   },
-  "abilities-11":async ({page,seed,nav,action,hero,shot,note,tap,ability,close}) => {
+  "abilities-11":async ({page,seed,nav,action,hero,shot,note,tap,ability,close,dialog}) => {
     await seed(channel);
     await nav("Бой");
     const turn = action("channel-divinity-turn-undead");
     await turn.scrollIntoViewIfNeeded();
     await shot("before");
     await turn.locator(".game-row-main").tap();
+    await shot("confirmation");
+    await tap("Применить за 1 канал",dialog);
     await shot("shared");
     const after=await hero();
     assert.equal(after.used["channel-divinity"],2);
-    assert.equal(await action("channel-divinity-sacred-weapon").locator(".game-row").getAttribute("data-muted"),"true");
+    assert.match(await page.locator(".content").innerText(),/0\s*\/\s*2/);
     await tap("Отменить");
     const reverted=await hero();
     assert.equal(reverted.used["channel-divinity"],1);
@@ -75,6 +77,16 @@ await suite({
     await ability("channel-divinity-sacred-weapon").tap();
     await shot("oath");
     await close();
+    await nav("Бой");await tap("Отдых");
+    await dialog.locator("footer .primary").tap();
+    if(await dialog.count())await tap("Готово",dialog);
+    const full=await hero();
+    assert(!full.used["channel-divinity"]);
+    await nav("Умения");
+    await ability("channel-divinity-sacred-weapon").tap();
+    assert.match(await dialog.innerText(),/2\s*\/\s*2/);
+    await shot("oath-restored");
+    note("Короткий отдых возвращает до 2/2.",{used:full.used,history:full.resourceHistory});
     note("У жреца и паладина один канал, цена и отмена общие",{spent:after.used,reverted:reverted.used,history:reverted.resourceHistory});
   },
 });

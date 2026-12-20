@@ -123,6 +123,7 @@
 .item-range strong { font: 730 1.8rem/1.15 var(--mobile-font-title); }
 .item-range small { display:block; color:var(--text-2); font-weight:450; font-size:.84rem; }
 .item-dice-list { border:1px solid var(--border); border-radius:13px; background:var(--mobile-item-bed); padding:7px 12px; }
+:root[data-theme="light"] .item-dice-list { background: var(--surface); }
 .item-dice-line { display:flex; align-items:center; gap:8px; min-height:43px; flex-wrap:wrap; padding:6px 0; }
 .item-dice-line + .item-dice-line { border-top:1px solid var(--border); }
 .item-dice-line b { font-size:1.08rem; }

@@ -2,7 +2,8 @@ import { displayProficiencies } from "./displayProficiencies";
 import { hpAfterLevel } from "@garizs/dnd-core/progression";
 import type { Character } from "./character";
 import type { Sheet } from "./derive";
-import { formatMod } from "./dice";
+import { formatDice, formatMod } from "./dice";
+import { maneuverDC } from "./profiles/fighter";
 import { ABILITIES } from "./types";
 import { catalogFor } from "../data/personal";
 
@@ -33,6 +34,16 @@ export function growthNumbers(c: Character, before: Sheet, next: Sheet) {
   for (const a of ABILITIES) {
     const score = (s: Sheet) => s.scores[a].value + " (" + formatMod(s.mods[a]) + ")";
     change(names[a], score(before), score(next));
+  }
+  for (const attack of next.attacks) {
+    const old = before.attacks.find(a => a.uid === attack.uid);
+    if (!old) continue;
+    change(attack.name + " · к атаке", formatMod(old.toHit.value), formatMod(attack.toHit.value));
+    change(attack.name + " · урон", formatDice(old.damage), formatDice(attack.damage));
+  }
+  if (c.classes.some(cl => cl.classId === "fighter" && cl.subclassId === "battle-master")) {
+    const hadManeuvers = before.resources.some(r => r.id === "superiority-dice");
+    change("Сл приёмов", hadManeuvers ? maneuverDC(c, before) : "—", maneuverDC(c, next));
   }
   for (const s of catalogFor(c).ref.skills) {
     const old = before.skills[s.id], current = next.skills[s.id];

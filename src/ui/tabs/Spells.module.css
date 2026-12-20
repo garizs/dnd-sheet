@@ -18,7 +18,7 @@
 .rowFacts span { display:inline-flex; align-items:center; gap:4px }
 .filters { gap:5px; margin:7px 0 }
 .filters button { flex:auto; padding-inline:9px; min-height:44px; font-size:.88rem; background:transparent }
-.filters button[aria-pressed=true], .choices button[aria-pressed=true], .cost button[aria-pressed=true] { background:var(--mobile-gold-selection); color:var(--mobile-gold); border-color:var(--mobile-gold) }
+.spellPower button[aria-pressed=true], .reroll button[aria-pressed=true], .filters button[aria-pressed=true], .choices button[aria-pressed=true], .cost button[aria-pressed=true] { background:var(--mobile-gold-selection); color:var(--mobile-gold); border-color:var(--mobile-gold) }
 .battle h3, .book h3 { font:700 1.1rem/1.25 var(--mobile-font-title); color:var(--mobile-title-ink); margin:16px 0 9px }
 .battle .line { align-items:baseline }
 .magic { display:grid; gap:10px; min-width:0; color:var(--text); margin:4px 0 26px }
@@ -36,8 +36,8 @@
 .level span { display:flex; align-items:center; gap:3px }
 .level[aria-expanded=true] { margin-bottom:-2px }
 .book :global(.game-group) { margin-bottom:6px }
-.book :global(.game-row-control):has(small:not(:empty)) { min-width:5.8rem; flex:none; }
-.book :global(.game-row-control) small { padding-inline:6px; color:var(--text-2); max-width:6.3rem; white-space:nowrap }
+:is(.book,.browser) :global(.game-row-control):has(small:not(:empty)) { min-width:5.8rem; flex:none; }
+:is(.book,.browser) :global(.game-row-control) small { padding-inline:6px; color:var(--text-2); max-width:6.3rem; white-space:nowrap }
 .book :global(.game-row-meta) { font-size:.78rem }
 .status { display:block; color:var(--text-2) }
 .check, button.check { background:transparent; border:0; display:grid; place-items:center; padding:5px }
@@ -126,3 +126,10 @@
 .sorcery > div:last-of-type { display: flex; flex-wrap: wrap; gap: 5px; }
 .sorcery > div:last-of-type > button { flex: 1 1 150px; display: flex; align-items: center; justify-content: center; gap: 4px; min-block-size: 44px; }
 .sorcery button[data-muted] { opacity: .68; }
+.spellPower { display:grid; align-items:center; grid-template-columns:minmax(0,1fr) 44px; gap:4px; }
+.spellPower button { display:flex; align-items:center; min-height:44px; padding:6px 8px; gap:8px; }
+.spellPower button:first-child > span:nth-child(2) { flex:1; min-width:0; text-align:start; }
+.spellPower small { display:block; color:var(--text-2); }
+.spellPower button:global(.ghost) { justify-content:center; }
+.reroll button { min-height:44px; }
+.reroll { display:grid; grid-template-columns:repeat(auto-fit,minmax(44px,1fr)); gap:4px; }

@@ -22,7 +22,7 @@ import { SpellGeometry } from "./SpellGeometry";
 import styles from "./Spells.module.css";
 
 export type Hero = { c: Character; sheet: Sheet };
-export type ReadRequest = { id: string; slot?: number; classId?: string };
+export type ReadRequest = { id: string; slot?: number; classId?: string; abilityId?: string };
 export const subheading = (r: SpellResult) => [schoolById[r.spell.school]?.name, r.slot ? levelLabel(r.slot) : "заговор"].filter(Boolean).join(", ");
 export const sourceName = (sheet: Sheet, l: ListedSpell) => sheet.casting.find(k => k.classId === l.classId)?.className ?? l.note ?? "Особое заклинание";
 const fmt = (n: number) => String(Math.round(n * 10) / 10).replace(".", ",");
@@ -135,7 +135,7 @@ export function SpellView({ c, sheet, l, r, source, meta, ritual, repeat, table,
       {special ?? (save && (half ? "При успехе — половина урона." : save.success === "none" ? "При успехе — без эффекта." : undefined))
         ?? (s.desc[0]?.split(/(?<=\.) /)[0] || "Уточните эффект за столом.")}
     </p>}
-    {castOutcome(r) === "effect" && e && !special && <p className={styles.condition}>Сверьте условие с мастером. Бросок по событию доступен в правилах.</p>}
+    {castOutcome(r) === "effect" && e && e.expr.dice.length > 0 && !special && <p className={styles.condition}>Сверьте условие с мастером. Бросок по событию доступен в правилах.</p>}
     {warning && <div className={styles.warn}><IconAlertTriangle size={18} aria-hidden />{warning}</div>}
     {children}
     {sculpt && !draft && <details className={styles.expand}><summary><IconShield size={17} aria-hidden />Построение заклинаний</summary>

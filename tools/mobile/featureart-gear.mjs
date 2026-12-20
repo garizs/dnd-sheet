@@ -58,4 +58,10 @@ export const replacements = {
   "ioun-stone-of-reserve": ["Item_CRA_ShellKid_Stone_Faded.png", "Фиолетовая длинная призма вместо округлого камня."],
   "ioun-stone-of-protection": ["Crystal_A_Unfaded_Icon.png", "Гранёный розовый кристалл вместо зелёной гальки."],
   "ioun-stone-of-regeneration": ["Crystal_Fluorite_Shard_Unfaded_Icon.png", "Перламутровый кристалл с двумя заострёнными концами вместо круглой жемчужины."],
+  "immovable-rod": ["Icy_Helve_Icon.png", "Прямой стержень с уплощённым торцом вместо полой трубки. Кнопка при 42 px не различима, указан способ фиксации."],
+  "pipes-of-the-sewers": ["Instrument_Flute_Icon.png", "Цилиндрическая свирель с рядом игровых отверстий без раструба шалмея. Призыв крыс указан отдельно."],
+  "ioun-stone-of-awareness": ["GEM_Black_Diamond_Faded.png", "Тёмный ромбоид с синими гранями вместо округлого сапфира."],
+  "ioun-stone-of-strength": ["GEM_Diamond_Faded.png", "Светло-голубая ромбическая огранка вместо вытянутого осколка."],
+  "ioun-stone-of-sustenance": ["Crystal_Fluorite_Shard_Faded.png", "Полупрозрачное веретено с двумя острыми концами вместо алмаза."],
+  "sphere-of-annihilation": ["Transmuter's_Stone_Item_Lightning_Icon.webp", "Круглое чёрное ядро с голубым ореолом вместо огранённого алмаза. В правилах нет урона электричеством."],
 };

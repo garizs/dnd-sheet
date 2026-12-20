@@ -1,13 +1,34 @@
 import type { AbilityProfile } from "../abilityProfiles";
-import { CURSE, DEFY, ENTROPIC, LIMITED, PRESENCE, TENTACLE } from "../../rules/profiles/warlock";
+import { CURSE, DEFY, ENTROPIC, LIMITED, PRESENCE, TENTACLE, pactSpells } from "../../rules/profiles/warlock";
+import { FeatureSpellCard } from "../tabs/SpellCard";
+import { Art } from "../Art";
+import { ResourcePrice } from "../Resources";
+import { catalogFor } from "../../data/personal";
 import { profile } from "../../rules/profiles/powers";
 import { economyReason } from "../../rules/turn";
 import { WarlockActivation, WarlockSection } from "./warlock";
+const levelName=["","I","II","III","IV","V"];
 
 export default {
   classId: "warlock",
-  handles: card => [CURSE,DEFY,ENTROPIC,LIMITED,PRESENCE,TENTACLE,"eldritch-master"].includes(card.key),
-  Action: WarlockActivation,
+  handles: card => [CURSE,DEFY,ENTROPIC,LIMITED,PRESENCE,TENTACLE,"eldritch-master"].includes(card.key) ||
+    Object.hasOwn(pactSpells,card.key),
+  Action(props) {
+    const {c,sheet,card,onClose}=props;
+    const spell=pactSpells[card.key];
+    if (spell && card.cost && "res" in card.cost && sheet.pact)
+      return <FeatureSpellCard c={c} sheet={sheet} onClose={onClose}
+        sourceKey={card.key} id={spell} classId="warlock" ability="cha" cost={1}
+        name={card.name.replace(/^Таинственное воззвание: /,"")+" · Договор "+levelName[sheet.pact.level]+
+          " · "+(sheet.pact.count-c.pactUsed)+"/"+sheet.pact.count}
+        slot={sheet.pact.level} resource={card.cost.res} pact/>;
+    return <WarlockActivation {...props}/>;
+  },
+  price(card,c,sheet) {
+    if (pactSpells[card.key] && sheet.pact && card.cost && "res" in card.cost)
+      return <span className="aa-price"><ResourcePrice id={card.cost.res} c={c} sheet={sheet}/>
+        + <Art art="resource:pact-magic" size={18}/> {levelName[sheet.pact.level]}</span>;
+  },
   Section: WarlockSection,
   reason(card,c) {
     const p = profile(c);
@@ -19,6 +40,10 @@ export default {
   },
   row(entry,c) {
     const p = profile(c);
+    if (pactSpells[entry.key]) return {
+      title:entry.title.replace(/^Таинственное воззвание: /,""),
+      detail:catalogFor(c).spells[pactSpells[entry.key]].name+" · нужна ячейка договора",
+    };
     if (entry.key === "eldritch-master") return {when:"action",sourceOnly:false,
       detail:"Обращение к покровителю · 1 минута"};
     if (entry.key === LIMITED && p.wishRests) return {detail:"До возврата · продолжительных отдыхов " + p.wishRests};

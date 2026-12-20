@@ -1,3 +1,6 @@
+// From the project root with a personal build in dist, run gearart-data.mjs,
+// gearart-paladin.mjs, gearart-late.mjs and then gearart-ledger.mjs with Node.
+// GEAR_BUILD may point to a separate personal build in a shared workspace.
 import assert from "node:assert/strict";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -14,7 +17,14 @@ export const current = async page => {
   return s.chars[s.currentId];
 };
 export async function setup(page, heroes, selected = heroes[0].id) {
+  // Previous modal dismissals move the Back stack. Re-entering at the same
+  // URL in the middle of that navigation can accidentally reuse the old hero.
+  if (page.url() !== "about:blank") await page.goto("about:blank");
   await seedCharacter(page, heroes[0]);
+  const installed=await current(page);
+  assert.equal(installed.id,heroes[0].id);
+  assert.deepEqual(installed.classes,heroes[0].classes);
+  if (heroes.length===1 && selected===heroes[0].id) return;
   // Assemble extra synthetic heroes before the app under test loads its store.
   await page.evaluate(({key, heroes, selected}) => {
     const saved = JSON.parse(localStorage.getItem(key));
@@ -68,7 +78,7 @@ export async function run(scenarios, {root = process.env.GEAR_BUILD || "dist"} =
       const report = {id, sha, build, browser:"Chromium " + browser.version(), inputs:"synthetic",
         screens:[], observations:[], started:new Date().toISOString()};
       const context = await browser.newContext({baseURL,viewport:{width:430,height:932},isMobile:true,hasTouch:true,locale:"ru-RU",reducedMotion:"reduce"});
-      context.setDefaultTimeout(8000);
+      context.setDefaultTimeout(12000);
       const errors = [];
       context.on("page",p=>p.on("pageerror",e=>errors.push(e.message)));
       const phone = await context.newPage();

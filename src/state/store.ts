@@ -65,6 +65,9 @@ export interface RollResult {
   onAdjust?: (total: number) => void;
   spellAfter?: import("../rules/spellAction").SpellDraft;
   contextKind?: "check" | "attack" | "save";
+  /** A concentration save may end the effect before the result is opened. */
+  blessed?: boolean;
+  forcedHit?: string;
   purpose?: "concentration" | "initiative" | "death";
   dc?: number;
   ability?: import("../rules/types").Ability;
@@ -261,7 +264,10 @@ export const useStore = create<State>()((set, get) => ({
     set((s) => ({ chars: { ...s.chars, [c.id]: c }, currentId: c.id }));
     return c.id;
   },
-  select: (id) => set({ currentId: id, rollMode: "normal", lastRoll: null, physicalPrompt: null, physicalDice: false }),
+  select: (id) => set(s => ({
+    currentId: id, rollMode: "normal", lastRoll: null, physicalPrompt: null, physicalDice: false,
+    notice: s.notice?.sticky ? s.notice : s.pendingUpdate, pendingUpdate: null,
+  })),
   // Private notes must stay on the device even during a live session.
   writeNotes: (id, text, itemId) => set(s => {
     const hero = s.chars[id];
@@ -333,7 +339,9 @@ export const useStore = create<State>()((set, get) => ({
   setRollMode: (rollMode) => set({ rollMode }),
   pushRoll: (r) => {
     const full: RollResult = { ...r, id: newId(), at: Date.now() };
-    set((s) => ({ lastRoll: full, history: [full, ...s.history].slice(0, 100), rollMode: "normal" }));
+    // The selected mode belongs to the next d20 check, not incidental damage or tray dice.
+    set((s) => ({ lastRoll: full, history: [full, ...s.history].slice(0, 100),
+      rollMode: r.face === undefined ? s.rollMode : "normal" }));
   },
   clearRoll: () => set({ lastRoll: null }),
   markHint: (id) => set((s) => ({ seenHints: { ...s.seenHints, [id]: true } })),

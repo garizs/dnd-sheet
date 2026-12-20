@@ -34,7 +34,7 @@ export function Distribution({c}: Pick<Hero,"c">) {
       delete profile(x).inspiring;
     });
   };
-  return <div>
+  return <div className="pal-form">
     <h3>Впечатляющий удар · {pool.first} + {pool.second} + {pool.total-pool.first-pool.second} = {pool.total}</h3>
     <p>До 30 фт. Союзники отмечают временные хиты вручную. Для себя укажите «Себе».</p>
     {grants.map((row,i)=>{
@@ -50,9 +50,11 @@ export function Distribution({c}: Pick<Hero,"c">) {
       </div>;
     })}
     {error && <p role="status">{error}</p>}
+    <div className="row">
     <button type="button" disabled={left<=0 || grants.length>=pool.total}
       onClick={()=>setGrants([...grants,{target:"",amount:"",distance:""}])}>Добавить цель</button>
     <button type="button" disabled={!!error} className="primary" onClick={submit}>Распределить {pool.total-left}</button>
+    </div>
   </div>;
 }
 
@@ -101,7 +103,7 @@ export function WrathResult({c,sheet}: Hero) {
       else profile(x).frightened=name.trim() || "Цель удара";
     });
   };
-  return <div>
+  return <div className="pal-form">
     <h3>Гневная кара · спасбросок МДР Сл {dc}</h3>
     <label>Имя цели, если известно<input maxLength={80} value={name} onChange={e=>setName(e.target.value)}/></label>
     <div className="row">

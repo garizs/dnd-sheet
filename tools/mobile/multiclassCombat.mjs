@@ -58,20 +58,35 @@ async function defense({ hero, tab, page, tap, dialog, capture, close, saved, re
 export const combat = {
   async "MX-03"({ button, dialog, tap, capture, close, turn, saved, rest }) {
     const pool = "channel-divinity";
-    const spend = [/^Божественный канал: Изгнание нежити/, /^Божественный канал: Изгнать нечистого/];
+    const spend = [/^Изгнание нежити /, /^Божественный канал: Изгнать нечистого/];
+    const shared = button(/^Божественный канал · Жрец и паладин · общий запас/);
+    await expect(shared).toContainText("2/2");
     await expect(button(spend[0])).toContainText("14");
     await expect(button(spend[1])).toContainText("16");
     for (const [i, key] of spend.entries()) {
       await tap(key);
+      if (i === 0) {
+        await expect(dialog).toContainText("МДР против 14");
+        await tap("Добавить цель", dialog);
+        await expect(dialog).toContainText("ПО 1/2 · Уничтожена");
+        await capture("turn-undead");
+        await tap("Применить за 1 канал", dialog);
+      } else {
+        await expect(dialog).toContainText("МДР · Сл 16");
+        await expect(dialog).toContainText("Останется 0 из 2");
+        await capture("turn-unholy");
+        await tap("Применить", dialog);
+      }
       await expect.poll(async () => (await saved()).used[pool]).toBe(i + 1);
       const c = await capture("channel-" + (i + 1));
-      expect(c.turn.action).toContain("Божественный канал");
+      expect(c.turn.action).toContain(i === 0 ? "Изгнание нежити" : "Изгнать нечистого");
+      await expect(shared).toContainText((1 - i) + "/2");
       expect(c.used["channel-divinity-paladin"]).toBeUndefined();
       await turn();
     }
     for (const [i, key] of spend.entries()) {
       await tap(key);
-      await expect(dialog).toContainText("0/2");
+      await expect(dialog).toContainText(i === 0 ? "Нет зарядов" : "Осталось 0/2");
       await capture("exhausted-" + i);
       await close();
       const current = await saved();
@@ -86,7 +101,7 @@ export const combat = {
   },
 
   async "MX-04"(ui) {
-    const { tap, dialog, page, button, capture, saved } = ui;
+    const { tap, dialog, button, capture, saved } = ui;
     const axe = /^Атака Ручной топор/;
     await physical(ui);
     await expect(button(axe)).toContainText("1к6 + 4");
@@ -98,16 +113,17 @@ export const combat = {
     for (let i = 0; i < 2; i++) {
       if (i) {
         await tap(/^Всплеск действий/);
+        await tap("Получить +1 действие", dialog);
         expect((await saved()).used["action-surge"]).toBe(1);
       }
-      await expect(page.getByRole("heading", { name: "Атаки 2 из 2" })).toBeVisible();
+      await expect(button("Атаки · 2 из 2")).toBeVisible();
       await attack(ui, axe);
       await expect(dialog).toContainText("Атака 1 из 2");
       await damage(ui, "1к6 + 6", 10);
       await attack(ui, /^Атака Длинный лук/);
       await expect(dialog).toContainText("Атака 2 из 2");
       await damage(ui, "1к8 + 3", 8);
-      await expect(page.getByRole("heading", { name: "Атаки 0 из 2" })).toBeVisible();
+      await expect(button("Атаки · 0 из 2")).toBeVisible();
       await expect(button(axe)).toContainText(/все атаки.*уже сделаны/i);
       await capture("series-" + (i + 1));
     }
@@ -274,14 +290,18 @@ export const combat = {
     await type(dialog.getByRole("textbox", { name: "Цель 1" }), "Огр");
     await tap("Наложить «Метка охотника»", dialog);
     const bow = /^Атака Длинный лук/;
-    const mark = /^Метка охотника · Огр \+1к6/;
+    const mark = /^Метка охотника Огр · \+1к6/;
     for (let n = 0; n < 4; n++) {
-      if (n === 2) await tap(/^Всплеск действий/);
+      if (n === 2) {
+        await tap(/^Всплеск действий/);
+        await tap("Получить +1 действие", dialog);
+      }
       await attack(ui, bow);
       await expect(dialog).toContainText("Атака " + (1 + n % 2) + " из 2");
       await expect(button(mark, dialog)).toHaveCount(1);
       const marked = n % 2 === 0;
       if (marked) await tap(mark, dialog);
+      await expect(button(mark, dialog)).toHaveAttribute("aria-pressed", String(marked));
       if (n < 2) await capture(marked ? "mark" : "another");
       await damage(ui, marked ? "1к8 + 1к6 + 4" : "1к8 + 4", 10);
     }
@@ -304,7 +324,7 @@ export const combat = {
     expect(next.vitals.effects.filter(e => e.concentration)).toMatchObject([{ id: "hunters-mark", targetName: "Орк" }]);
     if (await dialog.isVisible()) await ui.close();
     await attack(ui, bow);
-    await expect(button(/^Метка охотника · Орк/, dialog)).toBeVisible();
+    await expect(button(/^Метка охотника Орк · \+1к6/, dialog)).toBeVisible();
     await expect(button(mark, dialog)).toHaveCount(0);
     await capture("new-target");
     await tap("Промах", dialog);

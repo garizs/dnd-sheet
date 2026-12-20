@@ -1,13 +1,14 @@
 // Static contact sheets for human review. These do not replace check-app-art.mjs.
 import { chromium } from "@playwright/test";
 import assert from "node:assert/strict";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { join, resolve } from "node:path";
 import { assertBG3 } from "../../docs/mobile/reference/assert-bg3.mjs";
 import { packedName } from "../../src/data/art-url.ts";
-import { fetchSet, prepareImage } from "./art-source.mjs";
+import { assetName, assetRoot, fetchSet, prepareImage } from "./art-source.mjs";
 import { catalogArt } from "./catalog-art.mjs";
+import { failedMatches } from "./featureart-review.mjs";
 
 const root = resolve(import.meta.dirname, "../..");
 const output = join(root, "test-results/mobile/featureart");
@@ -25,6 +26,16 @@ const rejected = {
   "Ram_Icon.webp": "3c826182528eb761c3713e0ab4d33b2b124ac565bdac925bb1c1ac7606d28212",
   "Dark_Amethyst_Icon.png": "96cc98a7a2bbe130bdc93bc4479274ee39b81cda048c0b9cd850d5f1632513bc",
   "Feather_Token_Faded.png": "8d2a8970de1509504be9dcc72aadef3e46b07d16162f30f6c999f3c4ec266969",
+  "Lanceboard_Faded.png": "803bf2d564def922123a059b873dc23ead5af28f6865a29a428ceaafb6b76201",
+  "MISC_Arcane_Harpoon_Arrow_Faded.png": "b30af609a52d93a673d42b5e16391cbcf006fbb0fd95ed0f9639b7d076f5ab62",
+  "Scroll_Dense_Unfaded_Icon.png": "d22c76bfdf21b7dc9fcea91c8f2122c80db4aa8ce0d5b76625635aced4af68df",
+  "Dog_Collar_A_Faded.png": "41c86d308e13a14a7d7de28d2f8f38b9e80d215fdb45c2589e610f98d7d1a82d",
+  "Gandrel_Cart_ill.png": "f7c44686bebf76bf01215c52187127bc648e827eca5100f55c8457aa9d0f694f",
+  "Swires_sledboard_Unfaded.png": "f0be91e188b293479b566f54555f8dbc550b3f4a8306419a8c512cc07b258f04",
+  "Book_Pile_B_Item_Icon.png": "4715188f2b0c52066a6aa454108d8f0c44793ba60bb13e70663f04f27231c3c6",
+  "Portrait_Sheep.png": "d3480b4c6b0fceadbb95a82db775fce4d80a139bf606f42cc2b98a252a388185",
+  "Wild_Shape_Deep_Rothé_Icon.webp": "3d1ff5fe32de71ecd861925e903648c8585069dee795ebe6ab38235d441620ba",
+  "Wild_Shape_Dilophosaurus_Icon.webp": "0f82e704788e4a5ff9cece8d8d75268866532e24ed1de14b00c76ca9f447ea67",
 };
 assert.deepEqual(files, Object.keys(lock).sort());
 const inputs = { ...lock, ...rejected };
@@ -38,6 +49,14 @@ await fetchSet(Object.entries(inputs), async entry => {
   if (data.equals(readFileSync(entry.path))) originalFiles.push(entry.file);
   assets.set("/" + packedName(entry.file, entry.hash), data);
 });
+// A case-insensitive filesystem can resolve an incorrectly cased path. Compare
+// the actual directory entries, including extensions, before browser testing.
+const names = new Set(readdirSync(assetRoot));
+for (const file of files) {
+  const name = assetName(file, lock[file]);
+  assert.equal(name, name.toLowerCase());
+  assert(names.has(name), name);
+}
 for (const sample of samples) assert(originalFiles.includes(sample.file), sample.file);
 const server = createServer(({ url }, res) => {
   const data = assets.get(url);
@@ -57,6 +76,7 @@ const pathFor = file => file ? "/" + packedName(file, inputs[file]) : null;
 const uniquePaths = [...new Set(files.map(pathFor))];
 checks.delivery = {
   sources: files.length,
+  verifiedCachePaths: uniquePaths.length,
   originals: files.filter(file => originalFiles.includes(file)).length,
   png: uniquePaths.filter(path => path.endsWith(".png")).length,
   webp: uniquePaths.filter(path => path.endsWith(".webp")).length,
@@ -101,6 +121,37 @@ for (const prefix of ["classes", "subclasses"]) {
 group("motif", "Предметы · Проверка образа", gear.filter(t => t.kind === "motif").map(t => "item:" + t.id));
 group("pending", "Предметы · Нет файла", all.filter(k => k.startsWith("item:") && bindings[k].status === "pending"));
 group("rejected", "Предметы · Отклонённые кандидаты", all.filter(k => bindings[k].status === "rejected"));
+const failed = failedMatches(bindings, gear);
+const gaps = all.filter(key => key.startsWith("beast:") && !bindings[key].file);
+for (const item of gear) {
+  const key = "item:" + item.id;
+  if (!item.groupOnly && ["pending", "rejected"].includes(bindings[key].status)) gaps.push(key);
+}
+assert.deepEqual(Object.keys(failed).sort(), gaps.sort());
+checks.failedMatches = failed;
+group("trials", "Отказ · Эти рисунки не подходят для перечисленных объектов", gaps.map((key, i) => {
+  const trial = "trial:" + key;
+  const record = failed[key];
+  assert(record.reason && inputs[record.file], key);
+  record.number = i + 1;
+  bindings[trial] = { file: record.file };
+  label[trial] = label[key] ?? key.slice(key.indexOf(":") + 1);
+  return trial;
+}));
+const pairs = readFileSync(join(root, "docs/mobile/feature-icons.md"), "utf8")
+  .split("### Контрольные пары при 40 px")[1].split("\n")
+  .filter(line => /^\| [^|]+ \| \d+ \| \d+ \|/.test(line))
+  .flatMap(line => Array.from(line.matchAll(/\[([^\]]+)\]\(https:\/\/bg3\.wiki\/wiki\/File:([^)]+)\)/g),
+    m => ({ name: m[1], file: decodeURIComponent(m[2]) })));
+assert.equal(pairs.length, 26);
+checks.controlPairs = pairs;
+group("pairs", "Тринадцать пар умений · Без подписей", pairs.map(({ file }, i) => {
+  const key = "pair:" + i;
+  assert(lock[file], file);
+  bindings[key] = { file };
+  label[key] = "";
+  return key;
+}));
 const revisions = all.filter(k => bindings[k].previousStatus).flatMap(k => {
   const old = "review:" + k;
   if (!bindings[k].previous) return [k];
@@ -188,6 +239,45 @@ try {
     await page.locator("main").screenshot({ path: join(output, id + ".png"), animations: "disabled" });
   }
   assert.deepEqual(Object.keys(images).sort(), Object.keys(inputs).sort());
+  for (let i = 0; i < pairs.length; i += 2) {
+    assert.notEqual(images[pairs[i].file].hash42, images[pairs[i+1].file].hash42, pairs[i].name);
+  }
+  // At the lower limit, compare the seven original reference rows and the
+  // thirteen class pairs without their captions. Only the repeated fire pair
+  // is additionally viewed without colour. This is a separate inspection page.
+  const control = readFileSync(join(root, "docs/mobile/icons.md"), "utf8").split("\n")
+    .filter(line => line.startsWith("| ")).slice(1, 8).map(line =>
+      line.split("|")[2].trim().split(", ").map(stem => {
+        const matches = files.filter(file => file.startsWith(stem + "."));
+        assert.equal(matches.length, 1, stem);
+        return matches[0];
+      }));
+  assert.deepEqual(control.map(row => row.length), [2, 2, 3, 3, 2, 4, 5]);
+  checks.control40 = [...control, control[1]];
+  for (let i = 0; i < pairs.length; i += 2) checks.control40.push([pairs[i].file, pairs[i+1].file]);
+  await page.setViewportSize({ width: 430, height: 932 });
+  await page.evaluate(async rows => {
+    const main = document.querySelector("main");
+    main.replaceChildren();
+    for (const [i, paths] of rows.entries()) {
+      const row = document.createElement("article");
+      row.style.cssText = "height:48px;gap:20px;padding:4px 16px;margin-bottom:2px";
+      const number = document.createElement("b");
+      number.textContent = String(i + 1);
+      number.style.width = "20px";
+      row.append(number);
+      for (const path of paths) {
+        const img = new Image(40, 40);
+        img.style.cssText = "width:40px;height:40px";
+        if (i === 7) img.style.filter = "grayscale(1)";
+        img.src = path;
+        await img.decode();
+        row.append(img);
+      }
+      main.append(row);
+    }
+  }, checks.control40.map(row => row.map(pathFor)));
+  await page.locator("main").screenshot({ path: join(output, "control-40.png") });
   await page.setContent('<img width="42" height="42">');
   const image = page.locator("img");
   const set = src => image.evaluate((el, url) => { el.src = url; }, src);

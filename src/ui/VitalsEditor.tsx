@@ -28,7 +28,7 @@ type Props = {
 };
 export const damageEvent = "sheet:after-reaction";
 
-function concentrationCheck(c: Character, dc: number) {
+export function concentrationCheck(c: Character, dc: number) {
   const id = c.concentration;
   if (!id) return;
   const sheet = derive(c);
@@ -221,14 +221,14 @@ export function VitalsEditor({ c, sheet, onSpell, onAct, incoming }: Props & { i
     queueMicrotask(() => { committing.current = false; });
   }
 
-  function damage(value: number, summary?: string, rescue?: { endurance?: boolean; relentlessRoll?: number; graveRoll?: number; sacrifice?: (x: Character) => boolean }, absorbed = 0, bastionResolved = false, source = c) {
+  function damage(value: number, summary?: string, rescue?: Parameters<typeof recordHit>[4], absorbed = 0, bastionResolved = false, source = c) {
     if (!onTable && !bastionResolved && !rescue && bastionDice(c) && value > 0) {
       setBastion({ n: value, summary, absorbed });
       return;
     }
     const hit = damagePreview(c, sheet, value);
     const save = hit.base.current && !hit.result.current && !hit.instant && (canUseGrave(sheet, critical) || !dodge && !dampen && canRescue(c, sheet));
-    if ((hit.orc || hit.dc || save) && !rescue && !onTable) {
+    if ((hit.orc || hit.sentinel || hit.dc || save) && !rescue && !onTable) {
       decide({ n: value, summary, absorbed });
       return;
     }
@@ -352,6 +352,9 @@ export function VitalsEditor({ c, sheet, onSpell, onAct, incoming }: Props & { i
           <EquipmentRescue c={c} sheet={sheet} onChoose={sacrifice => damage(decision.n, decision.summary, { sacrifice }, decision.absorbed)} />}
         {!trial.instant && trial.base.current > 0 && canUseGrave(sheet, critical) &&
           <GraveChoice amount={decision.n} onResolve={graveRoll => damage(decision.n, decision.summary, { graveRoll }, decision.absorbed)} />}
+        {trial.sentinel && <button className="primary" onClick={() => damage(decision.n, "Бессмертный страж", { sentinel: true }, decision.absorbed)}>
+          Бессмертный страж · оставить 1 хит
+        </button>}
         {trial.orc && <button className="primary" onClick={() => damage(decision.n, decision.summary, { endurance: true }, decision.absorbed)}>
           Непоколебимая стойкость · оставить 1 хит
         </button>}

@@ -122,6 +122,12 @@ button.res-compact { justify-content: flex-end; font-size: var(--mobile-body, .9
 .res-die { color: var(--mobile-ink); }
 .res-price { flex-wrap: nowrap; font-size: var(--mobile-name, 1.0625rem); }
 .res-price [data-art] { background: none; border: 0; }
+button.primary .res-price {
+  color: var(--res-color);
+  background: var(--mobile-effects);
+  padding: 1px 5px;
+  border-radius: 5px;
+}
 .res-bands { gap: 6px; }
 .res-band { gap: 2px; flex-wrap: nowrap; }
 .res-band i {

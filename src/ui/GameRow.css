@@ -36,6 +36,7 @@
 .game-row-control > button { min-width:44px; min-height:44px }
 .game-row[data-muted] .game-row-main > .game-art { filter:grayscale(1); opacity:.63 }
 .game-row[data-muted] .game-row-title, .game-row[data-muted] .game-row-price { color:var(--text-2) }
+.game-row[data-muted] .game-row-price { filter:grayscale(1) }
 .game-row-main[aria-pressed=true] { background:var(--accent-bg); box-shadow:inset 0 0 0 1px var(--accent); border-radius:10px }
 .game-row-main:focus-visible { outline-offset:-3px }
 .game-row:first-child { border-top-left-radius:inherit; border-top-right-radius:inherit }
@@ -50,4 +51,12 @@
   .game-row-main:has(.game-row-price) { grid-template-columns:auto minmax(0,1fr) }
   .game-row-main:has(.game-row-price) > .game-art { grid-row:span 2 }
   .game-row-price { grid-column:2; max-width:100%; text-align:start; justify-self:start }
+}
+@container (max-width: 14rem) {
+  .game-row .game-row-main, .game-row .game-row-main:has(.game-row-price) {
+    grid-template-columns:auto minmax(0,1fr); gap:6px; align-content:center;
+  }
+  .game-row .game-row-main > .game-art { grid-area:1/1 }
+  .game-row .game-row-main .game-row-copy { grid-column:1/-1; hyphens:auto }
+  .game-row .game-row-main .game-row-price { grid-area:1/2; max-width:100%; justify-self:end }
 }

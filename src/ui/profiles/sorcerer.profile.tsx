@@ -10,6 +10,8 @@ import { arcana, blast, knowsFeature, spendBastion } from "../../rules/profiles/
 import { tempest, wild } from "../../rules/profiles/arcaneSpells";
 import { absorb, balance, checkWild, create, favored, grantBastion, restoreBalance, sorcererReason } from "../../rules/profiles/sorcerer";
 import { useStore } from "../../state/store";
+import { AbilityInfo } from "../AbilityInfo";
+import { PowerReroll } from "../tabs/SpellPower";
 import { GameRow } from "../GameRow";
 import { Art } from "../Art";
 import type { AfterRollProps } from "../AfterRollAbilities";
@@ -92,6 +94,7 @@ function Action({ c, sheet, card, onClose, onInfo }: ProfileActionProps) {
   const why = sorcererReason(c, sheet, key);
   const active = c.profiles?.arcana?.bastion;
   if (key === create || key === absorb) return <Convert c={c} sheet={sheet} action={key} close={onClose} />;
+  if (!ward && key !== balance) return <AbilityInfo c={c} sheet={sheet} cards={[card]} onClose={onClose}/>;
   const accept = () => {
     if (why || !ward && !confirm) return;
     const label = card.name + (ward ? " · " + count + "к8" : " · обычный к20");
@@ -104,6 +107,7 @@ function Action({ c, sheet, card, onClose, onInfo }: ProfileActionProps) {
       {ward ? "● Защитить · " + count + "к8" : "◆ Восстановить баланс · обычный к20"}
     </button>}>
     <div className="aa-form">
+      {!ward && <div className={styles.line}><ResourcePrice id={balance} c={c} sheet={sheet} />Остаток {availablePoints(sheet,balance)} · реакция</div>}
       {ward ? <>
         <div className={styles.choices}>
           <button aria-pressed={!other} onClick={() => setOther(false)}>На себя</button>
@@ -126,7 +130,11 @@ function AfterRoll({ c, sheet, kind, total, onBonus, applied }: AfterRollProps) 
   const [open, show] = useState(false);
   const [faces, setFaces] = useState<number[]>();
   const name = "Любимчик богов";
-  if (kind === "check" || !knowsFeature(sheet, favored)) return null;
+  if (kind === "check") {
+    const roll = useStore.getState().lastRoll;
+    return roll && knowsFeature(sheet,"magical-guidance") ? <PowerReroll c={c} sheet={sheet} roll={roll}/> : null;
+  }
+  if (!knowsFeature(sheet, favored)) return null;
   const reason = sorcererReason(c,sheet,favored);
   const pay = () => {
     if (!update(c, name, x => spendResources(x, sheet, { [favored]: 1 }))) return;
@@ -190,11 +198,11 @@ function WildEvent({ c, sheet }: Hero) {
 
 export default {
   classId: "sorcerer",
-  handles: card => [balance, blast, create, absorb, tempest, favored, "shadow-magic-strength-of-the-grave"].includes(card.key) || card.key.startsWith("metamagic-"),
+  handles: card => [balance, blast, create, absorb, tempest, favored, "shadow-magic-strength-of-the-grave"].includes(card.key) || card.key.startsWith("metamagic-") || card.key === "magical-guidance",
   reason: (card, c, sheet) => sorcererReason(c, sheet, card.key),
   row(entry) {
     if (entry.key === balance) return { when: "reaction", detail: "До к20 · обычный бросок · 60 фт" };
-    if (entry.key.startsWith("metamagic-") || [create, absorb, tempest, favored, "shadow-magic-strength-of-the-grave"].includes(entry.key)) return { hideInCombat: true };
+    if (entry.key.startsWith("metamagic-") || entry.key === "magical-guidance" || [create, absorb, tempest, favored, "shadow-magic-strength-of-the-grave"].includes(entry.key)) return { hideInCombat: true };
     if (entry.key === blast) return { detail: "От 1 до 5 единиц · столько же к8" };
   },
   Action,

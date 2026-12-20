@@ -9,5 +9,6 @@ export * from "@garizs/dnd-core/turn";
  * have their own allowance and must call quoteAttempt instead. */
 export function economyReason(c: Character, economy: Economy) {
   if (economy === "passive") return null;
+  if (economy === "reaction" && c.profiles?.warrior?.special) return "В этом ходу уже потрачена особая реакция";
   return blockedTurn(c) ?? economyBlocked(turnOf(c), economy);
 }

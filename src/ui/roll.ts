@@ -11,6 +11,7 @@ import { tableActs } from "../table/bridge";
 import { consumePreparedRoll, restoreInitiativeResources } from "../rules/resources";
 import { automaticDisadvantages, type RollContext } from "../rules/rollcontext";
 import { warriorAdvantages } from "../rules/profiles/warrior";
+import { gearAdvantages } from "../rules/profiles/artificer";
 import { requestTableRoll } from "../table/rolls";
 
 export { installTableRolls, type TableRollResult } from "../table/rolls";
@@ -53,6 +54,7 @@ export function rollCheck(
 ) {
   const state = useStore.getState();
   const hero = state.currentId ? state.chars[state.currentId] : undefined;
+  const blessed = hero?.vitals?.effects?.some(e => e.id === "bless" && e.target === "self");
   // Invalid and cancelled handwritten rolls cannot spend an attempt or a feature.
   const special = !tableActs() && hero?.resourceEffects?.pending
     ? consumePreparedRoll(structuredClone(hero)) : undefined;
@@ -63,6 +65,8 @@ export function rollCheck(
   const fromGM = !!special && "advantage" in special;
   const portent = special && "portent" in special ? special : undefined;
   const automatic = opts.context ? warriorAdvantages(opts.context, !!opts.initiative) : [];
+  if (hero && (opts.initiative || opts.context?.skillId))
+    automatic.push(...gearAdvantages(hero, !!opts.initiative, opts.context?.skillId));
   const advantages = [...new Set([...automatic, opts.advantage, fromGM && "Вдохновение мастера"].filter(Boolean))];
   const disadvantages = [...(opts.context ? automaticDisadvantages(opts.context) : []), opts.disadvantage].filter(Boolean);
   const mode = portent ? "normal" : combineRollMode(state.rollMode, advantages.length > 0, disadvantages.length > 0);
@@ -88,7 +92,7 @@ export function rollCheck(
     const parts: RollPart[] = [{ label: physical || mode === "normal" ? "к20" : `к20 (${MODE_RU[mode]}: ${r.rolls.join(" и ")})`, value: r.kept }, ...bonus.parts];
     useStore.getState().pushRoll({
       label, ...presentation(opts, r.total), onMiss: opts.onMiss, contextKind: opts.context?.kind, skillId: opts.context?.skillId,
-      ability: opts.context?.ability, face: r.kept, critFrom: opts.critFrom,
+      ability: opts.context?.ability, face: r.kept, critFrom: opts.critFrom, blessed,
       purpose: opts.initiative ? "initiative" : opts.purpose, dc: opts.dc,
       faces: physical ? undefined : r.rolls.map((v, i) => ({ d: 20, v, dropped: r.rolls.length > 1 && i !== keptIdx })),
       dice: physical ? ["Физический бросок", MODE_RU[mode], `к20: ${r.kept}`].filter(Boolean).join(" · ")

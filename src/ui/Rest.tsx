@@ -1,5 +1,8 @@
 import { EquipmentRest } from "./profiles/equipmentRest";
 import { rollEquipmentPlan } from "../rules/profiles/equipmentRest";
+import { duration, wild } from "../rules/profiles/beast";
+import { spendResources } from "../rules/resources";
+import { divineState } from "../rules/profiles/divineState";
 import { forgeItems } from "../rules/profiles/divineState";
 import { useEffect, useRef, useState } from "react";
 import { IconBook, IconClock, IconCoffee, IconHourglass, IconMoon } from "@tabler/icons-react";
@@ -10,7 +13,7 @@ import { derive, type Sheet } from "../rules/derive";
 import { formatMod, rollDie } from "../rules/dice";
 import type { AttuneChoice } from "../rules/attune";
 import {
-  needsSleep, newGameDay, planRest, projectRest, recoveries, restProblem, reviewDraft,
+  needsSleep, newGameDay, planRest, restingBody, projectRest, recoveries, restProblem, reviewDraft,
   slotsCost, spendHitDie, type RestPlan,
 } from "../rules/rest";
 import { getPreparation } from "../rules/spellPreparation";
@@ -61,6 +64,7 @@ function RestContent({ c, sheet, kind, attune, onClose, prepare }: Props) {
   const [time, timePanel] = useState(false);
   const [interrupted, interrupt] = useState(false);
   const [elapsed, setElapsed] = useState("60");
+  const [extend, renew] = useState(false);
   const [newDay, changeDay] = useState(false);
   const original = useRef(c);
   const committed = useRef(false);
@@ -77,6 +81,7 @@ function RestContent({ c, sheet, kind, attune, onClose, prepare }: Props) {
   const blocked = onTable ? "Отдых подтверждает мастер. Стол передаст новые остатки, локальный возврат отключён."
     : restProblem(c, sheet, d) ?? equipmentIssue ?? (unknown && d.unknownEnds === undefined && !d.sleep ? "Сверьте неизвестный срок эффекта с мастером" : null);
   const after = derive(next);
+  const bodyAfter = restingBody(c,sheet,d.kind,d.minutes);
   const available = recoveries(c, sheet);
   const monk = sheet.resources.some(r => r.id === "ki");
   const sleep = needsSleep(sheet);
@@ -108,6 +113,7 @@ function RestContent({ c, sheet, kind, attune, onClose, prepare }: Props) {
       if (final.equipmentIssue) { warn(final.equipmentIssue); return; }
       Object.assign(next, final.next);
     }
+    if (long && sheet.features.some(f => f.feature.id === "stars-cosmic-omen")) divineState(next).omen = rollDie(6);
     committed.current = true;
     const rolled = !long && d.firstDie ? spendDie(next, d.firstDie, d.song) : undefined;
     update(c.id, x => {
@@ -139,11 +145,12 @@ function RestContent({ c, sheet, kind, attune, onClose, prepare }: Props) {
     {!long && <p>Хиты {result.before.hp.current} → {c.hp.current}/{sheet.hpMax.value}</p>}
     {result.rolls.map((line, i) => <div className="rest-roll" key={i}>{line}</div>)}
     {d.attune && !long && <p>{d.attune.mode === "attune" ? "Предмет настроен" : "Настройка прекращена"}</p>}
+    {long && c.profiles?.divine?.omen && <p>Космическое знамение · {c.profiles.divine.omen} · {c.profiles.divine.omen % 2 ? "Горе" : "Благо"}</p>}
     {blessing && <p>Благословение кузницы · {blessing.name} · {blessing.bonus}</p>}
     {long && d.prepare && <p>Подготовлено {prep.count}/{prep.limit} · {prep.minutes} мин</p>}
     {long && sheet.hitDice.map(h => <p key={h.die}>Кости Хитов к{h.die} · {h.total - h.used}/{h.total}</p>)}
     {result.ended.length > 0 && <><h3>Завершилось</h3><p>{result.ended.join(" · ")}</p></>}
-    {!long && !!c.hp.current && c.hp.current < sheet.hpMax.value &&
+    {!long && !!c.hp.current && (c.vitals?.form ? c.vitals.form.current < c.vitals.form.max : c.hp.current < sheet.hpMax.value) &&
       sheet.hitDice.filter(h => h.used < h.total).map(h => <button key={h.die} className="rest-die" onClick={() => another(h.die)}>
         <Art art={dieArt(h.die, "healing")} size={28}/>
         {result.rolls.length ? "Ещё кость" : "Восстановить хиты"} · к{h.die} {formatMod(sheet.mods.con)}
@@ -159,9 +166,16 @@ function RestContent({ c, sheet, kind, attune, onClose, prepare }: Props) {
   };
   const edit = (fields: Partial<RestPlan>) => set({ ...d, ...fields });
   const elapsedValid = /^\d+$/.test(elapsed) && Number.isSafeInteger(+elapsed * 60) && (+elapsed > 0 || newDay);
+  const form = c.vitals?.form;
+  const expires = elapsedValid && form && +elapsed * 60 >= form.remaining;
+  const extensions = expires ? 1 + Math.floor((+elapsed * 60 - form.remaining) / Math.max(1,duration(c))) : 0;
+  const payable = duration(c) && sheet.resources.some(r => r.id === wild && (r.unlimited || r.max - r.used >= extensions));
   const advance = () => {
     if (onTable || !elapsedValid || c !== useStore.getState().chars[c.id]) return;
     update(c.id, x => {
+      if (x.vitals?.form && expires && extend && payable && spendResources(x,sheet,{ [wild]:extensions })) {
+        x.vitals.form.remaining += extensions * duration(x);
+      }
       advanceTime(x, +elapsed * 60);
       if (newDay) newGameDay(x);
     }, interrupted ? "Отдых прерван" : "Игровое время");
@@ -198,7 +212,7 @@ function RestContent({ c, sheet, kind, attune, onClose, prepare }: Props) {
         </button>
         {d.prepare && <RestPreparation c={c} sheet={sheet} spells={d.prepare} onChange={prepare => edit({ prepare })} />}
       </div>}
-      <LongDice c={c} sheet={sheet} d={d} set={set}/>
+      <LongDice c={c} sheet={bodyAfter} d={d} set={set}/>
     </>}
     <EquipmentRest c={c} sheet={sheet} kind={d.kind} plan={d.equipment} setPlan={equipment => edit({ equipment })} />
     {forge && <div className="vital-stack">
@@ -213,7 +227,7 @@ function RestContent({ c, sheet, kind, attune, onClose, prepare }: Props) {
     </div>}
     <RestChanges c={c} sheet={sheet} next={next} after={after} long={long}/>
     {!long && <>
-      <ShortDice c={c} sheet={sheet} d={d} set={set} />
+      <ShortDice c={c} sheet={bodyAfter} d={d} set={set} />
       <RestAttune c={c} sheet={sheet} choice={d.attune ?? null} onChange={attune => edit({ attune })} />
     </>}
     <details className="rest-clock">
@@ -229,6 +243,9 @@ function RestContent({ c, sheet, kind, attune, onClose, prepare }: Props) {
       footer={<button className="primary" disabled={!elapsedValid} onClick={advance}>Учесть время без отдыха</button>}>
       <p>{interrupted ? "После срыва отдых нужно начать заново. " : ""}Учитывается только прошедшее время. Запасы и хиты не вернутся.</p>
       <label className="rest-between">Прошло минут<input inputMode="numeric" value={elapsed} onChange={e => setElapsed(e.target.value)} /></label>
+      {expires && (payable ? <label className="rest-check"><input type="checkbox" checked={extend} onChange={e => renew(e.target.checked)} />
+        Продлить облик «{form.name}» · использований {extensions}
+      </label> : <p>«{form.name}» закончится. Для продления не хватает применений.</p>)}
       <label className="rest-check"><input type="checkbox" checked={newDay} onChange={e => changeDay(e.target.checked)} />Мастер подтвердил новый игровой день</label>
     </Modal>}
   </Modal>;

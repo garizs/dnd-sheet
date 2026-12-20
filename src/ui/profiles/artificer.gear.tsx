@@ -6,7 +6,7 @@ import { add, dice, flat, formatMod } from "../../rules/dice";
 import { artKnown, artLevel, artLimit, giveGear, holder, infusionCharges,
   infused, linked, needsLink, sharpener, type Infusion } from "../../rules/profiles/artificer";
 import { chargeReason, dawnCharge, elixirNames, issueStoredSpell, pushShield, radiantWeapon,
-  ring, spendCharge, strengthArmor, takeElixir } from "../../rules/profiles/artificerUse";
+  ring, spendCharge, strengthArmor, takeElixir, tinkeringModes } from "../../rules/profiles/artificerUse";
 import { economyReason, spendEconomy, turnMut } from "../../rules/turn";
 import { useStore } from "../../state/store";
 import { itemArt } from "../Art";
@@ -22,6 +22,7 @@ function Power({c,sheet,effect}:{effect:Infusion}&Props) {
   const update=useStore(s=>s.update);
   const [test,setTest]=useState("");
   const [style,setStyle]=useState("");
+  const [step,setStep]=useState(false);
   const [dawn,setDawn]=useState(false);
   const id=effect.id;
   const uid=effect.uid;
@@ -68,7 +69,15 @@ function Power({c,sheet,effect}:{effect:Infusion}&Props) {
       </select></label>
       {!choice&&<p>Отталкивание доступно после рукопашного попадания.</p>}
     </>}
-    {id===radiantWeapon&&<button disabled={!!str&&!!effect.charges||!!lightBlock} onClick={()=>modify((i,x)=>{
+    {id==="infusion-boots-of-the-winding-path"&&effect.linked&&<>
+      <label><input type="checkbox" checked={step} onChange={e=>setStep(e.target.checked)}/>
+        Вижу свободное место в 15 фт, где уже был в этот ход</label>
+      <button disabled={!step||!!lightBlock} onClick={()=>modify((_,x)=>{
+        if(!wearer) spendEconomy(turnMut(x),"bonus","Сапоги извилистого пути");
+        setStep(false);
+      },"Телепортация · до 15 фт")}>Перенестись · бонусное действие</button>
+    </>}
+    {id===radiantWeapon&&<button disabled={!effect.linked||!!lightBlock} onClick={()=>modify((i,x)=>{
       if(!wearer) spendEconomy(turnMut(x),"bonus","Излучающее свет оружие");
       i.light=!i.light;
     },"Свет оружия")}>{effect.light?"Погасить":"Зажечь"} без затраты заряда</button>}
@@ -101,7 +110,10 @@ function Item({c,sheet,item}:Props&{item:InvItem}) {
   const list=linked(c,item.uid);
   const stored=s?.stored?.uid===item.uid?s.stored:undefined;
   const spell=stored&&catalogFor(c).spells[stored.spell];
-  if(!wearer&&!list.length&&!stored) return null;
+  const craft=s?.tinkering?.find(i=>i.uid===item.uid);
+  const branded=s?.firearm===item.uid;
+  const tools=s?.tools===item.uid;
+  if(!wearer&&!list.length&&!stored&&!craft&&!branded&&!tools) return null;
   const reason=!wearer&&economyReason(c,"action");
   function give() {
     update(c.id,x=>{
@@ -111,6 +123,17 @@ function Item({c,sheet,item}:Props&{item:InvItem}) {
     setTo("");
   }
   return <>
+    {tools&&<p>Подходящий инструмент · исчезнет при создании нового набора.</p>}
+    {branded&&<p>Магическое огнестрельное оружие · +1к8 к одному броску урона заклинанием изобретателя через него.</p>}
+    {craft&&<div className="gear-effect">
+      <strong>{tinkeringModes[craft.mode]}</strong><p>{craft.text}</p>
+      <button disabled={!!reason||!!wearer} onClick={()=>update(c.id,x=>{
+        if(economyReason(x,"action"))return;
+        spendEconomy(turnMut(x),"action","Снять свойство");
+        const st=x.profiles?.artificer;
+        if(st?.tinkering)st.tinkering=st.tinkering.filter(i=>i.uid!==item.uid);
+      },"Снять свойство")}>Снять при касании · действие</button>
+    </div>}
     <div className="gear-effect"><strong>Носитель · {wearer??c.name}</strong>
       {wearer?<button onClick={give}>Вернуть себе</button>:<details>
         <summary>Передать союзнику</summary>

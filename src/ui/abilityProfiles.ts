@@ -29,8 +29,10 @@ export interface AbilityProfile {
   classId?: string;
 }
 
-const modules = import.meta.glob<{default:AbilityProfile}>("./profiles/*.profile.tsx",{ eager:true });
-export const abilityProfiles = () => Object.values(modules).map(m=>m.default);
+export function abilityProfiles() {
+  const modules = import.meta.glob<{default:AbilityProfile}>("./profiles/*.profile.tsx",{ eager:true });
+  return Object.values(modules).map(m=>m.default);
+}
 export function profileFor(card:ActCard, c:Character, sheet:Sheet) {
   return abilityProfiles().find(profile=>profile.handles(card,c,sheet));
 }

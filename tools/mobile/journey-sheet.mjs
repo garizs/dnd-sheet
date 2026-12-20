@@ -259,6 +259,52 @@ await runCases({
     await expect(field).toHaveValue(leo.notes+"\nВернуть кинжал");
     await shot("cleared","Дневник остался после очистки запроса");
   }],
+  "notes-back":[["sheet-16"],leo,async({p,loc,nav,shot,dialog,tap,hero,reload,log})=>{
+    await p.setViewportSize({width:360,height:740});
+    await nav("Заметки");
+    const field=p.getByLabel("Заметки персонажа"), search=p.getByLabel("Текст или предмет");
+    const contents=Array.from({length:55},(_,i)=>i===3?"Кинжал найден.":i===35?"Северный кинжал у ворот.":"Путь через лес, день "+(i+1)+".").join("\n");
+    const remember=()=>field.evaluate(t=>({start:t.selectionStart,end:t.selectionEnd,scroll:t.scrollTop}));
+    await field.fill(contents);
+    await tap("Искать в заметках");
+    await search.fill("кинжал");
+    await tap(loc(".notes-hit").last());
+    const place=await remember();
+    expect(place.start).toBe(contents.lastIndexOf("кинжал"));
+    expect(place.end-place.start).toBe(6);
+    expect(place.scroll).toBeGreaterThan(0);
+    await shot("place","Выделено второе совпадение в длинной записи, строка 36.",place);
+    await tap(loc(".item-note").first());
+    const value="Кинжал для дозорного";
+    await dialog.getByLabel("Личная заметка").fill(value);
+    await shot("edited","Изменена личная заметка о вещи.");
+    log.actions.push("Системная кнопка назад");
+    await p.goBack();
+    await expect(dialog).toHaveCount(0);
+    await expect(loc(".item-note").first()).toContainText(value);
+    await expect(field).toHaveValue(contents);
+    expect(await remember()).toEqual(place);
+    await shot("back","Возврат назад сохранил текст, выделение и прокрутку внутри записи.",await remember());
+    await tap("Искать в заметках");
+    await search.fill(" КИНЖАЛ ");
+    await tap(loc(".item-note").first());
+    await expect(dialog.getByLabel("Личная заметка")).toHaveValue(value);
+    await tap("Вернуться к заметкам");
+    await expect(search).toHaveValue(" КИНЖАЛ ");
+    await expect(loc(".notes-hit")).toHaveCount(2);
+    await tap("Очистить запрос");
+    await expect(search).toHaveValue("");
+    await expect(field).toHaveValue(contents);
+    expect(await remember()).toEqual(place);
+    await shot("reset","Очистка запроса после возврата из вещи оставила строку 36 на месте.",await remember());
+    await reload();
+    await nav("Заметки");
+    await expect(field).toHaveValue(contents);
+    expect((await hero()).inventory[0].notes).toBe(value);
+    await expect(loc(".item-note").first()).toContainText(value);
+    await loc(".item-note").first().evaluate(row=>row.scrollIntoView({block:"center"}));
+    await shot("reopened","После перезапуска обе записи сохранены.");
+  }],
   "choices":[["sheet-14"],hybrid,async({p,loc,nav,dismiss,shot,hold,dialog,close,tap,reload})=>{
     await dismiss();
     const magic=loc(".main-abilities .caster");

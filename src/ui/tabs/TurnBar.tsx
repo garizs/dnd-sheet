@@ -52,7 +52,7 @@ function changeTurn(c: Character, label: string, mut: (x: Character) => void) {
   withUndo(c, label);
 }
 
-export function TurnBar({ c, resume }: { c: Character; resume: () => void }) {
+export function TurnBar({ c, resume, undoFlurry }: { c: Character; resume: () => void; undoFlurry?: () => void }) {
   const [fix, setFix] = useState<Spending>();
   const [checkRage, setCheckRage] = useState(false);
   const [previous, setPrevious] = useState<{ before: Character; after: Character }>();
@@ -131,6 +131,9 @@ export function TurnBar({ c, resume }: { c: Character; resume: () => void }) {
       }}>Освободить</button>}>
       <strong>{spentLabel(t[fix] ?? "")}</strong>
       <p>Снимется отметка и сбросятся оставшиеся попытки. Потраченные ресурсы сохранятся.</p>
+      {fix === "bonus" && undoFlurry && <button className="secondary" onClick={() => {
+        undoFlurry(); setFix(undefined);
+      }}>Отменить Шквал и вернуть 1 ци</button>}
     </Modal>}
   </>;
 }
@@ -240,7 +243,7 @@ export function useSpecialActions({ c, sheet, shoot }: Hero & { shoot: Shoot }) 
   const [release, setRelease] = useState(false);
   const close = () => setShow(undefined);
   const hero = { c, sheet, close };
-  const reaction = economyReason(c, "reaction") ?? (c.profiles?.warrior?.special ? "В этом ходу уже потрачена особая реакция" : null);
+  const reaction = economyReason(c, "reaction");
   const ready = c.ready;
   const melee = sheet.attacks.find(a => a.melee);
   const trigger = (id: Special) => () => setShow(id);

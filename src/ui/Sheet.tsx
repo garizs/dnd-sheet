@@ -62,6 +62,11 @@ if (typeof window !== "undefined") {
 
 function LayerDialog({ onClose, onInfo, title, subtitle, art, footer, label, className, children }: Props) {
   const explain = usePress(() => onInfo?.(), () => onInfo?.());
+  const infoButton = useRef<HTMLButtonElement>(null);
+  const captionPress = usePress(() => {}, () => {
+    infoButton.current?.focus({preventScroll:true});
+    onInfo?.();
+  });
   const ref = useRef<HTMLDialogElement>(null);
   const close = useRef(onClose);
   close.current = onClose;
@@ -121,12 +126,12 @@ function LayerDialog({ onClose, onInfo, title, subtitle, art, footer, label, cla
       <div className="sheet">
         <header className={"sheet-title" + (art ? " with-art" : "")}>
           {art && <Art art={art} size={72} />}
-          <div className="sheet-caption">
+          <div className="sheet-caption" {...(onInfo ? captionPress : {})}>
             {title && <h2 id={titleId}>{title}</h2>}
             {subtitle && <div className="sheet-subtitle">{subtitle}</div>}
           </div>
-          {onInfo && <button type="button" className="ghost roll-info"
-            aria-label={typeof title === "string" ? "Описание. " + title : "Описание"} {...explain}>
+          {onInfo && <button type="button" className="ghost roll-info" ref={infoButton}
+            aria-label="Описание броска" {...explain}>
             <IconInfoCircle size={18} aria-hidden />
           </button>}
           <button type="button" className="sheet-close ghost" onClick={onClose} aria-label="Закрыть"><IconX size={21} stroke={1.7} /></button>

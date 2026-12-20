@@ -7,7 +7,7 @@ import { formatMod } from "../rules/dice";
 import { Art } from "./Art";
 import { DiceRow, prefersReducedMotion } from "./Dice";
 import { Sheet } from "./common";
-import { DamageType, damageColor, damageId } from "./DamageType";
+import { DamageBreakdown, damageId, damageLabel } from "./DamageType";
 import { GameRow } from "./GameRow";
 import { usePress } from "./press";
 import { AfterRollAbilities } from "./AfterRollAbilities";
@@ -55,14 +55,15 @@ function Technique({ rider, picked, choose }: { rider:RollRider; picked:boolean;
   </div>;
 }
 
-function RiderChoices({riders,picked,select}: {riders:RollRider[]; picked:string[]; select:(ids:string[])=>void}) {
+function RiderChoices({riders,picked,select,onEdit}: {riders:RollRider[]; picked:string[]; select:(ids:string[])=>void; onEdit:()=>void}) {
   function toggle(r:RollRider) {
     if (r.disabled) return;
+    onEdit();
     if (picked.includes(r.id)) select(picked.filter(id=>id!==r.id));
     else select([...picked.filter(id=>!r.choice || riders.find(x=>x.id===id)?.choice!==r.choice),r.id]);
   }
   const choices=[...new Set(riders.filter(x=>!x.fullRow).map(x=>x.choice).filter(Boolean))];
-  return <div className="riders">
+  return <div className="riders" onChangeCapture={onEdit}>
     {choices.map(choice=><section key={choice}>
       <h3>{choice}</h3>
       <div className="roll-techniques">
@@ -90,7 +91,9 @@ function RollBody({roll, animate, landed, land}: {
   const hasMany=(faces?.length ?? 0)>2;
   const bonus=isCheck && typeof parts[0]?.value==="number" ? total-parts[0].value : null;
   const tones=groups?.flatMap(group=>Array<string | undefined>(group.count).fill(group.type ?? damageId(group.label)));
-  const resultText=[roll.label, "Итог " + total, ...groups?.map(g=>g.label + " " + g.total) ?? [], roll.verdict].filter(Boolean).join(". ");
+  // The dialog already announces the name. The live region only announces the final values.
+  const resultText=["Итог " + total + (damageType ? " · " + damageLabel(damageType) : ""),
+    ...groups?.map(g=>(g.type ? damageLabel(g.type) : g.label) + " " + g.total) ?? [], roll.verdict].filter(Boolean).join(". ");
   return <div className="box">
     <div className={"result-board"+(hasMany?" many":"")} aria-hidden="true">
       {!!faces?.length && <DiceRow faces={faces} animate={animate} tones={tones} defaultType={damageType}
@@ -106,11 +109,7 @@ function RollBody({roll, animate, landed, land}: {
       {physical && isCheck && <div className="faint">{roll.dice}</div>}
       {isCheck ? <div className="roll-components">
         {parts.slice(1).map((p,i)=><span key={i}>{p.label} <b>{typeof p.value==="number"?formatMod(p.value):p.value}</b></span>)}
-      </div> : groups?.length ? <div className="result-groups">
-        {groups.map((g,i)=><div key={i} style={{color:damageColor(g.type ?? g.label)}}>
-          <DamageType type={g.type ?? g.label} detail={parts[i]?.label} /><b>{g.total}</b>
-        </div>)}
-      </div> : damageType && damageId(damageType) ? <div className="result-type"><DamageType type={damageType} /></div> : null}
+      </div> : <DamageBreakdown roll={roll} />}
       {roll.verdict && <div className="roll-verdict">{roll.verdict}</div>}
       {roll.note && <div className="roll-note">{roll.note}</div>}
       {(!isCheck || (faces?.length ?? 0)>1) && !physical && <details className="result-details">
@@ -156,7 +155,7 @@ function Result({r}: {r:RollResult}) {
   return <Sheet open className="roll" title={title} art={r.art} subtitle={r.subtitle ?? (r.followUp?"На попадание":"Результат")}
     onClose={dismiss} onInfo={r.onInfo} footer={r.followUp ?
       <>
-        <button className="secondary miss" disabled={!landed} onClick={()=>finish(r.onMiss)}>Промах</button>
+        {!r.forcedHit && <button className="secondary miss" disabled={!landed} onClick={()=>finish(r.onMiss)}>Промах</button>}
         {!r.fumble && <button className="primary hit" disabled={!landed} onClick={()=>finish(()=>r.followUp!.run(!!r.crit,picked))}>
           {r.crit?"Крит":"Попал"} <IconArrowRight size={17} aria-hidden /> {r.followUp.label}
         </button>}
@@ -169,7 +168,7 @@ function Result({r}: {r:RollResult}) {
     {landed && c && sheet && r.contextKind && <AfterRollAbilities c={c} sheet={sheet}
       purpose={r.purpose} dc={r.dc} ability={r.ability} face={r.face ?? r.faces?.find(f => !f.dropped)?.v} attackId={r.attackId}
       kind={r.contextKind} skillId={r.skillId} total={r.total} applied={r.applied} onBonus={bonus}/>}
-    {landed && !r.fumble && riders?.length ? <RiderChoices riders={riders} picked={picked} select={select}/> : null}
+    {landed && !r.fumble && riders?.length ? <RiderChoices riders={riders} picked={picked} select={select} onEdit={()=>setMessage("")}/> : null}
     {message && <div className="bad-box" role="alert">{message}</div>}
   </Sheet>;
 }

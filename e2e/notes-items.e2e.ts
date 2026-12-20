@@ -48,12 +48,14 @@ test("private notes and an enchanted weapon survive reload and can be used in co
   await expect(page.getByLabel("Заметки персонажа")).toHaveValue("Ключ у стражника.\nПароль — Сова.");
   await expect(page.locator(".item-note")).toContainText("Подарок кузнеца");
   await tab(page, "Бой");
-  const attack = page.locator(".li.tap").filter({ hasText: "Светоч" });
+  const attack = page.locator(".play-attack").filter({ has: page.getByRole("button", { name: /^Атака Светоч/ }) });
   await expect(attack).toContainText("2к6 + 1к4 + 4");
-  await expect(attack).toContainText("магическое");
   await expect(attack).toContainText("Сияние против нежити");
-  await expect(attack.locator(".val")).toHaveText("+6");
-  await button("Бросить эффект · Светоч").click();
+  await expect(attack.locator(".play-hit")).toHaveText("+6");
+  await button("Об атаке · Светоч").click();
+  await expect(page.getByRole("dialog")).toContainText("Магическое оружие");
+  await closeSheet(page);
+  await attack.getByRole("button", { name: "Бросить эффект · 2к6" }).click();
   await expect((await waitRoll(page)).locator(".die")).toHaveCount(2);
 });
 
@@ -126,7 +128,7 @@ test("a custom charm and armour apply bonuses while equipped", async ({ page }) 
   await button("Добавить").click();
   await expect(page.locator(".item-line").filter({ hasText: "Кольчуга теней" })).toContainText("КД 17");
   await tab(page, "Бой");
-  await expect(page.locator(".stat").filter({ has: page.getByText("КД", { exact: true }) }).first()).toContainText("18");
+  await expect(page.getByRole("button", { name: "КД 18" })).toBeVisible();
 });
 
 test("a preset dagger opens as a draft and rolls both damage types on a hit", async ({ page }) => {
@@ -136,7 +138,7 @@ test("a preset dagger opens as a draft and rolls both damage types on a hit", as
   await button("+ Добавить").click();
   const search = page.getByPlaceholder("Поиск");
   await search.fill("Кинжал");
-  const dagger = page.locator(".preset-name").filter({ hasText: /^Кинжал/ }).first();
+  const dagger = page.locator(".preset-name .game-row-main").filter({ hasText: /^Кинжал/ }).first();
   await dagger.click();
   const form = page.locator(".item-editor");
   await expect(form.getByLabel("Кубы урона")).toHaveValue("1к4");
@@ -164,32 +166,44 @@ test("a preset dagger opens as a draft and rolls both damage types on a hit", as
   await button("Добавить").click();
   const row = page.locator(".item-line");
   await expect(row).toHaveCount(1);
-  await expect(row).toContainText("1к4 колющий + 3к6 психическая энергия");
-  await expect(row).toContainText("магическое");
+  await expect(row.locator('[data-damage-type="piercing"]')).toContainText("1к4");
+  await expect(row.locator('[data-damage-type="psychic"]')).toContainText("3к6");
+  await expect(row.getByLabel("колющий")).toHaveCount(1);
+  await expect(row.getByLabel("психическая энергия")).toHaveCount(1);
   await page.reload();
   await tab(page, "Вещи");
-  await row.click();
-  await expect(page.locator(".sheet")).toContainText("3к6 психическая энергия");
+  await row.locator(".game-row-main").click();
+  await expect(page.getByRole("dialog")).toContainText("Магическое оружие");
+  await expect(page.locator(".item-card [data-damage-type=psychic]").first()).toContainText(/3к6\s*психическая энергия/);
   await button("Изменить предмет").click();
   await expect(form.getByLabel("Дополнительный урон 1", { exact: true })).toHaveValue("3к6");
   await expect(form.getByLabel("Тип дополнительного урона 1")).toHaveValue("psychic");
   await button("Отмена").click();
   await closeSheet(page);
   await tab(page, "Бой");
-  const attack = page.locator(".li.tap").filter({ hasText: "Кинжал" });
-  await expect(attack).toContainText("1к4 + 3 колющий + 3к6 психическая энергия");
-  await expect(attack.locator(".val")).toHaveText("+5");
-  await attack.click();
+  const attack = page.locator(".play-attack").filter({ hasText: "Кинжал" });
+  await expect(attack).toContainText(/1к4 \+ 3\s*кол(?:\.|ющий).*3к6\s*псих(?:\.|ическая энергия)/);
+  await expect(attack.locator(".play-hit")).toHaveText("+5");
+  await attack.getByRole("button", {name:/^Атака Кинжал/}).click();
   const hit = await waitRoll(page);
-  const damage = hit.getByRole("button", { name: /^Урон/ });
-  const crit = (await damage.innerText()).includes("крит");
+  if (!await hit.locator(".hit").count()) {
+    await hit.locator(".miss").click();
+    await page.getByRole("button", { name: /Завершить ход/ }).click();
+    await page.getByRole("button", { name: /Следующий ход/ }).click();
+    await attack.getByRole("button", { name: /^Атака Кинжал/ }).click();
+    await waitRoll(page);
+  }
+  const damage = hit.locator(".hit");
+  const crit = /крит/i.test(await damage.innerText());
   await damage.click();
   const result = await waitRoll(page);
   await expect(result.locator(".die")).toHaveCount(crit ? 8 : 4);
-  const parts = result.locator(".breakdown .ln");
+  const parts = result.locator(".damage-group");
   await expect(parts).toHaveCount(2);
-  await expect(parts.first()).toContainText(crit ? "колющий · 2к4 + 3" : "колющий · 1к4 + 3");
-  await expect(parts.last()).toContainText(crit ? "психическая энергия · 6к6" : "психическая энергия · 3к6");
+  await expect(parts.first()).toContainText("колющий");
+  await expect(parts.first()).toContainText(crit ? "2к4 + 3" : "1к4 + 3");
+  await expect(parts.last()).toContainText("психическая энергия");
+  await expect(parts.last()).toContainText(crit ? "6к6" : "3к6");
   const values = (await parts.locator("b").allTextContents()).map(Number);
   await expect(result.locator(".total")).toHaveText(String(values[0] + values[1]));
   await expectNoOverflow(page, "mixed damage");
@@ -202,8 +216,8 @@ test("magic catalogue bases open before adding and keep their preset bonuses", a
   await button("+ Добавить").click();
   await button("Магические").click();
   await page.getByPlaceholder("Поиск").fill("Оружие, +1");
-  await page.locator(".li.tap", { hasText: "Оружие, +1" }).first().click();
-  await page.locator(".preset-name", { hasText: /^Кинжал/ }).first().click();
+  await page.locator(".catalog-item .game-row-main", { hasText: "Оружие, +1" }).first().click();
+  await page.locator(".preset-name .game-row-main", { hasText: /^Кинжал/ }).first().click();
   const form = page.locator(".item-editor");
   await expect(form.getByLabel("Название")).toHaveValue("Кинжал +1");
   await expect(form.getByLabel("Магическое оружие")).toBeChecked();
@@ -217,8 +231,8 @@ test("magic catalogue bases open before adding and keep their preset bonuses", a
   await button("Добавить").click();
   await expect(page.locator(".item-line")).toHaveCount(1);
   await tab(page, "Бой");
-  const attack = page.locator(".li.tap").filter({ hasText: "Кинжал +1" });
-  await expect(attack.locator(".val")).toHaveText("+6");
+  const attack = page.locator(".play-attack").filter({ hasText: "Кинжал +1" });
+  await expect(attack.locator(".play-hit")).toHaveText("+6");
   await expect(attack).toContainText("1к4 + 4");
 });
 
@@ -229,7 +243,7 @@ test("a fixed magic weapon can be customized, cancelled or added unchanged", asy
   await button("+ Добавить").click();
   await button("Магические").click();
   await page.getByPlaceholder("Поиск").fill("Посох силы");
-  await page.locator(".preset-name", { hasText: "Посох силы" }).click();
+  await page.locator(".preset-name .game-row-main", { hasText: "Посох силы" }).click();
   const form = page.locator(".item-editor");
   await expect(form.getByLabel("Кубы урона")).toHaveValue("1к6");
   await expect(form.getByLabel("Бонус к атаке")).toHaveValue("2");

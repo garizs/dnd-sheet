@@ -18,9 +18,9 @@ export const harvest = "necromancy-grim-harvest";
 export const sorceryId = "sorcery-points";
 
 export function specialSource(c: Character, sheet: Sheet, classId: string, sp: Spell) {
-  if (classId !== "sorcerer" || sp.level < 1) return;
+  if (sp.level < 1 || !["sorcerer", "owner:shadow-magic-eyes-of-the-dark"].includes(classId)) return;
   if (sp.id === "darkness" && knowsFeature(sheet, "shadow-magic-eyes-of-the-dark") &&
-    c.classes.some(k => k.classId === classId && k.level >= 3)) return "eyes" as const;
+    c.classes.some(k => k.classId === "sorcerer" && k.level >= 3)) return "eyes" as const;
   if (knowsFeature(sheet, "aberrant-mind-psionic-sorcery") && subclassSpellAccess(c, classId).always.has(sp.id)) return "psionic" as const;
 }
 
@@ -100,7 +100,7 @@ export function applyArcaneSpell(x: Character, sheet: Sheet, sp: Spell, d: Spell
   }
   if (knowsFeature(sheet, wild)) {
     const a = arcana(x);
-    if (d.classId === "sorcerer" && sp.level > 0) a.wildSpell = sp.id;
+    if (["sorcerer","owner:shadow-magic-eyes-of-the-dark"].includes(d.classId) && sp.level > 0) a.wildSpell = sp.id;
     else delete a.wildSpell;
   }
   if (knowsFeature(sheet, harvest)) {

@@ -73,7 +73,7 @@ export function AttackRow({ a, thrown, long, c, sheet, onInfo, weapons }: Props 
       ...attack.extra.filter(guaranteed).map(e => e.dice + " " + (damageTypeById[e.type]?.name ?? e.type)),
       why,
     ].filter(Boolean).join(" · ")}
-      detail={<><WeaponDice a={attack} />{concise && " · 5 фт"}</>}
+      detail={<><WeaponDice a={attack} />{concise && " · 5\u00a0фт"}</>}
       meta={why || desc ? <>{desc && <span className="play-range">{desc}</span>}{why && <span className="play-reason">{why}</span>}</> : undefined}
       price={<span className="play-hit"><Art art="die:D20" size={20} /><b>{formatMod(attack.toHit.value)}</b></span>}
       onTap={why ? drill : () => weapons.shoot(a, "attack", thrown, long)}

@@ -30,6 +30,7 @@ export interface SpellPayment extends SlotSource {
 export function spellPayments(c: Character, sheet: Sheet, l: ListedSpell, table = false): SpellPayment[] {
   if (l.resourceId || l.ritualOnly || !l.spell.level) return [];
   return spellSlotSources(l.spell, c, sheet, l.classId).flatMap((s): SpellPayment[] => {
+    if (s.kind === "mastery" && !l.prepared && !l.always) return [];
     if (s.kind === "pact") return [{ ...s, max: sheet.pact?.count }];
     if (s.kind !== "spellcasting") return [{ ...s, max: s.kind === "signature" ? 1 : undefined }];
     const i = s.level - 1;

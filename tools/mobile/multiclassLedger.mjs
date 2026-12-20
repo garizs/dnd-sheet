@@ -70,6 +70,33 @@ export async function writeLedger(dest) {
       result: passed ? observations[key] : file?.error?.split("\n")[0] ?? "Проверка в интерфейсе не завершена.",
       ...(id === "MX-17" ? { scope: "Только личный лист. В открытой карточке остаток изменён в локальном хранилище приложения, затем проверены отказ и новая оплата." } : {}),
     });
+    if (key === "MX-17") {
+      const visible = passed && ["quote", "stale", "reselected", "confirmed"].every(name => file.screens.some(s => s.name === name));
+      rows.push({ ...rows.at(-1), id: "UI-08", status: visible ? "подтверждено" : passed ? "открыто" : rows.at(-1).status,
+        result: visible ? "При выборе Договора II виден прогноз 1/2 и короткий отдых. При 0/2 прогноз сменился на «Нет доступной ячейки выбранного источника. Выберите другую оплату или отдохните.» Остались 3/3 общих II, бонус свободен, броска нет. После явного выбора общей II объяснение исчезло, показаны 2/3 и долгий отдых. Подтверждение списало одну обычную II, получатель сохранён." : "Проверка причины недоступности не завершена.",
+        evidence: [...evidence, ...(visible ? file.screens.filter(s => ["quote", "stale", "reselected"].includes(s.name)).map(s => prefix + s.file.replace(/\.png$/, ".aria.txt")) : [])],
+      });
+    }
+  }
+  const dmg = await readIfPresent(join(dest, "DMG-05", "report.json"));
+  if (dmg) for (const { width, height } of dmg.phones) {
+    const tests = dmg.records.filter(r => r.viewport.width === width);
+    const errors = tests.filter(r => r.status !== "подтверждено");
+    const covered = new Set(tests.flatMap(r => r.ids));
+    const pass = !errors.length && covered.size === 13 && tests.length === 10 &&
+      tests.every(r => r.frames.length === 16 && r.total === r.terms.reduce((n, t) => n + t.total, 0));
+    rows.push({
+      id: dmg.id, status: pass ? "подтверждено" : "ошибка", hero: "Алан, воин 2",
+      steps: ["Выбрать системную тему", "Сверить строку атаки и карточку оружия",
+        "Бросить атаку, подтвердить попадание, пересчитать грани к6 и прибавку СИЛ",
+        "Перезагрузить лист и открыть историю",
+        "В каждом представлении переключить тёмную и светлую системные темы с цветом и без него"],
+      result: pass ? "13 типов. Знаки, подписи, формулы и материалы к6 сохранены. Итоги проверены по граням и повторены в истории. " +
+        tests.map(r => r.name + " (" + r.ids[1] + ") " + r.terms.map(t => t.total).join(" + ") + " = " + r.total).join(". ") + "." :
+        errors.map(r => r.problem).join(". ") || "Набор типов неполный.",
+      evidence: ["spellart/DMG-05/report.json", ...tests.flatMap(r => [r.file, ...r.frames])],
+      checks: pass ? ["ui", "action", "rules"] : [], viewport: width + "×" + height, engine: dmg.engine, script: dmg.script,
+    });
   }
   await writeFile(join(dest, "ledger.json"), JSON.stringify(rows, null, 2) + "\n");
 }

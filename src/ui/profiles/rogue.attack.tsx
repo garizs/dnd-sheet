@@ -3,7 +3,7 @@ import { actCards } from "../../rules/acts";
 import { actsFor } from "../../data/personal";
 import { add, dice, formatMod } from "../../rules/dice";
 import {
-  ASSASSIN, BLADE, DUEL, GHOST, INSIGHT, REFLEXES, SCOUT, SECOND, SNEAK, STEADY, SUDDEN, WAILS,
+  ASSASSIN, BLADE, DUEL, GHOST, REND, VEIL, INSIGHT, REFLEXES, SCOUT, SECOND, SNEAK, STEADY, SUDDEN, WAILS,
   freeHands, has, insightTarget, marked, markValue, mindBlade, secondBladeReason, sneakDice, suddenReason,
 } from "../../rules/rogueActs";
 import { economyReason, markOnce, turnMut, turnOf } from "../../rules/turn";
@@ -12,6 +12,8 @@ import { useStore } from "../../state/store";
 import { useActInfo } from "../AbilityInfo";
 import { GameRow } from "../GameRow";
 import { Art } from "../Art";
+import { Sheet as Modal } from "../common";
+import { finishTurn } from "../../rules/attempt";
 import type { AttackProfile, HitContext } from "../attackProfiles";
 
 const targetNames = new WeakMap<Payment,string>();
@@ -23,6 +25,40 @@ const rolled = "steady-shot";
 
 export default {
   classId:"rogue",
+  Status:({c})=>{
+    const [open,setOpen]=useState(false);
+    const [name,setName]=useState("");
+    const turn=turnOf(c);
+    const other=marked(c,"other-turn");
+    const update=useStore(s=>s.update);
+    if (!turn.outsideTurn) return null;
+    const change=()=>{
+      if (!name.trim() || c.pendingAttack) return;
+      update(c.id,x=>{
+        const t=turnMut(x);
+        if (!t.outsideTurn || x.pendingAttack) return;
+        if (other) finishTurn(t);
+        markValue(x,"other-turn",name);
+      },"Ход · "+name.trim());
+      setName("");
+      setOpen(false);
+    };
+    return <>
+      <button type="button" className="ghost" disabled={!!c.pendingAttack} onClick={()=>setOpen(true)}>
+        {other?"Ход · "+other+" · сменить участника":"Чей ход"}
+      </button>
+      {open && <Modal open title="Чужой ход" onClose={()=>setOpen(false)}
+        footer={<button className="primary" disabled={!name.trim() || !!c.pendingAttack} onClick={change}>
+          {other?"Начать другой чужой ход":"Указать участника"}</button>}>
+        <div className="aa-form">
+          <label>{other?"Следующий участник":"Сейчас ходит"}<input maxLength={48} value={name}
+            onChange={e=>setName(e.currentTarget.value)}/></label>
+          <small>{other?"Скрытая атака снова станет доступна.":"Описание текущего хода сохранится до его конца."}
+            {" "}Ваша реакция восстановится в начале вашего хода.</small>
+        </div>
+      </Modal>}
+    </>;
+  },
   Before:({c,sheet})=>{
     const once=turnOf(c).once;
     const update = useStore(s=>s.update);
@@ -114,9 +150,12 @@ export default {
     const t=turnMut(x);
     if (t.once?.[STEADY]) markOnce(t,rolled);
     if (a.uid===BLADE && payment.from==="action") markOnce(t,BLADE);
-    if (t.once) delete t.once["wails-ready"];
+    if (t.once) {
+      delete t.once["wails-ready"];
+      delete t.once["rend-ready"];
+    }
   },
-  allow:(card,ctx)=>card.key!==WAILS && !(card.key===SNEAK && eligibleExtra(ctx)),
+  allow:(card,ctx)=>card.key!==WAILS && card.key!==REND && !(card.key===SNEAK && eligibleExtra(ctx)),
   sneakOptions:(rider,mode,ctx)=>{
     const {c,sheet,payment}=ctx, once=turnOf(c).once;
     if (rider.disabled || mode==="disadvantage") return rider;
@@ -139,7 +178,7 @@ export default {
     const {c,sheet,a,showInfo}=ctx;
     if (!eligibleExtra(ctx) || !has(sheet,SCOUT)) return [];
     const base=sheet.items.find(i=>i.item.uid===a.uid)?.base?.weapon;
-    if (!(a.props.includes("finesse") || base?.range==="ranged")) return [];
+    if (!(base?.props.includes("finesse") || base?.range==="ranged")) return [];
     const card=actCards(c,sheet,actsFor(c)).find(k=>k.key===SNEAK)!;
     const n=sneakDice(sheet);
     return [{id:idScout,label:"Скрытая атака +"+n+"к6",art:"feature:sneak-attack/"+(a.melee?"melee":"ranged"),
@@ -172,10 +211,13 @@ export default {
       damage.parts.push("Поиск слабостей · +3к6");
     }
   },
-  damage:(x,pending)=>{
+  damage:(x,pending,roll)=>{
+    if (roll.total>0 && x.vitals?.features?.some(f=>f.id===VEIL)) x.vitals.features=x.vitals.features.filter(f=>f.id!==VEIL);
     const t=turnMut(x);
-    if (!t.outsideTurn && x.classes.some(e=>e.subclassId==="phantom" && e.level>=3) &&
-      pending.last.picked?.some(id=>id.startsWith(SNEAK+"#"))) markOnce(t,"wails-ready");
+    if (!pending.last.picked?.some(id=>id.startsWith(SNEAK+"#"))) return;
+    if (!t.outsideTurn && x.classes.some(e=>e.subclassId==="phantom" && e.level>=3)) markOnce(t,"wails-ready");
+    if ([BLADE,SECOND].includes(pending.uid) && x.classes.some(e=>e.subclassId==="soulknife" && e.level>=17))
+      markOnce(t,"rend-ready");
   },
   start:x=>{
     const rogue=x.profiles?.rogue;

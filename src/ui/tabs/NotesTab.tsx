@@ -98,7 +98,7 @@ export function NotesTab({ c }: { c: Character }) {
             : "Найдено в личных записях — " + journal.length)}
         {needle && <span className="main-visually-hidden">В вещах — {items.length}</span>}
       </div>
-      {needle ? journal.map(([start, end]) => {
+      {needle && journal.map(([start, end]) => {
         const excerpt = noteExcerpt(c.notes, start, end);
         return <button type="button" key={start} className="notes-hit" onClick={() => {
           flushSync(() => { setText(""); setSearch(false); });
@@ -106,12 +106,14 @@ export function NotesTab({ c }: { c: Character }) {
         }}>
           {excerpt.before}<mark>{excerpt.match}</mark>{excerpt.after}
         </button>;
-      }) : <>
+      })}
+      {/* Keep the actual editing field and its caret while search results are open. */}
+      <div hidden={!!needle}>
         <textarea ref={editor} className="hero-journal" aria-label="Заметки персонажа"
           placeholder="Имена, зацепки, планы на следующую встречу…"
           value={c.notes} onChange={event => write(c.id, event.target.value)} />
         <p className="faint">Сохраняются в этом браузере и в личном файле героя. Мастер и другие игроки их не видят.</p>
-      </>}
+      </div>
     </section>
     {(items.length > 0 || needle) && <section className="card">
       <h2>Заметки о вещах{needle && " · " + items.length}</h2>

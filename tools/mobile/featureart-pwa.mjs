@@ -65,7 +65,7 @@ try {
     if (response.fromServiceWorker() && response.ok() && expected.has(key)) observed.add(key);
   });
 
-  // Real phone UI. The union of the eight level-20 lists contains all 477
+  // Real phone UI. The union of the nine level-20 lists contains all 477
   // spells. No fabricated spellbook or in-page test component is necessary.
   const classes = { wizard: "evocation", cleric: "life", druid: "land", paladin: "devotion",
     ranger: "hunter", bard: "lore", warlock: "fiend", sorcerer: "draconic", artificer: "alchemist" };
@@ -83,19 +83,31 @@ try {
       await document.fonts.ready;
       await Promise.all([...document.images].map(img => img.decode()));
     });
-    const data = await rows.evaluateAll(els => els.map(el => {
-      const img = el.querySelector("img");
-      const r = img.getBoundingClientRect();
-      return {
-        key: el.dataset.art, title: el.closest(".game-row").querySelector(".game-row-title").innerText,
-        src: img.currentSrc.split("/").at(-1), width: r.width, height: r.height,
-      };
-    }));
+    const data = await rows.evaluateAll(els => {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 42;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      return Promise.all(els.map(async el => {
+        const img = el.querySelector("img");
+        const r = img.getBoundingClientRect();
+        const w = img.naturalWidth, h = img.naturalHeight, scale = 42 / Math.max(w, h);
+        ctx.clearRect(0, 0, 42, 42);
+        ctx.drawImage(img, (42 - w * scale) / 2, (42 - h * scale) / 2, w * scale, h * scale);
+        const pixels = ctx.getImageData(0, 0, 42, 42).data;
+        const hash = await crypto.subtle.digest("SHA-256", pixels);
+        return {
+          key: el.dataset.art, title: el.closest(".game-row").querySelector(".game-row-title").innerText,
+          src: img.currentSrc.split("/").at(-1), width: r.width, height: r.height,
+          hash42: new Uint8Array(hash).toHex(),
+        };
+      }));
+    });
     const profile = report.profiles[classId] = { subclassId, total: data.length, ids: [] };
     for (const row of data) {
       const id = row.key.slice(6);
       expect(row.title, id).toBe(spells.find(s => s.id === id).name);
       expect(row.src, id).toBe(pathFor(index[row.key]));
+      expect(row.hash42, id).toBe(signatures.get(row.src));
       expect(row.width, id).toBe(42);
       expect(row.height, id).toBe(42);
       profile.ids.push(id);

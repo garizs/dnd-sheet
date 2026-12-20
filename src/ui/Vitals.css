@@ -91,8 +91,6 @@
   .vital-entry button {font-size:.8125rem}
 }
 @media (max-width:360px) {
-  .vital-actions .vital-initiative {flex-basis:100%}
-  .vital-actions button {flex:1}
   .vital-side {flex:1 0 auto;margin-inline-start:auto}
   .vital-entry input {width:100%}
 }
@@ -118,10 +116,12 @@
 .vital-beast span {display:grid;min-width:0; overflow-wrap:anywhere; font-size:14px;}
 .vital-beast small { font-size:12px; }
 @media(max-width:360px){ .vital-beast strong {font-size:13px} .vital-beast img {max-width:29px;object-fit:contain} }
-@container personal (max-width:12rem) {
+@container personal (max-width:22.5rem) {
   .vital-actions { display:grid; grid-template-columns:minmax(0,1.48fr) minmax(0,1fr); }
   .vital-actions .vital-initiative {grid-column:1/-1; flex-wrap:wrap;}
   .vital-actions button { min-width:0; line-height:1.15; padding:5px 3px; }
+}
+@container personal (max-width:13.5rem) {
   .vital-side {flex-basis:100%; min-width:0; }
   .vital-entry {flex-wrap:wrap;}
   .vital-entry input {flex-basis:100%;}

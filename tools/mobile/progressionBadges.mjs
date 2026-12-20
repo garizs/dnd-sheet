@@ -26,6 +26,26 @@ const manifest = { files: Object.keys(lock).length, sha256: hash(JSON.stringify(
 const threshold = { barbarian: 3, bard: 3, cleric: 1, druid: 2, fighter: 3, monk: 3, paladin: 3,
   ranger: 3, rogue: 3, sorcerer: 1, warlock: 1, wizard: 2, artificer: 3 };
 const names = ["Дорн", "Лея", "Тир", "Илия", "Алан", "Уна", "Селин", "Рей", "Кай", "Айна", "Арин", "Вера", "Нор"];
+const attributes = {
+  barbarian: [15, 13, 14, 8, 12, 10], bard: [8, 14, 13, 12, 10, 15],
+  cleric: [13, 10, 14, 8, 15, 12], druid: [10, 13, 14, 12, 15, 8],
+  fighter: [15, 13, 14, 12, 10, 8], monk: [12, 15, 13, 10, 14, 8],
+  paladin: [15, 10, 13, 8, 12, 14], ranger: [12, 15, 13, 10, 14, 8],
+  rogue: [10, 15, 13, 14, 12, 8], sorcerer: [8, 13, 14, 10, 12, 15],
+  warlock: [8, 13, 14, 12, 10, 15], wizard: [8, 13, 14, 15, 12, 10],
+  artificer: [10, 13, 14, 15, 12, 8],
+};
+const previousChoices = {
+  bard: { "bard-starting-tools#0": ["flute", "lute", "drum"] },
+  fighter: { "fighter-fighting-style": ["fighter-fighting-style-defense"] },
+  monk: { "monk-starting-tools#0": ["flute"] },
+  paladin: { "paladin-fighting-style": ["fighting-style-dueling"] },
+  ranger: { "ranger-fighting-style": ["ranger-fighting-style-archery"],
+    "favored-enemy-1-type": ["Нежить"], "natural-explorer-1-terrain-type": ["Лес"] },
+  rogue: { "rogue-expertise-1": ["acrobatics", "athletics"] },
+  artificer: { "artificer-starting-tools#0": ["smiths-tools"], "artificer-infuse-item": [
+    "infusion-enhanced-defense", "infusion-enhanced-weapon", "infusion-returning-weapon", "infusion-mind-sharpener"] },
+};
 const all = Object.keys(threshold).flatMap((id, order) => {
   const block = contract.split('<a id="' + id + '"></a>')[1].split("<a id=")[0];
   const rows = [...block.matchAll(/^\| [^|]*\x60([\w-]+)\x60 \| \*\*(\d+)\*\* (.*?)(?= · \*\*| \|$)/gm)];
@@ -37,14 +57,17 @@ const all = Object.keys(threshold).flatMap((id, order) => {
     assert.equal(initial.level, +level);
     assert.equal(initial.features.map(k => features.get(k).name).join(", "), titles, sid);
     const before = Math.max(1, +level - 1), dwarf = sid === "battlerager", elf = sid === "bladesinging";
+    const base = Object.fromEntries(["str", "dex", "con", "int", "wis", "cha"].map((a, i) => [a, attributes[id][i]]));
+    const con = Math.floor((base.con + (dwarf ? 2 : elf ? 0 : 1) - 10) / 2);
     const hero = {
       id: "rights-" + sid, name: names[order], created: true,
       raceId: dwarf ? "dwarf" : elf ? "elf" : "human",
       subraceId: dwarf ? "hill-dwarf" : elf ? "high-elf" : null,
-      base: { str: 13, dex: 14, con: 13, int: 12, wis: 10, cha: 10 },
-      skills: owner.skillChoice.from.slice(0, owner.skillChoice.n),
+      base, choices: previousChoices[id] ?? {}, expertise: id === "rogue" ? previousChoices.rogue["rogue-expertise-1"] : [],
+      backgroundId: "acolyte", languages: dwarf ? ["elvish", "giant"] : elf ? ["dwarvish", "giant", "orc"] : ["dwarvish", "giant", "elvish"],
+      skills: owner.skillChoice.from.filter(k => !["insight", "religion"].includes(k)).slice(0, owner.skillChoice.n),
       classes: [{ classId: id, level: before, subclassId: null, hpRolls: [] }],
-      hp: { current: owner.hitDie, temp: 0, maxOverride: null },
+      hp: { current: owner.hitDie + (before - 1) * (owner.hitDie / 2 + 1) + before * (con + Number(dwarf)), temp: 0, maxOverride: null },
     };
     return { classId: id, className: owner.name, sid, name: sub.name, before, level: +level,
       first: initial.features, later: sub.levels.slice(1).flatMap(l => l.features), titles, hero };

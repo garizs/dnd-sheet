@@ -56,6 +56,9 @@ const recovery: Record<string,string> = {
 const special = new Set(["deflect-missiles","slow-fall","step-of-the-wind","divination-portent","divine-intervention","celestial-healing-light"]);
 const series: Record<string, Mode> = {[sunBolt]:"sun","flurry-of-blows":"flurry","martial-arts":"martial"};
 const ownBasics = new Set(["base:grapple","base:shove","base:ready","base:opportunity-attack"]);
+// The result panel owns these payments. A rule opened before a roll cannot
+// consume the bonus or start a second, unconnected roll.
+const resultOnly = new Set(["diamond-soul#1","soulknife-psionic-power#1","soulknife-soul-blades#0","stroke-of-luck#0"]);
 
 export function CombatActions({c,sheet,group,onAttack,openKey,onClose,baseActions,pending,show}: Props) {
   const info = useActInfo(c,sheet);
@@ -95,7 +98,7 @@ export function CombatActions({c,sheet,group,onAttack,openKey,onClose,baseAction
     const firstDie = sheet.attacks.find(a => a.uid === "unarmed")?.toHit.value;
     const read = () => info.showInfo(card);
     const play = () => {
-      if (wait || tableActs() || why && card.key === "uncanny-dodge") return read();
+      if (wait || resultOnly.has(id) || tableActs() || why && card.key === "uncanny-dodge") return read();
       if (!why && profileFor(card,c,sheet)?.instant?.(card,c,sheet)) return;
       if (mode !== "sun" && profileFor(card,c,sheet)) return setSelection(id);
       if (id === "battle-smith-steel-defender#2") return setSelection(id);

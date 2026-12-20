@@ -7,6 +7,7 @@ import type { AttackInfo, Sheet } from "../../rules/derive";
 import { formatMod } from "../../rules/dice";
 import { primaryResource } from "../../rules/resources";
 import { turnOf } from "../../rules/turn";
+import { undoChanges } from "../../rules/undo";
 import { useStore } from "../../state/store";
 import { CombatActions } from "../Acts";
 import { RogueStatus } from "../RogueStatus";
@@ -61,6 +62,7 @@ function groupOrder(first: string, outside: boolean) {
 
 export function PersonalCombat({ c, sheet, onItems }: Hero & { onItems?: () => void }) {
   const [weaponInfo, setWeaponInfo] = useState<AttackInfo>();
+  const [series, setSeries] = useState<{ before: Character; after: Character }>();
   const [spell, setSpell] = useState<string>();
   const [act, setAct] = useState<string>();
   const hero = { c, sheet };
@@ -84,12 +86,24 @@ export function PersonalCombat({ c, sheet, onItems }: Hero & { onItems?: () => v
   const form = t.revelation && sheet.traits.find(tr => tr.id === t.revelation?.form);
   const attack = (mode: "flurry" | "martial" | "sun") => {
     const punch = mode === "sun" ? sunAttack(sheet) : sheet.attacks.find(a => a.uid === "unarmed");
-    if (punch) weapons.shoot(punch);
+    if (!punch) return;
+    weapons.shoot(punch);
+    if (mode === "flurry" && !c.turn?.bonus) {
+      const after = useStore.getState().chars[c.id];
+      if (after?.turn?.bonus === "Шквал ударов") setSeries({ before: c, after });
+    }
   };
+  const undoFlurry = series && !pending && series.before.id === c.id && !t.outsideTurn &&
+    JSON.stringify(t) === JSON.stringify(series.after.turn) && c.used.ki === series.after.used.ki ? () => {
+      const st = useStore.getState();
+      if (st.chars[c.id] === c) st.update(c.id, x => undoChanges(x, series.before, series.after), "Отмена · Шквал ударов");
+      setSeries(undefined);
+    } : undefined;
   const actions = { ...hero, onAttack: attack, pending: !!pending };
   const armed = { ...hero, weapons, onItems, onInfo: setWeaponInfo };
   const bases = <>{unarmed && <AttackRow {...armed} a={unarmed} thrown={false} long={false} />}{special.base}</>;
   const closeSpell = () => setSpell(undefined);
+  const reactions = <BattleSpells {...hero} group="reaction" openSpell={spell} onClose={closeSpell} />;
   const groups = {
     action: <section key="action" id="combat-abilities" tabIndex={-1}>
       <CombatActions group="action" show={first === "paladin" ? "class" : undefined} {...actions} baseActions={bases} />
@@ -101,8 +115,9 @@ export function PersonalCombat({ c, sheet, onItems }: Hero & { onItems?: () => v
     </div>,
     reaction: <section key="reaction" id="combat-reactions" className={bard ? "play-opportunity" : undefined} tabIndex={-1} aria-label="Реакции">
       {!bard && <h2 className="game-heading"><span className="play-diamond" aria-hidden>◆</span> Реакции</h2>}
+      {first === "artificer" && reactions}
       <CombatActions group="reaction" {...actions} openKey={act} onClose={() => setAct(undefined)} />
-      <BattleSpells {...hero} group="reaction" openSpell={spell} onClose={closeSpell} />
+      {first !== "artificer" && reactions}
       {beast ? <BeastActions {...hero} reaction /> : special.reactions}
     </section>,
     magic: <div key="magic" className="play-magic">
@@ -112,7 +127,7 @@ export function PersonalCombat({ c, sheet, onItems }: Hero & { onItems?: () => v
   };
   return <div className="personal-combat">
     <Vitals {...hero} side={side} onSpell={setSpell} onAct={setAct} />
-    <TurnBar c={c} resume={weapons.resume} />
+    <TurnBar c={c} resume={weapons.resume} undoFlurry={undoFlurry} />
     <Effects {...hero} onSpell={setSpell} />
     {beast && <div id="combat-attacks" tabIndex={-1}><BeastActions {...hero} /></div>}
     <DivineGroups {...hero} />

@@ -225,7 +225,8 @@ export const magic = {
     const name = /^Таинственное воззвание: Трясина разума/;
     const key = "act:eldritch-invocation-mire-the-mind";
     await tap(name);
-    await expect(dialog).toContainText("Нет ячеек договора нужного уровня");
+    await expect(dialog).toContainText("Нет ячейки договора");
+    await expect(dialog).toContainText("Договор 3 ур. · 0/2");
     await capture("empty-pact");
     await close();
     expect((await saved()).slotsUsed[2]).toBe(0);
@@ -249,10 +250,14 @@ export const magic = {
   },
 
   async "MX-17"({ page, hero, dialog, button, tap, capture, history, saved, steps }) {
+    const reason = "Нет доступной ячейки выбранного источника. Выберите другую оплату или отдохните.";
     await tap(/^Лечащее слово ·/);
     await tap(/^Договор II /, dialog);
     await expect(button("На союзника", dialog)).toHaveAttribute("aria-pressed", "true");
-    await capture("quote");
+    await expect(dialog).toContainText("Останется 1/2 · короткий отдых");
+    await expect(dialog).not.toContainText(reason);
+    const quote = await capture("quote");
+    expect([quote.slotsUsed[1], quote.pactUsed]).toEqual([0, 0]);
     const rolls = await history();
     steps.push("Между выбором и оплатой другой расход исчерпывает две ячейки договора");
     await page.evaluate(async id => {
@@ -262,13 +267,21 @@ export const magic = {
       useStore.getState().update(id, c => { c.pactUsed = 2; });
     }, hero.id);
     await expect(button(/^Договор II 0\/2/, dialog)).toHaveAttribute("aria-pressed", "true");
+    await expect(button(/^Договор II 0\/2/, dialog)).toBeDisabled();
+    await expect(dialog.getByRole("status")).toHaveText(reason);
+    await expect(dialog.getByText(reason, { exact: true })).toBeInViewport({ ratio: 1 });
+    await expect(dialog).not.toContainText("Останется 1/2 · короткий отдых");
     await expect(button(/^Наложить/, dialog)).toBeDisabled();
     const blocked = await capture("stale");
-    expect(blocked.slotsUsed[1]).toBe(0);
+    expect([blocked.slotsUsed[1], blocked.pactUsed]).toEqual([0, 2]);
     expect(blocked.turn?.bonus).toBeFalsy();
     expect(await history()).toEqual(rolls);
     await tap("Обычная II 3/3", dialog);
     await expect(button("На союзника", dialog)).toHaveAttribute("aria-pressed", "true");
+    await expect(dialog).not.toContainText(reason);
+    await expect(dialog).toContainText("Останется 2/3 · долгий отдых");
+    const reselected = await capture("reselected");
+    expect([reselected.slotsUsed[1], reselected.pactUsed]).toEqual([0, 2]);
     await tap("Наложить и бросить 2к4 + 4", dialog);
     await expect(button("Готово", dialog)).toBeVisible();
     await capture("confirmed");

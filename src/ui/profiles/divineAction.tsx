@@ -3,6 +3,7 @@ import type { Character } from "../../rules/character";
 import type { ActCard, Economy } from "../../rules/acts";
 import type { Sheet } from "../../rules/derive";
 import { economyReason, spendEconomy, turnMut } from "../../rules/turn";
+import { undoChanges } from "../../rules/undo";
 import { spendResources } from "../../rules/resources";
 import { divineState } from "../../rules/profiles/divineState";
 import { useStore } from "../../state/store";
@@ -33,16 +34,22 @@ export function commit(c: Character, sheet: Sheet, label: string, economy: Econo
   apply?.(x);
   if (report?.length) divineState(x).last = { name: label, lines: report };
   state.update(c.id, draft => Object.assign(draft, x), label);
+  if (economy !== "none" && costs["channel-divinity"] > 0) {
+    const after = useStore.getState().chars[c.id];
+    state.notify({ text: label, action: { label: "Отменить",
+      run: () => state.update(c.id, draft => undoChanges(draft,c,after), "Отмена · " + label) } });
+  }
   return true;
 }
 export function report(c: Character, name: string, ...lines: string[]) {
   useStore.getState().update(c.id, x => { divineState(x).last = { name, lines }; }, name);
 }
-export function ActionModal({ card, onClose, onInfo, children, blocked, onAccept, button, name }: Pick<ProfileActionProps, "card" | "onClose" | "onInfo"> & {
-  blocked?: string | null; children: ReactNode; onAccept: () => void; button: ReactNode; name?: string;
+export function ActionModal({ card, onClose, onInfo, children, blocked, onAccept, button, name, bare, status }: Pick<ProfileActionProps, "card" | "onClose" | "onInfo"> & {
+  blocked?: string | null; children: ReactNode; onAccept: () => void; button: ReactNode; name?: string; bare?: boolean; status?: ReactNode;
 }) {
-  return <Modal open title={name || title(card)} art={"feature:" + card.key} onClose={onClose} className="divine-modal"
+  return <Modal open title={name || title(card)} art={bare ? undefined : "feature:" + card.key} onClose={onClose} className="divine-modal"
     footer={<div className="vital-stack">
+      {status && <strong>{status}</strong>}
       {blocked && <small role="alert">{blocked}</small>}
       <button className="primary" disabled={!!blocked} onClick={onAccept}>{button}</button>
     </div>}>

@@ -118,6 +118,8 @@ export function removeGear(c: Character, uid: string) {
     if(s.stored?.uid===uid) delete s.stored;
     if(s.armor===uid) {delete s.armor;delete s.model;}
     if(s.firearm===uid) delete s.firearm;
+    if(s.tools===uid) delete s.tools;
+    if(s.tinkering) s.tinkering=s.tinkering.filter(i=>i.uid!==uid);
     s.infusions=s.infusions?.filter(i=>i.uid!==uid);
     s.elixirs=s.elixirs?.filter(i=>i.uid!==uid);
   }

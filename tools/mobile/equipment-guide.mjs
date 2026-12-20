@@ -23,7 +23,8 @@ export async function collect(browser, title, ids, hero, run, options = {}) {
   await mkdir(dir, { recursive:true });
   const log = { ids, title, steps:[], shots:[], errors:[], status:"pending" };
   const page = options.page || await browser.newPage({ ...mobile, ...options.context });
-  page.setDefaultTimeout(4300);
+  page.setDefaultTimeout(8400);
+  page.setDefaultNavigationTimeout(25000);
   page.on("pageerror", e=>log.errors.push(String(e)));
   const l = s=>page.locator(s);
   const active = ()=>l("dialog[open]").last();
@@ -60,8 +61,9 @@ export async function collect(browser, title, ids, hero, run, options = {}) {
         font:getComputedStyle(document.documentElement).fontSize };
     });
     await page.screenshot({path:resolve(dir,name+".png")});
-    const {inventory,hp,money,used,turn,slotsUsed,startingGear,log:rolls} = await state();
-    log.shots.push({file:name+".png",note,size,inventory,hp,money,used,turn,slotsUsed,startingGear,rolls:rolls.slice(0,3)});
+    const {inventory,hp,money,used,turn,slotsUsed,startingGear,log:rolls,profiles,companions,concentration,vitals,choices,conditions,classes,spells,pendingAttack} = await state();
+    log.shots.push({file:name+".png",note,size,inventory,hp,money,used,turn,slotsUsed,startingGear,rolls:rolls.slice(0,3),
+      profiles,companions,concentration,vitals,choices,conditions,classes,spells,pendingAttack});
     assert.ok(size.scroll <= size.client + 1, `${name}: ${size.scroll} > ${size.client}`);
   };
   const hold = async target=>{

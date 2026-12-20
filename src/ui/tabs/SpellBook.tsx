@@ -22,6 +22,7 @@ export function SpellBook({ c, sheet, onChange, onRead }: Hero & { onChange?: (s
   const [source, chooseSource] = useState("");
   const [open, show] = useState<Record<number, boolean>>(() => ({ [list.at(-1)?.spell.level ?? 0]: true }));
   const [name, search] = useState("");
+  const [chosenOnly, showChosen] = useState(false);
   const [rituals, setRituals] = useState(false);
   const [detail, inspect] = useState<{ l: ListedSpell; help: boolean }>();
   const [error, setError] = useState("");
@@ -29,7 +30,7 @@ export function SpellBook({ c, sheet, onChange, onRead }: Hero & { onChange?: (s
   const active = source || counters.sources[0]?.classId;
   const entries = list.filter(l => !preparing || l.classId === active);
   const levels = [...new Set(entries.map(l => l.spell.level))];
-  const visible = entries.filter(l => (!rituals || canRitualCast(l)) &&
+  const visible = entries.filter(l => (!chosenOnly || l.prepared || l.always) && (!rituals || canRitualCast(l)) &&
     (l.spell.name + " " + l.spell.en).toLowerCase().replaceAll("ё", "е").includes(name.toLowerCase().trim().replaceAll("ё", "е")));
   const groups = groupKnown(visible);
   const wizard = sheet.casting.some(k => k.classId === "wizard");
@@ -63,12 +64,13 @@ export function SpellBook({ c, sheet, onChange, onRead }: Hero & { onChange?: (s
     {preparing && counters.sources.length > 1 && <div className={styles.choices}>
       {counters.sources.map(s => <button key={s.classId} aria-pressed={active === s.classId} onClick={() => chooseSource(s.classId)}>
         {s.name} {s.count}/{s.limit}</button>)}</div>}
-    {entries.length > 24 && <input type="search" placeholder="Название на русском или английском" aria-label="Поиск в книге" value={name} onChange={e => search(e.target.value)} />}
+    {(preparing || entries.length > 24) && <input type="search" placeholder="Название на русском или английском" aria-label="Поиск в книге" value={name} onChange={e => search(e.target.value)} />}
+    {preparing && <button type="button" className="secondary" aria-pressed={chosenOnly} onClick={() => showChosen(!chosenOnly)}>Только подготовленные</button>}
     {error && <div role="alert" className={styles.reason}>{error}</div>}
     {levels.map(lv => {
       const subset = groups.filter(g => g[0].spell.level === lv);
       if (!subset.length) return null;
-      const expanded = !!name || rituals || !!open[lv];
+      const expanded = !!name || chosenOnly || rituals || !!open[lv];
       const count = subset.filter(g => g.some(a => a.prepares && a.prepared && !a.always)).length;
       const known = subset.some(g => g.some(a => a.prepares));
       return <section key={lv} data-spell-level={lv}>
@@ -79,7 +81,7 @@ export function SpellBook({ c, sheet, onChange, onRead }: Hero & { onChange?: (s
         {expanded && <div className="game-group">{subset.map(cell)}</div>}
       </section>;
     })}
-    {!groups.length && <button onClick={() => { search(""); setRituals(false); }}>Сбросить фильтры</button>}
+    {!groups.length && <button onClick={() => { search(""); setRituals(false); showChosen(false); }}>Сбросить фильтры</button>}
     {!preparing && <div className={styles.line}>{list.some(canRitualCast) && <button className="ghost small" aria-pressed={rituals}
       onClick={() => setRituals(!rituals)}>Ритуалы</button>}
       {!!counters.limit && <small>{preparedMark} Подготовлено</small>}</div>}

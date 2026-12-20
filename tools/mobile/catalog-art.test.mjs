@@ -9,6 +9,8 @@ import actual from "../../src/data/art-index.json";
 import bases from "../../src/data/art-bases.json";
 import { packedName } from "../../src/data/art-url";
 import { catalogArt } from "./catalog-art.mjs";
+import { failedMatches } from "./featureart-review.mjs";
+import gear from "../../docs/mobile/registry/gear.json";
 import monsters from "../../sources/srd/en/5e-SRD-Monsters.json";
 
 const { index, files, bindings } = catalogArt();
@@ -16,6 +18,33 @@ const keys = prefix => Object.keys(index).filter(k => k.startsWith(prefix + ":")
 const idKeys = (prefix, ...collections) => collections.flatMap(c => Object.keys(c).map(id => prefix + ":" + id)).sort();
 
 describe("Registry against the mobile specification", () => {
+  it("uses lowercase output paths and only shares them for identical originals", () => {
+    const hashes = new Map();
+    for (const [file, hash] of Object.entries(lock)) {
+      const url = packedName(file, hash);
+      expect(url).toMatch(/^bg3-p\d+-[a-f0-9]{24}\.(webp|png)$/);
+      if (hashes.has(url)) expect(hashes.get(url), file).toBe(hash);
+      hashes.set(url, hash);
+    }
+  });
+
+  it("records a specific reviewed candidate for every missing selectable object without supplying it to the UI", () => {
+    const failed = failedMatches(bindings, gear);
+    const objects = [...keys("beast"), ...gear.filter(x => !x.groupOnly).map(x => "item:" + x.id)];
+    expect(Object.keys(failed).sort()).toEqual(objects.filter(key => !index[key]).sort());
+    for (const [key, { file, reason }] of Object.entries(failed)) {
+      expect(file, key).toMatch(/\.(webp|png)$/);
+      expect(reason, key).toBeTruthy();
+      expect(fileForArt(key), key).toBeUndefined();
+      expect(imageSource(key), key).toBeUndefined();
+    }
+    expect(fileForArt("beast:quipper")).toBe("FOOD_Fish_B_Faded.png");
+    expect(fileForArt("item:immovable-rod")).not.toBe(fileForArt("item:blowgun"));
+    expect(fileForArt("item:pipes-of-the-sewers")).not.toBe(fileForArt("item:shawm"));
+    expect(new Set(gear.filter(x => x.id.startsWith("ioun-stone-of-"))
+      .map(x => fileForArt("item:" + x.id))).size).toBe(14);
+  });
+
   it("contains only file names and explicit gaps in the runtime index", () => {
     expect(actual).toEqual(index);
     expect(bases).toEqual(catalogArt().bases);

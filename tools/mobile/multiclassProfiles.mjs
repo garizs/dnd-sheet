@@ -56,7 +56,7 @@ function spellsFor(classId, level, subclassId) {
       return [];
   }
 }
-function hero(number, name, scores, careers, items = []) {
+export function hero(number, name, scores, careers, items = []) {
   const base = Object.fromEntries(["str", "dex", "con", "int", "wis", "cha"].map((a, i) => [a, scores[i]]));
   const c = {
     id: "mx-" + number, name, created: true, raceId: "human", backgroundId: "acolyte", base,

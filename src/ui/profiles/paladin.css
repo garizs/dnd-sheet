@@ -1,0 +1,20 @@
+button.pal-aura {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:flex-start;
+  text-align:left;
+  gap:.35rem;
+  min-height:44px;
+}
+button.pal-aura span:last-child { flex:1 1 10rem }
+.pal-form .row { flex-wrap:wrap }
+.pal-form .row > button:not([aria-label]) { flex:1 1 auto }
+.pal-form .row > label { flex:1 1 5rem; min-width:0 }
+.pal-form .row > button[aria-label] { min-height:44px; min-width:44px }
+.pal-form label:not(.row) { display:grid; gap:.2rem; margin-block:.4rem }
+.pal-form label.row { min-height:44px; flex-wrap:nowrap }
+.pal-form .row + .row, .pal-form h3 + p { margin-top:.5rem }
+.pal-form input:not([type=checkbox]), .pal-form select { min-width:0; width:100% }
+.pal-form summary { min-height:44px; padding-block:.625rem }
+.pal-form summary .game-art { vertical-align:middle }

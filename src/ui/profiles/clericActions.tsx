@@ -1,13 +1,16 @@
 import { useState } from "react";
 import { channel } from "../../rules/divineSpells";
-import type { Character } from "../../rules/character";
+import { catalogFor } from "../../data/personal";
+import { allocation, channelCards, clericLevel, duplicate, emptyPatient, flare, knowledge, life, path, peace, recoverSlot, recovery,
+  threshold, turn, twilight, type Patient } from "../../rules/profiles/cleric";
+import { divineState, gameTime } from "../../rules/profiles/divineState";
+import { healCharacter, markFeatureConcentration, markFeatureEffect } from "../../rules/vitals";
+import { ResourceBar } from "../Resources";
+import { Confirm, Target } from "./divineAction";
 import { crText } from "../../rules/profiles/beast";
 import type { ProfileActionProps } from "../abilityProfiles";
 import { ActionModal, commit, reason, title } from "./divineAction";
 
-export const turn = "channel-divinity-turn-undead";
-export const clericLevel = (c: Character) => c.classes.find(k => k.classId === "cleric")?.level ?? 0;
-export const threshold = (n: number) => n >= 17 ? 4 : n >= 14 ? 3 : n >= 11 ? 2 : n >= 8 ? 1 : n >= 5 ? 0.5 : -1;
 
 export function TurnUndead(props: ProfileActionProps) {
   const { c, sheet, card, onClose } = props;
@@ -35,5 +38,147 @@ export function TurnUndead(props: ProfileActionProps) {
     </div>)}
     <button className="secondary" onClick={() => change([...targets, { cr: 0.5, saved: false }])}>Добавить цель</button>
     <small>Согласуйте спасброски и ПО каждой цели. Можно применить с ручным учётом результатов.</small>
+  </ActionModal>;
+}
+
+function Preservation(props: ProfileActionProps) {
+  const { c, sheet, card, onClose } = props;
+  const [draft, edit] = useState([emptyPatient()]);
+  const { rows, max, total, blocked } = allocation(c, sheet, draft);
+  const problem = reason(c, sheet, "action", { [channel]: 1 }) || blocked;
+  const accept = () => {
+    const details = rows.filter(r => r.grant).map(r => r.name + " · " + r.current + " → " + (r.current + r.grant) + "/" + r.max);
+    if (!problem && commit(c, sheet, title(card), "action", { [channel]: 1 }, x => {
+      const self = rows.find(r => r.kind === "self");
+      if (self?.grant) healCharacter(x, sheet, self.grant);
+    }, details)) onClose();
+  };
+  return <ActionModal {...props} blocked={problem} onAccept={accept} button="Применить за 1 канал"
+    status={"Распределено " + total + " из " + max}>
+    <strong>До {max} хитов · 30 фт</strong>
+    <p>Каждой цели можно вернуть хиты до половины максимума. Сверьте хиты союзников и отметьте лечение у получателей.</p>
+    {rows.map((row, i) => {
+      const p = draft[i];
+      const patch = (next: Partial<Patient>) => edit(draft.map((r, n) => i === n ? { ...p, ...next } : r));
+      const self = row.kind === "self";
+      return <div className="divine-stack divine-row" key={i}>
+        <div className="divine-line">
+          <select aria-label={"Вид цели " + (i+1)} value={p.kind} onChange={e => patch({kind:e.target.value})}>
+            <option value="ally">Союзник</option>
+            <option value="self">Себе</option>
+            <option value="undead">Нежить</option>
+            <option value="construct">Конструкт</option>
+          </select>
+          {rows.length > 1 && <button className="ghost" onClick={() => edit(draft.filter((_, n) => n !== i))}>Убрать</button>}
+        </div>
+        {!self && <Target text={"Цель " + (i+1)} value={p.name} change={name => patch({ name })}/>}
+        <div className="divine-line">
+          <label>Сейчас<input aria-label={"Хиты " + (i+1)} inputMode="numeric" value={self ? row.current : p.hp}
+            disabled={self} onChange={e => patch({ hp:e.target.value })}/></label>
+          <label>Из<input aria-label={"Максимум " + (i+1)} inputMode="numeric" value={self ? row.max : p.max}
+            disabled={self} onChange={e => patch({ max:e.target.value })}/></label>
+          <label>Прибавка<input aria-label={"Прибавка " + (i+1)} inputMode="numeric" value={p.grant}
+            aria-invalid={!!p.grant && !!row.error} onChange={e => patch({ grant:e.target.value })}/></label>
+        </div>
+        {row.valid && Number.isFinite(row.grant) && <span>{row.current} → {row.current + row.grant}/{row.max} · до +{row.cap}</span>}
+        {row.error && p.grant && <small role="alert">{row.error}</small>}
+      </div>;
+    })}
+    <button className="secondary" disabled={rows.length >= max} onClick={() => edit([...draft, emptyPatient()])}>Добавить цель</button>
+  </ActionModal>;
+}
+
+function Harness(props: ProfileActionProps) {
+  const { c, sheet, card, onClose } = props;
+  const [level, select] = useState(0);
+  const levels = ["—", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"];
+  const costs = { [channel]:1, [recovery]:1 };
+  const blocked = reason(c, sheet, "bonus", costs) || (!recoverSlot(c, sheet, level) ? "Выберите потраченную ячейку" : null);
+  return <ActionModal {...props} blocked={blocked} button="Подтвердить восстановление · ▲" onAccept={() => {
+    if (!blocked && commit(c, sheet, title(card), "bonus", costs, x => { x.slotsUsed[level-1]--; },
+      ["Возвращена ячейка " + levels[level] + " · 1 канал и 1 применение"])) onClose();
+  }}>
+    <p>Коснитесь священного символа. Вручную выберите одну потраченную ячейку до {levels[Math.ceil(sheet.prof.value/2)]}.</p>
+    <ResourceBar c={c} sheet={sheet} id={channel}/>
+    <ResourceBar c={c} sheet={sheet} id={recovery}/>
+    {sheet.slots.map((max, i) => max > 0 && <div key={i} className="divine-line">
+      <span>{levels[i+1]}</span>
+      {Array.from({length:max},(_,n) => {
+        const used = n >= max-(c.slotsUsed[i] ?? 0);
+        return <button key={n} className="divine-slot" aria-label={levels[i+1] + " · ячейка " + (n+1)}
+          disabled={!used || !recoverSlot(c,sheet,i+1)} aria-pressed={level === i+1 && n === max-1}
+          onClick={() => select(i+1)}>{used ? "□" : "■"}</button>;
+      })}
+    </div>)}
+  </ActionModal>;
+}
+
+export function ClericAction(props: ProfileActionProps) {
+  if (props.card.key === turn) return <TurnUndead {...props}/>;
+  if (props.card.key === life) return <Preservation {...props}/>;
+  if (props.card.key === recovery) return <Harness {...props}/>;
+  return <DomainAction {...props}/>;
+}
+
+function DomainAction(props: ProfileActionProps) {
+  const { c, sheet, card, onClose } = props;
+  const { key } = card;
+  const [valid, check] = useState(false);
+  const [immune, immunity] = useState(false);
+  const [skill, select] = useState("");
+  const [target, set] = useState("");
+  const [granted, allow] = useState(false);
+  const name = title(card);
+  const costs = { [key === flare ? flare : channel]: 1 };
+  const index = catalogFor(c).ref.skills;
+  const subject = index.find(s => s.id === skill);
+  const old = c.concentration;
+  const needs = key !== knowledge;
+  const targetName = target.trim();
+  const blocked = reason(c, sheet, card.economy, costs) ??
+    (needs && !valid ? "Подтвердите условия умения" :
+      key === flare && immune ? "Цель невосприимчива к ослеплению" :
+      key === knowledge && !subject ? "Выберите навык" :
+      key === duplicate && old && !granted ? "Подтвердите смену концентрации" :
+      key === path && !targetName ? "Укажите видимую цель" : null);
+  const accept = () => {
+    if (blocked || !channelCards.includes(key) && key !== flare) return;
+    const lines: string[] = [];
+    if (commit(c, sheet, name, card.economy, costs, x => {
+      const d = divineState(x);
+      if (key === knowledge && subject) {
+        d.knowledge = subject.id;
+        markFeatureEffect(x, key, name, 600, subject.name);
+      }
+      if (key === duplicate) markFeatureConcentration(x, key, name, 60, "Копия · до 120 фт");
+      if (key === path) d.path = { target: targetName };
+      if (key === twilight) d.twilight = gameTime(x) + 60;
+      if (key === peace) d.balm = [];
+      if (key === flare) lines.push("Помеха на бросок атаки · до объявления исхода");
+    }, lines)) onClose();
+  };
+  return <ActionModal {...props} blocked={blocked} onAccept={accept} button={key === flare ? "Создать помеху · ◆" : "Применить за 1 канал"}>
+    <p>{card.summary}</p>
+    {key === knowledge && <label>Навык на 10 минут
+      <select value={skill} onChange={e => select(e.target.value)}>
+        <option value="">Выберите навык</option>
+        {index.map(s => {
+          const proficient = ["prof","expert"].includes(sheet.skills[s.id].prof);
+          return <option key={s.id} value={s.id} disabled={proficient}>{s.name}{proficient ? " · уже есть владение" : ""}</option>;
+        })}
+      </select>
+    </label>}
+    {key === duplicate && old && <Confirm checked={granted} toggle={allow}>
+      Прервать концентрацию · {catalogFor(c).spells[old]?.name ?? "Прежний эффект"}
+    </Confirm>}
+    {key === path && <Target text="Видимая цель" value={target} change={set}/>}
+    {key === flare && <Confirm checked={immune} toggle={immunity}>Есть иммунитет к ослеплению</Confirm>}
+    {needs && <Confirm checked={valid} toggle={check}>
+      {key === duplicate ? "Видимое свободное место в 30 фт" :
+       key === path ? "Цель видна в 30 фт" :
+       key === flare ? "Видимая атака в 30 фт · исход неизвестен" :
+       key === twilight ? "Показываю священный символ" :
+       "Двигаюсь до " + sheet.speed.value + " фт без провоцированных атак"}
+    </Confirm>}
   </ActionModal>;
 }

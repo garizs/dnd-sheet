@@ -1,6 +1,13 @@
 // Distinguish variants sharing the same illustration. These are row summaries,
 // not applied effects. Attunement, equipment and custom stats stay in the rules.
 export const gearLabels: Record<string, string> = {
+  "immovable-rod": "Кнопка фиксирует жезл · До 8 000 фнт",
+  "pipes-of-the-sewers": "Призыв крыс · 1–3 заряда",
+  "gem-of-seeing": "Истинное зрение 120 фт сквозь камень · 10 мин",
+  "elemental-gem-air": "Разбить сапфир · Призвать элементаля воздуха",
+  "elemental-gem-earth": "Разбить жёлтый алмаз · Призвать элементаля земли",
+  "elemental-gem-fire": "Разбить корунд · Призвать элементаля огня",
+  "elemental-gem-water": "Разбить изумруд · Призвать элементаля воды",
   "belt-of-dwarvenkind": "ТЕЛ +2, максимум 20",
   "belt-of-giant-strength-hill": "СИЛ 21, если ниже",
   "belt-of-giant-strength-stone": "СИЛ 23, если ниже",

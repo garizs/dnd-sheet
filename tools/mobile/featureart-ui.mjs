@@ -24,6 +24,11 @@ function duplicate(file) {
     "Rope_Faded.png": "Моток с разным материалом и свойствами.",
     "Instrument_Horn_Icon.png": "Обычный рог и магический рог разрушения.",
     "Instrument_PanFlute_Icon.png": "Обычный и зачарованный многоствольный инструмент.",
+    "Instrument_Flute_Icon.png": "Цилиндрическая флейта с отверстиями. У свирели указано свойство призыва крыс.",
+    "GEM_Sapphire_Faded.png": "Синий округлый камень. У Йоун заметны грани вместо гладкой поверхности. В подписях различаются призыв и МДР.",
+    "GEM_Diamond_Faded.png": "Светлый ромбический алмаз. Голубой оттенок соответствует камню силы. Жёлтый оттенок камня земли есть только в подписи.",
+    "GEM_Ruby_Faded.png": "Тёмно-красный камень. Форма капли ближе к корунду, чем к сфере проворства. Сферической огранки в этом цвете не найдено. В строках различаются призыв и ЛОВ.",
+    "Crystal_Fluorite_Shard_Faded.png": "Светлый прозрачный кристалл с вытянутыми концами. Зрение и отсутствие потребности в пище указаны в разных строках.",
     "Aspect_of_the_Beast_Stallion_Icon.webp": "Силуэт лошади. Вид и назначение указаны словами.",
     "Belts_Unfaded_Icon.png": "Один тип пояса. Различия в названии и значении характеристики.",
     "Longsword_PlusTwo_Icon.png": "На этапе выбора два магических меча с одной основой.",
@@ -54,15 +59,6 @@ function duplicate(file) {
   };
   return examples[file] ?? null;
 }
-
-const revision = {
-  "Metal_Pipe_A_Faded.png": "У неподвижного жезла не различить кнопку на конце трубки.",
-  "Instrument_Shawm_Icon.png": "Расширяющийся раструб шалмея не характерен для свирели.",
-  "GEM_Sapphire_Faded.png": "Различить сферу и ромбоид по этой огранке не удаётся.",
-  "GEM_Diamond_Faded.png": "У камня питания вместо веретена видна огранка алмаза.",
-  "GEM_Ruby_Faded.png": "У проворства в описании сфера, на рисунке огранка каплей.",
-  "Crystal_Fluorite_Shard_Faded.png": "Для силы нужен голубой ромбоид. По рисунку трудно отличить от камня зрения.",
-};
 
 async function inventory({ p, tap, loc, report, check, close, dialog, decode, snap }) {
   await tap("Вещи");
@@ -154,7 +150,7 @@ async function inventory({ p, tap, loc, report, check, close, dialog, decode, sn
   report.shared = Object.fromEntries(Object.entries(groups).filter(([, rows]) => rows.length > 1).map(([file, rows]) => {
     const ids = rows.map(row => row.id);
     const reason = ids.some(id => id.startsWith("barding-")) ? "Один вид доспеха. Для скакуна есть отдельная пометка." : duplicate(file);
-    return [file, { ids, reason: reason ?? revision[file] ?? "Нужно пересмотреть общий рисунок.", needsReview: !reason }];
+    return [file, { ids, reason: reason ?? "Нужно пересмотреть общий рисунок.", needsReview: !reason }];
   }));
   await close();
   const weapon = loc('[data-gear-uid="psy"] .game-row-main');

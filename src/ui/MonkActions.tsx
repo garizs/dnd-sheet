@@ -4,7 +4,7 @@ import { actCards, type ActCard } from "../rules/acts";
 import type { Sheet } from "../rules/derive";
 import type { Character } from "../rules/character";
 import { actsFor } from "../data/personal";
-import { turnOf } from "../rules/turn";
+import { economyReason, spendEconomy, turnMut, turnOf } from "../rules/turn";
 import { rollExpr } from "../rules/dice";
 import { markFeatureEffect } from "../rules/vitals";
 import {
@@ -84,7 +84,7 @@ export function FlurryChoice({c,sheet,card,onClose,strike}:Props & {strike:()=>v
           </> : <span>{healingLeft(c) ? "Вместо удара можно восстановить хиты." : "Лечение в этой серии уже использовано."}</span>}
         </>}
         {frenzy && <>
-          <b>Безудержная ярость · до пяти разных целей</b>
+          <b>Опьяняющая ярость · до пяти разных целей</b>
           <label>Цель удара № {targets.length+1}
             <input value={to} maxLength={40} onChange={e=>setTo(e.target.value)}/>
           </label>
@@ -165,4 +165,54 @@ export function Parry({c,sheet}:Pick<Props,"c"|"sheet">) {
       </div>
     </Modal>}
   </div>;
+}
+
+
+export function ClosePalm({c,card,onClose}:Props) {
+  const [same,setSame]=useState(false);
+  const [success,setSuccess]=useState<boolean>();
+  const [message,setMessage]=useState("");
+  const palm=c.vitals?.features?.find(f=>f.id===card.key);
+  const art="feature:"+card.id;
+  const rest=palm ? Math.ceil(palm.remaining/86400) : 0;
+  const update=useStore(s=>s.update);
+  const why=economyReason(c,"action");
+  const blocked=!same || why || success===undefined;
+  const clear=(harmless:boolean)=>{
+    if (!palm || !harmless && blocked) return false;
+    let ok=false;
+    update(c.id,x=>{
+      const mark=x.vitals?.features?.find(f=>f.id===card.key);
+      if (!mark || mark.detail!==palm.detail || !x.vitals || !harmless && economyReason(x,"action")) return;
+      if (!harmless) spendEconomy(turnMut(x),"action",card.name);
+      x.vitals.features=x.vitals.features?.filter(f=>f.id!==card.key);
+      ok=true;
+    },harmless?"Снять Дрожащую ладонь":card.name);
+    if (!ok) setMessage("Метка или доступность действия изменились.");
+    return ok;
+  };
+  const end=()=>{
+    if (blocked || !palm || !card.dice) return;
+    if (!success) {
+      if (!clear(false)) return;
+      useStore.getState().notify({text:palm.detail+" · провал спасброска, 0 хитов"});
+      onClose();
+    } else rollDamage("Дрожащая ладонь · "+palm.detail,card.dice.expr,{art,damageType:"necrotic",
+      note:"Успешный спасбросок Телосложения",beforeRoll:()=>clear(false),onResult:onClose});
+  };
+  return <Modal open onClose={onClose} art={art} title={card.name}
+    footer={palm ? <button className="primary" disabled={!!blocked} onClick={end}>
+      {success===undefined ? "Оборвать вибрации" : success ? "Нанести 10к10" : "Снизить хиты цели до 0"}</button> : null}>
+    {!palm ? <p>Поставьте метку за 3 ци при попадании безоружным ударом.</p> :
+      <div className="aa-form">
+        <b>{palm.detail} · до {rest} дн.</b>
+        <button className="secondary" onClick={()=>{if(clear(true))onClose()}}>Снять без вреда · бесплатно</button>
+        <label><input type="checkbox" checked={same} onChange={()=>setSame(!same)}/>Цель на одном плане со мной</label>
+        <span>Спасбросок Телосложения · Сл {card.save?.dc}</span>
+        <div className="aa-line">{[false,true].map(ok=><button key={String(ok)} className="secondary" disabled={!same || !!why}
+          aria-pressed={success===ok} onClick={()=>setSuccess(ok)}>{ok?"Успех":"Провал"}</button>)}</div>
+        <small>Провал уменьшает хиты до 0. При успехе цель получает 10к10 некротического урона.</small>
+        {(message||why) && <p className="aa-reason">{message||why}</p>}
+      </div>}
+  </Modal>;
 }

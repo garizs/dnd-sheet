@@ -117,7 +117,11 @@ function riders(ctx:HitContext):AttackRider[] {
     const enabled=sameTarget(marked,target);
     list.push({id:markId,label:title,sub:marked+" · +1к6",disabled:!enabled,reason:enabled?undefined:"Отмеченная цель · "+marked,
       art:"spell:"+markId,onInfo:()=>readMark.dispatchEvent(new Event("rule")),
-      apply:(_x,_d,picked)=>{if(picked.includes(preferred)) return "Выберите одну из двух отметок.";},
+      apply:(x,d,picked)=>{
+        if(picked.includes(preferred)) return "Выберите одну из двух отметок.";
+        if(!sameTarget(marks(x),currentTarget(x))) return "Укажите отмеченную цель.";
+        d.extra.push({label:title,expr:dice(1,6),type:d.type});
+      },
     });
   }
   const foe=currentFoe(c);
@@ -207,7 +211,6 @@ export default {
     const target=currentTarget(x);
     const r=x.profiles?.ranger;
     const addDice=(label:string,die:number,n=1)=>d.extra.push({label,expr:dice(n,die),type:d.type});
-    if(sameTarget(target,marks(x))) addDice(title,6);
     if(sameTarget(target,currentFoe(x))&&!x.turn?.outsideTurn&&!active(x,preferred)){
       addDice(tce,foeDie(x));markOnce(turnMut(x),preferred);
     }

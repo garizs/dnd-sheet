@@ -8,8 +8,8 @@ function adjust(id: string, change: (roll: RollResult) => RollResult | undefined
   if (!updated) return false;
   updated.verdict = updated.describe?.(updated.total) ?? updated.verdict;
   const hero = currentId ? chars[currentId] : undefined;
-  const { parts, faces, dice, total, applied, crit, fumble, note } = updated;
-  const resolved = { parts, faces, dice, total, applied, crit, fumble, note };
+  const { parts, face, faces, dice, total, applied, crit, fumble, note, forcedHit } = updated;
+  const resolved = { parts, face, faces, dice, total, applied, crit, fumble, note, forcedHit };
   let records = chars;
   if (hero?.pendingAttack?.last.id === id) {
     const pendingAttack = { ...hero.pendingAttack, last: { ...hero.pendingAttack.last, ...resolved } };
@@ -34,13 +34,23 @@ export function applyRollBonus(id: string, value: number, source: string) {
   });
 }
 
+/** Turn a missed attack into a hit without inventing a different face or a critical. */
+export function markHit(id: string, source: string) {
+  if (!source) return false;
+  return adjust(id, old => {
+    if (old.contextKind !== "attack" || !old.followUp || old.crit || old.forcedHit || old.applied?.includes(source)) return;
+    return { ...old, forcedHit: source, fumble: false, applied: [...old.applied ?? [], source],
+      note: [old.note, source + " · попадание"].filter(Boolean).join("\n") };
+  });
+}
+
 /** A forced reroll replaces the natural value, even when that lowers the result. */
 export function replaceD20(id: string, face: number, source: string) {
   if (!Number.isInteger(face) || face < 1 || face > 20 || !source) return false;
   return adjust(id, old => {
     const first = old.parts[0];
     const applied = old.applied ?? [];
-    if (!old.contextKind || typeof first?.value !== "number" || applied.includes(source)) return;
+    if (!old.contextKind || old.forcedHit || typeof first?.value !== "number" || applied.includes(source)) return;
     const delta = face - first.value;
     const physical = !old.faces?.length;
     const dice = (physical ? "Физический бросок · " : "") + "к20: " + face;

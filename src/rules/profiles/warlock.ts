@@ -8,6 +8,16 @@ import { catalogFor } from "../../data/personal";
 import { profile, ownPowers, profileEvent, trained, getLevel, type PatronKind } from "./powers";
 
 export const TOME = "pact-of-the-tome";
+export const REPEL = "eldritch-invocation-repelling-blast";
+/** Spells cast in a single action. Minions of Chaos instead uses a minute of casting. */
+export const pactSpells:Readonly<Record<string,string>> = {
+  "eldritch-invocation-mire-the-mind": "slow",
+  "eldritch-invocation-thief-of-five-fates": "bane",
+  "eldritch-invocation-sign-of-ill-omen": "bestow-curse",
+  "eldritch-invocation-bewitching-whispers": "compulsion",
+  "eldritch-invocation-dreadful-word": "confusion",
+  "eldritch-invocation-sculptor-of-flesh": "polymorph",
+};
 export const SECRETS = "eldritch-invocation-book-of-ancient-secrets";
 export const CURSE = "hexblade-hexblades-curse";
 export const WRATH = "genie-genies-vessel";
@@ -83,7 +93,10 @@ export function wrathAvailable(c: Character) {
   return !!p.genie && trained(c,"genie",1) && p.vessel === "held" && !turnOf(c).outsideTurn && !turnOf(c).once?.[WRATH];
 }
 
-export function patronAttack(c: Character, target: string) {
+const canRepel = (c:Character,spellId?:string) => spellId==="eldritch-blast" && getLevel(c,"warlock")>=2 &&
+  c.choices["eldritch-invocations"]?.includes(REPEL);
+
+export function patronAttack(c: Character, target: string, spellId?:string) {
   const p = profile(c);
   const advantage = p.ward && trained(c,"great-old-one",6) && same(p.ward.target, target) ? "Энтропическая опека" : undefined;
   const critFrom = cursed(c, target) ? 19 : undefined;
@@ -91,6 +104,8 @@ export function patronAttack(c: Character, target: string) {
     id: WRATH, label: "Гнев гения", art: "feature:" + WRATH + "#2",
     sub: "+" + pb(c) + " · " + PATRONS[p.genie].damage,
   }] : [];
+  if (canRepel(c,spellId)) riders.push({id:REPEL,label:"Отталкивающий заряд",art:"feature:"+REPEL,
+    sub:"До 10 фт по прямой от вас"});
   return { critFrom, advantage, riders };
 }
 
@@ -102,7 +117,7 @@ export function patronAttackRolled(c: Character, target: string) {
   }
 }
 
-export function patronHit(c: Character, target: string, picked: string[]) {
+export function patronHit(c: Character, target: string, picked: string[], spellId?:string) {
   const out: {label:string;expr:DiceExpr;type?:string}[] = [];
   const boon = pb(c);
   if (cursed(c,target)) out.push({label:"Проклятие Ведьмовского клинка",expr:flat(boon)});
@@ -113,6 +128,8 @@ export function patronHit(c: Character, target: string, picked: string[]) {
     out.push({label:"Гнев гения · " + element.damage, expr:flat(boon), type:element.type});
     profileEvent(c, WRATH + "#2", "Гнев гения", [target, "+" + boon, element.damage].filter(Boolean).join(" · "));
   }
+  if (picked.includes(REPEL) && canRepel(c,spellId))
+    profileEvent(c,REPEL,"Отталкивающий заряд",[target,"оттолкнуть до 10 фт по прямой от вас"].filter(Boolean).join(" · "));
   return out;
 }
 

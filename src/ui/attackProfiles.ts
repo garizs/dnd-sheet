@@ -55,8 +55,8 @@ export interface AttackProfile {
   end?: (draft: Character) => void;
   start?: (draft: Character) => void;
 }
-const profiles = import.meta.glob<{ default: AttackProfile }>("./profiles/*.attack.tsx", { eager: true });
 export function attackProfiles(c: Character): AttackProfile[] {
+  const profiles = import.meta.glob<{ default: AttackProfile }>("./profiles/*.attack.tsx", { eager: true });
   return Object.values(profiles).map(m => m.default).filter(p => c.classes.some(cl => cl.classId === p.classId));
 }
 

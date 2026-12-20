@@ -25,129 +25,140 @@ const WARLOCK = {
   hp: { current: 38, temp: 0, maxOverride: null },
 };
 
-const spell = (page: Page, name: string) => page.locator(".li.tap", { hasText: name }).first();
-const castButton = (page: Page) => page.locator(".sheet button.primary").first();
-const usedPact = (page: Page) => page.locator(".slots .slot.used");
-const hpCard = (page: Page) => page.locator(".card", { has: page.locator("h2", { hasText: "Хиты" }) });
-const hpNow = async (page: Page) => Number(await hpCard(page).locator(".row > span").first().innerText());
+const spell = (page: Page, name: string) => page.locator(".game-row-main", { hasText: name }).first();
+const dialog = (page: Page) => page.locator("dialog[open]").last();
+const castButton = (page: Page) => dialog(page).locator(".sheet-footer .primary");
+const usedPact = (page: Page) => page.locator("[data-pact][data-empty]");
+const hpNow = async (page: Page) => Number((await page.locator(".vital-hp").getAttribute("aria-label"))!.match(/\d+/)![0]);
 async function hit(page: Page, n: number, button: "Урон" | "Лечение") {
-  await hpCard(page).locator("input[placeholder='Число']").fill(String(n));
-  await hpCard(page).getByRole("button", { name: button, exact: true }).click();
+  if (!await page.locator("#vital-amount").count()) await page.locator(".vital-hp").tap();
+  await page.locator("#vital-amount").fill(String(n));
+  await page.locator(".vital-entry").getByRole("button", { name: button, exact: true }).tap();
 }
 async function rest(page: Page, kind: "Короткий отдых" | "Продолжительный отдых") {
-  await page.getByRole("button", { name: kind }).click();
-  await page.locator(".sheet").getByRole("button", { name: "Отдохнуть" }).click();
+  await page.getByRole("button", {name:"Отдых",exact:true}).tap();
+  if (kind === "Продолжительный отдых") await page.getByRole("button", {name:"Продолжительный",exact:true}).tap();
+  await page.locator(".rest-modal .sheet-footer .primary").tap();
+  await dialog(page).getByRole("button", {name:"Готово",exact:true}).tap();
 }
+const next = async (page: Page) => {
+  await page.getByRole("button",{name:"Завершить ход",exact:true}).tap();
+  await page.getByRole("button",{name:"Следующий ход",exact:true}).tap();
+};
+const concentration = (page: Page) => page.locator(".effect-read").filter({hasText:"Концентрация"});
 
 test("a game session as a level 5 tiefling warlock", async ({ page }) => {
   const errors = watchErrors(page);
   await seedCharacter(page, WARLOCK);
   await tab(page, "Магия");
-
-  // ---- the numbers: DC 8 + 3 + 4 = 15, attack +7, two pact slots of 3rd level ----
-  const head = page.locator(".card", { has: page.locator("h2", { hasText: "Колдун" }) });
+  // DC 8 + 3 + 4, attack +7, two pact slots of 3rd level. Known casters do not prepare.
+  const head = page.getByRole("button",{name:"Показатели магии"});
   await expect(head).toContainText("15");
   await expect(head).toContainText("+7");
-  await expect(page.locator(".slots .slot")).toHaveCount(2);
-  await expect(page.locator(".card", { hasText: "Договор" })).toContainText("3 ур.");
-  // known casters have nothing to prepare: no "prepared" checkboxes
-  await expect(page.locator(".li.tap input[type=checkbox]")).toHaveCount(0);
+  await expect(page.locator("[data-pact]")).toHaveCount(2);
+  await expect(page.getByRole("button", { name: /Договор.*III/ })).toContainText("2/2");
+  await expect(page.getByRole("checkbox")).toHaveCount(0);
+  await expect(page.getByRole("button",{name:"Подготовка",exact:true})).toHaveCount(0);
 
-  // ---- Eldritch Blast: 2 beams at 5th level, each 1d10 + 4 (Agonizing Blast), each its own attack ----
-  await expect(spell(page, "Мистический заряд")).toContainText("2×1к10 + 4");
-  await spell(page, "Мистический заряд").click();
-  await expect(page.locator(".sheet")).toContainText("2 атаки — по одной на каждый луч");
-  await page.locator(".sheet .stat", { hasText: "Атака заклинанием" }).click();
+  await tab(page, "Бой");
+  // Natural 11 on the first beam, to exercise the hit route on every run.
+  await page.evaluate(() => {
+    const random = crypto.getRandomValues.bind(crypto);
+    let pending = true;
+    crypto.getRandomValues = a => {
+      if (pending && a instanceof Uint32Array && a.length === 1) { pending = false; a[0] = 0x80000000; return a; }
+      return random(a);
+    };
+  });
+  await expect(spell(page,"Мистический заряд")).toContainText("2 × (1к10 + 4)");
+  await spell(page,"Мистический заряд").tap();
+  await expect(dialog(page)).toContainText("2 ×");
+  await castButton(page).tap();
   let r = await waitRoll(page);
-  await expect(r).toContainText("(один луч)");
-  await r.getByRole("button", { name: /Урон/ }).click();
+  await expect(r).toContainText("1/2");
+  await expect(r.locator(".total")).toHaveText("18");
+  await r.locator(".hit").tap();
   r = await waitRoll(page);
-  await expect(r).toContainText("один луч");
+  await expect(r).toContainText("1/2");
   const beam = Number(await r.locator(".total").innerText());
-  expect(beam).toBeGreaterThanOrEqual(1 + 4);
-  expect(beam).toBeLessThanOrEqual(2 * 10 + 4); // one beam, even on a crit
-  await r.getByRole("button", { name: "Закрыть" }).click();
-  await closeSheet(page);
-
-  // ---- Hex: a pact slot and concentration ----
-  await spell(page, "Сглаз").click();
-  await expect(castButton(page)).toHaveText(/Наложить · договор 3 ур. · концентрация/);
-  await castButton(page).click();
-  await expect(usedPact(page)).toHaveCount(1);
-  await expect(page.locator(".info-box", { hasText: "Концентрация" })).toContainText("Сглаз");
-  await expect(spell(page, "Сглаз").locator(".pill", { hasText: "концентрация" })).toBeVisible();
-
-  // ---- Hold Person: the second slot; a new concentration spell replaces Hex ----
-  // Hex used a bonus action: a leveled action spell requires the next turn (2014).
-  await tab(page, "Бой");
-  await page.getByRole("button", { name: "Новый ход", exact: true }).click();
-  await tab(page, "Магия");
-  await spell(page, "Удержание личности").click();
-  await castButton(page).click();
-  await expect(usedPact(page)).toHaveCount(2);
-  await expect(page.locator(".info-box", { hasText: "Концентрация" })).toContainText("Удержание личности");
-
-  // ---- out of slots: Misty Step can't be cast ----
-  await spell(page, "Туманный шаг").click();
-  await expect(castButton(page)).toBeDisabled();
-  await expect(page.locator(".sheet")).toContainText("Нет доступной ячейки выбранного источника.");
-  await closeSheet(page);
-
-  // ---- Hellish Rebuke from Infernal Legacy: 3d10 (as a 2nd-level spell), once per long rest, no slot ----
-  await expect(spell(page, "Адское возмездие")).toContainText("3к10");
-  await spell(page, "Адское возмездие").click();
-  await expect(castButton(page)).toHaveText(/особое использование/);
-  await expect(castButton(page)).toBeEnabled(); // pact slots are spent, the racial spell doesn't need one
-  await castButton(page).click();
-  await spell(page, "Адское возмездие").click();
-  await expect(castButton(page)).toBeDisabled();
-  await expect(page.locator(".sheet")).toContainText("Использования закончились до отдыха.");
-  await closeSheet(page);
-  await expectNoOverflow(page, "magic");
-  await expectNoGarbage(page, "magic");
-
-  // ---- combat: damage asks for a concentration save (DC 10 or half), 0 HP ends concentration ----
-  await tab(page, "Бой");
-  await expect(hpCard(page)).toContainText("Удержание личности");
-  await hit(page, 8, "Урон");
+  expect(beam).toBeGreaterThanOrEqual(1+4);
+  expect(beam).toBeLessThanOrEqual(10+4);
+  await r.getByRole("button",{name:"Следующий луч"}).tap();
   r = await waitRoll(page);
-  await expect(r).toContainText("Концентрация: спасбросок ТЕЛ, Сл 10");
-  await r.getByRole("button", { name: "Закрыть" }).click();
-  expect(await hpNow(page)).toBe(30);
-  await hit(page, 30, "Урон");
-  expect(await hpNow(page)).toBe(0);
-  await expect(page.locator(".roll .box")).toHaveCount(0); // no save to roll: unconscious drops it
-  await expect(hpCard(page).locator(".info-box", { hasText: "Концентрация" })).toHaveCount(0);
-  await hit(page, 38, "Лечение");
+  await expect(r).toContainText("2/2");
+  await r.locator(".miss").tap();
 
-  // ---- short rest: pact slots come back, the racial spell does not ----
-  await rest(page, "Короткий отдых");
-  await tab(page, "Магия");
-  await expect(usedPact(page)).toHaveCount(0);
-  await spell(page, "Адское возмездие").click();
-  await expect(castButton(page)).toBeDisabled();
+  // The earlier action was a cantrip. It is legal to cast Hex for the bonus action.
+  await spell(page,"Сглаз").tap();
+  await expect(dialog(page)).toContainText("Договор III");
+  await expect(dialog(page)).toContainText("Концентрация");
+  await castButton(page).tap();
+  await expect(usedPact(page)).toHaveCount(1);
+  await expect(concentration(page)).toContainText("Сглаз");
+  await next(page);
+  await spell(page, "Удержание личности").tap();
+  await expect(dialog(page)).toContainText("Прервёт концентрацию");
+  await castButton(page).tap();
+  await expect(usedPact(page)).toHaveCount(2);
+  await expect(concentration(page)).toContainText("Удержание личности");
+  await next(page);
+  await spell(page,"Туманный шаг").tap();
+  await expect(castButton(page)).toHaveCount(0);
+  await expect(dialog(page)).toContainText("Нет доступной ячейки");
   await closeSheet(page);
 
-  // ---- long rest: everything is back ----
-  await tab(page, "Бой");
-  await rest(page, "Продолжительный отдых");
-  await tab(page, "Магия");
-  await spell(page, "Адское возмездие").click();
+  // Infernal Legacy still works after both pact slots have gone.
+  const rebuke = () => spell(page,"Адское возмездие").tap();
+  await expect(spell(page,"Адское возмездие")).toContainText("3к10");
+  await rebuke();
+  await expect(dialog(page)).toContainText("1/1");
+  await expect(castButton(page)).toBeEnabled();
+  await castButton(page).tap();
+  await waitRoll(page);
+  await closeSheet(page);
+  await expect(usedPact(page)).toHaveCount(2);
+  await next(page);
+  await rebuke();
+  await expect(castButton(page)).toHaveCount(0);
+  await expect(dialog(page)).toContainText("Использования закончились до отдыха");
+  await closeSheet(page);
+  await expectNoOverflow(page,"magic");
+  await expectNoGarbage(page,"magic");
+
+  await expect(concentration(page)).toContainText("Удержание личности");
+  await hit(page,8,"Урон");
+  r = await waitRoll(page);
+  await expect(r).toContainText(/Концентрация.*ТЕЛ.*Сл 10/);
+  await closeSheet(page);
+  expect(await hpNow(page)).toBe(30);
+  await hit(page,30,"Урон");
+  expect(await hpNow(page)).toBe(0);
+  await expect(page.locator(".roll[open]")).toHaveCount(0);
+  await expect(concentration(page)).toHaveCount(0);
+  await hit(page,38,"Лечение");
+  expect(await hpNow(page)).toBe(38);
+  await page.locator(".vital-hp").tap();
+  await rest(page,"Короткий отдых");
+  await expect(usedPact(page)).toHaveCount(0);
+  await rebuke();
+  await expect(castButton(page)).toHaveCount(0);
+  await expect(dialog(page)).toContainText("0/1");
+  await closeSheet(page);
+  await rest(page,"Продолжительный отдых");
+  await rebuke();
   await expect(castButton(page)).toBeEnabled();
   await closeSheet(page);
 
-  // ---- survives a reload ----
-  await spell(page, "Сглаз").click();
-  await castButton(page).click();
+  await spell(page,"Сглаз").tap();
+  await castButton(page).tap();
   await page.reload();
-  await tab(page, "Магия");
+  await tab(page,"Бой");
   await expect(usedPact(page)).toHaveCount(1);
-  await expect(page.locator(".info-box", { hasText: "Концентрация" })).toContainText("Сглаз");
-
-  for (const t of ["Лист", "Бой", "Вещи", "Умения"]) {
-    await tab(page, t);
-    await expectNoOverflow(page, t);
-    await expectNoGarbage(page, t);
+  await expect(concentration(page)).toContainText("Сглаз");
+  for (const t of ["Лист","Бой","Магия","Вещи","Умения"]) {
+    await tab(page,t);
+    await expectNoOverflow(page,t);
+    await expectNoGarbage(page,t);
   }
   expect(errors).toEqual([]);
 });

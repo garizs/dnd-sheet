@@ -81,7 +81,7 @@ export function invocationMinimum(key: string): number | undefined {
 export function invocationStatus(c: Character, sheet: Sheet, card: ActCard): string | null {
   const level = invocationMinimum(card.key);
   if (!level) return null;
-  if (!availableSlots(c, sheet, level).some(slot => slot.source === "pact")) return "Нет ячеек договора нужного уровня";
+  if (!availableSlots(c, sheet, level).some(slot => slot.source === "pact")) return "Нет ячейки договора";
   const k = card.cost;
   return !k || !("res" in k) || spendResource({...k, used: c.used[k.res] ?? 0}, k.n) === undefined ?
     "Воззвание потрачено до продолжительного отдыха" : null;

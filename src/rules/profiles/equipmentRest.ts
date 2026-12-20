@@ -1,7 +1,7 @@
 import { catalogFor } from "../../data/personal";
 import { inventoryName, itemBase } from "@garizs/dnd-core/derive";
 import type { Sheet } from "@garizs/dnd-core/derive";
-import type { Character, InvItem } from "../character";
+import { newId, type Character, type InvItem } from "../character";
 import { attuneLimit, isolateCopy, linkedItems } from "../attune";
 import { ITEM_BASE_WEAPON } from "../itemEffects";
 import { removeVeil } from "./ranger";
@@ -15,12 +15,16 @@ export interface EquipmentPlan {
   model?:"guardian"|"infiltrator";
   armor?:string;
   store?:{uid:string; spell:string};
-  bond?:{uid:string; id:string; end:boolean};
+  tools?:string;
+  firearm?:string;
   bottles?:number;
   rolls?:number[];
 }
 export const resistances=["acid","cold","fire","force","lightning","necrotic","poison","psychic","radiant","thunder"];
 export const smithTools=(c:Character)=>c.inventory.some(i=>i.baseId==="smiths-tools"&&!holder(c,i.uid));
+export const toolsForWork=(c:Character)=>c.inventory.some(i=>!holder(c,i.uid)&&i.baseId&&(i.baseId==="thieves-tools"||
+  catalogFor(c).equipment[i.baseId]?.sub==="Artisan's Tools"));
+export const focusItems=(c:Character)=>c.inventory.filter(i=>!holder(c,i.uid)&&/staff|wand|rod/.test(i.baseId??""));
 export const elixirLimit=(c:Character)=>artLevel(c)>=15?3:artLevel(c)>=6?2:1;
 export const vessels=(c:Character)=>c.inventory.filter(i=>["vial","bottle-glass","flask-or-tankard"].includes(i.baseId??"")&&!holder(c,i.uid))
   .flatMap(i=>Array.from({length:Math.min(50,i.qty)},()=>i.uid));
@@ -47,7 +51,8 @@ export function infusionProblem(c:Character,plan:Infusion):string|undefined {
   const id=plan.id;
   if(!artKnown(c).includes(id)||!cat.features[id]||cat.features[id].level>artLevel(c)) return "Инфузия ещё не изучена.";
   if(holder(c,item.uid)) return "Предмет у союзника.";
-  if(item.magicId||item.stats?.magical) return "Уже магический предмет.";
+  if(item.magicId||item.stats?.magical||item.uid===c.profiles?.divine?.forge||c.profiles?.artificer?.tinkering?.some(t=>t.uid===item.uid))
+    return "Уже магический предмет.";
   if(!infusionSlots(c,item).includes(plan.part)) return "Проверьте часть особого доспеха.";
   if(linked(c,item.uid).some(i=>(i.part??"armor")===(plan.part??"armor"))) return "Место уже занято.";
   if(plan.linked&&!needsLink(c,id)) return "Настройка не требуется.";
@@ -150,13 +155,21 @@ export function applyEquipmentRest(c:Character,sheet:Sheet,kind:"short"|"long",p
     const problem=setInfusion(c,i);
     if(problem) return problem;
   }
-  if(plan.bond){
-    if(long) return "Связь с готовой инфузией меняется на коротком отдыхе.";
-    const choice=plan.bond;
-    const infusion=linked(c,choice.uid).find(i=>i.id===choice.id);
-    if(!infusion||holder(c,choice.uid)||!needsLink(c,choice.id)) return "Проверьте предмет и носителя.";
-    if(!choice.end&&attuneSpace(c)<=0) return "Нет свободных мест настройки.";
-    infusion.linked=!choice.end;
+  if(plan.tools){
+    const chosen=catalogFor(c).equipment[plan.tools];
+    if(artLevel(c)<3||chosen?.sub!=="Artisan's Tools"||!toolsForWork(c))return "Нужен час работы с воровскими или ремесленными инструментами.";
+    if(art.tools&&infused(c).some(i=>i.uid===art.tools)) return "Сначала прекратите инфузию старого набора.";
+    if(art.tools===art.stored?.uid&&art.tools) return "На прежнем наборе есть запись. Сначала выберите другой предмет для записи.";
+    c.inventory=c.inventory.filter(i=>i.uid!==art.tools);
+    art.tools=newId();
+    c.inventory.push({uid:art.tools,baseId:chosen.id,qty:1,magicId:null,equipped:false,attuned:false,custom:null});
+    artEvent(c,"Создано · "+chosen.name);
+  }
+  if(plan.firearm) {
+    if(!long||artLevel(c)<5||artSub(c)!=="artillerist"||!focusItems(c).some(i=>i.uid===plan.firearm)||
+        !c.inventory.some(i=>i.baseId==="woodcarvers-tools"&&!holder(c,i.uid))) return "Нужны инструменты резчика и палочка, жезл или посох.";
+    art.firearm=plan.firearm;
+    artEvent(c,"Магическое огнестрельное оружие · нанесены символы");
   }
   if(plan.store){
     const item=c.inventory.find(i=>i.uid===plan.store!.uid);

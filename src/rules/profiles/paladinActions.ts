@@ -5,7 +5,7 @@ import { actsFor } from "../../data/personal";
 import { positiveAmount } from "../combat";
 import { spendResources } from "../resources";
 import { economyReason, spendEconomy, turnMut } from "../turn";
-import { GUIDE, INSPIRE, SACRED, active, note } from "./paladin";
+import { GUIDE, INSPIRE, SACRED, SOUL, UNDYING, VOW, active, note } from "./paladin";
 
 export const HANDS = "lay-on-hands";
 export const SENSE = "divine-sense";
@@ -21,14 +21,19 @@ export const available = (sheet: Sheet,id: string) => {
 };
 export const classDC = (s: Sheet) => s.casting.find(c => c.classId === "paladin")?.dc.value ?? 8 + s.prof.value + s.mods.cha;
 export function paladinReason(card: ActCard,c: Character,sheet: Sheet) {
-  if (card.key === SENSE && !cost(card)?.max) return "1 − " + Math.abs(sheet.mods.cha) + " = 0 применений";
+  if (card.key === SENSE && !cost(card)?.max) {
+    const penalty = Math.abs(sheet.mods.cha);
+    return penalty > 1 ? "1 − " + penalty + " < 0 · доступно 0 применений" : "1 − 1 = 0 применений";
+  }
   if (card.key === GUARD && !sheet.items.some(({item,base}) => item.equipped && base?.armor?.cat === "shield"))
     return "Сначала наденьте щит";
   if (card.key === SACRED && !sheet.attacks.some(a => c.inventory.some(i => i.uid === a.uid && i.equipped)))
     return "Нужно оружие в руке";
   if (card.id === GUIDE) return "Доступно после броска атаки, до решения о попадании";
   if (card.key === INSPIRE) return "Доступно сразу после урона Божественной карой";
-  if (card.key === HANDS && available(sheet,HANDS) > 0) return economyReason(c,card.economy);
+  if (card.key === SOUL) return active(c,VOW) ? "Выберите цель Обета и оружие в Бою" : "Нужен действующий Обет вражды";
+  if (card.id === UNDYING+"#0") return "При падении до 0 хитов без мгновенной смерти выберите «Бессмертный страж» до принятия урона";
+  if (card.key === HANDS && card.id.endsWith("#0") && available(sheet,HANDS) > 0) return economyReason(c,card.economy);
 }
 
 export function oathCards(c: Character,sheet: Sheet) {
@@ -44,6 +49,7 @@ export function pay(c: Character, sheet: Sheet, expected: ActCard, n = cost(expe
   if (!card || card.economy === "passive" || economyReason(c,card.economy)) return false;
   const price = cost(card);
   if (price?.res !== cost(expected)?.res || (card.key !== HANDS && (price?.n ?? 0) !== n)) return false;
+  if (card.key===HANDS && card.id.endsWith("#1") && n%5!==0) return false;
   if (price && (!Number.isSafeInteger(n) || n <= 0 || !spendResources(c,sheet,{[price.res]:n}))) return false;
   spendEconomy(turnMut(c),card.economy,card.name);
   return true;

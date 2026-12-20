@@ -6,6 +6,7 @@ import { BARD, spendResourceSlot, spendResources, type ResourceSlot } from "../r
 import { economyReason, turnMut, markOnce, spendEconomy, turnOf } from "../turn";
 import { flat, dice } from "../dice";
 import type { PaidDamage } from "../pendingAttack";
+import { grantedChoices, pickedGrants } from "../featureOptions";
 
 export const WORDS = "college-of-eloquence-unsettling-words";
 export const CREATION = "college-of-creation-performance-of-creation";
@@ -13,6 +14,23 @@ export const FLOURISH = "swords-blade-flourish";
 export const WHISPERS = "whispers-psychic-blades";
 export const MANTLE = "glamour-mantle-of-inspiration";
 export const BATTLE_MAGIC = "valor-battle-magic";
+
+/** Regular Magical Secrets occupy known-spell places even when a cantrip was chosen.
+ * Additional Magical Secrets of Lore sit outside that limit. */
+export function bardSecrets(c:Character, sheet:Sheet) {
+  let bonus = 0, known = 0, places = 0;
+  for (const {feature,classId} of sheet.features) {
+    if (classId !== "bard") continue;
+    const extra = feature.id === "additional-magical-secrets";
+    if (!extra && !/^magical-secrets-[123]$/.test(feature.id)) continue;
+    for (const grant of grantedChoices(feature)) {
+      const count = pickedGrants(c,grant).length;
+      if (extra) bonus+=count;
+      else { known+=count; places+=grant.count; }
+    }
+  }
+  return {bonus,known,places};
+}
 
 export function onBardTurn(c: Character) {
   const p = c.profiles?.powers;

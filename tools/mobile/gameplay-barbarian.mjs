@@ -6,7 +6,7 @@ const paths = {
   "ancestral-guardian":"Руна", "berserker":"Олаф", "totem-warrior":"Гуннар", "battlerager":"Хельга",
   "path-of-wild-magic":"Юна", "path-of-the-beast":"Лив", "storm-herald":"Хальвар", "zealot":"Ивар",
 };
-const rune = (subclassId="ancestral-guardian",level=5,extra={})=>({
+export const rune = (subclassId="ancestral-guardian",level=5,extra={})=>({
   ...leo,id:"test-"+subclassId,name:paths[subclassId],classes:[{classId:"barbarian",subclassId,level,hpRolls:[]}],
   base:{str:15,dex:13,con:15,int:9,wis:9,cha:7},skills:["athletics","survival"],
   asi:level>=4?{"barbarian:4":{kind:"asi",abilities:{str:2}}}:{},choices:{},used:{},
@@ -142,7 +142,7 @@ export async function barbarianChecks(run) {
     await tap(battle); await expect(loc("dialog[open]")).toContainText("Тяжёлый доспех");
     await snap("warning");await tap("dialog[open] .sheet-footer .primary");await snap("armored");
     await expect(loc(axe)).toContainText(/1к12\s*\+\s*4/);
-    await expect(loc(".play-left")).toContainText("2 из 2");await expect(loc("#combat-stats")).toContainText("30 фт");
+    await expect(loc(".personal-combat")).toContainText("2 из 2");await expect(loc("#combat-stats")).toContainText("30 фт");
     await tap(btn("Вещи"));await tap('[data-gear-uid="chain-mail"] input[type=checkbox]');
     await reload();await snap("light");
     await expect(loc(axe)).toContainText(/1к12\s*\+\s*6/);

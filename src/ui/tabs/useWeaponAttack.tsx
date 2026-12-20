@@ -100,8 +100,8 @@ function hitExtras(c: Character, a: AttackInfo, cards: ActCard[]) {
 }
 
 function snapshot(roll: RollResult, picked?: string[]) {
-  const { id, label, dice, total, at, parts, faces, crit, fumble, note, applied } = roll;
-  return { id, label, dice, total, at, parts, faces, crit, fumble, note, picked, applied };
+  const { id, label, dice, total, at, parts, face, faces, crit, fumble, note, applied, forcedHit, blessed, critFrom } = roll;
+  return { id, label, dice, total, at, parts, face, faces, crit, fumble, note, picked, applied, forcedHit, blessed, critFrom };
 }
 
 function chosenAttack(c: Character, sheet: Sheet, uid: string, hand: boolean) {
@@ -326,18 +326,23 @@ export function personalAttack(c: Character, sheet: Sheet, info?: (a: AttackInfo
     const profiles = attackProfiles(actor);
     const bonus = type === "bonus" && profiles.map(p => p.bonusLabel?.({ c: actor, sheet: s, a }))
       .find(v => !!v && (!label || v === label));
-    const plan = quoteAttempt(turnOf(actor), s, a, type, bonus || undefined);
+    const plan = quoteAttempt(turnOf(actor), s, a, type, type === "opportunity" ? label : bonus || undefined);
     if ("error" in plan) return fail(plan.error);
     const { payment } = plan;
     const ctx: HitContext = { c: actor, sheet: s, a, payment };
     const denied = profiles.map(p => p.attemptReason?.(ctx)).find(Boolean);
     if (denied) return fail(denied);
     const { remember, followUp, ...options } = decision(actor, s, a, payment);
+    const champion = actor.classes.find(cl => cl.subclassId === "champion" && cl.level >= 3);
+    const critical = !champion ? "Критическое попадание" : champion.level >= 15 ?
+      "Превосходные критические попадания" : "Улучшенные критические попадания";
     const name = payment.from === "pool" ? `${payment.label}${payment.of > 1 ? `, ${payment.n} из ${payment.of}` : ""}` : a.name;
     rollCheck(`Атака: ${name}`, a.toHit, {
       ...options, onHit: followUp, critFrom: a.critFrom, attackId: a.uid,
       context: { character: actor, sheet: s, kind: "attack", ability: a.ability },
-      note: payment.from !== "pool" ? payment.label : undefined,
+      note: [payment.from !== "pool" ? payment.label : undefined,
+        a.critFrom < 20 ? critical +
+          " · грань " + a.critFrom + "–20" : undefined].filter(Boolean).join("\n") || undefined,
       advantage: profiles.map(p => p.advantage?.(ctx)).find(Boolean),
       disadvantage: long ? "Дальняя дистанция" : profiles.map(p => p.disadvantage?.(ctx)).find(Boolean),
       beforeRoll() {

@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { suite } from "./martial-ui.mjs";
-import { bard,thea } from "./profiles.mjs";
+import { bard,thea,leo } from "./profiles.mjs";
 
 const inspire = async ({page,seed,nav,tap,dialog,action,shot,note,hero,close},preset) => {
   await seed({...preset,inspiration:true});
@@ -79,7 +79,31 @@ const cutting = async ({page,seed,nav,tap,dialog,action,shot,note,hero,face,clos
   note("Проверены иммунитет и запрет на спасбросок. Результат сохраняется под справкой.",{die,total:17-die,turn:c.turn,used:c.used,history:c.resourceHistory});
 };
 await suite({
-  "abilities-10":ctx=>inspire(ctx,bard),
+  "abilities-10":async ctx=>{
+    await inspire(ctx,bard);
+    const {page,seed,nav,face,tap,dialog,hero,note,shot,close}=ctx;
+    const before=await hero();
+    const grant=before.resourceEffects.granted[0];
+    await seed({...leo,resourceEffects:{ally:{source:before.name,die:grant.die,expires:grant.expires}}});
+    await nav("Лист");
+    await face(5,20);
+    await page.getByText("Акробатика",{exact:true}).first().tap();
+    const total=async()=>Number(await dialog.locator(".result-sum .total").innerText());
+    assert.equal(await total(),11);
+    await dialog.locator(".res-ally .secondary").tap();
+    await dialog.locator(".res-ally input").fill("5");
+    await shot("ally-choice");
+    await tap("Добавить грань",dialog);
+    await shot("ally-applied");
+    assert.equal(await total(),16);
+    assert(!(await hero()).resourceEffects.ally);
+    assert.equal(await dialog.locator(".res-ally").count(),0);
+    await close();
+    await page.reload();
+    assert(!(await hero()).resourceEffects?.ally);
+    const history=await page.evaluate(()=>JSON.parse(localStorage.getItem("dnd-sheet-v1")).state.history);
+    note("Лев вручную указал полученную кость, к20 + 6 = 11, добавил 5 до определения исхода. Кость исчезла, итог 16.",{grant,history});
+  },
   "bard-01":ctx=>inspire(ctx,{...thea,concentration:"hypnotic-pattern",concentrationSlot:3}),
   "combat-20":ctx=>cutting(ctx,bard,4),
   "bard-08":ctx=>cutting(ctx,bard,5),

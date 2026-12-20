@@ -70,7 +70,7 @@ export function ShapePicker(props: ProfileActionProps) {
         if (!blocked && commit(c, sheet, label + " · " + chosen.name.trim(), economy, { [wild]: cost },
           x => takeBody(x, { ...chosen, name: chosen.name.trim() }, modes))) onClose();
       };
-      return <ActionModal {...props} onClose={back} name={manual ? "Вручную с мастером" : chosen.name}
+      return <ActionModal {...props} bare onClose={back} name={manual ? "Вручную с мастером" : chosen.name}
         button={(chosen.id === "dire-wolf" ? "Стать волком" : "Принять облик") + " · " + glyph[economy] + " · " + cost}
         onAccept={accept} blocked={blocked}>
         {manual ? <>

@@ -23,10 +23,21 @@ await suite({
     await start(t,magic(5,true));
     assert.match(await t.page.locator(".content").innerText(),/Скрытая атака \+3к6/);
     await t.nav("Магия");await t.shot("slots");
+    for (const [label,key] of [[/Добавить заклинания · Плут/,"rogue"],[/Добавить заклинания · Волшебник/,"wizard"]]) {
+      await t.tap(label);
+      await t.dialog.waitFor();
+      assert.equal(await t.button("II",t.dialog).count(),0);
+      await t.shot("levels-"+key);
+      await t.dialog.getByLabel("Поиск заклинаний").fill("Паутина");
+      await t.shot("web-"+key);
+      assert.match(await t.dialog.innerText(),/не найдено|нет заклинаний|ничего не найдено/i);
+      await t.close();
+    }
     await spell(t,"magic-missile").tap();
     assert(await t.button("Обычная I 4/4",t.dialog).count());
     await t.tap("Обычная II 2/2",t.dialog);
     await t.shot("upgrade");
+    await t.tap("К применению",t.dialog);
     await t.tap(/Наложить и бросить/,t.dialog);
     await t.shot("result");await t.close();
     await verify(t,"усиление",c=>assert.equal(c.slotsUsed[1],1));
@@ -78,6 +89,7 @@ await suite({
     await t.shot("cantrips");
     if(!await spell(t,"mage-hand").count())await t.page.locator('[data-spell-level="0"] > button[aria-expanded]').tap();
     await spell(t,"mage-hand").tap();await t.shot("cast");
+    await t.tap("К применению",t.dialog);
     await t.tap(/Наложить «Волшебная рука»/,t.dialog);
     if (await t.dialog.count()) await t.close();
     await t.nav("Бой");await t.shot("ongoing");
@@ -115,7 +127,7 @@ await suite({
     for(const option of ["10ft","crowd","disadvantage","alone"]){
       await start(t,nika("swashbuckler",3));
       if(option==="alone"){
-        await t.page.locator(".roll-initiative").tap();
+        await t.tap(/Инициатива/);
         assert.equal(await total(t),17);
         await t.shot("initiative");await t.close();
       }
@@ -207,7 +219,7 @@ await suite({
     for (const surprise of [false,true]){
       await start(t,nika("thief",17));
       await round(t,14);
-      await t.page.locator(".roll-initiative").tap();assert.equal(await total(t),18);
+      await t.tap(/Инициатива/);assert.equal(await total(t),18);
       if(surprise)await t.dialog.getByLabel(/застигли врасплох/).check();
       await t.shot("initiative-"+surprise);
       await t.tap(/Отметить ходы/,t.dialog);await t.close();

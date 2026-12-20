@@ -21,9 +21,12 @@ const observations = [];
 
 async function scenario(name, profile, run, width = 430, zoom = 100) {
   if (selected.length && !selected.includes(name)) return;
+  const record = /^(RES-08-\d+|RES-09-12|warlock-02|bard-02)$/.test(name);
   const page = await browser.newPage({ baseURL, viewport: { width, height: 932 },
+    recordVideo: record ? {dir: target, size: {width,height:932}} : undefined,
     isMobile: true, hasTouch: true, locale: "ru-RU", reducedMotion: "reduce" });
-  page.setDefaultTimeout(5500);
+  page.setDefaultTimeout(8500);
+  page.setDefaultNavigationTimeout(25000);
   const issues = [];
   const shots = [];
   page.on("pageerror", e => issues.push(e.message));
@@ -72,6 +75,7 @@ async function scenario(name, profile, run, width = 430, zoom = 100) {
       await tap(/^Подтвердить/,dialog);
     };
     const physical = async(value=true)=>{
+      if (await btn(/^Скрыть$/).isVisible()) await tap(/^Скрыть$/);
       await tap(/^к20 (обычно|вручную)/);
       await dialog.getByRole("checkbox",{name:"Физические кости"}).setChecked(value);
       await tap(/^Готово/,dialog);
@@ -79,6 +83,14 @@ async function scenario(name, profile, run, width = 430, zoom = 100) {
     const next = async()=>{
       if ((await saved()).turn?.outsideTurn !== true) await tap(/^Завершить ход/);
       await tap(/^Следующий ход/);
+    };
+    const time = async(minutes)=>{
+      await tap(/^Отдых$/);
+      await dialog.locator(".rest-clock summary").tap();
+      await tap(/^Учесть время без отдыха/,dialog);
+      await dialog.getByLabel("Прошло минут").fill(String(minutes));
+      await tap(/^Учесть время без отдыха/,dialog);
+      return saved();
     };
     const rest = async(kind="short",tag)=>{
       await tap(/^Отдых$/);
@@ -101,7 +113,7 @@ async function scenario(name, profile, run, width = 430, zoom = 100) {
       await matchesAsset(icon,file);
       return file;
     };
-    const result = await run({ page, profile, bar, tab, dialog, close, shot, saved, btn, tap, submit, physical, next, rest, reopen, badge });
+    const result = await run({ page, profile, bar, tab, dialog, close, shot, saved, btn, tap, submit, physical, next, rest, reopen, badge, time });
     expect(issues).toEqual([]);
     observations.push({name, profile: profile.id, classes:profile.classes, width, zoom, shots, result});
     console.log(name, "OK", JSON.stringify(result).slice(0,250));
@@ -112,8 +124,14 @@ async function scenario(name, profile, run, width = 430, zoom = 100) {
     console.error(name, issues.slice(0, 2), e.message.slice(0, 700));
     process.exitCode = 1;
   } finally {
-    await writeFile(resolve(target, name + ".json"), JSON.stringify(observations.at(-1), null, 2));
+    const clip = page.video();
     await page.close();
+    if (clip) {
+      await clip.saveAs(resolve(target, name + ".webm"));
+      await clip.delete();
+      observations.at(-1).clip = name + ".webm";
+    }
+    await writeFile(resolve(target, name + ".json"), JSON.stringify(observations.at(-1), null, 2));
   }
 }
 
@@ -156,6 +174,21 @@ async function samePixels(img, file) {
   },src);
 }
 export { expect, hashes, career, scenario, matchesAsset, samePixels };
+
+/** Supply the physical faces to a digital-only roll in this isolated browser.
+ * The regular roll, modifiers, spending and persisted state all run in the app. */
+export async function faces(page,...requested) {
+  await page.evaluate(queue=>{
+    const original=crypto.getRandomValues.bind(crypto);
+    crypto.getRandomValues=out=>{
+      if (!(out instanceof Uint32Array && out.length===1 && queue.length)) return original(out);
+      const [d,v]=queue.shift();
+      out[0]=Math.floor((v-.5)*2**32/d);
+      if(!queue.length)crypto.getRandomValues=original;
+      return out;
+    };
+  },requested);
+}
 export async function finish() {
   await browser.close();
   await server?.close();

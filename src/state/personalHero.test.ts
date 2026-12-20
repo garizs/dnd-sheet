@@ -13,13 +13,15 @@ describe("personal hero v1", () => {
   it("retains personal fields without adding unrelated data or mutating the source", () => {
     const extras = {
       notes: "Заметка игрока",
+      story: { allies: "Огненный рыцарь", history: "Дорога через западные ворота" },
+      appearance: { hair: "Серебристые" },
       xp: 540,
       inventory: [{ uid: "knife", baseId: "dagger", qty: 1, equipped: true, attuned: false,
         magicId: null, custom: null, notes: "Отдать кузнецу", stats: { magical: true, extraDamage: [{ dice: "3d6", type: "psychic" }] } }],
       startingGear: { uids: ["knife"], gp: 3 },
       resourceHistory: [{ at: 10, label: "Оборона", changes: [{ id: "ki", name: "Ци", from: 3, to: 2 }] }],
       resourceEffects: {
-        createdSlots: [1,0,0,0,0,0,0,0,0], ally: { source: "Бард", die: 8, expires: 400 },
+        createdSlots: [1,0,0,0,0,0,0,0,0], ally: { source: "Бард", die: 8, expires: 400, unfailing: true, result: {before: 11, face: 3} },
         granted: [{ target: "Союзник", die: 8, expires: 500 }], pending: "inspiration",
         portents: [{ face: 7, spent: true }, { face: 7, spent: false }],
       },
@@ -33,6 +35,8 @@ describe("personal hero v1", () => {
     } satisfies Partial<Character>;
     const c = { ...blankCharacter(), name: "Орион", ...extras };
     const file = { ...c, transferId: "unrelated", token: "unrelated", history: ["unrelated"],
+      profiles: { ...c.profiles, arbitrary: "unrelated" },
+      story: { ...c.story, access: "unrelated" }, base: { ...c.base, reserved: "unrelated" },
       hp: { ...c.hp, seat: "unrelated" }, classes: c.classes.map(entry => ({ ...entry, device: "unrelated" })) };
     const before = structuredClone(file);
     const text = personalHeroJson(file);

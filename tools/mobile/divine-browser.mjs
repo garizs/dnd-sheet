@@ -21,10 +21,13 @@ async function check(id, initial, scenario, width=430, height=932) {
   if (requested.length && !requested.includes(id)) return;
   const dir = resolve(output, id);
   await mkdir(dir, {recursive:true});
-  const context = await browser.newContext({ baseURL, viewport:{width,height}, hasTouch:true, isMobile:true, locale:"ru-RU",
+  const context = await browser.newContext({ baseURL, viewport:{width,height}, hasTouch:true, isMobile:true, locale:"ru-RU", serviceWorkers:"block",
     reducedMotion:"reduce", ...(process.env.RECORD_VIDEO ? {recordVideo:{dir,size:{width,height}}} : {}) });
+  // Freeze the document while other mobile profiles are being edited on the shared Vite server.
+  await context.routeWebSocket(/127\.0\.0\.1/, () => {});
   const p = await context.newPage();
-  p.setDefaultTimeout(6500);
+  p.setDefaultTimeout(9000);
+  p.setDefaultNavigationTimeout(45000);
   const errors = watchErrors(p);
   const $ = selector => p.locator(selector);
   const btn = name => p.getByRole("button",{name,exact:typeof name==="string"});
@@ -127,3 +130,27 @@ export const rig = (p,...faces) => p.evaluate(faces=>{
   };
 },faces);
 export const inspect = async p => console.log((await p.locator('body').innerText()).slice(0,1600));
+
+export async function swapPrepared(ctx,old,cap) {
+  const {p,tap,$,rest,finish,close,snap}=ctx;
+  const book=$(".rest-book");
+  const box=name=>book.getByRole("checkbox",{name:"Подготовка · "+name,exact:true});
+  const query=async name=>book.getByLabel("Поиск в книге").fill(name);
+  const begin=async()=>{
+    await rest("long");await tap(book.locator(".rest-die"));await query(old);
+    await tap(box(old));await expect($(".rest-modal .sheet-footer")).toContainText((cap-1)+"/"+cap);
+  };
+  await begin();await snap("draft");await close();
+  const cancelled=await snap("cancelled");expect(cancelled.spells.find(s=>s.id==="detect-magic"&&s.prepared)).toBeFalsy();
+  await begin();await query("Обнаружение магии");await tap(box("Обнаружение магии"));await snap("full");
+  await query(old);await tap(box(old));await expect(box(old)).toHaveAttribute("aria-checked","false");
+  await snap("over");await expect($(".rest-modal .sheet-footer")).toContainText(cap+"/"+cap);
+  if(cap===10){await query("Лечение ран");await expect(box("Лечение ран")).toHaveCount(0);await snap("domain");}
+  await finish();await tap("Готово");
+}
+
+export async function passMinutes(ctx,n) {
+  const {p,tap,$,rest}=ctx;
+  await rest();await tap($(".rest-clock summary"));await tap("Учесть время без отдыха");
+  await p.getByLabel("Прошло минут").fill(String(n));await tap($("dialog[open]").last().getByText("Учесть время без отдыха"));
+}

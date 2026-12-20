@@ -3,6 +3,7 @@ import { grave } from "./profiles/caster";
 import { applyDamageTypes, type Protection } from "@garizs/dnd-core/combat";
 import { concentrationDC, isStable, resolveDeathSave, stabilize, takeDamage } from "@garizs/dnd-core/conditions";
 import { loseHealth } from "@garizs/dnd-core/character";
+import { conqueror, UNDYING } from "./profiles/paladin";
 import type { Sheet } from "@garizs/dnd-core/derive";
 import type { Character } from "./character";
 import { onPatronDeathSuccess } from "./profiles/warlock";
@@ -18,6 +19,8 @@ export const positiveAmount = (input: string) => /^\d+$/.test(input.trim()) && N
 export function protection(c: Character, sheet: Sheet, type: string) {
   const sources: string[] = [];
   const stone = c.conditions.includes("petrified");
+  const empty = type !== "force" && c.vitals?.features?.some(f => f.id === "empty-body");
+  if (empty) sources.push("Пустое тело");
   const poison = type === "poison" && (sheet.traits.some(t => t.id === "poison-immunity") ||
     c.classes.some(cl => cl.classId === "monk" && cl.level >= 10));
   if (stone) sources.push("Окаменение");
@@ -35,7 +38,9 @@ export function protection(c: Character, sheet: Sheet, type: string) {
   const vulnerable = beast?.vulnerable.includes(type);
   const immune = beast?.immune.includes(type);
   if (beast && (vulnerable || immune)) sources.push(beast.name + (immune ? " · иммунитет" : " · уязвимость"));
-  const flags: Protection = { immune: poison || immune, vulnerable, resistant: !!(stone || rage || sheet.resists.includes(type)) };
+  const conquest = conqueror(c);
+  if (conquest) sources.push("Непобедимый покоритель");
+  const flags: Protection = { immune: poison || immune, vulnerable, resistant: !!(empty || conquest || stone || rage || sheet.resists.includes(type)) };
   return { flags, sources: [...new Set(sources)] };
 }
 
@@ -60,16 +65,17 @@ export function damagePreview(c: Character, sheet: Sheet, amount: number) {
   const falling = !!base.current && !result.current && !instant;
   const endurance = sheet.resources.find(r => r.id === "relentless-endurance");
   const orc = !!(falling && endurance && endurance.used < endurance.max);
+  const sentinel = falling && sheet.resources.some(r => r.id === UNDYING && (c.used[UNDYING] ?? 0) < r.max);
   const relentless = falling && c.toggles.rage && c.classes.some(cl => cl.classId === "barbarian" && cl.level >= 11);
-  return { base, result, shape, overflow, instant, orc, dc: relentless ? c.vitals?.relentlessDC ?? 10 : undefined };
+  return { base, result, shape, overflow, instant, orc, sentinel, dc: relentless ? c.vitals?.relentlessDC ?? 10 : undefined };
 }
 
 /** Input is the final damage of one hit after all reductions. A save is proposed only after
  * accounting for overflow, instant death and explicitly selected defenses. */
 export function recordHit(c: Character, sheet: Sheet, amount: number, critical = false,
-  rescue?: { endurance?: boolean; relentlessRoll?: number; graveRoll?: number; sacrifice?: (x: Character) => boolean }) {
+  rescue?: { endurance?: boolean; sentinel?: boolean; relentlessRoll?: number; graveRoll?: number; sacrifice?: (x: Character) => boolean }) {
   if (!Number.isSafeInteger(amount) || amount <= 0 || dead(c)) return;
-  const { result, shape, overflow, instant, orc, dc } = damagePreview(c, sheet, amount);
+  const { result, shape, overflow, instant, orc, sentinel, dc } = damagePreview(c, sheet, amount);
   const prior = c.concentration;
   const beyond = rageBeyondDeath(c) && !instant;
   const rage = c.toggles.rage;
@@ -88,6 +94,10 @@ export function recordHit(c: Character, sheet: Sheet, amount: number, critical =
   if (dc && rescue?.relentlessRoll !== undefined) {
     (c.vitals ??= {}).relentlessDC = dc + 5;
     saved = rescue.relentlessRoll >= dc;
+  }
+  if (!saved && sentinel && rescue?.sentinel) {
+    c.used[UNDYING] = (c.used[UNDYING] ?? 0) + 1;
+    saved = true;
   }
   if (!saved && orc && rescue?.endurance) {
     c.used["relentless-endurance"] = (c.used["relentless-endurance"] ?? 0) + 1;

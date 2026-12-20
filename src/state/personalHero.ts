@@ -1,4 +1,5 @@
 import type { Character } from "../rules/character";
+import { normalizeProfiles } from "../rules/profiles";
 import { normalizeResourceEffects } from "../rules/resources";
 import { heroSupplement } from "../table/heroSupplement";
 import { fileJson } from "./fileJson";
@@ -13,18 +14,25 @@ function pick<T extends object, K extends keyof T>(value: T, ...keys: K[]) {
 /** One personal v1 character. Paid actions retain their data, never callbacks,
  * browser history, connection state or a right to update a different save. */
 export function personalHeroJson(c: Character): string {
-  const { turn, ready, startingGear, companions, vitals } = c;
+  const { turn, ready, startingGear, companions, vitals, customBackground, appearance, story } = c;
   const hero = {
     ...pick(c, "v", "id", "name", "player", "createdAt", "updatedAt", "created", "portrait",
-      "raceId", "subraceId", "backgroundId", "customBackground", "alignment", "base", "raceBonusChoice",
+      "raceId", "subraceId", "backgroundId", "alignment", "raceBonusChoice",
       "hpMethod", "asi", "skills", "expertise", "extraProfs", "languages", "choices",
       "xp", "hitDiceUsed", "slotsUsed", "pactUsed", "used", "conditions", "exhaustion",
-      "concentration", "concentrationSlot", "inspiration", "toggles", "notes", "appearance", "story",
-      "pendingAttack", "pendingSpell", "profiles"),
+      "concentration", "concentrationSlot", "inspiration", "toggles", "notes", "pendingAttack", "pendingSpell"),
+    base: pick(c.base, "str", "dex", "con", "int", "wis", "cha"),
+    appearance: appearance && pick(appearance, "age", "height", "weight", "eyes", "hair", "skin"),
+    story: story && pick(story, "personality", "ideals", "bonds", "flaws", "allies", "history"),
+    customBackground: customBackground && pick(customBackground,
+      "name", "description", "feature", "skills", "tools", "languages", "equipmentId"),
+    profiles: c.profiles && normalizeProfiles(c.profiles),
     classes: c.classes.map(entry => pick(entry, "classId", "subclassId", "level", "hpRolls")),
     spells: c.spells.map(spell => pick(spell, "id", "classId", "prepared", "always")),
-    inventory: c.inventory.map(item => pick(item,
-      "uid", "baseId", "magicId", "custom", "stats", "qty", "equipped", "attuned", "twoHanded", "offHand", "notes")),
+    inventory: c.inventory.map(item => ({
+      ...pick(item, "uid", "baseId", "magicId", "stats", "qty", "equipped", "attuned", "twoHanded", "offHand", "notes"),
+      custom: item.custom && pick(item.custom, "name", "desc", "weight"),
+    })),
     money: pick(c.money, "gp", "sp", "cp", "ep", "pp"),
     startingGear: startingGear && pick(startingGear, "uids", "gp"),
     companions: companions && Object.fromEntries(Object.entries(companions).map(([key, pet]) => [

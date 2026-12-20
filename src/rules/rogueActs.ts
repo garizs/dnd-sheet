@@ -36,6 +36,9 @@ export const BLADE = "soulknife-psychic-blades";
 export const SECOND = "soulknife-second-blade";
 export const REFLEXES = "thiefs-reflexes";
 export const SUDDEN = "Внезапный удар";
+export const REND = "soulknife-rend-mind";
+export const VEIL = "soulknife-psychic-veil";
+export const LUCK = "stroke-of-luck";
 export const PSI = "soulknife-psionic-dice";
 export const has = (s:Sheet,key:string) => s.features.some(f=>f.feature.id === key);
 export const rogueLevel = (c:Character) => c.classes.find(x=>x.classId==="rogue")?.level ?? 0;
@@ -106,7 +109,7 @@ export function insightful(x:Character, sheet:Sheet, name:string, wisdom:number,
 export const insightTarget = (c:Character) => c.vitals?.features?.find(f=>f.id===INSIGHT)?.detail;
 
 export function phantomToken(x:Character, sheet:Sheet, name:string) {
-  if (!has(sheet,SOULS) || !name.trim() || soulTokens(x).length >= sheet.prof.value || economyReason(x,"reaction")) return false;
+  if (!has(sheet,SOULS) || !freeHands(sheet) || !name.trim() || soulTokens(x).length >= sheet.prof.value || economyReason(x,"reaction")) return false;
   spendEconomy(turnMut(x),"reaction","Частица души");
   x.inventory.push({ uid:SOULS+":"+newId(), baseId:null, magicId:null, custom:{name:"Безделушка · " + name.trim(), desc:"Частица души усопшего"},
     qty:1, equipped:false, attuned:false });

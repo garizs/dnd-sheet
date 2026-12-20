@@ -3,7 +3,7 @@ import { OfflineStatus, Credits } from "./ui/OfflineStatus";
 import { RollResourceControls } from "./ui/Resources";
 import { IconChevronDown, IconDice5, IconDotsVertical } from "@tabler/icons-react";
 import { Art } from "./ui/Art";
-import { DamageType, damageId } from "./ui/DamageType";
+import { DamageBreakdown } from "./ui/DamageType";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useCurrent, useStore } from "./state/store";
 import { derive } from "./rules/derive";
@@ -105,6 +105,17 @@ function StorageWarning() {
 function NoticeToast() {
   const n = useStore((s) => s.notice);
   const dismiss = useStore((s) => s.dismissNotice);
+  const bar = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const node = bar.current;
+    if (!node) return;
+    // Reserve the actual height, including when the prompt wraps or type is enlarged.
+    const fit = () => document.documentElement.style.setProperty("--notice-offset", node.offsetHeight + "px");
+    fit();
+    const resize = typeof ResizeObserver === "function" ? new ResizeObserver(fit) : undefined;
+    resize?.observe(node);
+    return () => { resize?.disconnect(); document.documentElement.style.removeProperty("--notice-offset"); };
+  }, [n]);
   useEffect(() => {
     if (!n || n.sticky) return;
     const t = window.setTimeout(() => {
@@ -114,11 +125,15 @@ function NoticeToast() {
   }, [n, dismiss]);
   if (!n) return null;
   return (
-    <div className="notice" role="status">
+    <div className="notice" role="status" ref={bar}>
       <div className="notice-box">
         <span className="grow">{n.text}</span>
         {n.action && (
-          <button className="small primary" onClick={() => { n.action!.run(); dismiss(); }}>
+          <button className="small primary" onClick={() => {
+            if (useStore.getState().notice?.id !== n.id) return;
+            dismiss();
+            n.action!.run();
+          }}>
             {n.action.label}
           </button>
         )}
@@ -324,7 +339,8 @@ function CharacterView({ local, openTable }: { local: Character; openTable: bool
         <button className="ghost player-badge" onClick={() => select(null)} aria-label="К списку">
           <Avatar c={c} size={44} />
         </button>
-        <button className="ghost title" title={classLine(c)} onClick={() => select(null)} aria-label={"Сменить героя · " + c.name}>
+        <button className="ghost title" title={classLine(c)} onClick={() => select(null)} aria-label={"Сменить героя · " + c.name}
+          aria-description={classLine(c)} data-multiclass={c.classes.length > 1 || undefined}>
           <b><em>{c.name || "Без имени"}</em><IconChevronDown size={14} aria-hidden /></b>
           <span>{c.classes.map(e => (catalogFor(c).classes[e.classId]?.name ?? e.classId) + " " + e.level).join(" / ")}</span>
         </button>
@@ -476,7 +492,7 @@ function DiceTray({ open, onClose }: { open: boolean; onClose: () => void }) {
           }} />
         <button className="primary" onClick={() => roll(expr)}>Бросить</button>
       </div>
-      {err && <div className="bad-box" style={{ marginTop: 8 }}>{err}</div>}
+      {err && <div className="bad-box" role="alert" style={{ marginTop: 8 }}>{err}</div>}
       <label className="row dice-animate" style={{ marginTop: 10 }}>
         <input type="checkbox" checked={animateDice} onChange={(e) => setAnimateDice(e.target.checked)} /> Анимация бросков
       </label>
@@ -489,11 +505,8 @@ function DiceTray({ open, onClose }: { open: boolean; onClose: () => void }) {
             <span className="grow">
               {r.label}
               <div className="faint">{r.dice}</div>
-              {r.damageType && damageId(r.damageType) && <DamageType type={r.damageType} />}
-              {r.groups?.map((g,i) => <div className="history-type" key={i}>
-                <DamageType type={g.type ?? g.label} detail={g.label} />
-                <b>{g.total}</b>
-              </div>)}
+              <DamageBreakdown roll={r} history />
+              {r.forcedHit && <div className="faint">{r.forcedHit} · попадание</div>}
               {r.verdict && <div className="faint">{r.verdict}</div>}
             </span>
             <span className="val" style={{ color: r.crit ? "var(--good)" : r.fumble ? "var(--bad)" : undefined }}>{r.total}</span>

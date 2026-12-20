@@ -76,7 +76,7 @@ export function ShortDice({ c, sheet, d, set }: Props) {
   const bard = sheet.actVars["cs.bard.song_of_rest_die"] ?? 0;
   return <details className="rest-healing">
     <summary><IconHeart size={17} />Восстановить хиты{d.firstDie ? " · к" + d.firstDie : ""}</summary>
-    <p>{c.hp.current}/{sheet.hpMax.value} · Бросок после завершения отдыха. Каждая кость расходуется отдельно.</p>
+    <p>{c.vitals?.form && c.vitals.form.remaining > d.minutes * 60 ? c.vitals.form.name + " · " + c.vitals.form.current + "/" + c.vitals.form.max : c.hp.current + "/" + sheet.hpMax.value} · Бросок после завершения отдыха. Каждая кость расходуется отдельно.</p>
     {sheet.hitDice.map(h => <button key={h.die} className="rest-die" disabled={!c.hp.current || h.total <= h.used}
       aria-pressed={d.firstDie === h.die} onClick={() => set({ ...d, firstDie: d.firstDie === h.die ? undefined : h.die })}>
       <Art art={dieArt(h.die, "healing")} size={28}/>

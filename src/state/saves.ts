@@ -207,8 +207,11 @@ export interface CharacterImport { characters: Character[]; quarantined: Quarant
 // An invalid optional row in the dice tray should never prevent opening an otherwise healthy save.
 function isSavedRoll(r: unknown): r is RollResult {
   return object(r) && str(r.id) && finite(r.at) && str(r.label) && str(r.dice) && finite(r.total)
+    && (r.blessed === undefined || bool(r.blessed))
+    && (r.forcedHit === undefined || str(r.forcedHit))
     && [r.note, r.art, r.subtitle, r.verdict, r.damageType].every(value => value === undefined || str(value))
     && Array.isArray(r.parts) && r.parts.every(p => object(p) && str(p.label) && (str(p.value) || finite(p.value)))
+    && (r.faces === undefined || Array.isArray(r.faces) && r.faces.every(f => object(f) && finite(f.d) && finite(f.v)))
     && (r.groups === undefined || Array.isArray(r.groups) && r.groups.every(g => object(g)
       && str(g.label) && (g.type === undefined || str(g.type))
       && finite(g.count) && Number.isSafeInteger(g.count) && g.count >= 0 && finite(g.total) && finite(g.flat)));

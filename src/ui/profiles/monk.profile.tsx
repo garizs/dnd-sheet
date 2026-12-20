@@ -4,11 +4,18 @@ import { ASTRAL, CINDERS, SHADOW, TOUCH, monkLevel } from "../../rules/monkActs"
 import { sunBolt } from "../../rules/attempt";
 import { economyReason, turnOf } from "../../rules/turn";
 import { actArt } from "../../rules/abilityList";
+import { emptyBodyProjection } from "../../rules/spellAction";
 import type { AbilityProfile, ProfileActionProps } from "../abilityProfiles";
 import { Sheet as Modal } from "../common";
 import { GameRow } from "../GameRow";
+import { usePoints } from "../../rules/abilityUse";
+import { hasFeature } from "../../rules/monkActs";
+import { SaveAgain } from "./WarriorControls";
+import { activeEffects, endSpellEffect, markFeatureEffect, setManualCondition } from "../../rules/vitals";
+import { applyCard } from "../Acts";
+import { AbilityPrice, abilityReason } from "../AbilityInfo";
 import { ResourcePrice } from "../Resources";
-import { AstralArms, Parry, TouchOfDeath } from "../MonkActions";
+import { AstralArms, ClosePalm, Parry, TouchOfDeath } from "../MonkActions";
 import { FeatureSpellCard, SpellRead } from "../tabs/SpellCard";
 import type { ReadRequest } from "../tabs/SpellView";
 
@@ -27,6 +34,52 @@ const disciplines: Record<string,string> = {
   "discipline-mist-stance":"gaseous-form",
 };
 const shadows = ["darkness","darkvision","pass-without-trace","silence","minor-illusion"];
+
+function InnerDiscipline({c,sheet,card,onClose}:ProfileActionProps) {
+  const [read,setRead]=useState<ReadRequest>();
+  const [picked,setPicked]=useState("");
+  const body=card.key==="empty-body";
+  const art=actArt(card,c,sheet);
+  const reason=abilityReason(card,c,sheet);
+  const conditions=c.conditions.filter(id=>id==="frightened" || id==="charmed");
+  const effects=activeEffects(c);
+  const cat=catalogFor(c);
+  const choices=conditions.flatMap(id=>{
+    const title=id==="frightened"?"Испуг":"Очарование";
+    const spells=effects.filter(f=>f.condition===id);
+    return [
+      ...(!spells.length || c.vitals?.manual?.includes(id) ? [{id,title,spell:""}] : []),
+      ...spells.map(s=>({id,title:title+" · "+(cat.spells[s.id]?.name ?? s.featureName),spell:s.id})),
+    ];
+  });
+  const selected=choices.find(({id,spell})=>picked===(spell || id)) ?? choices[0];
+  if (card.id==="empty-body#1") return <>
+    <FeatureSpellCard c={c} sheet={sheet} {...emptyBodyProjection} onClose={onClose} onRead={setRead}/>
+    {read && <SpellRead c={c} {...read} onClose={()=>setRead(undefined)}/>}
+  </>;
+  const apply=()=>{
+    if (reason || !body && !selected) return;
+    if (applyCard(c,sheet,card,undefined,{effect:x=>{
+      if (body) markFeatureEffect(x,card.key,card.name,60,"Невидимость · сопротивление всему, кроме силового поля");
+      else if (selected.spell) endSpellEffect(x,selected.spell);
+      else {
+        setManualCondition(x,selected.id,false);
+        if (x.vitals?.sources) delete x.vitals.sources[selected.id];
+      }
+    }})) onClose();
+  };
+  return <Modal open onClose={onClose} title={card.name} art={art} subtitle="Действие"
+    footer={<button className="primary" disabled={!!reason || !body && !selected} onClick={apply}>
+      {body?"Стать невидимым · 1 минута":"Снять эффект"} <AbilityPrice card={card}/></button>}>
+    <div className="aa-form"><span>{card.summary}</span>
+      {!body && (!selected ? <span>Сейчас нет испуга или очарования.</span> :
+        <label>Снять один эффект<select value={selected.spell || selected.id} onChange={e=>setPicked(e.currentTarget.value)}>
+          {choices.map(({id,spell,title})=><option key={spell || id} value={spell || id}>{title}</option>)}
+        </select></label>)}
+      {reason && <p className="aa-reason">{reason}</p>}
+    </div>
+  </Modal>;
+}
 
 function CastMonkSpell({c,sheet,card,onClose}:ProfileActionProps) {
   const [spell,setSpell] = useState<{id:string; cost:number}>();
@@ -73,22 +126,33 @@ function CastMonkSpell({c,sheet,card,onClose}:ProfileActionProps) {
 
 export default {
   classId:"monk",
-  handles: card => [SHADOW,TOUCH,ASTRAL,sunBolt].includes(card.key) || !!disciplines[card.key],
+  handles: card => card.id==="quivering-palm#1" || [SHADOW,TOUCH,ASTRAL,sunBolt,"empty-body","stillness-of-mind"].includes(card.key) || !!disciplines[card.key],
   row: row => {
     if (row.key === sunBolt && row.when === "action") return {hideInCombat:true};
     if (row.key === TOUCH) return {detail:"Свести хиты цели к нулю в пределах 5 фт"};
     if (row.key === SHADOW) return {detail:"Четыре заклинания и заговор"};
   },
   reason: (card,c) => {
+    if (card.key === "quivering-palm") return c.vitals?.features?.some(f=>f.id===card.key) ? null : "Нужна метка Дрожащей ладони.";
     if (card.key === SHADOW) return economyReason(c,card.economy);
     if (card.key === sunBolt && card.economy === "bonus" && !turnOf(c).once?.["attack:sun"])
       return "Сначала используйте Луч сияющего солнца в действии «Атака».";
   },
   Action: props => {
+    if (["empty-body","stillness-of-mind"].includes(props.card.key)) return <InnerDiscipline {...props}/>;
+    if (props.card.key==="quivering-palm") return <ClosePalm {...props}/>;
     if (props.card.key === TOUCH) return <TouchOfDeath {...props}/>;
     if (props.card.key === ASTRAL) return <AstralArms {...props}/>;
     if (props.card.key === sunBolt) return null;
     return <CastMonkSpell {...props}/>;
+  },
+  AfterRoll:props=>{
+    const {c,sheet,kind,dc,total}=props;
+    const r=sheet.resources.find(r=>r.id==="ki");
+    if (kind!=="save" || !hasFeature(sheet,"diamond-soul") || dc!==undefined && total>=dc ||
+      !r || r.max<=(c.used.ki??0)) return null;
+    return <SaveAgain {...props} label="Алмазная душа" art="feature:diamond-soul#1" detail="1 ци · обязателен второй результат"
+      pay={x=>usePoints(x,sheet,"ki",1)}/>;
   },
   Section: ({c,sheet,group})=>group==="bonus" ? <Parry c={c} sheet={sheet}/> : null,
 } satisfies AbilityProfile;

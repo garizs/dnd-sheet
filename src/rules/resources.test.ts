@@ -178,6 +178,21 @@ describe("Запас, цена и журнал", () => {
     expect(b.used).toEqual({});
   });
 
+  it("RES-11 · две псионические кости одного размера, при изменении отменяется весь платёж", () => {
+    const c = hero(career("fighter",5,"psi-warrior"), career("rogue",5,"soulknife"));
+    const f = "psi-warrior-psionic-dice", r = "soulknife-psionic-dice";
+    c.used = {[f]:1,[r]:1};
+    const before=derive(c);
+    expect(before.resources.find(k=>k.id===f)?.die).toBe(before.resources.find(k=>k.id===r)?.die);
+    expect(spendResources(c,before,{[f]:1})).toBe(true);
+    expect(spendResources(c,before,{[r]:1,[f]:1})).toBe(false);
+    expect(c.used).toEqual({[f]:2,[r]:1});
+    expect(recoverPsionicDie(c,before,f)).toBe(false);
+    expect(c.turn?.bonus).toBeFalsy();
+    expect(recoverPsionicDie(c,derive(c),f)).toBe(true);
+    expect(c.used[r]).toBe(1);
+  });
+
   it("При инициативе возвращается только установленное количество из пустого запаса", () => {
     for (const [classId, level, subclass, id, count] of [
       ["monk", 20, "open-hand", "ki", 4],

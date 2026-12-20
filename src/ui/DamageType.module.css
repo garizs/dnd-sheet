@@ -1,2 +1,3 @@
 .badge { display: inline; font-size: .9em; font-weight: 600; overflow-wrap: anywhere; }
 .badge > span { display: inline-flex; vertical-align: -.22em; margin-right: 4px }
+.formula { display:inline-flex; gap:4px; align-items:center; flex-wrap:wrap; color:var(--text-2); overflow-wrap:anywhere }

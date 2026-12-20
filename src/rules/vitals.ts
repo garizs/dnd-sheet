@@ -115,7 +115,7 @@ export function activeEffects(c: Character): SpellEffect[] {
   if (id && !effects.some(e => e.id === id)) {
     const slot = c.concentrationSlot ?? catalogFor(c).spells[id]?.level ?? 0;
     const pending = c.pendingSpell?.spellId === id && ["ready", "casting"].includes(c.pendingSpell.stage);
-    effects.push({ id, slot, target: "other", concentration: true, remaining: pending ? undefined : duration(c, id, slot) });
+    effects.push({ id, slot, target: pending ? c.pendingSpell!.target : "other", concentration: true, remaining: pending ? undefined : duration(c, id, slot) });
   }
   return effects;
 }
@@ -123,6 +123,7 @@ export function activeEffects(c: Character): SpellEffect[] {
 export const getSpellEffect = (c: Character, id: string) => activeEffects(c).find(e => e.id === id);
 
 function dropCondition(c: Character, id: string) {
+  if (id === "invisible" && c.vitals?.features?.some(f => f.id === "empty-body")) return;
   if (!c.vitals?.manual?.includes(id) && !activeEffects(c).some(e => e.condition === id)) setCondition(c, id, false);
 }
 
@@ -149,16 +150,19 @@ export function markSpellEffect(c: Character, id: string, slot: number, target: 
   const condition = target === "self" && ["invisibility", "greater-invisibility"].includes(id) ? "invisible" : undefined;
   v.cast = (v.cast ?? 0) + 1;
   if (condition && !effects.some(e => e.condition === condition)) {
-    if (c.conditions.includes(condition)) v.manual = [...new Set([...(v.manual ?? []), condition])];
+    if (c.conditions.includes(condition) && !v.features?.some(f => f.id === "empty-body")) v.manual = [...new Set([...(v.manual ?? []), condition])];
     setCondition(c, condition, true);
   }
   v.effects = [...effects, { id, slot, remaining, concentration, target, condition, cast: v.cast }];
 }
 
 export function endIncapacitatedFeatures(c: Character) {
+  const d = c.profiles?.divine;
+  if (d) { delete d.twilight; delete d.stars; delete d.totem; delete d.orders; delete d.balm; }
   if (c.toggles.bladesong) c.toggles.bladesong = false;
   if (c.vitals?.features) c.vitals.features = c.vitals.features.filter(f =>
-    !["astral-self-arms-of-the-astral-self", "agile-parry", "patient-defense", "bladesinging-bladesong"].includes(f.id));
+    !["psi-warrior-bulwark-of-force", "astral-self-arms-of-the-astral-self", "agile-parry", "patient-defense", "bladesinging-bladesong"].includes(f.id));
+  if (c.profiles?.warrior) { delete c.profiles.warrior.marked; delete c.profiles.warrior.reprisal; }
   if (c.turn?.once) delete c.turn.once["agile-parry"];
 }
 export function setManualCondition(c: Character, id: string, on: boolean) {
@@ -170,7 +174,7 @@ export function setManualCondition(c: Character, id: string, on: boolean) {
     if (prior) endSpellEffect(c, prior);
     endIncapacitatedFeatures(c);
   }
-  setCondition(c, id, on || activeEffects(c).some(e => e.condition === id));
+  setCondition(c, id, on || activeEffects(c).some(e => e.condition === id) || !!(id === "invisible" && v.features?.some(f => f.id === "empty-body")));
   if (on && id === "unconscious") {
     delete v.form;
     if (v.rageSeconds) endRage(c, "zero");
@@ -189,12 +193,18 @@ export function markFeatureConcentration(c: Character, id: string, name: string,
 
 export function markFeatureEffect(c: Character, id: string, name: string, seconds: number, detail?: string) {
   const v = c.vitals ??= {};
+  if (id === "empty-body") {
+    if (c.conditions.includes("invisible") && !activeEffects(c).some(e => e.condition === "invisible")
+      && !v.features?.some(f => f.id === id)) v.manual = [...new Set([...(v.manual ?? []), "invisible"])];
+    setCondition(c,"invisible",true);
+  }
   v.features = [...(v.features ?? []).filter(f => f.id !== id), { id, name, remaining: seconds, detail }];
 }
 export function endOwnTurnEffects(c: Character) {
   onPatronTurnEnd(c);
   const d = c.profiles?.divine;
   if (d?.path?.nextTurn) delete d.path;
+  if (d) { delete d.balm; delete d.orders; delete d.twilightTurn; }
   if (d?.stars) delete d.stars.initial;
   const v = c.vitals;
   if (v?.features) v.features = v.features.filter(f => f.remaining !== 0);
@@ -205,7 +215,9 @@ export function advanceTime(c: Character, seconds: number) {
   const v = c.vitals ??= {};
   v.elapsed = (v.elapsed ?? 0) + seconds;
   if (v.features?.some(f => f.id === "bladesinging-bladesong" && f.remaining <= seconds)) c.toggles.bladesong = false;
+  const reveal = v.features?.some(f => f.id === "empty-body" && f.remaining <= seconds);
   if (v.features) v.features = v.features.filter(f => f.remaining > seconds).map(f => ({ ...f, remaining: f.remaining - seconds }));
+  if (reveal) dropCondition(c,"invisible");
   v.effects = activeEffects(c).map(e => e.remaining === undefined ? e : { ...e, remaining: Math.max(0, e.remaining - seconds) });
   for (const e of v.effects) if (e.remaining === 0) endSpellEffect(c, e.id);
   if (v.form && (v.form.remaining -= seconds) <= 0) delete v.form;
@@ -301,7 +313,11 @@ export function adjustSheetEffects(c: Character, sheet: Sheet): Sheet {
     out.speed = calc([...out.speed.parts, { label: "Техника пьяницы", value: speedAfterExhaustion(10, c.exhaustion) }]);
   }
   let other = { ...sheet.otherSpeeds };
-  if (has("fly")) other.fly = Math.max(other.fly ?? 0, speedAfterExhaustion(60, c.exhaustion));
+  const stars = c.profiles?.divine?.stars;
+  const druidLevel = c.classes.find(k => k.classId === "druid")?.level ?? 0;
+  if (stars?.type === "dragon" && druidLevel >= 10) other.fly = Math.max(other.fly ?? 0, speedAfterExhaustion(20, c.exhaustion));
+  if (stars && druidLevel >= 14) out.resists = [...new Set([...out.resists, "bludgeoning","piercing","slashing"])];
+  if (has("fly") || c.vitals?.features?.some(f => f.id === "vengeance-avenging-angel")) other.fly = Math.max(other.fly ?? 0, speedAfterExhaustion(60, c.exhaustion));
   if (has("haste")) {
     out.speed = calc([...out.speed.parts, { label: "Ускорение", value: out.speed.value }]);
     other = Object.fromEntries(Object.entries(other).map(([k, n]) => [k, n * 2]));

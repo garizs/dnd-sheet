@@ -21,3 +21,19 @@
 .divine-row {border-top:1px solid currentColor; margin-top:4px;padding-top:6px;}
 .divine-response {display:grid;gap:8px;margin-block:8px;grid-template-columns:minmax(0,1fr);}
 .divine-slot {color:#78c7ef;}
+.divine-head .res-bar.res-compact { width:auto; max-width:100%; margin-inline-start:auto; }
+.divine-group .divine-head .res-bar > span:first-child {display:none;}
+.divine-group .game-row-main > .game-row-price {display:flex; align-items:center; flex-wrap:wrap; gap:5px;}
+.divine-group > [data-act], .divine-group > .game-row {background:var(--surface); border:1px solid var(--border); border-radius:14px;}
+.divine-group > [data-act] + [data-act], .divine-group > .game-row + .game-row {margin-top:4px;}
+.divine-group .vital-check {font-size:.8125rem; margin:0;}
+.divine-group details > summary {min-height:44px;line-height:44px;}
+.divine-group .divine-head h2 { font-size:var(--mobile-name,1.0625rem); }
+.divine-subline { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0 8px; }
+.divine-subline details[open] { width:100%; }
+.divine-body .game-row-main {padding-block:4px;}
+.divine-body .game-row-info { min-height:44px; }
+.divine-body .game-row {min-height:52px;}
+.divine-body .game-row-title { font-size:1rem; }
+.divine-body .game-row-detail { font-size:.8125rem; }
+.divine-body .game-row-price { font-size:.9375rem; }

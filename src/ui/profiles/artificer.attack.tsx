@@ -1,4 +1,4 @@
-import { STEEL, endCommander, resetCommander, useJolt } from "../../rules/companion";
+import { STEEL, SERVANT, endCommander, resetCommander, useJolt } from "../../rules/companion";
 import { derive } from "../../rules/derive";
 import { dice } from "../../rules/dice";
 import { artLevel, artSub, artisan, gauntlet, launcher, steel, sharpener, linked, holder } from "../../rules/profiles/artificer";
@@ -15,11 +15,13 @@ import { catalogFor } from "../../data/personal";
 
 export default {
   classId:"artificer",
-  art:(_c,a)=>[launcher,gauntlet].includes(a.uid)?"feature:armorer-armor-model":undefined,
+  art:(_c,a)=>[launcher,gauntlet].includes(a.uid)?"feature:armorer-armor-model":a.uid==="infusion-arcane-propulsion-armor"?"feature:"+a.uid:undefined,
   Before:({c,sheet})=>{
-    if(artSub(c)===steel) return <CompanionRow c={c} sheet={sheet} id={STEEL}/>;
-    if(artSub(c)==="alchemist") return <Elixirs c={c} sheet={sheet}/>;
-    return null;
+    return <>
+      {artSub(c)===steel&&<CompanionRow c={c} sheet={sheet} id={STEEL}/>}
+      {artSub(c)==="alchemist"&&<Elixirs c={c} sheet={sheet}/>}
+      <CompanionRow c={c} sheet={sheet} id={SERVANT}/>
+    </>;
   },
   After:({c,sheet})=>{
     const [selected,set]=useState("");
@@ -27,7 +29,7 @@ export default {
     const n=c.profiles?.artificer?.healing;
     const stored=c.profiles?.artificer?.stored;
     const item=stored&&stored.left>0&&c.inventory.find(i=>i.uid===stored.uid);
-    const armor=c.inventory.find(i=>i.equipped&&linked(c,i.uid).some(a=>a.id===sharpener));
+    const armor=c.inventory.find(i=>i.equipped&&linked(c,i.uid).some(a=>a.id===sharpener)&&c.concentration);
     return <>
       {n&&<GameRow title="Магическая встряска · лечение" detail={n+"к6 · цель в 30 фт"} art={joltArt}
         onTap={()=>rollDamage("Магическая встряска · лечение",dice(n,6),{art:joltArt,onResult:()=>update(c.id,x=>{delete artisan(x).healing;})})}/>}
@@ -39,7 +41,7 @@ export default {
       {selected&&<ItemInfo c={c} sheet={sheet} battle uid={selected} onClose={()=>set("")}/>}
     </>;
   },
-  allow:k=>k.key!==joltId,
+  allow:k=>k.key!==joltId&&k.key!=="armorer-armor-model"&&!k.key.startsWith("infusion-"),
   riders:({c,sheet,a})=>{
     if(!a.magical||artLevel(c)<9||artSub(c)!==steel) return [];
     return joltOptions(c,sheet,"hero").map(k=>({...k,apply:(x,d)=>{
@@ -59,6 +61,12 @@ export default {
     }
     if(a.uid===gauntlet) d.note="До начала вашего следующего хода цель атакует других с помехой.";
   },
-  end:x=>{if(artSub(x)===steel) endCommander(x,derive(x),STEEL);},
-  start:x=>resetCommander(x,STEEL),
+  end:x=>{
+    const servant=x.profiles?.artificer?.infusions?.some(i=>i.id===SERVANT);
+    if(artSub(x)!==steel&&!servant)return;
+    const sheet=derive(x);
+    if(artSub(x)===steel)endCommander(x,sheet,STEEL);
+    if(servant)endCommander(x,sheet,SERVANT);
+  },
+  start:x=>{resetCommander(x,STEEL);resetCommander(x,SERVANT);},
 } satisfies AttackProfile;

@@ -1,4 +1,6 @@
 import { damageTypeById } from "../data/catalog";
+import { dieArt } from "../data/art";
+import type { RollResult } from "../state/store";
 import { Art } from "./Art";
 import styles from "./DamageType.module.css";
 
@@ -38,4 +40,33 @@ export function DamageType({ type, detail }: { type: string; detail?: string }) 
   return <span className={styles.badge} data-damage-type={id} style={{ color: damageColor(type) }}>
     {id && <Art art={"damage:" + id} size={17} />}{label}
   </span>;
+}
+
+export function damageLabel(type: string) {
+  const id = damageId(type);
+  return id && damageTypeById[id]?.name || type;
+}
+
+/** The tray and the current dialog read the same, already rolled groups. */
+export function DamageBreakdown({ roll, history = false }: { roll: RollResult; history?: boolean }) {
+  const { groups, damageType, faces, parts } = roll;
+  if (!groups?.length && !damageId(damageType)) return null;
+  let start = 0;
+  const rows = groups?.length ? groups : [{
+    label: damageLabel(damageType!), type: damageType, count: faces?.length ?? 0, total: roll.total,
+  }];
+  return <div className={history ? "history-groups" : "result-groups"}>{rows.map((group, i) => {
+    const type = group.type ?? group.label;
+    const dice = faces?.slice(start, start + group.count) ?? [];
+    start += group.count;
+    const art = [...new Set(dice.map(f => dieArt(f.d, damageId(type))))].filter(Boolean);
+    return <div key={i} className={history ? "history-type" : "damage-group"} style={{ color: damageColor(type) }}>
+      <DamageType type={type} detail={group.label} />
+      <span className={styles.formula}>
+        {art.map(k => <Art key={k} art={k} size={17} />)}
+        {groups?.length ? parts[i]?.label.slice(group.label.length).replace(/^\s*·\s*/, "") : parts[0]?.label}
+      </span>
+      {groups?.length ? <b>{group.total}</b> : null}
+    </div>;
+  })}</div>;
 }

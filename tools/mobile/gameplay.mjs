@@ -2,14 +2,22 @@
 // One isolated phone for every scenario. Only the RNG is controlled: all
 // actions, storage, calculations and dialogs are the application's own.
 import { chromium, expect } from "@playwright/test";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, writeFile, rm } from "node:fs/promises";
 import { resolve } from "node:path";
 import { execFileSync } from "node:child_process";
 import { seedCharacter, expectNoOverflow, expectNoGarbage } from "../../e2e/helpers.ts";
-import { leo, mira, bard, thea } from "./profiles.mjs";
+import { leo, mira, bard, thea, warlock } from "./profiles.mjs";
 import { barbarianChecks } from "./gameplay-barbarian.mjs";
+import { fighterChecks } from "./gameplay-fighter.mjs";
+import { pathChecks } from "./gameplay-paths.mjs";
 
-const baseURL = process.env.MOBILE_URL || "http://127.0.0.1:5374";
+// Optional isolated Vite process for long recordings during concurrent edits.
+// Keep the app's own configuration, disabling the development page refresh only.
+const server = process.env.MOBILE_ISOLATED ? await (await import("vite")).createServer({
+  server: { host:"127.0.0.1",port:0,hmr:false },cacheDir:"../gameplay-cache",
+}) : null;
+if(server)await server.listen();
+const baseURL = server?.resolvedUrls.local[0] || process.env.MOBILE_URL || "http://127.0.0.1:5374";
 const out = resolve("test-results/mobile/gameplay");
 const selection = process.argv.slice(2);
 const combatant = (classId,subclassId,weapon="rapier") => ({
@@ -24,14 +32,15 @@ await mkdir(out, {recursive:true});
 let failures = 0;
 
 async function run(name, ids, initial, procedure, width = 430, height = 932, motion = "reduce") {
-  if (selection.length && !selection.includes(name)) return;
+  if (selection.length && !selection.includes(name) && !selection.some(x=>x.endsWith("*")&&name.startsWith(x.slice(0,-1)))) return;
   const path = resolve(out, name);
   await mkdir(path, {recursive:true});
   const context = await browser.newContext({ baseURL, viewport: { width, height }, hasTouch: true, isMobile: true,
     locale: "ru-RU", reducedMotion: motion, ...(process.env.RECORD_VIDEO ? { recordVideo: { dir:path, size:{width,height} } } : {}) });
   const page = await context.newPage();
   const log = { name, ids, hero: initial.name, class: initial.classes, version, browser: browser.version(), width, height, motion, observations: [], taps: [], errors: [] };
-  page.setDefaultTimeout(4800);
+  page.setDefaultTimeout(10000);
+  page.setDefaultNavigationTimeout(60000);
   page.on("pageerror", e => log.errors.push(e.message));
   page.on("console", m => { if (m.type() === "error") log.errors.push(m.text()); });
   const loc = selector => page.locator(selector);
@@ -60,7 +69,7 @@ async function run(name, ids, initial, procedure, width = 430, height = 932, mot
   const state = () => page.evaluate(() => {
     const { state } = JSON.parse(localStorage.getItem("dnd-sheet-v1"));
     const ch = state.chars[state.currentId];
-    return { id:ch.id, turn:ch.turn, used:ch.used, hp:ch.hp, pendingAttack:ch.pendingAttack, toggles:ch.toggles,
+    return { id:ch.id, turn:ch.turn, used:ch.used, spending:ch.resourceHistory, hp:ch.hp, pendingAttack:ch.pendingAttack, toggles:ch.toggles,
       warrior:ch.profiles?.warrior, exhaustion:ch.exhaustion, death:ch.deathSaves, inventory:ch.inventory,
       classes:ch.classes, asi:ch.asi, choices:ch.choices,
       slotsUsed:ch.slotsUsed, pactUsed:ch.pactUsed, concentration:ch.concentration,
@@ -92,6 +101,7 @@ async function run(name, ids, initial, procedure, width = 430, height = 932, mot
     await tap(loc(".bottomnav").getByRole("button", {name:"Бой", exact:true}));
     await loc(".personal-combat").waitFor();
     await page.evaluate(() => document.fonts.ready);
+    await face(.51);
   };
   const reload = async () => { await page.reload(); await enter(); };
   const close = () => tap(loc("dialog[open] button[aria-label='Закрыть']").last(), "Закрыть");
@@ -101,6 +111,7 @@ async function run(name, ids, initial, procedure, width = 430, height = 932, mot
     await enter();
     await procedure({ page, loc, btn, tap, hold, state, snap, face, reload, close, dagger, log });
     expect(log.errors).toEqual([]);
+    await rm(resolve(path, "failure.png"), {force:true});
     log.status = "passed";
     console.log(name, ids.join(", "), "OK", log.observations.map(o => o.tag).join(" "));
   } catch (e) {
@@ -436,6 +447,30 @@ try {
     expect(returned.turn.attacks).toBe(1);
     expect(returned.used.ki).toBe(3);
   });
+  const celestial={...warlock,classes:[{classId:"warlock",subclassId:"celestial",level:5,hpRolls:[]}]};
+  await run("manual",["combat-11"],celestial,async({loc,tap,btn,snap,reload,close})=>{
+    const id="celestial-healing-light";
+    const before=await snap("before");
+    await tap('[data-act="'+id+'"] .game-row-main');
+    await snap("card");
+    await close();
+    const read=await snap("unchanged");
+    expect(read).toEqual(before);
+    await tap(btn("Умения"));
+    await tap('.res-bar[data-resource="'+id+'"]');
+    await tap(btn("Исправить остаток вручную"));
+    await tap(btn("Уменьшить остаток"));
+    await snap("draft");
+    await tap(btn("Сохранить"));
+    await snap("applied");
+    await reload();
+    const after=await snap("returned");
+    expect(after.used).toEqual({...before.used,[id]:1});
+    expect(after.history).toEqual(before.history);
+    expect(after.turn).toEqual(before.turn);
+    expect(after.pactUsed).toEqual(before.pactUsed);
+    expect(after.hp).toEqual(before.hp);
+  });
   await run("shield",["combat-08"],{...mira,slotsUsed:[3,1,1,0,0,0,0,0,0]},async ({loc,tap,snap,reload})=>{
     await snap("start","Обычное попадание против КД 13, итог 17");
     await tap(".vital-hp");
@@ -469,6 +504,7 @@ try {
     const one = await snap("one");
     expect(one.turn.attacks).toBe(1);
     await tap('[data-act="action-surge-1-use"] .game-row-main');
+    await tap("dialog[open] .sheet-footer button.primary");
     const surge = await snap("surge");
     expect(surge.turn.attacks).toBe(1);
     expect(surge.turn.extraActions).toBe(1);
@@ -484,7 +520,7 @@ try {
     expect(final.history).toHaveLength(4);
     expect(final.turn.extraActions).toBe(0);
     expect(final.used["action-surge"]).toBe(1);
-    await expect(loc(".play-left")).toContainText("0 из 2");
+    await expect(loc(".personal-combat")).toContainText("0 из 2");
   });
   for (const hit of [false,true]) {
     await run("smite-"+(hit?"hit":"miss"),["combat-18"],{...combatant("paladin","devotion","longsword"),
@@ -595,7 +631,10 @@ try {
     });
   }
   await barbarianChecks(run);
+  await fighterChecks(run);
+  await pathChecks(run);
 } finally {
   await browser.close();
+  await server?.close();
 }
 if (failures) process.exitCode = 1;

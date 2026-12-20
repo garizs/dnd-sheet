@@ -49,8 +49,14 @@ export function needsSleep(sheet: Sheet) {
   return 6;
 }
 
+export function restingBody(c: Character, sheet: Sheet, kind: Rest, minutes: number) {
+  const f = c.vitals?.form;
+  if (!f || kind === "short" && f.remaining > minutes * 60) return sheet;
+  return derive({ ...c, vitals: { ...c.vitals, form:undefined } });
+}
+
 export function planRest(c: Character, sheet: Sheet, kind: Rest): RestPlan {
-  const hd = sheet.hitDice.filter(h => h.used);
+  const hd = restingBody(c,sheet,kind,kind === "short" ? 60 : 480).hitDice.filter(h => h.used);
   const options = recoveries(c, sheet);
   const sleep = needsSleep(sheet);
   const minutes = kind === "short" ? 60 : sleep === 4 ? 240 : 480;
@@ -64,6 +70,7 @@ export function planRest(c: Character, sheet: Sheet, kind: Rest): RestPlan {
 /** Keep as much of a draft as is still payable after a table projection. Never substitute
  * another level, a different pool or a different size of Hit Die. */
 export function reviewDraft(c: Character, sheet: Sheet, d: RestPlan) {
+  sheet = restingBody(c,sheet,d.kind,d.minutes);
   const source = recoveries(c, sheet).find(r => r.id === d.source);
   let left = source && !source.used ? source.limit : 0;
   const slots = d.slots.map((n, i) => {
@@ -83,6 +90,7 @@ export function reviewDraft(c: Character, sheet: Sheet, d: RestPlan) {
 }
 
 export function restProblem(c: Character, sheet: Sheet, d: RestPlan): string | null {
+  sheet = restingBody(c,sheet,d.kind,d.minutes);
   if (dead(c)) return "Погибший персонаж не может отдыхать";
   if (c.pendingAttack) return "Завершите атаку до отдыха";
   if (c.pendingSpell && ["attack", "damage", "explode"].includes(c.pendingSpell.stage)) return "Завершите заклинание до отдыха";
@@ -136,6 +144,7 @@ export function projectRest(c: Character, sheet: Sheet, d: RestPlan) {
   if (!d.fed) next.exhaustion = c.exhaustion;
   const v = next.vitals ??= {};
   const before = activeEffects(c);
+  if (d.sleep || long) delete v.form;
   if (d.sleep && next.concentration) endSpellEffect(next, next.concentration);
   if (d.unknownEnds) for (const e of before) if (e.remaining === undefined) endSpellEffect(next, e.id);
   warriorRest(next, long);
@@ -182,7 +191,10 @@ export function projectRest(c: Character, sheet: Sheet, d: RestPlan) {
 
 export function spendHitDie(c: Character, sheet: Sheet, die: number, face: number, song = 0) {
   const h = sheet.hitDice.find(x => x.die === die);
-  if (!h || !c.hp.current || (c.hitDiceUsed[die] ?? 0) >= h.total || !safe(face) || face < 1 || face > die || !safe(song)) return;
-  c.hitDiceUsed[die] = (c.hitDiceUsed[die] ?? 0) + 1;
+  const form = c.vitals?.form;
+  const used = (form?.id ? form.diceUsed : c.hitDiceUsed[die]) ?? 0;
+  if (!h || !c.hp.current || used >= h.total || !safe(face) || face < 1 || face > die || !safe(song)) return;
+  if (form?.id) form.diceUsed = used + 1;
+  else c.hitDiceUsed[die] = used + 1;
   return healCharacter(c, sheet, Math.max(0, face + sheet.mods.con) + song);
 }

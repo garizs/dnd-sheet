@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { actsFor } from "../../data/personal";
 import { actCards, type ActCard } from "../../rules/acts";
 import { usePoints } from "../../rules/abilityUse";
@@ -9,7 +9,9 @@ import {
   die, maneuver, ordinaryThisTurn, otherCreature, remaining, runeActive, surge,
 } from "../../rules/profiles/fighter";
 import { economyReason, markOnce, turnMut } from "../../rules/turn";
-import { healCharacter, replaceTemp } from "../../rules/vitals";
+import { healCharacter, markFeatureEffect, replaceTemp } from "../../rules/vitals";
+import { repeatPayments, repeatUse } from "../../rules/resources";
+import { spendEconomy } from "../../rules/turn";
 import { useStore } from "../../state/store";
 import type { AfterRollProps } from "./index";
 import type { AbilityProfile, ProfileActionProps } from "../abilityProfiles";
@@ -213,29 +215,32 @@ function Precision(props: RollProps & { card: ActCard }) {
     let paid = false;
     if (!change(c, card.name, x => {
       paid = usePoints(x, sheet, SUPERIORITY, 1);
-      if (paid && attack) warrior(x).precisionUsed = true;
+      if (paid && attack) {
+        warrior(x).precisionUsed = true;
+        delete warrior(x).precision;
+      }
     }) || !paid) return;
     onBonus(value, card.name);
     const roll = useStore.getState().lastRoll;
     if (roll && attack) {
       const riders = roll.riders?.map(r => maneuver(r.id) ? { ...r, disabled: true, reason: "Уже применена Точная атака" } : r);
       useStore.setState({ lastRoll: { ...roll, riders, picked: roll.picked?.filter(id => !maneuver(id)) } });
-      const latest = useStore.getState().chars[c.id];
-      if (latest.pendingAttack) change(latest, card.name, x => {
-        const pending = x.pendingAttack!;
-        pending.last = { ...pending.last, total: roll.total, parts: roll.parts, applied: roll.applied };
-      });
     }
     setAsk(false);
   }
-  return <div className="game-group">
+  useEffect(() => {
+    if (attack && c.profiles?.warrior?.precision && !why) apply();
+  }, [c.pendingAttack?.last.id]);
+  return <>
+    <h3>К броску</h3>
+    <div className="game-group">
     <GameRow title={card.name} art={"feature:" + card.key} price={<ResourcePrice id={SUPERIORITY} n={1} />}
       detail={why || "+1к" + n + (attack ? " к попаданию" : " к проверке")} muted={!!why}
       onTap={apply} onInfo={() => info.showInfo(card)} size={32} />
     {ask && <div className="aa-form"><Positive label={"Грань к" + n} value={input} set={setInput} />
       <button className="primary" disabled={!input || input > n} onClick={apply}>Прибавить к броску</button></div>}
     {info.dialog}
-  </div>;
+  </div></>;
 }
 
 export function AfterRoll({ c, sheet, roll }: AfterRollProps) {
@@ -264,12 +269,56 @@ export function AfterRoll({ c, sheet, roll }: AfterRollProps) {
   </div>;
 }
 
+const leap = "psi-warrior-telekinetic-adept";
+const wall = "psi-warrior-bulwark-of-force";
+const psiAct = (k: ActCard) => k.id === leap + "#0" || k.key === wall;
+function psiReason(k: ActCard, { c, sheet }: Hero) {
+  const first = remaining(c, sheet, "act:" + k.key);
+  return economyReason(c, "bonus") ?? (!first && !remaining(c, sheet, PSI) ? "Нужна псионическая кость" : null);
+}
+function PsiAction({ c, sheet, card, onClose }: ProfileActionProps) {
+  const id = "act:" + card.key;
+  const first = remaining(c, sheet, id);
+  const another = repeatPayments(c, sheet, id, card)[0];
+  const [targets, setTargets] = useState(c.name);
+  const list = [...new Set(targets.split(",").map(v => v.trim()).filter(Boolean))];
+  const jump = card.key === leap;
+  const why = psiReason(card, { c, sheet }) ||
+    (!jump && (!list.length || list.length > Math.max(1, sheet.mods.int)) ? "Уточните число целей" : undefined);
+  function apply() {
+    if (why || !first && !another) return;
+    let paid = false;
+    change(c, card.name, x => {
+      if (first) {
+        if (!usePoints(x, sheet, id, 1)) return;
+        spendEconomy(turnMut(x), "bonus", card.name);
+      } else if (!repeatUse(x, sheet, card, another)) return;
+      paid = true;
+      markFeatureEffect(x, card.key, card.name, jump ? 0 : 60,
+        jump ? "Полёт " + sheet.speed.value * 2 + " фт до конца хода" : list.join(", ") + " · укрытие наполовину, КД и спасбросок ЛОВ +2");
+    });
+    if (paid) onClose();
+  }
+  return <Modal open title={card.name} onClose={onClose} art={"feature:" + card.key} subtitle="Бонусное действие"
+    footer={<button type="button" className="primary" disabled={!!why} onClick={apply}>
+      {first ? "Применить без кости" : "Потратить 1 псионическую кость"}</button>}>
+    <div className="aa-form">
+      {jump ? <p>Полёт {sheet.speed.value * 2} фт до конца хода. Первое применение после короткого отдыха бесплатно.</p> :
+        <><Target label={"Видимые цели в 30 фт, до " + Math.max(1, sheet.mods.int) + " имён через запятую"} value={targets} set={setTargets} />
+          <p>Укрытие наполовину на минуту. Первое применение после продолжительного отдыха бесплатно.</p></>}
+      {why && <div className="aa-reason">{why}</div>}
+    </div>
+  </Modal>;
+}
+
 export default {
   classId: "fighter",
-  handles: k => [RIPOSTE, SECOND_WIND, PRECISION, MARK, DEFENDER, SPIRIT, WARD, GIANT].includes(k.key) ||
+  handles: k => psiAct(k) || [RIPOSTE, SECOND_WIND, PRECISION, MARK, DEFENDER, SPIRIT, WARD, GIANT].includes(k.key) ||
     surge(k.key) || k.key.startsWith("indomitable-") || k.key.startsWith("rune-") && !k.key.startsWith("rune-knight-"),
   row(entry, c, sheet) {
     const k = entry.cards[0];
+    if (psiAct(k)) return { detail: psiReason(k, { c, sheet }) || (remaining(c, sheet, "act:" + k.key) ?
+      "Первое применение без кости" : "Повтор за 1 псионическую кость") };
     if (surge(k.key) || k.key === PRECISION || k.key === MARK || k.key.startsWith("indomitable-")) return { hideInCombat: true };
     if (k.key === DEFENDER) return { title: "Особая реакция", detail: "Провоцированная атака · на каждом чужом ходу" };
     if (k.key === RIPOSTE) return { detail: economyReason(c, "reaction") ?? "После рукопашного промаха" };
@@ -278,6 +327,7 @@ export default {
   },
   price: k => [SECOND_WIND, SPIRIT, WARD, GIANT].includes(k.key) ? charges(k) : undefined,
   reason(k, c, sheet) {
+    if (psiAct(k)) return psiReason(k, { c, sheet });
     if (surge(k.key)) return surgeReason(k, { c, sheet });
     if (k.key === DEFENDER) return !c.turn?.outsideTurn ? "На чужом ходу" : null;
     if (k.key.startsWith("rune-") && !k.key.startsWith("rune-knight-") && !runeActive(c, k.key)) return "Нанесите руну на предмет";
@@ -285,6 +335,7 @@ export default {
   },
   Action(props) {
     const { c, sheet, card, onClose } = props;
+    if (psiAct(card)) return <PsiAction {...props} />;
     if (surge(card.key)) return <Surge {...props} />;
     if (card.key === SECOND_WIND) return <SecondWind {...props} />;
     if (card.key === RIPOSTE || card.key === DEFENDER) return <Respond {...props} />;
@@ -294,7 +345,7 @@ export default {
     return <Modal open title={card.name} art={"feature:" + card.key} onClose={onClose}>
       <p>{card.summary}</p>{inactive && <p>Нанесите руну на предмет.</p>}
       <button className="primary" disabled={!!blocked(card, c, sheet) || inactive} onClick={() => {
-        if (applyCard(c, sheet, card, undefined, { effect(x) {
+        if (applyCard(c, sheet, card, undefined, { insteadOfRoll() {}, effect(x) {
           if (card.key === GIANT) warrior(x).giant = 10;
         } })) onClose();
       }}>Применить</button>

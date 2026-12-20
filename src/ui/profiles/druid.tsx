@@ -116,20 +116,20 @@ export function BeastActions({ c, sheet, reaction }: Owner & { reaction?: boolea
     rollCheck(a.name, calc([{ label: form!.name, value: a.bonus }]), {
       art: attackArt(a), beforeRoll: pay, onInfo: () => explain(a), context: { character: c, sheet, kind: "attack" },
       advantage: hunt ? "Тактика стаи" : undefined, note: a.reach + " фт · " + damageText(a),
-      onHit: { label: "Попал", run: crit => damage(a, crit) }, onMiss: () => {},
+      onHit: { label: damageText(a) || "Эффект", run: crit => damage(a, crit) }, onMiss: () => {},
     });
   }
-  return <section className="divine-group">
+  return <section className="divine-group divine-body">
     {!reaction && <div className="divine-head"><h2>Дикий облик</h2><ResourceBar c={c} sheet={sheet} id={wild} compact/></div>}
     {attacks.map((a, i) => {
       const blocked = reason(c, sheet, count(a) ? "none" : type);
-      return <GameRow key={a.id + i} title={reaction ? "Атака по возможности · " + a.name.toLocaleLowerCase("ru") : a.name}
+      return <GameRow key={a.id + i} title={reaction ? "Атака по возможности" : a.name}
         art={attackArt(a)} onInfo={() => explain(a)} onTap={() => strike(a)} muted={!!blocked}
         detail={blocked || (a.multi ? a.multi.map(m => m.name + " ×" + m.n).join(" · ") :
-          [count(a) ? "Осталось " + count(a) : "", a.reach + " фт", damageText(a) || saveText(a)].filter(Boolean).join(" · "))}
+          [reaction ? a.name : "", count(a) ? "Осталось " + count(a) : "", a.reach + " фт", damageText(a) || saveText(a)].filter(Boolean).join(" · "))}
         price={<>{reaction ? "◆" : count(a) ? "" : "●"} {a.bonus != null && "к20 " + formatMod(a.bonus)}</>}/>;
     })}
-    {!reaction && b?.pack && <Confirm checked={pack} toggle={tactic}>Тактика стаи · союзник в 5 фт</Confirm>}
+
     {!reaction && !b && <p>Действия облика и перемещение согласуйте с мастером.</p>}
     {!reaction && shape && <>
       <AbilityRow c={c} sheet={sheet} card={shape} name="Вернуться" detail={c.name + " · " + c.hp.current + "/" + sheet.hpMax.value}
@@ -144,7 +144,9 @@ export function BeastActions({ c, sheet, reaction }: Owner & { reaction?: boolea
         }}><p>{form.name} → {c.name} · {c.hp.current}/{sheet.hpMax.value}</p>
         {cast && <p>Концентрация сохраняется · {cast}</p>}
       </ActionModal>}
+      <div className="divine-subline">{b?.pack && <Confirm checked={pack} toggle={tactic}>Тактика стаи</Confirm>}
       <details className="divine-small"><summary>Подробнее · {effectTime(form.remaining)}</summary>
+        {b?.pack && <small>Тактика стаи действует, если дееспособный союзник в пределах 5 фт от цели.</small>}
         <div className="divine-stack">
           <span>КД {sheet.ac.value} · скорость {sheet.speed.value} фт · ТЕЛ {formatMod(sheet.saves.con.calc.value)}</span>
           {c.inventory.filter(it => it.equipped && it.baseId && catalogFor(c).equipment[it.baseId]?.weapon).map(it =>
@@ -153,7 +155,7 @@ export function BeastActions({ c, sheet, reaction }: Owner & { reaction?: boolea
           <button disabled={!left?.unlimited && (!left || left.used >= left.max)}
             onClick={() => edit("extend")}>Продлить за 1 использование</button>
         </div>
-      </details>
+      </details></div>
       {open === "extend" && <ActionModal card={shape} onClose={close} onInfo={showInfo} name="Продлить облик"
         blocked={reason(c, sheet, "none", { [wild]: 1 })} button="Продлить за 1 использование" onAccept={() => {
           if (commit(c, sheet, "Продлить · " + form.name, "none", { [wild]: 1 }, x => {

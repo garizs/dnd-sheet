@@ -124,7 +124,7 @@ export function quoteAttempt(t: Turn, sheet: Sheet, a: AttackInfo, type: Attempt
     if (reason) return { error: reason };
     if (type === "riposte" && !sheet.resources.some(r => r.id === "superiority-dice" && r.max > r.used))
       return { error: "Нет костей превосходства" };
-    const label = type === "ready" ? "Подготовленная атака" : type === "riposte" ? "Ответный удар" : "Провоцированная атака";
+    const label = type === "ready" ? "Подготовленная атака" : type === "riposte" ? "Ответный удар" : bonusLabel || "Провоцированная атака";
     spendEconomy(next, "reaction", label);
     return { next, payment: { from: "reaction", n: 1, of: 1, label } };
   }

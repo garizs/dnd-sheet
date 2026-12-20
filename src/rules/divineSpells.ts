@@ -1,3 +1,5 @@
+import { divineState } from "./profiles/divineState";
+import { computeSpell } from "./spellcalc";
 import { catalogFor } from "../data/personal";
 import type { Character } from "./character";
 import type { Sheet } from "./derive";
@@ -30,11 +32,30 @@ export function divineGate(c: Character, sheet: Sheet, d: SpellDraft): string | 
   return null;
 }
 
+export function supremeHealing(c: Character, sheet: Sheet, d: SpellDraft) {
+  const spell = catalogFor(c).spells[d.spellId];
+  if (!spell?.heal || !sheet.features.some(f => f.feature.id === "supreme-healing")) return;
+  const healing = computeSpell(spell, c, sheet, { classId:d.classId, slot:d.slot }).effects.find(e => e.kind === "heal");
+  if (!healing || healing.expr.dice.length) return;
+  const [dice, ...bonuses] = healing.parts;
+  const text = [dice + " максимум", ...bonuses.filter(s => !s.startsWith("="))
+    .map(s => s.replace(/\(Последователь жизни.*\)/, "(Поборник жизни)"))].join(" ");
+  return { text, total:healing.expr.flat };
+}
+
 export function applyDivineSpell(c: Character, sheet: Sheet, d: SpellDraft) {
   if (d.divine === "card") spendResources(c, sheet, { [MAP_BOLT]: 1 });
   if (d.divine === "wrath") spendResources(c, sheet, { [channel]: 1 });
+  if (sheet.features.some(f => f.feature.id === "order-voice-of-authority") && d.slot && d.target === "other" && !d.ritual && !d.ready) {
+    const names = [...new Set(d.targets?.map(n => n?.trim()).filter(n => n && n !== c.name))];
+    divineState(c).orders = names;
+  }
   const { selfHealing } = divineOptions(c, sheet, d);
   if (selfHealing) healCharacter(c, sheet, selfHealing);
+  const supreme = supremeHealing(c,sheet,d);
+  if (supreme && d.target === "other") {
+    divineState(c).last = { name:"Высшее исцеление", lines:[supreme.text + " = " + supreme.total + " · союзнику"] };
+  }
 }
 
 export function divineMaximum(_c: Character, d: SpellDraft) {

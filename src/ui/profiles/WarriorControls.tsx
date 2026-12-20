@@ -37,7 +37,7 @@ export function SaveAgain({ c, applied, total, label, art, detail, pay }: AfterR
   const physical = useStore(s => s.physicalDice);
   const [declared, setDeclared] = useState(false);
   const [face, setFace] = useState(0);
-  if (!roll || applied?.includes(label)) return null;
+  if (!roll || applied?.includes(label) || (roll.dc != null && total >= roll.dc)) return null;
   return <div className="aa-form">
     <GameRow title={label} art={art} detail={"При провале · " + detail}
       onTap={() => setDeclared(!declared)} selected={declared} />

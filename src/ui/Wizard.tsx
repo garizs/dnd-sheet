@@ -149,7 +149,7 @@ export function Wizard({ c, onDone, onAdvanced, onExit }: { c: Character; onDone
         </div>
         <div className="wiz-progress"><div style={{ width: `${((idx + 1) / steps.length) * 100}%` }} /></div>
       </div>
-      <div className="content" style={{ paddingBottom: 110 }}>
+      <div className="content">
         <div>
           <h1 className="wiz-step-title">{step.title}</h1>
           <p className="wiz-lead">{step.lead}</p>

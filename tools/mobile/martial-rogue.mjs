@@ -88,6 +88,9 @@ await suite({
     await hit(t);await t.close();
     await t.shot("own");
     await next(t,1);
+    await t.tap("Чей ход");
+    await t.dialog.getByLabel("Сейчас ходит").fill("Орк");
+    await t.tap("Указать участника",t.dialog);
     await t.shot("other");
     await reaction(t);
     await addSneak(t,"Гоблин");
@@ -96,6 +99,14 @@ await suite({
     await t.shot("other-damage");
     await t.close();
     await verify(t,"реакция",c=>{assert.ok(c.turn.reaction);assert.equal(c.turn.once["sneak-attack"],1)});
+    await t.tap(/Ход · Орк · сменить участника/);
+    await t.dialog.getByLabel("Следующий участник").fill("Гоблин");
+    await t.tap("Начать другой чужой ход",t.dialog);
+    await t.shot("goblin");
+    const goblin=await t.hero();
+    assert(goblin.turn.reaction);assert(goblin.turn.outsideTurn);
+    assert(!goblin.turn.once?.["sneak-attack"]);
+    await note(t,"На ходу гоблина новое право Скрытой атаки. Реакция всё ещё потрачена.");
     await next(t,1);
     assert(!(await t.hero()).turn?.reaction);
     await t.shot("own-again");

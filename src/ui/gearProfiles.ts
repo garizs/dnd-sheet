@@ -8,7 +8,7 @@ export interface GearProfile {
   Section?: ComponentType<{ c: Character; sheet: Sheet }>;
 }
 
-const modules = import.meta.glob<{default: GearProfile}>("./profiles/*.gear.tsx", { eager: true });
 export function gearProfiles(c: Character) {
+  const modules = import.meta.glob<{default: GearProfile}>("./profiles/*.gear.tsx", { eager: true });
   return Object.values(modules).map(m => m.default).filter(p => c.classes.some(k => k.classId === p.classId));
 }

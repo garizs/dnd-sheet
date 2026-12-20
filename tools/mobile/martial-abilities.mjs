@@ -29,14 +29,19 @@ await suite({
     note("Обе реакции остаются в фильтре, «Все» возвращает исходные четыре бонуса",{expected,y,ki:2});
   },
   "abilities-02": async ({seed,nav,dialog,ability,shot,note,hero,close,page}) => {
-    await seed(monk);
+    await seed({...monk,inventory:[...monk.inventory,{uid:"left",baseId:"shield",magicId:null,custom:null,qty:1,equipped:false,attuned:false}]});
+    await nav("Лист");
+    await shot("movement-sheet");
     await nav("Умения");
     await ability("unarmored-movement-1").tap();
     assert.match(await dialog.innerText(),/30 \+ 10 = 40 фт/);
     assert.equal((await hero()).used.ki,3);
     await shot("movement");
     await close();
-    await seed({...monk,inventory:[...monk.inventory,{uid:"left",baseId:"shield",magicId:null,custom:null,qty:1,equipped:true,attuned:false}]});
+    await nav("Вещи");
+    await page.locator('[data-gear-uid="left"] input[type=checkbox]').check();
+    await shot("equipped");
+    assert((await hero()).inventory.find(i=>i.uid==="left").equipped);
     await nav("Умения");
     await ability("unarmored-movement-1").tap();
     assert.match(await dialog.innerText(),/30 фт/);

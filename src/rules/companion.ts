@@ -1,7 +1,7 @@
 import type { Character } from "./character";
 import type { Sheet } from "./derive";
 import { ATTACK_ACTION, economyReason, spendEconomy, turnMut } from "./turn";
-import { artEvent, artLevel, artisan, artSub } from "./profiles/artificer";
+import { artEvent, artLevel, artSub, infused } from "./profiles/artificer";
 import { rangerEvent, rangerLevel, rangerSub } from "./profiles/ranger";
 
 /** Every companion owns its turn. Neither ending the owner's turn nor spending
@@ -37,10 +37,17 @@ export function isCompanionState(value:unknown): value is CompanionState {
 
 export const STEEL = "battle-smith-steel-defender";
 export const BEAST = "beast-master-rangers-companion";
-export type Partner=typeof STEEL|typeof BEAST;
+export const SERVANT="infusion-homunculus-servant";
+export type Partner=typeof STEEL|typeof BEAST|typeof SERVANT;
 export const wolf={name:"Волк",attackName:"Укус",ac:13,max:11,bonus:4,damage:"2к4 + 2"};
 export function companion(c:Character,sheet:Sheet,id:Partner):CompanionState|null {
   if(id===STEEL) return defender(c,sheet);
+  if(id===SERVANT) {
+    if(!infused(c).some(i=>i.id===SERVANT)) return null;
+    const old=c.companions?.[id];
+    const max=Math.max(1,1+sheet.mods.int+artLevel(c));
+    return {...old,name:"Слуга-гомункул",max,hp:Math.min(max,old?.hp??max),ac:13};
+  }
   if(rangerLevel(c)<3||rangerSub(c)!=="beast-master") return null;
   const pet=c.profiles?.ranger?.beast??wolf;
   const old=c.companions?.[id];
@@ -49,7 +56,7 @@ export function companion(c:Character,sheet:Sheet,id:Partner):CompanionState|nul
 }
 export const orderReason=(c:Character,sheet:Sheet,id:Partner)=>{
   const who=companion(c,sheet,id);
-  return !who?.hp?"Спутник без сознания.":who.order||who.phase==="acting"?"Приказ уже отдан.":economyReason(c,id===STEEL?"bonus":"action");
+  return !who?.hp?"Спутник без сознания.":who.order||who.phase==="acting"?"Приказ уже отдан.":economyReason(c,id===BEAST?"action":"bonus");
 };
 export function command(c:Character,sheet:Sheet,id:Partner,order:string) {
   const who=companion(c,sheet,id);
@@ -58,7 +65,7 @@ export function command(c:Character,sheet:Sheet,id:Partner,order:string) {
   who.order=order;
   who.phase="waiting";
   const name=who.name+" · "+order;
-  if(id===STEEL) {
+  if(id!==BEAST) {
     spendEconomy(t,"bonus",name);
     artEvent(c,name);
   } else {
@@ -74,9 +81,8 @@ export function command(c:Character,sheet:Sheet,id:Partner,order:string) {
 export function endCommander(c:Character,sheet:Sheet,id:Partner) {
   const who=companion(c,sheet,id);
   if(!who?.hp) return;
-  if(id===STEEL) {
+  if(id!==BEAST) {
     startCompanionTurn(who);
-    delete artisan(c).defenderJolt;
   } else if(who.phase!=="acting") startCompanionTurn(who);
   if(!who.order) { who.action="Уклонение";who.phase="done"; }
   else if(who.order!=="Атака"&&who.order!=="Ремонт") {
@@ -94,14 +100,14 @@ export const jolt="arcane-jolt";
 export function joltReason(c:Character,sheet:Sheet,actor:"hero"|"defender"){
   if(artLevel(c)<9||artSub(c)!=="battle-smith") return "Нужен Боевой кузнец 9-го уровня.";
   if((c.used[jolt]??0)>=Math.max(1,sheet.mods.int)) return "Нет применений до долгого отдыха.";
-  if(actor==="defender"?c.profiles?.artificer?.defenderJolt:c.turn?.once?.[jolt]) return "Уже в этот ход.";
+  if(c.turn?.once?.[jolt]) return "Уже в этот ход.";
+  if(actor==="defender"&&!c.turn?.outsideTurn)return "Дождитесь хода стального защитника.";
   return null;
 }
 export function useJolt(c:Character,sheet:Sheet,actor:"hero"|"defender",heal:boolean) {
   if(joltReason(c,sheet,actor)) return false;
   c.used[jolt]=(c.used[jolt]??0)+1;
-  if(actor==="defender") artisan(c).defenderJolt=true;
-  else (turnMut(c).once??={})[jolt]=1;
+  (turnMut(c).once??={})[jolt]=1;
   artEvent(c,`${actor==="hero"?c.name:"Стальной защитник"} · Встряска · ${heal?"лечение":"урон"} · осталось ${Math.max(1,sheet.mods.int)-c.used[jolt]}`);
   return true;
 }

@@ -42,3 +42,8 @@
 .notes-tab .item-note { display: grid; grid-template-columns: 42px minmax(0, 1fr) 18px; align-items: center; gap: 10px; color: var(--text); }
 .notes-tab .item-note b { display: block; color: var(--text-2); margin-bottom: 4px; }
 .notes-tab .item-note:last-child { padding-bottom: 3px; }
+@container personal (max-width: 13rem) {
+  .notes-tab .item-note { grid-template-columns:1fr auto; gap:6px }
+  .notes-tab .item-note > span:not(.game-art) { grid-column:1/-1; hyphens:auto }
+  .notes-tab .item-note > svg { grid-area:1/2 }
+}

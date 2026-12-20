@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { catalogFor } from "../../data/personal";
+import { rollDie } from "../../rules/dice";
 import { channel } from "../../rules/divineSpells";
 import { divineState } from "../../rules/profiles/divineState";
 import { useStore } from "../../state/store";
@@ -8,8 +9,7 @@ import { ResourcePrice } from "../Resources";
 import { commit, reason, Target } from "./divineAction";
 import type { AfterRollProps } from "./index";
 
-export const guided = "war-channel-divinity-guided-strike";
-export const breaker = "arcana-spell-breaker";
+import { breaker, channelCards, clericLevel, duplicate, guided, life, recovery, turn } from "../../rules/profiles/cleric";
 const levels = ["—","I","II","III","IV","V","VI","VII","VIII","IX"];
 export function AfterRoll({ c, sheet, roll, onBonus }: AfterRollProps) {
   const [name, set] = useState("");
@@ -20,9 +20,13 @@ export function AfterRoll({ c, sheet, roll, onBonus }: AfterRollProps) {
   const guide = has(guided) && !!roll.followUp && !roll.applied?.includes(bonus);
   const attempt = c.profiles?.divine?.afterRoll;
   const canBreak = has(breaker) && d && d.slot > 0 && d.target === "other" && !!catalogFor(c).spells[d.spellId]?.heal;
-  if (!guide && !canBreak) return null;
+  const bless = roll.blessed && (roll.contextKind === "attack" || roll.contextKind === "save") && !roll.applied?.includes("Благословение");
+  if (!guide && !canBreak && !bless) return null;
   const blocked = reason(c, sheet, "none", { [channel]: 1 });
   return <div className="divine-response">
+    {bless && <button className="secondary" onClick={() => onBonus(rollDie(4), "Благословение")}>
+      <Art art="spell:bless" size={28}/>Благословение · добавить к4
+    </button>}
     {guide && <button className="secondary" disabled={!!blocked} onClick={() => {
       if (useStore.getState().lastRoll?.id !== roll.id) return;
       if (commit(c, sheet, bonus, "none", { [channel]: 1 })) onBonus(10, bonus);
@@ -52,22 +56,28 @@ import { actCards, type ActCard } from "../../rules/acts";
 import { ResourceBar } from "../Resources";
 import { useActInfo } from "../AbilityInfo";
 import { AbilityRow, type Owner } from "./divineAction";
+import { CircleStatus } from "./circles";
 import { DruidGroup } from "./druid";
-import { clericLevel, turn, TurnUndead } from "./clericActions";
+import { ClericStatus } from "./clericStatus";
+import { ClericAction } from "./clericActions";
 
 function ClericGroup({ c, sheet }: Owner) {
   const [chosen, set] = useState<ActCard>();
   const { showInfo, dialog } = useActInfo(c, sheet);
   const level = clericLevel(c);
   if (level < 2) return null;
-  const cards = actCards(c, sheet, actsFor(c)).filter(card => card.key === turn);
+  const cards = actCards(c, sheet, actsFor(c))
+    .filter(card => channelCards.includes(card.key) && card.id.endsWith("#0"))
+    .sort((a,b) => channelCards.indexOf(a.key) - channelCards.indexOf(b.key));
   if (!cards.length) return null;
   return <section className="divine-group">
     <div className="divine-head"><h2>Божественный канал</h2><ResourceBar c={c} sheet={sheet} id={channel} compact/></div>
     {cards.map(card => <AbilityRow c={c} sheet={sheet} card={card} key={card.id}
-      disabled={reason(c, sheet, card.economy, { [channel]: 1 })}
-      detail={"30 фт · МДР против " + card.save?.dc} onOpen={() => set(card)}/>)}
-    {chosen && <TurnUndead c={c} sheet={sheet} card={chosen} onClose={() => set(undefined)} onInfo={showInfo}/>}
+      disabled={reason(c, sheet, card.economy, card.key === recovery ? { [channel]:1, [recovery]:1 } : { [channel]:1 })}
+      detail={card.key === turn ? "30 фт · МДР против " + card.save?.dc :
+        card.key === life ? "До " + (5 * level) + " хитов · 30 фт" :
+        card.key === duplicate ? "Концентрация · 1 мин" : card.key === recovery ? "Вернуть ячейку · 1 канал" : card.duration ?? card.range} onOpen={() => set(card)}/>)}
+    {chosen && <ClericAction c={c} sheet={sheet} card={chosen} onClose={() => set(undefined)} onInfo={showInfo}/>}
     {dialog}
   </section>;
 }
@@ -77,6 +87,8 @@ export function DivineGroups({ c, sheet }: Owner) {
   return <>
     <DruidGroup c={c} sheet={sheet}/>
     <ClericGroup c={c} sheet={sheet}/>
+    <ClericStatus c={c} sheet={sheet}/>
+    <CircleStatus c={c} sheet={sheet}/>
     {d?.last && <div className="divine-report" role="status">
       <b>{d.last.name}</b>
       {d.last.lines.map((line, i) => <p key={i}>{line}</p>)}

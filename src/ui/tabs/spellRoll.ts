@@ -16,14 +16,18 @@ import type { ReadRequest } from "./SpellView";
 type Read = (request: ReadRequest) => void;
 
 /** Save only faces and calculated numbers. Restoring a series must not call the RNG or push history twice. */
-function snapshot(result: RollResult, picked?: string[]): SavedSpellRoll {
-  const { id, label, dice, total, at, parts, faces, crit, fumble, note } = result;
-  return { id, label, dice, total, at, parts, faces, crit, fumble, note, picked };
+export function snapshot(result: RollResult, picked?: string[]): SavedSpellRoll {
+  const { id, label, dice, total, at, parts, faces, crit, fumble, note, applied, groups, face, blessed, forcedHit, critFrom, subtitle } = result;
+  return { id, label, dice, total, at, parts, faces, crit, fumble, note, picked, applied, groups, face, blessed, forcedHit, critFrom, subtitle };
 }
 
 function remember(c: Character, pending?: PendingSpell) {
   useStore.getState().update(c.id, x => {
-    if (pending) x.pendingSpell = pending;
+    if (pending) {
+      const previous = x.pendingSpell;
+      x.pendingSpell = previous?.access === pending.access && previous.metamagicUsed
+        ? { ...pending, metamagicUsed: previous.metamagicUsed } : pending;
+    }
     else if (x.pendingSpell && ["attack", "damage", "explode"].includes(x.pendingSpell.stage)) delete x.pendingSpell;
   });
 }
@@ -42,7 +46,7 @@ export function spellVerdict(r: SpellResult, d: SpellDraft, total: number, half:
     return `За стрелу ${total} · всего ${n} × ${total} = ${n * total}${detail}. «Щит» блокирует стрелы.`;
   }
   if (r.spell.id === "sleep") return "Запас хитов " + total + ". Начните с наименьших текущих хитов.";
-  const result = half ? "При успехе — " + Math.floor(total / 2) : r.save?.success === "none" ? "При успехе — без эффекта" : "";
+  const result = half ? "При успехе — " + Math.floor(total / 2) + (!r.spell.level ? " · Мощный заговор, без дополнительных эффектов" : "") : r.save?.success === "none" ? "При успехе — без эффекта" : "";
   const careful = d.meta === "careful" && d.protected?.length ? d.protected.join(", ") + " · автоуспех" : "";
   const hinder = d.meta === "heightened" && d.protected?.length ? d.protected.join(", ") + " · помеха первому спасброску" : "";
   return [result, d.sculpt?.length && seriesNames(d.sculpt), careful, hinder].filter(Boolean).join(" · ");
@@ -76,7 +80,13 @@ export function resolveSpell(c: Character, d: SpellDraft, read?: Read, resume?: 
   const source = feature?.name ?? sheet.casting.find(k => k.classId === d.classId)?.className;
   const who = [source, d.slot && numeral(d.slot), d.source === "pact" && "Договор", d.source.startsWith("created:") && "Создана"].filter(Boolean).join(" · ");
   const onInfo = read && (() => read({ id: sp.id, slot: d.slot, classId: d.classId }));
-  const common = { spellAfter: d, art: "spell:" + sp.id, onInfo, subtitle: who };
+  const common = {
+    get spellAfter() {
+      const p = useStore.getState().chars[c.id]?.pendingSpell;
+      return p?.access === d.access && p.metamagicUsed ? { ...d, metamagicUsed: p.metamagicUsed } : d;
+    },
+    art: "spell:" + sp.id, onInfo, subtitle: who,
+  };
   const half = r.save?.success === "half" || (!!r.save && !sp.level && sheet.features.some(f => f.feature.id === "potent-cantrip"));
   const beams = r.attack && d.meta === "twinned" ? 2 : r.attack && first?.count > 1 ? first.count : 1;
   const context = { character: c, sheet, kind: "attack" as const, ability: r.ability ?? undefined };
@@ -99,11 +109,11 @@ export function resolveSpell(c: Character, d: SpellDraft, read?: Read, resume?: 
     const extraDamage = hasHex ? [{ label: "Сглаз · некротический", expr: dice(1, 6) }] : [];
     if (p.stage !== "damage" && c.classes.some(k => k.classId === "warlock")) {
       useStore.getState().update(c.id, x => {
-        extraDamage.push(...patronHit(x, d.targets?.[n - 1]?.trim() ?? "", extra));
+        extraDamage.push(...patronHit(x, d.targets?.[n - 1]?.trim() ?? "", extra, sp.id));
       }, "Попадание · " + sp.name);
     }
     const opts = {
-      ...common, subtitle: info(p), maxDice: d.overchannel, crit, damageType: e.type ?? undefined, extraDamage,
+      ...common, subtitle: [info(p), extra.includes("eldritch-invocation-repelling-blast") && "Оттолкнуть до 10 фт"].filter(Boolean).join(" · "), maxDice: d.overchannel, crit, damageType: e.type ?? undefined, extraDamage,
       next: next ? { label: isKnife ? "Взрыв · ЛОВ" : "Следующий луч", run: () => {
         const last = useStore.getState().chars[c.id]?.pendingSpell?.last;
         const outcomes = [...p.outcomes, target(n) + " · " + (crit ? "крит " : "") + (last?.total ?? "попадание")];
@@ -114,7 +124,7 @@ export function resolveSpell(c: Character, d: SpellDraft, read?: Read, resume?: 
       onDismiss: next ? (r: RollResult, selected: string[]) => keep(stage, r, selected) : undefined,
     };
     if (p.stage === "damage" && p.last) {
-      useStore.setState({ lastRoll: { ...p.last, spellAfter: d, art: common.art, subtitle: opts.subtitle, onInfo, next: opts.next, onDismiss: opts.onDismiss, damageType: opts.damageType } });
+      useStore.setState({ lastRoll: { ...p.last, spellAfter: d, art: common.art, subtitle: p.last.subtitle ?? opts.subtitle, onInfo, next: opts.next, onDismiss: opts.onDismiss, damageType: opts.damageType } });
     } else {
       // A one-roll class bonus applies once, never to every ray.
       const once = n > 1 && p.outcomes.some(o => !o.includes("промах")) && e.parts.some(s => /Усиленное воплощение|Родство со стихией/.test(s));
@@ -125,8 +135,9 @@ export function resolveSpell(c: Character, d: SpellDraft, read?: Read, resume?: 
 
   const explosion = () => {
     const cold = r.effects[1];
+    const spellAfter = common.spellAfter;
     remember(c);
-    if (cold) rollDamage(sp.name + " · Взрыв", cold.expr, { ...common, damageType: "cold", note: save + " · цель и все в 5 фт",
+    if (cold) rollDamage(sp.name + " · Взрыв", cold.expr, { ...common, spellAfter, damageType: "cold", note: save + " · цель и все в 5 фт",
       verdict: () => "При успехе — без эффекта" });
   };
 
@@ -136,10 +147,11 @@ export function resolveSpell(c: Character, d: SpellDraft, read?: Read, resume?: 
     const live = useStore.getState().chars[c.id] ?? c;
     const hex = getSpellEffect(live, "hex");
     const name = d.targets?.[n - 1]?.trim() ?? "";
-    const patron = patronAttack(live, name);
+    const patron = patronAttack(live, name, sp.id);
     const marked = hex?.targetName;
     const allowHex = !!hex && (!name || !marked || marked === name);
-    const riders = [...patron.riders, ...(allowHex ? [{ id: "hex", label: "Отмеченная цель · Сглаз", art: "spell:hex", sub: "1к6", onInfo: read && (() => read({ id: "hex", slot: hex?.slot })) }] : [])];
+    const powers = patron.riders.map(rider => ({ ...rider, onInfo: read && (() => read({ id: sp.id, abilityId: rider.art.replace(/^feature:/, "") })) }));
+    const riders = [...powers, ...(allowHex ? [{ id: "hex", label: "Отмеченная цель · Сглаз", art: "spell:hex", sub: "1к6", onInfo: read && (() => read({ id: "hex", slot: hex?.slot })) }] : [])];
     const onHit = { label: first ? "Урон" : "Попадание", run: (crit: boolean, riders: string[]) => hitDamage(p, crit, riders) };
     const onMiss = () => {
       if (isKnife) explosion();
@@ -151,7 +163,7 @@ export function resolveSpell(c: Character, d: SpellDraft, read?: Read, resume?: 
     };
     const onDismiss = (r: RollResult, selected: string[]) => keep(p, r, selected);
     const opts = { ...common, subtitle: info(p), riders, onMiss, onDismiss };
-    if (p.last) useStore.setState({ lastRoll: { ...p.last, ...opts, followUp: onHit } });
+    if (p.last) useStore.setState({ lastRoll: { ...p.last, ...opts, followUp: onHit, contextKind: "attack", ability: context.ability } });
     else rollCheck(title(n), r.attack, { ...opts, context, onHit, critFrom: patron.critFrom, advantage: patron.advantage, onResult: () => {
       const store = useStore.getState();
       if (patron.advantage) store.update(c.id, x => patronAttackRolled(x, name), patron.advantage);

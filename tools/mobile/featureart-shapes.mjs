@@ -72,7 +72,7 @@ export const shapes = {
   "beast:poisonous-snake": ["Portrait_Snake.png", "Голова и шея ядовитой змеи."],
   "beast:polar-bear": ["Wild_Shape_Cave_Bear_Icon.webp", "Крупный медведь с вытянутой мордой."],
   "beast:pony": ["Aspect_of_the_Beast_Stallion_Icon.webp", "Общий силуэт лошади."],
-  "beast:quipper": [null, "Нет хищной рыбы подходящего вида."],
+  "beast:quipper": ["FOOD_Fish_B_Faded.png", "Целая небольшая рыба с высоким телом, красными плавниками и короткой головой. Аналог пираньи, зубы при 42 px не видны."],
   "beast:rat": ["Wild_Shape_Rat_Icon.webp"],
   "beast:raven": ["Wild_Shape_Dire_Raven_Icon.webp", "Профиль ворона с расправленными крыльями."],
   "beast:reef-shark": ["Bulette_Bite_Icon.webp", "Пасть с треугольными острыми зубами."],

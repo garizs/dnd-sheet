@@ -1,3 +1,5 @@
+import { paladinImmunity } from "../rules/profiles/paladin";
+import { LightningAgain } from "./profiles/LightningAgain";
 import { useState } from "react";
 import { IconChevronRight, IconX } from "@tabler/icons-react";
 import { conditionById } from "../data/catalog";
@@ -46,7 +48,7 @@ export function ConditionsDialog({ c, sheet, onClose }: Props & { onClose: () =>
     read(id);
   };
   const change = (id: string, on: boolean, owner?: string) => {
-    if (table?.project) return openInfo(id);
+    if (table?.project || on && paladinImmunity(c, id)) return openInfo(id);
     update(c.id, x => {
       setManualCondition(x, id, on);
       if (on && owner?.trim()) ((x.vitals ??= {}).sources ??= {})[id] = owner.trim();
@@ -66,9 +68,11 @@ export function ConditionsDialog({ c, sheet, onClose }: Props & { onClose: () =>
         const linked = effectsFor(c, cd.id);
         const desc = linked.map(e => cat.spells[e.id]?.name + " · " + effectTime(e.remaining));
         if (active && (!linked.length || c.vitals?.manual?.includes(cd.id))) desc.push(c.vitals?.sources?.[cd.id] || "Вручную");
+        const immunity = active ? undefined : paladinImmunity(c, cd.id);
+        if (immunity) desc.push(immunity + " · иммунитет");
         const needsSource = ["charmed", "frightened"].includes(cd.id);
         return <GameRow key={cd.id} art={linked.length ? "spell:" + linked[0].id : "condition:" + cd.id}
-          title={cd.name} label={cd.name} detail={desc.join(" · ") || undefined}
+          title={cd.name} label={cd.name} muted={!!immunity} detail={desc.join(" · ") || undefined}
           price={active ? "✓" : undefined} selected={active}
           onTap={() => linked.length || (!active && needsSource) ? openInfo(cd.id) : change(cd.id, !active)}
           onInfo={() => openInfo(cd.id)} infoLabel={"О состоянии «" + cd.name + "»"} />;
@@ -96,12 +100,13 @@ export function ConditionsDialog({ c, sheet, onClose }: Props & { onClose: () =>
         <li key={i}>{i < c.exhaustion ? <b>{name}</b> : name}</li>)}</ol>}
       <RulesText paras={conditionById[reading]?.desc} />
       {reading !== "exhaustion" && !table?.project && <>
+        {paladinImmunity(c, reading) && <p>{paladinImmunity(c, reading)} · иммунитет</p>}
         <label className="effect-origin">Источник
           <input value={source} placeholder="Имя существа или эффекта" maxLength={96} onChange={e => setSource(e.target.value)} />
         </label>
         <div className="effect-choices">
           {manual && <button className="secondary" onClick={() => { change(reading, false); read(undefined); }}>Снять ручную отметку</button>}
-          <button className="primary" onClick={() => { change(reading, true, source); read(undefined); }}>{manual ? "Сохранить источник" : "Отметить вручную"}</button>
+          <button className="primary" disabled={!!paladinImmunity(c, reading)} onClick={() => { change(reading, true, source); read(undefined); }}>{manual ? "Сохранить источник" : "Отметить вручную"}</button>
         </div>
       </>}
     </Modal>}
@@ -122,6 +127,8 @@ export function ConditionsSummary({ c, sheet }: Props) {
 }
 
 function modifier(e: SpellEffect) {
+  if (e.detail) return e.detail;
+  if (e.id === "call-lightning") return e.storm ? "Гроза" : "";
   if (e.target === "other") return e.targetName || "Другая цель";
   switch (e.id) {
     case "shield": return "+5 к КД";
@@ -182,6 +189,8 @@ export function Effects({ c, sheet, concentration = false, onSpell }: Props & {
           title={economyReason(c, "action") ?? "Действие"} onClick={() => end(e)}>● Снять</button>}
       </div>;
     })}
+    {effects.filter(e => e.id === "call-lightning" && e.concentration && c.pendingSpell?.spellId !== e.id)
+      .map(e => <LightningAgain key={e.id} c={c} sheet={sheet} effect={e}/>)}
     {features.map(f => <div className="effect-row" key={f.id}>
       <button className="effect-read" onClick={() => setFeature(f.id)}>
         <Art art={"feature:" + f.id} size={34} />

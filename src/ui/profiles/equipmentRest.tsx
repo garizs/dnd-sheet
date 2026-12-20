@@ -5,7 +5,7 @@ import { derive, inventoryName, type Sheet } from "../../rules/derive";
 import { attuneLimit } from "../../rules/attune";
 import { artKnown, artLevel, artLimit, artSub, infused, needsLink, type Infusion } from "../../rules/profiles/artificer";
 import { alchemy, applyEquipmentRest, availableStoredSpells, canStore, elixirLimit, infusionProblem, infusionSlots,
-  resistances, rescue, smithTools, vessels, type EquipmentPlan } from "../../rules/profiles/equipmentRest";
+  resistances, rescue, smithTools, vessels, toolsForWork, focusItems, type EquipmentPlan } from "../../rules/profiles/equipmentRest";
 import { Art, itemArt } from "../Art";
 import { damageName } from "../tabs/ItemVisual";
 
@@ -33,7 +33,7 @@ export function EquipmentRest({c,sheet,kind,plan={},setPlan}:Props) {
   if(level<2) return null;
   const long=kind==="long";
   const smith=level>=3&&artSub(c)==="armorer";
-  if(!long&&!smith) return null;
+  if(!long&&level<3) return null;
   const cat=catalogFor(c);
   const clone=structuredClone(c);
   const issue=applyEquipmentRest(clone,sheet,kind,plan);
@@ -121,6 +121,22 @@ export function EquipmentRest({c,sheet,kind,plan={},setPlan}:Props) {
       </select></label>
       <button disabled={!store||!spell} onClick={()=>edit({store:{uid:store,spell}})}>Записать при завершении · {Math.max(2,sheet.mods.int*2)} выпусков</button>
       {plan.store&&<p>{cat.spells[plan.store.spell]?.name} заменит прежнюю запись. <button onClick={()=>edit({store:undefined})}>Отменить запись</button></p>}
+    </details>}
+    {level>=3&&<details className="gear-attune">
+      <summary>Подходящий инструмент</summary>
+      <p>Час работы · прежний созданный набор исчезнет при замене.</p>
+      {toolsForWork(c)?<label>Создать набор<select value={plan.tools??""} onChange={e=>edit({tools:e.target.value||undefined})}>
+        <option value="">Без изменений</option>
+        {cat.equipmentList.filter(i=>i.sub==="Artisan's Tools").map(i=><option key={i.id} value={i.id}>{i.name}</option>)}
+      </select></label>:<p>Нужны воровские или ремесленные инструменты.</p>}
+    </details>}
+    {long&&level>=5&&artSub(c)==="artillerist"&&<details className="gear-attune">
+      <summary>Магическое огнестрельное оружие</summary>
+      <p>Нанесите символы инструментами резчика. Прежние знаки исчезнут.</p>
+      <label>Палочка, жезл или посох<select value={plan.firearm??""} onChange={e=>edit({firearm:e.target.value||undefined})}>
+        <option value="">Без изменений</option>
+        {focusItems(c).map(i=><option key={i.uid} value={i.uid}>{instanceName(c,i)}</option>)}
+      </select></label>
     </details>}
     {issue&&<p role="alert">{issue}</p>}
   </>;

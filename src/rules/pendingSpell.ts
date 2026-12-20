@@ -26,6 +26,7 @@ export interface SpellDraft {
   omitInt?: boolean;
   book?: boolean;
   tempest?: number;
+  metamagicUsed?: string[];
 }
 
 export interface SavedSpellRoll {
@@ -37,6 +38,13 @@ export interface SavedSpellRoll {
   parts: { label: string; value: string | number }[];
   faces?: { d: number; v: number; dropped?: boolean; negative?: boolean }[];
   picked?: string[];
+  subtitle?: string;
+  groups?: { label: string; type?: string; count: number; total: number; flat: number }[];
+  applied?: string[];
+  blessed?: boolean;
+  forcedHit?: string;
+  face?: number;
+  critFrom?: number;
   crit?: boolean;
   fumble?: boolean;
   note?: string;
@@ -60,7 +68,13 @@ export function savedRoll(r: SavedSpellRoll) {
     (r.faces === undefined || Array.isArray(r.faces) && r.faces.length < 250 &&
       r.faces.every(f => f && num(f.d, 1000) && num(f.v, f.d) && [f.dropped, f.negative].every(b => b === undefined || typeof b === "boolean"))) &&
     (r.note === undefined || text(r.note)) && (r.picked === undefined || strings(r.picked)) &&
-    [r.crit, r.fumble].every(b => b === undefined || typeof b === "boolean");
+    (r.subtitle === undefined || text(r.subtitle)) &&
+    (r.groups === undefined || Array.isArray(r.groups) && r.groups.length < 250 && r.groups.every(g => g && text(g.label) &&
+      (g.type === undefined || text(g.type)) && num(g.count, 250) && Number.isFinite(g.total) && Number.isFinite(g.flat))) &&
+    (r.applied === undefined || strings(r.applied)) &&
+    (r.forcedHit === undefined || text(r.forcedHit)) &&
+    [r.face, r.critFrom].every(f => f === undefined || num(f, 20) && f > 0) &&
+    [r.crit, r.fumble, r.blessed].every(b => b === undefined || typeof b === "boolean");
 }
 
 export function isPendingSpell(data: unknown): data is PendingSpell {
@@ -70,7 +84,7 @@ export function isPendingSpell(data: unknown): data is PendingSpell {
     [p.element, p.ready, p.meta].every(v => v === undefined || text(v)) &&
     (p.divine === undefined || ["wrath", "card"].includes(p.divine)) &&
     (p.special === undefined || ["psionic", "eyes"].includes(p.special)) &&
-    [p.sculpt, p.protected].every(v => v === undefined || strings(v)) &&
+    [p.sculpt, p.protected, p.metamagicUsed].every(v => v === undefined || strings(v)) &&
     (p.tempest === undefined || num(p.tempest, 10)) &&
     [p.resist, p.overchannel, p.omitInt, p.book, p.storm, p.ritual, p.extendedCast, p.repeat, p.confirmed].every(b => b === undefined || typeof b === "boolean") &&
     [p.adept, p.triggerLevel].every(v => v === undefined || num(v, 9)) &&

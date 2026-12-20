@@ -40,7 +40,8 @@ export function PowerForm({ c, sheet, card, onClose, onInfo, label, enabled, con
   ProfileActionProps & {
     label: ReactNode; enabled:boolean; confirm:() => void; children: ReactNode; result?: ReactNode; note?:string;
   }) {
-  return <Modal open title={card.name} art={actArt(card,c,sheet)} subtitle={ECONOMY_RU[card.economy]} onClose={onClose}
+  return <Modal open title={card.name} art={actArt(card,c,sheet)}
+    subtitle={card.economy==="bonus"?"Бонусное действие":card.key==="eldritch-master"?"Обращение к покровителю":ECONOMY_RU[card.economy]} onClose={onClose}
     footer={result ? <button className="primary" onClick={onClose}>Готово</button>
       : <button className="primary" disabled={!enabled} onClick={confirm}>{label}</button>}>
     <div className="power-form">

@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { catalogFor } from "../../data/personal";
+import { actsFor, catalogFor } from "../../data/personal";
+import { actCards } from "../../rules/acts";
 import { actArt } from "../../rules/abilityList";
 import { positiveAmount, recordHit } from "../../rules/combat";
-import { ROOTS, SACRED, VOW, INSPIRE, NIMBUS, GUIDE, note, profile } from "../../rules/profiles/paladin";
+import { ROOTS, SACRED, VOW, INSPIRE, NIMBUS, GUIDE, SOUL, DEFENSE, UNDYING, profile } from "../../rules/profiles/paladin";
 import { available, classDC, cost, DUPLICATE, GUARD, HANDS, handsQuote, oathCards,
   paladinReason, REDIRECT, RETALIATE, SENSE, TURN } from "../../rules/profiles/paladinActions";
 import { activeEffects, endSpellEffect, healCharacter, markFeatureConcentration, markFeatureEffect,
@@ -12,7 +13,11 @@ import { abilityReason, AbilityPrice, useActInfo } from "../AbilityInfo";
 import { Sheet } from "../common";
 import { GameRow } from "../GameRow";
 import { Art, itemArt } from "../Art";
-import { confirm, type Hero } from "./paladinActions";
+import { applyCard } from "../Acts";
+import { concentrationCheck } from "../VitalsEditor";
+import { repeatPayments, repeatUse } from "../../rules/resources";
+import { useStore } from "../../state/store";
+import { change, confirm, type Hero } from "./paladinActions";
 
 export function PaladinChannel({c,sheet,onClose}: Hero & {onClose:()=>void}) {
   const [choice,setChoice] = useState<string>();
@@ -56,13 +61,14 @@ function Hands({c,sheet,card,onClose,onInfo,onDone}: Props) {
     const recipient = self ? c.name : name.trim();
     const result = heal ? "+" + quote.n + " хитов" : "устранено · " + chosen.join(", ");
     const text = "Наложение рук · " + recipient + " · " + result + " · осталось " + quote.after;
-    if (confirm({c,sheet},card,text,x=>{
+    const variant = actCards(c,sheet,actsFor(c)).find(k=>k.id===HANDS+(heal?"#0":"#1"));
+    if (variant && confirm({c,sheet},variant,text,x=>{
       if (self && heal) healCharacter(x,sheet,quote.n);
       if (self && chosen.includes("Яд") && !heal) setManualCondition(x,"poisoned",false);
     },quote.n)) (onDone ?? onClose)();
   };
   const options = ["Болезнь","Яд",...chosen.filter(v=>v!=="Болезнь" && v!=="Яд")];
-  return <Sheet open title="Наложение рук" art={actArt(card,c,sheet)} subtitle={"Действие · касание · "+left+" хитов в запасе"}
+  return <Sheet open className="pal-form" title="Наложение рук" art={actArt(card,c,sheet)} subtitle={"Действие · касание · "+left+" хитов в запасе"}
     onInfo={()=>onInfo(card)} onClose={onClose}
     footer={<button type="button" className="primary" onClick={submit} disabled={!!reason}>
       {heal ? "Восстановить "+quote.n+" хитов" : "Устранить за "+quote.n}
@@ -100,19 +106,19 @@ function Hands({c,sheet,card,onClose,onInfo,onDone}: Props) {
 }
 
 const range: Record<string,number> = {
-  [ROOTS]:10,[VOW]:10,[REDIRECT]:5,[RETALIATE]:30,[GUARD]:5,[DUPLICATE]:30,
+  [ROOTS]:10,[VOW]:10,[REDIRECT]:5,[RETALIATE]:30,[GUARD]:5,[DUPLICATE]:30,[DEFENSE]:10,
 };
 const limits: Record<string,number> = {
   [SENSE]:12,[SACRED]:60,[VOW]:60,[NIMBUS]:60,"ancients-elder-champion":60,
   "vengeance-avenging-angel":3600,"crown-exalted-champion":3600,"glory-living-legend":60,
-  "watchers-mortal-bulwark":60,"treachery-icon-of-deceit":60,"conquest-invincible-conqueror":60,
+  "watchers-mortal-bulwark":60,"treachery-icon":60,"conquest-invincible-conqueror":60,
   "glory-channel-divinity-peerless-athlete":600,"watchers-channel-divinity-watchers-will":60,
 };
 function Action(props: Props) {
   const {c,sheet,card,onClose,onInfo,onDone} = props;
   const key = card.key;
   const id = card.id === RETALIATE ? card.id : key;
-  const targets = [ROOTS,VOW,REDIRECT,RETALIATE,GUARD].includes(id);
+  const targets = [ROOTS,VOW,REDIRECT,RETALIATE,GUARD,DEFENSE].includes(id);
   const weapons = sheet.attacks.filter(a => c.inventory.some(i=>i.uid===a.uid && i.equipped));
   const [weapon,setWeapon] = useState(weapons[0]?.uid);
   const [target,setTarget] = useState("");
@@ -125,18 +131,23 @@ function Action(props: Props) {
   const [own,setOwn] = useState(false);
   const [spell,setSpell] = useState("");
   const [ally,setAlly] = useState(false);
+  const [payment,setPayment] = useState("");
   if (key===HANDS) return <Hands {...props}/>;
   const needsSave = id===ROOTS || id===RETALIATE;
   const needsDamage = id===REDIRECT || id===RETALIATE;
-  const needsVisible = [ROOTS,VOW,GUARD,DUPLICATE].includes(id);
+  const needsVisible = [ROOTS,VOW,GUARD,DUPLICATE,DEFENSE].includes(id);
   const amount = positiveAmount(damage);
   const dc = classDC(sheet);
   const attack = weapons.find(a=>a.uid===weapon);
   const selected = activeEffects(c).filter(e=>e.target==="self" && !e.id.startsWith("feature:"));
   const old = c.concentration && catalogFor(c).spells[c.concentration]?.name;
+  const pool = cost(card);
+  const repeats = pool && !pool.left ? repeatPayments(c,sheet,pool.res,card) : [];
+  const repeat = repeats.find(p=>p.id===payment);
   const distanceTooFar = range[id] && (!distance.trim() || !Number.isFinite(+distance) || +distance<0 || +distance>range[id]);
   const why = abilityReason(card,c,sheet) ||
-    (distanceTooFar ? "Допустимо до "+range[id]+" фт" :
+    (repeats.length && !repeat ? "Выберите ячейку V для повторного применения" :
+      distanceTooFar ? "Допустимо до "+range[id]+" фт" :
       needsVisible && !visible ? id===DUPLICATE ? "Нужно свободное видимое место" : "Подтвердите видимость" :
       targets && !target.trim() ? "Укажите цель" :
       id===SACRED && !attack ? "Выберите оружие в руке" :
@@ -149,16 +160,32 @@ function Action(props: Props) {
     : id===RETALIATE ? (result==="fail" ? amount : Math.floor(amount/2))+" излучением"
     : id===REDIRECT ? amount+" урона без снижения"
     : id===GUARD ? "Помеха атакующему"
+    : id===DEFENSE ? "КД +"+Math.max(1,sheet.mods.cha)+" против этого попадания · при промахе ответьте в досягаемости той же реакцией"
     : id===SACRED ? attack?.name+" · к атаке +"+Math.max(1,sheet.mods.cha)
     : id===VOW ? "Преимущество против выбранной цели"
-    : id===SENSE ? "60 фт · до конца следующего хода"
+    : id===SENSE ? "60 фт · кроме полного укрытия · до конца следующего хода"
     : id===DUPLICATE ? distance+" фт · концентрация до минуты"
     : id===NIMBUS ? "30 фт · 10 излучением в начале хода врага"
+    : id==="vengeance-avenging-angel" ? "Полёт 60 фт · аура 30 фт · МДР Сл "+dc
+    : id==="conquest-invincible-conqueror" ? "Сопротивление урону · +1 атака · крит 19–20"
+    : id==="ancients-elder-champion" ? "В начале хода +10 хитов"
     : id===TURN ? "МДР · Сл "+dc : card.duration;
   const use = () => {
     if (why) return;
     const name = target.trim();
     const label = [card.name,name,detail].filter(Boolean).join(" · ");
+    if (repeat) {
+      if (change(c,label+" · "+repeat.label,x=>{
+        if (!repeatUse(x,sheet,card,repeat)) return false;
+        markFeatureEffect(x,id,card.name,limits[id],detail);
+      })) (onDone ?? onClose)();
+      return;
+    }
+    if (card.dice && !limits[id]) {
+      if (applyCard(c,sheet,card)) (onDone ?? onClose)();
+      return;
+    }
+    let check: number | undefined;
     const ok = confirm(props,card,label,x=>{
       if (limits[id]) markFeatureEffect(x,id,card.name,limits[id],detail);
       if (id===SACRED) profile(x).weapon=weapon;
@@ -168,15 +195,15 @@ function Action(props: Props) {
         profile(x).restrained=name;
       }
       if (id===DUPLICATE) markFeatureConcentration(x,id,card.name,60,detail);
-      if (id===REDIRECT) {
-        const dc = recordHit(x,sheet,amount);
-        if (dc) note(x,"Для сохранения концентрации пройдите спасбросок ТЕЛ Сл "+dc);
-      }
+      if (id===REDIRECT) check = recordHit(x,sheet,amount);
       if (id==="cleansing-touch" && !ally) endSpellEffect(x,spell);
     });
-    if (ok) (onDone ?? onClose)();
+    if (ok) {
+      (onDone ?? onClose)();
+      if (check) concentrationCheck(useStore.getState().chars[c.id],check);
+    }
   };
-  return <Sheet open title={card.name} art={actArt(card,c,sheet)} onClose={onClose} onInfo={()=>onInfo(card)}
+  return <Sheet open className="pal-form" title={card.name} art={actArt(card,c,sheet)} onClose={onClose} onInfo={()=>onInfo(card)}
     subtitle={[card.economy==="reaction"?"Реакция":card.economy==="bonus"?"Бонусное действие":"Действие",
       cost(card)?.label,card.duration].filter(Boolean).join(" · ")}
     footer={<button type="button" className="primary" disabled={!!why} onClick={use}>Применить</button>}>
@@ -214,7 +241,9 @@ function Action(props: Props) {
       Заменить концентрацию · {old || "Текущий эффект"}
     </label>}
     {detail && <p>{detail}</p>}
-    {!!cost(card) && <p>Останется {Math.max(0,cost(card)!.left-cost(card)!.n)} из {cost(card)!.max}</p>}
+    {repeats.map(p=><GameRow key={p.id} art={p.art} title={p.label} detail={"Осталось "+p.left}
+      selected={p.id===payment} onTap={()=>setPayment(p.id)}/>)}
+    {!!pool && !repeats.length && <p>Останется {Math.max(0,pool.left-pool.n)} из {pool.max}</p>}
     {why && <p role="status">{why}</p>}
   </Sheet>;
 }
@@ -222,8 +251,8 @@ function Action(props: Props) {
 export default {
   classId:"paladin",
   handles:(card,c,sheet) => !!c.classes.some(k=>k.classId==="paladin") && (card.id===RETALIATE ||
-    [HANDS,GUARD,ROOTS,SACRED,VOW,SENSE,TURN,DUPLICATE,INSPIRE,REDIRECT,"cleansing-touch"].includes(card.key) ||
-    card.id===GUIDE || Object.hasOwn(limits,card.key) ||
+    [HANDS,GUARD,ROOTS,SACRED,VOW,SENSE,TURN,DUPLICATE,INSPIRE,REDIRECT,DEFENSE,SOUL,"cleansing-touch"].includes(card.key) ||
+    card.id===GUIDE || card.id===UNDYING+"#0" || Object.hasOwn(limits,card.key) ||
     (["channel-divinity","channel-divinity-paladin"].includes(cost(card)?.res ?? "") &&
       sheet.features.some(f=>f.classId==="paladin" && f.feature.id===card.key))),
   Action,
@@ -248,7 +277,7 @@ export default {
       : {title:"Наложение рук",detail:"Касание · "+available(sheet,HANDS)+" из "+cost(card)?.max+" хитов"};
     if (card.key===SENSE && !cost(card)?.max) return {detail:paladinReason(card,c,sheet) || "Нет применений"};
     if (card.key===GUARD) return {title:"Защита",detail:"Щит · союзник в 5 фт · помеха атакующему"};
-    if (card.id===GUIDE || card.key===INSPIRE) return {hideInCombat:true};
+    if (card.id===GUIDE || card.key===INSPIRE || card.key===SOUL || card.id===UNDYING+"#0") return {hideInCombat:true};
     if (card.key===TURN) return {detail:"МДР · Сл "+classDC(sheet)+" · 30 фт"};
   },
 } satisfies AbilityProfile;

@@ -15,6 +15,7 @@ export interface PaladinState {
   guidedRoll?: string;
   smiteRoll?: string;
   inspiring?: { roll: string; total: number; first: number; second: number };
+  exempt?: { afterRest: number; targets: string[] };
   events?: { at: number; text: string }[];
 }
 
@@ -25,11 +26,15 @@ export function validPaladinState(x: unknown): x is PaladinState {
     if (["weapon", "enemy", "restrained", "frightened", "guidedRoll", "smiteRoll", "wrathRoll"].includes(k)) return text(v);
     if (k === "wrathCast") return typeof v === "number" && Number.isSafeInteger(v) && v >= 0;
     if (k === "targetSelected") return typeof v === "boolean";
-    if (k === "inspiring") return object(v) && text(v.roll) && typeof v.total === "number"
+    if (k === "exempt") return object(v) && Object.keys(v).every(k=>k==="afterRest" || k==="targets") &&
+      Number.isSafeInteger(v.afterRest) && Array.isArray(v.targets) && v.targets.length<=100 &&
+      v.targets.every(target=>typeof target==="string" && !!target.trim() && target.length<=80);
+    if (k === "inspiring") return object(v) && Object.keys(v).every(k=>["roll","first","second","total"].includes(k)) &&
+      text(v.roll) && typeof v.total === "number"
       && Number.isInteger(v.total) && v.total >= 3 && v.total <= 36
       && [v.first,v.second].every(d=>typeof d === "number" && Number.isInteger(d) && d>=1 && d<=8);
     if (k === "events") return Array.isArray(v) && v.length <= 30 &&
-      v.every(e => object(e) && Number.isFinite(e.at) && text(e.text));
+      v.every(e => object(e) && Object.keys(e).every(k=>k==="at" || k==="text") && Number.isFinite(e.at) && text(e.text));
     return false;
   });
 }
@@ -46,6 +51,27 @@ export const ROOTS = "ancients-natures-wrath";
 export const NIMBUS = "holy-nimbus";
 export const INSPIRE = "glory-channel-divinity-inspiring-smite";
 export const GUIDE = "conquest-channel-divinity#1";
+export const UNDYING = "ancients-undying-sentinel";
+export const CONQUEROR = "conquest-invincible-conqueror";
+export const SOUL = "vengeance-soul-of-vengeance";
+export const EMISSARY = "redemption-emissary-of-redemption";
+export const DEFENSE = "glory-glorious-defense";
+const gifts: Record<string,string> = {
+  "ancients-elder-champion":"ancients","vengeance-avenging-angel":"vengeance","glory-living-legend":"glory",
+  "watchers-mortal-bulwark":"watchers","treachery-icon":"treachery",[CONQUEROR]:"conquest",
+  [NIMBUS]:"devotion","crown-exalted-champion":"crown",
+};
+
+export function paladinImmunity(c: Character,id:string):string | undefined {
+  const cls = paladin(c);
+  if (!cls || !conscious(c)) return;
+  if (id==="frightened" && cls.level>=10) return "Аура отваги";
+  if (id==="charmed" && cls.subclassId==="devotion" && cls.level>=7) return "Аура преданности";
+}
+export function conqueror(c: Character) {
+  const cls=paladin(c);
+  return cls?.level===20 && cls.subclassId==="conquest" && !!active(c,CONQUEROR);
+}
 
 export const profile = (c: Character) => ((c.profiles ??= {}).paladin ??= {});
 export function note(c: Character, value: string) {
@@ -53,7 +79,18 @@ export function note(c: Character, value: string) {
   state.events = [{at: Date.now(), text: value.slice(0,2048)}, ...(state.events ?? [])].slice(0,30);
 }
 export function finish(c: Character, key: string) {
-  if (c.vitals?.features) c.vitals.features = c.vitals.features.filter(f => f.id !== key);
+  if (c.vitals?.features?.some(f=>f.id===key)) c.vitals.features = c.vitals.features.filter(f => f.id !== key);
+}
+export function markExempt(c: Character,target: string) {
+  const name=target.trim();
+  const cls=paladin(c);
+  if (!name || name.length>80 || cls?.subclassId!=="redemption" || cls.level!==20) return false;
+  const afterRest=c.vitals?.lastLongRest ?? -1;
+  const prior=c.profiles?.paladin?.exempt;
+  const targets=prior?.afterRest===afterRest ? prior.targets : [];
+  if (targets.length>=100 || targets.some(t=>t.toLowerCase()===name.toLowerCase())) return false;
+  profile(c).exempt={afterRest,targets:[...targets,name]};
+  return true;
 }
 export function expirePaladin(c: Character) {
   const state = c.profiles?.paladin;
@@ -74,8 +111,16 @@ export function expirePaladin(c: Character) {
     delete state.targetSelected;
     finish(c,VOW);
   }
-  if (oath !== "devotion" || (cls?.level ?? 0) < 20) finish(c,NIMBUS);
+  for (const [id,owner] of Object.entries(gifts)) {
+    if (oath!==owner || cls?.level!==20) finish(c,id);
+  }
   if (oath !== "crown" || !capable(c)) finish(c,"crown-exalted-champion");
+  if (oath!=="redemption" || cls?.level!==20 || state.exempt?.afterRest!==(c.vitals?.lastLongRest ?? -1))
+    delete state.exempt;
+  if (oath!=="glory") {
+    delete state.inspiring;
+    delete state.smiteRoll;
+  }
   const cast = c.vitals?.effects?.find(e => e.id === WRATH)?.cast ?? 0;
   if (c.concentration !== WRATH || state.wrathCast !== cast) {
     delete state.wrathCast;
@@ -104,6 +149,12 @@ export function applyPaladin(sheet: Sheet, c: Character): Sheet {
     if (attack) {
       attack.toHit = calc([...attack.toHit.parts, { label: "Священное оружие", value: Math.max(1, sheet.mods.cha) }]);
       attack.magical = true;
+    }
+  }
+  if (conqueror(c)) {
+    sheet.attacksPerAction++;
+    for (const attack of sheet.attacks) {
+      if (attack.melee && attack.uid!=="unarmed") attack.critFrom=Math.min(19,attack.critFrom);
     }
   }
   return sheet;

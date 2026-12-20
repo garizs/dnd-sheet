@@ -2,17 +2,20 @@ import { useState } from "react";
 import { actsFor } from "../../data/personal";
 import { actCards } from "../../rules/acts";
 import { actArt } from "../../rules/abilityList";
-import { active, capable, conscious, finish, NIMBUS, paladin, profile, ROOTS, SACRED, SENTINEL, VOW, WRATH } from "../../rules/profiles/paladin";
+import { active, capable, conscious, EMISSARY, finish, markExempt, NIMBUS, paladin, profile, ROOTS,
+  SACRED, SENTINEL, SOUL, VOW, WRATH } from "../../rules/profiles/paladin";
 import { classDC, nimbusDamage, SENSE } from "../../rules/profiles/paladinActions";
-import { endSpellEffect, getSpellEffect } from "../../rules/vitals";
+import { endSpellEffect, getSpellEffect, healCharacter } from "../../rules/vitals";
+import { derive } from "../../rules/derive";
 import { useStore } from "../../state/store";
-import type { AttackProfile } from "../attackProfiles";
+import type { AttackProfile, Shoot } from "../attackProfiles";
 import { useActInfo } from "../AbilityInfo";
 import { Art } from "../Art";
 import { Sheet } from "../common";
 import { GameRow } from "../GameRow";
 import { change, type Hero } from "./paladinActions";
 import { Distribution, WrathResult } from "./paladin";
+import "./paladin.css";
 
 function Auras({c,sheet}: Hero) {
   const info = useActInfo(c,sheet);
@@ -31,7 +34,7 @@ function Auras({c,sheet}: Hero) {
   const why = awake ? "+"+Math.max(1,sheet.mods.cha)+" к спасброскам" : "Нет сознания";
   const allowed = capable(c) && !!ally.trim() && !!distance.trim() && Number(distance)>=0 && Number(distance)<=radius;
   return <>
-    <button className="ghost play-state" type="button" onClick={()=>setOpen(true)}
+    <button className="ghost play-state pal-aura" type="button" onClick={()=>setOpen(true)}
       aria-label={"Ауры · "+why+" · "+radius+" фт"}>
       {cards.map(k=><Art key={k.id} art={actArt(k,c,sheet)} size={26}/>)}
       <span>{cards.length>1?"Ауры":"Аура защиты"} · {why} · {radius} фт</span>
@@ -58,8 +61,54 @@ function Auras({c,sheet}: Hero) {
   </>;
 }
 
-function Status({c,sheet}: Hero) {
+function Emissary({c}: Pick<Hero,"c">) {
+  const [target,setTarget]=useState("");
+  const [hit,setHit]=useState("");
+  const name=target.trim();
+  const exempt=c.profiles?.paladin?.exempt?.targets ?? [];
+  const lost=exempt.some(t=>t.toLowerCase()===name.toLowerCase());
+  const valid=/^\d+$/.test(hit) && Number.isSafeInteger(+hit);
+  return <details className="pal-form">
+    <summary><Art art={"feature:"+EMISSARY} size={24}/> Эмиссар искупления</summary>
+    <label>Существо<input maxLength={80} value={target} onChange={e=>setTarget(e.target.value)}/></label>
+    {lost ? <p>Сопротивление и ответный урон против этой цели не действуют до продолжительного отдыха.</p> : <>
+      <p>Сопротивление урону от существа. При попадании оно получает излучением половину нанесённого вам урона.</p>
+      <label>Урон после сопротивления<input inputMode="numeric" value={hit} onChange={e=>setHit(e.target.value)}/></label>
+      {valid && <p>Отметьте у цели вручную · {Math.floor(+hit/2)} излучением</p>}
+      <button type="button" disabled={!name || exempt.length>=100} onClick={()=>change(c,
+        "Эмиссар искупления · защита от "+name+" прекратилась",x=>markExempt(x,name))}>
+        Атаковал, применил заклинание или нанёс иной урон
+      </button>
+    </>}
+    {!!exempt.length && <p>Исключения до продолжительного отдыха · {exempt.join(", ")}</p>}
+  </details>;
+}
+
+function Vengeance({c,sheet,shoot}: Hero & {shoot: Shoot}) {
+  const [trigger,setTrigger]=useState(false);
+  const [distance,setDistance]=useState("5");
+  const attacks=sheet.attacks.filter(a=>a.melee && a.uid!=="unarmed");
+  if (!c.profiles?.paladin?.targetSelected || !attacks.length || !capable(c)) return null;
+  return <details className="pal-form">
+    <summary><Art art={"feature:"+SOUL} size={24}/> Душа мести · реакция</summary>
+    <label className="row"><input type="checkbox" checked={trigger} onChange={e=>setTrigger(e.target.checked)}/>
+      Цель Обета совершает атаку
+    </label>
+    <label>Расстояние до цели, фт<input inputMode="numeric" value={distance} onChange={e=>setDistance(e.target.value)}/></label>
+    {attacks.map(a=>{
+      const far=!distance.trim() || !(+distance>=0 && +distance<=(a.reach ?? 5));
+      const why=c.turn?.reaction ? "Реакция потрачена" : far ? "Цель вне досягаемости" : !trigger ? "Подтвердите событие" : "";
+      return <button key={a.uid} type="button" disabled={!!why || !!c.pendingAttack}
+        onClick={()=>{setTrigger(false);shoot(a,"opportunity",false,false,"Душа мести");}}>
+        {a.name} · {why || "Атаковать реакцией"}
+      </button>;
+    })}
+  </details>;
+}
+
+function Status({c,sheet,shoot}: Hero & {shoot: Shoot}) {
   const state = c.profiles?.paladin;
+  const cls = paladin(c);
   const [distance,setDistance] = useState("15");
   const roll = useStore(s=>s.lastRoll?.id);
   const event = state?.events?.[0];
@@ -67,6 +116,7 @@ function Status({c,sheet}: Hero) {
   const enemy = active(c,VOW) && state?.enemy;
   return <>
     <Auras c={c} sheet={sheet}/>
+    {cls?.subclassId==="redemption" && cls.level===20 && <Emissary c={c}/>}
     {active(c,SACRED) && <button type="button" className="ghost"
       onClick={()=>change(c,"Оружие передано · благословение завершено",x=>finish(x,SACRED))}>
       Передать оружие · прекратить эффект
@@ -80,6 +130,7 @@ function Status({c,sheet}: Hero) {
         onClick={()=>change(c,"Обет завершён · "+enemy+" · 0 хитов",x=>finish(x,VOW))}>
         У цели 0 хитов
       </button>
+      {!!cls && cls.level>=15 && <Vengeance c={c} sheet={sheet} shoot={shoot}/>}
     </div>}
     {active(c,ROOTS) && state?.restrained && <details>
       <summary>{state.restrained} · опутана · повтор в конце хода</summary>
@@ -128,5 +179,9 @@ export default {
   end(x) {
     const sense = active(x,SENSE);
     if (sense && sense.remaining<=6) finish(x,SENSE);
+  },
+  start(x) {
+    if (active(x,"ancients-elder-champion") && paladin(x)?.subclassId==="ancients")
+      healCharacter(x,derive(x),10);
   },
 } satisfies AttackProfile;

@@ -25,9 +25,9 @@ export type AfterRollProps = {
 export function AfterRollAbilities(props: AfterRollProps) {
   const { c, sheet, kind, skillId, total, onBonus } = props;
   if (tableActs()) return null;
-  const focus = kind === "attack" && sheet.features.some(f => f.feature.id === "focused-aim");
+  const focus = kind === "attack" && props.face!==1 && sheet.features.some(f => f.feature.id === "focused-aim");
   const knack = kind === "check" && canTryKnack(sheet,skillId);
-  const homing = kind==="attack" && [BLADE,SECOND].includes(props.attackId ?? "") && has(sheet,"soulknife-soul-blades");
+  const homing = kind==="attack" && props.face!==1 && [BLADE,SECOND].includes(props.attackId ?? "") && has(sheet,"soulknife-soul-blades");
   const offers = [focus && "focused-aim#0",knack && "soulknife-psionic-power#1",homing && "soulknife-soul-blades#0"];
   const cards = offers.some(Boolean) ? actCards(c,sheet,actsFor(c)).filter(k => offers.includes(k.id)) : [];
   return <>
@@ -42,6 +42,10 @@ function AfterFailure({ c, sheet, total, applied, onBonus, card }: AfterRollProp
   const [expanded, setExpanded] = useState(false);
   const [count, setCount] = useState(1);
   const [face, setFace] = useState<number>();
+  const physical=useStore(s=>s.physicalDice);
+  const [input,setInput]=useState("");
+  const sides=card.dice?.expr.dice[0]?.d ?? 0;
+  const valid=/^\d{1,2}$/.test(input) && Number(input)>0 && Number(input)<=sides;
   const [message, setMessage] = useState("");
   const [paid, setPaid] = useState<{ before:number; amount: number; bonus: number }>();
   if (!card.cost || !("res" in card.cost)) return null;
@@ -94,6 +98,9 @@ function AfterFailure({ c, sheet, total, applied, onBonus, card }: AfterRollProp
       </div>
       <b>{total} + {count * 2} = {total + count * 2}</b>
       <button className="primary" disabled={count > left} onClick={() => apply(true)}>Отметить расход · {count} ци</button>
+    </> : face === undefined && physical ? <>
+      <label className="aa-inline">Грань к{sides}<input inputMode="numeric" value={input} onChange={e=>setInput(e.currentTarget.value)}/></label>
+      <button className="primary" disabled={!valid || !left} onClick={()=>setFace(Number(input))}>Учесть грань</button>
     </> : face === undefined ? <button className="primary" disabled={!left} onClick={() => {
       if (card.dice && !tableActs()) setFace(rollExpr(card.dice.expr).total);
     }}>{homing ? "Промах" : "Проверка провалена"} · бросить {card.dice?.text}</button> : <>

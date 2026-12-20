@@ -1,0 +1,238 @@
+import { browser, check, career, hero, hp, slots, expect, gear, action, nav, prepared, rig, swapPrepared, passMinutes } from "./divine-browser.mjs";
+
+const channel="channel-divinity", recovery="cleric-harness-divine-power";
+const turn=channel+"-turn-undead", life=channel+"-preserve-life", war="war-war-priest";
+const cleric=(sub="life",level=6,opts={})=>hero("Лада",[career("cleric",level,sub)],Math.min(35,3+level*7),{
+  base:{str:13,dex:9,con:13,int:11,wis:17,cha:13},skills:["medicine","insight"],
+  inventory:[gear(["arcana","grave","trickery","peace","knowledge","light"].includes(sub)?"scale-mail":"chain-mail"),gear("shield")],
+  spells:prepared("cleric","sacred-flame","light","guidance","thaumaturgy",
+    ...["healing-word","sanctuary","shield-of-faith","command","detect-evil-and-good","guiding-bolt","aid","silence","dispel-magic","spirit-guardians"].slice(0,4+level)),
+  ...opts,
+});
+const blessing={concentration:"bless",concentrationSlot:1,slotsUsed:slots(1),
+  vitals:{cast:1,effects:[{id:"bless",slot:1,classId:"cleric",target:"other",concentration:true,cast:1,remaining:60}]}};
+const fill=async(p,label,n)=>p.getByLabel(label,{exact:true}).fill(String(n));
+const next=async tap=>{await tap("Завершить ход");await tap("Следующий ход");};
+const spend="Применить за 1 канал";
+const give=async(p,i,cur,max,amount)=>{
+  await fill(p,"Цель "+i, i===1?"Глеб":"Яна");
+  await fill(p,"Хиты "+i,cur);await fill(p,"Максимум "+i,max);await fill(p,"Прибавка "+i,amount);
+};
+for(const low of [true,false])await check(low?"cleric-09":"cleric-22",cleric("life",low?2:6,blessing),async ({p,tap,$,snap,btn,close,reload})=>{
+  await snap("before");await tap(action($,life));await give(p,1,3,low?16:17,6);
+  await expect(btn(spend)).toBeDisabled();await snap("excess");
+  await fill(p,"Прибавка 1",5);
+  if(low){
+    await p.getByLabel("Вид цели 1").selectOption("construct");await expect(btn(spend)).toBeDisabled();
+    await snap("construct");await p.getByLabel("Вид цели 1").selectOption("ally");
+  }
+  await tap("Добавить цель");await give(p,2,low?5:0,low?20:26,low?5:13);
+  if(!low){
+    await fill(p,"Хиты 2",4);await expect(btn(spend)).toBeDisabled();await snap("changed");
+    await fill(p,"Хиты 2",0);await tap("Описание умения");await snap("help");await close();
+    await expect(p.getByLabel("Прибавка 2")).toHaveValue("13");
+  }
+  await expect(btn(spend)).toBeEnabled();await snap("allocation");
+  if(low) await tap(spend); else await btn(spend).evaluate(b=>{b.click();b.click()});
+  const now=await snap("committed");expect(now.used[channel]).toBe(1);expect(now.turn.action).toContain("Сохранение жизни");
+  expect(now.profiles.divine.last.lines.join(" ")).toContain(low?"10/20":"13/26");
+  expect((await reload()).used[channel]).toBe(1);
+});
+await check("cleric-04",cleric("life",6,{...blessing,used:{[channel]:1}}),async ({p,tap,$,snap,rest,finish,reload})=>{
+  await snap("before");await tap(action($,turn));
+  for(let i=0;i<3;i++)await tap("Добавить цель");
+  await p.getByLabel("ПО цели 2").selectOption("1");await tap($(".divine-stack button").filter({hasText:"Провал"}).last());
+  await snap("outcomes");await tap(spend);const result=await snap("spent");
+  expect(result.used[channel]).toBe(2);
+  expect(result.profiles.divine.last.lines.join(" ")).toMatch(/Уничтожена.*Изгнана.*без эффекта/);
+  await next(tap);await expect($('[data-act="'+life+'"] .game-row').first()).toHaveAttribute("data-muted","true");
+  await snap("blocked");await rest();await finish();await tap("Готово");
+  const now=await reload();expect(now.used[channel]??0).toBe(0);expect(now.slotsUsed[0]).toBe(1);
+});
+await check("cleric-06",cleric("life",6,{slotsUsed:slots(0,1,1),choices:{"optional:cleric":[recovery]}}),async({p,tap,$,snap,btn,rest,finish,reload})=>{
+  await snap("before");await tap(action($,recovery));
+  await expect(btn("III · ячейка 2")).toBeDisabled();
+  await tap("II · ячейка 3");await snap("choice");await tap("Подтвердить восстановление · ▲");
+  const spent=await snap("spent");expect(spent.used).toMatchObject({[channel]:1,[recovery]:1});expect(spent.slotsUsed).toEqual(slots(0,0,1));
+  await rest();await finish();await tap("Готово");
+  const short=await snap("short");expect(short.used[channel]??0).toBe(0);expect(short.used[recovery]).toBe(1);
+  await rest("long");await finish();await tap("Готово");const now=await reload();
+  expect(now.used[recovery]??0).toBe(0);
+});
+await check("cleric-11",cleric("light",1,{base:{str:11,dex:9,con:13,int:9,wis:15,cha:11}}),async({p,tap,$,snap,btn,reload})=>{
+  await snap("before");await tap(action($,"light-warding-flare"));await tap(p.getByText(/Видимая атака/));
+  await tap(p.getByText("Есть иммунитет к ослеплению"));await expect(btn("Создать помеху · ◆")).toBeDisabled();await snap("immune");
+  await tap(p.getByText("Есть иммунитет к ослеплению"));await tap("Создать помеху · ◆");await snap("used");
+  const now=await reload();expect(now.used["light-warding-flare"]).toBe(1);expect(now.turn.reaction).toContain("вспышка");
+});
+await check("cleric-12",cleric("nature",6),async({p,tap,$,snap,editor,reload})=>{
+  await snap("before");await editor();await tap("По типам");
+  await fill(p,"яд",11);await expect(p.getByLabel(/Сдерживание стихий/)).toBeDisabled();
+  await fill(p,"яд","");await fill(p,"огонь",11);
+  await tap(p.getByText("◆ Сдерживание стихий"));await snap("resist");
+  await tap($(".vital-type").filter({hasText:"огонь"}).getByLabel("Сопротивление"));
+  await tap("Принять урон · 5"); const now=await reload();
+  expect(now.hp.current).toBe(30);expect(now.turn.reaction).toContain("Сдерживание");
+});
+await check("cleric-14",cleric("trickery",2,blessing),async({p,tap,$,snap,close,btn,reload})=>{
+  const key="trickery-channel-divinity-invoke-duplicity";
+  await snap("before");await tap(action($,key));await tap(p.getByText(/Видимое свободное место/));
+  await expect(btn(spend)).toBeDisabled();await close();expect((await snap("cancelled")).concentration).toBe("bless");
+  await tap(action($,key));await tap(p.getByText(/Видимое свободное место/));await tap(p.getByText(/Прервать концентрацию ·/).last());
+  await tap(spend);const active=await snap("effect");expect(active.concentration).toBe("feature:"+key);
+  await tap($(".game-row-main").filter({hasText:"Переместить копию"}));await tap(p.getByText(/Видимое место в 30/));await tap("Переместить копию · ▲");
+  const now=await reload();expect(now.turn.bonus).toContain("копию");expect(now.used[channel]).toBe(1);
+});
+await check("cleric-20",cleric("forge",1,{inventory:[gear("chain-mail"),gear("shield"),gear("plate-armor",{equipped:false,stats:{magical:true}})]}),async({p,tap,$,snap,rest,finish,reload})=>{
+  await expect($(".vital-ac")).toContainText("КД 18");await snap("before");
+  await rest("long");await expect($("#forge-item option[value=plate-armor]")).toBeDisabled();
+  await $("#forge-item").selectOption("chain-mail");
+  await snap("choice");await finish();await tap("Готово");
+  await expect($(".vital-ac")).toContainText("КД 19");await snap("battle");
+  await tap(nav($,"Лист"));await snap("sheet");await tap(nav($,"Вещи"));await snap("items");
+  expect((await reload()).profiles.divine.forge).toBe("chain-mail");
+});
+
+for(const f of [10,11,20])await check("cleric-08"+(f===10?"":"-"+f),cleric("life",f===20?20:10),async({p,tap,$,snap,rest,finish,dialog,face,reload})=>{
+  await snap("before");await tap(action($,"divine-intervention"));
+  if(f===20)await expect(dialog()).toContainText("Успех без броска");else await face(f,100);
+  await tap(/Подтвердить просьбу/);const used=await snap("outcome");
+  expect(!!used.resourceEffects?.interventionUntil).toBe(f!==11);
+  if(f!==20)await expect(dialog()).toContainText("к100 · "+f);
+  await tap("Готово");await rest("long");await finish();await tap("Готово");
+  const now=await reload();expect(!!now.resourceEffects?.interventionUntil).toBe(f!==11);
+});
+await check("cleric-03",cleric("life",6,blessing),async({p,tap,$,btn,snap,dialog,doneRoll,hold,close,reload})=>{
+  await snap("before");await tap("I");await tap("Открыть · Лечащее слово");
+  await tap(dialog().getByRole("button",{name:/II 3\/3/}).first());await tap("На союзника");await snap("payment");
+  await rig(p,[2,4],[3,4]);await tap(/Наложить и бросить/);
+  await expect($("dialog.roll[open] .total")).toHaveText("13");
+  const now=await snap("healing");expect(now.hp.current).toBe(39);expect(now.slotsUsed).toEqual(slots(1,1));
+  await hold($("dialog.roll[open] .roll-info"));await snap("rule");await close();await expect($("dialog.roll[open] .total")).toHaveText("13");
+  await doneRoll();await snap("after");await tap("Заговоры");await snap("cantrip");expect((await reload()).turn.bonus).toContain("Лечащее слово");
+});
+await check("cleric-13",cleric("tempest",2),async({p,tap,$,snap,close,dialog,reload})=>{
+  await snap("before");await tap("I");await tap("Открыть · Волна грома");await tap("Разрушительный гнев");
+  await snap("choice");await close();expect((await snap("cancel")).used[channel]??0).toBe(0);
+  await tap("Открыть · Волна грома");await tap("Разрушительный гнев");await tap(/Наложить и бросить/);
+  await expect($("dialog.roll[open] .total")).toHaveText("16");await expect(dialog()).toContainText("8");
+  await snap("maximum");expect((await reload()).used[channel]).toBe(1);
+});
+await check("cleric-16",cleric("arcana",6),async({p,tap,$,snap,dialog,btn,reload})=>{
+  await tap("I");await tap("Открыть · Лечащее слово");
+  await tap(dialog().getByRole("button",{name:/II 3\/3/}).first());await tap("На союзника");await snap("before");
+  await tap(/Наложить и бросить/);await tap(p.getByText(/Разрушитель заклинаний · до/));
+  await fill(p,"Заклинание на союзнике","Паутина");await expect(dialog().getByRole("button",{name:"III",exact:true})).toBeDisabled();
+  await tap(dialog().getByRole("button",{name:"II",exact:true}));await snap("choose");await tap("Прекратить одно заклинание");
+  await expect(btn("Прекратить одно заклинание")).toHaveCount(0);await snap("ended");
+  expect((await reload()).profiles.divine.last.lines[0]).toContain("Паутина");
+});
+await check("cleric-21",cleric("grave",2),async({p,tap,$,snap,reload})=>{
+  await snap("before");await tap(action($,"grave-channel-divinity-path-to-the-grave"));
+  await fill(p,"Видимая цель","Василиск");await tap(p.getByText("Цель видна в 30 фт"));await tap(spend);
+  const mark=$(".game-row-main").filter({hasText:"первое попадание"});await tap(mark);await tap("Промах · сохранить метку");
+  await next(tap);const before=await snap("kept");expect(before.profiles.divine.path.target).toBe("Василиск");
+  await tap(mark);await tap("Первое попадание");
+  const now=await reload();expect(now.profiles.divine.path).toBeUndefined();expect(now.used[channel]).toBe(1);
+  expect(now.profiles.divine.last.lines[0]).toContain("уязвимость");
+});
+await check("cleric-17",cleric("peace",2),async({p,tap,$,snap,doneRoll,btn,reload})=>{
+  await snap("before");await tap(action($,"peace-channel-divinity-balm-of-peace"));
+  await tap(p.getByText(/Двигаюсь до/));await tap(spend);
+  await tap($(".game-row-main").filter({hasText:"Цель в 5 фт"}).first());await fill(p,"Цель в 5 фт","Глеб");
+  await rig(p,[3,6],[5,6]);await tap("Бросить 2к6 + МДР");
+  await expect($("dialog.roll[open] .total")).toHaveText("12");await snap("result");await doneRoll();
+  await fill(p,"Цель в 5 фт","Глеб");await expect(btn("Бросить 2к6 + МДР")).toBeDisabled();await snap("once");
+  await tap("Завершить движение");expect((await reload()).used[channel]).toBe(1);
+});
+await check("cleric-19",cleric("twilight",2,{hp:hp(17,8)}),async({p,tap,$,snap,face,doneRoll,btn,reload})=>{
+  await snap("before");await tap(action($,"twilight-channel-divinity-twilight-sanctuary"));
+  await tap(p.getByText("Показываю священный символ"));await tap(spend);await tap("Завершить ход");
+  await tap($(".game-row-main").filter({hasText:"В конце хода · 30 фт"}));await tap(p.getByText("Конец хода в пределах 30 фт"));
+  await face(4,6);await tap("Временные хиты · 1к6 + 2");await expect($("dialog.roll[open] .total")).toHaveText("6");await doneRoll();
+  await expect(btn(/Заменить на 6/)).toBeVisible();await snap("temp");await tap(/Оставить 8/);
+  const now=await reload();expect(now.used[channel]).toBe(1);expect(now.hp.temp).toBe(8);
+});
+
+
+await check("cleric-01",cleric(),async ctx=>{
+  const {snap,reload,tap,$}=ctx;await snap("before");await swapPrepared(ctx,"Убежище",10);
+  await tap("I");await expect($('button[aria-label="Открыть · Убежище"]')).toHaveCount(0);
+  const now=await reload();expect(now.spells.find(s=>s.id==="detect-magic").prepared).toBe(true);
+});
+await check("cleric-02",cleric("life",6,{...blessing,slotsUsed:slots(4,3,3),spells:prepared("cleric","detect-magic")}),async({p,$,tap,snap,dialog,reload})=>{
+  await snap("before");await tap(nav($,"Магия"));await tap("Ритуалы");
+  await tap($('.game-row-main:has([data-art="spell:detect-magic"])').first());await tap("Ритуал · без ячейки");
+  await expect(dialog()).toContainText(/Прервёт концентрацию/);await snap("warning");await tap(/Начать ритуал/);
+  const begun=await snap("casting");expect(begun.concentration).toBe("detect-magic");expect(begun.pendingSpell.stage).toBe("casting");
+  await tap(p.getByText(/Сохранялась концентрация/));await tap("Завершить ритуал");
+  const now=await reload();expect(now.pendingSpell).toBeUndefined();expect(now.slotsUsed).toEqual(slots(4,3,3));expect(now.vitals.elapsed).toBeGreaterThanOrEqual(600);
+});
+await check("cleric-05",cleric("life",6,blessing),async ctx=>{
+  const {p,$,tap,snap,reload}=ctx;
+  await snap("before");await tap("Открыть · Божественное оружие");await tap("Наложить и бросить к20");await tap("Промах");
+  const one=await snap("first");expect(one.slotsUsed[1]).toBe(1);expect(one.concentration).toBe("bless");
+  const row=$('.effect-read:has([data-art="spell:spiritual-weapon"])');
+  await next(tap);await tap(row);await snap("repeat");await tap("Атаковать снова · к20");await tap("Промах");
+  const two=await snap("second");expect(two.slotsUsed[1]).toBe(1);expect(two.turn.bonus).toBeTruthy();expect(two.concentration).toBe("bless");
+  await tap(row);await expect(ctx.btn("Атаковать снова · к20")).toBeDisabled();await ctx.close();
+  await passMinutes(ctx,1);await expect(row).toHaveCount(0);expect((await reload()).slotsUsed[1]).toBe(1);
+});
+for(const level of [4,3])await check(level===4?"cleric-07":"cleric-07-pal3",cleric("life",6,{classes:[career("cleric",6,"life"),career("paladin",level,"devotion")]}),async({p,$,tap,dialog,rest,finish,snap,reload})=>{
+  const oath="channel-divinity-turn-the-unholy";
+  await snap("before");await tap(action($,turn));await expect(dialog()).toContainText("МДР против 16");await snap("cleric");await tap(spend);
+  const one=await snap("spent");expect(one.used[channel]).toBe(1);await next(tap);await tap(action($,oath));
+  await expect(dialog()).toContainText("Сл 14");await snap("paladin");await tap(dialog().getByRole("button",{name:"Применить"}));
+  await next(tap);const two=await reload();expect(two.used[channel]).toBe(2);expect(two.used["channel-divinity-paladin"]).toBeFalsy();
+  for(const id of [turn,oath])await expect($('[data-act="'+id+'"] .game-row').first()).toHaveAttribute("data-muted","true");
+  await tap(nav($,"Магия"));await snap("magic");await tap(nav($,"Бой"));
+  await rest();await finish();await tap("Готово");expect((await snap("reset")).used[channel]??0).toBe(0);
+});
+await check("cleric-10",cleric("knowledge",2),async ctx=>{
+  const {p,$,tap,snap,dialog,reload}=ctx;
+  const key="knowledge-channel-divinity-knowledge-of-the-ages";
+  await tap(nav($,"Умения"));await tap($('[data-ability="'+key+'"] .game-row-main').first());
+  await snap("description");await tap("К бою");await tap(action($,key));
+  await dialog().locator("select").selectOption("stealth");await snap("skill");await tap(spend);
+  await tap(nav($,"Лист"));await tap("Навыки");
+  const stealth=$(".main-skill-group .main-check").filter({hasText:"Скрытность"}); await expect(stealth).toContainText("+2");await stealth.scrollIntoViewIfNeeded();await snap("temporary");await tap(nav($,"Бой"));await passMinutes(ctx,10);
+  await tap(nav($,"Лист"));await tap("Навыки");await expect(stealth).toContainText("+0");await stealth.scrollIntoViewIfNeeded();await snap("expired");
+  const now=await reload();expect(now.profiles.divine.knowledge).toBeUndefined();expect(now.used[channel]).toBe(1);
+});
+await check("cleric-18",cleric("order",1,{spells:prepared("cleric","bless")}),async({p,$,tap,snap,dialog,reload,btn})=>{
+  await snap("before");await tap("Открыть · Благословение");await tap(p.getByText("Цели · 3"));
+  await fill(p,"Цель 1","Глеб");await fill(p,"Цель 2","Яна");await tap("Наложить «Благословение»");
+  await tap($(".game-row-main").filter({hasText:"Голос авторитета"}).first());await dialog().locator("select").selectOption("Яна");
+  await fill(p,"Видимая жрецу цель атаки","Кобольд");
+  await expect(btn("Отметить атаку союзника")).toBeDisabled();await snap("declined");
+  await tap(p.getByText("Союзник может потратить ◆"));await tap("Отметить атаку союзника");
+  const result=await reload();expect(result.turn.reaction).toBeFalsy();expect(result.profiles.divine.last.lines[0]).toContain("Яна");
+});
+for(const lv of [17,18])await check(lv===17?"cleric-24":"cleric-24-18",cleric("life",lv),async({p,$,tap,snap,dialog,reload})=>{
+  await snap("before");await expect($(".divine-group .res-bar").first()).toContainText(lv===17?"2/2":"3/3");
+  await tap("Открыть · Лечение ран");await tap(dialog().getByRole("button",{name:/II 3\/3/}).first());
+  await tap("На союзника");await expect(dialog()).toContainText("2к8 максимум");await snap("max");await tap("Наложить «Лечение ран»");
+  await expect($(".divine-report")).toContainText("24");await snap("result");
+  const now=await reload();expect(now.hp.current).toBe(39);expect(now.slotsUsed[1]).toBe(1);
+});
+for(const low of [true,false])await check(low?"cleric-15":"cleric-23",cleric("war",low?2:6,{inventory:[gear("mace"),gear("chain-mail"),gear("shield")],used:{[war]:low?0:3,[channel]:low?0:1}}),async({p,$,tap,snap,face,dialog,rest,finish,reload})=>{
+  await snap("before");await face(8);await tap($("#combat-attacks .game-row-main").filter({hasText:"Булава"}).first());
+  if(!low){await tap("Промах");await face(7);await tap(action($,war));}
+  await expect($("dialog.roll[open] .total")).toHaveText("12");await snap("attack");
+  await tap(/Направленный удар \+10/);await expect($("dialog.roll[open] .total")).toHaveText("22");await snap("boost");
+  await tap("Промах");const now=await reload();expect(now.used[channel]).toBe(low?1:2);
+  if(!low){
+    expect(now.used[war]).toBe(4);await rest();await finish();await tap("Готово");
+    const short=await snap("short");expect(short.used[war]).toBe(4);expect(short.used[channel]??0).toBe(0);
+    await rest("long");await finish();await tap("Готово");expect((await snap("long")).used[war]??0).toBe(0);
+  }
+});
+for(const blessed of [true,false])await check("cleric-bless-"+blessed,cleric("life",6,{...blessing,vitals:{...blessing.vitals,effects:[{...blessing.vitals.effects[0],target:blessed?"self":"other"}]}}),async({p,$,tap,face,input,snap,btn,reload})=>{
+  await snap("before");await face(8);await input(24);
+  await expect($("dialog.roll[open] .total")).toHaveText("10");await snap("save");
+  if(blessed){await face(2,4);await tap("Благословение · добавить к4");await expect($("dialog.roll[open] .total")).toHaveText("12");await snap("bonus");}
+  else await expect(btn("Благословение · добавить к4")).toHaveCount(0);
+  expect((await reload()).concentration).toBe(blessed?"bless":null);
+});
+
+await browser.close();

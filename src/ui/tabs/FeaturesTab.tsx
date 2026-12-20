@@ -153,7 +153,7 @@ export function FeaturesTab({ c, sheet, onCombat }: { c: Character; sheet: Sheet
       return setRest(row.when);
     }
     close();
-    onCombat?.(card.on || row.when === "miss" ? "attack" : card.key);
+    onCombat?.(card.on && row.when==="hit" || row.when === "miss" || row.hideInCombat && !!card.on ? "attack" : card.key);
   };
   const editable = row && feature && <>
     <EffectChoices owner={{id:feature.id,name:feature.name,classId:feature.class,effects:feature.effects ?? []}} c={c} sheet={sheet}/>
