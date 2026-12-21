@@ -131,10 +131,12 @@
   border: none;
   letter-spacing: -.015em;
 }
-.play-mark { flex: 0 1 auto; display: grid; align-content: center; text-align: start; }
+.play-mark { flex: 0 1 auto; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; text-align: start; }
 .play-mark + .play-mark { margin-left: 5px; }
 .play-mark[data-spent=true] { color: var(--mobile-secondary); }
-.play-mark small { max-width: 6rem; display: block; line-height: 1.2; font-size: .75rem; margin-top: 3px; }
+/* Three spent actions still fit side by side at 360px. Give each caption
+   enough space for «Провоцированная» before wrapping the second word. */
+.play-mark small { max-width: 6.875rem; display: block; line-height: 1.2; font-size: .75rem; margin-top: 3px; hyphens: auto; overflow-wrap: anywhere; }
 .play-budget .play-next {
   margin-inline-start: auto;
   padding: 6px 10px;

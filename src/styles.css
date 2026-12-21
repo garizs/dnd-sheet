@@ -61,7 +61,7 @@ button {
   cursor: pointer;
   touch-action: manipulation;
 }
-button:active { transform: scale(0.97); }
+button:enabled:active { box-shadow: inset 0 0 0 2px color-mix(in srgb, currentColor 42%, transparent); }
 button.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
 button.ghost { background: transparent; border-color: transparent; }
 button.danger { color: var(--bad); }

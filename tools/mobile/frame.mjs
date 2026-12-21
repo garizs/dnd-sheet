@@ -15,7 +15,7 @@ export async function phoneFrame(page,options) {
     const scope=dialogs.at(-1)??document;
     const selectors='button,[role="button"],[role="switch"],[role="checkbox"],summary,textarea,input:not([type="hidden"]),select,a[href]';
     const min={width:null,height:null,primary:null};
-    const issues=[], marks=new Set(), counters={controls:0,disabled:0,primary:0,labels:0,images:0};
+    const issues=[], wrappedWords=[], marks=new Set(), counters={controls:0,disabled:0,primary:0,labels:0,images:0};
     const title=scope.querySelector(".sheet-title");
     const info=title?.querySelector(".roll-info")?.getBoundingClientRect();
     const close=title?.querySelector(".sheet-close")?.getBoundingClientRect();
@@ -52,6 +52,23 @@ export async function phoneFrame(page,options) {
       if(primary)min.primary=Math.min(min.primary??h,h);
       const width=w<44, height=h<(primary?46:44);
       if(width||height) issues.push({type:"target",...describe(el),w,h,primary});
+      // A label can fit its bounding box and still strand a single letter.
+      // Inspect direct captions without counting an icon or the price below it.
+      if(el.matches("button[data-button]")&&h>44){
+        const range=document.createRange();
+        for(const node of el.childNodes){
+          if(node.nodeType!==Node.TEXT_NODE)continue;
+          for(const m of node.data.matchAll(/\p{L}{3,}/gu)){
+            range.setStart(node,m.index);
+            range.setEnd(node,m.index+m[0].length);
+            const lines=new Set(Array.from(range.getClientRects(),r=>Math.round(r.top)));
+            if(lines.size<2||getComputedStyle(el).hyphens==="auto")continue;
+            const record={type:"word",...describe(el),word:m[0],w,h};
+            wrappedWords.push(record);
+            if(el.matches(".game-row-control > button[data-mechanic=apply]"))issues.push(record);
+          }
+        }
+      }
       if((b.left< -1||b.right>innerWidth+1) && !el.closest("details:not([open]) :not(summary)")) {
         let ancestor=el.parentElement;
         while(ancestor && ancestor!==document.body && !/^(auto|scroll)$/.test(getComputedStyle(ancestor).overflowX))ancestor=ancestor.parentElement;
@@ -73,7 +90,7 @@ export async function phoneFrame(page,options) {
     }
     return {width:innerWidth,height:innerHeight,font:parseFloat(getComputedStyle(document.documentElement).fontSize),
       depth:dialogs.length,bundle:document.querySelector("script[src*='assets/index-']")?.getAttribute("src"),
-      min,...counters,marks:[...marks].sort(),issues};
+      min,...counters,marks:[...marks].sort(),wrappedWords,issues};
   });
   const file=resolve(root,"geometry","samples",name+".json");
   await mkdir(file.slice(0,file.lastIndexOf(sep)),{recursive:true});

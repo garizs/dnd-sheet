@@ -38,6 +38,12 @@
 .game-row-info::before { content:""; position:absolute; left:4px; top:10px; bottom:10px; width:1px; background:var(--border) }
 .game-row-control { display:flex; align-items:center; justify-content:center; min-width:44px; padding-inline:3px }
 .game-row-control > button { min-width:44px; min-height:44px }
+/* Let the longest word determine the minimum button width. The effect
+   description uses the remaining column and can wrap independently. */
+.game-row-control:has(> button[data-mechanic=apply]) { min-inline-size:min-content }
+.game-row-control > button[data-mechanic=apply] {
+  overflow-wrap:break-word; hyphens:manual; padding-inline:8px;
+}
 .game-row[data-muted] .game-row-main > .game-art { filter:grayscale(1); opacity:.63 }
 .game-row[data-muted] .game-row-title, .game-row[data-muted] .game-row-price { color:var(--text-2) }
 .game-row[data-muted] .game-row-price { filter:grayscale(1) }

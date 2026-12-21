@@ -14,7 +14,16 @@
   gap:.375rem;
   white-space:normal;
 }
-.aa-tile > b { font:700 var(--mobile-name)/1.2 var(--mobile-font-title); margin-top:.125rem }
+.aa-tile > b {
+  font:700 var(--mobile-name)/1.2 var(--mobile-font-title);
+  margin-top:.125rem; max-width:100%; text-wrap:pretty; hyphens:manual;
+}
+.aa-tile .compact-break::after { content:"\00ad" }
+.aa-tile .mechanic-facts { hyphens:auto }
+@media (max-width:390px) {
+  .aa-passive-grid .aa-tile { padding-inline:.5rem }
+  .aa-tile > b { letter-spacing:-.012em }
+}
 .aa-tile > span:not(:first-child) { font-size:var(--mobile-caption); font-weight:400; color:var(--mobile-ki); line-height:1.33 }
 .aa-tile .aa-unmet { color:var(--mobile-gold) !important }
 .aa-passive-grid .aa-tile .game-art {

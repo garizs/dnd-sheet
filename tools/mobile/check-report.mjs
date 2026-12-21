@@ -1,3 +1,4 @@
+import { smallest,largest,phones } from "./viewports.mjs";
 import { chromium, webkit, expect } from "@playwright/test";
 import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import {createHash} from "node:crypto";
@@ -8,7 +9,9 @@ const input=process.argv[2]||"test-results/mobile/report/index.html";
 const file=pathToFileURL(resolve(input)).href;
 const folder="test-results/mobile/report/check/";
 mkdirSync(folder,{recursive:true});
-for (const [engine,width,height] of [[chromium,390,844],[webkit,320,640]]) {
+const journal=JSON.parse(readFileSync("docs/implementation/acceptance.json","utf8"));
+const caveats=journal.rows.filter(r=>r.review.assessment.includes("оговорк")).length;
+for (const engine of [chromium,webkit]) for(const {width,height} of [smallest,largest]) {
   const tag=engine.name()+"-"+width;
   const browser=await engine.launch();
   const page=await browser.newPage({viewport:{width,height},screen:{width,height},isMobile:true,hasTouch:true,
@@ -93,31 +96,12 @@ for (const [engine,width,height] of [[chromium,390,844],[webkit,320,640]]) {
       await recovery.locator("img").evaluate(img=>img.decode());
     }
     await snap("recovery");
-    if(process.argv.includes("--library")) {
-      for(const [which,id,title] of [[gear,"offhand","Оружие второй руки"],[recovery,"slots",""]]){
-        await which.locator('a[href$="#'+id+'"]').tap();
-        await expect(locate(".demo [data-example]")).toHaveAttribute("data-example",id);
-        if(title)await expect(locate(".demo h2")).toHaveText(title);
-        await page.goBack();
-        await expect(locate("h1")).toHaveText("Одна механика на разных экранах");
-        if(!await gear.evaluate(e=>e.open))await gear.locator(":scope > summary").tap();
-        if(!await recovery.evaluate(e=>e.open))await recovery.locator(":scope > summary").tap();
-      }
-      await gear.locator('a[href$="#equipment"]').tap();
-      await expect(locate(".demo h2")).toHaveText("Снаряжение и настройка");
-      await page.goBack();
-      await expect(locate("h1")).toHaveText("Одна механика на разных экранах");
-      await locate('a[href$="#comparison"]').tap();
-      await expect(locate(".demo h2")).toHaveText("Один урон в четырёх источниках");
-      await page.goBack();
-      await expect(locate("h1")).toHaveText("Одна механика на разных экранах");
-    }
-    await locate('main select').first().selectOption("pact-320");
-    await page.waitForFunction(()=>document.querySelector("main").dataset.page==="mechanics/pact-320");
+    await locate('main select').first().selectOption("pact-360");
+    await page.waitForFunction(()=>document.querySelector("main").dataset.page==="mechanics/pact-360");
     await locate("main .pager button").last().tap();
     await snap("mechanics");
     await nav("journal");await expect(locate("main .go")).toHaveCount(506);
-    for(const [option,count] of [["оговорка",53],["заблокировано",2],["неприменимо",17],["подтверждено",487],["",506]]){
+    for(const [option,count] of [["оговорка",caveats],["заблокировано",0],["неприменимо",17],["подтверждено",489],["",506]]){
       await locate('main select[aria-label="Результат"]').selectOption(option);
       await expect(locate("main .go")).toHaveCount(count);
     }
@@ -126,10 +110,13 @@ for (const [engine,width,height] of [[chromium,390,844],[webkit,320,640]]) {
     await snap("found");await locate("main .go").tap();
     await expect(locate("h1")).toHaveText("gear-22");await snap("entry");
     await nav("art");
-    await locate("main input").fill("абак");
-    await expect(locate("main .flat > details")).toHaveCount(1);
-    await locate("main .flat summary").first().tap();await snap("art");
-    await nav("audit");await expect(locate("audio")).toHaveCount(4);
+    const grouped=locate("main > details").filter({hasText:"Решение по каждой позиции"});
+    await grouped.locator(":scope > summary").tap();
+    await expect(grouped.locator("code")).toHaveCount(81);
+    await expect(grouped).toContainText("Абак");
+    await expect(grouped).toContainText("Верблюд");
+    await snap("art");
+    await nav("audit");await expect(locate("audio")).toHaveCount(phones.length+2);
     const audio=await page.evaluate(async()=>Promise.all([...document.querySelectorAll("audio")].map(a=>new Promise(resolve=>{
       a.onloadedmetadata=()=>resolve(a.duration);a.onerror=()=>resolve(0);a.load();setTimeout(()=>resolve(null),2500);
     }))));
@@ -138,7 +125,7 @@ for (const [engine,width,height] of [[chromium,390,844],[webkit,320,640]]) {
     // Confirm exact bytes on both platforms without playing on the host.
     if(engine===chromium)assert.ok(audio.every(n=>n>0));
     const tracks=await locate("main a[download]").evaluateAll(links=>links.map(a=>({name:a.download,src:a.href})));
-    assert.equal(tracks.length,4);
+    assert.equal(tracks.length,phones.length+2);
     log.wave=tracks.map(({name,src})=>{
       const buf=src.startsWith("data:")?Buffer.from(src.split(",")[1],"base64"):readFileSync(fileURLToPath(src));
       assert.equal(buf.toString("ascii",0,4),"RIFF");assert.equal(buf.toString("ascii",8,12),"WAVE");
@@ -151,12 +138,7 @@ for (const [engine,width,height] of [[chromium,390,844],[webkit,320,640]]) {
     await snap("speech");
     await nav("fixes");await expect(locate("main .pair img")).toHaveCount(14);await snap("changes");
     await nav("home");
-    if(process.argv.includes("--library")){
-      await locate("main a.gold").tap();
-      await expect(locate(".demo")).toBeVisible();
-      await page.goBack();
-      await expect(locate("h1")).toContainText("Проверка листа");
-    }
+    await expect(locate('a[href*="Библиотека-компонентов"]')).toHaveCount(0);
   } finally{
     writeFileSync(folder+tag+".json",JSON.stringify(log,null,2)+"\n");
     await browser.close();

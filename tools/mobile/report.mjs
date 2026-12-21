@@ -4,6 +4,7 @@
 import { readFileSync as bytes, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
+import { phones } from "./viewports.mjs";
 import { fonts as fontNames, notices } from "./notices.mjs";
 
 const root = "test-results/mobile/", out = root+"report/";
@@ -55,7 +56,7 @@ const gearCommands=[
   ["Жезл после настройки","commands/rod-linked"],
   ["Камень Йоун · до применения","commands/orbit"],
   ["Камень Йоун · на орбите","commands/orbiting"],
-  ["Ввод заметки при масштабе 200%","commands/orbit-note"],
+  ["Заметка при открытой клавиатуре","commands/orbit-note"],
   ["Свиток со старой отметкой","commands/old"],
   ["Свиток без отметки","commands/scroll"],
   ["Переносная дыра · ручное действие","GEARART-05/portable-hole"]
@@ -69,32 +70,36 @@ const changes=[
   after:use("contrast/chromium-"+route+"-Система-light-"+key+".png")}));
 changes.push({title:"Атака второй рукой",before:use("review/hand-before.png"),
   after:use("gameplay/offhand/roll-info.png")});
-for(const [title,hero] of [["Восстановление ячейки","cleric"],["Клятва славы","glory"]]){
-  const file="webkit-320-740-"+hero+".png";
-  changes.push({title:title+" · 200%",before:use("review/wrapping/"+file),
-    after:use("large-text/"+file),previous:audit.readability.wrapping.previous});
-}
+changes.push({title:"Мрачная жатва после промаха",before:use("review/harvest-before.png"),previous:"архив",
+  after:use("casters/harvest-miss/reopen.png")});
+changes.push({title:"Вложенная справка с диктором",before:use("review/reader-before.png"),previous:"a145ca3",
+  after:use("control/reader/inner.png")});
 const slots=[
   ["До выбора","slots"],
   ["Обычная ячейка","slots-ordinary"],
   ["Ячейка Договора","slots-pact"],
   ["Выбор отменён","slots-cancel"]
 ].map(([label,id])=>[label,use("library/chromium-430-100/"+id+".png")]);
-const speech=["attack","ki-320","ki-430","slots"].map(key=>{
+const speech=["attack",...phones.map(p=>"ki-"+p.width),"slots"].map(key=>{
   const sound=json("speech/"+key);
   return {...sound,track:use("speech/"+sound.audio)};
 });
-const keyboard=["book-chromium-390-100-ru","book-chromium-390-100-en","weapon-chromium-320-200-error"]
+const keyboard=["book-chromium-360-100-ru","book-chromium-360-100-en","weapon-chromium-360-100-error",
+  "weapon-chromium-360-100-price-open","weapon-chromium-360-100-correct","weapon-chromium-360-100-saved"]
   .map(key=>use("journey/keys/"+key+".png"));
-const forms=JSON.parse(read("src/data/beasts.json"));
-const omitted=Object.entries(json("featureart/checks").failedMatches).map(([key,v])=>{
-  const [type,id]=key.split(":"), item=catalog[id];
-  const name=type==="item"?item.title:forms.find(f=>f.id===id)?.name;
-  assert.ok(name,key);
-  return {key,name,...v,status:type==="item"?item.status:"form",
-    row:type==="item"?"featureart/catalog/"+item.screenshot:"featureart/shapes.png"};
+const forms=json("divine-forms/summary").cases,gear=json("filled-items/summary").items;
+const additions=Object.entries(JSON.parse(read("src/data/mobile-art.json"))).map(([key,value])=>{
+  const row=gear[key]??forms.find(r=>r.key===key);
+  assert.equal(row.file,value.file);
+  const paths=gear[key]?row.images.map(i=>i.file):Object.values(row.frames).map(f=>f.file);
+  return {key,name:row.name,file:value.file,source:value.kind,reason:value.reason,paths};
 }).sort((a,b)=>a.name.localeCompare(b.name,"ru"));
-assert.equal(omitted.length,missing.length);
+assert.equal(additions.length,81);
+assert.equal(missing.length,0);
+const artworkChecks=[["Абак в списке","filled-items/abacus-list.png"],["Переносная дыра","filled-items/portable-hole-card.png"],
+  ["Веер ветра в действии","filled-items/wind-fan-roll.png"],["Верблюд в списке","divine-forms/camel/list.png"],
+  ["Облик в бою","divine-forms/camel/applied.png"],["После перезапуска без сети","divine-forms/camel/offline.png"]]
+  .map(([name,path])=>[name,use(path)]);
 const states=Object.entries(geometry.components).map(([key,ids])=>{
   // A DOM mark can occur below the fold. Keep the frame and its path together.
   const rank=f => (media.has(f.file)?8:0) + (f.width===430?4:0) + (f.height>=800?2:0) + (f.font<=16?1:0);
@@ -110,7 +115,7 @@ const rows=journal.rows.map(({id,source,requirement,status,review,observations})
 const findings=json("review/library-manual").findings.map(f=>({
   id:f.id,case:f.case,issue:f.issue,result:f.result,proof:f.evidence.map(n=>"review/"+n)
 }));
-const data={meta,summary,stats:{...auditInfo,art},comparison,extra,classes,subs,runs,speech,keyboard,omitted,
+const data={meta,summary,stats:{...auditInfo,art},comparison,extra,classes,subs,runs,speech,keyboard,additions,artworkChecks,
   equalDamage,gearCommands,changes,slots,states,rows,findings,examples:library.examples,
   totals:geometry.totals,artCount:Object.keys(catalog).length,
   visits:library.profiles[0].visits.length,profiles:library.profiles.length,
@@ -121,7 +126,7 @@ if(!draft) {
   assert.equal(rows.length,audit.reviewed);
   assert.equal(hash(root+"library/index.html"),audit.library.sha256);
   for(const name of media)assert.equal(files.get(name)?.sha256,hash(local(name)),name);
-  for(const p of rows.flatMap(r=>r.paths).concat(omitted.map(o=>o.row),findings.flatMap(f=>f.proof),
+  for(const p of rows.flatMap(r=>r.paths).concat(additions.flatMap(o=>o.paths),findings.flatMap(f=>f.proof),
     comparison.map(c=>"pairs/"+c.key+".webm"),extra.map(e=>"pairs/seven-"+e.id+".webm")))assert.ok(files.has(p),p);
 }
 const fonts=["inter","lora"].flatMap(font=>["cyrillic","latin"].map(set=>{

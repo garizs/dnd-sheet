@@ -54,7 +54,27 @@ function capture(what) {
   }
   const list=what==="card"?[...document.querySelectorAll("dialog[open]")].slice(-1):
     [...document.querySelectorAll("[data-ability-view]")].filter(n=>!n.dataset.variant.startsWith("base:"));
+  function tileCaption(button){
+    const title=button.querySelector("b");
+    const value=title?.textContent;
+    if(!value)return {issue:"Нет названия"};
+    const nodes=document.createTreeWalker(title,NodeFilter.SHOW_TEXT);
+    const range=new Range(),broken=[];
+    let node;
+    while(node=nodes.nextNode()){
+      for(const m of node.data.matchAll(/\p{L}{3,}/gu)){
+        range.setStart(node,m.index);range.setEnd(node,m.index+m[0].length);
+        const lines=new Set([...range.getClientRects()].map(r=>Math.round(r.y)));
+        if(lines.size>1)broken.push(m[0]);
+      }
+    }
+    const bounds=title.getBoundingClientRect(),box=button.getBoundingClientRect();
+    if(broken.length||title.scrollWidth>title.clientWidth+1||bounds.right>box.right+1||bounds.left<box.left-1)
+      return {issue:value,broken,actual:title.scrollWidth,available:title.clientWidth};
+    return {value};
+  }
   const tracker=[...document.querySelectorAll("[data-mechanic=passive]")].map(n=>({id:n.dataset.ability,
+    caption:what==="features"?tileCaption(n):null,
     key:n.querySelector(".game-art")?.dataset.art??null,actual:!!n.querySelector(".game-art > img")}));
   return {rows:list.map(inspect),passive:tracker,inventory:{used,slotsUsed,pactUsed,turn,hp,classes,log:state.history.length},
     width:innerWidth,height:innerHeight,scale:visualViewport.scale,overflow:document.documentElement.scrollWidth-innerWidth,
@@ -95,6 +115,7 @@ async function check(page,sub,viewport,index,engine,version) {
   assert.ok(book.rows.length+book.passive.length>0,sub.id);
   for(const row of book.rows)if(!row.file||!row.art)report.issues.push({...meta,key:row.key,field:"rowArt"});
   for(const row of book.passive)if(!row.actual)report.issues.push({...meta,key:row.id,field:"passiveArt"});
+  for(const row of book.passive)if(row.caption?.issue)report.issues.push({...meta,key:row.id,field:"titleWrap",...row.caption});
   const matches=[],contextual=[];
   for(const item of combat.rows) {
     const same=rows.get(item.key);
@@ -134,6 +155,7 @@ async function check(page,sub,viewport,index,engine,version) {
   const end=await page.evaluate(capture,"features");
   assert.deepEqual(end.inventory,combat.inventory);
   report.observations.push({...meta,version,height:viewport.height,scale:100,level:20,passive:book.passive.length,
+    labels:book.passive.map(r=>r.caption?.value),
     list:book.rows.length,combat:combat.rows.length,blocked:book.rows.filter(row=>row.block).length,
     charges:book.rows.filter(row=>row.values.length).length,withEffects:book.rows.filter(row=>row.effects.length).length,
     matches,contextual,cards,unchanged:true,digest:digest([combat.rows,book.rows])});

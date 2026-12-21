@@ -120,7 +120,6 @@ const button=(caption,act,style="")=>{const b=h("button",style,caption);b.onclic
 const link=(href,caption,style="link")=>{const a=h("a",style,caption);a.href=href;return a};
 const go=(hash,label,sub)=>link("#"+hash,h("span","",h("b","",label),h("small","",sub)),"link go");
 const openRow=id=>link("#id/"+id,id);
-const toc=()=>link("Библиотека-компонентов.html","Библиотека компонентов","link gold");
 function choices(el, options, val) {
   for(const [key,label] of options)el.add(new Option(label,key,false,key===val));
 }
@@ -198,18 +197,17 @@ function home(){
   main.append(stack(meta("D&D 5e 2014  ·  BG3  ·  Телефон"),title("Проверка листа"),
     text("Все "+n(D.rows.length)+" критериев сверены с исходными требованиями. В каждом разделе есть результаты и снимки приложения.")),
     h("div","nums",counter(counts.подтверждено,"Подтверждено"),counter(counts.заблокировано,"Блокеры"),counter(counts.неприменимо,"Вне задачи")),
-    h("div","notice",text("Для "+D.omitted.filter(o=>o.key.startsWith("item:")).length+" предметов и "+D.omitted.filter(o=>o.key.startsWith("beast:")).length+" обликов не найден подходящий рисунок BG3. Причины собраны по каждому объекту.")),
-    go("art","Разобрать пробелы в графике","GEARART-05 и GEARART-06"),
-    toc(),
+    h("div","notice",text("Личный лист · 100% текста · Chromium и WebKit"),info(D.meta.phones.map(p=>p.width+"×"+p.height).join(" · "))),
+    go("art","Проверка рисунков","Все 60 предметов и 21 облик · GEARART-05 и GEARART-06"),
     go("mechanics","Одна механика на разных экранах",n(lib.comparisons)+" сопоставлений в "+lib.cases+" маршрутах"),
     go("classes","Классы и подклассы",classInfo.count+" героев · "+classInfo.subclasses+" подклассов · уровни 1–20"),
     go("journal","Журнал приёмки",D.rows.length+" требований с поиском по ID и тексту"),
     go("pairs/blade","Изменения на экране","41 пара · Лев, Мира и отдельные ходы Лиры и Рея"),
     h("div","pair",shot(sample.reference,"Образец"),shot(sample.file,"В листе",true)),
-    go("audit","Касания, контраст и речь",n(sizes.frames)+" кадров с замерами · 4 примера озвучки"),
+    go("audit","Касания, контраст и речь",n(sizes.frames)+" кадров с замерами · "+D.speech.length+" записей"),
     go("fixes","Что изменилось после сверки",D.changes.length+" пар снимков до и после · "+D.findings.length+" разборов механик"),
-    head("Границы проверки"),text(D.meta.scope),info(D.meta.limitations),
-    info(D.packed?"Снимки, видео и журналы открываются после полной распаковки архива.":"Основные экраны и озвучка встроены в файл. Весь набор снимков, видео и журналов есть в архиве проверок. Для перехода к библиотеке положите оба HTML рядом."),
+    head("Границы проверки"),text(D.meta.scope),info(D.meta.amendment),info(D.meta.limitations),
+    info(D.packed?"Снимки, видео и журналы открываются после полной распаковки архива.":"Основные экраны и озвучка встроены в файл. Весь набор снимков, видео и журналов есть в архиве проверок."),
     detail("Версии и контрольные суммы",text("Проверки логики прошли в "+n(tests.unit)+" случаях. В мобильном проекте Playwright прошли "+n(tests.phone)+" сценариев."),
       info("Версия приложения"),h("code","",tests.sha),info("Сведение проверок"),h("code","",D.meta.sha),
       info("D&D Core"),h("code","",D.meta.core),info("Каталог данных · SHA-256"),h("code","",D.meta.catalogSha256),
@@ -246,32 +244,31 @@ function mechanics(id){
   const labels={item:"Вещь",weapon:"Оружие",spell:"Заклинание",ability:"Умение"};
   const cross=D.equalDamage.cases.flatMap(c=>c.frames.map((path,i)=>[labels[c.kind]+" · "+["описание","результат","история"][i],path]));
   main.append(title("Одна механика на разных экранах"),
-    link("Библиотека-компонентов.html#comparison","Сравнить четыре источника урона","link gold"),
     detail("Как выглядят одни и те же слагаемые",
-      text("В библиотеке сопоставлены четыре отдельных случая. У короткого меча при попадании 1к6 + 3 колющего урона и 1к8 звуком. В истории сохранены 7 и 5, всего 12."),
+      text("Одни и те же компоненты показывают урон вещи, оружия, заклинания и умения. У короткого меча при попадании 1к6 + 3 колющего урона и 1к8 звуком. В истории сохранены 7 и 5, всего 12."),
       info("В каждом режиме сверены формулы, порядок, подписи, кости, рисунки, цвет и шрифт. Условный урон за движение цели исключён из попадания."),
       gallery([["Строки четырёх источников",D.equalDamage.row],...cross])),
     detail("Как меняются команды снаряжения",
-      link("Библиотека-компонентов.html#equipment","Попробовать в библиотеке"),
-      link("Библиотека-компонентов.html#offhand","Кинжал второй руки"),
       text("После настройки жезл ещё нужно взять в руку. Камень Йоун можно выпустить на орбиту и убрать. В обоих случаях указана цена действия."),
-      info("В старом сохранении можно убрать отметку со свитка. У обычного свитка и переносной дыры команды «Надеть» нет. Для переносной дыры по-прежнему нет подходящего рисунка BG3."),
+      info("В старом сохранении можно убрать отметку со свитка. У обычного свитка и переносной дыры команды «Надеть» нет. У переносной дыры используется рисунок состояния «Чёрная дыра» из BG3. Неверный вариант с другой композицией отсекается при сверке."),
       gallery(D.gearCommands),
       refs(["equipment/commands.json","equipment/commands/result.json","equipment/formulas.json"],"Команды и проверка ввода")),
     detail("Как выбрать ячейку для восстановления",
-      link("Библиотека-компонентов.html#slots","Выбрать ячейку в библиотеке"),
       text("Одинарный контур обозначает обычную ячейку, двойной — Договор. Заполненные ячейки выбрать нельзя. Галочка показывает план восстановления. Запас изменится после подтверждения."),
       gallery(D.slots),
       refs(["src/ui/Cost.tsx","src/ui/RestChoices.tsx","library/summary.json"])),
     head("Проверка на героях"),
     text("Проверено "+n(lib.comparisons)+" значений на "+lib.snapshots+" снимках. Сверялись типы и слагаемые урона, цена, источник, расход, состояние и запись в истории."),
     picker,head(a.hero+" · "+a.subject),h("p","ok",n(a.checks)+" проверок · расхождений "+a.differences.length),
-    gallery(list),refs([a.observations,...a.frames],"Протокол и кадры"),head("Библиотека"),
+    gallery(list),refs([a.observations,...a.frames],"Протокол и кадры"),head("Общие компоненты в коде"),
+    text(lib.api+" компонентов из "+lib.modules+" модулей. Проверены "+lib.owners+" привязок цены или остатка к владельцу ресурса."),
+    text(n(lib.abilities.paired)+" сопоставлений умений между «Боем» и «Умениями». Открыто "+n(lib.abilities.cards)+" карточек в двух движках. Для каждого подкласса пройдены все семь размеров. Чтение сохранило запасы и историю."),
+    info("В "+lib.effects+" дополнительных классовых маршрутах проверено "+n(lib.effectFrames)+" кадров с применением эффектов и повторным открытием листа."),
+    head("Служебные примеры"),
     text(n(D.examples.length)+" примеров, "+n(D.visits)+" состояний в каждом из "+D.profiles+" профилей. На каждом профиле открыты описания всех "+n(classInfo.features.all)+" особенностей по уровням."),
-    toc(),row(link("Библиотека-компонентов.html#payment","Оплата"),link("Библиотека-компонентов.html#mixed","Урон"),link("Библиотека-компонентов.html#inspiration","Вдохновение")),
-    info("Проверено "+lib.files+" файлов интерфейса. Общие компоненты используются в "+lib.consumers+" из них. В коде найдено "+n(lib.placements)+" мест использования, включая вложенные элементы."),
+    info("Проверено "+lib.files+" файлов интерфейса. Общие компоненты используются в "+lib.consumers+" из них. В коде найдено "+n(lib.placements)+" мест использования вне самих модулей библиотеки."),
     info("В режиме разработки после учебной оплаты договорной ячейкой сохранение Миры не изменилось. Обращений к хранилищу из библиотеки не было."),
-    refs(["components/consumers.json","library/summary.json","library/dev.json","consistency/report.json"],"Проверки компонентов"));
+    refs(["components/consumers.json","ability-uniformity/summary.json","src/ui/library/AbilityRow.tsx","src/ui/Cost.tsx","library/summary.json","library/dev.json","consistency/report.json","consistency-effects/report.json"],"Проверки компонентов"));
   let k=D.states.find(s=>s.key==="card/spell/read")||D.states[0];const sample=stack();
   function show(){
     sample.replaceChildren(head(translate(k.key)),h("code","",k.key),info("На "+n(k.count)+" кадрах в открытом слое. Элемент может находиться ниже видимой части списка."),shot(k.file,k.width+" × "+k.height+" · "+k.font+" px"),refs([k.file,"geometry/summary.json"]));
@@ -355,7 +352,7 @@ function entry(id){
     section.classList.add("sep");main.append(section);
   }
   const proof=refs(r.paths,"Доказательства");if(proof)main.append(proof);
-  if(r.status==="заблокировано")main.append(go("art","Рисунки по объектам","Файл и причина отказа"));
+  if(["GEARART-05","GEARART-06"].includes(id))main.append(go("art","Проверка рисунков","Происхождение и контрольные подмены"));
 }
 function audit(){
   const checks=D.stats.readability;
@@ -371,16 +368,16 @@ function audit(){
     info("Измерялся цвет фона под строкой, в том числе на градиенте. Выборка включает карточки и цену, ошибки ввода, отметку восстановления, пустую ячейку Договора, шесть штатных оттенков и три заданных вручную."),
     go("fixes","Сравнить до и после","Кинжал, пустая ячейка и сообщение об ошибке"),
     refs(["contrast/summary.json","gesture-order/summary.json","review/diagnosis.json","tools/mobile/contrast.mjs","tools/mobile/gesture-order.mjs"]),
-    head("Текст и клавиатура"),info("Мобильные профили Playwright в Chromium и WebKit. При 200% текста проверяются расположение поля, доступность ошибки и возврат фокуса."),
-    text("Жрец восстанавливает ячейку, паладины двух клятв оплачивают повторное применение. Во всех "+checks.wrapping.scenarios+" случаях слова «восстановление» в кнопке и «продолжительного» в описании помещаются целиком. Размер текста остался 30 пикселей. После перезагрузки проверен расход."),
+    head("Текст и клавиатура"),info("Мобильные профили Playwright в Chromium и WebKit. На 360×800 при 100% текста панели браузера и экранная клавиатура стенда оставляют 390 px высоты. Поле, цена и подтверждение проверены при уменьшении и сдвиге видимой области."),
+    text("Жрец восстанавливает ячейку, паладины двух клятв оплачивают повторное применение. Во всех "+checks.wrapping.scenarios+" случаях слова «восстановление» в кнопке и «продолжительного» в описании помещаются целиком. В "+checks.wrapping.scrolls+" проверках свитков сверены обозначения уровня в списке и карточке. После перезагрузки проверен расход."),
     text("Выполнено "+D.keyboardRuns+" сценариев с экранной клавиатурой тестового стенда. Нажатий на клавиши · "+n(D.keyPresses)+". Отдельно проверены четыре варианта уменьшения и сдвига видимой области."),
-    gallery([["Поиск на русском",D.keyboard[0]],["Поиск на английском",D.keyboard[1]],["Ошибочная формула · 200%",D.keyboard[2]]]),
-    refs(["journey/keyboard.json","journey/keys.json","targets/metrics.json","geometry/summary.json","large-text/summary.json","tools/mobile/large-text.mjs"]),
+    gallery([["Поиск на русском",D.keyboard[0]],["Поиск на английском",D.keyboard[1]],["Ошибочная формула",D.keyboard[2]],["Цена при вводе",D.keyboard[3]],["Исправлено",D.keyboard[4]],["После сохранения",D.keyboard[5]]]),
+    refs(["journey/keyboard.json","journey/keys.json","targets/metrics.json","geometry/summary.json","long-content/summary.json","scroll-levels/summary.json","tools/mobile/long-content.mjs"]),
     head("Доступные подписи"),
     text("Записи сделаны по выводу виртуального диктора Guidepup. Русский голос читает подписи, роли и числа. Нативную клавиатуру, TalkBack и VoiceOver на физических телефонах не проверяли."));
   D.speech.forEach((s,i)=>{
     const player=h("audio");player.controls=true;player.preload="none";player.src=url(s.track);
-    const name=["Атака и вложенное описание","Ци при 200% текста","Ци при обычном размере","Источники ячеек"][i];
+    const name=i===0?"Атака и вложенное описание":s.id==="RES-08"?"Ци и цена приёма · "+s.viewport:"Источники ячеек";
     player.setAttribute("aria-label",name);
     const file=link(url(s.track),"Сохранить WAV");
     file.download=s.audio;
@@ -390,25 +387,18 @@ function audit(){
   });
 }
 function art(){
-  const missing=D.omitted, list=h("div","flat"),found=info("");
-  const count=key=>missing.filter(o=>o.status===key).length;
-  const ni=count("pending")+count("rejected");
-  let term="",kind="";
-  function show(){
-    const matches=missing.filter(o=>(!kind||o.status===kind)&&normalize(o.key+" "+o.name+" "+o.file+" "+o.reason).includes(normalize(term)));
-    list.replaceChildren();found.textContent="Показано "+matches.length+" из "+missing.length;
-    for(const o of matches)list.append(detail(o.name,meta(o.key),text(o.reason),info("Проверенный файл · "+o.file),
-      info("Образец "+o.number+" на листе кандидатов"),refs([o.row,"featureart/trials.png","featureart/review.md"])));
-  }
-  main.append(title("Графика BG3"),text("В автономном листе проверен "+n(D.stats.art.drawings)+" файл графики. Для всех "+D.stats.spells.count+" заклинаний сверены рисунки в списках. Для "+(D.artCount-ni)+" из "+D.artCount+" выбираемых предметов есть принятый рисунок."),
-    h("div","notice",text("Остаются "+count("pending")+" предметов без источника, "+count("rejected")+" с отклонённым изображением. Ещё "+count("form")+" облик друида без подходящего рисунка. В листе видны названия и свойства. Отвергнутые изображения не установлены.")),
+  const a=D.stats.art, label={analogue:"Аналог из BG3",external:"Внешний рисунок",generated:"Новая иллюстрация"};
+  main.append(title("Проверка рисунков"),
+    text(n(a.counts.game)+" игровых и "+n(a.counts.system)+" системных ID. Для игровых рисунков использовано "+n(a.counts.sources)+" файлов, в автономной сборке "+n(a.drawings)+" уникальных изображений."),
+    info("Проверено "+D.artCount+" выбираемых предметов и "+D.stats.spells.count+" заклинаний. Сетка предметов проверена "+n(a.grid)+" раз на двух границах ширины. У "+a.sharedGroups+" групп повторно используется общая основа."),
+    head("81 дополненная позиция"),
+    text("60 предметов и 21 облик друида используют "+a.uniqueAdditions+" разных файлов. Пропусков нет. "+a.kinds.analogue+" аналогов взяты из BG3, "+a.kinds.generated+" иллюстрации созданы генератором, один рисунок телеги использован по CC BY 4.0."),
+    gallery(D.artworkChecks),
+    head("Как проверено соответствие"),
+    text("У личного предмета без привязки совпадение по имени исключено. Специально вызванная ошибка 404 у абака и подмена рисунка переносной дыры провалили проверку изображения. Штатные файлы обоих предметов прошли её в строке, карточке и после возврата."),
     row(openRow("GEARART-05"),openRow("GEARART-06")),
-    go("journal/state/заблокировано","Заблокированные критерии","Открыть исходный текст и заключения"),
-    search("Поиск по объектам","Например, Абак или Летающая змея","",s=>{term=s;show()}),
-    select([["","Все объекты"],["pending","Нет источника"],["rejected","Изображение отклонено"],["form","Дикий облик"]],"",v=>{kind=v;show()},"Категория"),
-    found,list,
-    refs(["featureart/checks.json","featureart/review.md","featureart/catalog/observations.json","featureart/offline/availability.json"]));
-  show();
+    refs(["src/data/mobile-art.json","asset-catalog/checks.json","featureart/checks.json","featureart/review.md","featureart/catalog/observations.json","featureart/offline/availability.json","filled-items/summary.json","divine-forms/summary.json","review/grid/checks.json"]),
+    detail("Решение по каждой позиции",...D.additions.map(o=>stack(head(o.name),meta(o.key),text(label[o.source]+" · "+o.reason),h("code","",o.file),refs(o.paths,"Кадры проверки")))));
 }
 function fixes(){
   main.append(title("Исправления после сверки"),
@@ -416,7 +406,7 @@ function fixes(){
     info("Проверенная сборка "+tests.sha.slice(0,7)));
   for(const c of D.changes)main.append(head(c.title),
     h("div","pair",shot(c.before,"До · "+(c.previous||D.stats.readability.previous).slice(0,7)),shot(c.after,"После",true)));
-  main.append(refs(["review/diagnosis.json","contrast/summary.json","gesture-order/summary.json","review/wrapping.json","large-text/summary.json"]),
+  main.append(refs(["review/diagnosis.json","contrast/summary.json","gesture-order/summary.json","control/reader/timeline.json","long-content/summary.json"]),
     head("Разбор механик"),text("Условия воспроизведения и результат повторной проверки."));
   for(const f of D.findings)main.append(box(meta(f.id),text(f.case),info(f.issue),head("После исправления"),text(f.result),refs(f.proof)));
 }

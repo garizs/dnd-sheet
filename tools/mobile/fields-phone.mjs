@@ -175,7 +175,7 @@ const checks={
     await button("Отмена").tap();
     expect((await state()).backgroundId).toBeNull();
   }],
-  files:[leo,async({p,button,nav,shot,dialog,state,close})=>{
+  files:[leo,async({p,button,nav,shot,dialog,state,close,log})=>{
     await nav("Лор");await button("Изменить").tap();
     const file=dialog.locator('input[type="file"]');
     await expect(file).toBeHidden();
@@ -188,7 +188,24 @@ const checks={
     expect((await state()).portrait).toBe(old);
     expect(await file.inputValue()).toBe("");
     await shot("portrait-error");
-    await close();
+    // When closing the portrait exposes the menu at the same coordinates,
+    // a second immediate touch must not activate the underlying control.
+    const exit=await dialog.locator(".sheet-close").boundingBox();
+    const menu=await p.locator('.player-tool[aria-label="Меню"]').boundingBox();
+    const left=Math.max(exit.x,menu.x), top=Math.max(exit.y,menu.y);
+    const right=Math.min(exit.x+exit.width,menu.x+menu.width), bottom=Math.min(exit.y+exit.height,menu.y+menu.height);
+    if(right-left>=4&&bottom-top>=4){
+      const x=Math.round((left+right)/2),y=Math.round((top+bottom)/2);
+      await p.touchscreen.tap(x,y);
+      await p.touchscreen.tap(x,y);
+      await expect(dialog).toHaveCount(0);
+      const exposed=await p.evaluate(([x,y])=>document.elementFromPoint(x,y)?.closest("button")?.getAttribute("aria-label"),[x,y]);
+      expect(exposed).toBe("Меню");
+      log.guard={x,y,exposed,blocked:true};
+    }else await close();
+    // A deliberate new gesture follows the sheet's 270 ms guard.
+    await expect(dialog).toHaveCount(0);
+    await p.waitForTimeout(300);
     await button("Меню").tap();await button("Оформление").tap();
     const color=p.getByLabel("Свой цвет");
     await color.fill("#deab87");
@@ -261,7 +278,7 @@ for(const engine of [chromium,webkit]){
       };
       try{
         await seedCharacter(p,character);
-        await test({p,button,close,nav,state,shot,dialog});
+        await test({p,button,close,nav,state,shot,dialog,log});
         expect(log.errors).toEqual([]);
         log.passed=true;
       }catch(e){

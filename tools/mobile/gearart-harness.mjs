@@ -27,18 +27,51 @@ for(const [key,hero] of Object.entries(cases)) suite["harness-"+key]=async ctx=>
   if(mixed)await page.setViewportSize(smallest);
   await enter(hero);
   const row=loc('[data-act="'+id+'"]');
-  const price=owner=>owner.locator('[data-resource]').evaluateAll(els=>els.map(el=>el.dataset.resource));
+  const price=async (container,label)=>{
+    const charges=await container.locator('[data-price="resource"] .res-price').evaluateAll(els=>els.map(el=>({
+      id:el.dataset.resource,owner:el.dataset.owner,amount:el.textContent.trim(),
+    })));
+    expect(charges).toEqual([
+      {id:channel,owner:mixed?"Жрец и паладин · общий запас":"Паладин",amount:"1"},
+      {id,owner:"Паладин",amount:"1"},
+    ]);
+    record("Цена · "+label,charges);
+  };
+  const inspect=async (label,spent)=>{
+    const hero=await current(page);
+    // A tap on an exhausted ability must open its refusal, never the manual controls.
+    await tap(row.locator(spent?".game-row-main":".game-row-info"));
+    await expect(modal).toHaveAttribute("data-mode",spent?"blocked":"read");
+    await price(modal,label);
+    await expect(manual).toHaveCount(0);
+    const balance=modal.locator(".res-balance");
+    await expect(balance).toHaveCount(1);
+    await expect(balance).toHaveAttribute("data-owner","Паладин");
+    await expect(balance).toHaveAttribute("data-resource",id);
+    await expect(balance).toHaveAttribute("data-compact","true");
+    await expect(balance).toHaveText(spent?"0/1":"1/1");
+    const reason=modal.locator('[data-mechanic="summary"]');
+    if(spent) {
+      await expect(balance).toHaveAttribute("data-empty","true");
+      await expect(reason).toContainText("Не хватает ресурса");
+      await expect(modal.locator('[data-mechanic="apply"]')).toHaveCount(0);
+    } else {
+      await expect(balance).not.toHaveAttribute("data-empty","true");
+      await expect(reason).not.toContainText("Не хватает ресурса");
+    }
+    record("Остаток · "+label,{id,owner:await balance.getAttribute("data-owner"),
+      left:await balance.innerText(),summary:await reason.innerText()});
+    await snap(label);
+    await close();
+    expect(await current(page)).toEqual(hero);
+  };
   const manual=modal.getByTestId("manual-act");
   const counter=source=>manual.locator('[data-counter="'+source+'"]');
   const adjust=(source,up=false)=>tap(button(counter(source),up?"Больше":"Меньше"));
   await row.scrollIntoViewIfNeeded();
-  expect(await price(row)).toEqual([channel,id]);
+  await price(row,"строка до применения");
   await snap("price");
-  await tap(row.locator(".game-row-info"));
-  expect(await price(modal)).toEqual([channel,id]);
-  await expect(manual).toHaveCount(0);
-  await snap("read");
-  await close();
+  await inspect("read",false);
   await tap(row.locator(".game-row-main"));
   await expect(manual).toBeVisible();
   await expect(manual).not.toContainText("Часть счётчиков отсутствует");
@@ -84,6 +117,10 @@ for(const [key,hero] of Object.entries(cases)) suite["harness-"+key]=async ctx=>
   await adjust(id);
   const counted=await current(page);
   expect(counted.used[id]).toBe(1);
+  await expect(counter(id)).toContainText("0/1");
+  await expect(button(counter(id),"Меньше")).toBeDisabled();
+  await expect(button(counter(channel),"Меньше")).toBeDisabled();
+  await expect(button(manual,/бонус/i)).toBeDisabled();
   expect(counted.slotsUsed).toEqual(offer.slotsUsed);
   expect(counted.pactUsed).toBe(offer.pactUsed);
   await snap("both");
@@ -109,14 +146,18 @@ for(const [key,hero] of Object.entries(cases)) suite["harness-"+key]=async ctx=>
   await close();
   await again();
   await check("reopened");
+  await price(row,"строка после применения");
+  await inspect("blocked",true);
   await rest();
   const short=await snap("short");
   expect(short.used[channel]??0).toBe(0);
   expect(short.used[id]).toBe(1);
+  await inspect("short-limit",true);
   if(key==="solo"){
     await rest("long");
     const long=await snap("long");
     expect(long.used[id]??0).toBe(0);
+    await inspect("long-ready",false);
   }
 };
 await run(suite);

@@ -230,7 +230,7 @@ export function corroborate({all,idMap,verifyFile,assets,metadata,strict}) {
     const baseline=check("review/diagnosis.json");
     assert.notEqual(baseline.sha,tests.sha);
     assert.ok(baseline.contrast.issues.length && baseline.gestures.runs.some(r=>!r.passed));
-    requireFiles(["review/hand-before.png",...["psy","error","empty","recovery"].map(s=>"review/contrast-"+s+"-before.png"),
+    requireFiles(["review/hand-before.png","review/reader-before.png","review/harvest-before.png",...["psy","error","empty","recovery"].map(s=>"review/contrast-"+s+"-before.png"),
       "gameplay/offhand/roll-info.png","src/ui/press.ts","src/ui/Cost.css","src/ui/RestChoices.tsx","src/ui/tabs/ItemInfo.tsx",
       "tools/mobile/contrast.mjs","tools/mobile/gesture-order.mjs"]);
     const contrast=check("contrast/summary.json");

@@ -45,6 +45,8 @@ export function assessComponents({components:c,consistency,check,requireFiles,as
   assert.equal(total.cards*phones.length,total.offers);
   assert.equal(total.cards,sum(rows,r=>r.cards.length));
   assert.equal(total.paired,sum(rows,r=>r.matches.length));
+  assert.equal(sum(rows,r=>r.labels.length),total.passive);
+  assert.ok(rows.every(r=>r.labels.every(label=>typeof label==="string"&&label.length)));
   assert.ok(total.charges&&total.blocked&&total.withEffects&&total.passive);
   for(const {engine,viewport} of matrix) {
     const records=rows.filter(r=>r.width===viewport.width&&r.engine===engine);
@@ -142,6 +144,7 @@ export function assessComponents({components:c,consistency,check,requireFiles,as
       "buttons","buttons-phone","fields-check","fields-phone","interaction-primitives","interaction-primitives-phone",
       "system-symbols","system-symbols-phone","casters-dice"].map(id=>"tools/mobile/"+id+".mjs")]);
   Object.assign(audit.components,{
+    passiveLabels:new Set(rows.flatMap(r=>r.labels)).size,
     modules:c.hosts.length,api:c.catalog.length,owners:c.owners.length,abilities:total,
     effects:effects.records.length,effectFrames:sum(effects.records,r=>r.frames.length),
     buttons:sum(buttons.runs,r=>sum(r.frames,f=>f.count)),fields:inputs.total,fieldFrames:sum(forms,r=>r.frames.length),
