@@ -12,7 +12,17 @@ await suite({
     assert.match(panel,/КД\s*16/);
     const block=t.action("base:opportunity-attack");
     const loc=await block.boundingBox();
+    const bottom=(await t.page.locator(".bottomnav").boundingBox()).y;
+    assert(loc && loc.y+loc.height<=bottom,"Обе реакции Ники должны помещаться над навигацией");
     t.note("Ника · первый экран",{panel,reactionBottom:loc?.y+loc?.height});
+    const turn=(await t.hero()).turn;
+    const help=t.page.locator(".aa-sneak .game-row-info");
+    await help.tap();
+    await t.dialog.waitFor();
+    assert.match(await t.dialog.innerText(),/Скрытая атака[\s\S]*Раз за ход/);
+    await t.close();
+    assert.deepEqual((await t.hero()).turn,turn);
+    t.note("Справка Скрытой атаки раскрывает условия и не расходует ход.");
     await mode(t);
     await sequence(t,[[8,20],[13,20]]);
     await attack(t);

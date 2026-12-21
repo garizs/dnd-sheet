@@ -1,11 +1,49 @@
 import { describe, expect, it } from "vitest";
 import { decodeSave } from "./legacyText";
 import { blankCharacter } from "../rules/character";
+import { isPendingSpell } from "../rules/pendingSpell";
 import { backupJson, emptySavedState, normalizeCharacter, normalizeSavedState, parseCharacterImport, readSavedState, SAVE_KEY, writeSavedState, type StorageLike } from "./saves";
 
 function memoryStorage(initial: string | null = null): StorageLike & { value: string | null } {
   return { value: initial, getItem() { return this.value; }, setItem(key, value) { expect(key).toBe(SAVE_KEY); this.value = value; } };
 }
+
+it("isolates broken history effects while preserving the hero, legacy groups and a pending physical sum", () => {
+  const hero=blankCharacter();
+  const original={id:"old",at:5,label:"Пламя",dice:"2к8",parts:[{label:"Огонь · 2к8",value:9}],total:9};
+  const group={label:"Огонь",type:"fire",flat:0,count:2,total:9};
+  const legacy={...original,id:"old-groups",groups:[group],faces:[{d:8,v:2},{d:8,v:7}]};
+  const physical={...original,id:"cast",effectKind:"damage",dice:"Физический бросок · 2к8 + 1к6 + 1к8",
+    formula:"2к8 + 1к6 + 1к8",total:17,parts:[{label:"Усиленная связь · 1к8",value:4}],
+    applied:["Усиленная связь"],declared:[
+      {label:"Огонь",type:"fire",formula:"2к8"},
+      {label:"Сглаз",type:"necrotic",formula:"1к6"},
+      {label:"Усиленная связь · +4",type:"fire",formula:"1к8"},
+    ]};
+  const pendingSpell={stage:"damage",classId:"druid",access:"flame",source:"",spellId:"produce-flame",
+    target:"other",slot:0,number:1,outcomes:[],last:physical};
+  const invalid=[
+    {effectKind:"unknown"},{applied:[{}]},{declared:"1к8"},{declared:[null]},
+    {declared:[{label:"Огонь",formula:{}}]},{declared:[{label:"Огонь",formula:"1к8",type:5}]},
+    {groups:[{...group,formula:[]}]},{groups:[{...group,count:-1}]},
+  ].map((field,i)=>({...original,id:"bad-"+i,...field}));
+  for(const last of invalid) expect(isPendingSpell({...pendingSpell,last})).toBe(false);
+  for(const last of [original,legacy,physical]) expect(isPendingSpell({...pendingSpell,last})).toBe(true);
+  const storage=memoryStorage(JSON.stringify({state:{
+    chars:{[hero.id]:{...hero,pendingSpell}},currentId:hero.id,history:[original,...invalid,legacy,physical],
+  }}));
+  const loaded=readSavedState(storage);
+  expect(loaded.error).toBeNull();
+  expect(writeSavedState(storage,loaded.state)).toBeNull();
+  for(const state of [loaded.state,readSavedState(storage).state]){
+    expect(state.currentId).toBe(hero.id);
+    expect(state.quarantined).toEqual([]);
+    expect(state.chars[hero.id].pendingSpell).toEqual(pendingSpell);
+    expect(state.history).toEqual([original,legacy,physical]);
+    expect(state.history[2].groups).toBeUndefined();
+    expect(state.history[2].faces).toBeUndefined();
+  }
+});
 
 describe("character import validation", () => {
   it("reads UTF-8, UTF-16 BOMs and Windows-1251 bytes before parsing", () => {

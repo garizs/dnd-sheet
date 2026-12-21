@@ -2,7 +2,7 @@ import { SystemMessage } from "../library/Notice";
 import { NumericField, SearchField } from "../library/Fields";
 import { Button } from "../library/Button";
 import { useRef, useState } from "react";
-import { holder, linked } from "../../rules/profiles/artificer";
+import { holder, linked, replicated } from "../../rules/profiles/artificer";
 import { HelpTrigger } from "../library/Help";
 import { SystemSymbol, symbolText } from "../library/SystemSymbol";
 import { catalogFor } from "../../data/personal";
@@ -10,14 +10,14 @@ import { attuneLimit } from "../../rules/attune";
 import type { Character, InvItem } from "../../rules/character";
 import { inventoryName, type Sheet } from "../../rules/derive";
 import { searchRank } from "../../rules/itemCatalog";
-import { formatWeight, recoverArrows, replacing, unitWeight } from "../../rules/itemGear";
+import { formatWeight, packageSize, recoverArrows, replacing, unitWeight } from "../../rules/itemGear";
 import { useStore } from "../../state/store";
 import { useTable } from "../../table/bridge";
 import { itemArt } from "../Art";
 import { ApplyButton, ConfirmButtons, MechanicCard, MechanicPrice, MechanicRow } from "../library/Mechanics";
 import { gearProfiles } from "../gearProfiles";
 import { GearStep } from "../StartingGear";
-import { ItemCatalog } from "./ItemCatalog";
+import { AmmunitionPack, ItemCatalog } from "./ItemCatalog";
 import { ItemBond, ItemInfo, SwapGear } from "./ItemInfo";
 import { itemEquipment } from "../../rules/itemEquipment";
 import { equipGear, itemView, itemWeight } from "./ItemVisual";
@@ -64,10 +64,10 @@ function CoinInput({ c, coin, connected }: { c: Character; coin: typeof COIN[num
   </div>;
 }
 
-type Props = { c: Character; sheet: Sheet; battle?: boolean };
+type Props = { c: Character; sheet: Sheet; battle?: boolean; addAmmo?:string; onAmmoHandled?:()=>void };
 type Layer = "catalog" | "start" | "weight" | "bond" | "swap" | "info" | "arrows";
 
-export function ItemsTab({ c, sheet, battle }: Props) {
+export function ItemsTab({ c, sheet, battle, addAmmo, onAmmoHandled }: Props) {
   const cat = catalogFor(c);
   const table = useTable();
   const connected = !!table?.project;
@@ -82,6 +82,7 @@ export function ItemsTab({ c, sheet, battle }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const lastAdded = useRef("");
   const item = c.inventory.find(i => i.uid === uid);
+  const refill = !connected && !battle && addAmmo && packageSize(addAmmo)>1 && cat.equipment[addAmmo];
   const { total, capacity } = sheet.weight;
   const overflow = total > capacity;
   const arrows = c.used["gear:shot:arrow"] ?? 0;
@@ -136,7 +137,11 @@ export function ItemsTab({ c, sheet, battle }: Props) {
         meta={[
           ground && "На земле · вес не учитывается",
           wearer && `У союзника · ${wearer}`,
-          ...links.map(i => `${cat.features[i.id]?.name}${i.charges !== undefined ? " · " + i.charges + " зар." : ""}`),
+          ...links.map(i => {
+            const copy=replicated(i.id);
+            return {kind:"uses" as const,art:copy&&cat.magicItems[copy]?"item:"+copy:"feature:"+i.id,
+              text:(cat.features[i.id]?.name??"Инфузия")+(i.charges!==undefined?" · "+i.charges+" зар.":"")};
+          }),
           featured && base.name,
           featured && mass != null && itemWeight(mass),
           magic && {kind: "rarity", rarity: magic.rarity, text: magic.rarityName},
@@ -196,6 +201,7 @@ export function ItemsTab({ c, sheet, battle }: Props) {
       </section>
     </>}
     {layer === "catalog" && <ItemCatalog c={c} onClose={close} onSaved={id => { lastAdded.current = id; }} />}
+    {refill && onAmmoHandled && <AmmunitionPack key={c.id+":"+refill.id} c={c} base={refill} onClose={onAmmoHandled} />}
     {layer === "info" && <ItemInfo c={c} uid={uid} sheet={sheet} onClose={close} battle={battle} />}
     {layer === "swap" && item && <SwapGear c={c} item={item} onClose={close} onApply={() => toggle(item)} />}
     {layer === "bond" && <ItemBond c={c} sheet={sheet} item={item} onClose={close} />}

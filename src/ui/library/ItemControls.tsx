@@ -46,12 +46,19 @@ export function TwoHandChoice({ selected, disabled, reason, onSelect, dice, type
     label={<span>Держать двумя руками <EffectsPreview parts={parts}/></span>}/>;
 }
 
+type Ammunition = NonNullable<ReturnType<typeof ammoFor>>;
+
+/** At zero, keep the image of the ammunition required by this weapon. */
+export function ammunitionArt(ammo: Ammunition) {
+  return ammo.selected ? itemArt(ammo.selected) : `item:${ammo.id}`;
+}
+
 export function AmmunitionChoice({ ammo, disabled, onSelect, nameOf }: {
-  ammo: NonNullable<ReturnType<typeof ammoFor>>; disabled?: boolean;
+  ammo: Ammunition; disabled?: boolean;
   onSelect: (uid: string) => void; nameOf: (item: InvItem) => string;
 }) {
   if (ammo.options.length < 2) return <MechanicRow kind="item" className="gear-ammo"
-    art={ammo.selected ? itemArt(ammo.selected) : `item:${ammo.id}`} size={32}
+    art={ammunitionArt(ammo)} size={32}
     title={`${ammo.name} ×${ammo.qty}`}
     reason={!ammo.qty ? "Пополните запас для выстрела" : undefined}/>;
   return <div className="gear-ammo" role="group" aria-label="Боеприпас">

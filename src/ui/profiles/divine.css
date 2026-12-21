@@ -29,4 +29,5 @@
 .divine-group .divine-head h2 { font-size:var(--mobile-name,1.0625rem); }
 .divine-subline { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0 8px; }
 .divine-subline details[open] { width:100%; }
-.divine-body-controls {padding:3px 8px;}
+.divine-group.divine-body {margin-block:0;}
+.divine-body-controls {padding-inline:8px;padding-block:0;}

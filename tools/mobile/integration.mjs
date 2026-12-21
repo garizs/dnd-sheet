@@ -6,7 +6,7 @@ import {createHash} from "node:crypto";
 import {readFileSync, readdirSync, writeFileSync} from "node:fs";
 
 import { assessProfiles, matrix } from "./profile-proof.mjs";
-import { assessComponents } from "./component-proof.mjs";
+import { assessComponents, assessEquipment } from "./component-proof.mjs";
 import { assessArtwork } from "./art-proof.mjs";
 import { phones } from "./viewports.mjs";
 
@@ -321,6 +321,7 @@ export function corroborate({all,idMap,verifyFile,assets,metadata,strict}) {
     audit.geometry=geometry.totals;
     const material={check,requireFiles,build,audit,assets,members,json};
     assessComponents({...material,components,consistency});
+    assessEquipment(material);
     assessArtwork({...material,pictures,library});
     assert.equal(e2e.sha,tests.sha);
   }

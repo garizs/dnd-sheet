@@ -75,12 +75,39 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
         if(kind!=="cancel")await send("touchEnd");
       }finally{await cdp.detach();}
     }else{
-      // Playwright's mobile WebKit has tap, no held touch. Exercise PointerEvent duration here.
-      assert.equal(kind,"hold");
-      await page.mouse.move(x,y); await page.mouse.down(); await page.waitForTimeout(620); await page.mouse.up();
+      // Mobile WebKit supports tap but not dispatchTouchEvent. Model the
+      // PointerEvent handlers, including a cancelled press followed by mouseup.
+      await page.mouse.move(x,y);
+      const contact=kind==="cancel" && await target.evaluateHandle(el=>{
+        const init={bubbles:true};
+        el.addEventListener("pointerdown",e=>Object.assign(init,{
+          pointerId:e.pointerId,pointerType:e.pointerType,isPrimary:e.isPrimary,
+          clientX:e.clientX,clientY:e.clientY
+        }),{once:true});
+        return init;
+      });
+      await page.mouse.down();
+      try{
+        assert.equal(await target.getAttribute("data-holding"),"","press did not arm the hold timer");
+        if(kind==="drag"){
+          // Move beyond the 10px threshold but stay inside the same button.
+          // A native mouseup here also tests suppression of the trailing click.
+          assert(b.width>40);
+          await page.mouse.move(x+18,y,{steps:3});
+        }else if(contact){
+          const init=await contact.jsonValue();
+          assert(init.isPrimary);
+          await target.evaluate((el,init)=>el.dispatchEvent(new PointerEvent("pointercancel",init)),init);
+        }
+        if(kind!=="hold")assert.equal(await target.getAttribute("data-holding"),null,kind+" left the timer armed");
+        await page.waitForTimeout(620);
+      }finally{
+        await page.mouse.up();
+        if(contact)await contact.dispose();
+      }
     }
     await page.waitForTimeout(160);
-    if(kind==="drag")assert(b.y-(await target.boundingBox()).y>12);
+    if(kind==="drag"&&name==="chromium")assert(b.y-(await target.boundingBox()).y>12);
   };
   try {
     await seedCharacter(page,leo);
@@ -94,12 +121,21 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
     await capture("combat");
     const initial=await hero();
     assert.equal(initial.used.ki,2);
-    if(name==="chromium")for(const kind of ["cancel","drag"]){
-      await gesture(target,kind);
+    const intact=async()=>{
       await expect(dialog).not.toBeVisible();
-      assert.deepEqual((await hero()).used,initial.used);
-      assert(!(await hero()).turn?.bonus);
-      run.checks.push(kind+" left the action and ki intact");
+      const state=await hero();
+      assert.deepEqual(state.used,initial.used);
+      assert(!state.turn?.bonus);
+    };
+    for(const kind of ["cancel","drag"]){
+      await gesture(target,kind);
+      await intact();
+      // An ordinary real tap on a neutral heading must not replay the gesture.
+      await page.locator('#combat-bonus [data-act-group="bonus"] > h2').tap();
+      await page.waitForTimeout(520);
+      await intact();
+      const source=name==="chromium"?"CDP touch":kind==="drag"?"pointer move model":"synthetic pointercancel model";
+      run.checks.push(kind+" left the action and ki intact after a pause and next tap ("+source+")");
     }
     await gesture(target,"hold");
     await expect(dialog).toHaveAttribute("data-mode","read");
@@ -180,6 +216,7 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
     await button(dialog,"Закрыть").tap();
     await expect(dialog).not.toBeVisible();
     run.checks.push("named menu button accepts keyboard activation");
+    assert.equal(run.checks.length,7);
     assert.deepEqual(run.errors,[]);
     console.log("PASS",run.name,run.checks.length,run.frames.length);
   } catch(e) {

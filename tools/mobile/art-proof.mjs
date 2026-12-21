@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { engines } from "./profile-proof.mjs";
-import { smallest, largest } from "./viewports.mjs";
+import { phones, smallest, largest } from "./viewports.mjs";
 
 const hash=data=>createHash("sha256").update(data).digest("hex");
 const sorted=xs=>[...xs].sort();
@@ -67,6 +67,96 @@ export function checkGear({controls,approved,custom},catalog,grid,items,forms) {
   assert.deepEqual([forms.passed,forms.expected,forms.cases.length],[21,21,21]);
   const refused=forms.failureControl;
   assert.ok(refused.blockedFile&&refused.frames.list.art.error&&!refused.frames.list.art.visible);
+}
+
+// Prove the path followed by a real image. A registry entry by itself cannot
+// tell us which bytes the browser received after it lost network access.
+export function offlineConsumers({check,requireFiles,assets,build},index) {
+  const summary=check("asset-audit/summary.json"),sources=check("asset-audit/sources.json");
+  const record=check("asset-audit/build.json");
+  assert.equal(record.version,build.revision);
+  const groups=check("asset-audit/groups.json"),plan=record.offlineMatrix;
+  assert.equal(groups.version,build.revision);
+  assert.equal(groups.status,"passed");
+  assert.equal("./"+groups.script,build.entry);
+  assert.equal("./"+groups.css,build.css);
+  assert.deepEqual(keys(groups.engines),engines);
+  assert.deepEqual(plan.profiles,phones);
+  assert.equal(plan.scale,100);
+  assert.equal(plan.families.length,12);
+  assert.equal(groups.controls,engines.length*phones.length*plan.families.length);
+  assert.equal(groups.controls,plan.checks);
+  assert.equal(summary.status,"passed");
+  assert.equal(summary.indexKeys,index.counts.game);
+  assert.equal(summary.packedFiles,build.drawings);
+  assert.equal(summary.static.sourceDigest,sources.sourceDigest);
+  assert.deepEqual(summary.static.bypasses,[]);
+  assert.equal(summary.static.renderers.length,1);
+  assert.equal("./"+summary.script,build.entry);
+  assert.equal("./"+summary.css,build.css);
+  for(const [name,sha] of Object.entries(record.assets))assert.equal(sha,build.hashes[name],name);
+  requireFiles(keys(record.files));
+  for(const [name,sha] of Object.entries(record.files))assert.equal(assets.get(name).sha256,sha,name);
+  assert.deepEqual(summary.engines.map(e=>e.engine).sort(),engines);
+  const coverage=[];
+  let reference;
+  for(const run of summary.engines) {
+    const data=check("asset-audit/"+run.evidence);
+    const checks=groups.engines[run.engine].checks;
+    assert.deepEqual(checks.map(row=>row.viewport),phones);
+    assert.deepEqual(keys(run.categories),plan.families);
+    for(const {viewport,scale,groups:shown} of checks) {
+      assert.equal(scale,100);
+      assert.deepEqual(keys(shown),plan.families);
+      for(const [family,r] of Object.entries(shown)) {
+        assert.ok(r.key.startsWith(family+":"),r.key);
+        assert.ok(r.screen && r.width>0 && r.height>0);
+        assert.ok(r.x>=-1&&r.y>=-1&&r.x+r.width<=viewport.width+1&&r.y+r.height<=viewport.height+1,r.key);
+        assert.equal(r.path,"/"+index.assets[r.resolved].path,r.key);
+        assert.equal(r.sha256,build.hashes[r.path.slice(1)],r.key);
+      }
+    }
+    assert.deepEqual(run.viewports,phones);
+    assert.equal(run.scale,100);
+    assert.equal(run.classes,13);
+    assert.deepEqual(run.errors,[]);
+    assert.equal(run.installed,build.drawings);
+    assert.equal(run.offlineServerImages,0);
+    assert.equal(run.verifiedOfflineHashes,keys(data.receipts).length);
+    assert.equal(run.screens,data.screens.length);
+    assert.equal(run.keys,keys(data.records).length);
+    assert.equal(run.keys,summary.matchedKeys);
+    assert.ok(run.examples.length&&run.verifiedOfflineHashes>0);
+    assert.equal(keys(run.categories).length,12);
+    assert.ok(Object.values(run.categories).every(n=>n>0));
+    for(const shot of run.examples)assert.equal(record.files["asset-audit/"+shot.file],shot.sha256);
+    for(const screen of data.screens){
+      assert.equal(screen.phase,"offline");
+      assert.equal(screen.scale,100);
+      assert.ok(phones.some(v=>v.width===screen.viewport.width&&v.height===screen.viewport.height));
+    }
+    for(const [name,source] of Object.entries(data.receipts)) {
+      assert.deepEqual(keys(source.events),["offlineWorker"]);
+      assert.ok(source.events.offlineWorker>0,name);
+      assert.equal(source.sha256,build.hashes["assets/"+name],name);
+    }
+    const resolved=new Set();
+    for(const [key,r] of Object.entries(data.records)){
+      const original=index.assets[r.resolved];
+      assert.ok(r.shown && r.sizes.length && original,key);
+      assert.equal(original.file,r.file,key);
+      assert.equal("/"+original.path,r.path,key);
+      assert.ok(data.receipts[original.path.slice("assets/".length)],key);
+      resolved.add(r.resolved);
+    }
+    const seen=keys(data.records).map(k=>[k,data.records[k].resolved,data.records[k].file]);
+    if(reference)assert.deepEqual(seen,reference);
+    reference=seen;
+    coverage.push({engine:run.engine,classes:run.classes,screens:run.screens,files:run.verifiedOfflineHashes,
+      families:keys(run.categories).length,keys:run.keys,resolved:resolved.size,signs:run.systemSigns,
+      verifiedProfiles:checks.length});
+  }
+  return coverage;
 }
 
 export function assessArtwork({check,requireFiles,assets,json,build,audit,pictures,library}) {
@@ -169,10 +259,9 @@ export function assessArtwork({check,requireFiles,assets,json,build,audit,pictur
   }
   requireFiles(["src/data/mobile-art.json","src/ui/library/assets.ts","src/ui/library/symbolRegistry.ts",
     ...["art-proof","asset-audit","asset-catalog","check-asset-catalog","featureart-grid","filled-items","divine-forms"].map(k=>"tools/mobile/"+k+".mjs")]);
-  const runtime=check("asset-audit/summary.json");
-  assert.equal(runtime.status,"passed");
-  assert.equal(runtime.indexKeys,counts.game);
+  requireFiles(["docs/implementation/illustration-research.md"]);
+  const runtime=offlineConsumers({check,requireFiles,assets,build},index);
   Object.assign(audit.art,{index:"asset-catalog/checks.json",counts,uniqueAdditions:unique.size,gear:items.coverage.verified,
     forms:forms.passed,grid:grid.count,sharedGroups:keys(catalog.shared).length,offlineFrames:items.screens.length+forms.frames,
-    unassignedGroups:noFile,overlap:runtime.matchedKeys});
+    unassignedGroups:noFile,overlap:runtime[0].keys,offlineConsumers:runtime});
 }

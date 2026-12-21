@@ -171,7 +171,9 @@ try {
     await tap("III");
     expect((await snap("spent")).slotsUsed[2]).toBe(2);
     await expect(loc('[data-spell-level="3"] .game-row[data-muted]')).toHaveCount(2);
-    await tap(row("fireball")); await expect(loc("dialog[open] .sheet-footer .primary")).toHaveCount(0);
+    await tap(row("fireball"));
+    await expect(loc("dialog[open]")).toContainText("Нет доступной ячейки");
+    await expect(loc("dialog[open] .sheet-footer .primary")).toBeDisabled();
     expect((await snap("read")).history).toHaveLength(1);
   });
   await check("fire-odd", ["REF-07","wizard-03","UI-04","magic-02"], mira, async ({btn,row,tap,faces,snap,reload}) => {
@@ -211,6 +213,78 @@ try {
     await tab("Лист");
     expect((await snap("end")).concentration).toBeFalsy();
   });
+  for (const {width} of phones) await check("flame-"+width, ["magic-04"], {
+    ...mira, id:"flame",name:"Сова",classes:[career("druid","wildfire",6),career("warlock","fiend",1)],
+    base:{str:8,dex:13,con:12,int:10,wis:18,cha:14},slotsUsed:slots(),pactUsed:1,
+    spells:[...ready("druid","produce-flame"),...ready("warlock","hex")],concentration:"hex",concentrationSlot:1,
+    vitals:{cast:1,elapsed:0,effects:[{id:"hex",slot:1,cast:1,remaining:3400,target:"other",targetName:"Огр",hexAbility:"str",concentration:true}]},
+  }, async ({page,loc,row,tap,btn,snap,close,reload,faces,state}) => {
+    const id = "produce-flame", held = s => s.vitals.effects.find(e => e.id===id);
+    const active = loc('[data-kind="effect"] > .game-row-main:has([data-art="spell:produce-flame"])');
+    const read = async (name,blocked) => {
+      const before = await state();
+      await tap(name==="blocked-main" ? row(id) : btn("Описание. Сотворение пламени"));
+      await expect(dialog(page)).toContainText("Сотворение пламени");
+      if(blocked) await expect(dialog(page)).toContainText(/действие уже/i);
+      if (name==="blocked-main") await expect(primary(page)).toBeDisabled();
+      else await expect(primary(page)).toHaveCount(0);
+      await snap(name);
+      await close();
+      expect(await state()).toEqual(before);
+    };
+    await read("info",false);
+    await tap(row(id));
+    await expect(btn("Оставить в руке")).toHaveAttribute("aria-pressed","true");
+    await tap("Наложить «Сотворение пламени»");
+    const light=await snap("light");
+    expect(held(light)).toMatchObject({remaining:600,classId:"druid",target:"self"});
+    expect(light.history).toHaveLength(0);
+    await read("blocked-info",true);
+    await read("blocked-main",true);
+    await reload();
+    await nextTurn(tap);
+    await tap(active);
+    await snap("throw-later");
+    await faces([[20,1]]);
+    await tap("Метнуть пламя · к20");
+    const missed = await snap("one");
+    expect(held(missed)).toBeUndefined();
+    expect(missed.turn.action).toBe("Метнуть пламя");
+    expect(missed.turn.spells).toBeUndefined();
+    expect(missed.history[0].faces[0].v).toBe(1);
+    await close(); await reload();
+    await tap("Продолжить · 1");
+    const resumed = await snap("resumed");
+    expect(resumed.history).toEqual(missed.history);
+    await tap("Промах");
+    expect((await state()).pendingSpell).toBeUndefined();
+    await nextTurn(tap);
+    await tap(row(id)); await tap("Метнуть сразу");
+    await expect(dialog(page)).toContainText("30 фт");
+    await snap("throw-now");
+    await faces([[20,13],[8,5],[8,4],[6,3]]);
+    await tap("Наложить и бросить к20");
+    await tap(btn(/^Отмеченная цель/));
+    await tap(loc(".roll .hit"));
+    const hit=await snap("damage");
+    expect(held(hit)).toBeUndefined();
+    expect(hit.history[0].total).toBe(12);
+    expect(hit.history[0].groups.map(g=>g.type)).toEqual(["fire","necrotic"]);
+    expect(hit.history).toHaveLength(3);
+    await close(); await nextTurn(tap);
+    await tap(row(id)); await tap("Наложить «Сотворение пламени»");
+    await nextTurn(tap);
+    await tap(active); await tap("Развеять");
+    await snap("dismiss");
+    await tap("Развеять пламя");
+    const done = await snap("extinguished");
+    expect(held(done)).toBeUndefined();
+    expect(done.turn.action).toBe("Развеять пламя");
+    expect(done.history).toEqual(hit.history);
+    expect(done.pactUsed).toBe(1);
+    expect(done.slotsUsed).toEqual(slots());
+    expect(done.concentration).toBe("hex");
+  }, {width});
   await check("bolt", ["REF-08","magic-04","wizard-02"], mira, async ({page,loc,row,tap,close,snap,reload,faces,hold}) => {
     await tap(row("fire-bolt"));
     await snap("bolt");
@@ -538,7 +612,7 @@ try {
     expect(updated.history).toHaveLength(1);
     expect(updated.used[sorcery]).toBe(3);
     await close(); await reload();
-    await tap(row("fireball")); await expect(dialog(page)).toContainText("доступен только заговор"); await expect(primary(page)).toHaveCount(0); await close();
+    await tap(row("fireball")); await expect(dialog(page)).toContainText("доступен только заговор"); await expect(primary(page)).toBeDisabled(); await close();
     await tap(row("fire-bolt")); await expect(primary(page)).toBeEnabled();
     expect((await snap("reopen")).slotsUsed[2]).toBe(1);
   });
@@ -664,7 +738,7 @@ try {
     await tap(row(first)); await tap(primary(page)); if(first==="fireball")await close();
     const before=await snap("paid");
     await tap(row(first==="fireball"?"misty-step":"fireball"));
-    await expect(dialog(page)).toContainText(/заговор|заклинани/); await expect(primary(page)).toHaveCount(0);
+    await expect(dialog(page)).toContainText(/заговор|заклинани/); await expect(primary(page)).toBeDisabled();
     expect((await snap("blocked")).slotsUsed).toEqual(before.slotsUsed);
     await close();
     if(first==="misty-step"){
@@ -824,7 +898,7 @@ try {
   });
   await check("surge",["magic-18"],{...mira,classes:[...mira.classes,career("fighter",null,2)],slotsUsed:slots()},async({page,row,tap,loc,snap,close,reload})=>{
     const cast=async()=>{await tap(row("fireball"));await tap(primary(page));await close();};
-    await cast();await tap(row("fireball"));await expect(primary(page)).toHaveCount(0);expect((await snap("blocked")).slotsUsed[2]).toBe(1);await close();
+    await cast();await tap(row("fireball"));await expect(primary(page)).toBeDisabled();expect((await snap("blocked")).slotsUsed[2]).toBe(1);await close();
     await tap(action(page,"action-surge-1-use"));await tap("Получить +1 действие");expect((await snap("extra")).turn.extraActions).toBe(1);
     await cast();await reload();const paid=await snap("reopen");expect(paid.history).toHaveLength(2);expect(paid.slotsUsed[2]).toBe(2);
     expect(paid.used["action-surge"]).toBe(1);expect(paid.turn.extraActions).toBe(0);

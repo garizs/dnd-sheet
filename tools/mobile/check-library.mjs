@@ -32,6 +32,25 @@ const summary={
 const engines=phones.flatMap(({width,height})=>[chromium,webkit].map(engine=>[engine,width,height,100]));
 const save=async()=>writeFile(resolve(root,"summary.json"),JSON.stringify(summary,null,2)+"\n");
 const filters=process.argv.slice(2);
+const profileNames=engines.map(([engine,width,,scale])=>[engine.name(),width,scale].join("-"));
+// A repeat runs the complete affected profile, including every tap, offline.
+// Retain a short history and reject results from a different build or matrix.
+if(filters.includes("--repeat-failed")){
+  assert.equal(filters.length,1);
+  const previous=JSON.parse(await readFile(resolve(root,"summary.json"),"utf8"));
+  assert.equal(previous.sha256,summary.sha256);
+  assert.deepEqual(previous.profiles.map(p=>p.name),profileNames);
+  const failed=new Set(previous.errors.map(e=>e.profile));
+  assert.ok(failed.size && previous.classes.length && previous.examples.length);
+  filters.splice(0,1,...failed);
+  summary.attempts=[...(previous.attempts??[]),previous.errors.map(({profile,current,message})=>
+    ({profile,current,reason:message.split("\n")[0]}))];
+  summary.classes=previous.classes;
+  summary.examples=previous.examples;
+  summary.profiles=previous.profiles.filter(p=>!failed.has(p.name));
+  summary.screenshots=previous.screenshots.filter(f=>!failed.has(f.split("/")[0]));
+}
+assert.ok(filters.every(n=>profileNames.includes(n)));
 for(const [engine,width,height,scale] of engines) {
   const profile=[engine.name(),width,scale].join("-");
   if(filters.length&&!filters.includes(profile))continue;
@@ -87,9 +106,7 @@ for(const [engine,width,height,scale] of engines) {
         // Same activatable label rule as the actual inventory and frame.mjs.
         const label=Array.from(node.labels??[]).find(l=>l.contains(node)&&l.getClientRects().length);
         const hit=label&&label.offsetWidth>=node.offsetWidth&&label.offsetHeight>=node.offsetHeight?label:node;
-        const {left,right}=hit.getBoundingClientRect();
-        // The pressed state scales the paint briefly. Measure the layout target.
-        const {offsetWidth:w,offsetHeight:h}=hit;
+        const {left,right,width:w,height:h}=hit.getBoundingClientRect();
         if(w<43.9||h<43.9||left< -1||right>innerWidth+1)issues.push([node.className,node.textContent.slice(0,22),Math.round(w),Math.round(h),Math.round(left)]);
         n++;
       }
@@ -369,6 +386,10 @@ for(const [engine,width,height,scale] of engines) {
           chapter.ids.push(item.id);
           const target=cards.nth(i);
           const button=target.locator("button");
+          // WebKit can keep the previous scroll offset while a longer set of
+          // awards is replaced. Wait for the actual control inside the sheet.
+          await button.evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
+          await expect(button).toBeInViewport({ratio:.75});
           await button.tap();
           await expect(button).toHaveAttribute("aria-expanded","true");
           const detail=target.locator(".rules");
@@ -534,6 +555,8 @@ for(const [engine,width,height,scale] of engines) {
   finally{await browser.close();await save();}
   console.log(profile,record.visits.length,"states",record.chapters.flatMap(c=>c.opened).length,"features",summary.errors.length,"issues");
 }
+summary.profiles.sort((a,b)=>profileNames.indexOf(a.name)-profileNames.indexOf(b.name));
 summary.passed=!summary.errors.length&&summary.profiles.length===engines.length;
+if(summary.passed)assert.deepEqual(summary.profiles.map(p=>p.name),profileNames);
 await save();
 if(summary.errors.length)process.exitCode=1;

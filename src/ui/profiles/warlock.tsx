@@ -10,7 +10,9 @@ import { blessing, CURSE, DEFY, ENTROPIC, LIMITED, MASTERY, patronAction, patron
 import { effectTime } from "../../rules/vitals";
 import { economyReason } from "../../rules/turn";
 import { dice, rollDie } from "../../rules/dice";
-import { useStore } from "../../state/store";
+import { type RollResult, useStore } from "../../state/store";
+import { damageId } from "../library/damage";
+import { rollEffects } from "../library/EffectsPreview";
 import { Balance, SlotPrice } from "../Cost";
 import { ApplyButton, EffectsPreview, Facts, MechanicCard, MechanicRow, SaveDC } from "../library/Mechanics";
 import { Geometry } from "../library/Geometry";
@@ -132,12 +134,20 @@ function FiendBlessing({c,sheet}:Props) {
   </div>;
 }
 
+// A physical mixed total has declared damage types, but no per-type subtotals.
+// This only offers the confirmation. The player decides whether an enemy fell.
+export function canConfirmDefeat(roll: RollResult) {
+  if (roll.contextKind || roll.followUp || !(roll.total > 0) || roll.damageType === "healing") return false;
+  if (roll.effectKind && roll.effectKind !== "damage") return false;
+  return rollEffects(roll).some(part => part.kind === "damage" && (part.total ?? roll.total) > 0 &&
+    part.type !== "healing" && (roll.effectKind === "damage" || !!damageId(part.type ?? undefined)));
+}
+
 export function AfterRoll({ c, sheet, roll, onBonus }: AfterRollProps) {
-  const damage = !!roll.damageType && !roll.contextKind && roll.total > 0;
   const p = profile(c);
   const [face, setFace] = useState("");
   const { apply, result, error } = usePowerChange(c);
-  if (damage && trained(c,"fiend",1)) return <FiendBlessing key={roll.id} c={c} sheet={sheet}/>;
+  if (trained(c,"fiend",1) && canConfirmDefeat(roll)) return <FiendBlessing key={roll.id} c={c} sheet={sheet}/>;
   if ((roll.contextKind==="check" || roll.contextKind==="save") && !p.defyDeath && sheet.features.some(f=>f.feature.id===TALISMAN))
     return <TalismanGift key={roll.id} c={c} sheet={sheet} roll={roll} onBonus={onBonus}/>;
   if (!p.defyDeath && !result) return null;

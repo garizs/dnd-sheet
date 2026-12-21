@@ -18,7 +18,7 @@ import { nika, sequence } from "./martial-rogue-hero.mjs";
 import { ranger, preferred } from "./equipment-cases.mjs";
 
 const baseURL = process.env.MOBILE_URL || "http://localhost:5174";
-const folder = "test-results/mobile/consistency";
+const folder = resolve(process.env.MOBILE_FRAME_ROOT || "test-results/mobile", "consistency");
 const json = async (path, data) => writeFile(path, JSON.stringify(data, null, 2) + "\n");
 const modes = phones.map(p=>p.width);
 const compact = s => String(s ?? "").replaceAll(/\s/g, "").replaceAll("ё", "е").toLowerCase();
@@ -361,6 +361,8 @@ async function healing(t, pact) {
   await t.dice([2, 4], [3, 4]);
   await tap(/^Наложить и бросить 2к4/, modal);
   const paid = await t.result("heal", 9, parts, 1);
+  // Thea has Fiend levels too. A positive healing roll is not killing damage.
+  await expect(t.btn(/^Благословение Темнейшего/, modal)).toHaveCount(0);
   const origin = pact ? "Бард · II · Договор" : "Бард · II";
   assert.equal(paid.history[0].subtitle, origin);
   assert.equal(paid.history[0].effectKind, "heal");
@@ -387,6 +389,14 @@ async function healing(t, pact) {
 
 async function rays(t) {
   const { modal, tap, snap, btn } = t;
+  const blessing = btn(/^Благословение Темнейшего/, modal);
+  const award = btn(/^Временные хиты/, modal);
+  const requireConfirmation = async () => {
+    await expect(blessing).toContainText("9");
+    await tap(blessing);
+    await expect(award).toBeDisabled();
+    assert.equal((await t.state()).c.hp.temp, 0);
+  };
   await t.tab("Бой");
   const line = spell(t, "eldritch-blast");
   const both = [effect("force", "1к10 + 4", undefined, 4, 2)];
@@ -404,28 +414,85 @@ async function rays(t) {
   await snap("optional", add, rider("Отмеченная цель · Сглаз", extra, false));
   await tap(hex);
   const selected = await snap("marked", modal, hitChoice(20));
+  await expect(blessing).toHaveCount(0);
   await snap("selected", add, rider("Отмеченная цель · Сглаз", extra, true));
   assert.equal(selected.history.length, 1);
   assert.equal(selected.history[0].total, 20);
   await t.dice([5, 10], [3, 6]);
   await tap(/^Попал/, modal);
   const marked = [effect("force", "1к10 + 4", 9, 4), extra];
-  await t.result("first", 12, marked, 2);
+  const first = await t.result("first", 12, marked, 2);
+  assert.equal(first.history[0].effectKind, "damage");
+  await requireConfirmation();
+  await snap("unconfirmed", modal, { mode: "result", total: 12, parts: marked });
   await t.dice([12, 20]);
   await tap(/^Следующий луч/, modal);
   await expect(hex).toHaveCount(0);
   const second = await snap("other", modal, hitChoice(19));
+  await expect(blessing).toHaveCount(0);
   assert(!second.effects.some(a => a.type === "necrotic"));
   assert.equal(second.history[0].total, 19);
   await t.dice([6, 10]);
   await tap(/^Попал/, modal);
   const plain = [effect("force", "1к10 + 4", 10, 4)];
   const last = await t.result("last", 10, plain, 4);
+  await requireConfirmation();
   assert.equal(last.state.turn.spells.length, 1);
   assert.equal(last.state.pactUsed, 1);
   assert.equal(last.state.concentration, "hex");
   await t.done();
   await t.history([[2, marked], [0, plain]]);
+  await t.close();
+  await t.tab("Бой");
+  await t.next();
+  await tap(/^к20 обычно/);
+  await modal.getByRole("checkbox", { name:"Физические кости" }).check();
+  await t.done();
+  const submit = async value => {
+    await expect(modal.getByRole("heading").first()).toContainText("Физический бросок");
+    t.steps.push("Ввести вручную " + value);
+    await modal.locator("input").first().fill(String(value));
+    // This can be the same tap position as Hit in the previous dialog.
+    await t.page.waitForTimeout(300);
+    await tap(/^Подтвердить/,modal);
+    await expect(modal.getByRole("heading").first()).not.toContainText("Физический бросок");
+    await t.page.waitForTimeout(300);
+  };
+  await tap(line.locator(".game-row-main"));
+  await tap(modal.getByText(/^Цели · /).first());
+  for (const [i, target] of ["Огр", "Тролль"].entries()) await modal.getByLabel("Цель " + (i + 1), { exact: true }).fill(target);
+  await tap(/^Наложить/, modal);
+  await submit(13);
+  await expect(blessing).toHaveCount(0);
+  await tap(hex);
+  await tap(/^Попал/, modal);
+  await submit(15);
+  const manualParts = marked.map(p => ({ ...p, total: undefined, manual: true }));
+  const manual = await snap("hand", modal, { mode: "result", total: 15, parts: manualParts });
+  const roll = manual.history[0];
+  assert.equal(roll.total, 15);
+  assert.equal(roll.effectKind, "damage");
+  assert.deepEqual(roll.declared.map(g => g.type), ["force", "necrotic"]);
+  assert(!roll.groups?.length && !roll.faces?.length);
+  await requireConfirmation();
+  await modal.getByLabel(/От моего урона/).check();
+  await expect(award).toBeEnabled();
+  await tap(award);
+  await expect(modal).toContainText("Получено временных хитов · 9");
+  await expect(award).toHaveCount(0);
+  const paid = await snap("awarded", modal, { mode: "result", total: 15, parts: manualParts });
+  assert.equal(paid.state.hp.temp, 9);
+  assert.equal(paid.state.hp.current, 28);
+  assert.equal(paid.state.turn.spells.length, 1);
+  assert.equal(paid.state.pactUsed, 1);
+  assert.deepEqual(paid.history, manual.history);
+  await tap(/^Следующий луч/, modal);
+  await submit(8);
+  await expect(blessing).toHaveCount(0);
+  await tap(/^Промах/, modal);
+  await expect(modal).toHaveCount(0);
+  await t.history([[1, manualParts]]);
+  assert.equal((await t.state()).c.hp.temp, 9);
 }
 
 async function wind(t) {
@@ -598,7 +665,9 @@ function inspect(report) {
       check(compact(a.formula) === compact(part.formula) && compact(a.value).includes(compact(part.formula)),
         "Формула на экране", [a.formula, a.value], part.formula);
       check(+(a.times ?? 1) === part.times && (part.times === 1 || compact(a.value).includes(part.times + "×")), "Число частей", a.times, part.times);
-      if (["history", "result"].includes(e.mode)) {
+      if (part.manual) {
+        check(a.total === undefined, "Ручной итог нельзя раскладывать по типам", a.total);
+      } else if (["history", "result"].includes(e.mode)) {
         const subtotal = a.pieces.some(p => p.value === String(part.total));
         check(Number(a.total) === part.total && (e.parts.length === 1 ? !subtotal && e.total === part.total : subtotal),
           "Промежуточные значения нужны только у составного результата", [a.total, a.value], part.total);
@@ -658,7 +727,7 @@ try {
       ({ id, hero, width, height, theme, subject, status, checks, differences, errors, problem, entry, observations: "consistency/" + id + "/result.json", frames: shots.map(s => s.screenshot) }));
     await json(resolve(folder, "report.json"), {
       entry: commonEntry(reports),
-      scope: "Личный мобильный лист в портретной ориентации при 100%. Заданы грани для цифровых бросков. Последовательность, траты, проверки ограничений, итог и журнал вычисляет приложение.",
+      scope: "Личный мобильный лист в портретной ориентации при 100%. Заданы грани цифровых бросков и общий ручной итог за два типа урона. Гибель врага подтверждает игрок. Проверены доступность, траты, расчёт, история и повторный вход.",
       phones,
       source: "tools/mobile/consistency.mjs", cases, widths, failures, records,
     });

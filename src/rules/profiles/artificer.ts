@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { calc, itemBase, type Rules, type Sheet } from "@garizs/dnd-core/derive";
+import { calc, inventoryName, itemBase, type Rules, type Sheet } from "@garizs/dnd-core/derive";
 import { catalogFor } from "../../data/personal";
 import { ITEM_BASE_WEAPON } from "../itemEffects";
 import type { Character, InvItem } from "../character";
@@ -186,8 +186,6 @@ export function artificerInputs(c:Character):Character {
         copy.magicId=magic;
         copy.attuned=!!i.linked;
       }
-      if(i.id==="infusion-enhanced-defense"||i.id==="infusion-repulsion-shield")
-        copy.stats.acBonus=(copy.stats.acBonus??0)+(i.id==="infusion-enhanced-defense"?bonus:1);
       if(w&&["infusion-enhanced-weapon",returning,repeating,"infusion-radiant-weapon"].includes(i.id)){
         const n=i.id==="infusion-enhanced-weapon"?bonus:1;
         copy.stats.magical=true;
@@ -207,6 +205,20 @@ export function adjustArtificer(c:Character,sheet:Sheet):Sheet {
   const cat=catalogFor(c);
   const st=c.profiles?.artificer;
   const active=infused(c).filter(i=>activeInfusion(c,i)&&c.inventory.some(it=>it.uid===i.uid&&it.equipped));
+  // Keep a user-entered AC modifier on the item. Each active infusion gets its
+  // own source in the same calculation, using only the actual armour and shield.
+  const worn=[
+    sheet.items.find(x=>x.item.equipped&&x.base?.armor&&x.base.armor.cat!=="shield"),
+    sheet.items.find(x=>x.item.equipped&&x.base?.armor?.cat==="shield"),
+  ];
+  for(const i of active){
+    if(i.id!=="infusion-enhanced-defense"&&i.id!=="infusion-repulsion-shield")continue;
+    const slot=worn.find(x=>x?.item.uid===i.uid);
+    if(!slot||slot.magic?.attune&&!slot.item.attuned)continue;
+    const label=cat.features[i.id].name+" · "+inventoryName(slot.item,cat);
+    const value=i.id==="infusion-enhanced-defense"&&level>=10?2:1;
+    sheet.ac=calc([...sheet.ac.parts,{label,value}]);
+  }
   const restored=sheet.items.map(x=>{
     const it=c.inventory.find(i=>i.uid===x.item.uid)??x.item;
     return {item:it,base:itemBase(it,cat,ITEM_BASE_WEAPON),magic:it.magicId?cat.magicItems[it.magicId]??null:null};

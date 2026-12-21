@@ -77,6 +77,7 @@ function FactContent({value}: {value:Fact}) {
       return value.text ? <span data-fact={value.kind} className="mechanic-fact">
         {iconId && <SystemSymbol id={iconId} size={15}/>}
         {value.kind === "concentration" && <Art art="condition:concentration" size={16}/>}
+        {value.kind === "uses" && value.art && <Art art={value.art} size={18}/>}
         {value.text}
       </span> : null;
     }
@@ -105,6 +106,8 @@ export interface MechanicRowProps extends Summary {
   meta?: FactList;
   onTap?: () => void;
   onInfo?: () => void;
+  /** A blocked preview can show all sources but never itself pays the cost. */
+  whenUnavailable?: "read" | "preview";
   muted?: boolean;
   disabled?: boolean;
   label?: string;
@@ -124,13 +127,13 @@ export { RowHelp };
  * gameplay data only. Their visual slots cannot be replaced by arbitrary JSX. */
 export function MechanicRow({
   kind,placement,title,titleMatches,art,size,effects,detail,price,meta,source,reason,
-  muted,disabled,selected,expanded,control,hideInfo,label,infoLabel,className,mainClassName,onTap,onInfo,
+  muted,disabled,selected,expanded,control,hideInfo,label,infoLabel,className,mainClassName,onTap,onInfo,whenUnavailable,
 }:MechanicRowProps) {
   const info = visibleFacts([
     source && {kind:"source",text:source}, ...visibleFacts(meta), reason && {kind:"reason",text:reason}
   ]);
   const dim = muted || !!reason || disabled;
-  const run = (dim && onInfo ? onInfo : onTap) ?? onInfo;
+  const run = (dim && onInfo && whenUnavailable!=="preview" ? onInfo : onTap) ?? onInfo;
   const uid = useId();
   const hasDetail = Boolean(effects?.length || visibleFacts(detail).length);
   // A concise action label replaces the native name. Keep the facts and

@@ -32,6 +32,14 @@ for (const viewport of [smallest,largest]) await suite({
   ["sneak-"+viewport.width]:async t=>{
     await start(t,nika("thief",5));
     await check(t,"battle");
+    const attacks=await t.page.locator('#combat-attacks .play-attack .game-row-main').evaluateAll(rows=>rows.map(row=>{
+      const price=row.querySelector('.game-row-price [data-price="attack"]').getBoundingClientRect();
+      const copy=row.querySelector(".game-row-copy").getBoundingClientRect();
+      return {right:row.getBoundingClientRect().right-price.right, gap:price.left-copy.right};
+    }));
+    assert.equal(attacks.length,2);
+    for (const a of attacks)assert(a.right>=-1 && a.right<=16 && a.gap>=0,"Цена к20 должна оставаться справа от описания");
+    t.note("Обе атаки сохраняют к20 справа",{attacks});
     await action(t,"fast-hands");
     await check(t,"lock");
     await t.close();

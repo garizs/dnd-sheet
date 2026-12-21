@@ -45,16 +45,16 @@ export async function captureLibrary(page) {
 
 // Never mix development runs with production proof. Batch is supplied to each
 // replay and the ledger after the shared preview is deployed.
-export async function indexLibrary(dest, ledger, batch) {
+export async function indexLibrary(dest, ledger, batch, engine="Chromium") {
   if (!batch) return;
   const rows = ledger.filter(row=>row.status!=="неприменимо");
   const files = [...new Set(rows.map(row=>row.evidence[0]))];
-  const summary = {batch, engine:"Chromium", textScale:1, viewports:[], ids:[], entries:[], examples:{}, scenarios:[]};
+  const summary = {batch, engine, textScale:1, viewports:[], ids:[], entries:[], examples:{}, scenarios:[]};
   const measured = new Set();
   const seen = new Set();
   for (const file of files) {
-    const record = JSON.parse(await readFile(resolve(dest,"..",file),"utf8"));
-    if (record.batch !== batch || record.status !== "passed") continue;
+    const record = JSON.parse(await readFile(resolve(dest,file.replace(/^equipment\//,"")),"utf8"));
+    if (record.batch !== batch || record.status !== "passed" || (record.engine??"Chromium")!==engine) continue;
     const shots = record.shots.filter(s=>s.library);
     if (!shots.length || shots.length !== record.shots.length) continue;
     const scenario = {ids:record.ids,title:record.title,log:file,shots:[]};

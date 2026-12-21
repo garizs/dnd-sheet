@@ -134,6 +134,15 @@ export function shapeCastingBlocked(c: Character, sheet: Sheet, l: ListedSpell, 
 
 export function spellGate(c: Character, sheet: Sheet, l: ListedSpell, d: SpellDraft, finishing = false, table = false, feature?: FeatureCasting) {
   const s = effectiveComponents(actualSpell(l.spell, d.slot, d.meta), d);
+  if (d.throwFlame !== undefined && s.id !== "produce-flame") return "Проверьте заклинание.";
+  if (d.repeat && s.id === "produce-flame") {
+    const flame = getSpellEffect(c, s.id);
+    if (!flame?.remaining || flame.slot !== d.slot || flame.cast !== d.flameCast ||
+        flame.classId && flame.classId !== d.classId || flame.flameType !== d.element)
+      return "Пламя уже погасло или изменилось. Проверьте действующий эффект.";
+    if (d.throwFlame === undefined || d.meta || d.ready || d.ritual) return "Выберите, что сделать с пламенем.";
+    return economyReason(c, "action");
+  }
   if (d.hexAbility !== undefined && (s.id !== "hex" || !ABILITIES.includes(d.hexAbility)))
     return "Выберите характеристику для помехи.";
   const arcane = arcaneGate(c, sheet, s, d);
@@ -191,10 +200,15 @@ export function spellSequence(d: SpellDraft, stage: PendingSpell["stage"]): Pend
 }
 
 function effect(c: Character, d: SpellDraft) {
+  if (d.spellId === "produce-flame" && d.throwFlame) {
+    endSpellEffect(c, d.spellId);
+    return;
+  }
   markSpellEffect(c, d.spellId, d.slot, d.target);
   const applied = getSpellEffect(c, d.spellId);
   if (!applied) return;
   applied.classId = d.classId;
+  if (d.spellId === "produce-flame" && d.meta === "transmuted" && d.element) applied.flameType = d.element;
   if (d.spellId === "hex") applied.hexAbility = d.hexAbility ?? "str";
   if (d.special === "eyes") applied.detail = "Вижу сквозь свою тьму";
   if (d.meta === "twinned") applied.detail = "Удвоенное · " + d.targets?.join(", ");
@@ -217,7 +231,11 @@ export function castLocalSpell(c: Character, draft: SpellDraft, finish = false, 
   if (reason) return reason;
   const s = actualSpell(l.spell, d.slot, d.meta);
   if (d.repeat) {
-    spendEconomy(turnMut(x), "bonus", s.name);
+    if (s.id === "produce-flame") {
+      endSpellEffect(x, s.id);
+      spendEconomy(turnMut(x), "action", d.throwFlame ? "Метнуть пламя" : "Развеять пламя");
+      c.vitals = x.vitals;
+    } else spendEconomy(turnMut(x), "bonus", s.name);
     c.turn = x.turn;
     return null;
   }

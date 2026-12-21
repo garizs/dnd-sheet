@@ -42,7 +42,6 @@ def run():
         raise ValueError('The archive and journal must refer to the same run')
     with ZipFile(result, 'x', compresslevel=6, allowZip64=True) as archive:
         put(archive, root / 'report/archive.html', 'Проверка-листа.html')
-        put(archive, root / 'library/index.html', 'Библиотека-компонентов.html')
         for row in files:
             name = row['name']
             put(archive, (repo if row['code'] else root) / name, name, row)

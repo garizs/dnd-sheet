@@ -117,9 +117,13 @@ export function SwapGear({ c, item, onClose, onApply }: {
   </MechanicCard>;
 }
 
-type InfoProps = { c: Character; uid: string; onClose: () => void; battle?: boolean; sheet?: Sheet; returnLabel?: string; thrown?: boolean; offhand?: boolean; reason?: string };
+type InfoProps = {
+  c: Character; uid: string; onClose: () => void; battle?: boolean; sheet?: Sheet; returnLabel?: string;
+  thrown?: boolean; offhand?: boolean; reason?: string;
+  onRefill?: (ammoId: string, weaponUid: string) => void;
+};
 
-export function ItemInfo({ c, uid, onClose, battle, sheet: supplied, returnLabel, thrown = false, offhand = false, reason }: InfoProps) {
+export function ItemInfo({ c, uid, onClose, battle, sheet: supplied, returnLabel, thrown = false, offhand = false, reason, onRefill }: InfoProps) {
   const cat = catalogFor(c);
   const table = useTable();
   const update = useStore(s => s.update);
@@ -152,6 +156,7 @@ export function ItemInfo({ c, uid, onClose, battle, sheet: supplied, returnLabel
   const armor = base?.armor;
   const showBond = magic?.attune;
   const returnTo = returnLabel ?? (battle ? "Вернуться в бой" : "");
+  const ammunition = onRefill && battle ? ammoFor(c, uid) : undefined;
   const use = () => {
     update(c.id, x => {
       if (!action.pickupOnly) return equipGear(x, uid, !item.equipped);
@@ -176,6 +181,8 @@ export function ItemInfo({ c, uid, onClose, battle, sheet: supplied, returnLabel
     subtitle={<Facts items={[subtitle, magic && {kind:"rarity", rarity:magic.rarity, text:magic.rarityName}]} />}
     onClose={onClose} footer={wear || returnTo ? <>
       {returnTo && <Button variant="secondary" onClick={onClose}>{returnTo}</Button>}{wear}
+      {onRefill && ammunition && !ammunition.qty &&
+        <Button variant="primary" onClick={()=>onRefill(ammunition.id, uid)}>Пополнить в вещах</Button>}
     </> : undefined}>
     {magic && Object.hasOwn(gearLabels, magic.id) && typeof gearLabels[magic.id] !== "string" &&
       <MechanicSummary {...variantView(gearLabels[magic.id])} />}

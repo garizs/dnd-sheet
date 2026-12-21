@@ -1,6 +1,6 @@
 import { fileJson } from "./fileJson";
 import { validPendingAttack } from "../rules/pendingAttack";
-import { isPendingSpell } from "../rules/pendingSpell";
+import { isPendingSpell, savedRollEffects } from "../rules/pendingSpell";
 import { isVitalState } from "../rules/vitals";
 import { normalizeProfiles } from "../rules/profiles";
 import { isCompanionState } from "../rules/companion";
@@ -213,9 +213,7 @@ function isSavedRoll(r: unknown): r is RollResult {
     && [r.note, r.art, r.subtitle, r.verdict, r.damageType, r.formula].every(value => value === undefined || str(value))
     && Array.isArray(r.parts) && r.parts.every(p => object(p) && str(p.label) && (str(p.value) || finite(p.value)))
     && (r.faces === undefined || Array.isArray(r.faces) && r.faces.every(f => object(f) && finite(f.d) && finite(f.v)))
-    && (r.groups === undefined || Array.isArray(r.groups) && r.groups.every(g => object(g)
-      && str(g.label) && (g.type === undefined || str(g.type))
-      && finite(g.count) && Number.isSafeInteger(g.count) && g.count >= 0 && finite(g.total) && finite(g.flat)));
+    && savedRollEffects(r);
 }
 
 /** A backup is additive: imports receive fresh IDs and never replace heroes already on the device. */

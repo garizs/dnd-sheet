@@ -16,7 +16,7 @@ export function RogueStatus({c,sheet}: {c:Character;sheet:Sheet}) {
   const target=Object.keys(turnOf(c).once ?? {}).find(k=>k.startsWith("sneak-target:"))?.slice("sneak-target:".length);
   return <>
     <MechanicRow kind="ability" placement="status" className="aa-sneak" title={card.name} art="feature:sneak-attack/melee"
-      effects={actEffects(card)} size={28} onTap={show} onInfo={show} hideInfo
+      effects={actEffects(card)} size={28} onTap={show} onInfo={show}
       detail={used ? "Использована" + (target ? " · " + target : "") : "Ещё не применена"}/>{info.dialog}
   </>;
 }

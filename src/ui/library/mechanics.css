@@ -19,6 +19,12 @@
 .mechanic-save { font-weight:600; color:var(--text-2); }
 .mechanic-price { font-weight:650; line-height:1.25; gap:3px 5px; }
 .game-row-price > .mechanic-price { justify-content:flex-end; }
+/* A pact slot, economy mark and disclosure form one compact price. */
+.game-row-price:has(> [data-price=all] > [data-price=next]) { max-width:8.5rem }
+.game-row-price > [data-price=all]:has(> [data-price=next]) { column-gap:3px }
+.game-row-price > [data-price=all]:has(> [data-price=next]) .slot-price[data-compact] { font-size:.875rem }
+.game-row-price > [data-price=all] > [data-price=next] { color:var(--text-2) }
+.game-row-price > [data-price=all] > [data-price=next] svg { width:14px; height:14px }
 .mechanic-economy { font:500 .87em/1.2 system-ui,sans-serif; color:var(--mobile-action); }
 .mechanic-economy[data-economy=bonus]{color:var(--mobile-bonus)}
 .mechanic-economy[data-economy=reaction]{color:var(--mobile-reaction)}
@@ -69,4 +75,3 @@ button.primary .mechanic-price .slot-price {color:var(--mobile-slot)}
   .mechanic-line, .mechanic-facts {gap:3px 6px}
   .mechanic-effects[data-mode=row] .mechanic-part { gap:2px; }
 }
-@media (max-width:23rem) { .game-row-price > .mechanic-price {justify-content:flex-start;} }

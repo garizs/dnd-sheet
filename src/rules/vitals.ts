@@ -23,6 +23,7 @@ export interface SpellEffect {
   cast?: number;
   targetName?: string;
   hexAbility?: Ability;
+  flameType?: string;
   featureName?: string;
   detail?: string;
   storm?: boolean;
@@ -70,6 +71,8 @@ function validEffect(x: unknown) {
     && optionalCount(x.remaining) && optionalCount(x.cast) && (x.condition === undefined || id(x.condition))
     && (x.targetName === undefined || typeof x.targetName === "string") && (x.classId === undefined || id(x.classId))
     && (x.hexAbility === undefined || x.id === "hex" && ABILITIES.some(a => a === x.hexAbility))
+    && (x.flameType === undefined || x.id === "produce-flame" && typeof x.flameType === "string" &&
+      ["acid","cold","fire","lightning","poison","thunder"].includes(x.flameType))
     && (x.storm === undefined || typeof x.storm === "boolean")
     && (x.featureName === undefined || typeof x.featureName === "string")
     && (x.detail === undefined || typeof x.detail === "string")

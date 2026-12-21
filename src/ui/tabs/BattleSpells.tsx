@@ -15,6 +15,7 @@ import { actualSpell, levelLabel, numeral, spellPayments } from "../../rules/spe
 import type { Character } from "../../rules/character";
 import type { Sheet } from "../../rules/derive";
 import { type Price } from "../library/Mechanics";
+import type { ReactionSet } from "../reactions";
 import { SlotPrice } from "../Cost";
 import { spellTimePrice } from "./spellMechanics";
 import { useTable } from "../../table/bridge";
@@ -59,12 +60,13 @@ export function battlePrice(c:Character, sheet:Sheet, item:ReturnType<typeof spe
   else if (sp.level && (reaction || compactFirst && sp.level === 1 || item.slot !== sp.level || source?.kind === "pact" || source?.created))
     prices.push({kind:"slot", level:item.slot, payment:source,
       minimum:reaction && higher.some(s => s.level > item.slot)});
-  prices.push(spellTimePrice(economy));
+  prices.push(spellTimePrice(economy),{kind:"next"});
   return {kind:"all",prices};
 }
 
-export function BattleSpells({ c, sheet, spells, group, openSpell, onClose }: Hero & {
+export function BattleSpells({ c, sheet, spells, group, openSpell, onClose, reactionSet }: Hero & {
   spells?: ListedSpell[]; group?: "reaction" | "main"; openSpell?: string; onClose?: () => void;
+  reactionSet?: ReactionSet;
 }) {
   const [draft, open] = useState<{ access: ListedSpell; sourceId?: string } | null>(null);
   const [help, read] = useState<ReadRequest>();
@@ -75,13 +77,15 @@ export function BattleSpells({ c, sheet, spells, group, openSpell, onClose }: He
   const bridge = useTable();
   const all = useMemo(() => spells ?? listedSpells(c, sheet), [c, sheet, spells]);
   const reaction = group === "reaction";
-  const index = useMemo(() => groupKnown(all, true).map(entries => {
+  const index = useMemo(() => groupKnown(all, true).filter(entries=>
+    !reactionSet || reactionSet.includes(entries[0].spell.id)
+  ).map(entries => {
     const variants = entries.map(l => spellOffer(c, sheet, l));
     const best = variants.find(v => !v.reason) ?? variants[0];
     const k = sheet.casting.find(k => k.classId === best.access.classId);
     const attribution = k && (variants.length > 1 || differentCastingStats(sheet.casting)) ? casterLabel(k) : undefined;
     return { ...best, attribution, reason: blockedTurn(c) ?? best.reason };
-  }).filter(o => o.economy !== "passive" && (!group || (o.economy === "reaction") === (group === "reaction"))), [c, sheet, all, group]);
+  }).filter(o => o.economy !== "passive" && (!group || (o.economy === "reaction") === (group === "reaction"))), [c, sheet, all, group, reactionSet]);
   const levels = [...new Set(index.map(o => o.access.spell.level))];
   const firstClass = c.classes[0]?.classId;
   const offensiveFirst = firstClass === "warlock" || firstClass === "cleric";
@@ -105,15 +109,14 @@ export function BattleSpells({ c, sheet, spells, group, openSpell, onClose }: He
     return <SpellRow c={c} sheet={sheet} key={sp.id} l={{ ...access, fixedSlot: item.slot }} combat muted={!!reason}
       onTap={() => open({ access })} onInfo={() => read({ id: sp.id, classId: access.classId })}
       price={battlePrice(c,sheet,item,reaction,compactFirst)}
-      control={<IconButton type="button" variant="ghost" aria-label={"Открыть · " + sp.name}
-        onClick={() => open({ access })}><SystemSymbol id="system:chevron-right" size={17}/></IconButton>}
       source={item.attribution} label={[sp.name, item.price, item.attribution, reason].filter(Boolean).join(" · ")}
       status={reason && c.vitals?.form ? reason === formReason && !reaction ? undefined : reason : reason && c.toggles.rage ? "В ярости · магия недоступна" : reason && c.profiles?.arcana?.deflection && sp.level ? "Доступны только заговоры" : tools && higher.length > 0 ? "Усиление" : undefined} />;
   };
-  const pending = c.pendingSpell && (!group || (c.pendingSpell.stage === "ready") === reaction);
+  const includePending = !reactionSet?.priority;
+  const pending = includePending && c.pendingSpell && (!group || (c.pendingSpell.stage === "ready") === reaction);
   if (!index.length && !pending && !active) return null;
   return <section className={styles.battle} id={reaction ? undefined : "battle-spells"}>
-    {!bridge?.Spell && <PendingAction c={c} sheet={sheet} read={read} reactions={group ? reaction : undefined} />}
+    {includePending && !bridge?.Spell && <PendingAction c={c} sheet={sheet} read={read} reactions={group ? reaction : undefined} />}
     {!index.length ? null : reaction ? <div className="game-group">{visible.map(row)}</div> : <>
       {(!group || !sorceryFirst(c)) && <SorceryBar c={c} sheet={sheet} />}
       <div className={styles.caption}><h2 className="game-heading">Заклинания</h2><SlotBank c={c} sheet={sheet} compact /></div>
@@ -150,6 +153,7 @@ export function BattleSpells({ c, sheet, spells, group, openSpell, onClose }: He
     {active && <SpellCard key={spellListKey(active)} l={active} initialSourceId={draft?.sourceId}
       repeat={openSpell?.startsWith("repeat:")} c={c} sheet={sheet} onRead={read}
       onClose={() => { open(null); if (external) onClose?.(); }} />}
-    {help && <SpellRead c={c} {...help} onClose={() => read(undefined)} />}
+    {help && <SpellRead c={c} {...help} onClose={() => read(undefined)}
+      unavailableReason={index.find(o=>o.access.spell.id===help.id && o.access.classId===help.classId)?.reason}/>}
   </section>;
 }

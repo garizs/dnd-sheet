@@ -201,7 +201,8 @@ export function Effects({ c, sheet, concentration = false, onSpell }: Props & {
       const pending = c.pendingSpell?.spellId === e.id && ["ready", "casting"].includes(c.pendingSpell.stage);
       const duration = pending ? c.pendingSpell?.stage === "ready" ? "Подготовлено" : "Наложение" :
         e.id === "shield" ? "До начала вашего хода" : effectTime(e.remaining);
-      const repeat = e.id === "spiritual-weapon" && onSpell;
+      const flame = e.id === "produce-flame" && !pending && !!onSpell;
+      const repeat = (e.id === "spiritual-weapon" || flame) && onSpell;
       const target = modifier(e);
       const facts:Fact[] = [concentration ? {kind:"concentration",text:"Концентрация · "+duration} : {kind:"duration",text:duration}];
       const shortTarget = target && e.target==="other" && e.id!=="web" && target.length < 14;
@@ -215,7 +216,9 @@ export function Effects({ c, sheet, concentration = false, onSpell }: Props & {
           price={{kind:"action",text:""}} title={economyReason(c, "action") ?? "Действие"} onClick={() => end(e)}>Снять</ApplyButton> : null;
       return <MechanicRow key={e.id} kind="effect" placement="status" className="effect-row" mainClassName="effect-read"
         label={concentration ? ["Концентрация",duration,name,target].filter(Boolean).join(" · ") : undefined}
-        title={name} art={e.featureName ? e.id : "spell:"+e.id} size={34} detail={facts} price={{kind:"next",text:shortTarget?target:undefined}}
+        title={name} art={e.featureName ? e.id : "spell:"+e.id} size={34} detail={facts}
+        price={flame ? {kind:"action",text:"Метнуть"} : {kind:"next",text:shortTarget?target:undefined}}
+        reason={flame ? economyReason(c,"action") : undefined}
         onTap={() => repeat ? onSpell("repeat:"+e.id) : setRead(e)} onInfo={() => setRead(e)}
         hideInfo control={stop}/>;
     })}</div>}

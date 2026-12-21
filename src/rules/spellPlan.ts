@@ -127,7 +127,7 @@ const immediate = new Set(["call-lightning", "sleep", "false-life", "magic-missi
 export function castOutcome(r: SpellResult) {
   const s = r.spell;
   const e = r.effects[0];
-  if (r.attack && !delayedAttack.has(s.id)) return "attack";
+  if (r.attack && (!delayedAttack.has(s.id) || s.id === "produce-flame" && r.throwFlame)) return "attack";
   if (!e || e.kind === "rider" || !e.expr.dice.length) return "effect";
   if (immediate.has(s.id)) return "roll";
   if (["prismatic-spray", "dimension-door", "vitriolic-sphere", "negative-energy-flood"].includes(s.id)) return "effect";
@@ -149,6 +149,8 @@ export function manualSpellStep(r: SpellResult): string | undefined {
     "dispel-magic": "Для каждого эффекта выше выбранной ячейки выполните проверку базовой характеристики против Сл 10 + уровень эффекта.",
   };
   if (hint[s.id]) return hint[s.id];
+  if (s.id === "produce-flame" && !r.throwFlame)
+    return "Пламя остаётся в руке до 10 минут. Его можно метнуть при наложении или за действие в один из следующих ходов.";
   if (kind === "effect" && r.effects.some(e => e.expr.dice.length))
     return "Когда выполнится условие из описания, бросьте кости в разделе «Правила и компоненты». Цель отмечает результат.";
   if (!r.effects.length && !["shield", "mage-armor", "fly", "alarm", "counterspell"].includes(s.id))

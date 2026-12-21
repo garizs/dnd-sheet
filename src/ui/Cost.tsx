@@ -40,7 +40,7 @@ export function ResourceMarker({ id, art = resourceArt(id), filled = true, emble
   </span>;
 }
 
-type Owner = { c?: Character; sheet?: Sheet };
+type Owner = { c: Character; sheet: Sheet };
 
 function identify(id: string, c?: Character, sheet?: Sheet) {
   const r = sheet?.resources.find(r => r.id === id);
@@ -80,8 +80,8 @@ export function ResourceBands({ left, max, full = false }: { left: number; max: 
 /** Compact balances share the sign already shown by the price or row.
  * They still identify the exact pool, including during a level preview. */
 export type BalanceProps = (
-  | (Owner & { id?: string; compact?: false })
-  | { compact: true; id: string; c: Character; sheet: Sheet }
+  | { id?: never; c?: never; sheet?: never; compact?: false }
+  | (Owner & { id: string; compact?: boolean })
 ) & {
   left: number;
   max?: number;

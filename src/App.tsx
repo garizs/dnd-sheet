@@ -193,6 +193,7 @@ function CharacterView({ local, openTable }: { local: Character; openTable: bool
   const project = table?.project;
   const c = useMemo(() => project?.(local) ?? local, [project, local]);
   const [tab, setTab] = useState<Tab>("main");
+  const [refill, setRefill] = useState<{ ammoId: string; weaponUid: string }>();
   const [sessionOpen, setSessionOpen] = useState(openTable);
   const [levelUp, setLevelUp] = useState(false);
   const [menu, setMenu] = useState(false);
@@ -207,16 +208,18 @@ function CharacterView({ local, openTable }: { local: Character; openTable: bool
   const sheet = useMemo(() => derive(c), [c]);
   const hasMagic = sheet.casting.length > 0 || sheet.racialSpells.length > 0;
   const tabs = hasMagic ? SHEET_TABS : NONMAGIC_TABS;
-  const combatTarget = useRef<string | undefined>(undefined);
+  const combatTarget = useRef<{ action: string } | { weaponUid: string } | undefined>(undefined);
   useLayoutEffect(() => {
     if (!hasMagic && tab === "magic") setTab("main");
   }, [hasMagic, tab]);
   useEffect(() => {
     if (tab !== "combat" || !combatTarget.current) return;
-    const id=combatTarget.current;
+    const target=combatTarget.current;
     combatTarget.current=undefined;
     requestAnimationFrame(()=>{
-      const el = document.querySelector<HTMLElement>('[data-act="' + CSS.escape(id) + '"]');
+      const el = document.querySelector<HTMLElement>("action" in target
+        ? '[data-act="' + CSS.escape(target.action) + '"]'
+        : '[data-attack="' + CSS.escape(target.weaponUid) + '"]');
       if (!el) return;
       for (let parent=el.parentElement;parent;parent=parent.parentElement) {
         if (parent instanceof HTMLDetailsElement) parent.open=true;
@@ -299,17 +302,23 @@ function CharacterView({ local, openTable }: { local: Character; openTable: bool
       <div className="content">
         {table?.Invitation && <table.Invitation c={c} sheet={sheet} inCombat={tab === "combat"} enter={enter} />}
         {tab === "main" && <MainTab c={c} sheet={sheet} onEdit={()=>setEdit(true)} onFeatures={()=>setTab("features")} onMagic={()=>setTab("magic")} />}
-        {tab === "combat" && <CombatTab c={c} sheet={sheet} onItems={()=>setTab("items")} controls={{
+        {tab === "combat" && <CombatTab c={c} sheet={sheet} onItems={()=>setTab("items")}
+          onRefill={(ammoId, weaponUid)=>{setRefill({ammoId, weaponUid}); setTab("items");}} controls={{
           sheet: () => setTab(returnTab.current ?? "main"), session: () => setSessionOpen(true),
           dice: () => setDiceOpen(true), mode: rollMode,
         }} />}
         {tab === "magic" && <MagicTab c={c} sheet={sheet} />}
-        {tab === "items" && <ItemsTab c={c} sheet={sheet} />}
-        {tab === "features" && <FeaturesTab c={c} sheet={sheet} onCombat={id=>{combatTarget.current=id;setTab("combat");}} />}
+        {tab === "items" && <ItemsTab c={c} sheet={sheet} addAmmo={refill?.ammoId} onAmmoHandled={()=>{
+          if (!refill) return;
+          combatTarget.current = { weaponUid:refill.weaponUid };
+          setRefill(undefined);
+          setTab("combat");
+        }} />}
+        {tab === "features" && <FeaturesTab c={c} sheet={sheet} onCombat={id=>{combatTarget.current={action:id};setTab("combat");}} />}
         {tab === "lore" && <LoreTab c={c} />}
         {tab === "notes" && <NotesTab c={local} />}
       </div>
-      <SheetTabs items={tabs} value={tab} onChange={setTab} onReselect={()=>window.scrollTo(0,0)}/>
+      <SheetTabs items={tabs} value={tab} onChange={next=>{setRefill(undefined);setTab(next);}} onReselect={()=>window.scrollTo(0,0)}/>
       {sessionOpen && table?.Session && <table.Session c={c} sheet={sheet} close={() => setSessionOpen(false)} showMap={enter} />}
       {levelUp && !local.supplement && <LevelUp c={local} onEdit={()=>setEdit(true)} onFeatures={()=>setTab("features")} before={c === local ? sheet : derive(local)} onClose={() => setLevelUp(false)} />}
       <MechanicCard kind="roll" mode="choose" open={modeOpen} title="Следующий к20" onClose={()=>showMode(false)}

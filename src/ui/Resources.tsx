@@ -192,6 +192,7 @@ export function ResourceBar({ c, sheet, id, compact = false, detail = false, hid
   const count = uncast ? "Не создана" : r.unlimited ? "Без ограничений" : (remaining(r) + " из " + r.max);
   const label = [r.name, source, r.die, count, !r.unlimited && state, !r.unlimited && resetText(r), "Учёт и история"].filter(Boolean).join(" · ");
   const compactName: Record<string, string> = {
+    "flash-of-genius": "Проблеск",
     "channel-divinity": "Канал", "channel-divinity-paladin": "Канал",
     "psi-warrior-psionic-dice": "Пси-воин", "soulknife-psionic-dice": "Клинок душ",
     "superiority-dice": "Превосходство", "arcane-archer-arcane-shot": "Выстрел",

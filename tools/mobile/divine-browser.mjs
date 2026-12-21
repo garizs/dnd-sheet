@@ -140,6 +140,15 @@ async function check(id, initial, scenario, viewport=phone(430)) {
 
 export { browser, expect, writeFile, resolve, career, hero, hp, slots, requested, results, check, output };
 
+export const enablePhysical=async({tap,dialog})=>{
+ await tap(/^к20 обычно/);await dialog().getByRole("checkbox",{name:"Физические кости"}).check();
+ await tap("Готово");
+};
+export const submitPhysical=async({p,tap,dialog},value)=>{
+ await expect(dialog()).toContainText("Физический бросок");await dialog().locator("input").first().fill(String(value));
+ await p.waitForTimeout(300);await tap(/^Подтвердить/);await p.waitForTimeout(300);
+};
+
 export const gear = (baseId, rest={}) => ({uid:baseId,baseId,magicId:null,custom:null,qty:1,equipped:true,attuned:false,...rest});
 export const prepared = (classId, ...ids) => ids.map(id=>({id,classId,prepared:true}));
 export const action = ($,id) => $('[data-act="'+id+'"] .game-row-main').first();

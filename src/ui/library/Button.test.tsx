@@ -3,6 +3,7 @@ import { renderToStaticMarkup as html } from "react-dom/server";
 import { expect, it } from "vitest";
 import { Button, IconButton, Segmented } from "./Button";
 import { ApplyButton, ConfirmButtons } from "./Mechanics";
+import { point } from "../../library/cases";
 
 it("keeps a single focusable native button and preserves explicit form intent", () => {
   const ref = createRef<HTMLButtonElement>();
@@ -32,7 +33,8 @@ it("preserves the name, selected state and contextual help on icon-only buttons"
 
 it("preserves cost and a visible refusal as separate accessible descriptions", () => {
   const text=html(<ApplyButton aria-label="Отразить" aria-describedby="incoming"
-    title="Снижение" reason="Нет реакции" price={{kind:"resource",id:"ki",n:1}}>Отразить</ApplyButton>);
+    title="Снижение" reason="Нет реакции" price={point}>Отразить</ApplyButton>);
+  expect(text).toContain('data-owner="Монах"');
   expect(text).toContain('data-mechanic="apply"');
   expect(text).toContain('data-button="button"');
   expect(text).toContain('disabled=""');

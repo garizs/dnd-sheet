@@ -29,15 +29,18 @@ for(const file of files) {
   images[packedName(file,lock[file])]="data:image/"+file.split(".").pop()+";base64,"+bytes.toString("base64");
 }
 
+// Use the resolved module so moving a caller into a shared component does
+// not switch an offline example back to the network loader.
+const packedModule=resolve("src/data/packed-image.ts");
+let inlined=false;
 const {output} = await build({
   configFile:false, publicDir:false, base:"./",
   plugins:[react(),{
     name:"library-assets",enforce:"pre",
-    resolveId(id) {
-      if(id==="../data/packed-image") return "\0art-in-library";
-    },
     load(id) {
-      if(id==="\0art-in-library")return "const map="+JSON.stringify(images)+";export const packedImage=name=>map[name];";
+      if(resolve(id)!==packedModule)return;
+      inlined=true;
+      return "const map="+JSON.stringify(images)+";export const packedImage=name=>map[name];";
     },
   }],
   build:{
@@ -46,6 +49,7 @@ const {output} = await build({
     rolldownOptions:{input:resolve("src/library/main.tsx"),output:{format:"iife",codeSplitting:false}},
   },
 });
+if(!inlined)throw Error("В автономные примеры не подключены упакованные изображения");
 const script=output.filter(c=>c.type==="chunk"),style=output.filter(c=>c.fileName.endsWith(".css"));
 if(script.length!==1||style.length!==1||output.length!==2)throw Error("Нужны встроенные файлы "+output.map(c=>c.fileName));
 if(Object.keys(script[0].modules).some(k=>k.replaceAll("\\","/").endsWith("/state/store.ts")))throw Error("Библиотека подключает сохранения");

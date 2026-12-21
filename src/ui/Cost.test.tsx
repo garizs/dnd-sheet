@@ -113,7 +113,8 @@ describe("Единое представление цены и остатка", (
   it("показывает реальную долю запаса хитов в обеих плотностях и не дублирует число", () => {
     for (const id of [WARD, "lay-on-hands"]) {
       const full = scale({id,name:id,max:20,used:15,reset:"long"});
-      const stock = render(<Balance id={id} left={5} max={20}/>);
+      const c=hero(id===WARD?"wizard":"paladin",7);
+      const stock = render(<Balance id={id} c={c} sheet={derive(c)} left={5} max={20}/>);
       for (const state of [full,stock]) {
         expect(state).toContain("width:25%");
         expect(state.match(/5\/20/g)).toHaveLength(1);
@@ -156,9 +157,10 @@ describe("Единое представление цены и остатка", (
   it("не рисует чужую вещь или родословную при отсутствии данных", () => {
     const c=hero("fighter",1);
     expect(resourceArt("gear:charges:removed",c)).toBe("");
-    expect(render(<ResourcePrice c={c} id={REVELATION}/>)).toContain("Выберите откровение");
-    expect(render(<ResourcePrice c={c} id="breath-weapon"/>)).toContain("Выберите предка");
-    expect(render(<Balance c={c} left={1} id="gear:charges:removed"/>)).not.toContain("data-art");
+    const sheet=derive(c);
+    expect(render(<ResourcePrice c={c} sheet={sheet} id={REVELATION}/>)).toContain("Выберите откровение");
+    expect(render(<ResourcePrice c={c} sheet={sheet} id="breath-weapon"/>)).toContain("Выберите предка");
+    expect(render(<Balance c={c} sheet={sheet} left={1} id="gear:charges:removed"/>)).not.toContain("data-art");
   });
 });
 

@@ -104,6 +104,10 @@ export function SpellView({ c, sheet, l, r, source, meta, ritual, repeat, table,
   const save = r.save;
   const half = save?.success === "half" || (s.level === 0 && !!e && sheet.features.some(f => f.feature.id === "potent-cantrip"));
   const note: Record<string, string> = {
+    "produce-flame": draft?.throwFlame
+      ? "Метните пламя в существо в пределах 30 фт. Оно погаснет и при промахе."
+      : repeat ? "Пламя погаснет без атаки и урона."
+      : "Яркий свет на 10 фт, затем ещё 10 фт тусклого света. Можно метнуть пламя сразу или за действие в один из следующих ходов.",
     "fog-cloud": "Сфера непроглядна. Ветер умеренной или большей силы рассеивает туман.",
     web: "Цель делает спасбросок, если начинает ход в паутине или входит в неё в свой ход. При провале она опутана.",
     "acid-splash": "Одно или два существа. Между двумя целями до 5 фт.",
@@ -117,15 +121,16 @@ export function SpellView({ c, sheet, l, r, source, meta, ritual, repeat, table,
     "hunters-mark": "Урон возникает при попадании оружием по отмеченной цели.",
   };
   const special = note[s.id];
+  const dismiss = repeat && s.id === "produce-flame" && !draft?.throwFlame;
   const manual = manualSpellStep(r);
   const colored = e?.kind === "heal" ? "var(--mobile-positive)" : e?.type ? damageColor(e.type) : "var(--mobile-damage-cold)";
   const sculpt = s.school === "evocation" && save && sheet.features.some(f => f.feature.id === "sculpt-spells");
   return <div className={styles.view} data-type={e?.type ?? undefined} style={{ "--spell-ink": colored } as CSSProperties}>
-    <MechanicSummary price={{kind:"all", prices}} effects={effects} detail={detail} />
-    {separate.map((part,i) => <EffectsPreview key={i} mode="card" parts={[part]} />)}
+    <MechanicSummary price={{kind:"all", prices}} effects={dismiss ? [] : effects} detail={dismiss ? undefined : detail} />
+    {!dismiss && separate.map((part,i) => <EffectsPreview key={i} mode="card" parts={[part]} />)}
     {eco.when && <p className={styles.condition}>{eco.when}</p>}
     {draft?.overchannel && e && <b>Перегрузка · максимум {r.effects.reduce((sum, e) => sum + maximum(e.expr), 0)}{e.count > 1 && " за попадание"}</b>}
-    <SpellGeometry r={r} meta={meta} />
+    {!dismiss && <SpellGeometry r={r} meta={meta} />}
     {save && <SaveDC full ability={abilityShort(save.ability)} dc={save.dc.value} />}
     {(special || save || castOutcome(r) === "effect" && s.id !== "fly" && !eco.when) && <p className={styles.condition}>
       {special ?? (save && (half ? "При успехе — половина урона." : save.success === "none" ? "При успехе — без эффекта." : undefined))

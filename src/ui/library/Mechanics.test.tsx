@@ -1,16 +1,23 @@
 import { renderToStaticMarkup as html } from "react-dom/server";
-import { expect, it } from "vitest";
+import { expect, expectTypeOf, it } from "vitest";
 import { ApplyButton, EffectsPreview, MechanicRow, MechanicSummary, type Price } from "./Mechanics";
 import { RollHistoryEntry, RollOutcome } from "./Outcomes";
 import { damageLabel } from "./damage";
-import { examples, family, rolls, damageKinds, weapons } from "../../library/cases";
+import { examples, family, rolls, damageKinds, weapons, monk } from "../../library/cases";
 import { rollEffects } from "../DamageType";
 import { RowChoice } from "./RowChoice";
 import { Geometry } from "./Geometry";
 
 const noop=()=>{};
 const marks=(s:string)=>[...s.matchAll(/data-damage-type="([^"]+)" data-formula="([^"]+)"/g)].map(m=>m.slice(1));
-const price: Price={kind:"resource",id:"ki",n:2};
+const price: Price={kind:"resource",id:"ki",n:2,...monk};
+
+it("requires an owner for both the price and balance of an identified pool",()=>{
+  expectTypeOf<{kind:"resource";id:string}>().not.toExtend<Price>();
+  expectTypeOf<{kind:"stock";id:string;left:number}>().not.toExtend<Price>();
+  expectTypeOf<{kind:"stock";left:number}>().toExtend<Price>();
+  expectTypeOf<{kind:"resource";id:string}&typeof monk>().toExtend<Price>();
+});
 
 it("keeps each part of the attack through every preview, result and history",()=>{
   const rows=(["weapon","spell","ability","item","feature"] as const).map(kind=>
@@ -53,7 +60,8 @@ it("keeps the price, effect and reason when a custom action name replaces button
   for(const id of refs!)expect(row).toContain('id="'+id+'"');
   expect(row).toContain('data-fact="reason"');
   expect(row).toContain('data-fact="duration"');
-  expect(row).toContain('aria-label="2 · ци"');
+  expect(row).toContain('aria-label="2 · Ци"');
+  expect(row).toContain('data-owner="Монах"');
   expect(row).not.toContain('disabled=""');
 });
 it("does not add prices to read-only text, or let a blocked action apply twice",()=>{

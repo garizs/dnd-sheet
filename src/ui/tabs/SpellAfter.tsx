@@ -20,7 +20,17 @@ import styles from "./Spells.module.css";
 
 export type SpellAfterData = SpellDraft;
 
-export function SpellAfter({ c, sheet, roll }: Hero & { roll: RollResult }) {
+type SpellAfterProps = Hero & { roll: RollResult };
+
+export function SpellAfter(props: SpellAfterProps) {
+  const { roll } = props;
+  // Inserting a die into an earlier group shifts every later index. A physical
+  // result has no faces, so its recorded expression identifies the set instead.
+  const pool = roll.faces?.length ? roll.faces.map(f=>f.d).join(",") : roll.dice;
+  return <SpellAfterChoices key={roll.id + ":" + pool} {...props}/>;
+}
+
+function SpellAfterChoices({ c, sheet, roll }: SpellAfterProps) {
   const [selected, choose] = useState<number[]>([]);
   const [manual, setManual] = useState<PhysicalDie[]>([]);
   const [from, setFrom] = useState(sorcery);

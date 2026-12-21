@@ -5,7 +5,7 @@ import {createHash} from "node:crypto";
 import {mkdir,writeFile} from "node:fs/promises";
 import {resolve,relative,sep} from "node:path";
 
-const root=resolve("test-results/mobile");
+const root=resolve(process.env.MOBILE_FRAME_ROOT||"test-results/mobile");
 export async function phoneFrame(page,options) {
   const bytes=await page.screenshot(options);
   const name=relative(root,resolve(options.path)).split(sep).join("/");

@@ -57,12 +57,6 @@
 @media(max-width:360px) {
   .game-row-main, button.game-row-main { gap:7px; padding:9px 7px }
   .game-row-main > .game-art { max-height:40px; max-width:40px }
-  .game-row-price { max-width:5.75rem }
-}
-@media(max-width:23rem) {
-  .game-row-main:has(.game-row-price) { grid-template-columns:auto minmax(0,1fr) }
-  .game-row-main:has(.game-row-price) > .game-art { grid-row:span 2 }
-  .game-row-price { grid-column:2; max-width:100%; text-align:start; justify-self:start }
 }
 @container (max-width: 14rem) {
   .game-row:has(> .game-row-control > button[data-mechanic=apply]) {flex-wrap:wrap}

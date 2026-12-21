@@ -63,7 +63,8 @@
 [data-group=short]:first-child .aa-head { margin-top:-.5rem }
 
 .aa-check {display:flex;align-items:center;gap:.625rem;min-height:var(--mobile-target);padding-inline:.75rem;overflow-wrap:anywhere}
-.aa-sneak { max-inline-size:12.5rem }
+.aa-sneak { max-inline-size:13.125rem }
+@media (max-width:26rem) { .aa-sneak { max-inline-size:100% } }
 .aa-choice-text .chip { min-height:var(--mobile-target) }
 .aa-inline {display:grid;gap:.25rem;padding:.5rem .75rem;font-size:var(--mobile-body)}
 .aa-inline input, .aa-group select {width:100%;min-width:0;max-width:100%;min-height:var(--mobile-target)}

@@ -9,9 +9,11 @@ import { rollDie } from "../../rules/dice";
 import { channel } from "../../rules/divineSpells";
 import { divineState } from "../../rules/profiles/divineState";
 import { useStore } from "../../state/store";
-import { ApplyButton, MechanicRow } from "../library/Mechanics";
+import { ApplyButton, Facts, MechanicRow } from "../library/Mechanics";
 import { commit, reason } from "./divineAction";
 import type { AfterRollProps } from "./index";
+import { DivineDie } from "./DivineDie";
+import { spellDieEffect } from "./divineRoll";
 
 import { breaker, channelCards, clericLevel, duplicate, guided, life, recovery, turn } from "../../rules/profiles/cleric";
 const levels = ["—","I","II","III","IV","V","VI","VII","VIII","IX"];
@@ -26,18 +28,15 @@ export function AfterRoll({ c, sheet, roll, onBonus }: AfterRollProps) {
   const canBreak = has(breaker) && d && d.slot > 0 && d.target === "other" && !!catalogFor(c).spells[d.spellId]?.heal;
   const bless = roll.blessed && (roll.contextKind === "attack" || roll.contextKind === "save") && !roll.applied?.includes("Благословение");
   const blessing = "blessed-strikes";
-  const cantrip = d && !d.slot && catalogFor(c).spells[d.spellId]?.dmg?.length && !roll.followUp && roll.faces?.length;
+  const effect = spellDieEffect(roll);
+  const cantrip = d && !d.slot && (effect === "damage" || effect === "fire");
   const strike = !!cantrip && has(blessing) && !c.turn?.once?.[blessing] && !roll.applied?.includes("Благословлённые удары");
   if (!guide && !canBreak && !bless && !strike) return null;
   const blocked = reason(c, sheet, "none", { [channel]: 1 });
   return <div className="divine-response">
-    {strike && <MechanicRow kind="ability" title="Благословлённые удары" art={"feature:"+blessing}
-      label="Благословлённые удары · +1к8 излучением одной цели" effects={[{type:"radiant",formula:"1к8"}]} detail="Одной цели" onTap={() => {
-      if (useStore.getState().lastRoll?.id !== roll.id) return;
-      if (commit(c,sheet,"Благословлённые удары","none",{},x=>markOnce(turnMut(x),blessing))) {
-        onBonus(rollDie(8),"Благословлённые удары");
-      }
-    }}/>}
+    {strike && <DivineDie key={roll.id} roll={roll} type="radiant" title="Благословлённые удары" art={"feature:"+blessing}
+      label="Благословлённые удары · +1к8 излучением одной цели"
+      beforeApply={() => commit(c,sheet,"Благословлённые удары","none",{},x=>markOnce(turnMut(x),blessing))}/>}
     {bless && <MechanicRow kind="spell" title="Благословение" art="spell:bless" label="Благословение · добавить к4"
       detail={{kind:"die",die:4,text:"добавить к4"}} onTap={() => onBonus(rollDie(4), "Благословение")}/>}
     {guide && <MechanicRow kind="ability" art={"feature:"+guided} title={bonus} label={bonus+" +10"} detail="+10 к атаке"
@@ -82,10 +81,15 @@ function ClericGroup({ c, sheet }: Owner) {
     .filter(card => channelCards.includes(card.key) && card.id.endsWith("#0"))
     .sort((a,b) => channelCards.indexOf(a.key) - channelCards.indexOf(b.key));
   if (!cards.length) return null;
+  const pool = sheet.resources.find(r => r.id === channel);
+  const empty = !!pool && !pool.unlimited && pool.used >= pool.max;
   return <section className="divine-group">
-    <div className="divine-head"><h2>Божественный канал</h2><ResourceBar c={c} sheet={sheet} id={channel} compact hideName/></div>
+    <div className="divine-head">
+      <div><h2>Божественный канал</h2>{empty && <Facts items={{kind:"reason",text:"После короткого отдыха"}}/>}</div>
+      <ResourceBar c={c} sheet={sheet} id={channel} compact hideName/>
+    </div>
     {cards.map(card => <DivineAction c={c} sheet={sheet} card={card} key={card.id}
-      disabled={reason(c, sheet, card.economy, channelCost(card.key))}
+      disabled={reason(c, sheet, card.economy, channelCost(card.key))} resetInHeader={empty ? channel : undefined}
       detail={card.key === turn ? [{kind:"range",text:"30 фт"},card.save && {kind:"save",ability:"МДР",dc:card.save.dc}] :
         card.key === life ? ["До " + (5 * level) + " хитов",{kind:"range",text:"30 фт"}] :
         card.key === duplicate ? {kind:"concentration",text:"1 мин"} : card.key === recovery ? "Вернуть ячейку" : card.duration ?? card.range} onOpen={() => set(card)}/>)}

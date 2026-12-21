@@ -25,12 +25,14 @@ import { BardAction } from "./BardActions";
 import { ManualAct } from "./ManualAct";
 import { recoverPsionicDie } from "../rules/resources";
 import { ResourceBar } from "./Resources";
+import type { ReactionSet } from "./reactions";
 
 type Mode = "flurry" | "martial" | "sun";
 type Props = {
   c: Character; sheet: Sheet; group:"bonus" | "reaction" | "action" | "other";
   onAttack:(mode: Mode) => void; openKey?: string; onClose?: () => void;
   show?:'base'|'class'; baseActions?:ReactNode; pending?:boolean;
+  reactionSet?: ReactionSet;
 };
 
 function StepOfWind({c,sheet,row,close}: { c:Character; sheet:Sheet; row:AbilityEntry; close:()=>void }) {
@@ -62,7 +64,7 @@ const ownBasics = new Set(["base:grapple","base:shove","base:ready","base:opport
 // consume the bonus or start a second, unconnected roll.
 const resultOnly = new Set(["diamond-soul#1","soulknife-psionic-power#1","soulknife-soul-blades#0","stroke-of-luck#0"]);
 
-export function CombatActions({c,sheet,group,onAttack,openKey,onClose,baseActions,pending,show}: Props) {
+export function CombatActions({c,sheet,group,onAttack,openKey,onClose,baseActions,pending,show,reactionSet}: Props) {
   const info = useActInfo(c,sheet);
   const [selection, setSelection] = useState<string>();
   const choose = hasFeature(sheet,HEALING) || hasFeature(sheet,FRENZY);
@@ -74,6 +76,7 @@ export function CombatActions({c,sheet,group,onAttack,openKey,onClose,baseAction
   const rows = all.filter(r => {
     if (show === "base" || r.hideInCombat || r.source === "base" || !r.cards[0] || r.sourceOnly) return false;
     if (bard && inspiration(r.key)) return false;
+    if (group==="reaction" && reactionSet && !reactionSet.includes(r.key)) return false;
     if (group === "other") return !["bonus","reaction","action","hit","miss","short","long","passive"].includes(r.when);
     return group === r.when;
   });
@@ -170,7 +173,7 @@ export function CombatActions({c,sheet,group,onAttack,openKey,onClose,baseAction
       {rows.some(r=>r.when === when && r !== flurry) &&
         <div className="game-group aa-group">{rows.filter(r=>r.when === when && r !== flurry).map(renderRow)}</div>}
     </section>)}
-    {show !== "base" && abilityProfiles().map(({Section,classId},index)=>Section && classId && c.classes.some(e=>e.classId===classId) ?
+    {show !== "base" && !reactionSet?.priority && abilityProfiles().map(({Section,classId},index)=>Section && classId && c.classes.some(e=>e.classId===classId) ?
       <Section key={index} {...{c,sheet,group}}/> : null)}
     {bases && <Disclosure className="aa-base"><DisclosureSummary>Базовые действия</DisclosureSummary>
       <div className="game-group aa-group">{bases.map(renderRow)}{baseActions}</div>

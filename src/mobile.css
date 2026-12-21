@@ -211,12 +211,12 @@ a { color:var(--accent) }
 @media(max-width:390px) {
   .app .content:not(:has(.combat-battle)) { padding-inline:9px }
   .app .player-bar { padding-inline:4px; gap:0 }
-  .app .player-bar .mode-btn { padding:3px; line-height:1.25; white-space:normal; max-width:70px }
+  .app .player-bar .mode-btn { padding:3px; line-height:1.25; white-space:normal; max-width:6.25rem; overflow-wrap:normal }
   .app .bottomnav .inner { gap:0; padding-inline:0 }
   .app .bottomnav .inner button { font-size:.66rem; padding-inline:1px; min-width:44px }
 }
 @media(max-width:24rem) {
-  .app .player-bar > .mode-btn { font-size:.75rem; max-width:4.5rem; white-space:normal; line-height:1.16 }
+  .app .player-bar > .mode-btn { font-size:.75rem; line-height:1.16 }
   .app .player-bar .title span { font-size:.75rem }
 }
 @media (max-height:380px) {

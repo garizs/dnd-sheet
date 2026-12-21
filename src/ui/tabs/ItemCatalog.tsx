@@ -1,6 +1,6 @@
 import { SystemSymbol } from "../library/SystemSymbol";
 import { SystemMessage } from "../library/Notice";
-import { NumericField, SearchField, SelectField, TextAreaField, TextField } from "../library/Fields";
+import { Counter, NumericField, SearchField, SelectField, TextAreaField, TextField } from "../library/Fields";
 import { Button, Segmented } from "../library/Button";
 import { useState } from "react";
 import { catalogFor } from "../../data/personal";
@@ -13,7 +13,7 @@ import type { Equipment, MagicItem } from "../../rules/types";
 import { useStore } from "../../state/store";
 import { useTable } from "../../table/bridge";
 import { itemArt } from "../Art";
-import { ApplyButton, MechanicCard, MechanicRow } from "../library/Mechanics";
+import { ApplyButton, ConfirmButtons, MechanicCard, MechanicPrice, MechanicRow } from "../library/Mechanics";
 import { ItemEditor } from "./ItemEditor";
 import { baseCost, itemView, itemWeight } from "./ItemVisual";
 
@@ -44,6 +44,32 @@ function PlainItem({ c, onClose }: { c: Character; onClose: () => void }) {
     {error && <SystemMessage as="p" role="alert">{error}</SystemMessage>}
     <ApplyButton type="submit">Добавить</ApplyButton>
   </form>;
+}
+
+/** A direct link from an empty weapon stack. Both views use the same catalogue
+ * entry, package size and weight. Recording ammunition is not a purchase. */
+export function AmmunitionPack({c,base,onClose}:{c:Character;base:Equipment;onClose:()=>void}) {
+  const update=useStore(s=>s.update);
+  const pack=packageSize(base.id);
+  const [entry]=useState(()=>gearItem(base.id,null,pack));
+  const [qty,setQty]=useState(pack);
+  const cost=baseCost(base);
+  const weight=unitWeight(entry,catalogFor(c));
+  function add(){
+    update(c.id,x=>{
+      if(!x.inventory.some(i=>i.uid===entry.uid))x.inventory.push({...entry,qty});
+    },base.name+" ×"+qty);
+    onClose();
+  }
+  return <MechanicCard kind="item" mode="apply" title={base.name} art={itemArt(entry)}
+    open onClose={onClose} subtitle="Пополнить боеприпасы"
+    detail={weight!=null&&itemWeight(weight,qty)}
+    footer={<ConfirmButtons onCancel={onClose} onConfirm={add}>Добавить ×{qty}</ConfirmButtons>}>
+    <div className="gear-quantity"><span>Количество</span>
+      <Counter label="Количество боеприпасов" value={qty} min={1} onChange={setQty} />
+    </div>
+    {cost&&<p className="faint">Цена за {pack} шт. · <MechanicPrice value={cost}/>. Монеты не списываются.</p>}
+  </MechanicCard>;
 }
 
 export function ItemCatalog({ c, onClose, onSaved }: { c: Character; onClose: () => void; onSaved: (uid: string) => void }) {

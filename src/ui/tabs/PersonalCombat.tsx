@@ -14,6 +14,7 @@ import { turnOf } from "../../rules/turn";
 import { undoChanges } from "../../rules/undo";
 import { useStore } from "../../state/store";
 import { CombatActions } from "../Acts";
+import { flashStockId, inventorReactions } from "../reactions";
 import { RogueStatus } from "../RogueStatus";
 import { Effects } from "../Effects";
 import { attackProfiles, WeaponShoot } from "../attackProfiles";
@@ -66,7 +67,10 @@ function groupOrder(first: string, outside: boolean) {
   return outside ? ["reaction", ...order.filter(group => group !== "reaction")] : order;
 }
 
-export function PersonalCombat({ c, sheet, onItems }: Hero & { onItems?: () => void }) {
+export function PersonalCombat({ c, sheet, onItems, onRefill }: Hero & {
+  onItems?: () => void;
+  onRefill?: (ammoId: string, weaponUid: string) => void;
+}) {
   const [weaponInfo, setWeaponInfo] = useState<WeaponInfo>();
   const [series, setSeries] = useState<{ before: Character; after: Character }>();
   const [spell, setSpell] = useState<string>();
@@ -81,7 +85,8 @@ export function PersonalCombat({ c, sheet, onItems }: Hero & { onItems?: () => v
   const beast = !!c.vitals?.form;
   const divine = ["cleric", "druid"].includes(first);
   const simpleFighter = first === "fighter" && !main && !sheet.casting.length;
-  const unarmed = !beast && (first === "rogue" || first === "fighter") && sheet.attacks.some(a => a.uid !== "unarmed") &&
+  const smith = first==="artificer" && c.classes[0].subclassId==="battle-smith";
+  const unarmed = !beast && (first === "rogue" || first === "fighter" || smith) && sheet.attacks.some(a => a.uid !== "unarmed") &&
     !c.classes.some(cl => cl.classId === "monk") && sheet.attacks.find(a => a.uid === "unarmed");
   const side = beast ? null : divine ? <MagicStats {...hero} /> :
     simpleFighter ? <Button variant="ghost" onClick={() => document.getElementById("combat-attacks")?.focus()}>
@@ -110,7 +115,10 @@ export function PersonalCombat({ c, sheet, onItems }: Hero & { onItems?: () => v
     onInfo: (a: WeaponInfo, reason?: string) => setWeaponInfo({ ...a, reason }) };
   const bases = <>{unarmed && <AttackRow {...armed} a={unarmed} thrown={false} long={false} />}{special.base}</>;
   const closeSpell = () => setSpell(undefined);
-  const reactions = <BattleSpells {...hero} group="reaction" openSpell={spell} onClose={closeSpell} />;
+  const priority = first==="artificer" ? inventorReactions : undefined;
+  const reactionSpell = { ...hero, openSpell:spell, onClose:closeSpell };
+  const reactionAct = { ...actions, openKey:act, onClose:()=>setAct(undefined) };
+  const opportunity = beast ? <BeastActions {...hero} reaction /> : special.reactions;
   const groups = {
     action: <section key="action" id="combat-abilities" tabIndex={-1}>
       <CombatActions group="action" show={first === "paladin" ? "class" : undefined} {...actions} baseActions={bases} />
@@ -121,11 +129,18 @@ export function PersonalCombat({ c, sheet, onItems }: Hero & { onItems?: () => v
       <CombatActions group="bonus" {...actions} />
     </div>,
     reaction: <section key="reaction" id="combat-reactions" className={bard ? "play-opportunity" : undefined} tabIndex={-1} aria-label="Реакции">
-      {!bard && <h2 className="game-heading"><EconomyMark kind="reaction" /> Реакции</h2>}
-      {first === "artificer" && reactions}
-      <CombatActions group="reaction" {...actions} openKey={act} onClose={() => setAct(undefined)} />
-      {first !== "artificer" && reactions}
-      {beast ? <BeastActions {...hero} reaction /> : special.reactions}
+      {!bard && <h2 className="game-heading"><EconomyMark kind="reaction" /> Реакции
+        {priority && <> · {c.name}<ResourceBar {...hero} id={flashStockId} compact/></>}
+      </h2>}
+      {priority && <>
+        <CombatActions group="reaction" {...reactionAct} reactionSet={priority.actions.first}/>
+        <BattleSpells group="reaction" {...reactionSpell} reactionSet={priority.spells.first}/>
+      </>}
+      {attackProfiles(c).map(({classId,Reaction})=>Reaction && <Reaction key={classId} {...hero} shoot={weapons.shoot} />)}
+      {priority && opportunity}
+      <CombatActions group="reaction" {...reactionAct} reactionSet={priority?.actions.rest}/>
+      <BattleSpells group="reaction" {...reactionSpell} reactionSet={priority?.spells.rest}/>
+      {!priority && opportunity}
     </section>,
     magic: <div key="magic" className="play-magic">
       <Effects {...hero} concentration onSpell={setSpell} />
@@ -166,6 +181,6 @@ export function PersonalCombat({ c, sheet, onItems }: Hero & { onItems?: () => v
         {weaponInfo.notes.map((n, i) => <p key={i}>{n}</p>)}
       </MechanicCard>
       : <ItemInfo {...hero} uid={weaponInfo.uid} offhand={weaponInfo.offhand} thrown={!weaponInfo.melee && !!weaponInfo.ranged}
-        reason={weaponInfo.reason} onClose={() => setWeaponInfo(undefined)} battle />)}
+        reason={weaponInfo.reason} onClose={() => setWeaponInfo(undefined)} onRefill={onRefill} battle />)}
   </div></WeaponShoot.Provider>;
 }

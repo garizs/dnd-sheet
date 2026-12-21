@@ -13,7 +13,7 @@ import { ammoFor, gearItem, removeGear, setEquipped, spendAmmo } from "../itemGe
 import { newTurn, turnMut } from "../turn";
 import { applyArtificerSpells, artificerFocus, artLimit, artisan, clearForgottenInfusions, field, gauntlet, gearAdvantages, giveGear, infused, needsLink, pull, repeating, replicated,
   sharpener, type Infusion } from "./artificer";
-import { activateGuardian, dawnCharge, giveReagents, issueStoredSpell, spendCharge, takeElixir, tinker } from "./artificerUse";
+import { activateGuardian, dawnCharge, giveReagents, issueStoredSpell, mindSharpeners, sharpenerForSave, spendCharge, spendSharpener, takeElixir, tinker } from "./artificerUse";
 import { applyEquipmentRest, availableStoredSpells, canRescue, infusionProblem, rescue, setInfusion } from "./equipmentRest";
 import { currentFoe, designate, foeDie, markFoe, preferred, rangerInitiative, rangerState, removeVeil, spendRanger,
   acceptFlurry, chooseTarget, missed, rangerAttackReason, recordRangerAttack, startSeries, whirlwind,
@@ -90,6 +90,52 @@ describe("инфузии и носители",()=>{
     expect(spendCharge(c,effect,true,"Усилитель")).toBe(true);expect(effect.charges).toBe(2);
     dawnCharge(c,effect,4);expect(effect.charges).toBe(4);
     expect(c.turn?.reaction).toBe("Усилитель");
+  });
+  it("artificer-01: вклад инфузии виден отдельно от основы щита и ручного бонуса",()=>{
+    const c=character();start(c);
+    const shield=c.inventory[0];
+    const original=derive(c).ac;
+    expect(original.value).toBe(19);
+    expect(original.parts.filter(p=>p.label.includes("Щит"))).toEqual([
+      {label:"Щит",value:2},{label:"Улучшенная защита · Щит",value:1},
+    ]);
+    shield.stats={name:"Бастион",acBonus:1};
+    c.classes[0].level=10;
+    const up=derive(c).ac;
+    expect(up.value).toBe(21);
+    expect(up.parts).toContainEqual({label:"Улучшенная защита · Бастион",value:2});
+    expect(shield.stats.acBonus).toBe(1);
+    giveGear(c,shield,"Лев");
+    expect(derive(c).ac.value).toBe(16);
+  });
+  it("artificer-04: только провал своего спасброска допускает реакцию своего доспеха",()=>{
+    const c=character();start(c);
+    const roll={kind:"save",purpose:"concentration",dc:10,total:8};
+    const armor=c.inventory[2],effect=infused(c)[1];
+    expect(mindSharpeners(c)[0].item.uid).toBe(armor.uid);
+    for(const change of [{kind:"check"},{purpose:"death"},{total:10},{total:11},{dc:undefined}])
+      expect(sharpenerForSave(c,{...roll,...change})).toBeUndefined();
+    armor.equipped=false;
+    expect(mindSharpeners(c)).toHaveLength(0);
+    expect(spendSharpener(c,armor.uid)).toBe(false);
+    armor.equipped=true;
+    expect(sharpenerForSave(c,roll)?.effect).toBe(effect);
+    giveGear(c,armor,"Лев");
+    expect(mindSharpeners(c)[0].wearer).toBe("Лев");
+    expect(sharpenerForSave(c,roll)).toBeUndefined();
+    expect(spendSharpener(c,armor.uid)).toBe(false);
+    expect(effect.charges).toBe(4);
+    expect(spendSharpener(c,armor.uid,"Лев")).toBe(true);
+    expect(spendSharpener(c,armor.uid,"Лев")).toBe(false);
+    expect(c.turn?.reaction).toBeFalsy();
+    expect(artisan(c).events?.[0]).toMatch(/Лев · Усилитель разума · Чешуйчатый доспех · 4 → 3/);
+    giveGear(c,armor,"");armor.equipped=true;
+    expect(spendSharpener(c,armor.uid,"Лев")).toBe(false);
+    expect(spendSharpener(c,armor.uid)).toBe(true);
+    expect(c.turn?.reaction).toBe("Усилитель разума");
+    expect(spendSharpener(c,armor.uid)).toBe(false);
+    expect(effect.charges).toBe(2);
+    expect(sharpenerForSave(c,roll)).toBeUndefined();
   });
   it("artificer-06: забытая инфузия уходит без удаления предмета",()=>{
     const c=character();start(c);

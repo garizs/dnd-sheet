@@ -33,10 +33,13 @@ export function cardPrice(c: Character, sheet: Sheet, card: ActCard) {
   return actionPrice(c,sheet,card.economy,channelCards.includes(card.key) ? channelCost(card.key) : cost ? {[cost.res]:cost.n} : {});
 }
 export const title = (card: ActCard) => card.name.replace(/^Божественный канал:\s*/i, "");
-export const reason = (c: Character, s: Sheet, economy: Economy, prices: Record<string, number> = {}) => {
+export const reason = (c: Character, s: Sheet, economy: Economy, prices: Record<string, number> = {}, resetInHeader?: string) => {
   const low = Object.entries(prices).flatMap(([id, n]) => {
     const r = s.resources.find(item => item.id === id);
-    return r?.unlimited || (r && r.max - r.used >= n) ? [] : [r ? (n > 1 ? "Нужно " + n : "Нет зарядов") + " · " + (r.reset === "short" ? "После короткого отдыха" : "После продолжительного отдыха") : "Недоступно"];
+    if (!r) return ["Недоступно"];
+    if (r.unlimited || r.max - r.used >= n) return [];
+    const shortage = n > 1 ? "Нужно " + n : "Нет зарядов";
+    return [id === resetInHeader ? shortage : shortage + " · " + (r.reset === "short" ? "После короткого отдыха" : "После продолжительного отдыха")];
   });
   return [economyReason(c, economy), ...low].filter(Boolean).join(" · ") || null;
 };
@@ -77,16 +80,17 @@ export function ActionModal({ c, sheet, card, onClose, onInfo, children, blocked
     </div>
   </MechanicCard>;
 }
-export function DivineAction({ card, c, sheet, detail, disabled, onOpen, name, price, effects, compact }: Owner & {
+export function DivineAction({ card, c, sheet, detail, disabled, onOpen, name, price, effects, compact, resetInHeader }: Owner & {
   card: ActCard; detail?: FactList; disabled?: string | null; onOpen: () => void; name?: string; price?: Price | null; effects?:EffectPart[];
-  compact?:boolean;
+  compact?:boolean; resetInHeader?:string;
 }) {
   const { showInfo, dialog } = useActInfo(c, sheet);
   const [showBlocked, set] = useState(false);
   const info = () => disabled ? set(true) : showInfo(card);
   const cost = price === undefined ? displayedPrice(card,c,sheet) ?? cardPrice(c,sheet,card) : price;
   const entry = presentEntry(cardEntry(c,sheet,[card],card.source),c,sheet);
-  const row = {...entry,title:name || title(card),detail:detail ?? entry.detail,effects:effects ?? entry.effects,reason:disabled};
+  const summary = resetInHeader ? reason(c, sheet, card.economy, channelCost(card.key), resetInHeader) : disabled;
+  const row = {...entry,title:name || title(card),detail:detail ?? entry.detail,effects:effects ?? entry.effects,reason:summary};
   return <>
     <AbilityRow view="combat" placement={compact ? "status" : "group"}
       offer={{card,row,reason:disabled,price:cost ?? undefined}} onUse={onOpen} onInfo={info}/>

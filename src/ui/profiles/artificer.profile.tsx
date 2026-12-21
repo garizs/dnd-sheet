@@ -6,10 +6,10 @@ import { newId, type Character } from "../../rules/character";
 import { calc, type Sheet } from "../../rules/derive";
 import { STEEL } from "../../rules/companion";
 import { add, dice, flat, formatDice, formatMod } from "../../rules/dice";
-import { artEvent, artLevel, artisan, carriedBySelf, infused, sharpener, model, perfected, field, pull } from "../../rules/profiles/artificer";
+import { artEvent, artLevel, artisan, carriedBySelf, infused, model, perfected, field, pull } from "../../rules/profiles/artificer";
 import { Guardian } from "./artificerArmor";
 import { EquipmentMeasure } from "./EquipmentMeasure";
-import { chargeReason, prepareElixir, elixirNames, spendCharge, tinker, tinkeringModes } from "../../rules/profiles/artificerUse";
+import { sharpenerForSave, prepareElixir, elixirNames, spendSharpener, tinker, tinkeringModes } from "../../rules/profiles/artificerUse";
 import { instanceName } from "./equipmentRest";
 import { alchemy, openVial, smithTools } from "../../rules/profiles/equipmentRest";
 import { spendResourceSlot } from "../../rules/resources";
@@ -25,9 +25,9 @@ import { rollCheck, rollDamage } from "../roll";
 import { CompanionDialog } from "./Companion";
 import { ItemInfo } from "../tabs/ItemInfo";
 import { FeatureSpellCard } from "../tabs/SpellCard";
-import { Elixirs, InfusionList } from "./artificer.gear";
+import { Elixirs, InfusionList, SharpenerRow } from "./artificer.gear";
 
-const flash="flash-of-genius";
+import { flashStockId as flash, flashKey } from "../reactions";
 const crafts="artificer-magical-tinkering";
 const cannon="artillerist-eldritch-cannon";
 const explosive="artillerist-explosive-cannon";
@@ -41,13 +41,15 @@ const remedies:Record<string,string>={
 };
 const infuse="artificer-infuse-item";
 const store="artificer-spell-storing-item";
-const flashKey="artificer-flash-of-genius";
 const title="Проблеск гениальности";
 const artillery="eldritch-cannon";
 const modes={fire:"Огнемёт",force:"Силовая баллиста",protect:"Защитник"};
 const action:Price={kind:"action",text:"Действие"};
 const bonus:Price={kind:"bonus",text:"Бонусное действие"};
 const reactionCost:Price={kind:"reaction",text:"Реакция"};
+const flashPrice=(c:Character,sheet:Sheet):Price=>({kind:"all",prices:[
+  {kind:"reaction",text:""},{kind:"resource",id:flash,c,sheet},
+]});
 const unit=(n:number,max:number):Price=>({kind:"stock",left:n,max});
 function flashStock(c:Character,sheet:Sheet):Price {
   const max=Math.max(1,sheet.mods.int);
@@ -66,19 +68,18 @@ function AfterRoll({c,sheet,kind,applied,total,dc,purpose,onBonus}:AfterRollProp
   const update=useStore(s=>s.update);
   if(kind==="attack"||purpose==="death") return null;
   const reaction=whyFlash(c,sheet);
-  const effect=purpose==="concentration"&&dc&&total<dc&&infused(c).find(i=>i.id===sharpener&&!chargeReason(c,i,true));
+  const item=sharpenerForSave(c,{kind,purpose,total,dc});
   const used=applied?.includes(title);
   return <>
-    {effect&&dc&&<MechanicRow kind="ability" art={"feature:"+sharpener} title="Сохранить · Усилитель разума" price={{kind:"resource",id:sharpener,c,sheet}}
-      detail={[{kind:"price",price:reactionCost},"Заряды",{kind:"price",price:unit(effect.charges??0,4)}]} onTap={()=>{
+    {item&&dc&&<SharpenerRow c={c} effect={item.effect} onSave={()=>{
         let ok=false;
-        update(c.id,x=>{ok=spendCharge(x,effect,true,"Усилитель разума");},"Усилитель разума");
+        update(c.id,x=>{ok=spendSharpener(x,item.item.uid);},"Усилитель разума");
         if(ok) onBonus(dc-total,"Усилитель разума");
       }}/>}
     {artLevel(c)>=7&&!used&&<MechanicRow kind="ability" art={"feature:"+flashKey} title={title}
       label={title+" "+formatMod(sheet.mods.int)} effects={[{formula:formatMod(sheet.mods.int)}]}
-      detail={[{kind:"price",price:reactionCost},"До определения исхода",{kind:"price",price:flashStock(c,sheet)}]}
-      price={{kind:"resource",id:flash,c,sheet}}
+      detail={["До определения исхода",{kind:"price",price:flashStock(c,sheet)}]}
+      price={flashPrice(c,sheet)}
       reason={reaction} onTap={reaction?undefined:()=>{
         let ok=false;
         update(c.id,x=>{ok=applyFlash(x,sheet,c.name);},title);
@@ -361,13 +362,15 @@ export default {
     if(k.key===STEEL||k.key===model||k.key===perfected||k.key.startsWith("infusion-")||k.key===cannon||k.key===explosive||k.id===reagents+"#0"
       ||k.key===elixir&&k.id!==elixir+"#1") return {hideInCombat:true};
     if(k.key===flashKey) {
-      return {detail:[formatMod(sheet.mods.int)+" до исхода ·",{kind:"price",price:flashStock(c,sheet)}]};
+      return {detail:[formatMod(sheet.mods.int)+" до исхода",{kind:"range",text:"30 фт"},
+        c.classes[0]?.classId!=="artificer"&&{kind:"price",price:flashStock(c,sheet)}]};
     }
     return undefined;
   },
   reason:(k,c,sheet)=>k.key===flashKey?whyFlash(c,sheet):remedies[k.id]?
     !alchemy(c)?"Нужны инструменты алхимика.":undefined:null,
-  price:(k,c,sheet)=>k.key===elixir?{kind:"quantity",text:(c.profiles?.artificer?.elixirs?.length??0)+" шт."}:
+  price:(k,c,sheet)=>k.key===flashKey?flashPrice(c,sheet):
+    k.key===elixir?{kind:"quantity",text:(c.profiles?.artificer?.elixirs?.length??0)+" шт."}:
     k.key===store?{kind:"stock",compact:true,id:"spell-storing-item",c,sheet,
       left:c.profiles?.artificer?.stored?.left??0,max:c.profiles?.artificer?.stored?.max}:undefined,
 } satisfies AbilityProfile;

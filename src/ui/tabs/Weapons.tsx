@@ -11,6 +11,7 @@ import { ammoFor } from "../../rules/itemGear";
 import { turnMut, turnOf } from "../../rules/turn";
 import { useStore } from "../../state/store";
 import { ApplyButton, EconomyMark, MechanicRow, weaponEffects, type FactList } from "../library/Mechanics";
+import { ammunitionArt } from "../library/ItemControls";
 import { attackProfiles, profileWeapon } from "../attackProfiles";
 import { ItemUse } from "./ItemUse";
 import { damageLabel } from "../library/damage";
@@ -47,7 +48,7 @@ export function AttackRow({ a, thrown, long, c, sheet, onInfo, weapons }: Props 
     "payment" in offer && offer.payment.from === "claws" && "дополнительный удар",
     long && { kind:"warning", text:"помеха" }, !a.proficient && { kind:"proficiency", text:"без владения" },
     hand?.offHand && { kind:"grip", text:"вторая рука" }, hand?.twoHanded && { kind:"grip", text:"две руки" },
-    ammo && { kind: "uses", text: ammo.name + " × " + ammo.qty },
+    ammo && { kind: "uses", art: ammunitionArt(ammo), text: ammo.name + " × " + ammo.qty },
   ];
   const drill = () => onInfo(attack, why ?? undefined);
   const effects = weaponEffects(attack);

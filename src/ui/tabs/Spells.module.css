@@ -47,7 +47,6 @@
 .check[aria-disabled=true] i { opacity:.65 }
 .view { font-size:.94rem; line-height:1.43; color:var(--text) }
 .warn { display:flex; align-items:center; gap:7px; min-width:0 }
-.battle :global(.game-row-control) > button { color:var(--text-2); display:grid; place-items:center; padding:0 }
 .condition { color:var(--text-2); font-size:.88rem; margin:6px 0 11px; line-height:1.48 }
 .warn, .reason { padding:10px 12px; border-radius:10px; background:var(--mobile-gold-selection); color:var(--mobile-gold); font-size:.86rem; font-weight:550; line-height:1.42 }
 .warn { margin:10px 0; align-items:flex-start; gap:9px }
@@ -91,10 +90,13 @@
 .footer .cost[data-mixed] > button { font-size:.83rem; text-wrap:balance; padding:5px 3px }
 .footer > small { color:var(--text-2); font-size:.82rem }
 .sorcery { margin-block: 2px 4px; display: grid; gap: 4px; }
-.sorcery small { display:block; color:var(--text-2) }
+.sorcery small { display:flex; align-items:center; justify-content:center; gap:3px; color:var(--text-2) }
 .sorcery > div:last-of-type { display: flex; flex-wrap: wrap; gap: 5px; }
 .sorcery > div:last-of-type > button { flex: 1 1 150px; display: flex; align-items: center; justify-content: center; gap: 4px; min-block-size: 44px; padding:5px; }
 .sorcery button[data-muted] { opacity: .68; }
+@media (max-width:360px) {
+  .sorcery > div:last-of-type > button { flex-basis:100%; }
+}
 .physicalPair { display:grid; grid-template-columns:max-content repeat(2, minmax(0,1fr)) 44px; align-items:end; gap:6px }
 .physicalPair b { align-self:center }
 .physicalPair input { width:100%; min-width:0 }

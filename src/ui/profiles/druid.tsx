@@ -6,21 +6,20 @@ import { DruidChoice, faces } from "./druidChoices";
 import { replaceD20 } from "../roll";
 import { itemArt } from "../Art";
 import type { AfterRollProps } from "./index";
+import { DivineDie } from "./DivineDie";
+import { spellDieEffect } from "./divineRoll";
 
-export function AfterRoll({ c, sheet, roll, onBonus }: AfterRollProps) {
+export function AfterRoll({ c, sheet, roll }: AfterRollProps) {
   const spirit = c.profiles?.divine?.spirit;
-  const spell = roll.spellAfter;
-  if (spirit && !spirit.enhanced && spell && !roll.followUp && roll.faces?.length &&
-    (roll.damageType === "fire" || catalogFor(c).spells[spell.spellId]?.heal) &&
+  const effect = spellDieEffect(roll);
+  if (spirit && spirit.hp > 0 && !spirit.enhanced && (effect === "fire" || effect === "healing") &&
     sheet.features.some(k => k.feature.id === "wildfire-enhanced-bond") && !roll.applied?.includes("Усиленная связь")) {
-    return <MechanicRow kind="ability" art="feature:wildfire-enhanced-bond" title="Усиленная связь" label="Усиленная связь · +1к8"
-      effects={[catalogFor(c).spells[spell.spellId]?.heal ? {formula:"1к8",kind:"heal"} : {formula:"1к8",type:"fire"}]} onTap={() => {
-      if (useStore.getState().lastRoll?.id !== roll.id) return;
-      if (commit(c,sheet,"Усиленная связь","none",{},x => {
+    return <DivineDie key={roll.id} roll={roll} type={effect} art="feature:wildfire-enhanced-bond"
+      title="Усиленная связь" label="Усиленная связь · +1к8"
+      beforeApply={() => commit(c,sheet,"Усиленная связь","none",{},x => {
         const summoned = divineState(x).spirit;
         if (summoned) summoned.enhanced = true;
-      })) onBonus(rollDie(8),"Усиленная связь");
-    }}/>;
+      })}/>;
   }
   const stars = c.profiles?.divine?.stars;
   if (stars?.type !== "dragon" || !roll.face || roll.face >= 10) return null;
@@ -37,7 +36,7 @@ import { actCards } from "../../rules/acts";
 import { body, druid, duration, moon, wild, type BeastAttack } from "../../rules/profiles/beast";
 import { inventoryName, abilityShort } from "../../rules/derive";
 import { divineState } from "../../rules/profiles/divineState";
-import { formatDice, formatMod, parseDice, rollDie } from "../../rules/dice";
+import { formatDice, formatMod, parseDice } from "../../rules/dice";
 import { effectTime, healCharacter } from "../../rules/vitals";
 import { useStore } from "../../state/store";
 import { ResourceBar } from "../Resources";
@@ -181,7 +180,7 @@ export function BeastActions({ c, sheet, reaction }: Owner & { reaction?: boolea
 
     {!reaction && !b && <p>Действия облика и перемещение согласуйте с мастером.</p>}
     {!reaction && shape && <>
-      <DivineAction compact c={c} sheet={sheet} card={shape} name="Вернуться" detail={[c.name,{kind:"price",price:{kind:"stock",left:c.hp.current,max:sheet.hpMax.value}}]}
+      <DivineAction compact c={c} sheet={sheet} card={shape} name="Вернуться" detail={[]}
         price={{kind:"bonus",text:""}} disabled={reason(c, sheet, "bonus")} onOpen={() => edit("return")}/>
       {heal && <DivineAction compact c={c} sheet={sheet} card={heal} name="Лечение ячейкой" effects={[{kind:"heal",formula:"1к8"}]} detail="за уровень"
         price={healing.price} disabled={healing.blocked} onOpen={() => edit("heal")}/>}

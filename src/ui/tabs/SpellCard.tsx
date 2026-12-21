@@ -41,6 +41,7 @@ type Read = (data: ReadRequest) => void;
 type SpellCardProps = Hero & {
   l: ListedSpell; feature?: FeatureCasting; initialSourceId?: string; onClose: () => void; repeat?: boolean;
   mode?: "book" | "cast" | "read"; slot?: number; footer?: ReactNode; onRead?: Read;
+  unavailableReason?: string | null;
 };
 
 export function FeatureSpellCard({ c, sheet, onClose, onRead, ...feature }: Hero & FeatureCasting & { onClose: () => void; onRead?: Read }) {
@@ -55,7 +56,8 @@ function previewAccess(c: Character, id: string, classId?: string): ListedSpell 
   return { classId: classId ?? spell.classes[0], spell, prepared: true, always: false };
 }
 
-export function SpellRead({ c, id, classId, slot, onClose, footer, abilityId }: ReadRequest & { c: Character; onClose: () => void; footer?: ReactNode }) {
+export function SpellRead({ c, id, classId, slot, onClose, footer, abilityId, unavailableReason }: ReadRequest &
+  Pick<SpellCardProps,"c"|"onClose"|"footer"|"unavailableReason">) {
   const sheet = useMemo(() => derive(c), [c]);
   if (abilityId) {
     const cards = actCards(c, sheet, actsFor(c)).filter(a => a.id === abilityId || a.key === abilityId);
@@ -63,7 +65,7 @@ export function SpellRead({ c, id, classId, slot, onClose, footer, abilityId }: 
   }
   const l = listedSpells(c, sheet).find(l => l.spell.id === id && (!classId || l.classId === classId)) ?? previewAccess(c, id, classId);
   if (!l) return null;
-  return <SpellCard c={c} sheet={sheet} l={l} slot={slot} mode="read" onClose={onClose} footer={footer} />;
+  return <SpellCard c={c} sheet={sheet} l={l} slot={slot} mode="read" onClose={onClose} footer={footer} unavailableReason={unavailableReason} />;
 }
 
 export function SpellPreview({ c, spell, caster, arcanum = false, ritualOnly = false }: {
@@ -136,7 +138,8 @@ function commit(c: Character, l: ListedSpell, d: SpellDraft, onRead?: Read, pend
   if (error) return error;
   const after = useStore.getState().chars[c.id];
   const held = !pending && (d.ready || castSeconds(l.spell, d.ritual && !d.book, d.extendedCast));
-  const notice = held ? d.ready ? "Подготовлено" : "Наложение начато" : d.ritual ? "Ритуал завершён" : d.repeat ? "Повтор" : "Наложено";
+  const notice = held ? d.ready ? "Подготовлено" : "Наложение начато" : d.ritual ? "Ритуал завершён"
+    : d.spellId === "produce-flame" && d.repeat ? d.throwFlame ? "Атака" : "Развеяно" : d.repeat ? "Повтор" : "Наложено";
   store.notify({ text: notice + " · " + l.spell.name, action: { label: "Отменить", run: () =>
     store.update(c.id, x => undoChanges(x, before, after), "Отменено · " + label) } });
   if (!held) resolveSpell(after, d, onRead, undefined, feature);
@@ -176,20 +179,22 @@ export function PendingAction({ c, sheet, read, reactions }: Hero & { read: Read
   </div>;
 }
 
-export function SpellCard({ c, sheet, l: initial, feature, initialSourceId, onClose, onRead, repeat, mode = "cast", slot, footer }: SpellCardProps) {
+export function SpellCard({ c, sheet, l: initial, feature, initialSourceId, onClose, onRead, repeat, mode = "cast", slot, footer, unavailableReason }: SpellCardProps) {
   const bridge = useTable();
   const TableSpell = bridge?.Spell;
   const table = !!TableSpell;
   const [screen, setScreen] = useState(mode);
-  const [key, setKey] = useState(spellListKey(initial));
   const entries = useMemo(() => listedSpells(c, sheet).filter(l => l.spell.id === initial.spell.id), [c, sheet, initial.spell.id]);
+  const [flame] = useState(() => repeat && initial.spell.id === "produce-flame" ? getSpellEffect(c, initial.spell.id) : undefined);
+  const [key, setKey] = useState(() => spellListKey(flame ? entries.find(e=>e.classId === flame.classId) ?? initial : initial));
   const live = feature ? initial : entries.find(l => spellListKey(l) === key);
   const l = live ?? initial;
   const sp = l.spell;
   const caster = sheet.casting.find(k => k.classId === l.classId);
   const sources = spellPayments(c, sheet, l, table);
   const [payment, setPayment] = useState(() => initialSourceId ?? selected(sources)?.id ?? "");
-  const [patch, changePatch] = useState<Partial<SpellDraft>>({});
+  const [patch, changePatch] = useState<Partial<SpellDraft>>(() => flame
+    ? { throwFlame:true, target:"other", flameCast:flame.cast, element:flame.flameType } : {});
   const patchDraft = (next: Partial<SpellDraft>) => changePatch(previous => ({ ...previous, ...next }));
   const [error, setError] = useState("");
   const busy = useRef(false);
@@ -213,7 +218,8 @@ export function SpellCard({ c, sheet, l: initial, feature, initialSourceId, onCl
   const old = c.concentration && (priorSpell ? priorSpell.name : getSpellEffect(c, c.concentration)?.featureName ?? "Действующий эффект");
   const replacing = casting && !repeat && old && (s.conc || !!d.ready || duration > 0);
   const outcome = castOutcome(r);
-  const castLabel = repeat ? "Атаковать снова · к20" : d.ready !== undefined ? "Подготовить «" + sp.name + "»" :
+  const castLabel = repeat && sp.id === "produce-flame" ? d.throwFlame ? "Метнуть пламя · к20" : "Развеять пламя" :
+    repeat ? "Атаковать снова · к20" : d.ready !== undefined ? "Подготовить «" + sp.name + "»" :
     duration ? (ritual ? "Начать ритуал" : "Начать наложение") + " · " + effectTime(duration) :
     outcome === "attack" ? "Наложить и бросить к20" : outcome === "roll" ? "Наложить и бросить " + r.effects.map(e => formatDice(e.expr)).join(" + ")
     : "Наложить «" + sp.name + "»";
@@ -264,7 +270,9 @@ export function SpellCard({ c, sheet, l: initial, feature, initialSourceId, onCl
     {read && (footer ?? <Button variant="secondary" onClick={onClose}>Закрыть</Button>)}
   </>;
   const alternatives = feature ? [] : entries.filter(e => mode === "book" || !e.ritualOnly && (!e.spell.level || e.prepared || e.always));
-  const readReason = read && live && !slot && (c.vitals?.form || !needsMaterials(sp, l.classId)) ? blocked : null;
+  const readReason = read
+    ? unavailableReason ?? (live && !slot && (c.vitals?.form || !needsMaterials(sp, l.classId)) ? blocked : null)
+    : null;
   return <MechanicCard kind="spell" mode={readReason || casting && (blocked || error) ? "blocked" : read ? "read" : !casting ? "choose" : "apply"} open title={<>{sp.name} <UntranslatedBadge tr={sp.tr} /></>} label={sp.name} subtitle={mixed && caster ? caster.className + " · " + abilityShort(caster.ability) + " · " + numeral(level) : subheading(r)} art={"spell:" + sp.id}
     className={styles.card} onClose={onClose} footer={casting && TableSpell ? undefined : <div className={styles.footer}>{choice}</div>}>
     {alternatives.length > 1 && !repeat && <div className={styles.choices}>{alternatives.map(a => {
@@ -299,7 +307,15 @@ export function SpellCard({ c, sheet, l: initial, feature, initialSourceId, onCl
           <Button pressed={d.target === "self"} onClick={() => patchDraft({ target: "self" })}>На себя</Button>
           <Button pressed={d.target === "other"} onClick={() => patchDraft({ target: "other" })}>На союзника</Button>
         </div>}
-        {explicitTargets && <Disclosure indicator="chevron" className={styles.expand} open={d.meta === "twinned" || sp.id === "hex" || sp.id === "hunters-mark"}>
+        {sp.id === "produce-flame" && <div role="group" aria-label="Что сделать с пламенем" className={styles.choices}>
+          <Button pressed={!d.throwFlame} onClick={() => patchDraft({throwFlame:false,target:"self",targets:undefined})}>
+            {repeat ? "Развеять" : "Оставить в руке"}
+          </Button>
+          <Button pressed={!!d.throwFlame} onClick={() => patchDraft({throwFlame:true,target:"other"})}>
+            {repeat ? "Метнуть" : "Метнуть сразу"}
+          </Button>
+        </div>}
+        {explicitTargets && (sp.id !== "produce-flame" || d.throwFlame) && <Disclosure indicator="chevron" className={styles.expand} open={d.meta === "twinned" || sp.id === "hex" || sp.id === "hunters-mark"}>
           <DisclosureSummary>Цели · {targetCount}</DisclosureSummary>
           {Array.from({ length: targetCount }, (_, i) => <label className={styles.line} key={i}>Цель {i + 1}
             <TextField maxLength={64} value={d.targets?.[i] ?? ""} placeholder="Имя или метка" onChange={e => {

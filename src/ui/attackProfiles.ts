@@ -46,6 +46,7 @@ export interface AttackProfile {
   Before?: ComponentType<{ c: Character; sheet: Sheet; shoot: Shoot }>;
   /** Additional selections below the weapon rows. For type "bonus" provide a bonusLabel. */
   After?: ComponentType<{ c: Character; sheet: Sheet; shoot: Shoot }>;
+  Reaction?: ComponentType<{ c: Character; sheet: Sheet; shoot: Shoot }>;
   extraWeapon?: (c: Character, sheet: Sheet, uid: string) => AttackInfo | undefined;
   attemptReason?: (ctx: HitContext) => string | undefined;
   art?: (c: Character, a: AttackInfo) => string | undefined;

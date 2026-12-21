@@ -27,7 +27,7 @@ export type TextRanges = readonly (readonly [number,number])[];
 type Attack = { kind:"attack"; bonus:number };
 type Die = { kind:"die"; die:number; text?:string };
 export type Price = string | number | Attack | Die
-  | { kind:"resource"; id:string; n?:number; c?:Character; sheet?:Sheet }
+  | { kind:"resource"; id:string; n?:number; c:Character; sheet:Sheet }
   | { kind:"slot"; level:number; source?:"pact"|"ordinary"; created?:boolean; minimum?:boolean; compact?:boolean;
       payment?: import("../Cost").PriceSlot }
   | { kind:"free"|"next"|"selected"|"choose"; text?:string }
@@ -39,7 +39,8 @@ export type Fact = string | number | Attack | Die
   | { kind:"condition"; id:string; text:string }
   | { kind:"match"; text:string; matches:TextRanges }
   | { kind:"rarity"; rarity:string; text:string }
-  | { kind:"range"|"duration"|"concentration"|"target"|"area"|"source"|"note"|"reason"|"positive"|"time"|"armor"|"speed"|"uses"|"check"|"warning"|"proficiency"|"grip"|"weight"; text:string }
+  | { kind:"uses"; text:string; art?:string }
+  | { kind:"range"|"duration"|"concentration"|"target"|"area"|"source"|"note"|"reason"|"positive"|"time"|"armor"|"speed"|"check"|"warning"|"proficiency"|"grip"|"weight"; text:string }
   | { kind:"damageType"; type:string; text?:string }
   | { kind:"effects"; parts:readonly EffectPart[] }
   | { kind:"price"; price:Price };

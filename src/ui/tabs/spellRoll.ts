@@ -63,10 +63,14 @@ export function spellVerdict(r: SpellResult, d: SpellDraft, total: number, half:
 }
 
 export function spellForDraft(spell: Spell, c: Character, sheet: Sheet, d: SpellDraft) {
-  const transmuted = d.meta === "transmuted" && d.element && elements.includes(d.element);
+  const transmuted = (d.meta === "transmuted" || d.repeat && spell.id === "produce-flame") && d.element && elements.includes(d.element);
   const adjusted = d.omitInt || transmuted ? { ...sheet, features: sheet.features.filter(f =>
     !(d.omitInt && f.feature.id === "empowered-evocation") && !(transmuted && f.feature.id === "elemental-affinity")) } : sheet;
   const r = computeSpell(spell, c, adjusted, d);
+  if (spell.id === "produce-flame" && d.throwFlame) {
+    r.throwFlame = true;
+    r.spell = { ...r.spell, range:"30 футов", dur:"Мгновенная" };
+  }
   if (spell.id === "toll-the-dead" && d.wounded && r.effects[0]) {
     const e = r.effects[0];
     e.expr = {...e.expr, dice:e.expr.dice.map(t => ({...t,d:12}))};

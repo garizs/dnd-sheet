@@ -14,6 +14,8 @@ export interface SpellDraft {
   ritual?: boolean;
   extendedCast?: boolean;
   repeat?: boolean;
+  throwFlame?: boolean;
+  flameCast?: number;
   confirmed?: boolean;
   meta?: string;
   adept?: number;
@@ -71,6 +73,19 @@ const num = (v: unknown, max: number) => Number.isInteger(v) && Number(v) >= 0 &
 const text = (v: unknown) => typeof v === "string" && v.length <= 2048;
 const strings = (v: unknown) => Array.isArray(v) && v.length < 100 && v.every(text);
 
+/** Shared by the outstanding spell and the read-only history. Older rolls can
+ * omit all these fields, including the per-group expression. */
+export function savedRollEffects(value: unknown) {
+  if (!value || typeof value !== "object") return false;
+  const r = value as SavedSpellRoll;
+  return (r.effectKind === undefined || ["damage","heal","temp","other"].includes(r.effectKind)) &&
+    (r.declared === undefined || Array.isArray(r.declared) && r.declared.length < 250 &&
+      r.declared.every(g => g && text(g.label) && text(g.formula) && (g.type === undefined || text(g.type)))) &&
+    (r.groups === undefined || Array.isArray(r.groups) && r.groups.length < 250 && r.groups.every(g => g && text(g.label) &&
+      (g.type === undefined || text(g.type)) && (g.formula === undefined || text(g.formula)) && num(g.count, 250) && Number.isFinite(g.total) && Number.isFinite(g.flat))) &&
+    (r.applied === undefined || strings(r.applied));
+}
+
 export function savedRoll(r: SavedSpellRoll) {
   return r && typeof r === "object" && text(r.id) && text(r.label) && text(r.dice) &&
     Number.isFinite(r.total) && Number.isFinite(r.at) && Array.isArray(r.parts) && r.parts.length < 250 &&
@@ -79,13 +94,7 @@ export function savedRoll(r: SavedSpellRoll) {
       r.faces.every(f => f && num(f.d, 1000) && num(f.v, f.d) && [f.dropped, f.negative].every(b => b === undefined || typeof b === "boolean"))) &&
     (r.note === undefined || text(r.note)) && (r.picked === undefined || strings(r.picked)) &&
     (r.subtitle === undefined || text(r.subtitle)) && (r.formula === undefined || text(r.formula)) &&
-    (r.damageType === undefined || text(r.damageType)) &&
-    (r.effectKind === undefined || ["damage","heal","temp","other"].includes(r.effectKind)) &&
-    (r.declared === undefined || Array.isArray(r.declared) && r.declared.length < 250 &&
-      r.declared.every(g => g && text(g.label) && text(g.formula) && (g.type === undefined || text(g.type)))) &&
-    (r.groups === undefined || Array.isArray(r.groups) && r.groups.length < 250 && r.groups.every(g => g && text(g.label) &&
-      (g.type === undefined || text(g.type)) && (g.formula === undefined || text(g.formula)) && num(g.count, 250) && Number.isFinite(g.total) && Number.isFinite(g.flat))) &&
-    (r.applied === undefined || strings(r.applied)) &&
+    (r.damageType === undefined || text(r.damageType)) && savedRollEffects(r) &&
     (r.forcedHit === undefined || text(r.forcedHit)) &&
     [r.face, r.critFrom].every(f => f === undefined || num(f, 20) && f > 0) &&
     [r.crit, r.fumble, r.blessed].every(b => b === undefined || typeof b === "boolean");
@@ -97,6 +106,8 @@ export function isPendingSpell(data: unknown): data is PendingSpell {
   return [p.spellId, p.classId, p.access, p.source].every(text) && num(p.slot, 9) &&
     [p.element, p.ready, p.meta].every(v => v === undefined || text(v)) &&
     (p.hexAbility === undefined || p.spellId === "hex" && ["str","dex","con","int","wis","cha"].includes(p.hexAbility)) &&
+    (p.throwFlame === undefined || p.spellId === "produce-flame" && typeof p.throwFlame === "boolean") &&
+    (p.flameCast === undefined || p.spellId === "produce-flame" && p.repeat === true && Number.isSafeInteger(p.flameCast) && p.flameCast > 0) &&
     (p.divine === undefined || ["wrath", "card"].includes(p.divine)) &&
     (p.special === undefined || ["psionic", "eyes"].includes(p.special)) &&
     [p.sculpt, p.protected, p.metamagicUsed].every(v => v === undefined || strings(v)) &&

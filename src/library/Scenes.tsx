@@ -14,7 +14,7 @@ import { Geometry } from "../ui/library/Geometry";
 import { ApplyButton, EconomyMark, EffectsPreview, MechanicPrice, MechanicRow, MechanicSummary } from "../ui/library/Mechanics";
 import { RollHistoryEntry, RollOutcome } from "../ui/library/Outcomes";
 import { CardExample, dagger, fireball, flurry, OutcomeExample, Payment, ReadingCard, stun, type Inspect, type Reading } from "./Cards";
-import { damageKinds, family, fire, item, point, rolls, weapons, type Example } from "./cases";
+import { damageKinds, family, fire, item, point, rolls, weapons, elder, sorcerer, type Example } from "./cases";
 import { DamageComparison } from "./DamageComparison";
 import { Illustrations } from "./Illustrations";
 import { EquipmentExample, DaggerControl, SecondHandExample } from "./Equipment";
@@ -50,7 +50,7 @@ function Stocks({id}:{id:string}) {
       <MechanicRow kind="ability" art="feature:flurry-of-blows" title="Шквал ударов"
         effects={flurry.effects} price={point}/>
     </div>
-    <div className="demo-stock">После траты <Balance id="ki" left={11} max={20} delta={-1}/></div>
+    <div className="demo-stock">После траты <Balance {...elder} id="ki" left={11} max={20} delta={-1}/></div>
   </>;
   if(id==="stocks") return <div className="game-group">
     {gauge({...ki,name:"Все деления",used:0})}{gauge(ki)}{gauge({...ki,name:"Пусто",used:5})}
@@ -101,7 +101,7 @@ function Stocks({id}:{id:string}) {
     <MechanicRow kind="spell" art="spell:shield" title="Щит" detail={{kind:"armor",text:"+5 КД"}}
       price={{kind:"all",prices:[{kind:"reaction",text:""},{kind:"slot",level:1}]}}/>
     <MechanicRow kind="ability" art="feature:metamagic-quickened-spell" title="Ускоренное заклинание"
-      price={{kind:"resource",id:"sorcery-points",n:2}}/>
+      price={{kind:"resource",id:"sorcery-points",n:2,...sorcerer}}/>
     <MechanicRow kind="ability" art="feature:divine-smite" title="Божественная кара"
       price={{kind:"slot",level:1,minimum:true}} detail="После попадания"/>
     <MechanicRow kind="item" art="item:potion-of-healing" title="Зелье лечения"

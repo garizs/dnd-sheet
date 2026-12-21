@@ -1,7 +1,7 @@
 import { phoneFrame } from "./frame.mjs";
 import { phone, smallest } from "./viewports.mjs";
 import assert from "node:assert/strict";
-import { chromium } from "@playwright/test";
+import { chromium, webkit } from "@playwright/test";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { captureLibrary } from "./equipment-library.mjs";
@@ -9,7 +9,12 @@ import { seedCharacter } from "../../e2e/helpers.ts";
 
 export const dest = resolve(process.env.EQUIPMENT_OUTPUT || "test-results/mobile/equipment");
 export const baseURL = process.env.SHEET_URL || "http://127.0.0.1:5374";
-export const launch = () => chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
+// Set EQUIPMENT_ENGINE=webkit and EQUIPMENT_OUTPUT=<MOBILE_FRAME_ROOT>/equipment
+// for a second run without overwriting the primary Chromium evidence.
+const browserName=process.env.EQUIPMENT_ENGINE||"chromium";
+assert.ok(["chromium","webkit"].includes(browserName),"Unknown EQUIPMENT_ENGINE · "+browserName);
+export const engine=browserName==="webkit"?"WebKit":"Chromium";
+export const launch=()=>browserName==="webkit"?webkit.launch():chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined});
 export const viewport = phone(430);
 export const mobile = { baseURL, viewport, locale:"ru-RU", isMobile:true, hasTouch:true, reducedMotion:"reduce" };
 // Keep the phone's layout viewport. Only the space available above the keyboard
@@ -42,7 +47,7 @@ export async function collect(browser, title, ids, hero, run, options = {}) {
   if (filter.length && !filter.some(k => ids.includes(k))) return;
   const dir = resolve(dest, ids[0]);
   await mkdir(dir, { recursive:true });
-  const log = { ids, title, batch:process.env.EQUIPMENT_BATCH, steps:[], shots:[], errors:[], status:"pending" };
+  const log = { ids, title, batch:process.env.EQUIPMENT_BATCH, engine, steps:[], shots:[], errors:[], status:"pending" };
   const page = options.page || await browser.newPage({ ...mobile, ...options.context });
   page.setDefaultTimeout(8400);
   page.setDefaultNavigationTimeout(25000);

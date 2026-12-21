@@ -174,7 +174,7 @@ await check("rest-06",mira,async ({$,btn,tap,hold,state,close,snap,reload})=>{
 });
 
 await check("rest-07",mira,async ({$,tap,snap,close,reload})=>{
-  await tap("Открыть · Щит");
+  await tap(/^Щит · /);
   await snap("reaction");
   await tap("Наложить «Щит»");
   const result=await snap("response");
@@ -219,7 +219,7 @@ for(const empty of [true,false])await check("rest-07-"+(empty?"empty":"higher"),
   expect(!!end.turn?.reaction).toBe(!empty);expect(end.concentration).toBe("web");
 });
 await check("rest-08",mira,async ({$,tap,close,state,snap,reload})=>{
-  const choose = async () => { await tap("Открыть · Полёт"); await tap("На союзника"); };
+  const choose = async () => { await tap(/^Полёт · /); await tap("На союзника"); };
   await choose(); await close();
   expect((await state()).concentration).toBe("web");
   await choose(); await snap("replace");
@@ -256,8 +256,8 @@ await check("rest-13",{...mira,hitDiceUsed:{6:3}},async ({p,$,tap,rest,finish,sn
   expect(result.hp.current).toBe(27);
   await tap("Готово");
   await tap("III");
-  await expect($('[aria-label="Открыть · Огненный шар"]')).toHaveCount(0);
-  await expect($('[aria-label="Открыть · Полёт"]')).toBeVisible();await snap("remaining");
+  await expect($('[aria-label^="Огненный шар · "]')).toHaveCount(0);
+  await expect($('[aria-label^="Полёт · "]')).toBeVisible();await snap("remaining");
   await tap(nav($,"Магия"));const header=$('[data-spell-level="3"] > button');
   if(await header.getAttribute("aria-expanded")==="false")await tap(header);
   const book=$('.game-row:has([data-art="spell:fireball"])');
@@ -294,12 +294,12 @@ await check("REF-06",mira,async ({$,tap,snap,close,reload,dialog})=>{
 },phone(390));
 
 await check("REF-09",mira,async ({$,tap,snap,close,reload})=>{
-  await tap("Открыть · Доспехи мага");
+  await tap(/^Доспехи мага · /);
   await tap("На себя");
   await tap("Наложить «Доспехи мага»");
   await expect($(".vital-ac")).toContainText("КД 16");
   await snap("sixteen");
-  await tap("Открыть · Щит");
+  await tap(/^Щит · /);
   await tap("Наложить «Щит»");
   await expect($(".vital-ac")).toContainText("КД 21");
   await snap("twenty-one");
@@ -609,7 +609,7 @@ await check("DMG-05",leo,async ({p,$,tap,editor,snap,close,reload})=>{
 });
 
 await check("REF-09-other",mira,async ({$,tap,snap,close,reload})=>{
-  await snap("before");await tap("Открыть · Доспехи мага");await tap("На союзника");await tap("Наложить «Доспехи мага»");
+  await snap("before");await tap(/^Доспехи мага · /);await tap("На союзника");await tap("Наложить «Доспехи мага»");
   await expect($(".vital-ac")).toContainText("КД 13");await snap("ally");
   await tap(nav($,"Лист"));await expect($(".main-stat").filter({hasText:"КД"})).toContainText("13");await snap("sheet");
   const next=await reload();expect(next.concentration).toBe("web");
@@ -617,9 +617,9 @@ await check("REF-09-other",mira,async ({$,tap,snap,close,reload})=>{
 });
 await check("REF-10-empty",{...mira,spells:mira.spells.map(s=>s.id==="fireball"?{...s,prepared:false}:s),slotsUsed:slots(0,0,2)},async ({$,tap,snap,reload})=>{
   await snap("before");await tap("III");
-  const row=$('.game-row:has([aria-label="Открыть · Полёт"])');
+  const row=$('.game-row:has([aria-label^="Полёт · "])');
   await expect(row).toHaveAttribute("data-muted","true");await row.scrollIntoViewIfNeeded();await snap("empty");
-  await expect($('[aria-label="Открыть · Огненный шар"]')).toHaveCount(0);
+  await expect($('[aria-label^="Огненный шар · "]')).toHaveCount(0);
   const next=await reload();expect(next.slotsUsed[2]).toBe(2);expect(next.spells.find(s=>s.id==="fly").prepared).toBe(true);
 });
 

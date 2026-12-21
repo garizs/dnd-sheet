@@ -1,9 +1,10 @@
 import { catalogFor } from "../../data/personal";
+import { inventoryName } from "@garizs/dnd-core/derive";
 import type { Character } from "../character";
 import type { Sheet } from "../derive";
 import { economyReason, spendEconomy, turnMut } from "../turn";
 import { duration, markFeatureConcentration, markFeatureEffect, healCharacter, replaceTemp } from "../vitals";
-import { armorMode, artEvent, artLevel, artSub, artisan, carriedBySelf, field, holder, infusionCharges, linked, needsLink, pull, type Infusion } from "./artificer";
+import { armorMode, artEvent, artLevel, artSub, artisan, carriedBySelf, field, holder, infused, infusionCharges, linked, needsLink, pull, sharpener, type Infusion } from "./artificer";
 import { isolateCopy } from "../attune";
 import { toolsForWork } from "./equipmentRest";
 
@@ -39,6 +40,24 @@ export function chargeReason(c:Character,effect:Infusion,reaction:boolean) {
   if (reaction) return other?(copy.allyReaction?"Реакция носителя уже занята.":null):economyReason(c,"reaction");
   return null;
 }
+/** A transferred armour's charges belong to its copy, never to our own save. */
+export function mindSharpeners(c:Character) {
+  return infused(c).flatMap(effect=>{
+    if(effect.id!==sharpener)return [];
+    const item=c.inventory.find(i=>i.uid===effect.uid);
+    const wearer=holder(c,effect.uid);
+    if(!item||!item.qty||c.profiles?.divine?.ground?.includes(item.uid))return [];
+    return wearer||item.equipped?[{item,effect,wearer}]:[];
+  });
+}
+export function sharpenerForSave(c:Character,roll:{purpose?:string;kind:string;total:number;dc?:number}) {
+  if(roll.kind!=="save"||roll.purpose!=="concentration"||roll.dc===undefined||!(roll.total<roll.dc))return;
+  return mindSharpeners(c).find(({wearer,effect})=>!wearer&&!chargeReason(c,effect,true));
+}
+export function spendSharpener(c:Character,uid:string,wearer?:string) {
+  const current=mindSharpeners(c).find(x=>x.item.uid===uid&&x.wearer===wearer);
+  return !!current&&spendCharge(c,current.effect,true,"Усилитель разума");
+}
 export function spendCharge(c:Character,effect:Infusion,reaction:boolean,reason:string) {
   if(chargeReason(c,effect,reaction)) return false;
   const copy=linked(c,effect.uid).find(i=>i.id===effect.id)!;
@@ -48,7 +67,9 @@ export function spendCharge(c:Character,effect:Infusion,reaction:boolean,reason:
     else spendEconomy(turnMut(c),"reaction",reason);
   }
   const left=copy.charges=(copy.charges??0)-1;
-  artEvent(c,`${wearer??c.name} · ${reason} · ${left+1} → ${left}/${infusionCharges(copy.id)}`);
+  const item=c.inventory.find(i=>i.uid===effect.uid);
+  const source=item&&effect.id===sharpener?" · "+inventoryName(item,catalogFor(c)):"";
+  artEvent(c,`${wearer??c.name} · ${reason}${source} · ${left+1} → ${left}/${infusionCharges(copy.id)}`);
   return true;
 }
 export function dawnCharge(c:Character,effect:Infusion,face:number) {

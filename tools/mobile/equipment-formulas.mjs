@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import { smallest } from "./viewports.mjs";
-import { launch, dest, mobile, keyboard, usable, reserved } from "./equipment-guide.mjs";
+import { launch, dest, mobile, keyboard, usable, reserved, engine } from "./equipment-guide.mjs";
 import { leo } from "./profiles.mjs";
 import { seedCharacter } from "../../e2e/helpers.ts";
 
@@ -12,7 +12,7 @@ const hero={...leo,inventory:[{...leo.inventory[0],baseId:"longsword",
   stats:{extraDamage:["fire","force","thunder","acid","psychic"].map(type=>({type,dice:"1d6"}))}}]};
 const browser=await launch();
 const results=[];
-const log={batch:process.env.EQUIPMENT_BATCH,passed:false,phone:smallest,reserved,usable,results};
+const log={batch:process.env.EQUIPMENT_BATCH,engine,passed:false,phone:smallest,reserved,usable,results};
 try {
   const page=await browser.newPage({...mobile,viewport:smallest});
   page.setDefaultTimeout(8400);

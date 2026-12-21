@@ -2,7 +2,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
 import { indexLibrary } from "./equipment-library.mjs";
-import { data, dest, results } from "./equipment-guide.mjs";
+import { data, dest, results, engine } from "./equipment-guide.mjs";
 import { packedName } from "../../src/data/art-url.ts";
 
 await results();
@@ -24,7 +24,7 @@ const rows={
   "gear-09":[monk+" · Прислужник","Взять короткий меч и набор путешественника, перезапустить, добавить ещё набор и распаковать","Выданы 10 дротиков, одежда, кошель и 15 зм. Повторной выдачи нет. У набора восемь позиций, 10 факелов, ещё один набор остался."],
   "gear-11":["Герой с 17/20 хитов","Дважды нажать подтверждение зелья. Перейти к следующему ходу и отменить второе","При результате 7 получены 3 хита, 20/20. Потрачено одно действие, одно зелье осталось."],
   "gear-12":["Волшебник 5","Выпустить снаряды уровня II из двух оставшихся зарядов. Проверить два исхода и рассвет","При к20 = 11 израсходовано 2 → 0, личные ячейки целы. Повтор закрыт до рассвета, затем +5. При к20 = 1 палочка уничтожена."],
-  "gear-13":["Следопыт 5","Промахнуться, прочитать справку, отменить физический бросок, попасть и снова нажать. Отдельно выбрать запас +1 в вещах и выстрелить после перезапуска","Стрелы 2 → 1 → 1 → 0. При отмене сохранились одна стрела, одна попытка и один бросок в журнале. При нуле есть причина отказа. У двух запасов выбранная стрела +1 дала 5–12 урона. После промаха осталось 3 обычные стрелы и 1 из 2 с бонусом."],
+  "gear-13":["Следопыт 5","Промахнуться, отменить физический бросок, попасть и снова нажать. Из пустого запаса открыть Вещи, отменить, закрыть и повторно добавить боеприпасы. Отдельно выбрать запас +1 и выстрелить после перезапуска","Стрелы 2 → 1 → 1 → 0. Отмена броска сохранила стрелу, попытку и запись в журнале. Выбор боеприпаса соответствует оружию. Возврат к нему после отмены, закрытия и пополнения. При добавлении 20 стрел монеты и ход сохранились, после выстрела и перезапуска осталось 19. Бонусная стрела дала 5–12 урона. После промаха осталось 3 обычные стрелы и 1 из 2 с бонусом."],
   "gear-15":["Плут 1","Отметить второй кинжал, атаковать первым и вторым, повторить за тот же бонус","До первой атаки бонусная не предложена. Затем к20 + 5 и 1к4 без бонуса урона. Повторное нажатие не даёт новой атаки."],
   "gear-16":[fighter,"Надеть амулет ×3 с +2 СИЛ и снять, перезапустить","При СИЛ 16 предел 240 → 270 → 240. Неизменная основа СИЛ 15 плюс 1 за человека."],
   "gear-17":[monk,"В каталоге нажать на имя и отменить, изменить и сохранить, затем нажать плюс","Запрос при отмене сохранён, новых предметов нет. Запись создала один изменённый кинжал, плюс добавил обычный."],
@@ -57,14 +57,14 @@ for(const [id,[hero,step,result,scope]] of Object.entries(rows)){
   ledger.push({id,hero,steps:[step],status:verified?"подтверждено":"ошибка",
     result:verified?result:"Проверка остановилась. См. журнал.",scope,
     evidence,checks,script:"tools/mobile/"+script+".mjs",
-    viewport:[...new Set(log.shots.map(s=>s.size.width+"×"+s.size.height))].join(", "),engine:"Chromium"});
+    viewport:[...new Set(log.shots.map(s=>s.size.width+"×"+s.size.height))].join(", "),engine});
 }
 for (const id of ["gear-10","gear-14","gear-18"]) ledger.push({id,status:"неприменимо",hero:"—",steps:[],
   result:id==="gear-10"?"Пользователь исключил VTT. Конфликт ввода монет и изменения баланса мастером возможен только на столе.":
     "Пользователь исключил подключение к VTT и обмен с мастером. Эта строка целиком проверяет сетевой обмен.",checks:[],evidence:[]});
 const coins=await read("gear-10/result.json").catch(()=>null);
 if(coins) await writeFile(resolve(dest,"money-personal.json"),JSON.stringify({
-  title:"Личные деньги и опыт",status:coins.status,batch:coins.batch,hero:monk,
+  title:"Личные деньги и опыт",status:coins.status,batch:coins.batch,hero:monk,engine,
   result:coins.status==="passed"?"Золото 48 → 42, электрум ограничен миллиардом, опыт 8500. Остальные номиналы прежние.":"См. журнал.",
   evidence:["equipment/gear-10/result.json",...coins.shots.map(s=>"equipment/gear-10/"+s.file)],
   scope:"Только личный ввод. Сетевой конфликт gear-10 исключён.",
@@ -91,7 +91,7 @@ if(commands&&commands.batch===process.env.EQUIPMENT_BATCH){
   if(coins?.batch===commands.batch) evidence.push("equipment/money-personal.json","equipment/gear-10/result.json",
     ...coins.shots.flatMap(s=>["equipment/gear-10/"+s.file,"geometry/samples/equipment/gear-10/"+s.file+".json"]));
   await writeFile(resolve(dest,"commands.json"),JSON.stringify({
-    title:commands.title,batch:commands.batch,status:commands.status,
+    title:commands.title,batch:commands.batch,status:commands.status,engine,
     checks:commands.commands,art,shots,evidence,keyboard:commands.keyboard,
   },null,2));
 }
@@ -101,4 +101,4 @@ for(const id of ["artificer","ranger"]) {
 }
 await writeFile(resolve(dest,"ledger.json"),JSON.stringify(ledger,null,2));
 console.log("Проверки в журнале",ledger.length);
-await indexLibrary(dest,ledger,process.env.EQUIPMENT_BATCH);
+await indexLibrary(dest,ledger,process.env.EQUIPMENT_BATCH,engine);

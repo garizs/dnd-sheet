@@ -45,9 +45,14 @@ export function CompanionRow({c,sheet,id}:Props) {
   const who=companion(c,sheet,id);
   if(!who) return null;
   const action=!who.hp?(who.repairAt?"Восстановление":"0 хитов"):who.phase==="acting"?who.order:who.phase==="done"?who.action:"Приказ";
+  const waiting=id===STEEL&&action==="Приказ";
+  const order=waiting&&!who.order;
+  const next=waiting&&who.order?(who.order===strike?"Удар":who.order)+" после хода героя":undefined;
   return <>
-    <MechanicRow kind="companion" title={who.name+" · "+action} detail={vitalFacts(who)}
-      meta={[who.phase==="waiting"&&who.order ? who.order : who.hp&&!who.order ? "Уклонение" : undefined,
+    <MechanicRow kind="companion" title={waiting?"Приказ · "+who.name:who.name+" · "+action} detail={vitalFacts(who)}
+      price={order?{kind:"bonus",text:""}:next?{kind:"next"}:undefined}
+      reason={order?orderReason(c,sheet,id):null}
+      meta={[next??(who.phase==="waiting"&&who.order ? who.order : who.hp&&!who.order&&(id!==STEEL||who.phase!=="done") ? "Уклонение" : undefined),
         !!who.reaction && "Реакция занята"]} art={"feature:"+id} onTap={()=>show(true)} onInfo={()=>show(true)}/>
     {open&&<CompanionDialog c={c} sheet={sheet} id={id} onClose={()=>show(false)}/>}
   </>;
@@ -171,7 +176,7 @@ export function CompanionDialog({c,sheet,id,onClose,accelerated=false}:Props&{on
         detail={id===SERVANT ? {kind:"range",text:"30 фт"} : undefined}/>
       <p>Реакция спутника · {who.reaction||"свободна"}. Реакция героя · {c.turn?.reaction||"свободна"}.</p>
       {who.order&&<p>Приказ · {who.order}{who.phase==="waiting"?" · завершите ход героя":""}</p>}
-      {who.action&&<p>Действие спутника · {who.action}</p>}
+      {who.action&&(id!==STEEL||who.phase==="done")&&<p>Действие спутника · {who.action}</p>}
       {ready&&attacks>1&&<p>Атаки зверя · <MechanicPrice value={{kind:"stock",left:count,max:attacks}}/> по одному приказу</p>}
       {metal&&who.phase==="acting"&&who.order==="Ремонт"&&<MechanicRow kind="ability" art={art} title="Починить себя"
         effects={[{kind:"heal",formula:formatDice(add(dice(2,8),flat(sheet.prof.value)))}]} onTap={repair} />}

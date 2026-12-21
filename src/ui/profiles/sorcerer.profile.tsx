@@ -18,7 +18,7 @@ import { ApplyButton, EffectsPreview, Facts, MechanicCard, MechanicPrice, Mechan
 import { Art } from "../Art";
 import type { AfterRollProps } from "../AfterRollAbilities";
 import type { AbilityProfile, ProfileActionProps } from "../abilityProfiles";
-import { Balance, SlotPrice, SlotChoice } from "../Cost";
+import { Balance, ResourceMarker, SlotPrice, SlotChoice } from "../Cost";
 import { rollDamage } from "../roll";
 import { ResourceBar } from "../Resources";
 import type { Hero } from "../tabs/SpellView";
@@ -80,12 +80,17 @@ export function SorceryBar({ c, sheet }: Hero) {
   const [open, show] = useState<string>();
   const points = sheet.resources.find(r => r.id === sorcery);
   if (!points) return null;
+  const choices = availableResourceSlots(c,sheet);
+  const pactOnly = choices.length > 0 && choices.every(slot => slot.source === "pact");
   return <div className={styles.sorcery}>
     <ResourceBar c={c} sheet={sheet} id={sorcery} />
     <div>{[create, absorb].map((key, i) => <ApplyButton key={key} intent="secondary"
       aria-label={i ? conversion : creation}
       data-muted={!!sorcererReason(c, sheet, key) || undefined} title={sorcererReason(c, sheet, key) ?? undefined} onClick={() => show(key)}>
-      <Art art={"feature:" + key} size={27} /><span>{i ? conversion : creation}<small><MechanicPrice value={{kind:"bonus",text:i ? "Ячейка" : CREATE_COST[1] + "–" + CREATE_COST[5] + " ед."}} /></small></span></ApplyButton>)}</div>
+      <Art art={"feature:" + key} size={27} /><span>{i ? conversion : creation}
+        <small><MechanicPrice value={{kind:"bonus",text:i ? pactOnly ? "Договор" : "Ячейка" : CREATE_COST[1] + "–" + CREATE_COST[5] + " ед."}} />
+          <ResourceMarker id={i ? pactOnly ? "pact-magic" : "spell-slot" : sorcery}/></small>
+      </span></ApplyButton>)}</div>
     {open && <Convert c={c} sheet={sheet} action={open} close={() => show(undefined)}/>}
   </div>;
 }

@@ -135,6 +135,45 @@ try {
     assert.match(await h.l("body").innerText(),/Нужен боеприпас|пополните запас/);
     await expect(h.active().locator(".gear-ammo")).toContainText("Пополните запас");
 
+    const focus=()=>h.page.evaluate(()=>document.activeElement?.closest("[data-attack]")?.dataset.attack);
+    const pack=async(id="arrow",count=20)=>{
+      await h.tap("Пополнить в вещах");
+      await expect(h.active().locator('[data-art="item:'+id+'"] img')).toHaveCount(1);
+      await expect(h.btn("Добавить ×"+count)).toBeEnabled();
+    };
+    const back=async(uid="bow")=>{
+      await expect(h.l("dialog[open]")).toHaveCount(0);
+      await expect.poll(focus).toBe(uid);
+      await h.page.waitForTimeout(330);
+    };
+    const empty=await h.state();
+    await pack();await h.snap("refill");
+    await h.tap("Меньше");await expect(h.btn("Добавить ×19")).toBeEnabled();
+    await h.tap("Отмена");await back();await h.snap("refill-cancelled");
+    assert.deepEqual((await h.state()).inventory,empty.inventory);
+    await h.tap(h.l('[data-attack="bow"] .game-row-main'));
+    await pack();await h.close();await back();
+    assert.deepEqual((await h.state()).inventory,empty.inventory);
+    await h.tap(h.l('[data-attack="bow"] .game-row-main'));
+    await pack();await h.tap("Добавить ×20");await back();await h.snap("refilled");
+    const filled=await h.state();
+    assert.deepEqual(filled.money,empty.money);assert.deepEqual(filled.turn,empty.turn);
+    assert.equal(filled.inventory.filter(i=>i.baseId==="arrow").length,1);
+    assert.equal(filled.inventory.find(i=>i.baseId==="arrow").qty,20);
+    await expect(h.l('[data-attack="bow"] .game-row-main')).toContainText("Стрела × 20");
+    assert.equal(await shoot(h,"refill-shot",false),19);
+    await h.reload();await expect(h.l("dialog[open]")).toHaveCount(0);
+    assert.equal((await h.state()).inventory.find(i=>i.baseId==="arrow").qty,19);
+    await h.snap("refill-reload");
+    h.log.refill={focus:"bow",cancelled:0,added:20,afterMiss:19};
+    for(const [weapon,id,count] of [["crossbow-light","crossbow-bolt",20],["sling","sling-bullet",20],["blowgun","blowgun-needle",50]]){
+      await h.enter({...ranger,inventory:[item(weapon,null,1,worn)]});await h.tab("Бой");
+      await h.tap(h.l('[data-attack="'+weapon+'"] .game-row-main'));
+      await pack(id,count);await h.tap("Меньше");await h.snap("pack-"+id);
+      await h.tap("Добавить ×"+(count-1));await back(weapon);
+      assert.deepEqual((await h.state()).inventory.map(i=>[i.baseId,i.qty]),[[weapon,1],[id,count-1]]);
+    }
+
     // A different stack selected through the actual weapon card must survive
     // closing it and reopening the same attack without spending either stack.
     await h.page.setViewportSize(smallest);

@@ -5,6 +5,8 @@ import subclasses from "../data/gen/subclasses.json";
 import features from "../data/gen/features.json";
 import type { RollResult } from "../state/store";
 import type { EffectPart, Price } from "../ui/library/model";
+import { blankCharacter } from "../rules/character";
+import { derive } from "../rules/derive";
 
 export const sections = {
   path:"Ход героя", row:"Строки и выбор", effect:"Эффекты", source:"Запасы и цена",
@@ -114,7 +116,15 @@ export const examples=stories;
 export const weapons:EffectPart[] = [{formula:"1к6 + 3",type:"piercing"},{formula:"3к6",type:"psychic"}];
 export const item:EffectPart[] = [{formula:"1к4",type:"piercing"},weapons[1]];
 export const fire:EffectPart[]=[{formula:"8к6",type:"fire"}];
-export const point:Price={kind:"resource",id:"ki"};
+function owner(classId:string,level:number) {
+  const c=blankCharacter();
+  c.classes=[{classId,level,subclassId:null,hpRolls:[]}];
+  return {c,sheet:derive(c)};
+}
+export const monk=owner("monk",5);
+export const elder=owner("monk",20);
+export const sorcerer=owner("sorcerer",6);
+export const point:Price={kind:"resource",id:"ki",...monk};
 export const third:Price={kind:"slot",level:3,source:"ordinary"};
 export const damageKinds = ["acid","bludgeoning","cold","fire","force","lightning","necrotic","piercing","poison","psychic","radiant","slashing","thunder"];
 const attack = (face:number):RollResult => ({

@@ -21,7 +21,7 @@ const citations: Record<string, string> = {
 };
 export const SPELL_OVERRIDES = Object.fromEntries(Object.entries(rules.SPELL_OVERRIDES)
   .map(([id, rule]) => [id, { ...rule, cite: citations[id] }] as const));
-export type SpellResult = rules.SpellResult & { cite: string | null };
+export type SpellResult = rules.SpellResult & { cite: string | null; throwFlame?: boolean };
 export function computeSpell(...args: Parameters<typeof rules.computeSpell>): SpellResult {
   const result = rules.computeSpell(...args);
   const { spell, slot, effects } = result;

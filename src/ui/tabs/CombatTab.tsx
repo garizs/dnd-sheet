@@ -35,6 +35,7 @@ interface CombatProps {
   sheet: Sheet;
   controls?: BattleControls;
   onItems?: () => void;
+  onRefill?: (ammoId: string, weaponUid: string) => void;
 }
 
 export function CombatTab(props: CombatProps) {

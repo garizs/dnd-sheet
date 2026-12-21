@@ -27,6 +27,16 @@ export const casterLabel = (k:SpellcastingInfo) => k.className + " · " + abilit
 export const differentCastingStats = (casters:SpellcastingInfo[]) => casters.some(caster =>
   caster.attack.value !== casters[0].attack.value || caster.dc.value !== casters[0].dc.value);
 
+// Short cues for the battle list. The full trigger remains in the spell card.
+const triggers: Partial<Record<string, string[]>> = {
+  "hellish-rebuke":["Получен урон"],
+  shield:["Попадание по вам", "или «Волшебная стрела»"],
+  counterspell:["Видите, как накладывают заклинание"],
+  "feather-fall":["Падаете вы или другое существо"],
+  "absorb-elements":["Получен урон кислотой, холодом, огнём, электричеством или звуком"],
+  "soul-cage":["На ваших глазах умирает гуманоид"],
+};
+
 export function SpellRow({ c, sheet, l, onTap, onInfo, control, price, combat, status, muted, label, source, hideInfo, reason }: Hero & {
   l: ListedSpell; onTap: () => void; onInfo: () => void; control?: MechanicRowProps["control"]; price?: Price | null;
   combat?: boolean; status?: string; source?: string; muted?: boolean; label?: string;
@@ -35,8 +45,12 @@ export function SpellRow({ c, sheet, l, onTap, onInfo, control, price, combat, s
   const s = l.spell;
   const r = computeSpell(s, c, sheet, { classId: l.classId, slot: l.fixedSlot });
   const { effects, detail, meta } = spellMechanics(r, combat ? "row" : "book");
+  const cue = combat && triggers[s.id];
+  // Shield's trigger already names the caster. Use that space for both triggers.
+  const facts = cue && s.id === "shield" ? detail.filter(f=>typeof f !== "object" || f.kind !== "range") : detail;
   return <MechanicRow kind="spell" art={"spell:" + s.id} title={s.name} label={label} muted={muted}
-    source={source} effects={effects} detail={detail} meta={[...meta,status && {kind:"note",text:status}]}
+    whenUnavailable={combat && !hideInfo ? "preview" : "read"}
+    source={source} effects={effects} detail={cue ? [...facts,...cue] : facts} meta={[...meta,status && {kind:"note",text:status}]}
     price={price} control={control} onTap={onTap} onInfo={onInfo} hideInfo={hideInfo ?? (!combat && price != null)} reason={reason} />;
 }
 

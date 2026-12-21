@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { smallest } from "./viewports.mjs";
+import { phones, smallest, referencePhone } from "./viewports.mjs";
 import { expect } from "@playwright/test";
 import { launch,results,item,career } from "./equipment-guide.mjs";
 import { heroRun,tinker,rep,defense,enhance,shield,strength,worn } from "./equipment-cases.mjs";
@@ -9,8 +9,109 @@ const steel="battle-smith-steel-defender",gun="artillerist-eldritch-cannon",brew
 const art=s=>s.profiles.artificer;
 const guns=s=>art(s).cannons;
 const links=s=>art(s).infusions;
+const flashRow=h=>h.l('[data-variant="artificer-flash-of-genius#0"] .game-row-main').first();
+const rowFor=(h,title)=>h.l(".game-row-main").filter({has:h.page.getByText(title,{exact:true})}).first();
+async function badge(h,subclass) {
+  const icon=h.l('[data-art="badge:'+subclass+'"] img').first();
+  await expect(icon).toBeInViewport();
+  assert.ok(await icon.evaluate(async img=>{await img.decode();return img.naturalWidth>0;}));
+  if(subclass!=="battle-smith")
+    await expect(rowFor(h,"Приказ · Стальной защитник")).toHaveCount(0);
+}
+async function flashCost(h){
+  const row=flashRow(h);
+  await expect(row).toContainText("+4 до исхода");
+  await expect(row).toContainText("30 фт");
+  await expect(row.locator('[data-price="reaction"]')).toHaveCount(1);
+  const price=row.locator('.res-price[data-resource="flash-of-genius"]');
+  await expect(price).toHaveCount(1);
+  await expect(price).toHaveText("1");
+  return price.getAttribute("data-owner");
+}
+async function opening(h,owner) {
+  const sword=h.l('[data-attack="longsword"] .game-row-main');
+  const order=rowFor(h,"Приказ · Стальной защитник");
+  const shield=rowFor(h,"Щит");
+  const flash=flashRow(h),mind=rowFor(h,"Усилитель разума");
+  const text=(await h.body()).replace(/\s+/g," ");
+  await badge(h,"battle-smith");
+  for(const expected of [/Руна Изобретатель 7/,/Инициатива к20 \+2 Состояния Отдых/,/39\/52 КД 19/,
+    /Спасбросок цели 15 Атака магией \+7/,/Действие.*Бонус.*Реакция.*Завершить ход/,/Атаки 2 из 2/])
+    assert.match(text,expected);
+  assert.match((await sword.innerText()).replace(/\s+/g," "),/Длинный меч 1к8 \+ 5 рубящий.*к20 \+8/);
+  await expect(order.locator('[data-price="bonus"]')).toHaveCount(1);
+  assert.match((await order.innerText()).replace(/\s+/g," "),/КД 15 41\/41 хитов Уклонение/);
+  assert.equal(await flashCost(h),owner);
+  assert.equal(owner,"Изобретатель");
+  await expect(h.l('#combat-reactions h2 [data-resource="flash-of-genius"]').first()).toContainText("4/4");
+  await expect(h.l('#battle-spells [data-mode="stock"][data-level="1"]').first()).toHaveAttribute("aria-label",/4\/4/);
+  await expect(h.l('#battle-spells [data-mode="stock"][data-level="2"]').first()).toHaveAttribute("aria-label",/3\/3/);
+  assert.match(await h.l("#combat-reactions h2").first().innerText(),/Руна/);
+  assert.match((await h.l("#combat-reactions").innerText()).replace(/\s+/g," "),/Проблеск.*4\s*\/\s*4/);
+  await expect(shield.locator('[data-price="reaction"]')).toHaveCount(1);
+  await expect(shield.locator('[data-price="slot"] [data-level="1"]')).toHaveCount(1);
+  await expect(mind.locator('[data-price="reaction"]')).toHaveCount(1);
+  await expect(mind.locator('[data-price="quantity"]')).toHaveText("1 заряд");
+  await expect(mind.locator(".res-balance")).toHaveText("4/4");
+  await expect(mind).toContainText("Руна · Чешуйчатый доспех");
+  await expect(mind).toContainText("При провале ТЕЛ на концентрацию");
+  const rows={sword,order,flash,shield,mind};
+  const defender=h.l('[data-variant="battle-smith-steel-defender#2"] .game-row-main');
+  const chance=h.l("#combat-reactions .game-row-main").filter({hasText:/Провоцированная атака|Атака по возможности/});
+  await expect(chance).toHaveCount(1);
+  await expect(defender).toHaveCount(1);
+  const image=async row=>row.locator(".game-art img").first().getAttribute("src");
+  const swordImage=await image(sword),barrier=await image(shield);
+  const frames=h.log.opening=[];
+  for(const size of [referencePhone,...phones.filter(p=>p!==referencePhone)]){
+    await h.page.setViewportSize(size);
+    await h.snap(size===referencePhone?"main":"opening-"+size.width);
+    const bounds={};
+    const nav=(await h.l(".bottomnav").boundingBox()).y;
+    for(const [name,row] of Object.entries(rows)){
+      const box=await row.boundingBox();
+      assert.ok(box&&box.x>=0&&box.x+box.width<=size.width,name);
+      bounds[name]=[box.y,box.y+box.height];
+    }
+    frames.push({size,nav,bounds});
+    let bottom=0;
+    for(const [name,[start,end]] of Object.entries(bounds)){
+      assert.ok(start>=bottom,name+" · порядок");
+      if(size===referencePhone&&name!=="mind")assert.ok(end<=nav,name+" · целиком до прокрутки");
+      bottom=end;
+    }
+    const opportunity=await chance.boundingBox(),deflect=await defender.boundingBox();
+    assert.ok(opportunity.y>=bottom&&deflect.y>=opportunity.y+opportunity.height);
+  }
+  await h.page.setViewportSize(referencePhone);
+  const before=await h.state();
+  await h.tap(mind,"Усилитель без провала");
+  await expect(h.active()).toContainText("Чешуйчатый доспех");
+  assert.equal(await h.active().getByRole("button",{name:/Сохранить концентрацию/}).count(),0);
+  await h.snap("sharpener-read");await h.close();
+  const after=await h.state();
+  assert.deepEqual(links(after),links(before));
+  assert.deepEqual(after.turn,before.turn);
+  await h.tap(h.l(".vital-ac"),"КД и источник инфузии");
+  assert.match((await h.dialog()).replace(/\s+/g," "),/Класс доспеха 19 Чешуйчатый доспех 14 ЛОВ .*\+2 Щит \+2 Улучшенная защита · Щит \+1/);
+  await h.snap("defense");await h.close();
+  await h.tab("Вещи");
+  assert.equal(await image(h.row("longsword")),swordImage);
+  assert.notEqual(await image(h.row("shield")),barrier);
+  for(const [uid,id] of [["shield",defense],["longsword",enhance],["scale-mail","infusion-mind-sharpener"]]){
+    const image=h.row(uid).locator('[data-fact="uses"] [data-art="feature:'+id+'"] img');
+    assert.ok(await image.evaluate(async img=>{await img.decode();return img.naturalWidth>0;}));
+  }
+  await h.snap("infusion-icons");await h.fight();
+  return swordImage;
+}
 const order=async h=>{
-  await h.tap(h.match(/Стальной защитник · Приказ/),"Приказ");await h.tap("Атака");
+  await h.tap(h.match(/Приказ · Стальной защитник/),"Приказ");await h.tap("Атака");
+  const wait=h.l(".game-row-main").filter({hasText:"Приказ · Стальной защитник"}).first();
+  await expect(wait).toContainText("Удар после хода героя");
+  await expect(wait.locator('[data-price="bonus"]')).toHaveCount(0);
+  assert.ok((await h.state()).turn.bonus);
+  await h.snap("ordered");
   await h.turn();await h.tap(h.l(".game-row-main").filter({hasText:/Стальной защитник · Атака/}).first(),"Ход защитника");
   await h.faces([20,11]);await h.tap(h.match(/Силовой удар · к20/,h.active()),"Удар");await h.roll("guardian");
 };
@@ -36,18 +137,15 @@ try{
     await h.tab("Умения");await h.tap(h.exact("Инфузирование предмета"),"Инфузирование предмета");
     assert.match((await h.dialog()).replace(/\s+/g," "),/Изучено 6\/6 · На предметах 3\/3/);
     assert.equal(await h.active().locator("input[type=checkbox]").count(),0);await h.snap("known");await h.close();
-    await h.fight();await h.snap("main");const sword=h.l('[data-attack="longsword"] .game-row-main');
-    assert.match(await h.body(),/39\s*\/52/);const flash=h.l(".game-row-main").filter({hasText:"Проблеск гениальности"}).first();
-    assert.match(await flash.innerText(),/Проблеск гениальности\s*\+4 до исхода/);
-    assert.equal(await flash.locator(".res-balance").first().innerText(),"4/4");
-    for(const label of ["Длинный меч","Стальной защитник · Приказ","Щит","Проблеск гениальности"]){
-      const box=await h.exact(label).boundingBox();assert.ok(box&&box.y+box.height<=(await h.l(".bottomnav").boundingBox()).y);
-    }
-    assert.match(await sword.innerText(),/1к8 \+ 5/);
+    const owner=await flashCost(h);
+    await h.fight();const swordImage=await opening(h,owner);
     const r=await h.shot("longsword",9);assert.equal(r.total,17);
     await h.hold(h.active().locator(".sheet-caption").first());
     await h.snap("info");await h.close();assert.equal((await h.state()).log[0].total,17);
-    await h.faces([8,4]);assert.equal((await h.damage()).total,9);
+    await h.faces([8,4]);await h.tap(h.l("dialog .hit").last(),"Попал · урон");await h.roll("damage");
+    assert.equal((await h.state()).log[0].total,9);
+    assert.equal(await h.active().locator('[data-art="item:longsword"] img').first().getAttribute("src"),swordImage);
+    await h.tap("Готово");
     assert.equal((await h.state()).turn.attacks,1);await h.shot("longsword",4,"second");await h.tap("Промах");
     await h.verify("sword",s=>assert.equal(s.turn.attacks,2));
   });
@@ -93,6 +191,12 @@ try{
     await h.growth();await long(h);await expand(h,"Экспериментальный эликсир");
     await select(h,"Количество","2");await h.faces([6,1],[6,3]);await h.finish("brewed");
     assert.deepEqual(art(await h.state()).elixirs.map(x=>x.kind),[1,3]);
+    await h.fight();await badge(h,"alchemist");await h.snap("opening");
+    const vial=h.l('#combat-attacks .game-row-main').filter({hasText:"Устойчивость"}).first();
+    await expect(vial).toBeInViewport();await h.tap(vial,"Проверить выбор получателя");
+    await h.active().getByLabel("Недееспособный союзник").fill("Лев");
+    await expect(h.active().getByRole("button",{name:"Дать эликсир · действие"})).toBeEnabled();
+    await h.snap("recipient");await h.close();assert.equal(art(await h.state()).elixirs.length,2);
     await h.act(brew,1);assert.match(await h.dialog(),/Нет свободной ёмкости/);await h.snap("full");await h.close();
     await h.tab("Вещи");await h.snap("elixirs");
     await h.tap(h.match(/Устойчивость · КД/),"Эликсир устойчивости");await power(h,/Выпить · действие/);if(await h.l("dialog[open]").count())await h.close();
@@ -114,14 +218,19 @@ try{
     assert.doesNotMatch(await h.dialog(),/алмазная пыль|подтверждаю компоненты/i);
   });
   await run(10,"Создание и активация Огнемёта",tinker("artillerist",5),async h=>{
-    await h.growth();await h.fight();await h.act(gun);await h.active().getByLabel("Свободная поверхность").check();
+    await h.growth();await h.fight();await badge(h,"artillerist");
+    const turret=rowFor(h,"Мистическая пушка");
+    await expect(turret).toBeInViewport();await expect(turret.locator('[data-price="action"]')).toHaveCount(1);
+    await h.snap("opening");await h.act(gun);await h.active().getByLabel("Свободная поверхность").check();
     await h.tap("Создать · без ячейки");
     await h.snap("placed");assert.match(await h.dialog(),/КД 18\s*25\/25/);
     assert.equal(await h.active().locator('[data-effect=damage][data-damage-type=fire]').first().getAttribute("data-formula"),"2к8");assert.match(await h.dialog(),/Достигнут предел/);
     await h.active().getByLabel("До пушки").fill("61");assert.ok(await h.match(/Активировать/,h.active()).isDisabled());
     await h.active().getByLabel("До пушки").fill("55");await h.faces([8,3],[8,4]);
     await power(h,/Активировать/);await h.roll("fire");assert.match(await h.dialog(),/ЛОВ против 15/);
-    await h.tap("Готово");await h.close();await h.rest();await h.finish();
+    await h.tap("Готово");await h.close();
+    await expect(turret.locator('[data-price="bonus"]')).toHaveCount(1);
+    await h.snap("activation");await h.rest();await h.finish();
     await h.verify("fire",s=>{assert.equal(s.used["eldritch-cannon"],1);assert.equal(guns(s).length,0);});
     await h.act(gun);assert.match(await h.dialog(),/за ячейку/);await h.snap("new-cost");
     const ace=tinker("artillerist",15);
@@ -201,9 +310,10 @@ try{
     assert.match(await h.dialog(),/КД 17/);
     await h.active().getByLabel("От защитника до атакующего").fill("5");
     await h.active().getByLabel(/Защитник видит/).check();await h.faces([4,3]);
-    await h.tap("Потратить реакцию защитника");await h.roll("improved");
-    assert.equal((await h.state()).log[0].total,7);await h.tap("Готово");await h.close();
-    await h.tap(h.match(/Стальной защитник · Приказ/),"Открыть защитника");
+    await h.tap("Потратить реакцию защитника");const improved=await h.roll("improved");
+    assert.equal((await h.state()).log[0].total,7);
+    await h.tap(h.btn("Готово",improved),"Завершить бросок защитника");await h.close();
+    await h.tap(h.match(/Приказ · Стальной защитник/),"Открыть защитника");
     await h.active().getByLabel("Текущие хиты спутника").fill("0");
     assert.equal(await h.btn("Атака",h.active()).count(),0);
     const restore=h.match(/Вернуть · действие/,h.active());assert.ok(await restore.isDisabled());await h.snap("dead");
@@ -211,12 +321,20 @@ try{
     await h.snap("minute");assert.equal((await h.state()).slotsUsed[0],1);
     await h.tap("Прошло 60 сек.");await h.close();
     await h.verify("revived",s=>assert.equal(s.companions[steel].hp,81));
+    await h.enter(tinker("battle-smith",7,{turn:{bonus:"Помощь"}}));await h.fight();
+    const used=rowFor(h,"Приказ · Стальной защитник");
+    await expect(used).toContainText("бонусное уже потрачено");
+    await h.tap(used,"Открыть защитника при занятом бонусе");
+    await expect(h.btn("Атака",h.active())).toBeDisabled();
+    assert.equal((await h.state()).turn.bonus,"Помощь");await h.snap("bonus-used");
   });
   const suit=tinker("armorer",9);suit.profiles.artificer={model:"guardian",armor:"scale-mail",infusions:[{uid:"scale-mail",id:defense,part:"armor"}]};
   await run(12,"Сохранение инфузии при смене модели",suit,async h=>{
-    await h.growth();await h.fight();assert.match(await h.body(),/освободите руку/);await h.snap("hands");
+    await h.growth();await h.fight();await badge(h,"armorer");assert.match(await h.body(),/освободите руку/);await h.snap("hands");
     await h.tab("Вещи");await h.equip("longsword");await h.fight();
     assert.match(await h.body(),/Громовые перчатки/);await h.snap("guardian");
+    await expect(rowFor(h,"Защитное поле")).toBeInViewport();
+    await expect(rowFor(h,"Громовые перчатки")).toBeInViewport();
     await h.tap(h.exact("Защитное поле"),"Защитное поле");await h.tap("Получить хиты · бонусное действие");assert.equal((await h.state()).hp.temp,9);
     await h.rest();await expand(h,"Модель особого доспеха");await select(h,"Модель","infiltrator");await h.finish("switched");
     await h.verify("armor",s=>{assert.equal(links(s)[0].part,"armor");assert.equal(s.used["defensive-field"],1);assert.equal(s.hp.temp,0);});

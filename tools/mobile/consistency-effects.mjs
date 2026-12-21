@@ -271,7 +271,7 @@ async function druid(t,chalice) {
   await tap(chalice?"Принять форму · ▲":"Призвать тотем · ▲");
   if(!chalice)await t.unicornArt("move",row("Переместить тотем"));
   await tap("Завершить ход");await tap("Следующий ход");
-  await tap("Открыть · Лечащее слово");await tap("На союзника");
+  await tap(/^Лечащее слово · /);await tap("На союзника");
   const word={kind:"heal",formula:"1к4 + 4",art:"die:D4_Healing",label:"Лечение"};
   const prior=await capture("cast",modal,"card",word);
   await roll([[3,4]]);await tap(/Наложить и бросить/);

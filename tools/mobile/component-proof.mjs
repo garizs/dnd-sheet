@@ -11,7 +11,141 @@ function size({width,height}){
   assert.ok(phones.some(p=>p.width===width&&p.height===height),width+"×"+height);
 }
 
+export function assessCaptions({check,requireFiles,assets,build,audit,json}) {
+  const wraps=check("gameplay-extra/wrap-check.json");
+  assert.ok(wraps.passed&&!wraps.issues.length);
+  assert.equal(wraps.build.revision,build.revision);
+  assert.deepEqual(wraps.build.modules,[build.entry]);
+  assert.deepEqual(wraps.build.styles,[build.css]);
+  const classes=json("src/data/gen/classes.json").map(t=>t.id);
+  const labels=classes.flatMap(id=>[id+"/combat",id+"/features"]).concat("curse/combat","allies/combat");
+  assert.equal(wraps.cases.length,matrix.length*labels.length);
+  for(const {engine,viewport} of matrix){
+    const prefix=engine+"-"+viewport.width+"/";
+    const rows=wraps.cases.filter(x=>x.name.startsWith(prefix));
+    assert.deepEqual(order(rows.map(x=>x.name.slice(prefix.length))),order(labels));
+    for(const r of rows){
+      assert.equal(r.scale,100);
+      assert.equal(r.width,viewport.width);
+      assert.equal(r.height,viewport.height);
+      assert.ok(r.tested && r.buttons,r.name);
+    }
+    for(const [id,command] of [["curse","save"],["allies","ready"],["fighter","spent"],["monk","spent"]]){
+      const key=prefix+id+"/combat";
+      const measured=rows.find(r=>r.name===key).dimensions[command];
+      assert.ok(measured?.length===2&&measured.every(n=>n>=44),key);
+    }
+  }
+  for(const folder of ["system-symbols","gameplay-extra"]){
+    const report=check(folder+"/geometry.json");
+    assert.equal(report.revision,build.revision);
+    assert.equal(report.bundle,build.entry);
+    assert.equal(report.scale,100);
+    assert.equal(report.issues.length,0);
+    assert.ok(report.min.width>=44&&report.min.height>=44);
+    assert.equal(Object.keys(report.snapshots).length,report.frames);
+    requireFiles(Object.keys(report.snapshots));
+    for(const [path,sha] of Object.entries(report.snapshots))assert.equal(assets.get(path).sha256,sha,path);
+  }
+  const symbols=check("system-symbols/coverage.json");
+  assert.equal(symbols.revision,build.revision);
+  assert.equal(symbols.bundle,build.entry);
+  assert.deepEqual(order(symbols.coverage.map(r=>r.engine)),engines);
+  const fallback=check("system-symbols/fallback.json");
+  assert.equal(fallback.revision,build.revision);
+  assert.ok(fallback.passed);
+  assert.equal(fallback.records.length,matrix.length);
+  assert.deepEqual(order(fallback.separate),["system:unlimited","system:user-circle"]);
+  const avatar=fallback.isolated["system:user-circle"],limit=fallback.isolated["system:unlimited"];
+  assert.match(avatar.markup,/user-circle/);
+  assert.ok(avatar.emptyClassesRejected && !avatar.withClass.includes("user-circle")&&!avatar.withPortrait.includes("user-circle"));
+  assert.ok(!limit.visibleInSheet&&limit.text.includes("∞")&&limit.sheetText==="Без ограничений");
+  for(const r of symbols.coverage){
+    assert.equal(new Set(r.records.map(n=>n.key)).size,67);
+    assert.deepEqual(order(r.records.filter(s=>!s.dom).map(s=>s.key)),order([...fallback.visible,...fallback.separate]));
+  }
+  for(const {engine,viewport} of matrix){
+    const row=fallback.records.find(r=>r.engine===engine&&r.width===viewport.width);
+    assert.ok(row&&!row.errors.length&&row.scale===100&&row.height===viewport.height&&row.font==="16px");
+    assert.ok(row.modules.includes(build.entry)&&row.styles.includes(build.css));
+    assert.deepEqual(order(Object.keys(row.text)),order(fallback.visible));
+    assert.ok(row.rage.length===2&&row.rage.every(n=>n.text===limit.sheetText));
+    for(const samples of [row.rage,...Object.values(row.text)]) {
+      assert.ok(samples.length&&samples.every(n=>n.inside&&n.box[2]>0&&n.box[3]>0&&n.text.includes(n.fragment)));
+    }
+  }
+  audit.components.symbolText={inline:fallback.visible,standalone:fallback.separate,
+    samples:sum(fallback.records,r=>Object.values(r.text).flat().length),unlimited:sum(fallback.records,r=>r.rage.length)};
+  requireFiles(["tools/mobile/gameplay-wrap.mjs","tools/mobile/system-symbols-fallback.mjs","src/ui/library/FeatureTile.test.tsx",
+    "src/ui/library/TitleText.tsx","src/ui/library/FeatureTile.css"]);
+  audit.components.captions={states:wraps.cases.length,buttons:sum(wraps.cases,r=>r.buttons),
+    words:sum(wraps.cases,r=>r.tested),commands:sum(wraps.cases,r=>r.commands),tiles:sum(wraps.cases,r=>r.tiles)};
+}
+
+export function assessEquipment({check,requireFiles,assets,build,audit}) {
+  const paired=check("equipment-compare/summary.json");
+  const ledger=check("equipment-compare/ledger.json");
+  assert.equal(paired.sha,build.revision);
+  assert.deepEqual([paired.entry,paired.css],[build.entry,build.css]);
+  assert.deepEqual(paired.profiles.map(({width,height})=>({width,height})),phones);
+  assert.equal(paired.logs,61);
+  assert.equal(paired.runs.length,paired.logs);
+  assert.equal(paired.ids,58);
+  assert.equal(ledger.length,paired.ids+2);
+  assert.ok(ledger.every(r=>r.status==="подтверждено"&&r.evidence.length));
+  assert.equal(ledger.filter(r=>r.id==="UI-05"&&r.script==="tools/mobile/touch-keys.mjs").length,2);
+  assert.deepEqual(paired.keyboards.map(r=>r.engine),engines);
+  requireFiles(["tools/mobile/equipment-compare.mjs","journey/keys.json","equipment/geometry.json","equipment/results.json"]);
+  for(const run of paired.keyboards){
+    assert.ok(run.presses>0&&run.files.length);
+    requireFiles(run.files);
+  }
+  for(const [path,hash] of Object.entries(paired.files)){
+    requireFiles([path]);
+    assert.equal(assets.get(path).sha256,hash,path);
+  }
+  const pictures=new Set();
+  for(const {chromium,webkit,frames,ids} of paired.runs){
+    const a=check(chromium),b=check(webkit);
+    assert.equal(webkit,"equipment-webkit/"+chromium);
+    assert.equal(b.engine,"WebKit");
+    for(const r of [a,b]){
+      assert.equal(r.status,"passed");
+      assert.equal(r.batch,build.batch);
+      assert.equal(r.shots.length,frames);
+      assert.deepEqual(r.ids,ids);
+    }
+    assert.deepEqual(a.shots.map(t=>t.file),b.shots.map(t=>t.file));
+    for(const s of a.shots)pictures.add(chromium.slice(0,chromium.lastIndexOf("/")+1)+s.file);
+  }
+  for(const r of [paired.chromium,paired.webkit]){
+    assert.equal(r.frames,paired.frames.length);
+    assert.ok(!r.issues&&!r.stale&&r.minWidth>=44&&r.minHeight>=44&&r.minPrimary>=46);
+  }
+  assert.equal(pictures.size,paired.frames.length);
+  for(const f of paired.frames){
+    size(f);
+    assert.ok(pictures.delete(f.path),f.path);
+    assert.equal(f.webkit,"equipment-webkit/"+f.path);
+    requireFiles([f.path,f.webkit]);
+    assert.equal(assets.get(f.path).sha256,f.chromiumSha,f.path);
+    assert.equal(assets.get(f.webkit).sha256,f.sha256,f.webkit);
+    const measurement="geometry/samples/"+f.path+".json";
+    assert.equal(f.measurement,"equipment-webkit/"+measurement);
+    for(const [file,hash] of [[measurement,f.chromiumSha],[f.measurement,f.sha256]]){
+      const sample=check(file);
+      assert.deepEqual([sample.bundle,sample.width,sample.height,sample.font,sample.file,sample.sha256],
+        [build.entry,f.width,f.height,16,f.path,hash]);
+      assert.ok(!sample.issues.length&&!sample.wrappedWords?.length,file);
+    }
+  }
+  assert.equal(pictures.size,0);
+  Object.assign(audit.equipment,{pairs:paired.frames.length,runs:paired.logs,ids:paired.ids,
+    webkit:paired.webkit,chromium:paired.chromium,keyboard:paired.keyboards.length});
+}
+
 export function assessComponents({components:c,consistency,check,requireFiles,assets,build,audit,json}) {
+  assessCaptions({check,requireFiles,assets,build,audit,json});
   function exists(frame,folder=""){
     const path=folder+frame.file;
     requireFiles([path]);
@@ -32,8 +166,17 @@ export function assessComponents({components:c,consistency,check,requireFiles,as
     assert.ok(hits.length>0&&new Set(hits.map(h=>h.path)).size===1,key);
     assert.ok(c.hosts.some(h=>h.path===hits[0].path),key);
   }
-  assert.ok(c.owners.length>=108);
-  for(const file of new Set(c.owners.map(t=>t.path)))requireFiles([file]);
+  // Check the actual owner-bearing paths. Unifying two callers should not
+  // require a duplicate price just to keep yesterday's total.
+  const owners=new Set(c.owners.map(t=>t.path));
+  for(const [tag,minimum] of [["ResourcePrice",1],["Balance",16],["stock",20],["resource",70]])
+    assert.ok(c.owners.filter(t=>t.tag===tag).length>=minimum,tag+" без владельца");
+  for(const section of c.profiles)
+    assert.ok(section.files.some(name=>owners.has(name)),section.id+" без проверки источника");
+  for(const file of ["abilityModel.ts","library/Mechanics.tsx","tabs/SpellCard.tsx","profiles/artificer.gear.tsx",
+    "AfterRollAbilities.tsx","tabs/useWeaponAttack.tsx","tabs/BattleSpells.tsx","RestChoices.tsx"])
+    assert.ok(owners.has("src/ui/"+file),file+" без привязки");
+  requireFiles([...owners,"src/ui/library/model.ts","src/ui/library/Mechanics.test.tsx","src/ui/Cost.test.tsx"]);
   for(const group of [...c.profiles,...c.tabs])assert.ok(group.consumers.length,group.id);
   const data=check("ability-uniformity/summary.json"),catalog=json("src/data/gen/subclasses.json");
   assert.ok(data.complete&&data.passed&&!data.probe&&!data.issues.length);
@@ -97,6 +240,25 @@ export function assessComponents({components:c,consistency,check,requireFiles,as
     assert.ok(r.font===100&&!r.errors.length&&r.checks.length>=7&&r.frames.length>=7,r.name);
     for(const f of r.frames)exists(f);
   }
+  const press=check("casters/slots-active-430.json");
+  assert.equal(press.sha,build.revision);
+  assert.ok(press.status==="passed"&&!press.errors.length&&press.entry.endsWith(build.entry.slice(1)));
+  assert.equal(press.font,100);
+  assert.deepEqual(press.profile,phones.find(p=>p.width===430));
+  assert.deepEqual(press.observations.map(f=>f.tag),["before","held","released","enabled","css"]);
+  assert.deepEqual(press.observations.map(f=>f.disabled),[false,false,true,false,false]);
+  assert.equal(press.supplement.userTouch,false);
+  for(const f of press.observations) {
+    exists(f,"casters/");
+    assert.ok(f.hits===5&&f.width>=44&&f.height>=44&&f.transform==="none",f.tag);
+  }
+  const clicks=press.touchEvents.filter(e=>e.type==="click");
+  assert.equal(clicks.length,1);
+  assert.ok(clicks[0].isTrusted&&clicks[0].pointer==="touch");
+  const held=press.touchEvents.filter(e=>e.active);
+  assert.ok(held.length&&held.every(e=>e.isTrusted&&e.height>=44&&e.width>=44&&e.transform==="none"));
+  requireFiles(["tools/mobile/casters-active.mjs"]);
+  audit.components.pressed={width:clicks[0].width,height:clicks[0].height,events:held.map(e=>e.type)};
   const inputs=check("fields/inventory.json"),forms=check("fields/summary.json");
   assert.ok(!inputs.issues.length&&!inputs.native&&inputs.exports.length>=12&&inputs.total===inputs.sites.length);
   for(const r of forms){

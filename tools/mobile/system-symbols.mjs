@@ -52,6 +52,9 @@ for (const file of paths) {
       else fonts.push({at:at(m.index),file:name});
     }
     for(const m of source.matchAll(/(?:^|[;{])\s*content\s*:\s*([^;}\n]+)|(?:-webkit-)?image-set\s*\(|mask-image\s*:/gi)) {
+      // U+00AD is the discretionary word break used by compactTitle.
+      if(file==="src/ui/library/FeatureTile.css" && m[1]?.trim()==='"\\00ad"' &&
+        source.slice(0,m.index).trimEnd().endsWith(".aa-tile .compact-break::after"))continue;
       if(!/^(?:""|' '|''|normal|none)$/.test(m[1]?.trim()))fail(at(m.index),"Местный знак CSS: "+m[0]);
     }
     for(const m of source.matchAll(/([^{};]+)::(?:before|after)\s*\{([^}]*)}/g)) {

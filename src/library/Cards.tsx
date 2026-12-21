@@ -5,7 +5,7 @@ import { ApplyButton, MechanicCard, MechanicRow, type MechanicCardProps } from "
 import { RollHistoryEntry, RollOutcome } from "../ui/library/Outcomes";
 import { Balance, SlotChoice, SlotPrice } from "../ui/Cost";
 import { Geometry } from "../ui/library/Geometry";
-import { fire, point, rolls, third, weapons } from "./cases";
+import { fire, point, rolls, third, weapons, monk } from "./cases";
 
 export type Reading = Omit<MechanicCardProps,"open"|"onClose"|"mode">;
 export type Inspect = (info:Reading) => void;
@@ -113,7 +113,7 @@ export function CardExample({id,read,outcome,onUse}:{id:string;read:Inspect;outc
       {physical ? <RollHistoryEntry roll={{...rolls.manual,total:Number(value)}}/> :
         id==="apply" ? <><SlotPrice slot={{level:3,source:"spell",left:1,max:2}} mode="stock"/><RollHistoryEntry roll={rolls.area}/></> :
         select ? <><SlotPrice slot={{level:tier,source:"spell"}} mode="cost"/> · {tier+2} стрелы</> :
-        <><b>Два удара</b><Balance left={3} max={5} id="ki" delta={-1}/></>}
+        <><b>Два удара</b><Balance {...monk} left={3} max={5} id="ki" delta={-1}/></>}
     </div> : <Button type="button" variant="secondary" data-open-card onClick={()=>show(true)}>Открыть карточку</Button>}
     <MechanicCard {...data} open={open} onClose={close} mode={mode}
       footer={canRead || blocked ? <Button type="button" variant="secondary" onClick={close}>Вернуться</Button> :

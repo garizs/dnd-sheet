@@ -1,7 +1,8 @@
 import { STEEL, SERVANT, endCommander, resetCommander, useJolt } from "../../rules/companion";
 import { derive } from "../../rules/derive";
 import { dice } from "../../rules/dice";
-import { artLevel, artSub, artisan, gauntlet, launcher, steel, sharpener, linked, holder } from "../../rules/profiles/artificer";
+import { artLevel, artSub, artisan, gauntlet, launcher, steel, holder } from "../../rules/profiles/artificer";
+import { mindSharpeners } from "../../rules/profiles/artificerUse";
 import { useStore } from "../../state/store";
 import type { AttackProfile } from "../attackProfiles";
 import { MechanicRow } from "../library/Mechanics";
@@ -9,7 +10,7 @@ import { rollDamage } from "../roll";
 import { ItemInfo } from "../tabs/ItemInfo";
 import { useState } from "react";
 import { CompanionRow, joltArt, joltId, joltOptions } from "./Companion";
-import { Elixirs } from "./artificer.gear";
+import { Elixirs, SharpenerRow } from "./artificer.gear";
 import { CannonRow } from "./artificer.profile";
 import { ArmorActions } from "./artificerArmor";
 import { instanceName } from "./equipmentRest";
@@ -20,7 +21,6 @@ export default {
   art:(_c,a)=>[launcher,gauntlet].includes(a.uid)?"feature:armorer-armor-model":a.uid==="infusion-arcane-propulsion-armor"?"feature:"+a.uid:undefined,
   Before:({c,sheet,shoot})=>{
     return <>
-      {artSub(c)===steel&&<CompanionRow c={c} sheet={sheet} id={STEEL}/>}
       {artSub(c)==="alchemist"&&<Elixirs c={c} sheet={sheet}/>}
       {artSub(c)==="artillerist"&&artLevel(c)>=3&&<CannonRow c={c} sheet={sheet}/>}
       {artSub(c)==="armorer"&&<ArmorActions c={c} sheet={sheet} shoot={shoot}/>}
@@ -33,15 +33,21 @@ export default {
     const n=c.profiles?.artificer?.healing;
     const stored=c.profiles?.artificer?.stored;
     const item=stored&&stored.left>0&&c.inventory.find(i=>i.uid===stored.uid);
-    const armor=c.inventory.find(i=>i.equipped&&linked(c,i.uid).some(a=>a.id===sharpener)&&c.concentration);
     return <>
+      {artSub(c)===steel&&<CompanionRow c={c} sheet={sheet} id={STEEL}/>}
       {n&&<MechanicRow kind="roll" title="Магическая встряска · лечение" effects={[{kind:"heal",formula:n+"к6"}]} detail={{kind:"range",text:"Цель в 30 фт"}} art={joltArt}
         onTap={()=>rollDamage("Магическая встряска · лечение",dice(n,6),{art:joltArt,effectKind:"heal",onResult:()=>update(c.id,x=>{delete artisan(x).healing;})})}/>}
       {item&&<MechanicRow kind="item" title={instanceName(c,item)} art={"spell:"+stored.spell}
         detail={catalogFor(c).spells[stored.spell]?.name+" · "+(holder(c,item.uid)??c.name)}
         price={{kind:"stock",compact:true,id:"spell-storing-item",c,sheet,left:stored.left,max:stored.max}} onTap={()=>set(item.uid)} onInfo={()=>set(item.uid)}/>}
-      {armor&&<MechanicRow kind="item" title="Усилитель разума" art={"feature:"+sharpener} detail={instanceName(c,armor)+" · провал концентрации"}
-        price={{kind:"stock",left:linked(c,armor.uid).find(i=>i.id===sharpener)?.charges??0,max:4}} onTap={()=>set(armor.uid)} onInfo={()=>set(armor.uid)}/>}
+      {selected&&<ItemInfo c={c} sheet={sheet} battle uid={selected} onClose={()=>set("")}/>}
+    </>;
+  },
+  Reaction:({c,sheet})=>{
+    const [selected,set]=useState("");
+    return <>
+      {mindSharpeners(c).map(({item,effect})=><SharpenerRow key={item.uid} c={c} effect={effect}
+        onInfo={()=>set(item.uid)}/>)}
       {selected&&<ItemInfo c={c} sheet={sheet} battle uid={selected} onClose={()=>set("")}/>}
     </>;
   },

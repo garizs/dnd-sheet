@@ -9,7 +9,7 @@ import { artKnown, artLevel, artLimit, carriedBySelf, giveGear, holder, infusion
   infused, linked, needsLink, replicated, sharpener, type Infusion } from "../../rules/profiles/artificer";
 import { Balance, SlotPrice } from "../Cost";
 import { chargeReason, dawnCharge, elixirNames, giveReagents, issueStoredSpell, pushShield, radiantWeapon,
-  ring, spendCharge, strengthArmor, takeElixir, tinkeringModes } from "../../rules/profiles/artificerUse";
+  ring, spendCharge, spendSharpener, strengthArmor, takeElixir, tinkeringModes } from "../../rules/profiles/artificerUse";
 import { economyReason, spendEconomy, turnMut } from "../../rules/turn";
 import { useStore } from "../../state/store";
 import { itemArt } from "../Art";
@@ -24,6 +24,24 @@ const action:Price={kind:"action",text:"Действие"};
 const bonus:Price={kind:"bonus",text:"Бонусное действие"};
 const charge:Price={kind:"quantity",text:"1 заряд"};
 const reaction:Price={kind:"all",prices:[{kind:"reaction",text:"Реакция"},charge]};
+const sharpenerPrice:Price={kind:"all",prices:[{kind:"reaction",text:""},charge]};
+
+/** The charge is on an item. The reaction belongs to whoever is wearing it. */
+export function SharpenerRow({c,effect,onInfo,onSave}:{
+  c:Character;effect:Infusion;onInfo?:()=>void;onSave?:()=>void;
+}) {
+  const item=c.inventory.find(i=>i.uid===effect.uid);
+  if(!item)return null;
+  const wearer=holder(c,item.uid);
+  const reason=chargeReason(c,effect,true)||
+    (!wearer&&!onSave&&!c.concentration?"Нет концентрации.":null);
+  const owner=wearer||c.name||"Герой";
+  return <MechanicRow kind="item" title={onSave?"Сохранить · Усилитель разума":"Усилитель разума"}
+    art={"feature:"+sharpener} price={sharpenerPrice}
+    detail={[owner+" · "+instanceName(c,item),{kind:"price",price:{kind:"stock",left:effect.charges??0,max:infusionCharges(effect.id)}}]}
+    meta={[wearer&&"Вручную","При провале ТЕЛ на концентрацию"]} reason={reason}
+    onTap={onSave??onInfo} onInfo={onInfo}/>;
+}
 
 function Power({c,sheet,effect}:{effect:Infusion}&Props) {
   const update=useStore(s=>s.update);
@@ -31,6 +49,7 @@ function Power({c,sheet,effect}:{effect:Infusion}&Props) {
   const [style,setStyle]=useState("");
   const [step,setStep]=useState(false);
   const [dawn,setDawn]=useState(false);
+  const [confirmed,confirm]=useState<string>();
   const id=effect.id;
   const uid=effect.uid;
   const wearer=holder(c,uid);
@@ -57,8 +76,8 @@ function Power({c,sheet,effect}:{effect:Infusion}&Props) {
   const choice=id===pushShield?style==="melee"?"Оттолкнуть до 15 фт":null
     :id===strengthArmor?"Устоять на ногах":id===radiantWeapon?`Ослепить · ТЕЛ против ${dc}`:id===sharpener&&wearer?"Сохранить концентрацию":null;
   return <div className="gear-effect">
-    <MechanicRow kind="feature" title={name} detail={bond?effect.linked?"Настроено":"Нужна настройка":"Без настройки"}
-      art={magic?"item:"+magic.id:"feature:"+id} price={max?{kind:"stock",left:effect.charges??0,max}:undefined}/>
+    {id===sharpener?<SharpenerRow c={c} effect={effect}/>:<MechanicRow kind="feature" title={name} detail={bond?effect.linked?"Настроено":"Нужна настройка":"Без настройки"}
+      art={magic?"item:"+magic.id:"feature:"+id} price={max?{kind:"stock",left:effect.charges??0,max}:undefined}/>}
     {effect.resistance&&<Facts items={["Сопротивление", {kind:"damageType", type:effect.resistance}]} />}
     <Disclosure><DisclosureSummary>Свойства инфузии</DisclosureSummary>{(magic?magic.desc:catalogFor(c).features[id]?.desc)?.map((p,n)=><p key={n}>{p}</p>)}</Disclosure>
     {wearer&&bond&&<label><CheckboxField checked={!!effect.linked}
@@ -97,9 +116,18 @@ function Power({c,sheet,effect}:{effect:Infusion}&Props) {
           x.slotsUsed[i]--;spendEconomy(turnMut(x),"action",name);
         }
       },name)}>Восстановить ячейку <SlotPrice slot={{source:"spell",level:i+1}} mode="cost" compact/></ApplyButton>:null)}
-    {choice&&<ApplyButton intent="secondary" price={reaction} aria-label={choice+" · реакция и 1 заряд"} disabled={!!why} onClick={()=>spend(true,choice)}>
+    {id===sharpener&&wearer&&!why&&<CheckboxField checked={confirmed===wearer}
+      label={wearer+" носит предмет и провалил спасбросок ТЕЛ на концентрацию"}
+      onCheckedChange={v=>confirm(v?wearer:undefined)}/>}
+    {choice&&<ApplyButton intent="secondary" price={reaction} aria-label={choice+" · реакция и 1 заряд"}
+      disabled={!!why||id===sharpener&&confirmed!==wearer} onClick={()=>{
+        if(id!==sharpener){spend(true,choice);return;}
+        if(!wearer||wearer!==confirmed)return;
+        modify((_,x)=>{spendSharpener(x,uid,wearer);},name+" · "+choice);
+        confirm(undefined);
+      }}>
       {id===radiantWeapon?<>Ослепить <SaveDC ability="ТЕЛ" dc={dc}/></>:choice}</ApplyButton>}
-    {why&&(choice||str)&&<p>{why}</p>}
+    {why&&id!==sharpener&&(choice||str)&&<p>{why}</p>}
     {max>0&&(effect.charges??0)<max&&<ApplyButton intent="secondary" onClick={()=>setDawn(true)}>Отметить рассвет</ApplyButton>}
     {dawn&&<MechanicCard kind="resource" mode="apply" open title="Рассвет"
       effects={[{kind:"other",label:"Заряды",formula:id===ring?"1":formatDice(dice(1,die))}]} art={"feature:"+id} onClose={()=>setDawn(false)} footer={
@@ -156,7 +184,7 @@ function Item({c,sheet,item}:Props&{item:InvItem}) {
         <ApplyButton intent="secondary" disabled={!to.trim()} onClick={give}>Подтвердить передачу</ApplyButton>
       </Disclosure>}
     </div>
-    {list.map(i=><Power key={i.id} c={c} sheet={sheet} effect={i}/>)}
+    {list.map(i=><Power key={i.id+":"+(wearer??"")} c={c} sheet={sheet} effect={i}/>)}
     {stored&&spell&&<div className="gear-effect">
       <MechanicRow kind="spell" art={"spell:"+spell.id} title={spell.name} detail="Хранящий заклинания предмет" price={{kind:"stock",compact:true,id:"spell-storing-item",c,sheet,left:stored.left,max:stored.max}}/>
       {stored.holderConcentrating&&<Facts items={{kind:"concentration",text:"Концентрация у союзника"}}/>}

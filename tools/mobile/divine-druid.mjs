@@ -1,4 +1,4 @@
-import { browser, check, career, hero, hp, slots, expect, gear, action, nav, prepared, rig, swapPrepared } from "./divine-browser.mjs";
+import { browser, check, career, hero, hp, slots, expect, gear, action, nav, prepared, rig, swapPrepared, enablePhysical, submitPhysical } from "./divine-browser.mjs";
 
 import { phone, smallest } from "./viewports.mjs";
 import { packedName } from "../../src/data/art-url.ts";
@@ -81,9 +81,9 @@ for(const n of [9,4])await check("druid-06"+(n===4?"-exact":""),body(4,{turn:{bo
 
 await check("druid-01",druid(),async ({p,tap,$,snap,close,reload,dialog})=>{
   await snap("before");
-  await tap("III"); await tap("Открыть · Призыв молнии");
+  await tap("III"); await tap(/^Призыв молнии · /);
   expect((await snap("spell")).slotsUsed[2]).toBe(0);await close();
-  await tap("Открыть · Призыв молнии");
+  await tap(/^Призыв молнии · /);
   await rig(p,[5,10],[7,10],[5,10]);
   await tap(/Наложить и бросить/);
   await expect($("dialog.roll[open] .total")).toHaveText("17");
@@ -94,6 +94,8 @@ await check("druid-01",druid(),async ({p,tap,$,snap,close,reload,dialog})=>{
 });
 await check("druid-03",body(),async ({p,tap,$,snap,close,doneRoll,reload,dialog})=>{
   await snap("before");
+  const filter=await p.getByRole("button",{name:"Заговоры",exact:true}).boundingBox();
+  expect(filter.y+filter.height).toBeLessThanOrEqual((await $(".bottomnav").boundingBox()).y);
   const repeat=$('[data-mechanic="row"][data-kind="spell"]').filter({hasText:"Ударить снова"});
   const repeatCost=async holder=>{
     await expect(holder.locator('[data-mechanic="effects"] [data-formula="3к10"][data-damage-type="lightning"]')).toHaveCount(1);
@@ -110,7 +112,7 @@ await check("druid-03",body(),async ({p,tap,$,snap,close,doneRoll,reload,dialog}
   await doneRoll(); await expect($(".divine-group .game-row").first()).toHaveAttribute("data-muted","true");
   await repeatCost(repeat);
   await expect(repeat.locator('[data-fact="reason"]')).toBeVisible();
-  await tap("I");await tap("Открыть · Лечащее слово");
+  await tap("I");await tap(/^Лечащее слово · /);
   await snap("blocked");await expect(dialog()).toContainText(/облик/);await close();
   await tap("Прервать концентрацию · Призыв молнии");
   expect((await reload()).concentration).toBeNull();
@@ -340,7 +342,7 @@ for(const type of ["Ястреб","Единорог"])await check("druid-15-"+(t
     const moved=await snap("moved");
     expect(moved.turn.bonus).toBe("Переместить тотем");
     expect(moved.used[totem]).toBe(1);expect(moved.profiles.divine.totem.type).toBe(type);
-    await cross(tap);await tap("Открыть · Лечащее слово");await tap("На союзника");await tap(/Наложить и бросить/);await doneRoll();
+    await cross(tap);await tap(/^Лечащее слово · /);await tap("На союзника");await tap(/Наложить и бросить/);await doneRoll();
     const healing=press($,"Дух единорога");
     await totemImage(healing,type);await snap("healing");
     await tap(healing);await totemImage(heading,type);
@@ -363,11 +365,11 @@ await check("druid-16",druid("dreams",5),async({p,tap,$,snap,rest,finish,btn,dia
 });
 await check("druid-18",druid("stars",6,{used:{"stars-star-map-guiding-bolt":2,[wild]:1}}),async({p,tap,$,snap,rest,finish,btn,reload,dialog})=>{
   const map="stars-star-map-guiding-bolt",omen="stars-cosmic-omen";
-  await snap("before");await tap("I");await tap("Открыть · Направленный снаряд");await tap("Карта");
+  await snap("before");await tap("I");await tap(/^Направленный снаряд · /);await tap("Карта");
   await snap("free");await tap(/Наложить и бросить/);await tap("Промах");const paid=await snap("paid");
   expect(paid.used[map]).toBe(3);expect(paid.used[omen]??0).toBe(0);expect(paid.slotsUsed[0]).toBe(0);
   await tap(nav($,"Магия"));await p.getByLabel("Поиск в книге").fill("Направленный снаряд");await snap("book");await tap(nav($,"Бой"));
-  await cross(tap);await tap("Открыть · Направленный снаряд");
+  await cross(tap);await tap(/^Направленный снаряд · /);
   await expect(dialog()).toContainText("Ячейка");await snap("slot");await tap(/Наложить и бросить/);await tap("Промах");
   expect((await snap("cost")).used[wild]).toBe(1);
   await rest();await finish();await tap("Готово");
@@ -380,7 +382,7 @@ for(const level of [17,18,20])await check("druid-19-"+level,druid("moon",level,{
   spells:prepared("druid","healing-word","barkskin","stoneskin")}),async({p,tap,$,snap,dialog,close,reload})=>{
   const before=await snap("before");
   for(const [name,min] of [["Лечащее слово",18],["Дубовая кора",20],["Каменная кожа",21]]){
-    await tap("Открыть · "+name);await snap("gate-"+min);
+    await tap(new RegExp("^"+name+" · "));await snap("gate-"+min);
     if(min>level){await expect(dialog()).toContainText(/облик/i);await expect(dialog().locator(".sheet-footer button.primary")).toBeDisabled();}
     else await expect(dialog().locator(".sheet-footer button.primary")).toBeEnabled();
     await close();
@@ -519,7 +521,7 @@ await check("druid-13-switch",druid("stars",10),async({p,tap,$,snap,btn,doneRoll
   const current=await snap("dragon");expect(current.profiles.divine.stars.type).toBe("dragon");
   await cross(tap);const row=press($,"Звёздная форма · Дракон");await tap(row);await snap("switch");
   await tap("Чаша");const state=await snap("chalice");expect(state.used[wild]).toBe(1);expect(state.turn.bonus).toBeFalsy();
-  await tap("Открыть · Лечащее слово");await tap("На союзника");await tap(/Наложить и бросить/);await doneRoll();
+  await tap(/^Лечащее слово · /);await tap("На союзника");await tap(/Наложить и бросить/);await doneRoll();
   await tap(press($,"Дополнительное лечение"));await tap(p.getByText("Цель в 30 фт"));await tap(p.getByText("Лечить себя"));
   await rig(p,[3,8],[4,8]);await tap("Бросить и применить");await expect($("dialog.roll[open] .total")).toHaveText("11");
   await snap("rolled");await doneRoll();await expect(press($,"Дополнительное лечение")).toHaveCount(0);
@@ -538,10 +540,98 @@ await check("druid-12-flame",druid("wildfire",10),async({p,tap,$,snap,btn,doneRo
 });
 
 await check("druid-12-bond",druid("wildfire",6,{profiles:{divine:{spirit:{hp:40,max:40,expires:3600}}}}),async ({p,$,tap,btn,snap,face,dialog,reload})=>{
-  await snap("before");await tap("Открыть · Лечащее слово");await tap("На союзника");await face(2,4);await tap(/Наложить и бросить/);
+  await snap("before");await tap(/^Лечащее слово · /);await tap("На союзника");await face(2,4);await tap(/Наложить и бросить/);
   await expect(dialog().locator(".total")).toHaveText("6");await snap("prompt");await face(5,8);await tap("Усиленная связь · +1к8");
   await expect(dialog().locator(".total")).toHaveText("11");await expect(btn("Усиленная связь · +1к8")).toHaveCount(0);
   await snap("result");const now=await reload();expect(now.history[0].total).toBe(11);expect(now.slotsUsed[0]).toBe(1);
+});
+
+const druidBond = druid("wildfire",6,{used:{[wild]:1},profiles:{divine:{spirit:{hp:40,max:40,expires:3600}}}});
+const mixed = {...druidBond,base:{...druidBond.base,cha:13},classes:[career("druid",6,"wildfire"),career("warlock",1,"fiend")],
+ spells:[...druidBond.spells,...prepared("warlock","eldritch-blast","hex","armor-of-agathys")],
+ concentration:"hex",concentrationSlot:1,pactUsed:1,
+ vitals:{cast:1,effects:[{id:"hex",slot:1,classId:"warlock",target:"other",targetName:"Огр",concentration:true,cast:1,remaining:3600}]}};
+
+for (const ray of [true,false]) for(const manual of [false,true]) {
+ const id="druid-12-"+(ray?"ray":"bond")+"-"+(manual?"manual":"hex");
+ await check(id,mixed,async ctx=>{
+ const {p,tap,$,snap,face,dialog,btn,reload}=ctx;
+ if(manual) await enablePhysical(ctx);
+ const spell=ray?"scorching-ray":"produce-flame";
+ await tap(ray?"II":"Заговоры");await tap($('.game-row-main:has([data-art="spell:'+spell+'"])').first());
+ if(!ray)await tap("Метнуть сразу");
+ if(!manual)await face(13);
+ await tap(/^Наложить/);
+ if(manual)await submitPhysical(ctx,13);
+ await tap(/^Отмеченная цель/);
+ if(!manual)await rig(p,[4,ray?6:8],[5,ray?6:8],[3,6]);
+ await tap(/^Попал/);
+ if(manual)await submitPhysical(ctx,12);
+ const base=(await snap("base")).history[0];
+ expect(base.total).toBe(12);
+ expect((base.declared??base.groups).map(k=>k.type)).toEqual(["fire","necrotic"]);
+ const bonus=btn("Усиленная связь · +1к8");
+ if(manual){
+   await expect(bonus).toBeDisabled();
+   const field=dialog().getByLabel("Усиленная связь · грань к8");
+   await field.fill("9");await expect(bonus).toBeDisabled();await field.fill("5");await expect(bonus).toBeEnabled();
+ } else await face(5,8);
+ await tap(bonus);await expect(bonus).toHaveCount(0);
+ const boosted=await snap("extra");const r=boosted.history[0];
+ expect(r.total).toBe(17);
+ expect(boosted.profiles.divine.spirit.enhanced).toBe(true);
+ if(manual){
+   expect(r.faces).toBeUndefined();expect(r.groups).toBeUndefined();expect(r.declared.slice(0,2)).toEqual(base.declared);
+   expect(r.declared[2].type).toBe("fire");
+ }else{
+   expect(r.groups.map(g=>g.total)).toEqual([14,3]);expect(r.groups.map(g=>g.count)).toEqual([3,1]);
+   expect(r.faces.map(f=>f.v)).toEqual([4,5,5,3]);expect(r.groups[1]).toEqual(base.groups[1]);
+ }
+ const reopened=await reload();expect(reopened.history[0]).toEqual(r);
+ expect(reopened.concentration).toBe("hex");
+ if(!ray){expect(reopened.vitals.effects.some(e=>e.id==="produce-flame")).toBe(false);return;}
+ expect(reopened.pendingSpell.last.total).toBe(17);
+ expect(reopened.pendingSpell.last.groups).toEqual(r.groups);
+ expect(reopened.pendingSpell.last.declared).toEqual(r.declared);
+ await tap("Продолжить · 1");await expect(bonus).toHaveCount(0); await expect(dialog().locator(".total")).toHaveText("17");
+ // Dice mode is reset on reload, but the spell and its spent die survive.
+ await face(13);await tap("Следующий луч");await rig(p,[2,6],[3,6]);
+ await tap(/^Попал/);
+ await expect(dialog().locator(".total")).toHaveText("5");await expect(bonus).toHaveCount(0);
+ const second=await snap("second");expect(second.slotsUsed[1]).toBe(1);
+});
+}
+
+await check("druid-12-bond-late",mixed,async ({p,tap,$,snap,face,btn,dialog,reload})=>{
+ await tap("Заговоры");await tap($(".game-row-main:has([data-art='spell:produce-flame'])").first());
+ await tap(/^Наложить/);
+ const effect=$(".effect-read:has([data-art='spell:produce-flame'])").first();
+ await expect(effect).toContainText("Метнуть");await expect(effect).toContainText("10 мин");
+ await effect.evaluate(el=>el.scrollIntoView({block:"center"}));
+ await expect(effect.locator('[data-price="action"]')).toHaveCount(1);
+ const held=await snap("held");expect(held.concentration).toBe("hex");expect(held.turn.action).toBeTruthy();
+ await tap("Завершить ход");await tap("Следующий ход");
+ await effect.evaluate(el=>el.scrollIntoView({block:"center"}));await snap("active");await tap(effect);await snap("throw");await face(13);await tap(/Метнуть пламя · к20/);
+ await tap(/^Отмеченная цель/);await rig(p,[4,8],[5,8],[3,6]);await tap(/^Попал/);
+ await expect(dialog().locator(".total")).toHaveText("12");await face(5,8);
+ await tap("Усиленная связь · +1к8");
+ const final=await snap("extra");expect(final.history[0].groups.map(g=>g.total)).toEqual([14,3]);
+ expect(final.concentration).toBe("hex");expect(final.vitals.effects.some(e=>e.id==="produce-flame")).toBe(false);
+ expect((await reload()).history[0].total).toBe(17);
+});
+
+await check("druid-12-bond-heal",druidBond,async ctx=>{
+ const {p,tap,$,btn,dialog,snap,reload}=ctx;
+ await enablePhysical(ctx);
+ await tap($(".game-row-main:has([data-art='spell:healing-word'])").first());
+ await tap("На союзника");await tap(/^Наложить/);await submitPhysical(ctx,6);
+ const offer=btn("Усиленная связь · +1к8");
+ await expect(offer).toBeDisabled();
+ const first=await snap("base");expect(first.history[0].total).toBe(6);
+ await dialog().getByLabel("Усиленная связь · грань к8").fill("5");await tap(offer);
+ await expect(offer).toHaveCount(0);const extra=await snap("extra");
+ expect(extra.history[0].effectKind).toBe("heal");expect(extra.history[0].total).toBe(11);expect(extra.hp).toEqual(first.hp);
+ expect((await reload()).history[0]).toEqual(extra.history[0]);
 });
 
 await browser.close();
