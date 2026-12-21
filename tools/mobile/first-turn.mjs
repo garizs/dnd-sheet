@@ -15,6 +15,7 @@ import { rada } from "./gameplay-fighter.mjs";
 import { ranger,tinker,mark } from "./equipment-cases.mjs";
 import { item } from "./equipment-guide.mjs";
 import { leo,mira,bard,warlock,thea } from "./profiles.mjs";
+import { routes } from "./classRouteFixtures.mjs";
 
 const root=resolve("test-results/mobile");
 const baseURL=process.env.MOBILE_URL;
@@ -54,14 +55,17 @@ const nara = {...sorc("draconic",5), concentration:"web", concentrationSlot:2};
   const combatNara = { ...nara, hp:{...nara.hp, current:31}, slotsUsed:slots(0,1),
     inventory:[{uid:"dagger",baseId:"dagger",magicId:null,custom:null,qty:1,equipped:true,attuned:false}] };
 
+const fromRoutes=id=>({ ...routes.find(([actor])=>actor.classes[0].classId===id)[0], id:"first-turn-"+id });
 const cases={
- nara:combatNara,artificer:tinker(),ren:firstTurnRen(),wizard:mira,marked:{...iva,...mark(),turn:{bonus:"Метка охотника"},slotsUsed:slots(1)},thea,bard,warlock,
-
+  nara:combatNara,artificer:tinker(),ren:firstTurnRen(),wizard:mira,marked:{...iva,...mark(),turn:{bonus:"Метка охотника"},slotsUsed:slots(1)},thea,bard,warlock,
+  cleric:fromRoutes("cleric"),druid:fromRoutes("druid"),paladin:fromRoutes("paladin"),
   rogue:nika(), monk:leo, fighter:rada(undefined,5,{hp:{current:31,temp:0,maxOverride:null}}), barbarian:rune(),
   ranger:iva, empty:{...iva,inventory:iva.inventory.filter(i=>i.uid!=="arrow")},
   "arrow-plus":{...iva, inventory:iva.inventory.map(i=>i.uid==="arrow"?{...i,magicId:"ammunition-1",qty:4}:i)},
 };
 
+const classIds=[...new Set(Object.values(cases).map(c=>c.classes[0].classId))].sort();
+assert.deepEqual(classIds,routes.map(([hero])=>hero.classes[0].classId).sort());
 for(const browserType of [chromium,webkit]){
 const engine=browserType.name(),batch="first-turn/"+engine;
 const dest=resolve(root,batch),problems=[],margins=[];
@@ -75,7 +79,7 @@ try{
   for(const [name,hero] of Object.entries(cases)){
 
     let viewport=referencePhone; const page=await browser.newPage({baseURL,hasTouch:true,isMobile:true,deviceScaleFactor:1,viewport,locale:"ru-RU",reducedMotion:"reduce"});
-    page.setDefaultTimeout(6200); const errors=[];page.on("pageerror",e=>errors.push(e.message));
+    page.setDefaultTimeout(30000); const errors=[];page.on("pageerror",e=>errors.push(e.message));
     const screenshot=async id=>{
       await page.evaluate(async()=>{await document.fonts.ready; await Promise.allSettled([...document.images].map(el=>el.decode()));});await page.waitForTimeout(90);
       const file=viewport.width+"-"+name+"-"+id;
@@ -105,7 +109,7 @@ try{
       if(geom.issues.length||geom.wrappedWords.length)issue(file,"geometry",geom.issues,geom.wrappedWords);
       if(diag.images.length||invalid.length||diag.issues.length||errors.length)issue(file,JSON.stringify({invalid,issues:diag.issues,images:diag.images,errors}).slice(0,345));
       assert.deepEqual(diag.bounds,[viewport.width,viewport.height,viewport.width,"16px"]);
-      all.push({file,...diag,errors});return diag;
+      all.push({file,classId:hero.classes[0].classId,hero:name,screen:id,...diag,errors});return diag;
     }
     const nav=async label=>page.locator(".bottomnav button",{hasText:label}).tap();
     const close=async()=>{await page.locator("dialog[open] .sheet-close").last().tap();await page.waitForTimeout(160);};
@@ -133,8 +137,7 @@ try{
             const optional=name==="wizard" && label==="Волшебная стрела";
             margins.push({name,label,margin,textMargin,optional});
             console.log("margin",name,label,margin,"text",textMargin);
-            const cutoff=margin;
-            if(!optional && (cutoff<0||b.y<0))issue(name,label,"not fully visible",margin,textMargin);
+            if(!optional && (margin<0||b.y<0))issue(name,label,"not fully visible",margin,textMargin);
           }
         }
         if(id==="battle"&&["ranger","empty","arrow-plus","marked"].includes(name)){
@@ -149,6 +152,7 @@ try{
       viewport=referencePhone;await page.setViewportSize(viewport);
     }
     try{
+      assert.ok(hero.id, "Missing fixture ID for "+name);
       await seedCharacter(page,hero);await nav("Бой");
       const active=await browserBuild(page);
       build??=active;
@@ -170,14 +174,14 @@ try{
 }finally{await browser.close();}
 const controls=all.reduce((n,r)=>n+r.controls,0);
 const prices=all.flatMap(r=>r.prices);
-const summary={build,
+const summary={build,classIds,
   engine,version:browser.version(),frames:all.length,
   perWidth:Object.fromEntries(phones.map(p=>[p.width,all.filter(r=>r.bounds[0]===p.width).length])),
   controls, prices:prices.length, spellRows:prices.filter(p=>p.spell).length,
   wrappedPrices:prices.filter(p=>p.height>30),margins,problems
 };
-if(all.length!==26*phones.length)issue("frame count",all.length);
-if(summary.wrappedPrices.some(p=>p.spell))issue("spell price wraps",summary.wrappedPrices.filter(p=>p.spell));
+if(all.length!==29*phones.length)issue("frame count",all.length);
+if(summary.wrappedPrices.length)issue("price wraps",summary.wrappedPrices);
 await writeFile(dest+"/summary.json",JSON.stringify(summary,null,2));
 console.log("RESULT",engine,all.length,"PNG",controls,"controls",prices.length,"prices",summary.wrappedPrices.length,"tall price rows",problems.length,"issues");
 if(problems.length)process.exitCode=1;

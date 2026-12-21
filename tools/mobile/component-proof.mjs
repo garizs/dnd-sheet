@@ -144,7 +144,110 @@ export function assessEquipment({check,requireFiles,assets,build,audit}) {
     webkit:paired.webkit,chromium:paired.chromium,keyboard:paired.keyboards.length});
 }
 
+export function assessFirstTurn({check,requireFiles,assets,build,audit,json}) {
+  const expected=order(json("src/data/gen/classes.json").map(c=>c.id));
+  const result={frames:0,prices:0,spellRows:0,controls:0,margins:0};
+  const list=new Map();
+  for(const engine of engines){
+    const root="first-turn/"+engine+"/";
+    const summary=check(root+"summary.json"),rows=check(root+"inspect.json");
+    assert.equal(summary.engine,engine);
+    assert.equal(summary.build.revision,build.revision);
+    assert.deepEqual(summary.build.modules,[build.entry]);
+    assert.deepEqual(summary.build.styles,[build.css]);
+    assert.deepEqual(summary.classIds,expected);
+    assert.equal(summary.frames,29*phones.length);
+    assert.equal(summary.frames,rows.length);
+    assert.equal(new Set(rows.map(r=>r.file)).size,rows.length);
+    assert.equal(summary.prices,sum(rows,r=>r.prices.length));
+    assert.equal(summary.controls,sum(rows,r=>r.controls));
+    assert.equal(summary.spellRows,sum(rows,r=>r.prices.filter(p=>p.spell).length));
+    assert.ok(!summary.problems.length&&!summary.wrappedPrices.length);
+    assert.ok(summary.margins.length>=17&&summary.margins.every(m=>m.optional||m.margin>=0&&m.textMargin>=0));
+    for(const p of phones){
+      const group=rows.filter(r=>r.bounds[0]===p.width);
+      assert.equal(group.length,29);
+      assert.deepEqual(order([...new Set(group.filter(r=>r.screen==="battle").map(r=>r.classId))]),expected);
+      for(const r of group){
+        assert.deepEqual(r.bounds,[p.width,p.height,p.width,"16px"]);
+        assert.equal(r.file,[p.width,r.hero,r.screen].join("-"));
+        assert.ok(!r.errors.length&&!r.images.length&&!r.issues.length,r.file);
+        for(const price of r.prices)assert.ok(price.gap<=16&&!price.overlap&&price.height<=30&&
+          (!price.spell||price.info&&price.arrow),r.file+" "+price.title);
+        const path=root+r.file+".png";
+        requireFiles([path]);
+        assert.equal(assets.get(path).sha256,r.sha256,path);
+        const key=r.file;
+        const state=r.prices.map(({spell,arrow,info})=>[spell,arrow,info]);
+        if(list.has(key))assert.deepEqual(list.get(key),state,key);
+        else list.set(key,state);
+      }
+    }
+    for(const key of ["frames","prices","spellRows","controls"])result[key]+=summary[key];
+    result.margins+=summary.margins.filter(m=>!m.optional).length;
+  }
+  requireFiles(["tools/mobile/first-turn.mjs","src/ui/reactions.ts","src/ui/tabs/PersonalReactions.test.tsx"]);
+  audit.components.firstTurn=result;
+}
+
+export function assessCastSources({check,requireFiles,assets,build,audit}) {
+  const {reports}=check("cast-sources/summary.json");
+  const expected={
+    "psionic":["selection","result","receipt"],"created":["result","receipt"],
+    "signature":["result","receipt"],"map":["selection","result","receipt"],
+    "reserved":["row","blocked"],"split":["row","preview"],
+  };
+  const count=Object.keys(expected).length;
+  assert.equal(reports.length,matrix.length*count);
+  const point="sorcery-points",feat="metamagic-adept-points";
+  for(const {engine,viewport} of matrix){
+    const rows=reports.filter(x=>x.engine===engine&&x.width===viewport.width);
+    assert.deepEqual(order(rows.map(x=>x.name)),order(Object.keys(expected)));
+    for(const {name,build:b,scale,height,frames,result,before,after} of rows){
+      assert.equal(scale,100);assert.equal(height,viewport.height);
+      assert.equal(b.revision,build.revision);
+      assert.deepEqual(b.modules,[build.entry]);assert.deepEqual(b.styles,[build.css]);
+      assert.deepEqual(frames.map(f=>f.file),expected[name].map(step=>
+        "cast-sources/"+[engine,viewport.width,name,step].join("-")+".png"));
+      for(const {file,sha256} of frames){
+        requireFiles([file]);assert.equal(assets.get(file).sha256,sha256,file);
+      }
+      assert.equal(result,name==="psionic"?"pact-to-psionic":name);
+      assert.deepEqual(after.slots,before.slots);
+      assert.equal(after.pact,before.pact);
+      if(name==="reserved"){assert.deepEqual(after,before);continue;}
+      if(name==="split"){
+        assert.equal(after.spent[point]-before.spent[point],2);
+        assert.equal(after.spent[feat],2);assert.equal(after.concentration,"darkness");
+        assert.equal(after.records.length,1);
+        assert.equal(after.records[0].label.match(/Глаза тьмы/g)?.length,1);
+        assert.deepEqual(after.records[0].changes.map(c=>[c.id,c.from,c.to]),[[point,2,0],[feat,2,0]]);
+        assert.ok(after.turn.bonus&&after.turn.action===before.turn.action);
+        continue;
+      }
+      assert.equal(after.rolls.length,before.rolls.length+1);
+      const caption=after.rolls[0].subtitle;
+      if(name==="psionic"){
+        assert.match(caption,/I · Псионическое чародейство/);assert.doesNotMatch(caption,/Договор/);
+        assert.equal(after.spent[point],1);
+      }else if(name==="created"){
+        assert.match(caption,/II · Создана/);
+        assert.equal(before.created[1],1);assert.equal(after.created?.[1]??0,0);
+      }else if(name==="map"){
+        assert.match(caption,/I · Звёздная карта/);assert.equal(after.spent["stars-star-map-guiding-bolt"],1);
+      }else{
+        assert.match(caption,/III · Фирменное/);assert.equal(after.spent["signature-spell:fireball"],1);
+      }
+    }
+  }
+  requireFiles(["tools/mobile/cast-sources.mjs","src/rules/spellPlan.ts","src/rules/spellAction.ts",
+    "src/rules/resourcesSlot.ts","src/ui/tabs/spellRoll.ts","src/ui/tabs/SpellView.tsx"]);
+  audit.components.castSources={scenarios:count,checks:reports.length,frames:sum(reports,r=>r.frames.length)};
+}
+
 export function assessComponents({components:c,consistency,check,requireFiles,assets,build,audit,json}) {
+  assessCastSources({check,requireFiles,assets,build,audit});
+  assessFirstTurn({check,requireFiles,assets,build,audit,json});
   assessCaptions({check,requireFiles,assets,build,audit,json});
   function exists(frame,folder=""){
     const path=folder+frame.file;

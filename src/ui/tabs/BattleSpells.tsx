@@ -3,21 +3,21 @@ import { SystemMessage } from "../library/Notice";
 import { SearchField, SelectField } from "../library/Fields";
 import { Button, IconButton } from "../library/Button";
 import { SorceryBar, sorceryFirst } from "../profiles/sorcerer.profile";
-import { specialSource } from "../../rules/profiles/arcaneSpells";
+import { spokenSlotName } from "../../rules/resourcesSlot";
 import { useMemo, useState } from "react";
 import { spellCastingBlocked } from "../../rules/spellcasting";
 import { listedSpells, spellListKey, type ListedSpell } from "../../rules/listedSpells";
 import { groupKnown } from "../../rules/spellPreparation";
 import { blockedTurn } from "../../rules/vitals";
 import { spellEconomy } from "../../rules/acts";
-import { formBlocksMagic, shapeCastingBlocked, availablePoints, adept, sorcery, knownMeta } from "../../rules/spellAction";
-import { actualSpell, levelLabel, numeral, spellPayments } from "../../rules/spellPlan";
+import { formBlocksMagic, shapeCastingBlocked, availableForMeta, knownMeta, metaPrice, pointsCost, spellPaymentPlan } from "../../rules/spellAction";
+import { actualSpell, levelLabel, numeral } from "../../rules/spellPlan";
 import type { Character } from "../../rules/character";
 import type { Sheet } from "../../rules/derive";
-import { type Price } from "../library/Mechanics";
+import type { FactList, Price } from "../library/Mechanics";
 import type { ReactionSet } from "../reactions";
-import { SlotPrice } from "../Cost";
-import { spellTimePrice } from "./spellMechanics";
+import { resourcePriceInfo, SlotPrice } from "../Cost";
+import { pointPrices, spellTimePrice } from "./spellMechanics";
 import { useTable } from "../../table/bridge";
 import { SpellCard, PendingAction, SpellRead } from "./SpellCard";
 import { SlotBank, SpellRow, casterLabel, differentCastingStats } from "./SpellRows";
@@ -27,26 +27,28 @@ import styles from "./Spells.module.css";
 export { MagicStats } from "./SpellRows";
 
 export function spellOffer(c: Character, sheet: Sheet, access: ListedSpell) {
-  const { spell, classId, resourceId } = access;
+  const { spell, resourceId } = access;
   const { economy } = spellEconomy(spell.cast);
   const power = resourceId && sheet.resources.find(x => x.id === resourceId);
-  const sources = resourceId || access.ritualOnly || access.fixedSlot ? [] : spellPayments(c, sheet, access);
-  const source = sources.find(s => s.left > 0);
+  const { sources, source, special, slot, resource } = spellPaymentPlan(c, sheet, access);
   const price = resourceId ? power && power.unlimited ? "без ячейки" : `особое · ${power ? Math.max(0, power.max - power.used) : 0} ост.`
-    : !spell.level ? "заговор" : source?.kind === "mastery" ? "мастерство"
-    : source?.kind === "signature" ? "фирменное"
-    : (source?.kind === "pact" ? "договор " : "ячейка ") + (source?.level ?? spell.level) + " ур.";
-  const usePoints = specialSource(c, sheet, classId, spell) && sheet.resources.some(r => r.id === "sorcery-points" && r.max - r.used >= spell.level);
+    : !spell.level ? "заговор"
+    : resource ? resourcePriceInfo({c, sheet, ...resource}).description
+    : spokenSlotName(source ?? {source:"spell", level:slot});
   const ordinary = spellCastingBlocked(c, sheet, access);
-  const quick = ordinary && economy === "action" && availablePoints(sheet, sorcery) + availablePoints(sheet, adept) >= 2 &&
-    knownMeta(c, sheet, "quickened") && !spellCastingBlocked(c, sheet, { ...access, spell: actualSpell(spell, source?.level ?? spell.level, "quickened") });
+  const reserve = ordinary && economy === "action" && knownMeta(c, sheet, "quickened")
+    ? availableForMeta(sheet,{slot,special}) : undefined;
+  const n = metaPrice("quickened",slot);
+  const quick = reserve && reserve.total >= n &&
+    !spellCastingBlocked(c, sheet, { ...access, spell: actualSpell(spell, slot, "quickened") })
+    ? pointsCost(n,reserve.fromFeat(n)) : undefined;
   const reason = shapeCastingBlocked(c, sheet, access) ?? (c.profiles?.arcana?.deflection && spell.level ? "До конца следующего хода доступны только заговоры." : null)
     ?? (!quick ? ordinary : null) ??
     (economy === "passive" ? "Долгое наложение доступно вне боя."
       : resourceId ? (!power || (!power.unlimited && power.max <= power.used) ? "Использования закончились до отдыха." : null)
-      : spell.level && !source && !usePoints ? "Нет подходящей ячейки." : null);
+      : spell.level && !source?.left && !resource ? "Нет подходящей ячейки." : null);
   const higher = sources.filter(s => s.left > 0 && s.level > spell.level);
-  return { access, economy, price, reason, higher, source:source ?? sources[0], usePoints, slot: access.fixedSlot ?? source?.level ?? sources[0]?.level ?? spell.level };
+  return { access, economy: quick && !reason ? "bonus" as const : economy, price, reason, higher, source, special, slot, resource, quick };
 }
 
 export function battlePrice(c:Character, sheet:Sheet, item:ReturnType<typeof spellOffer>, reaction:boolean, compactFirst=false): Price {
@@ -54,7 +56,7 @@ export function battlePrice(c:Character, sheet:Sheet, item:ReturnType<typeof spe
   const sp = access.spell;
   const prices: Price[] = [];
   if (access.resourceId) prices.push({ kind:"resource", id:access.resourceId, c, sheet });
-  else if (!source?.left && item.usePoints) prices.push({ kind:"resource", id:sorcery, n:sp.level, c, sheet });
+  else if (item.resource) prices.push({ kind:"resource", id:item.resource.id, n:item.resource.n, c, sheet });
   else if (source?.kind === "signature" || source?.kind === "mastery")
     prices.push({kind:"slot",level:item.slot,payment:source});
   else if (sp.level && (reaction || compactFirst && sp.level === 1 || item.slot !== sp.level || source?.kind === "pact" || source?.created))
@@ -106,11 +108,19 @@ export function BattleSpells({ c, sheet, spells, group, openSpell, onClose, reac
     const { access, reason, higher } = item;
     const sp = access.spell;
 
+    const quick = !reason && item.quick;
+    const addendum = quick ? ["С «Ускоренным»", "бонусное действие",
+      ...Object.entries(quick).map(([id,n]) => resourcePriceInfo({c,sheet,id,n}).description)].join(" · ") : undefined;
+    const status: FactList = quick ? ["С «Ускоренным»",{kind:"price",price:{kind:"all",prices:pointPrices(c,sheet,quick)}}]
+      : reason && c.vitals?.form ? reason === formReason && !reaction ? undefined : reason
+      : reason && c.toggles.rage ? "В ярости · магия недоступна"
+      : reason && c.profiles?.arcana?.deflection && sp.level ? "Доступны только заговоры"
+      : tools && higher.length > 0 ? "Усиление" : undefined;
     return <SpellRow c={c} sheet={sheet} key={sp.id} l={{ ...access, fixedSlot: item.slot }} combat muted={!!reason}
-      onTap={() => open({ access })} onInfo={() => read({ id: sp.id, classId: access.classId })}
+      onTap={() => open({ access })} onInfo={() => read({ id: sp.id, classId: access.classId, access:spellListKey(access) })}
       price={battlePrice(c,sheet,item,reaction,compactFirst)}
-      source={item.attribution} label={[sp.name, item.price, item.attribution, reason].filter(Boolean).join(" · ")}
-      status={reason && c.vitals?.form ? reason === formReason && !reaction ? undefined : reason : reason && c.toggles.rage ? "В ярости · магия недоступна" : reason && c.profiles?.arcana?.deflection && sp.level ? "Доступны только заговоры" : tools && higher.length > 0 ? "Усиление" : undefined} />;
+      source={item.attribution} label={[sp.name, item.price, item.attribution, reason, addendum].filter(Boolean).join(" · ")}
+      status={status} />;
   };
   const includePending = !reactionSet?.priority;
   const pending = includePending && c.pendingSpell && (!group || (c.pendingSpell.stage === "ready") === reaction);
@@ -154,6 +164,6 @@ export function BattleSpells({ c, sheet, spells, group, openSpell, onClose, reac
       repeat={openSpell?.startsWith("repeat:")} c={c} sheet={sheet} onRead={read}
       onClose={() => { open(null); if (external) onClose?.(); }} />}
     {help && <SpellRead c={c} {...help} onClose={() => read(undefined)}
-      unavailableReason={index.find(o=>o.access.spell.id===help.id && o.access.classId===help.classId)?.reason}/>}
+      unavailableReason={index.find(o=>spellListKey(o.access)===help.access)?.reason}/>}
   </section>;
 }

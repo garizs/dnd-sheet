@@ -47,6 +47,17 @@ def run():
             put(archive, (repo if row['code'] else root) / name, name, row)
         for name in ['observations.json', 'files.json', 'audit.json']:
             put(archive, root / name, name)
+        # Keep the reference bytes needed for replay separate from this run's
+        # acceptance counts. Historical failures are deliberately preserved.
+        for name in ['featureart/recheck/views.json', 'featureart/recheck/source.json',
+                     'featureart/recheck/inspection.png', 'featureart/history/matches.json',
+                     'review/grid/checks.json']:
+            put(archive, root / name, name)
+        previous = sorted((root / 'review/grid/history').glob('*/*'))
+        if len(previous) != 12:
+            raise ValueError('The reference grid must include four measurements and eight images')
+        for path in previous:
+            put(archive, path, path.relative_to(root).as_posix())
         for folder in ['docs/mobile', 'docs/implementation', 'tools/mobile']:
             for path in sorted((repo / folder).rglob('*')):
                 if path.is_file() and '__pycache__' not in path.parts:

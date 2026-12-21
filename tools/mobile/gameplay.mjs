@@ -4,6 +4,9 @@
 import { phoneFrame } from "./frame.mjs";
 import { phone, smallest, referencePhone } from "./viewports.mjs";
 import { browserBuild, buildVersion } from "./gameplay-build.mjs";
+import { packedName } from "../../src/data/art-url.ts";
+import artIndex from "../../src/data/art-index.json" with { type: "json" };
+import artLock from "../../src/data/bg3-lock.json" with { type: "json" };
 import { chromium, expect } from "@playwright/test";
 import { mkdir, writeFile, rm } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -497,20 +500,38 @@ try {
     await tap(series);
     expect((await snap("spent")).history).toHaveLength(5);
   });
-  await run("opportunity",["combat-07"],leo,async({loc,tap,face,close,snap,reload})=>{
+  await run("opportunity",["combat-07"],leo,async({page,loc,tap,face,close,snap,reload,log})=>{
     await tap(".play-next");
     const open = '[data-act="base:opportunity-attack"] button.game-row-main';
-    const actionArt='[data-art="feature:base:opportunity-attack"] img';
-    const rowImage=await loc(open+" "+actionArt).getAttribute("src");
+    const generic="feature:base:opportunity-attack",blade="item:dagger";
+    const checkImage=async(selector,id)=>{
+      const image=loc(selector+' > [data-art="'+id+'"] img');
+      await expect(image).toBeVisible();
+      await expect.poll(()=>image.evaluate(i=>i.complete && i.naturalWidth>0)).toBe(true);
+      const src=await image.getAttribute("src"),file=artIndex[id];
+      expect(src.split("/").at(-1)).toBe(packedName(file,artLock[file]));
+      return {id,file,src};
+    };
+    // The only equipped melee weapon supplies the reaction thumbnail, its
+    // choice and the resulting roll. The choice header also covers unarmed.
+    const single=log.opportunityArt={};
+    single.weapon=await checkImage('[data-attack="psy"] .game-row-main',blade);
+    single.row=await checkImage(open,blade);
+    expect(single.row).toEqual(single.weapon);
     await tap(open);
-    await expect(loc("dialog[open] "+actionArt)).toHaveAttribute("src",rowImage);
+    single.header=await checkImage("dialog[open] .sheet-title",generic);
+    single.choice=await checkImage("dialog[open] button.game-row-main",blade);
+    expect(single.choice).toEqual(single.weapon);
+    await expect(loc('dialog[open] [data-art="feature:unarmed-strike"]')).toBeVisible();
     await loc("dialog[open] select").selectOption("disengage");
     await expect(loc("dialog[open] button.game-row-main")).toHaveCount(0);
     await close();
     expect((await snap("refused")).turn.reaction).toBeFalsy();
     await tap(open);
     await face(.51);
-    await tap(loc("dialog[open] button.game-row-main").first());
+    await tap('dialog[open] button.game-row-main:has([data-art="item:dagger"])');
+    single.roll=await checkImage("dialog.roll[open] .sheet-title",blade);
+    expect(single.roll).toEqual(single.weapon);
     await tap(".roll .miss");
     const first = await snap("spent");
     expect(first.turn.action).toBeFalsy();
@@ -520,6 +541,23 @@ try {
     await close();
     await reload();
     expect((await snap("blocked")).history).toHaveLength(1);
+
+    // A second equipped weapon makes the reaction itself generic again.
+    const pair={...leo,id:"two-melee",inventory:leo.inventory.map(item=>
+      item.uid==="quarterstaff"?{...item,equipped:true}:item)};
+    await seedCharacter(page,pair);
+    await tap(loc(".bottomnav").getByRole("button",{name:"Бой",exact:true}));
+    await tap(".play-next");
+    const multi=log.multipleWeaponArt={};
+    multi.row=await checkImage(open,generic);
+    await tap(open);
+    multi.header=await checkImage("dialog[open] .sheet-title",generic);
+    expect(multi.row).toEqual(multi.header);
+    expect(multi.header).toEqual(single.header);
+    multi.dagger=await checkImage("dialog[open] button.game-row-main",blade);
+    multi.staff=await checkImage("dialog[open] button.game-row-main","item:quarterstaff");
+    expect(multi.dagger).toEqual(single.weapon);
+    await close();
   });
   await run("physical",["combat-10"],leo,async({page,loc,btn,tap,close,dagger,snap,reload})=>{
     await tap(".mode-btn");

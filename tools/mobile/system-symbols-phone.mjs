@@ -20,6 +20,7 @@ const keys=new Set([...Object.keys(systemSymbols),...Object.keys(systemGlyphs)])
 const rogue=routes.find(([c])=>c.classes[0].classId==="rogue")[0];
 const unique=values=>[...new Set(values)].sort();
 const result={baseURL,records,errors};
+const installLimit=120000;
 
 async function checkPhone(engine,viewport) {
   const name=engine+"-"+viewport.width+"x"+viewport.height;
@@ -87,7 +88,12 @@ async function checkPhone(engine,viewport) {
     record.script=record.modules[0];
     record.production=/assets\/index-/.test(record.script);
     if(record.production) {
-      await expect(icon("cloud-check")).toBeVisible({timeout:120000});
+      const start=performance.now();
+      try {
+        await expect(icon("cloud-check")).toBeVisible({timeout:installLimit});
+      } finally {
+        record.installWaitMs=Math.round(performance.now()-start);
+      }
       record.installation=await page.evaluate(()=>Array.from(window.observedOfflineIcons));
       assert.deepEqual(record.installation,["system:cloud-download","system:cloud-check"]);
       await page.reload();
@@ -137,5 +143,32 @@ async function checkPhone(engine,viewport) {
     writeFileSync(root+"/phones.json",JSON.stringify(result,null,2)+"\n");
   }
 }
-for(const engine of run)for(const viewport of [smallest,largest])await checkPhone(engine,viewport);
+if(process.argv.includes("--retry-install")) {
+  // Retry one failed installation in an entirely new process and context.
+  // Keep the first failure. Do not merge builds or retry later UI failures.
+  const previous=JSON.parse(readFileSync(root+"/phones.json","utf8"));
+  assert.equal(previous.baseURL,baseURL);
+  assert.equal(previous.errors.length,1);
+  const [error]=previous.errors;
+  assert.match(error.message,/system:cloud-check/);
+  assert(error.message.includes("Timeout: "+installLimit+"ms"));
+  const failed=previous.records.find(record=>record.name===error.name);
+  assert(failed?.production && !failed.offline && failed.frames.length===0);
+  for(const record of previous.records) {
+    verifyGameplay(record);
+    if(record===failed)continue;
+    assert(record.offline && record.frames.length===10);
+    records.push(record);
+  }
+  result.installRetries=[...(previous.installRetries??[]),{failed,error,limitMs:installLimit}];
+  const viewport=[smallest,largest].find(v=>v.width===failed.width&&v.height===failed.height);
+  assert(viewport);
+  const remaining=new Set(run.flatMap(engine=>[smallest,largest].map(v=>engine+"-"+v.width+"x"+v.height)));
+  for(const record of records)assert(remaining.delete(record.name));
+  assert.deepEqual([...remaining],[failed.name]);
+  await checkPhone(failed.engine,viewport);
+  console.log("Retry",failed.name,"cloud-check",records.at(-1).installWaitMs,"ms");
+} else {
+  for(const engine of run)for(const viewport of [smallest,largest])await checkPhone(engine,viewport);
+}
 console.log("System symbols observed",records.map(r=>[r.name,r.keys.length]));

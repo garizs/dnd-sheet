@@ -1,5 +1,7 @@
 // The sheet is loaded unmodified. No test styles, routes or layout overrides.
-// Optional MOBILE_GRID_BASE points to the preserved RC16 measurement folders.
+// Reuse only the authenticated RC16 *history* from an unpacked evidence tree.
+// MOBILE_ART_ARCHIVE points to its test-results/mobile if it is elsewhere.
+// MOBILE_GRID_BASE is optional for recreating it from original measurements.
 import { chromium, webkit, expect } from "@playwright/test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -19,7 +21,7 @@ const group = "review/grid";
 const base = process.env.MOBILE_URL;
 const build = process.env.MOBILE_BUILD;
 const batch = process.env.MOBILE_BATCH;
-const old = resolve(process.env.MOBILE_GRID_BASE || "../fill-art");
+const old = process.env.MOBILE_GRID_BASE;
 assert(base && build && /^[0-9a-f]{7}$/.test(batch), "Set MOBILE_URL, MOBILE_BUILD and MOBILE_BATCH");
 const entry = readFileSync(resolve(build,"index.html"), "utf8").match(/<script[^>]+src="([^"]+)"/)?.[1];
 assert(entry, "Missing application entry");
@@ -34,7 +36,9 @@ const save = (file, data) => {
 const store = (file, value) => save(file, JSON.stringify(value, null, 2) + "\n");
 const previous = { entry:"./assets/index-Cr6y1v1u.js", batch:"61108fd", files:[], runs:[], issueCount:0 };
 const report = { batch, entry, status:"running", runs:[], previous:null };
-const oldIndex = resolve(old, "rc16-grid-history.json");
+const oldIndex = old && resolve(old, "rc16-grid-history.json");
+const archived = resolve(process.env.MOBILE_ART_ARCHIVE || root);
+const previousDigest = "45f624ebd0bdb79f56aa9b3285abb56a9a7604bc0a55f08e402a1c922e0d14f2";
 const layouts = [smallest, largest];
 const expected = gear.filter(t => !t.groupOnly).map(t => "item:" + t.id).sort();
 assert.equal(expected.length, 578);
@@ -129,14 +133,29 @@ async function measure(engine, browser, viewport) {
   }
 }
 
-try {
-  if (existsSync(oldIndex)) {
-    // Old measurements are archival only. No browser is ever launched with these dimensions.
-    const archive = JSON.parse(readFileSync(oldIndex,"utf8"));
+function readHistory() {
+  // All RC16 file names and hashes are pinned before using any path.
+  // A previous release's normal runs, screenshots and status are never imported.
+  const index = resolve(archived,group,"checks.json");
+  if (!oldIndex && !process.env.MOBILE_ART_ARCHIVE && !existsSync(index)) return null;
+  const archive = oldIndex ? JSON.parse(readFileSync(oldIndex,"utf8"))
+    : JSON.parse(readFileSync(index,"utf8")).previous;
+  assert.equal(sha(JSON.stringify(archive)), previousDigest);
+  if (oldIndex) {
     for (const {engine,width,height} of archive.runs) importOriginal(engine, {width,height});
-    assert.deepEqual(previous, archive);
-    report.previous = previous;
+    assert.deepEqual(previous,archive);
+  } else {
+    for (const {path,sha256} of archive.files) {
+      const bytes = readFileSync(resolve(archived,path));
+      assert.equal(sha(bytes),sha256,path);
+      if (archived !== root) save(path,bytes);
+    }
   }
+  return archive;
+}
+
+report.previous = readHistory();
+try {
   for (const [engine, api] of Object.entries({chromium, webkit})) {
     const browser = await api.launch(engine === "chromium" ? { executablePath:process.env.CHROMIUM_PATH || undefined } : {});
     try {

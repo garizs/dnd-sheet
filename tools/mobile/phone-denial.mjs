@@ -66,13 +66,20 @@ async function exercise(engine,driver,width,height,scale) {
     const dialog=page.getByRole("dialog",{name:spell,exact:true});
     const status=dialog.getByText(reason,{exact:true});
     const payments=dialog.getByRole("button",{name:/^Обычная /});
+    const cast=dialog.getByRole("button",{name:/^Наложить/});
+    const info=page.getByRole("button",{name:"Описание. "+spell,exact:true});
+    await expect(info).toHaveCount(1);
+    await expect(info.locator('[data-system-symbol="system:info-circle"]')).toHaveCount(1);
     for(const keyboard of [true,false]){
       if(keyboard){await access.focus();await access.press("Enter");}
-      else await access.tap();
+      else await access.getByText(spell,{exact:true}).tap();
       await expect(status).toHaveText(reason);
       await expect(payments).toHaveCount(3);
       for(const option of await payments.all())await expect(option).toBeDisabled();
-      await expect(dialog.getByRole("button",{name:/^(Наложить|К применению)/})).toHaveCount(0);
+      await expect(dialog).toHaveAttribute("data-mode","blocked");
+      await expect(cast).toBeDisabled();
+      await expect(dialog.getByRole("button",{name:"К применению",exact:true})).toHaveCount(0);
+      report.preview={payments:await payments.count(),button:await cast.innerText(),disabled:await cast.isDisabled()};
       await status.scrollIntoViewIfNeeded();
       const check=await inspect(status);
       const kind=keyboard?"keyboard":"touch";
@@ -84,6 +91,19 @@ async function exercise(engine,driver,width,height,scale) {
       await expect(dialog).toHaveCount(0);
       if(keyboard)await expect(access).toBeFocused();
     }
+    assert.deepEqual(await snapshot(page),report.before);
+    // The separate help button reads the rule. It offers no casting controls.
+    await info.tap();
+    await expect(dialog).toHaveAttribute("data-mode","blocked");
+    await expect(cast).toHaveCount(0);
+    await expect(dialog.getByRole("button",{name:"К применению",exact:true})).toHaveCount(0);
+    const cause=dialog.getByText("Нет подходящей ячейки.",{exact:true});
+    await cause.scrollIntoViewIfNeeded();
+    report.info=await inspect(cause);
+    assert.ok(report.info.visible && report.info.lines.length && !report.info.overflow,"Причина в описании перекрыта");
+    await dialog.locator(".sheet-close").tap();
+    await expect(dialog).toHaveCount(0);
+    await expect(info).toBeFocused();
     report.after=await snapshot(page);
     assert.deepEqual(report.after,report.before);
     assert.deepEqual(report.errors,[]);
@@ -113,8 +133,8 @@ if(!args.length){
   const row={id:"screen-06",hero:"Мира, волшебник 5, израсходованы I–III",
     status:ok?"подтверждено":"ошибка",script:"tools/mobile/phone-denial.mjs",
     steps:["Открыть Бой с исчерпанными ячейками. Проверить имя героя и доступное имя Волшебной стрелы.",
-      "Открыть карточку с Enter, сверить видимость строк причины и недоступность наложения. Закрыть Escape, повторить касанием."],
-    result:ok?"Во всех "+reports.length+" сочетаниях имя Миры и все строки отказа видны. Фокус после Escape возвращается к заклинанию. Все ячейки по-прежнему потрачены, Паутина сохранена, бросков нет.":"Проверьте журналы отказов.",
+      "Открыть предпросмотр с Enter и касанием имени. Проверить причину и запрет наложения. Закрыть Escape, проверить возврат фокуса. Отдельно открыть ⓘ без кнопки наложения."],
+    result:ok?"Во всех "+reports.length+" сочетаниях имя Миры и все строки отказа видны. В предпросмотре исчерпаны обычные ячейки I–III, кнопка наложения недоступна. В описании видна причина без кнопки. Фокус возвращается к исходному элементу. Все ячейки по-прежнему потрачены, Паутина сохранена, бросков нет.":"Проверьте журналы отказов.",
     evidence:reports.flatMap(r=>["denial/"+r.key+".json",...r.screens]),checks:["ui","action","rules"],
     engine:[...new Set(reports.map(r=>r.engine))].join(" / "),viewport:profiles+", 100%",scale:100};
   await writeFile(resolve(root,"ledger.json"),JSON.stringify([row],null,2)+"\n");

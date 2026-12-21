@@ -236,15 +236,21 @@ try {
     await tap("Бой");
     await blade("reopened", weapon);
   });
-  await run("magic", ["ART-02"], mira, async ({ tap, loc, dialog, close, check, p }) => {
+  await run("magic", ["ART-02"], mira, async ({ tap, loc, dialog, close, check, p, state }) => {
     const fire = (name, scope) => check(name, scope, "spell:fireball", "fire");
     await tap("Бой");
     const row = loc('.game-row-main:has([data-art="spell:fireball"])').first();
+    const info = row.locator("..").locator(".game-row-info");
+    const cast = dialog.getByRole("button", { name:"Наложить и бросить 8к6", exact:true });
+    const before = await state();
     await fire("battle", row);
     await check("bolt", loc(".personal-combat"), "spell:fire-bolt", "Fire_Bolt");
-    await tap(row);
+    await tap(info);
     await fire("rule", dialog);
+    await expect(dialog.getByRole("button", { name:/^(Наложить|Бросить|К применению)/ })).toHaveCount(0);
+    const readIcon = await dialog.locator('[data-art="spell:fireball"] img').first().getAttribute("src");
     await close();
+    expect(await state()).toEqual(before);
     await tap("Магия");
     await fire("book", row);
     await tap("Подготовка");
@@ -254,13 +260,20 @@ try {
     await close();
     await tap("Бой");
     await tap(row);
-    await tap("Наложить и бросить 8к6");
+    await expect(cast).toBeVisible();
+    await expect(dialog.locator('[data-art="spell:fireball"] img').first()).toHaveAttribute("src", readIcon);
+    expect(await state()).toEqual(before);
+    await tap(cast);
     await fire("damage", dialog);
+    const charged = before.slotsUsed.slice();
+    charged[2]++;
+    expect((await state()).slotsUsed).toEqual(charged);
     await p.reload();
     await tap("Бой");
     await tap("III");
     await expect(row.locator("..")).toHaveAttribute("data-muted", /.+/);
     await fire("spent", row);
+    expect((await state()).slotsUsed).toEqual(charged);
   });
   await run("cloak", ["GEARART-04"], leo, async ({ p, tap, loc, dialog, check, snap }) => {
     const entry = loc('[data-gear-uid="cloak"]');

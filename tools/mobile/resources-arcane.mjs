@@ -1,4 +1,4 @@
-import { career, scenario, finish, expect, faces, expectDamagePrompt } from "./resources-mobile.mjs";
+import { career, scenario, finish, expect, faces, expectDamagePrompt, blockedSpell } from "./resources-mobile.mjs";
 import { smallest } from "./viewports.mjs";
 import { warlock, bard } from "./profiles.mjs";
 import { item } from "./equipment-guide.mjs";
@@ -169,14 +169,15 @@ try{
   const six="act:mystic-arcanum-6th-level",seven="act:mystic-arcanum-7th-level";
   await scenario("warlock-06",{...ren,pactUsed:1,classes:[career("warlock",13,"fiend")],
     choices:{...ren.choices,"mystic-arcanum-6th-level":["circle-of-death"],"mystic-arcanum-7th-level":["finger-of-death"]}},
-    async({tab,tap,btn,dialog:d,shot,saved,reopen,rest,close})=>{
+    async({page,tab,tap,dialog:d,shot,saved,reopen,rest,close})=>{
       await tab("Бой");await tap(/^Круг смерти/);
       await d.getByRole("checkbox").first().check();
       await expect(d).toContainText("8к6");await shot("cost",d);
       await tap(/^Наложить/,d);await tap(/^Готово/,d);
       const now=await reopen();expect([now.pactUsed,used(now,six),used(now,seven)]).toEqual([1,1,0]);
       const short=await rest();expect([short.pactUsed,used(short,six),used(short,seven)]).toEqual([0,1,0]);
-      await tap(/^Круг смерти/);await expect(btn(/^Наложить/,d)).toHaveCount(0);await shot("blocked",d);
+      await blockedSpell({page,dialog:d,close,saved},"Круг смерти","Использования закончились до отдыха",true);
+      await shot("blocked",d);
       await close();const long=await rest("long","long");expect(used(long,six)).toBe(0);
       return {now:capture(now),short:capture(short),long:capture(long)};
     });

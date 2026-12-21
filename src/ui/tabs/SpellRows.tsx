@@ -1,4 +1,5 @@
 import type { MechanicRowProps } from "../library/Mechanics";
+import { visibleFacts, type FactList } from "../library/model";
 import { Button, IconButton } from "../library/Button";
 import { create } from "zustand";
 import { useId, useState } from "react";
@@ -39,7 +40,7 @@ const triggers: Partial<Record<string, string[]>> = {
 
 export function SpellRow({ c, sheet, l, onTap, onInfo, control, price, combat, status, muted, label, source, hideInfo, reason }: Hero & {
   l: ListedSpell; onTap: () => void; onInfo: () => void; control?: MechanicRowProps["control"]; price?: Price | null;
-  combat?: boolean; status?: string; source?: string; muted?: boolean; label?: string;
+  combat?: boolean; status?: FactList; source?: string; muted?: boolean; label?: string;
   hideInfo?: boolean; reason?: string|null;
 }) {
   const s = l.spell;
@@ -50,7 +51,8 @@ export function SpellRow({ c, sheet, l, onTap, onInfo, control, price, combat, s
   const facts = cue && s.id === "shield" ? detail.filter(f=>typeof f !== "object" || f.kind !== "range") : detail;
   return <MechanicRow kind="spell" art={"spell:" + s.id} title={s.name} label={label} muted={muted}
     whenUnavailable={combat && !hideInfo ? "preview" : "read"}
-    source={source} effects={effects} detail={cue ? [...facts,...cue] : facts} meta={[...meta,status && {kind:"note",text:status}]}
+    source={source} effects={effects} detail={cue ? [...facts,...cue] : facts}
+    meta={[...meta,...visibleFacts(typeof status === "string" ? {kind:"note",text:status} : status)]}
     price={price} control={control} onTap={onTap} onInfo={onInfo} hideInfo={hideInfo ?? (!combat && price != null)} reason={reason} />;
 }
 

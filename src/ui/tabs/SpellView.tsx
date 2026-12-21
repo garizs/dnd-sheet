@@ -24,7 +24,10 @@ import { SpellGeometry } from "./SpellGeometry";
 import styles from "./Spells.module.css";
 
 export type Hero = { c: Character; sheet: Sheet };
-export type ReadRequest = { id: string; slot?: number; classId?: string; abilityId?: string };
+export type ReadRequest = {
+  id: string; slot?: number; classId?: string; abilityId?: string;
+  access?: string; applied?: SpellDraft; feature?: FeatureCasting;
+};
 export const subheading = (r: SpellResult) => [schoolById[r.spell.school]?.name, r.slot ? levelLabel(r.slot) : "заговор"].filter(Boolean).join(", ");
 export const sourceName = (sheet: Sheet, l: ListedSpell) => sheet.casting.find(k => k.classId === l.classId)?.className ?? l.note ?? "Особое заклинание";
 const fmt = (n: number) => String(Math.round(n * 10) / 10).replace(".", ",");
@@ -100,7 +103,7 @@ export function SpellView({ c, sheet, l, r, source, meta, ritual, repeat, table,
     }
   } else if (!s.level) prices.push({kind:"free",text:"Без ячейки"});
   else prices.push({kind:"slot",level:r.slot,compact:false,payment:source?.level === r.slot ? source : undefined});
-  if (draft) prices.push(...pointPrices(c,sheet,spellPointCosts(draft),true));
+  if (draft) prices.push(...pointPrices(c,sheet,spellPointCosts(draft)));
   const save = r.save;
   const half = save?.success === "half" || (s.level === 0 && !!e && sheet.features.some(f => f.feature.id === "potent-cantrip"));
   const note: Record<string, string> = {

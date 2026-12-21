@@ -11,7 +11,7 @@ import { applyArtificerSpells } from "../../rules/profiles/artificer";
 import { draconicType, harvest, offerHarvest } from "../../rules/profiles/arcaneSpells";
 import { clearUnresolvedHarvest } from "../../rules/profiles/arcana";
 import { knowsFeature } from "../../rules/profiles/caster";
-import { castOutcome, labelEffect, manualSpellStep, numeral } from "../../rules/spellPlan";
+import { castOutcome, castPaymentName, labelEffect, manualSpellStep } from "../../rules/spellPlan";
 import { elements, featureCastingSheet, type FeatureCasting, spellSequence, type PendingSpell, type SpellDraft } from "../../rules/spellAction";
 import { getSpellEffect } from "../../rules/vitals";
 import type { SavedSpellRoll } from "../../rules/pendingSpell";
@@ -106,8 +106,8 @@ export function resolveSpell(c: Character, d: SpellDraft, read?: Read, resume?: 
   const sp = r.spell;
   const first = r.effects[0];
   const source = feature?.name ?? sheet.casting.find(k => k.classId === d.classId)?.className;
-  const who = [source, d.slot && numeral(d.slot), d.source === "pact" && "Договор", d.source.startsWith("created:") && "Создана"].filter(Boolean).join(" · ");
-  const onInfo = read && (() => read({ id: sp.id, slot: d.slot, classId: d.classId }));
+  const who = castPaymentName(d, source);
+  const onInfo = read && (() => read({ id: sp.id, slot: d.slot, classId: d.classId, applied:d, feature }));
   const common = {
     get spellAfter() {
       const p = useStore.getState().chars[c.id]?.pendingSpell;

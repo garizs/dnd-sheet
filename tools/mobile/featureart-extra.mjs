@@ -1,11 +1,8 @@
 // Supplemental phone runs after featureart-ui and featureart-pwa.
 // MOBILE_URL + MOBILE_BUILD also enable byte-for-byte HTTP checks.
 import { expect } from "@playwright/test";
-import { execFileSync } from "node:child_process";
-import { createHash } from "node:crypto";
-import { readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
-import { run, browser, pixels } from "./featureart-play.mjs";
+import { run, browser } from "./featureart-play.mjs";
+import { verifyHttp } from "./featureart-verify.mjs";
 import { leo } from "./profiles.mjs";
 import { phones, smallest } from "./viewports.mjs";
 import magic from "../../src/data/gen/magicItems.json" with { type: "json" };
@@ -165,37 +162,6 @@ async function sizes({ p, loc, tap, close, check, dialog, snap, report, state, d
   }
 }
 
-async function verifyHttp(base, url) {
-  const output = "test-results/mobile/featureart/";
-  const { entry, delivery } = JSON.parse(readFileSync(output + "checks.json", "utf8"));
-  const html = readFileSync(join(base, "index.html"), "utf8");
-  const css = html.match(/href="([^"]+\.css)"/)?.[1];
-  const revision = process.env.MOBILE_REVISION || execFileSync("git", ["rev-parse", "HEAD"], { encoding:"utf8" }).trim();
-  if (batch) expect(revision.startsWith(batch)).toBe(true);
-  const names = readdirSync(join(base, "assets")).filter(f => f.startsWith("bg3-") || /\.(js|css)$/.test(f));
-  const files = ["index.html", "manifest.webmanifest", "sw.js", ...names.sort().map(f => "assets/" + f)];
-  const drawings = files.filter(f => f.startsWith("assets/bg3-")).length;
-  expect(drawings).toBe(delivery.verifiedCachePaths);
-  const sha = bytes => createHash("sha256").update(bytes).digest("hex");
-  const hashes = {};
-  let bytes = 0;
-  for (const name of files) {
-    const local = readFileSync(join(base, name));
-    const remote = await fetch(new URL(name, url), { redirect:"error" });
-    expect(remote.status, name).toBe(200);
-    expect(sha(Buffer.from(await remote.arrayBuffer())), name).toBe(sha(local));
-    hashes[name] = sha(local);
-    if (name.startsWith("assets/bg3-")) bytes += local.length;
-  }
-  expect(bytes).toBe(delivery.totalBytes);
-  expect(hashes[entry.slice(2)]).toBeTruthy();
-  expect(hashes[css.slice(2)]).toBeTruthy();
-  for (const proof of Object.values(pixels)) expect(hashes[proof.path], proof.path).toBe(proof.sha256);
-  const meta = { revision, batch, entry, css, files:files.length, drawings, bytes, matched:files.length,
-    scope:"SHA-256 локальных файлов и ответов HTTP. Автономный запуск сверяется отдельно в offline/availability.json." };
-  writeFileSync(output + "rc-sha256.json", JSON.stringify({ ...meta, hashes }, null, 2) + "\n");
-  console.log(meta);
-}
 try {
   await run("commands", ["GEARART-05","GEARART-06"], hero(controls), commands);
   for (const {width} of phones) await run("phone-" + width, ["GEARART-06"], hero(samples), sizes, {width});

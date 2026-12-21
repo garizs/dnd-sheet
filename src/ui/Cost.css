@@ -50,6 +50,7 @@ button.primary .res-price {
 .res-balance[data-resource]:not([data-compact]) { color: var(--res-color); }
 .res-balance > .res-continuous { flex: 0 1 42px; min-width: 28px; height: 6px; }
 .res-balance:has(.res-continuous) { justify-content: center; }
+.game-row-price .res-balance:has(> .res-continuous) { flex-wrap: nowrap; white-space: nowrap; }
 .slot-price, .slot-squares {
   display: inline-flex;
   align-items: center;

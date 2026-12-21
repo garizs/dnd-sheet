@@ -2,7 +2,7 @@
 // concentration, the once-per-long-rest racial Hellish Rebuke, short and long rests.
 // Numbers are checked against the PHB (2014) by hand in the comments.
 import { expect, test, type Page } from "@playwright/test";
-import { closeSheet, expectNoGarbage, expectNoOverflow, seedCharacter, tab, waitRoll, watchErrors } from "./helpers";
+import { closeSheet, expectBlockedCast, expectNoGarbage, expectNoOverflow, seedCharacter, tab, waitRoll, watchErrors } from "./helpers";
 
 const WARLOCK = {
   id: "session-warlock",
@@ -102,10 +102,9 @@ test("a game session as a level 5 tiefling warlock", async ({ page }) => {
   await expect(usedPact(page)).toHaveCount(2);
   await expect(concentration(page)).toContainText("Удержание личности");
   await next(page);
-  await spell(page,"Туманный шаг").tap();
-  await expect(castButton(page)).toHaveCount(0);
-  await expect(dialog(page)).toContainText("Нет доступной ячейки");
-  await closeSheet(page);
+  await expect(spell(page,"Туманный шаг")).toContainText("Договор III");
+  await expect(spell(page,"Туманный шаг")).toHaveAccessibleName(/Туманный шаг · договор 3 ур\. · Нет подходящей ячейки/);
+  await expectBlockedCast(page, "misty-step", "Нет доступной ячейки", "Нет подходящей ячейки");
 
   // Infernal Legacy still works after both pact slots have gone.
   const rebuke = () => spell(page,"Адское возмездие").tap();
@@ -118,10 +117,7 @@ test("a game session as a level 5 tiefling warlock", async ({ page }) => {
   await closeSheet(page);
   await expect(usedPact(page)).toHaveCount(2);
   await next(page);
-  await rebuke();
-  await expect(castButton(page)).toHaveCount(0);
-  await expect(dialog(page)).toContainText("Использования закончились до отдыха");
-  await closeSheet(page);
+  await expectBlockedCast(page, "hellish-rebuke", "Использования закончились до отдыха");
   await expectNoOverflow(page,"magic");
   await expectNoGarbage(page,"magic");
 
@@ -140,10 +136,7 @@ test("a game session as a level 5 tiefling warlock", async ({ page }) => {
   await page.locator(".vital-hp").tap();
   await rest(page,"Короткий отдых");
   await expect(usedPact(page)).toHaveCount(0);
-  await rebuke();
-  await expect(castButton(page)).toHaveCount(0);
-  await expect(dialog(page)).toContainText("0/1");
-  await closeSheet(page);
+  await expectBlockedCast(page, "hellish-rebuke", "0/1");
   await rest(page,"Продолжительный отдых");
   await rebuke();
   await expect(castButton(page)).toBeEnabled();

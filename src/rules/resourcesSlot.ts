@@ -24,6 +24,16 @@ export function slotName(slot: PriceSlot, compact = false): string {
   }, compact);
 }
 
+/** Use Arabic numbers for speech even when the visible label uses a Roman numeral. */
+export function spokenSlotName(slot: PriceSlot) {
+  const source = slotSource(slot);
+  const names = {
+    ordinary:"ячейка", pact:"договор", created:"созданная ячейка",
+    mastery:"мастерство", signature:"фирменное",
+  };
+  return names[source] + " " + slot.level + " ур.";
+}
+
 export function slotKey(slot: PriceSlot): string {
   const source = slotSource(slot);
   if (source === "mastery" || source === "signature") return "id" in slot ? slot.id : source;

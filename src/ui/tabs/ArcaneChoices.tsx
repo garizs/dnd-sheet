@@ -10,6 +10,7 @@ import { seriesNames } from "./spellRoll";
 import { damageForms } from "../../rules/spellPlan";
 import { awakened, knowsFeature } from "../../rules/profiles/caster";
 import { draconicType, specialSource, tempest } from "../../rules/profiles/arcaneSpells";
+import { specialSpellNames } from "../../rules/spellPlan";
 import { economyReason, turnOf } from "../../rules/turn";
 import type { Hero } from "./SpellView";
 import { Balance } from "../Cost";
@@ -56,7 +57,7 @@ export function ArcaneChoices({ c, sheet, draft: d, patch }: Hero & { draft: Spe
     {special && <div className={styles.choices}>
       <Button pressed={!d.special} onClick={() => patch({ special: undefined })}>За ячейку</Button>
       <MechanicRow kind="ability" art={"feature:" + (special === "eyes" ? "shadow-magic-eyes-of-the-dark" : "aberrant-mind-psionic-sorcery")}
-        title={special === "eyes" ? "Глаза тьмы" : "Псионическое чародейство"}
+        title={specialSpellNames[special]}
         price={{kind:"resource",id:sorcery,n:s.level,c,sheet}}
         selected={d.special === special} disabled={s.level > available} reason={s.level > available ? "Не хватает единиц" : undefined}
         onTap={() => patch({special})} />

@@ -5,6 +5,7 @@ import type { SpellResult, SpellEffect } from "./spellcalc";
 import { spellEconomy } from "./acts";
 import { spellSlotSources, type SlotSource } from "./spellcasting";
 import type { ListedSpell } from "./listedSpells";
+import type { SpellDraft } from "./pendingSpell";
 import { formatDice } from "./dice";
 
 export const numeral = (level: number) => ["Заговор", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"][level] ?? String(level);
@@ -53,6 +54,28 @@ export const paymentName = (s: Pick<SpellPayment, "kind" | "level" | "created">,
     : s.kind === "signature" ? "Фирменное " : compact ? "" : "Обычная ";
   return prefix + numeral(s.level);
 };
+
+export const specialSpellNames = { eyes:"Глаза тьмы", psionic:"Псионическое чародейство" };
+
+/** A resumed roll and its history must describe the payment already made.
+ * The final created slot can be gone by now, and the next offer may differ. */
+export function castPaymentName(d: SpellDraft, owner?: string, showCantrip = false) {
+  const origin = d.repeat ? "Повтор" : d.ritual ? "Ритуал"
+    : d.special ? specialSpellNames[d.special] : d.divine === "card" ? "Звёздная карта"
+    : d.source === "pact" ? "Договор" : d.source.startsWith("created:") ? "Создана"
+    : d.source === "mastery" ? "Мастерство" : d.source.startsWith("signature-spell:") ? "Фирменное" : undefined;
+  return [owner === origin ? undefined : owner, d.slot || showCantrip ? numeral(d.slot) : undefined, origin]
+    .filter(Boolean).join(" · ");
+}
+
+export function appliedPayment(d: SpellDraft, sources: SpellPayment[]): SpellPayment | undefined {
+  if (!d.source || d.special || d.divine === "card" || d.repeat || d.ritual) return;
+  const paid = sources.find(p => p.id === d.source && p.level === d.slot);
+  if (paid) return paid;
+  // A temporary slot ceases to exist when spent. Never substitute an ordinary one.
+  if (d.source === "created:" + d.slot)
+    return { id:d.source, level:d.slot, kind:"spellcasting", created:true, left:0 };
+}
 
 export function actualSpell(spell: Spell, slot: number, meta?: string): Spell {
   let { conc, dur, range, cast } = spell;

@@ -35,9 +35,15 @@ const extra=["bard","warlock"].map(id=>{
   return {id,hero:hero.split(" · ")[0],frames:frames.map(f=>({tab:f.tab,
     key:f.name.slice(id.length+1),file:use("pairs/"+f.name+".png")}))};
 });
+const opening=json("first-turn/chromium/inspect");
 const classes=json("classRoutes/index").map(c=>({
   id:c.classId,name:c.className,hero:c.hero,level:c.level,subclass:c.subclass,states:c.states,resource:c.resource,
-  hp:c.hpMax,die:c.die,tabs:c.tabs.map(t=>t.name),screens:c.screens.map(s=>use("classRoutes/"+s))
+  hp:c.hpMax,die:c.die,tabs:c.tabs.map(t=>t.name),screens:c.screens.map(s=>use("classRoutes/"+s)),
+  opening:[["chromium",360],["webkit",430],["chromium",440]].map(([engine,width])=>{
+    const row=opening.find(r=>r.classId===c.classId&&r.screen==="battle"&&r.bounds[0]===width);
+    assert.ok(row,c.classId);
+    return [(engine==="webkit"?"WebKit":"Chromium")+" · "+width+"×"+row.bounds[1],use("first-turn/"+engine+"/"+row.file+".png")];
+  })
 }));
 const subs=json("spellart/subclasses").records.map(r=>{
   const ids=journal.rows.filter(e=>e.threshold?.subclassId===r.sid).map(e=>e.id);
@@ -110,7 +116,7 @@ const states=Object.entries(geometry.components).map(([key,ids])=>{
 const rows=journal.rows.map(({id,source,requirement,status,review,observations})=>{
   const paths=[...new Set([...review.evidence,...observations.flatMap(o=>o.evidence||[])])];
   return {id,source,req:requirement.filter(Boolean),status,review:review.detail,assessment:review.assessment,
-    observations:observations.map(({hero,steps,viewport,result,scope})=>({hero,steps,viewport,result,scope})),paths};
+    observations:observations.map(({hero,steps,engine,viewport,result,scope})=>({hero,steps,engine,viewport,result,scope})),paths};
 });
 const findings=json("review/library-manual").findings.map(f=>({
   id:f.id,case:f.case,issue:f.issue,result:f.result,proof:f.evidence.map(n=>"review/"+n)

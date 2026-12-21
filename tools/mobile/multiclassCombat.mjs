@@ -258,7 +258,8 @@ export const combat = {
     await expect(button("Хиты 10 из 34")).toBeVisible();
     await capture("wounded");
     await turn();
-    await tap(/^Вернуться Тай/);
+    await expect(page.getByText("Тай 67/67", { exact:true })).toBeVisible();
+    await tap("Вернуться Бонусное действие");
     await tap("Вернуться · ▲", dialog);
     await expect(button("Хиты 67 из 67")).toBeVisible();
     expect((await saved()).concentration).toBe("entangle");

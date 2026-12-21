@@ -1,4 +1,4 @@
-import { scenario, career, expect, finish, faces } from "./resources-mobile.mjs";
+import { scenario, career, expect, finish, faces, blockedSpell } from "./resources-mobile.mjs";
 import { leo,mira,bard,thea } from "./profiles.mjs";
 import { item } from "./equipment-guide.mjs";
 
@@ -159,10 +159,10 @@ try {
     expect(insp(c)).toBe(3);
     return {heal:report(after),mockery:report(c),focus:c.concentration};
   });
-  await scenario("bard-03-reverse",lyra,async({tab,tap,dialog:d,btn,shot,saved})=>{
+  await scenario("bard-03-reverse",lyra,async({page,tab,tap,dialog:d,close,shot,saved})=>{
     await tab("Бой");await tap(/^Гипнотический узор/);await tap(/^Наложить/,d);
-    await tap(/^Лечащее слово/);
-    await expect(btn(/^Наложить/,d)).toHaveCount(0);await shot("blocked",d);
+    await blockedSpell({page,dialog:d,close,saved},"Лечащее слово","В этом ходу уже было заклинание, отличное от заговора за 1 действие");
+    await shot("blocked",d);
     const c=await saved();expect(c.slotsUsed[2]).toBe(1);
     expect(c.slotsUsed[0]).toBe(0);expect(c.concentration).toBe("hypnotic-pattern");
     return report(c);

@@ -1,4 +1,4 @@
-import { expect, hashes, career, scenario, matchesAsset, samePixels, finish } from "./resources-mobile.mjs";
+import { expect, hashes, career, scenario, matchesAsset, samePixels, finish, blockedSpell } from "./resources-mobile.mjs";
 import { leo, mira, bard, thea, warlock } from "./profiles.mjs";
 import { resolve } from "node:path";
 import { readFile } from "node:fs/promises";
@@ -315,9 +315,8 @@ try {
       await dialog.getByText("Завершить короткий отдых").tap();
       await dialog.getByText("Готово").tap();
       await shot("after-rest");
-      await arcanum.tap();
+      await blockedSpell({page,dialog,close,saved},"Круг смерти","Использования закончились до отдыха",true);
       await expect(dialog).toContainText("арканум");
-      await expect(dialog.getByRole("button",{ name:/Наложить/ }).filter({visible:true})).toHaveCount(0);
       await close();
       await physical();
       await page.getByRole("button",{name:/^Мистический заряд/}).tap();

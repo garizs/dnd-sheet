@@ -202,6 +202,7 @@ function home(){
     go("mechanics","Одна механика на разных экранах",n(lib.comparisons)+" сопоставлений в "+lib.cases+" маршрутах"),
     go("classes","Классы и подклассы",classInfo.count+" героев · "+classInfo.subclasses+" подклассов · уровни 1–20"),
     go("journal","Журнал приёмки",D.rows.length+" требований с поиском по ID и тексту"),
+    go("journal/state/оговорка","Что остаётся за игроком",D.rows.filter(caveat).length+" проверок с оговорками про ручной ввод, проверку правил и границы личного листа"),
     go("pairs/blade","Изменения на экране","41 пара · Лев, Мира и отдельные ходы Лиры и Рея"),
     h("div","pair",shot(sample.reference,"Образец"),shot(sample.file,"В листе",true)),
     go("audit","Касания, контраст и речь",n(sizes.frames)+" кадров с замерами · "+D.speech.length+" записей"),
@@ -263,6 +264,9 @@ function mechanics(id){
     picker,head(a.hero+" · "+a.subject),h("p","ok",n(a.checks)+" проверок · расхождений "+a.differences.length),
     gallery(list),refs([a.observations,...a.frames],"Протокол и кадры"),head("Общие компоненты в коде"),
     text(lib.api+" компонентов из "+lib.modules+" модулей. Проверены "+lib.owners+" привязок цены или остатка к владельцу ресурса."),
+    text(lib.firstTurn.frames+" снимков начала хода для всех классов. Измерены "+n(lib.firstTurn.prices)+" подписей цены и "+n(lib.firstTurn.controls)+" элементов управления."),
+    info(lib.castSources.checks+" проверок оплаты, "+lib.castSources.frames+" кадров. Если после выбора Договора герой применяет псионическое чародейство, в результате остаётся фактическая оплата. Отдельно проверены фирменное заклинание, последняя созданная ячейка, Звёздная карта, резерв чародея и единицы Адепта."),
+    refs(["cast-sources/summary.json","first-turn/chromium/summary.json","first-turn/webkit/summary.json","tools/mobile/cast-sources.mjs","tools/mobile/first-turn.mjs"],"Оплата, результат и начало хода"),
     text(n(lib.abilities.paired)+" сопоставлений умений между «Боем» и «Умениями». Открыто "+n(lib.abilities.cards)+" карточек в двух движках. Для каждого подкласса пройдены все семь размеров. Чтение сохранило запасы и историю."),
     info("Проверены "+n(lib.passiveLabels)+" разных названия пассивных умений. На "+n(lib.captions.states)+" экранах проверены переносы и размеры команд, в том числе «Готово», «Спасбросок сделан» и «Провоцированная атака»."),
     info("Отдельно проверены пять знаков в тексте. У варвара 20-го уровня запас ярости подписан «Без ограничений». Резервный портрет без класса и вспомогательная строка со знаком ∞ проверены изолированно."),
@@ -294,6 +298,10 @@ function classes(id,sid){
     meta(f.hero+(f.level===f.before?" · выбор на 1-м уровне":" · уровень "+f.before+" → "+f.level)),text("Первая особенность · "+f.title),row(...f.ids.map(openRow)),
     shot(f.screen,f.title,true),refs(f.proof,"До получения, после и при повторном входе"),
     go("journal/group/"+c.id,"Все проверки класса",D.rows.filter(r=>r.id.startsWith(c.id+"-")).length+" критериев"),
+    head("Начало боя"),
+    info("Пример боя для этого класса на трёх размерах. Во всех семи профилях проверены цены и доступ к описаниям боевых заклинаний. Для контрольных строк на 430×932 измерено расстояние до нижней панели."),
+    gallery(c.opening),
+    refs(["first-turn/chromium/summary.json","first-turn/webkit/summary.json","tools/mobile/first-turn.mjs"],"Первые экраны в обоих браузерах"),
     head("Отдых и сохранение"),
     text(c.hero+" · "+c.subclass+" · уровень "+c.level),
     info("Отдельный герой для проверки восстановления. Обе строки после отдыха сверены при повторном открытии."),
@@ -350,7 +358,7 @@ function entry(id){
   if(sub)top.append(go("classes/"+sub.owner+"/"+sub.id,sub.name,"Уровень "+sub.level+" · "+sub.title));
   main.append(top);
   for(const o of r.observations){
-    const section=stack(o.hero&&h("h3","",o.hero),o.viewport&&info(o.viewport),
+    const section=stack(o.hero&&h("h3","",o.hero),(o.engine||o.viewport)&&info([o.engine,o.viewport].filter(Boolean).join(" · ")),
       o.steps?.length&&detail("Что проверяли",h("ol","",(Array.isArray(o.steps)?o.steps:[o.steps]).map(s=>h("li","",s)))),
       text(o.result),o.scope&&info(o.scope));
     section.classList.add("sep");main.append(section);

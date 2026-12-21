@@ -54,7 +54,10 @@ const route = {
 const readDOM = element => {
   const rect = r => [r.left, r.top, r.width, r.height].map(n => Math.round(n * 10) / 10);
   const box = e => rect(e.getBoundingClientRect());
-  const shown = e => e.getClientRects().length && getComputedStyle(e).visibility !== "hidden";
+  // A closed native disclosure can retain the former layout rectangles of
+  // its children. Only its summary can still be operated from this frame.
+  const shown = e => e.getClientRects().length && e.checkVisibility({visibilityProperty:true})
+    && !e.closest("details:not([open]) > :not(summary)");
   const list = (selector, e = element) => [...(e.matches(selector) ? [e] : []), ...e.querySelectorAll(selector)].filter(shown);
   const text = e => (e?.innerText ?? "").replace(/\s+/g, " ").trim();
   const data = e => Object.fromEntries(Object.entries(e.dataset));
@@ -332,6 +335,7 @@ async function fire(t) {
   await snap("empty", line, rowSpec("spell", parts, { muted: true }));
   await tap(line.locator(".game-row-main"));
   await snap("blocked", modal, cardSpec(parts, { blocked: true }));
+  await expect(t.btn(/^Наложить и бросить 8к6/, modal)).toBeDisabled();
   await expect(modal).toContainText(/ячейк/i);
   await t.close();
   await t.unchanged(before);
@@ -380,6 +384,7 @@ async function healing(t, pact) {
     await expect(line).toHaveAttribute("data-muted", "true");
     await tap(line.locator(".game-row-main"));
     await snap("unavailable", modal, cardSpec(base, { blocked: true }));
+    await expect(t.btn(/^Наложить и бросить/, modal)).toBeDisabled();
     await expect(modal).toContainText(/ячейк/i);
     await t.close();
     await t.unchanged(empty);

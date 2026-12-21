@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { closeSheet, expectNoOverflow, seedCharacter, tab, waitRoll } from "./helpers";
+import { closeSheet, expectBlockedCast, expectNoOverflow, seedCharacter, tab, waitRoll } from "./helpers";
 
 const caster = {
   id: "magic-rules", name: "Магия 2014", created: true, raceId: "tiefling",
@@ -21,6 +21,44 @@ const spell = (page: Page, id: string) => page.locator('[data-kind="spell"] > .g
 const button = (page: Page, name: string) => page.getByRole("button",{name,exact:true});
 const used = (page: Page) => page.locator(".slot-square[data-empty=true]");
 const spend = async (page: Page) => { await cast(page).tap(); await waitRoll(page); await closeSheet(page); };
+
+test("shadow sorcery with no slots offers the same payment in the row, description and confirmation", async ({ page }) => {
+  await seedCharacter(page, {
+    ...caster, raceId: "human",
+    classes: [{ classId: "sorcerer", subclassId: "shadow-magic", level: 3, hpRolls: [] }],
+    slotsUsed: [4,2,0,0,0,0,0,0,0], spells: []
+  });
+  await tab(page,"Бой");
+  const payment = '[data-resource="sorcery-points"].res-price';
+  const row = spell(page,"darkness");
+  const state = () => page.evaluate(() => {
+    const {state} = JSON.parse(localStorage.getItem("dnd-sheet-v1")!);
+    return state.chars[state.currentId];
+  });
+  const before = await state();
+  const resource = row.locator(payment);
+  await expect(resource).toContainText("2");
+  await expect(resource).toHaveAccessibleName(/2 · .*чародейства/i);
+  await expect(row).toHaveAccessibleName(new RegExp((await resource.getAttribute("aria-label"))!, "i"));
+  await row.locator("..").locator(".game-row-info").tap();
+  await expect(card(page).locator(payment).first()).toContainText("2");
+  await expect(cast(page)).toHaveCount(0);
+  await closeSheet(page);
+  await row.tap();
+  await expect(card(page)).toContainText("Вижу сквозь свою тьму");
+  await expect(cast(page)).toBeEnabled();
+  await button(page,"За ячейку").tap();
+  await expect(cast(page)).toBeDisabled();
+  await closeSheet(page);
+  expect(await state()).toEqual(before);
+  await row.tap();
+  await expect(cast(page)).toBeEnabled();
+  await cast(page).tap();
+  await expect(page.locator("dialog[open]")).toHaveCount(0);
+  expect(await state()).toMatchObject({ concentration:"darkness", used:{"sorcery-points":2}, slotsUsed:before.slotsUsed });
+  await expect(row.locator(payment)).toHaveCount(0);
+  await expect(row).toHaveAccessibleName(/ячейка 2 ур\./);
+});
 
 test("unprepared wizard rituals and separate duplicate spell sources", async ({ page }) => {
   await seedCharacter(page, { ...caster, classes: [caster.classes[0], { ...caster.classes[1], level: 3 }] });
@@ -77,17 +115,11 @@ test("bonus-action rule applies in both orders and ends before an outside-turn r
   await tab(page,"Бой");
   await spell(page,"hex").tap();
   await cast(page).tap();
-  await spell(page,"magic-missile").tap();
-  await expect(cast(page)).toHaveCount(0);
-  await expect(card(page)).toContainText("только заговор за 1 действие");
-  await closeSheet(page);
+  await expectBlockedCast(page, "magic-missile", "только заговор за 1 действие");
   await spell(page,"fire-bolt").tap();
   await expect(cast(page)).toBeEnabled();
   await closeSheet(page);
-  await spell(page,"shield").tap();
-  await expect(cast(page)).toHaveCount(0);
-  await expect(card(page)).toContainText("только заговор за 1 действие");
-  await closeSheet(page);
+  await expectBlockedCast(page, "shield", "только заговор за 1 действие");
   await button(page,"Завершить ход").tap();
   await spell(page,"shield").tap();
   await expect(cast(page)).toBeEnabled();
@@ -95,9 +127,7 @@ test("bonus-action rule applies in both orders and ends before an outside-turn r
   await button(page,"Следующий ход").tap();
   await spell(page,"magic-missile").tap();
   await spend(page);
-  await spell(page,"hex").tap();
-  await expect(cast(page)).toHaveCount(0);
-  await expect(card(page)).toContainText("В этом ходу уже было заклинание");
+  await expectBlockedCast(page, "hex", "В этом ходу уже было заклинание");
 });
 
 test("poison automatically adds disadvantage and manual advantage cancels it", async ({ page }) => {

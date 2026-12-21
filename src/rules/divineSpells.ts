@@ -11,12 +11,16 @@ export const MAP_BOLT = "stars-star-map-guiding-bolt";
 export const TEMPEST = "tempest-channel-divinity-destructive-wrath";
 export const channel = "channel-divinity";
 
+export function hasStarMap(sheet: Sheet, classId: string, spellId: string) {
+  return spellId === "guiding-bolt" && classId === "druid" && sheet.features.some(f => f.feature.id === "stars-star-map");
+}
+
 export function divineOptions(c: Character, s: Sheet, d: SpellDraft) {
   const spell = catalogFor(c).spells[d.spellId];
   const has = (id: string) => s.features.some(f => f.feature.id === id);
   const healing = !!spell?.heal && !!spell.level && !d.ritual;
   const storm = d.spellId === "call-lightning";
-  const card = d.spellId === "guiding-bolt" && d.classId === "druid" && has("stars-star-map");
+  const card = hasStarMap(s, d.classId, d.spellId);
   const wrath = has(TEMPEST) && spell?.dmg?.some(m => ["thunder", "lightning"].includes(d.element ?? m.type ?? ""));
   const selfHealing = healing && has("blessed-healer") && d.target === "other" ? 2 + d.slot : 0;
   return { healing, selfHealing, wrath, card, storm };

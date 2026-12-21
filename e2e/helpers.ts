@@ -58,6 +58,33 @@ export async function closeSheet(page: Page) {
   await close.click();
 }
 
+/** A blocked spell still has a readable rule and a disabled payment preview. */
+export async function expectBlockedCast(page: Page, id: string, reason: string, readReason = reason) {
+  const row = page.locator(`[data-kind="spell"].game-row:has([data-art="spell:${id}"])`);
+  const card = page.locator("dialog[open]").last();
+  const confirm = card.locator(".sheet-footer .primary");
+  const info = row.locator(".game-row-info");
+  const state = () => page.evaluate(() => {
+    const { state } = JSON.parse(localStorage.getItem("dnd-sheet-v1")!);
+    return { character: state.chars[state.currentId], history: state.history };
+  });
+  const before = await state();
+  await info.tap();
+  await expect(card).toContainText(readReason);
+  await expect(confirm).toHaveCount(0);
+  await closeSheet(page);
+  await expect(info).toBeFocused();
+  expect(await state()).toEqual(before);
+  const offer = row.locator(".game-row-main");
+  await offer.tap();
+  await expect(card).toContainText(reason);
+  await expect(confirm).toBeDisabled();
+  await expect(confirm).toBeVisible();
+  await closeSheet(page);
+  await expect(offer).toBeFocused();
+  expect(await state()).toEqual(before);
+}
+
 export async function waitRoll(page: Page) {
   const box = page.locator("dialog.roll[open]");
   await expect(box).toBeVisible();

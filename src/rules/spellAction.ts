@@ -1,10 +1,10 @@
-import { arcaneGate, applyArcaneSpell, effectiveComponents, startHarvest } from "./profiles/arcaneSpells";
+import { arcaneGate, applyArcaneSpell, effectiveComponents, specialSource, startHarvest } from "./profiles/arcaneSpells";
 import { artificerFocus } from "./profiles/artificer";
 import { computeSpell } from "./spellcalc";
 import { canMoveMark } from "./profiles/ranger";
 import { isBookBlocked, onPactSpell } from "./profiles/warlock";
 import { bardSpellCast } from "./profiles/bard";
-import { applyDivineSpell, divineGate } from "./divineSpells";
+import { applyDivineSpell, divineGate, hasStarMap, MAP_BOLT } from "./divineSpells";
 import type { Character } from "./character";
 import { abilityShort, calc, derive, type Sheet } from "./derive";
 import { spellEconomy } from "./acts";
@@ -55,14 +55,43 @@ export function availablePoints(sheet: Sheet, id: string) {
   return resource ? Math.max(0, resource.max - resource.used) : 0;
 }
 
+/** The row, the read-only description and a new cast start with the same source.
+ * Keep a spent slot's identity for the disabled state and for manual switching. */
+export function spellPaymentPlan(c: Character, sheet: Sheet, access: ListedSpell, table = false) {
+  const { spell, classId, fixedSlot } = access;
+  const sources = spellPayments(c, sheet, access, table);
+  const source = sources.find(p => p.left > 0) ?? sources[0];
+  const needsPayment = !table && !source?.left && !access.resourceId && !access.ritualOnly && !fixedSlot && spell.level > 0;
+  const special = needsPayment && availablePoints(sheet, sorcery) >= spell.level
+    ? specialSource(c, sheet, classId, spell) : undefined;
+  const divine = needsPayment && hasStarMap(sheet, classId, spell.id) && availablePoints(sheet, MAP_BOLT)
+    ? "card" as const : undefined;
+  const slot = special || divine ? spell.level : fixedSlot ?? source?.level ?? spell.level;
+  const resource = special ? {id:sorcery, n:slot} : divine ? {id:MAP_BOLT, n:1} : undefined;
+  return { sources, source, special, divine, slot, resource };
+}
+
 export function pointsCost(price: number, fromAdept: number) {
   return { ...(fromAdept < price && { [sorcery]: price - fromAdept }), ...(fromAdept && { [adept]: fromAdept }) };
+}
+
+type ClassPointCost = Pick<SpellDraft, "slot" | "special" | "resist">;
+const classPointCost = (d: ClassPointCost) => (d.special ? d.slot : 0) + Number(!!d.resist);
+
+/** Reserve class-only costs before assigning any points to metamagic. */
+export function availableForMeta(sheet: Sheet, d: ClassPointCost) {
+  const remaining = Math.max(0, availablePoints(sheet, sorcery) - classPointCost(d));
+  const bonus = availablePoints(sheet, adept);
+  return {
+    remaining, bonus, total:remaining + bonus,
+    fromFeat: (cost: number) => Math.min(bonus, Math.max(0, cost - remaining)),
+  };
 }
 
 /** Multiple powers on one cast share the same class reserve. Only the metamagic part may use Adept. */
 export function spellPointCosts(d: SpellDraft) {
   const costs: Record<string,number> = d.meta ? pointsCost(metaPrice(d.meta, d.slot), d.adept ?? 0) : {};
-  const classOnly = (d.special ? d.slot : 0) + Number(!!d.resist);
+  const classOnly = classPointCost(d);
   if (classOnly) costs[sorcery] = (costs[sorcery] ?? 0) + classOnly;
   return costs;
 }

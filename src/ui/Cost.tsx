@@ -48,12 +48,18 @@ function identify(id: string, c?: Character, sheet?: Sheet) {
   return { r, source, art:resourceArt(id,c,sheet) };
 }
 
-export function ResourcePrice({ id, n = 1, c, sheet }: Owner & { id: string; n?: number }) {
+export function resourcePriceInfo({ id, n = 1, c, sheet }: Owner & { id: string; n?: number }) {
   const { art, r, source } = identify(id,c,sheet);
   const name = r?.name ?? (id === "ki" ? "ци" : id === BARD ? "вдохновение барда" : id === "ally" ? "кость союзника" : undefined);
   const amount = r?.unlimited ? "Без ограничений" : n;
   const duplicate = source && sheet?.resources.some(other => other.id !== id && other.name === name);
   const description = [amount, name, duplicate ? source : undefined].filter(x => x !== undefined).join(" · ");
+  return { amount, art, description, source };
+}
+
+export function ResourcePrice(props: Owner & { id: string; n?: number }) {
+  const { id } = props;
+  const { amount, art, description, source } = resourcePriceInfo(props);
   const unavailable = !art || (id !== "ki" && !fileForArt(art));
   return <span className="res-price" data-resource={id} data-owner={source} role={unavailable ? undefined : "img"} aria-label={unavailable ? undefined : description}>
     {unavailable ? missingChoice(id) || description : <>{amount}<ResourceMarker art={art} id={id}/></>}

@@ -187,6 +187,24 @@ async function samePixels(img, file) {
 }
 export { expect, hashes, career, scenario, matchesAsset, samePixels };
 
+// The information target is read-only. The row opens a preview even when
+// casting is forbidden, with a disabled confirmation and a specific reason.
+export async function blockedSpell({page,dialog,close,saved}, name, reason, confirmMaterial=false) {
+  const before = await saved();
+  await page.getByRole("button",{name:"Описание. "+name,exact:true}).tap();
+  await expect(dialog.getByRole("heading",{name,exact:true})).toBeVisible();
+  await expect(dialog.getByRole("button",{name:/Наложить/})).toHaveCount(0);
+  await close();
+  await page.getByRole("button",{name:new RegExp("^"+name+" ·")}).tap();
+  await expect(dialog.getByRole("heading",{name,exact:true})).toBeVisible();
+  if (confirmMaterial) await dialog.getByRole("checkbox",{name:/Подтверждаю компоненты/}).check();
+  const confirm=dialog.getByRole("button",{name:/^Наложить/});
+  await expect(confirm).toBeVisible();
+  await expect(confirm).toBeDisabled();
+  await expect(dialog.getByRole("contentinfo").getByRole("status")).toContainText(reason);
+  expect(await saved()).toEqual(before);
+}
+
 /** Supply the physical faces to a digital-only roll in this isolated browser.
  * The regular roll, modifiers, spending and persisted state all run in the app. */
 export async function faces(page,...requested) {

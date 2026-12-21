@@ -74,11 +74,11 @@ export function spellTimePrice(economy: string, text = ""): Price {
 
 /** Class and feat points intentionally use the same artwork. A split
  * payment names each reserve so that the user can verify both deductions. */
-export function pointPrices(c:Character, sheet:Sheet, costs:Record<string,number>, summary = false): Price[] {
+export function pointPrices(c:Character, sheet:Sheet, costs:Record<string,number>): Price[] {
   const spent = Object.entries(costs).filter(([,n]) => n > 0);
   return spent.map(([id,n]) => {
     const unit: Price = {kind:"resource",id,n,c,sheet};
-    if (!summary || spent.length === 1 && id !== adept) return unit;
+    if (spent.length === 1 && id !== adept) return unit;
     return {kind:"all",prices:[id === adept ? "Адепт" : "Класс",unit]};
   });
 }

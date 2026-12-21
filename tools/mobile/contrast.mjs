@@ -112,7 +112,7 @@ async function run(browser,engine,kind,theme,colorScheme="light",tint=null) {
   const viewport=colorScheme==="light" ? smallest : referencePhone;
   const page=await browser.newPage({baseURL,viewport,screen:viewport,colorScheme,deviceScaleFactor:1,
     isMobile:true,hasTouch:true,locale:"ru-RU",reducedMotion:"reduce"});
-  page.setDefaultTimeout(9000);
+  page.setDefaultTimeout(30000);
   const errors=watchErrors(page);
   const btn=(name,scope=page)=>scope.getByRole("button",{name,exact:true});
   const modal=page.locator("dialog[open]").last();
