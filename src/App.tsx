@@ -3,7 +3,7 @@ import { Disclosure, DisclosureSummary } from "./ui/library/Disclosure";
 import { CheckboxField } from "./ui/library/Fields";
 import { Button, IconButton } from "./ui/library/Button";
 import { RollDialog } from "./ui/RollDialog";
-import { OfflineStatus, Credits } from "./ui/OfflineStatus";
+import { OfflineStatus, Credits, UpdateProgress } from "./ui/OfflineStatus";
 import { RollResourceControls } from "./ui/Resources";
 import { RollHistoryEntry } from "./ui/library/Outcomes";
 import { MechanicCard } from "./ui/library/Mechanics";
@@ -65,6 +65,7 @@ export default function App() {
     <Appearance>
       <div className="app">
         <StorageWarning />
+        <UpdateProgress />
         {c ? <CharacterView key={c.id} local={c} openTable={sessionId === c.id} /> : <CharacterList onPick={setSessionId} />}
         <RollDialog />
         <NoticeToast />

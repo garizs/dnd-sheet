@@ -32,7 +32,7 @@ export default defineConfig(({ command, mode }) => ({
     sheetArt(),
     VitePWA({
       // a new version waits for the player's tap ("Обновить") instead of reloading mid-fight
-      ...(mode === "srd" && { scope: "/sheet/" }),
+      injectRegister: false,
       registerType: "prompt",
       includeAssets: ["icon.svg"],
       manifest: {
@@ -50,15 +50,24 @@ export default defineConfig(({ command, mode }) => ({
           { src: "icon-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
         ],
       },
-      workbox: {
-        ...(mode === "srd" ? {
+      ...(mode === "srd" ? {
+        scope: "/sheet/",
+        workbox: {
           globPatterns: ["index.html", "assets/*.{js,css,woff,woff2,png,webp}"],
           ignoreURLParametersMatching: [],
           navigateFallback: "index.html",
           navigateFallbackAllowlist: [/^\/sheet\/(?:index\.html)?(?:\?.*)?$/],
-        } : { globPatterns: ["**/*.{js,css,html,svg,png,webp,json,woff,woff2}", "NOTICE.md"] }),
-        maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
-      },
+          maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
+        },
+      } : {
+        strategies: "injectManifest",
+        srcDir: "src",
+        filename: "sw.js",
+        injectManifest: {
+          globPatterns: ["**/*.{js,css,html,svg,png,webp,json,woff,woff2}", "NOTICE.md"],
+          maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
+        },
+      }),
     }),
   ],
   build: {

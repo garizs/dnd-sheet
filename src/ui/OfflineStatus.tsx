@@ -1,32 +1,64 @@
+import { applyUpdate, checkUpdates, saveArt, useUpdates } from "../updates";
+import { Button } from "./library/Button";
 import { SystemSymbol } from "./library/SystemSymbol";
 import { SystemMessage } from "./library/Notice";
-import { useEffect, useState } from "react";
 
-/** A cached manifest alone is not enough. An installed worker has completed precaching. */
+function Download({ label, files }: { label: string; files?: { done: number; total: number } }) {
+  return <div className="sheet-download">
+    <div>{label}{files && files.total > 0 && <b>{files.done} / {files.total}</b>}</div>
+    <progress aria-label={label} value={files?.done} max={files?.total || 1} />
+  </div>;
+}
+
+/** Visible even in an open character. Checking in the background never moves the sheet. */
+export function UpdateProgress() {
+  const status = useUpdates(s => s.status);
+  const files = useUpdates(s => s.files);
+  if (status !== "downloading") return null;
+  return <div className="update-banner faint">
+    <Download label="Загружаем обновление" files={files} />
+  </div>;
+}
+
+const messages = {
+  checking: "Проверяем обновления…",
+  current: "Установлена последняя версия",
+  installing: "Сохраняем лист для игры без сети",
+  downloading: "Загружаем обновление",
+  ready: "Новая версия готова",
+  applying: "Применяем обновление…",
+  failed: "Не удалось проверить или загрузить обновление. Проверьте соединение и свободную память.",
+  offline: "Нет сети. Проверим обновления при подключении.",
+  reload: "Версия обновлена в другой вкладке",
+};
+
 export function OfflineStatus() {
-  const [status, setStatus] = useState<"loading" | "failed" | "ready">("loading");
-  useEffect(() => {
-    if (import.meta.env.DEV || !("serviceWorker" in navigator)) return;
-    let cancelled=false;
-    const timeout=setTimeout(()=>{ if (!cancelled) setStatus("failed"); }, 120000);
-    void navigator.serviceWorker.ready.then(reg => {
-      const ready=() => {
-        if (!cancelled && reg.active?.state==="activated") {
-          clearTimeout(timeout);
-          setStatus("ready");
-        }
-      };
-      if (reg.active?.state==="activated") ready();
-      else reg.active?.addEventListener("statechange",ready,{once:true});
-    }).catch(()=>{ if (!cancelled) setStatus("failed"); });
-    return () => {cancelled=true;clearTimeout(timeout);};
-  },[]);
-  if (import.meta.env.DEV || typeof navigator==="undefined") return null;
-  return <SystemMessage className="offline-state faint" role="status">
-    {status==="ready" ? <><SystemSymbol id="system:cloud-check" size={18}/>Лист готов к игре без сети</> :
-      !("serviceWorker" in navigator) || status==="failed" ? "Не удалось подтвердить офлайн-доступ. Проверьте подключение и свободную память." :
-      <><SystemSymbol id="system:cloud-download" size={18}/>Сохраняем лист и рисунки для игры без сети…</>}
+  const { status, files, art, cached } = useUpdates();
+  if (import.meta.env.DEV || typeof navigator === "undefined") return null;
+  if (!("serviceWorker" in navigator)) return <SystemMessage className="offline-state faint">
+    Этот браузер не поддерживает обновления и игру без сети.
   </SystemMessage>;
+  const busy = ["checking", "installing", "downloading", "applying"].includes(status);
+  const canApply = status === "ready" || status === "reload";
+  const complete = art && art.done === art.total && !art.failed;
+  return <div className="offline-state faint">
+    <SystemMessage>{messages[status]}</SystemMessage>
+    {status === "installing" || status === "downloading"
+      ? <Download label="Файлы листа" files={files} />
+      : <Button variant={canApply ? "primary" : "secondary"} pending={busy}
+          onClick={canApply ? applyUpdate : checkUpdates}>
+          {status === "reload" ? "Перезагрузить" : canApply ? "Обновить" : "Проверить обновления"}
+        </Button>}
+    {cached && (complete || import.meta.env.VITE_STANDALONE_SHEET !== "true"
+      ? <div><SystemSymbol id="system:cloud-check" size={18}/>Лист готов к игре без сети</div>
+      : <>
+          <Download label="Рисунки для игры без сети" files={art} />
+          {art?.failed && <>
+            <SystemMessage>Лист доступен без сети. Часть рисунков не загрузилась.</SystemMessage>
+            <Button onClick={saveArt}>Докачать рисунки</Button>
+          </>}
+        </>)}
+  </div>;
 }
 
 export function Credits() {
