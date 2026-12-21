@@ -118,7 +118,7 @@ export function summarize(rows){
   return {files:new Set(rows.map(r=>r.file)).size,total:rows.length,kinds:groups(r=>r.kind),
     native:count(r=>r.native),refs:count(r=>r.attr.ref),wrapped:count(r=>r.wrapped),disabled:count(r=>r.attr.disabled),
     title:count(r=>r.attr.title),invalid:count(r=>r.attr["aria-invalid"]||r.attr.error),described:count(r=>r.attr["aria-describedby"]),
-    help:count(r=>r.attr.help),error:count(r=>r.attr.error),reason:count(r=>r.attr.reason),label:count(r=>r.attr.label),
+    help:count(r=>r.attr.help),errorProps:count(r=>r.attr.error),reason:count(r=>r.attr.reason),label:count(r=>r.attr.label),
     valueEvents:count(r=>r.attr.onValueChange),checkedEvents:count(r=>r.attr.onCheckedChange),
     controlled:count(r=>"value" in r.attr || "checked" in r.attr),spreads:count(r=>r.spreads.length)};
 }

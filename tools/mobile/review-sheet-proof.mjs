@@ -24,7 +24,14 @@ if(inspection!==version){
   execFileSync("git",["merge-base","--is-ancestor",version,inspection]);
   const allowed=new Set(["tools/mobile/review-class-frames.mjs","tools/mobile/review-sheet-proof.mjs","tools/mobile/pack.py"]);
   const changed=execFileSync("git",["diff","--no-renames","--name-only","-z",version,inspection,"--"],{encoding:"utf8"}).split("\0").filter(Boolean);
-  for(const path of changed)assert.ok(allowed.has(path),"Изменился проверяемый файл "+path);
+  for(const path of changed){
+    if(path==="tools/mobile/fields-inventory.mjs"){
+      // A count of error props is not an error from the runner. Only the
+      // report key can differ. Even the expressions being counted must match.
+      const source=ref=>execFileSync("git",["show",ref+":"+path],{encoding:"utf8"});
+      assert.equal(source(inspection),source(version).replace("error:count(r=>r.attr.error)","errorProps:count(r=>r.attr.error)"));
+    }else assert.ok(allowed.has(path),"Изменился проверяемый файл "+path);
+  }
 }
 const entry="./"+Object.keys(m.assets).find(k=>k.endsWith(".js"));
 const css="./"+Object.keys(m.assets).find(k=>k.endsWith(".css"));
