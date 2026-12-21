@@ -14,6 +14,18 @@ const digest=bytes=>createHash("sha256").update(bytes).digest("hex");
 const verify=(path,hash)=>assert.equal(digest(file(path)),hash,path);
 const save=(path,body)=>writeFileSync(d+path+".json",JSON.stringify(body,null,2)+"\n");
 const obs=j("observations"),m=j("gearart-build"),x=j("journey/build"),build=m.build,version=m.version;
+// The inspected build is immutable. A separate commit may pin the human
+// readings of those exact screenshots and the evidence archive layout.
+// Reject any change to the product, the measurements or their inputs.
+const inspection=obs.integration.sha;
+assert.match(inspection,/^[a-f0-9]{40}$/);
+assert.match(version,/^[a-f0-9]{40}$/);
+if(inspection!==version){
+  execFileSync("git",["merge-base","--is-ancestor",version,inspection]);
+  const allowed=new Set(["tools/mobile/review-class-frames.mjs","tools/mobile/review-sheet-proof.mjs","tools/mobile/pack.py"]);
+  const changed=execFileSync("git",["diff","--no-renames","--name-only","-z",version,inspection,"--"],{encoding:"utf8"}).split("\0").filter(Boolean);
+  for(const path of changed)assert.ok(allowed.has(path),"Изменился проверяемый файл "+path);
+}
 const entry="./"+Object.keys(m.assets).find(k=>k.endsWith(".js"));
 const css="./"+Object.keys(m.assets).find(k=>k.endsWith(".css"));
 const skillRoot="review/sheet-04/", logId=skillRoot+"details";
@@ -360,7 +372,7 @@ const reviewed=[["sheet-01","подтверждено","У Льва плитка
 ["sheet-03","подтверждено в личной части","Инициатива Льва с истощением выбрала 6 из 14 и 6 и прибавила 3. После включения преимущества один к20 дал 11, итог 14, указана взаимная отмена. Сетевой ввод за пределами проверки.",["journey/initiative/observations.json","journey/initiative/exhaustion.png","journey/initiative/cancelled.png"]],
 ["sheet-04","дополнено","ХАР 18 даёт на плитке +4 и в проверке итог 16 при грани 11. В обоих порядках открыты три разбора. Обман даёт +4 и +1 за половину мастерства, Выступление +4 и +3, Убеждение +4 и +6. Получены +5, +7 и +10. Харизма перешла с первого места на последнее. Шесть просмотров оставили пустую историю.",["journey/expertise/observations.json","journey/expertise/top.png","journey/expertise/classic.png","review/sheet-04/details.json","tools/mobile/review-sheet-proof.mjs"]],
 ["sheet-05","подтверждено","Удержание открыло описание Акробатики +6. Прокрутка отменила следующее удержание, диалога и записей не появилось. Касание дало 17. После чтения справки сохранились тот же результат и одна запись.",["journey/hold/observations.json","journey/hold/return.png","journey/hold/reading.png","journey/hold/roll.png","journey/hold/detail.png","journey/hold/run.webm"]],
-["sheet-06","подтверждено","Проницательность 10 + 6 = 16, бросков нет. На экране 360×800 при 100% видны четыре группы. Для доспехов указано «Нет», Флейта целиком над навигацией. У режима «Преимущество» в шапке перенос внутри слова, надпись остаётся читаемой.",["journey/passive/observations.json","journey/passive/large.png","journey/checks/end.png","journey/passive/insight.png"]],
+["sheet-06","подтверждено","Проницательность 10 + 6 = 16, бросков нет. На экране 360×800 при 100% видны четыре группы. Для доспехов указано «Нет», Флейта целиком над навигацией. В шапке «Преимущество» помещается в одну строку под треугольником.",["journey/passive/observations.json","journey/passive/large.png","journey/checks/end.png","journey/passive/insight.png"]],
 ["sheet-07","подтверждено","Рабочий портрет загружен в Лоре до попытки выбрать повреждённый файл. Проверены текст ошибки, совпадение JPEG, сохранение всего объекта истории с одной заменённой слабостью. После перезапуска старый портрет на месте.",["journey/story/observations.json","journey/story/saved.png","journey/story/invalid.png","journey/story/lore.png"]],
 ["sheet-08","подтверждено","Пустое название блокирует сохранение, совпадение навыка показано до подтверждения. При отмене исходный герой неизменён. В новой предыстории одна Акробатика, из класса она удалена, итог +6, инвентарь прежний.",["journey/background/observations.json","journey/background/save.png","journey/background/skill.png"]],
 ["sheet-09","подтверждено","Выдан один фрагмент и одна вещь, после карточки вещи точная строка поиска с пробелами и прокрутка совпали. Очистка не затронула исходные записи. Повторный поиск и тап проверены по началу и концу выделения.",["journey/notes/observations.json","journey/notes/match.png","journey/notes/selection.png","journey/notes/run.webm"]],
@@ -414,7 +426,7 @@ for(const row of rows){
   assert.equal(seen.status,row.assessment==="неприменимо"?"неприменимо":"подтверждено",row.id);
   assert(seen.observations.length,row.id);
   for(const report of seen.observations){
-    assert.equal(report.revision,version,row.id);
+    assert.equal(report.revision,inspection,row.id);
     for(const path of report.evidence)references.add(path);
   }
   if(row.assessment!=="неприменимо")assert(row.evidence.length,row.id);
@@ -432,7 +444,7 @@ for(const path of uiEvidence)references.add(path);
 for(const path of references)assert(file(path).length>0,path);
 const proof={
   scope:"Личный мобильный лист. Сверка журналов, правил, действий и отдельных снимков. Дополнительный разбор UI-05 не включён в число 41.",
-  source:"observations.json",revision:version,entry,css,
+  source:"observations.json",revision:version,inspection,entry,css,
   repeat:"Проверено 41 требование, включая 39 личных и два вне личной игры. Сверены "+x.journey.cases+
     " сценария Journey, пять независимых маршрутов листа и роста, 14 вариантов отказа и шесть расчётов навыков. Проверка обновления PWA выполнена на двух отдельных сборках.",
   reproduction:"node tools/mobile/review-sheet-proof.mjs --skills --growth",

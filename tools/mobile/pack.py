@@ -47,6 +47,10 @@ def run():
             put(archive, (repo if row['code'] else root) / name, name, row)
         for name in ['observations.json', 'files.json', 'audit.json']:
             put(archive, root / name, name)
+        # Keep timed-out attempts separate from the completed measurements.
+        for path in sorted((root / 'retries').rglob('*')):
+            if path.is_file():
+                put(archive, path, path.relative_to(root).as_posix())
         # Keep the reference bytes needed for replay separate from this run's
         # acceptance counts. Historical failures are deliberately preserved.
         for name in ['featureart/recheck/views.json', 'featureart/recheck/source.json',
