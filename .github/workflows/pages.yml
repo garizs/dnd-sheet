@@ -27,7 +27,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run data
-      - run: npm test
+      # This deployment publishes the standalone character sheet. The full
+      # npm test command also covers the separate connected table client.
+      - name: Test the personal sheet
+        run: npm test -- --exclude 'src/table/**'
       - run: npm run build
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
