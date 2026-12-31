@@ -59,7 +59,7 @@ beforeEach(() => {
 });
 afterEach(() => { close(); vi.unstubAllGlobals(); });
 
-/* The owner, В-45: in a fight the player has the screen of the fight, always. */
+/* In a fight the player has the screen of the fight, always. */
 it("the call to a fight takes the screen from an open thing, and afterwards it is there with what has been written", async () => {
   const { frame, press, type } = await sit();
   await press("Вещи");
@@ -214,7 +214,7 @@ it.each([["between fights", {}], ["in a fight", fight]])("a place closed %s take
   expect([board(), page.textContent.includes("Поле")]).toEqual([false, false]);
 });
 
-/* В-45: whatever the player presses in a fight, the way leads to the one screen of the fight or to the sheet. */
+/* Whatever the player presses in a fight, the way leads to the one screen of the fight or to the sheet. */
 it("no road of the sheet leads to the former screen of the fight", async () => {
   const fighter: Character = { ...lev, classes: [{ classId: "fighter", subclassId: null, level: 5, hpRolls: [] }] };
   const { frame, press } = await sit(fighter);
@@ -261,7 +261,7 @@ it("no road of the sheet leads to the former screen of the fight", async () => {
   expect(at()).toEqual([false, 0]);
 });
 
-/* В-45, В-46: the card of the sheet leads to the one map of the table and waits there for the player. */
+/* The card of the sheet leads to the one map of the table and waits there for the player. */
 const aim = (no: number, state: "on" | "back" | "done"): Partial<TableBridge> => ({ aiming: { no, state } });
 it.each([["в бою", fight], ["между боями", {}]])("прицел из карточки %s открывает карту, крестик возвращает в ту же карточку", async (_, now) => {
   const { frame, press, type } = await sit();
@@ -354,7 +354,7 @@ it("PHB 79. Спокойствие разума недоступно без ис
   expect(available()).toBeUndefined();
 });
 
-/* В-45: a question of the table that holds the fight is seen at once, whatever is open, and the answer leads back. */
+/* A question of the table that holds the fight is seen at once, whatever is open, and the answer leads back. */
 const level = <LevelUp c={lev} before={derive(lev)} commit={async () => undefined} onClose={() => {}} />;
 const fileCard = <SeatFileCard hero={{ ...lev, name: "Из файла" }} seat={{ names: [], take: async () => undefined }} onClose={() => {}} onDone={() => {}} />;
 type Sat = Awaited<ReturnType<typeof sit>>;
@@ -410,7 +410,7 @@ it("игрок ушёл от вопроса обратно в ту же карт
   expect([windows(), map()]).toEqual([card, false]);
 });
 
-/* Г12: the player who has chosen his things himself stays there, when the question is over too. */
+/* The player who has chosen his things himself stays there, when the question is over too. */
 it("после ответа ушёл с карты в «Вещи»: его не выдёргивают, и на следующий вопрос он возвращается в них же", async () => {
   const { frame, press } = await sit();
   await frame(fight);

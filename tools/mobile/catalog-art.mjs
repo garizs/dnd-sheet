@@ -1,4 +1,4 @@
-// From the mobile specification. No fetch, game catalogue, demo HTML or images required.
+// Which drawing every hero, spell, feature and item gets. The choice is written in data/art. No fetch, game catalogue, demo HTML or images required.
 // node tools/mobile/catalog-art.mjs --write       regenerate the ID → filename index
 // node tools/mobile/catalog-art.mjs --files       print the sorted, unique delivery list
 // node tools/mobile/catalog-art.mjs --audit       print bindings, sources and open gaps
@@ -12,7 +12,7 @@ import { motifs, replacements, unsuitable } from "./featureart-gear.mjs";
 import { shapes } from "./featureart-shapes.mjs";
 import { historicalMatches } from "./featureart-review.mjs";
 
-const docs = new URL("../../docs/mobile/", import.meta.url);
+const data = new URL("../../data/art/", import.meta.url);
 // The registry lives with the components. Next to a checkout of Core it can be regenerated there,
 // then run node tools/art.mjs --lock in dnd-core/packages/ui.
 const sources = new URL("../../../dnd-core/packages/ui/src/registry/", import.meta.url);
@@ -20,7 +20,7 @@ const registry = existsSync(sources) ? sources : new URL("../../node_modules/@ga
 const indexPath = new URL("art-index.json", registry);
 const basePath = new URL("art-bases.json", registry);
 const mobilePath = new URL("../../src/data/mobile-art.json", import.meta.url);
-const read = name => readFileSync(new URL(name, docs), "utf8").replaceAll("\r\n", "\n");
+const read = name => readFileSync(new URL(name, data), "utf8").replaceAll("\r\n", "\n");
 const json = name => JSON.parse(read(name));
 const wiki = "https://bg3.wiki/wiki/File:";
 const urls = text => Array.from(text.matchAll(/\]\((https:\/\/bg3\.wiki\/wiki\/File:[^)]+)\)/g), m => m[1]);
@@ -34,7 +34,7 @@ const rows = name => read(name).split("\n").filter(s => s.startsWith("| `"));
 const code = text => text.match(/`([^`]+)`/)?.[1];
 
 // The resource can be shared by many actions. Its price has its own icon, selected
-// explicitly from resources.md and resource-sources.md, never by translated label.
+// explicitly from resource-signs.md, never by translated label.
 const symbols = {
   rage: "Rage_Charges_Icons.png",
   "bardic-inspiration": "Bardic_Inspiration_Resource_Icon.png",
@@ -168,7 +168,7 @@ export function catalogArt() {
     }
   }
   for (const name of ["features", "other-actions", "gear"]) {
-    const origin = "registry/" + name + ".json";
+    const origin = name + ".json";
     for (const entry of json(origin)) {
       const key = (name === "gear" ? "item:" : "feature:") + entry.id;
       if (name === "gear" && Object.hasOwn(replacements, entry.id)) {
@@ -215,10 +215,10 @@ export function catalogArt() {
     }
   }
 
-  const samples = json("reference/icons.json");
+  const samples = json("icons.json");
   for (const [key, name] of [["feature:unarmed-strike", "Unarmed_Strike"], ["condition:concentration", "focus"], ["die:D20", "d20"]]) {
     const ref = samples.find(r => r.sampleKey === name);
-    put(key, ref.source, "reference/icons.json", "reference", ref.file);
+    put(key, ref.source, "icons.json", "reference", ref.file);
   }
   const dice = new Map();
   for (const line of rows("damage.md")) {
@@ -239,7 +239,7 @@ export function catalogArt() {
   }
 
   const sources = new Map();
-  for (const doc of ["resources.md", "resource-sources.md"]) {
+  for (const doc of ["resource-signs.md"]) {
     for (const url of urls(read(doc))) sources.set(filename(url), { url, doc });
   }
   function symbol(key, file) {
@@ -256,7 +256,7 @@ export function catalogArt() {
 
   // Each section of the index cites the owner. Resolve personal uses to the
   // specific variant, magic grants to the spell, pool charges to their source.
-  const sections = read("resource-index.md").split(/^## /m);
+  const sections = read("../progression/resources.md").split(/^## /m);
   for (const [i, title] of ["Базовые счётчики", "Особые запасы", "Личные применения", "Встроенная магия"].entries()) {
     const text = sections[i + 1];
     assert(text.startsWith(title), "Check resource index " + title);

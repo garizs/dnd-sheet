@@ -29,7 +29,7 @@ it("says why the fight or a question of the table has taken the screen of an upr
     .toEqual([null, null, ["Мастер собирает инициативу"], ["Идёт бой"], ["Вопрос стола"]]);
 });
 
-/* В-45 and В-46: the former panel with «Атаки», «Умения», «Магия» is nowhere, whatever the table says. */
+/* The former panel with «Атаки», «Умения», «Магия» is nowhere, whatever the table says. */
 it("shows the hit points and the marks when there is no map, and never the attacks of the personal fight", () => {
   const c = blankCharacter();
   c.classes = [{ classId: "warlock", level: 5, subclassId: "fiend", hpRolls: [] }];

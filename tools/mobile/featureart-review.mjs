@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import gear from "../../docs/mobile/registry/gear.json" with { type: "json" };
+import gear from "../../data/art/gear.json" with { type: "json" };
 import { motifs, replacements, unsuitable } from "./featureart-gear.mjs";
 import { shapes } from "./featureart-shapes.mjs";
 

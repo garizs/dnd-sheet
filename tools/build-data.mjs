@@ -569,7 +569,7 @@ const magicItems = en("Magic-Items").map((m) => {
   };
 });
 
-// ---- Rulebook content (data/books/<book>/*.json), see docs/book-content-guide.md ----
+// ---- Rulebook content (data/books/<book>/*.json), see docs/content.md ----
 const BOOKS = join(ROOT, "data", "books");
 const SPELL_CAST = (s) => CAST_RU[s] ?? s;
 for (const list of [spells, features, classes, subclasses, races, subraces, traits, backgrounds, feats]) for (const x of list) x.source ??= "srd";
@@ -722,7 +722,7 @@ if (!srd && existsSync(BOOKS)) {
 const schools = Object.entries(SCHOOL_RU).map(([id, name]) => ({ id, name }));
 const abilities = Object.entries(ABILITY).map(([id, [short, name]]) => ({ id, short, name }));
 
-// ---- Beginner guide texts (data/guide, see docs/guide-content.md) ----
+// ---- Beginner guide texts (data/guide, see docs/content.md) ----
 const GUIDE_DIR = join(ROOT, "data", "guide");
 const guide = { classes: {}, subclasses: {}, races: {}, backgrounds: {}, glossary: [] };
 if (!srd && existsSync(GUIDE_DIR)) {

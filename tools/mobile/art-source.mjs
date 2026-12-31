@@ -23,7 +23,7 @@ const digest = bytes => createHash("sha256").update(bytes).digest("hex");
 export const assetName = (file, hash) => "bg3-" + hash.slice(0, 24) + file.slice(file.lastIndexOf("."));
 
 // Only the list of names comes from the specification, never the demo's bytes.
-const originals = new Set(JSON.parse(readFileSync(new URL("../../docs/mobile/reference/icons.json",
+const originals = new Set(JSON.parse(readFileSync(new URL("../../data/art/icons.json",
   import.meta.url), "utf8")).map(x => x.file));
 
 export async function prepareImage({file, path}) {

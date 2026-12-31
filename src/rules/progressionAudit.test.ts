@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import progression from "../../docs/mobile/progression.md?raw";
-import resourceIndex from "../../docs/mobile/resource-index.md?raw";
+import progression from "../../data/progression/levels.md?raw";
+import resourceIndex from "../../data/progression/resources.md?raw";
 import { catalog } from "../data/catalog";
 
 // Freeze the scope and the expected rules independently of the generated game data.
@@ -30,9 +30,10 @@ const contracts = Object.keys(paths).map(contract);
 
 // Resource thresholds outside the class table. Read the reviewed rows for
 // feature-owned pools and personal action uses, including their reset errata.
+// Races and feats have no class level, they are checked elsewhere.
 const pools = resourceIndex.split(/^## /m).filter(section =>
   /^(Особые запасы|Личные применения приёма)\r?\n/.test(section)).flatMap(section =>
-  section.split(/\r?\n/).filter(row => row.startsWith("| ") && row.includes("](classes/")).map(row => {
+  section.split(/\r?\n/).filter(row => row.startsWith("| ") && /\x60/.test(row) && !/\x60(?:trait|feat):/.test(row.split("|")[2])).map(row => {
     const [, name, source, amount, recovery] = row.split("|").map(s => s.trim());
     const key = (cell: string) => cell.match(/\x60([^\x60]+)\x60/)![1];
     const [formula, dice] = amount.split(" · ");

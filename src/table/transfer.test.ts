@@ -98,7 +98,7 @@ const attackName = (c: Character) => heroProfile(c).attacks[0].name;
 
 afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); });
 
-// spec/refs/core.md, section 6: every state that used to refuse the file or the profile.
+// Every state that used to refuse the file or the profile.
 // `effects` go to the table by their keys and are counted there, `gone` leaves the numbers and
 // becomes a caption, the rest belongs to the hero and stays.
 const armor = (id = "chain-shirt"): InvItem => ({ uid: "armor", baseId: id, magicId: null, custom: null, qty: 1, equipped: true, attuned: false });

@@ -1,17 +1,15 @@
 // npm run snapshot:check                      compare with the stored snapshot
 // npm run snapshot:check -- wizard            only the files with this in the name
 // npm run snapshot:check -- --core ../dnd-core  the same with another built copy of Core
-// npm run snapshot:write -- "reason"          store the new values and the reason
-// npm run snapshot:write -- "reason" --rebuild  build the heroes themselves anew
+// npm run snapshot:write                      store the new values. The reason belongs in the commit message
+// npm run snapshot:write -- --rebuild         build the heroes themselves anew
 // npm run snapshot:holes                      spoil every formula in turn and list what goes unnoticed
 // npm run snapshot:holes -- ranger            only the formulas of the files with this in the name
 // npm run snapshot:holes -- --deep            every number of the rules too, a long one
-import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { freshData } from "../fresh-data.mjs";
-import { pinId } from "../pins.mjs";
 import { bundle, read } from "./bundle.mjs";
 import { isKnown } from "./known.mjs";
 import { pool } from "./pool.mjs";
@@ -26,14 +24,13 @@ const flag = name => { const i = args.indexOf(name); return i >= 0 && !!args.spl
 const option = name => { const i = args.indexOf(name); return i >= 0 ? args.splice(i, 2)[1] : undefined; };
 const fail = text => { console.error(text); process.exit(2); };
 const fresh = "нет в слепке → посчитан", lost = "есть в списке, нет в слепке";
-const today = new Date(), started = performance.now();
+const started = performance.now();
 
 const core = option("--core"), rebuild = flag("--rebuild"), deep = flag("--deep");
-if (!["check", "write", "holes"].includes(command)) fail("Команды: snapshot:check, snapshot:write -- \"причина\" и snapshot:holes");
+if (!["check", "write", "holes"].includes(command)) fail("Команды: snapshot:check, snapshot:write и snapshot:holes");
 const words = args.filter(a => !a.startsWith("--"));
 if (words.length !== args.length) fail("Неизвестный ключ " + args.find(a => a.startsWith("--")));
-const reason = command === "write" ? words.join(" ").trim() : "";
-if (command === "write" && reason.length < 10) fail("Укажите причину: npm run snapshot:write -- \"C-13.1. Монах: ... по PHB, с. 78\"");
+if (command === "write" && words.length) fail("Слепок пишется целиком. Причину укажите в сообщении коммита.");
 if (core && !existsSync(join(core, "dist/derive.js"))) fail("Нет собранного Core: " + join(core, "dist"));
 freshData();
 
@@ -145,7 +142,7 @@ async function run(program) {
     console.log(lines.slice(0, 200).join("\n"));
     if (lines.length > 200) console.log(`\n… ещё ${lines.length - 200} строк. Всё целиком: ${relative(process.cwd(), full)}`);
     console.log("\nИзменённые файлы с последней записи слепка" + (moved.length ? ":\n  " + moved.slice(0, 40).join("\n  ") + (moved.length > 40 ? `\n  … и ещё ${moved.length - 40}` : "") : " не найдены."));
-    console.log(found.some(f => f.text === lost) ? "\nПотерянные файлы верните из Git." : '\nЕсли так и задумано: npm run snapshot:write -- "номер задачи, правило и страница"');
+    console.log(found.some(f => f.text === lost) ? "\nПотерянные файлы верните из Git." : '\nЕсли так и задумано: npm run snapshot:write');
     return 1;
   }
 
@@ -159,10 +156,9 @@ async function run(program) {
   for (const file of names) put(`heroes/${file}.json`, program.print(result[file]) + "\n");
   put("tables.json", program.print(catalogue) + "\n");
   put("index.json", program.print(Object.fromEntries(names.sort().map(f => [f, Object.keys(result[f])]))) + "\n");
-  if (found.length) journal(found.filter(f => f.text !== fresh), touched, added);
   if (core) console.log("Слепок записан с другим Core, отметки исходников не тронуты.");
   else put("sources.json", JSON.stringify(now, null, 1) + "\n");
-  console.log(total, found.length ? `Записано: ${amount}. Причина внесена в data/snapshot/history.md.`
+  console.log(total, found.length ? `Записано: ${amount}. Напишите в коммите почему: правило, книга, страница.`
     : "Значения прежние, обновлены только отметки исходников.");
   return 0;
 }
@@ -261,23 +257,4 @@ function report(found) {
     lines.push(`  ${place(f.path)}   ${f.text}`);
   }
   return lines.join("\n").split("\n");
-}
-
-function journal(found, touched, added) {
-  const file = join(store, "history.md");
-  let head = "";
-  try { head = execFileSync("git", ["rev-parse", "--short", "HEAD"], { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim(); } catch { /* no git around */ }
-  const id = pinId(JSON.parse(read(join(root, "package.json"))).dependencies["@garizs/dnd-core"]) ?? "?";
-  const version = core ? "другая копия" : id.includes("-rework.") ? id : id.slice(0, 7);
-  const date = today.toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" }).replace(" г.", " года");
-  const rows = groups(found).slice(0, 12).map(([text, heroes]) => {
-    const [where, change] = text.split("   ");
-    const cut = s => s.length > 160 ? s.slice(0, 157) + "…" : s;
-    return `| ${heroes.length} | \`${cut(where).replaceAll("|", "\\|")}\` | \`${cut(change).replaceAll("|", "\\|").replaceAll("`", "'")}\` |`;
-  });
-  const entry = [`## ${date}`, "", `**Причина.** ${reason}`, "", `Лист после \`${head}\`, Core \`${version}\`. ${[added && `Новых героев: ${added}.`, found.length && `Изменилось значений: ${found.length}, героев: ${touched}.`].filter(Boolean).join(" ")}`,
-    ...(rows.length ? ["", "| Героев | Где | Было → стало |", "| ---: | --- | --- |", ...rows] : []), ...(groups(found).length > 12 ? ["", `Ещё ${groups(found).length - 12} видов изменений — в самих файлах героев.`] : [])].join("\n");
-  const title = "# Почему менялся слепок листа\n\nНовые записи сверху. Пишет `npm run snapshot:write`, руками не правится.\n";
-  const before = existsSync(file) ? read(file).slice(title.length).trim() : "";
-  writeFileSync(file, title + "\n" + entry + "\n" + (before ? "\n" + before + "\n" : ""));
 }

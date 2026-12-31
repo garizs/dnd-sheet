@@ -55,7 +55,7 @@ describe("supplement structure before installation", () => {
     for (const does of ["base:teleport", "constructor", ["base:hide"], ["base:hide", "rage"]]) reject(acting(does));
   });
 
-  it("К-6. Прежняя карточка без момента читается, неизвестный момент и длительность отклоняются", () => {
+  it("Прежняя карточка без момента читается, неизвестный момент и длительность отклоняются", () => {
     const make = (more: object) => ({ ...sample(), acts: { "feat:probe": { economy: "none", summary: "Проверка", ...more } } });
     assertSupplement(make({}), character);
     assertSupplement(make({ moment: "hit", also: ["miss"] }), character);

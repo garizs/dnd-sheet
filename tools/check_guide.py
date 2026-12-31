@@ -1,4 +1,4 @@
-"""Validate beginner guide texts (data/guide/*.json). See docs/guide-content.md.
+"""Validate beginner guide texts (data/guide/*.json). See docs/content.md.
 
 Usage: python -I tools/check_guide.py data/guide/classes.json [...]   |   --all
 Errors: unknown ids, wrong shapes, too long, text copied from any book (10+ words).

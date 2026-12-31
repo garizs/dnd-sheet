@@ -1,5 +1,5 @@
 {
-  "_about": "Structured-data fixes applied by tools/build-data.mjs to the 5e-database copy of SRD 5.1. Found by checking against the Player's Handbook (data/verify/*.json). Format: file -> index -> { dotted.path: value }. `_why` documents each fix.",
+  "_about": "Structured-data fixes applied by tools/build-data.mjs to the 5e-database copy of SRD 5.1. Found by checking against the Player's Handbook. Format: file -> index -> { dotted.path: value }. `_why` documents each fix.",
   "Magic-Items": {
     "mithral-armor": {
       "desc.0": "Armor (medium or heavy, but not hide), uncommon",

@@ -10,14 +10,14 @@ import { applyMobileArt, catalogArt } from "./catalog-art.mjs";
 import { failedMatches, historicalMatches, verifyFills } from "./featureart-review.mjs";
 import { isLocalArt, resolveAsset, sourceURL } from "./art-source.mjs";
 import additions from "../../src/data/mobile-art.json";
-import gear from "../../docs/mobile/registry/gear.json";
+import gear from "../../data/art/gear.json";
 import monsters from "../../sources/srd/en/5e-SRD-Monsters.json";
 
 const { index, files, bindings } = catalogArt();
 const keys = prefix => Object.keys(index).filter(k => k.startsWith(prefix + ":"));
 const idKeys = (prefix, ...collections) => collections.flatMap(c => Object.keys(c).map(id => prefix + ":" + id)).sort();
 
-describe("Registry against the mobile specification", () => {
+describe("Registry against data/art", () => {
   it("uses lowercase output paths and only shares them for identical originals", () => {
     const hashes = new Map();
     for (const [file, hash] of Object.entries(lock)) {

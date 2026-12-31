@@ -40,7 +40,7 @@ it("Сосуд гения при переносе не меняет другие
   expect(lost.profiles!.powers!.vessel).toBe("lost");
 });
 
-it("К-9. Знамения одного значения по отдельности переносятся к столу и домой", () => {
+it("Знамения одного значения по отдельности переносятся к столу и домой", () => {
   const c = blankCharacter();
   c.classes = [{ classId: "wizard", subclassId: "divination", level: 5, hpRolls: [] }];
   c.hp.current = 12;

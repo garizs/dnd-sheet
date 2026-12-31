@@ -1,4 +1,4 @@
-// Player's portrait acceptance profiles, in CSS pixels. Text stays at the
+// Phones the sheet is checked on, upright, in CSS pixels. Text stays at the
 // browser default. A keyboard may reduce the visible area of a phone.
 export const phones = Object.freeze([
   [360,800], [384,832], [390,844], [393,873], [414,896], [430,932], [440,956],

@@ -5,11 +5,11 @@ Usage:
   python -I tools/check_book_data.py --all
 
 ERRORS (exit 1): bad structure, missing fields, duplicate ids, unknown references,
-bad effect kinds/expressions, text copied from the book (8+ identical words in a row).
+bad effect kinds/expressions, text copied from the book (10+ identical words in a row).
 WARNINGS: numbers in an entry that don't appear in the book text near its page —
 either the page is wrong or the number is.
 
-See docs/book-content-guide.md.
+See docs/content.md.
 """
 import json
 import re

@@ -1,5 +1,5 @@
 import { resourcePrice } from "../rules/resourceView";
-// UI examples use fixed values from the mobile acceptance runs. They never
+// UI examples use fixed values. They never
 // edit a hero. Cost, art, choice, focus and outcome components are the app's.
 import classes from "../data/gen/classes.json";
 import subclasses from "../data/gen/subclasses.json";

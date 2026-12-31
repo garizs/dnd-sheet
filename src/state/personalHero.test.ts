@@ -69,7 +69,7 @@ describe("personal file of an earlier build", () => {
     expect(roundTrip(c)).toMatchObject({ pendingSpell: c.pendingSpell, slotsUsed: c.slotsUsed });
   });
 
-  // Before C-08 a file held the PDF page and no damage for this spell.
+  // An older file held the PDF page and no damage for this spell.
   it("opens a file saved with older book entries and keeps the local ones", () => {
     const c: Character = { ...blankCharacter(), classes: [{ classId: "wizard", level: 1, subclassId: null, hpRolls: [] }],
       spells: [{ id: "chromatic-orb", classId: "wizard", prepared: true }] };

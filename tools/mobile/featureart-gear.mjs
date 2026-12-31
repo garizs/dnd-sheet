@@ -1,4 +1,4 @@
-// Human review of every kind=motif candidate from docs/mobile/registry/gear.json
+// Human review of every kind=motif candidate from data/art/gear.json
 // at 42 px. Keep failed assignments traceable, never substitute the category.
 // Numbered evidence in test-results/mobile/featureart/motif.png and checks.json.
 export const motifs = {
